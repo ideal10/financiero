@@ -1,0 +1,195 @@
+function verDetalle(id, tipocom, numtipo, vigencia){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	var toLoad= 'ws/detalle_egresos.php';
+	$.post(toLoad,{tipocom:tipocom, numtipo:numtipo, vigencia:vigencia},function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+}
+
+function verDetalleSaldos(id, sector, vigencia){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	var toLoad= 'ws/detalle_saldos.php';
+	$.post(toLoad,{sector:sector, vigencia:vigencia},function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+}
+
+function verDetallePredial(id, codcat, ord, tot){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	var toLoad= 'ws/detalle_predial.php';
+	$.post(toLoad,{codcat:codcat, ord:ord, tot:tot},function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+}
+
+function verDetalleFuentes(id, meta,vigenciai,vigenciaf){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	
+	var toLoad= 'ws/detalle_fuentes.php';
+	$.post(toLoad,{meta:meta,vigenciai:vigenciai,vigenciaf:vigenciaf },function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+
+}
+
+function verDetalleFuentesCompara(id, meta,vigenciai,vigenciaf){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	
+	var toLoad= 'ws/detalle_fuentes_compara.php';
+	$.post(toLoad,{meta:meta,vigenciai:vigenciai,vigenciaf:vigenciaf },function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+
+}
+
+
+function verpoai(id,codigo,vigencia1,vigencia2)
+{
+	if($('#detalle'+id).css('display')=='none'){
+			$('#detalle'+id).css('display','block');
+			$('#img'+id).attr('src','imagenes/minus.gif');
+		}
+		else{
+			$('#detalle'+id).css('display','none');
+			$('#img'+id).attr('src','imagenes/plus.gif');
+		}
+		var toLoad= 'ws/detalle_poai.php';
+		$.post(toLoad,{codigo:codigo,vigencia1:vigencia1,vigencia2:vigencia2},function (data){
+			
+			$('#detalle'+id).html(data.detalle);
+			return false;
+		},'json');
+}
+function verDetallePredialAcumulado(id, codcat,ceros,data){
+	var json=eval(data);
+	var str="0";
+	var nuevo=str.repeat(ceros);
+	var ultcod=nuevo.concat(codcat);
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+
+		tabla="<table width='90%'>";
+		tabla+="<tr class='titulos'>";
+		tabla+="<td >Cedula Catastral</td>";
+		tabla+="<td>Predial</td>";
+		tabla+="<td>Interes Predial</td>";
+		tabla+="<td>Desc.Interes Predial</td>";
+		tabla+="<td>Sobretasa Bomberial</td>";
+		tabla+="<td>Interes Bomberial</td>";
+		tabla+="<td>Sobretasa Ambiental</td>";
+		tabla+="<td>Interes Ambiental</td>";
+		tabla+="<td>Descuentos</td>";
+		tabla+="<td>Valor Total</td>";
+		tabla+="</tr>";
+		for(var i=0;i<json.length; i++){
+			tabla+="<tr class='zebra1'>";
+			tabla+="<td>"+ultcod+"</td>";
+			tabla+="<td>"+json[i].predial+"</td>";
+			tabla+="<td>"+json[i].ipredial+"</td>";
+			tabla+="<td>"+json[i].descipred+"</td>";
+			tabla+="<td>"+json[i].bomberil+"</td>";
+			tabla+="<td>"+json[i].ibomberil+"</td>";
+			tabla+="<td>"+json[i].ambiental+"</td>";
+			tabla+="<td>"+json[i].iambiental+"</td>";
+			tabla+="<td>"+json[i].descuentos+"</td>";
+			tabla+="<td>"+json[i].total+"</td>";
+			tabla+="</tr>";
+		}
+		tabla+="</table>";
+		$('#detalle'+id).html(tabla);
+		return false;
+}
+
+
+function verDetalleRadicacion(id, radicado){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	var toLoad= 'ws/detalle_radicacion.php';
+	$.post(toLoad,{radicado:radicado},function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+}
+
+function verDetalleDescNom(id, nomina, tercero){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	var toLoad= 'ws/detalle_desc_nomina.php';
+	$.post(toLoad,{nomina:nomina, tercero:tercero},function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+}
+
+function scrollToId(id){
+    $('html,body').animate({
+        scrollTop: $("#"+id).offset().top
+    },'slow');
+}
+
+function verChat(){
+	if($('#divchat').css('display')=='none'){
+		$('#divchat').css('display','block');
+	}
+	else{
+		$('#divchat').css('display','none');
+	}
+}
