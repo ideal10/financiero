@@ -1930,14 +1930,14 @@ function buscafuenteppto($rubro,$vigencia)
 	return $recurso;
 }//****** funcion de busqueda de sector empleado pension
  
-function buscasector($cedulausu)
+function buscasector($cedulausu,$prenom)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	$sqlr="select fondopensionestipo from terceros_nomina where cedulanit='$cedulausu'"; 
+	$sqlr="SELECT fondopensionestipo FROM hum_prenomina_det WHERE documefun='$cedulausu' AND codigo=$prenom"; 
 	$res=mysql_query($sqlr,$conexion);
 	$row=mysql_fetch_row($res);
 	$sector=$row[0];
@@ -3880,4 +3880,7 @@ function buscaconcontalbles($codigo,$concepto,$vigencia)
    	$row =mysql_fetch_row($resp);
 	return $row[0];
 }
+function array_null($valor) {return !empty($valor);}
+
+function array_zero($valor) {if($valor!=0){return $valor;}}
 ?>
