@@ -255,9 +255,9 @@ $ejecucionxcuenta[2]=$totentReduccion;
 			$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
 			$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND (pt.vigencia=$vigenciari OR pt.vigencia=$vigenciarf) AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N')  GROUP BY pt.id_acuerdo";
+			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND (pt.vigencia=$vigenciari OR pt.vigencia=$vigenciarf) AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N')  GROUP BY pt.id_acuerdo,pt.tipo";
 		}else{
-			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo";
+			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo,pt.tipo";
 		}
 
 		
@@ -3880,6 +3880,18 @@ function buscaconcontalbles($codigo,$concepto,$vigencia)
    	$row =mysql_fetch_row($resp);
 	return $row[0];
 }
+function estadotipoprenimina($prenomina,$codigo)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))	
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT estado_tipo FROM hum_prenomina_tipos WHERE num_nomi='$prenomina' AND tipo_prenom='$codigo'";
+	$resp = mysql_query($sqlr,$conexion);
+	$row =mysql_fetch_row($resp);
+	return $row[0];
+}																			  
 function array_null($valor) {return !empty($valor);}
 
 function array_zero($valor) {if($valor!=0){return $valor;}}
