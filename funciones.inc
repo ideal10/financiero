@@ -143,7 +143,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
 global $linkbd;
 $ejecucionxcuenta=Array();
-$sql="SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.fecha between '$f1' AND '$f2' ";
+$sql="SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.estado='S' AND entidadesgastos.fecha between '$f1' AND '$f2' ";
 $res=mysql_query($sql,$linkbd);
 while ($row = mysql_fetch_row($res)){
 	$ejecucionxcuenta[0]=$row[2];  //Inicial
@@ -430,17 +430,17 @@ $ejecucionxcuenta[2]=$totentReduccion;
 		}
 				
 		for ($i=0; $i <sizeof($arregloRP); $i++) { 
-			$queryTraslados="SELECT TEN.id_orden,TEN.concepto,HNP.valor,TEN.id_egreso,TEN.fecha,SUM(TEND.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND HNP.estado='P' AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNP.id_nom AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND HNP.valor>0 AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' GROUP BY TEN.id_orden";
+			$queryTraslados="SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valor) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' GROUP BY TEN.id_egreso";
 			//echo $queryTraslados;
 			$result=mysql_query($queryTraslados, $linkbd);
 		if(mysql_num_rows($result)==0)
 			echo "";
 		else{
 			while($row=mysql_fetch_array($result)){
-			$arregloEgresosNom[]=@Array("id" => "$row[3]",
-										"concepto" => "Egreso de nomina",
-										"valor" => "$row[5]",
-										"fecha" => "$row[4]");
+			$arregloEgresosNom[]=@Array("id" => "$row[2]",
+				"concepto" => "Egreso de nomina",
+				"valor" => "$row[4]",
+				"fecha" => "$row[3]");
 			break;
 
 			}
