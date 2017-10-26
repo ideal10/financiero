@@ -24,7 +24,7 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 					$presuDefinitivo+=$row[0];
 				 }
 
-				$ejecucionxcuenta[0]=round($presuDefinitivo);
+				$ejecucionxcuenta[0]=round($presuDefinitivo,2);
 			
 			$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento<>'S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 
@@ -38,7 +38,7 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 					$totsalAdicion+=0.0;
 				}
 				}
-	$ejecucionxcuenta[1]=round($totentAdicion);
+	$ejecucionxcuenta[1]=round($totentAdicion,2);
 
 
 
@@ -66,16 +66,16 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 			}
 
 	$supertavitdef=generaSuperavit($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2);
-	$ejecucionxcuenta[2]=round($totentReduccion);
+	$ejecucionxcuenta[2]=round($totentReduccion,2);
 	$presuDefinitivoSalida=$valCDP+$presuSalida;
-	$ejecucionxcuenta[3]=round($presuDefinitivo);
+	$ejecucionxcuenta[3]=round($presuDefinitivo,2);
 	$nuevafecha = strtotime ( '-1 day' , strtotime ( $fechaf ) ) ;
 	$nuevafecha = date ( 'Y-m-j' , $nuevafecha );
-	$ejecucionxcuenta[4]=round(generaRecaudo($numCuenta,$vigencia,$vigencia,$vigencia."-01-01",$nuevafecha));
-	$ejecucionxcuenta[5]=round(generaRecaudo($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2));
-	$ejecucionxcuenta[6]=round($ejecucionxcuenta[4]+$ejecucionxcuenta[5]);
-	$ejecucionxcuenta[7]=round($supertavitdef);
-	$ejecucionxcuenta[8]=round($totentDisponibilidad);
+	$ejecucionxcuenta[4]=round(generaRecaudo($numCuenta,$vigencia,$vigencia,$vigencia."-01-01",$nuevafecha),2);
+	$ejecucionxcuenta[5]=round(generaRecaudo($numCuenta,$vigencia,$vigencia,$fechaf,$fechaf2),2);
+	$ejecucionxcuenta[6]=round($ejecucionxcuenta[4]+$ejecucionxcuenta[5],2);
+	$ejecucionxcuenta[7]=round($supertavitdef,2);
+	$ejecucionxcuenta[8]=round($totentDisponibilidad,2);
 
 	return $ejecucionxcuenta;		
              
@@ -146,18 +146,18 @@ $ejecucionxcuenta=Array();
 $sql="SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.estado='S' AND entidadesgastos.fecha between '$f1' AND '$f2' ";
 $res=mysql_query($sql,$linkbd);
 while ($row = mysql_fetch_row($res)){
-	$ejecucionxcuenta[0]=round($row[2]);  //Inicial
-	$ejecucionxcuenta[1]=round($row[3]);  //Adicion
-	$ejecucionxcuenta[2]=round($row[4]);  //Reduccion
-	$ejecucionxcuenta[3]=round($row[5]);  //Creditos
-	$ejecucionxcuenta[4]=round($row[6]);  //Contracredito
-	$ejecucionxcuenta[5]=round($row[7]);  //Definitivo
-	$ejecucionxcuenta[6]=round($row[8]);  //cdp
-	$ejecucionxcuenta[7]=round($row[9]);  //rp
-	$ejecucionxcuenta[8]=round($row[10]);  //cxp
-	$ejecucionxcuenta[9]=round($row[11]);  //compromiso en ejec.
-	$ejecucionxcuenta[10]=round($row[12]);  //egreso
-	$ejecucionxcuenta[11]=round($row[14]);  //saldo
+	$ejecucionxcuenta[0]=round($row[2],2);  //Inicial
+	$ejecucionxcuenta[1]=round($row[3],2);  //Adicion
+	$ejecucionxcuenta[2]=round($row[4],2);  //Reduccion
+	$ejecucionxcuenta[3]=round($row[5],2);  //Creditos
+	$ejecucionxcuenta[4]=round($row[6],2);  //Contracredito
+	$ejecucionxcuenta[5]=round($row[7],2);  //Definitivo
+	$ejecucionxcuenta[6]=round($row[8],2);  //cdp
+	$ejecucionxcuenta[7]=round($row[9],2);  //rp
+	$ejecucionxcuenta[8]=round($row[10],2);  //cxp
+	$ejecucionxcuenta[9]=round($row[11],2);  //compromiso en ejec.
+	$ejecucionxcuenta[10]=round($row[12],2);  //egreso
+	$ejecucionxcuenta[11]=round($row[14],2);  //saldo
 	$ejecucionxcuenta[12]=$row[15];  //unidad
 	$ejecucionxcuenta[13]=$row[16];  //vigencia
 	$ejecucionxcuenta[14]=$row[17];  //trimestre
@@ -176,7 +176,7 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 			$presuDefinitivo+=$row[0];
 		 }
 
-		$ejecucionxcuenta[0]=round($presuDefinitivo);
+		$ejecucionxcuenta[0]=round($presuDefinitivo,2);
 		if($regalias=='S'){
 			$fecha1=split("-",$fechaf);
 			$fecha2=split("-",$fechaf2);
@@ -220,7 +220,7 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 			$totsalAdicion+=0.0;
 		}
 		}
-		$ejecucionxcuenta[1]=round($totentAdicion);
+		$ejecucionxcuenta[1]=round($totentAdicion,2);
 		if($regalias=='S'){
 			$fecha1=split("-",$fechaf);
 			$fecha2=split("-",$fechaf2);
@@ -247,7 +247,7 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 		}
 		}
 
-$ejecucionxcuenta[2]=round($totentReduccion);
+$ejecucionxcuenta[2]=round($totentReduccion,2);
 		if($regalias=='S'){
 			$fecha1=split("-",$fechaf);
 			$fecha2=split("-",$fechaf2);
@@ -282,11 +282,11 @@ $ejecucionxcuenta[2]=round($totentReduccion);
 		echo "</tr>";
 		}
 	}
-	$ejecucionxcuenta[3]=round($totentTraslado);
-	$ejecucionxcuenta[4]=round($totsalTraslado);
+	$ejecucionxcuenta[3]=round($totentTraslado,2);
+	$ejecucionxcuenta[4]=round($totsalTraslado,2);
 
 	$presuDefinitivoSalida=$valCDP+$presuSalida;
-	$ejecucionxcuenta[5]=round($presuDefinitivo);
+	$ejecucionxcuenta[5]=round($presuDefinitivo,2);
 
 	$totalCDPEnt=0;
 	$totalCDPSal=0;
@@ -320,7 +320,7 @@ $ejecucionxcuenta[2]=round($totentReduccion);
 					
 				}
 				}
-		$ejecucionxcuenta[6]=round($totalCDPEnt);
+		$ejecucionxcuenta[6]=round($totalCDPEnt,2);
 
 				$totalRPEnt=0;
 				$totalRPSal=0;
@@ -358,7 +358,7 @@ $ejecucionxcuenta[2]=round($totentReduccion);
 				
 				}
 				}
-	$ejecucionxcuenta[7]=round($totalRPEnt);
+	$ejecucionxcuenta[7]=round($totalRPEnt,2);
 
 				$totalCxPEnt=0.0;
 				$totalCxPSal=0.0;
@@ -448,7 +448,7 @@ $ejecucionxcuenta[2]=round($totentReduccion);
 
 	}
 				
-	$ejecucionxcuenta[8]=round($totalCxPEnt);
+	$ejecucionxcuenta[8]=round($totalCxPEnt,2);
 	
 		
 				$totalEgresoSal=0.0;
@@ -482,23 +482,23 @@ $ejecucionxcuenta[2]=round($totentReduccion);
 					$valor=$arregloEgresosNom[$i]['valor'];
 					$totalEgresoEnt+=$valor;
 				}
-	$ejecucionxcuenta[9]=round($totalEgresoEnt);
-	$ejecucionxcuenta[10]=round($presuDefinitivo-$totalCDPEnt);
-	$ejecucionxcuenta[11]=round($numCuenta);
+	$ejecucionxcuenta[9]=round($totalEgresoEnt,2);
+	$ejecucionxcuenta[10]=round($presuDefinitivo-$totalCDPEnt,2);
+	$ejecucionxcuenta[11]=round($numCuenta,2);
 
 	if($agregado=="S"){
 		$arreglo=generaReporteExterno($numCuenta,$vigencia,$fechaf,$fechaf2);
-		$ejecucionxcuenta[0]=round($arreglo[0]);  //INICIAL
-		$ejecucionxcuenta[1]=round($arreglo[1]);  //ADICION
-		$ejecucionxcuenta[2]=round($arreglo[2]);  //REDUCCION
-		$ejecucionxcuenta[3]=round($arreglo[3]);  //CREDITO
-		$ejecucionxcuenta[4]=round($arreglo[4]);  //CONTRACREDITO
-		$ejecucionxcuenta[5]=round($arreglo[5]);  //DEFINITIVO
-		$ejecucionxcuenta[6]=round($arreglo[6]);  //CDP
-		$ejecucionxcuenta[7]=round($arreglo[7]);  //RP
-		$ejecucionxcuenta[8]=round($arreglo[8]);  //CXP
-		$ejecucionxcuenta[9]=round($arreglo[10]);  //EGRESO
-		$ejecucionxcuenta[10]=round($arreglo[11]); //SALDO
+		$ejecucionxcuenta[0]=round($arreglo[0],2);  //INICIAL
+		$ejecucionxcuenta[1]=round($arreglo[1],2);  //ADICION
+		$ejecucionxcuenta[2]=round($arreglo[2],2);  //REDUCCION
+		$ejecucionxcuenta[3]=round($arreglo[3],2);  //CREDITO
+		$ejecucionxcuenta[4]=round($arreglo[4],2);  //CONTRACREDITO
+		$ejecucionxcuenta[5]=round($arreglo[5],2);  //DEFINITIVO
+		$ejecucionxcuenta[6]=round($arreglo[6],2);  //CDP
+		$ejecucionxcuenta[7]=round($arreglo[7],2);  //RP
+		$ejecucionxcuenta[8]=round($arreglo[8],2);  //CXP
+		$ejecucionxcuenta[9]=round($arreglo[10],2);  //EGRESO
+		$ejecucionxcuenta[10]=round($arreglo[11],2); //SALDO
 		
 	}
 	
