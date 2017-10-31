@@ -422,8 +422,6 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					
 				$totalCxPEnt+=$row[2];
 
-				break;
-
 				}
 			}
 
