@@ -439,7 +439,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 				"concepto" => "Egreso de nomina",
 				"valor" => "$row[4]",
 				"fecha" => "$row[3]");
-			break;
+			
 
 			}
 		}
