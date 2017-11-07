@@ -414,7 +414,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 				echo "";
 			else{
 				while($row=mysql_fetch_array($result)){
-					$queryegreso="SELECT SUM(TEND.valor) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' GROUP BY TEN.id_orden";
+					$queryegreso="SELECT SUM(TEND.valor) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' ";
 					
 					$resultegre=mysql_query($queryegreso, $linkbd);
 					
@@ -1533,6 +1533,34 @@ function buscaparafiscal($codigo,$cc,$sector)
 	if($sector=='PB'){$sector="publico";}
 	if($sector=='PR'){$sector="privado";}
 	$sqlr="select * from humparafiscales_det where codigo='$codigo' and cc='$cc' and sector like '%$sector%' and estado='S'";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res)){$valor=$r[6];}
+	return $valor;
+}
+function buscasectorpension($nomina,$tipo,$cc,$empresa)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT sector FROM humnomina_saludpension WHERE id_nom='$nomina' AND tipo='$tipo' AND tercero='$empresa'";
+	$res=mysql_query($sqlr,$conexion);
+	$r=mysql_fetch_row($res);
+	$valor=$r[0];
+	return $valor;
+}
+function buscaparafiscal2($codigo,$cc,$sector,$vigencia)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$co=0;
+	if($sector=='PB'){$sector="publico";}
+	if($sector=='PR'){$sector="privado";}
+	$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S' AND vigencia='$vigencia'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[6];}
 	return $valor;
