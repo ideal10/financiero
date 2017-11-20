@@ -130,6 +130,11 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$row=mysql_fetch_row($result);
 	$totsuperavit=$row[0];
 	/////////////////////// YA!
+	$querysuperavit="SELECT SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
+	$result=mysql_query($querysuperavit,$linkbd);
+	$row=mysql_fetch_row($result);
+	$totreservas=$row[0];
+	//////////////////////// YA!
 	$querysp="select sum(TB2.valor) from tesosinreciboscajasp TB1,pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND TB2.cuenta='$cuenta' AND TB2.vigencia=$vigencia AND TB1.vigencia=TB2.vigencia AND TB1.fecha between '$fechaf' AND '$fechaf2'  GROUP BY TB2.cuenta";
 	//echo $querysp;
 	$result=mysql_query($querysp,$linkbd);
@@ -141,7 +146,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$row=mysql_fetch_row($result);
 	$totrsp=$row[0];
 	
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias;
+	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas;
 	return $total;
 	}
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
