@@ -84,11 +84,15 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	global $linkbd;
 	//////////////////////////////// YA!!
-	$queryreccaja="SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prc.cuenta";
-
+	$queryreccaja="SELECT SUM(prc.valor) FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prc.cuenta";
 	$result=mysql_query($queryreccaja,$linkbd);
 	$row=mysql_fetch_row($result);
 	$totreccaja=$row[0];
+	////////////////////////////////// YA!!
+	$queryregalias="SELECT SUM(prd.valor) FROM pptoregalias_cab prc ,pptoregalias_det prd WHERE prc.codigo=prd.codigo AND prc.estado='S' AND prc.fecha between '$fechaf' AND '$fechaf2' AND prc.vigencia='$vigencia' AND prc.tipo_mov='101' AND prd.rubro='$cuenta' GROUP BY prd.cuenta ";
+	$result=mysql_query($queryregalias,$linkbd);
+	$row=mysql_fetch_row($result);
+	$totregalias=$row[0];
 	////////////////////////////////// YA!!
 	$querysinreccaja="SELECT SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta='$cuenta' AND psrc.vigencia=$vigencia AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY psrc.cuenta";
 
@@ -111,12 +115,12 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$row=mysql_fetch_row($result);
 	$totrecatrans=$row[0];
 	////////////////////// YA!!
-	$queryretencionE="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' GROUP BY prc.cuenta";
+	$queryretencionE="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.cuenta";
 	$result=mysql_query($queryretencionE,$linkbd);
 	$row=mysql_fetch_row($result);
 	$totretencionEgre=$row[0];
 	///////////////////// YA!!
-	$queryretencionO="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' GROUP BY prc.cuenta";
+	$queryretencionO="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') GROUP BY prc.cuenta";
 	$result=mysql_query($queryretencionO,$linkbd);
 	$row=mysql_fetch_row($result);
 	$totretencionOrden=$row[0];
@@ -137,7 +141,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$row=mysql_fetch_row($result);
 	$totrsp=$row[0];
 	
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp;
+	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias;
 	return $total;
 	}
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
