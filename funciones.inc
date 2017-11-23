@@ -1051,6 +1051,14 @@ function buscacuenta($cuenta)
 	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
 	if ($co>0){$nombre=$valor2;}
 	else {$nombre="";}
+	if($nombre=='')
+	{
+		$sqlr="select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
+		$res=mysql_query($sqlr,$conexion);
+		while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
+		if ($co>0){$nombre=$valor2;}
+		else {$nombre="";}
+	}
 	return $nombre;
 }
 
