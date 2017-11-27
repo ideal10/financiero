@@ -3941,4 +3941,38 @@ function estadotipoprenimina($prenomina,$codigo)
 function array_null($valor) {return !empty($valor);}
 
 function array_zero($valor) {if($valor!=0){return $valor;}}
+function buscadatofuncionario($tercero,$item)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3]))) die("no se puede conectar");
+	if(!mysql_select_db($datin[0])) die("no se puede seleccionar bd");
+	$sqlr="
+	SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
+	FROM hum_funcionarios T1
+	WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') 
+	GROUP BY T1.codfun
+	ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res)){$valor=$r[0];}
+	return $valor;
+}
+function buscasectoremp($empresa,$tipo)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$empresa' AND estado='S'";
+	$res=mysql_query($sqlr,$conexion);
+	$r=mysql_fetch_row($res);
+	if($tipo=='1'){$valor=$r[0];}
+	else
+	{
+		if($r[0]=='PB'){$valor="publico";}
+		elseif($r[0]=='PR'){$valor="privado";}
+		else {$valor="error";}
+	}
+	return $valor;
+}											 
 ?>
