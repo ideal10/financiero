@@ -152,7 +152,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
 global $linkbd;
 $ejecucionxcuenta=Array();
-$sql="SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.estado='S' AND entidadesgastos.fecha between '$f1' AND '$f2' AND pptocuentashomologacion.unidad=entidadesgastos.unidad";
+$sql="SELECT * FROM entidadesgastos,pptocuentashomologacion WHERE entidadesgastos.vigencia='$vigencia' AND pptocuentashomologacion.cuentacentral='$cuenta' AND pptocuentashomologacion.cuentaexterna=entidadesgastos.cuenta  AND pptocuentashomologacion.vigencia='$vigencia' AND entidadesgastos.trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND entidadesgastos.fecha between '$f1' AND '$f2' AND pptocuentashomologacion.unidad=entidadesgastos.unidad";
 $res=mysql_query($sql,$linkbd);
 while ($row = mysql_fetch_row($res)){
 	$ejecucionxcuenta[0]=$row[2];  //Inicial
