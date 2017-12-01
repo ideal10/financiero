@@ -3974,5 +3974,25 @@ function buscasectoremp($empresa,$tipo)
 		else {$valor="error";}
 	}
 	return $valor;
-}											 
+}			
+//conceptos contables en general Nuevo con fecha								 
+function concepto_cuentasn($concepto,$tipo,$modulo,$centrocosto,$fecha)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");	
+	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto')";
+	$res=mysql_query($sqlr,$conexion);
+	$valor[]=array();
+	$con=0;
+	while($r=mysql_fetch_row($res))
+	{	
+		$valor[$con][0]=$r[0]; //cuenta
+		$valor[$con][1]=$r[1]; //tipo cuenta
+		$valor[$con][2]=$r[2]; //debito
+		$valor[$con][3]=$r[3]; //credito
+		$con+=1;
+	}
+	return $valor;
+}
 ?>
