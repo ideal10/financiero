@@ -3024,14 +3024,20 @@ function buscaconcepto_sp($servicio,$tipo)
 	return $valor;
 }
 //conceptos contables en general
-function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto)
+function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto,$fecha)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");	
-	$sqlr="Select distinct conceptoscontables_det.cuenta, conceptoscontables_det.tipocuenta,conceptoscontables_det.debito,conceptoscontables_det.credito from conceptoscontables, conceptoscontables_det where conceptoscontables.tipo='$tipo' and conceptoscontables_det.tipo='$tipo' and conceptoscontables.codigo=conceptoscontables_det.codigo and conceptoscontables.codigo='$concepto' and conceptoscontables_det.codigo='$concepto' and conceptoscontables_det.modulo=$modulo and conceptoscontables_det.cc like '%$centrocosto%'";
+	$sq="select fechainicial from conceptoscontables_det where codigo='$concepto' and modulo='$modulo' and cc='$centrocosto' and tipo='$tipo' and fechainicial<'$fecha' and cuenta!='' order by fechainicial asc";
+	$re=mysql_query($sq,$conexion);
+	while($ro=mysql_fetch_assoc($re))
+	{
+		$_POST[fechacausa]=$ro["fechainicial"];
+	}
+	$sqlr="Select distinct conceptoscontables_det.cuenta, conceptoscontables_det.tipocuenta,conceptoscontables_det.debito,conceptoscontables_det.credito from conceptoscontables, conceptoscontables_det where conceptoscontables.tipo='$tipo' and conceptoscontables_det.tipo='$tipo' and conceptoscontables.codigo=conceptoscontables_det.codigo and conceptoscontables.codigo='$concepto' and conceptoscontables_det.codigo='$concepto' and conceptoscontables_det.modulo=$modulo and conceptoscontables_det.cc like '%$centrocosto%' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
 	$res=mysql_query($sqlr,$conexion);
 	//echo "<br>".$sqlr;
 	$valor[]=array();
