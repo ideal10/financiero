@@ -1,7 +1,4 @@
 <?php
-/* Cambios, Modificaciones y Actualizaciones:
-	<7-03-2016, Modifico funcion paginasnuevas(), HAFR>
-*/
 //include "comun.inc";
 //****** BLOQUEOS USUARIO Y PERIODOS
 function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf){
@@ -1549,7 +1546,7 @@ function buscaparafiscal($codigo,$cc,$sector)
 	$co=0;
 	if($sector=='PB'){$sector="publico";}
 	if($sector=='PR'){$sector="privado";}
-	$sqlr="select * from humparafiscales_det where codigo='$codigo' and cc='$cc' and sector like '%$sector%' and estado='S'";
+	$sqlr="SELECT * FROM humparafiscales_det WHERE codigo='$codigo' AND cc='$cc' AND sector LIKE '%$sector%' AND estado='S'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[6];}
 	return $valor;
@@ -1570,10 +1567,8 @@ function buscasectorpension($nomina,$tipo,$cc,$empresa)
 function buscaparafiscal2($codigo,$cc,$sector,$vigencia)
 {
 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3]))) die("no se puede conectar");
+	if(!mysql_select_db($datin[0])) die("no se puede seleccionar bd");
 	$co=0;
 	if($sector=='PB'){$sector="publico";}
 	if($sector=='PR'){$sector="privado";}
@@ -2001,13 +1996,12 @@ function buscapptovarnom($codigo,$tipo,$vigencia)
 	$co=0;
 	if($tipo=='N')
 	{
-		$sqlr="select distinct humvariables_det.concepto from humvariables_det,humvariables where humvariables_det.codigo='$codigo' and humvariables_det.codigo=humvariables.codigo and humvariables.estado='S' AND humvariables_det.vigencia=$vigencia";
+		$sqlr="SELECT DISTINCT T1.concepto FROM humvariables_det T1,humvariables T2 WHERE T1.codigo='$codigo' AND T1.codigo=T2.codigo AND T2.estado='S' AND T1.vigencia='$vigencia'";
 	}
 	if($tipo=='F' || $tipo=='SR' || $tipo=='SE' || $tipo=='PR' || $tipo=='PE')
 	{
-		$sqlr="select distinct humparafiscales_det.concepto from humparafiscales_det,humparafiscales where humparafiscales_det.codigo='$codigo' and humparafiscales_det.codigo=humparafiscales.codigo and humparafiscales.estado='S' AND humparafiscales_det.vigencia=$vigencia";
+		$sqlr="SELECT DISTINCT T1.concepto FROM humparafiscales_det T1 ,humparafiscales T2 WHERE T1.codigo='$codigo' AND T1.codigo=T2.codigo AND T1.estado='S' AND T1.vigencia='$vigencia'";
 	}
-	//echo $sqlr; 
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
@@ -3999,6 +3993,17 @@ function concepto_cuentasn($concepto,$tipo,$modulo,$centrocosto,$fecha)
 		$valor[$con][3]=$r[3]; //credito
 		$con+=1;
 	}
+	return $valor;
+}
+function buscavariablepagon($codigo,$cc,$vigencia)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
+	$co=0;
+	$sqlr="SELECT cuentapres FROM  humvariables_det WHERE codigo='$codigo' AND cc='$cc' AND vigencia='$vigencia' AND estado='S'";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
 }
 ?>
