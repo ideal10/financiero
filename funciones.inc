@@ -8,7 +8,7 @@ function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf){
 	$row=mysql_fetch_row($result);
 	return $row[0];
 }
-		
+
 function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 	$ejecucionxcuenta=Array();
 	global $linkbd;
@@ -17,12 +17,12 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 	$result=mysql_query($queryPresupuesto, $linkbd);
 
 				while($row=mysql_fetch_array($result)){
-					
+
 					$presuDefinitivo+=$row[0];
 				 }
 
 				$ejecucionxcuenta[0]=$presuDefinitivo;
-			
+
 			$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pad.tipomovimiento<>'S' AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 
 			$result=mysql_query($queryAdiciones, $linkbd);
@@ -74,10 +74,10 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 	$ejecucionxcuenta[7]=$supertavitdef;
 	$ejecucionxcuenta[8]=$totentDisponibilidad;
 
-	return $ejecucionxcuenta;		
-             
+	return $ejecucionxcuenta;
+
 	}
-		
+
 function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	global $linkbd;
 	//////////////////////////////// YA!!
@@ -142,7 +142,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$result=mysql_query($queryrsp,$linkbd);
 	$row=mysql_fetch_row($result);
 	$totrsp=$row[0];
-	
+
 	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas;
 	return $total;
 	}
@@ -176,9 +176,9 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 	global $linkbd;
 	$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
 	$result=mysql_query($queryPresupuesto, $linkbd);
-	
+
 		while($row=mysql_fetch_array($result)){
-			
+
 			$presuDefinitivo+=$row[0];
 		 }
 
@@ -194,7 +194,7 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 		}else{
 			$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N' OR D.estado='R') AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 		}
-		
+
 		$valCDP=0.0;
 		$result=mysql_query($querySalidaPresuDefi, $linkbd);
 		if(mysql_num_rows($result)!=0){
@@ -209,12 +209,12 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 			$fechar2=$vigenciari."-".$fecha2[1]."-".$fecha2[2];
 			$fechar3=$vigenciarf."-".$fecha1[1]."-".$fecha1[2];
 			$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
-			
+
 		$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND (pad.vigencia=$vigenciari OR pad.vigencia=$vigenciarf) AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') GROUP BY cuenta";
 	}else{
 		$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigencia AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND  pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 	}
-	
+
 
 	$result=mysql_query($queryAdiciones, $linkbd);
 	$totentAdicion=0.0;
@@ -241,7 +241,7 @@ function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vi
 
 		}
 
-		
+
 		$result=mysql_query($queryReducciones, $linkbd);
 		$totentReduccion=0.0;
 		$totsalReduccion=0.0;
@@ -266,7 +266,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 			$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo,pt.tipo";
 		}
 
-		
+
 
 		$presuSalida=0.0;
 		$totentTraslado=0.0;
@@ -274,7 +274,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 		$result=mysql_query($queryTraslados, $linkbd);
 		if(mysql_num_rows($result)!=0){
 			while($row=mysql_fetch_array($result)){
-			
+
 			if($row[1]=='R'){
 			$presuSalida+=$row[2];
 			$totsalTraslado+=$row[2];
@@ -323,7 +323,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					}else if(($row[$pos1]=='401') || ($row[$pos1]=='402')){
 						$totalCDPEnt-=$row[$pos];
 					}
-					
+
 				}
 				}
 		$ejecucionxcuenta[6]=$totalCDPEnt;
@@ -348,10 +348,10 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					$pos=3;
 					$pos1=4;
 				}
-				
+
 				$result=mysql_query($queryTraslados, $linkbd);
 				if(mysql_num_rows($result)!=0){
-			
+
 					while($row=mysql_fetch_array($result)){
 						if( $row[$pos1]=='201'){
 						$totalRPEnt+=$row[$pos];
@@ -359,9 +359,9 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					}else if(( $row[$pos1]=='401') || ($row[$pos1]=='402')){
 						$totalRPEnt-=$row[$pos];
 					}
-					
-					
-				
+
+
+
 				}
 				}
 	$ejecucionxcuenta[7]=$totalRPEnt;
@@ -379,41 +379,41 @@ $ejecucionxcuenta[2]=$totentReduccion;
 				}else{
 					$queryTraslados="SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2') ";
 				}
-				
+
 				$result=mysql_query($queryTraslados, $linkbd);
 				if(mysql_num_rows($result)!=0){
 					$salida=0.0;
 					while($row=mysql_fetch_array($result)){
-					
+
 					if($row[5]=='201'){
 						$totalCxPEnt+=$row[3];
 					}else if($row[5]=='401'){
 						$totalCxPEnt-=$row[3];
 					}
-					
-					
-					
+
+
+
 				}
 				}
 		$totalEgresoEnt=0.0;
-		
+
 		$queryssf="SELECT E.id_orden,SUM(ED.valor) FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND E.vigencia=$vigencia AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
-		
+
 			$result=mysql_query($queryssf, $linkbd);
 				if(mysql_num_rows($result)!=0){
 					$salida=0.0;
 					while($row=mysql_fetch_array($result)){
-					
+
 
 						$totalCxPEnt+=$row[1];
 						$totalEgresoEnt+=$row[1];
-					
-					
-					
+
+
+
 				}
 				}
-				
-		for ($i=0; $i <sizeof($arregloRP); $i++) { 
+
+		for ($i=0; $i <sizeof($arregloRP); $i++) {
 				$queryTraslados="SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
 				$result=mysql_query($queryTraslados, $linkbd);
 			if(mysql_num_rows($result)==0)
@@ -421,21 +421,21 @@ $ejecucionxcuenta[2]=$totentReduccion;
 			else{
 				while($row=mysql_fetch_array($result)){
 					$queryegreso="SELECT SUM(TEND.valor) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$row[0]." AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.tipo IN ('N','PR','SR') AND TEND.cuentap='$numCuenta' ";
-					
+					//echo $queryegreso."<br>";
 					$resultegre=mysql_query($queryegreso, $linkbd);
-					
+
 					$rowegre=mysql_fetch_array($resultegre);
-					
+
 				$totalCxPEnt+=$row[2];
 
 				}
 			}
 
 		}
-				
-		for ($i=0; $i <sizeof($arregloRP); $i++) { 
-			$queryTraslados="SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valor) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.tipo IN ('N','PR','SR') AND TEND.cuentap='$numCuenta' GROUP BY TEN.id_egreso";
-			//echo $queryTraslados;
+
+		for ($i=0; $i <sizeof($arregloRP); $i++) {
+			$queryTraslados="SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valor) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' GROUP BY TEN.id_egreso";
+			
 			$result=mysql_query($queryTraslados, $linkbd);
 		if(mysql_num_rows($result)==0)
 			echo "";
@@ -445,16 +445,16 @@ $ejecucionxcuenta[2]=$totentReduccion;
 				"concepto" => "Egreso de nomina",
 				"valor" => "$row[4]",
 				"fecha" => "$row[3]");
-			
+
 
 			}
 		}
 
 	}
-				
+
 	$ejecucionxcuenta[8]=$totalCxPEnt;
-	
-		
+
+
 				$totalEgresoSal=0.0;
 				if($regalias=='S'){
 					$fecha1=split("-",$fechaf);
@@ -467,7 +467,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 				}else{
 					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where TE.vigencia=$vigencia AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where TE.vigencia=$vigencia AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
 				}
-		
+
 				$result=mysql_query($queryTraslados, $linkbd);
 				if(mysql_num_rows($result)!=0){
 					while($row=mysql_fetch_array($result)){
@@ -477,7 +477,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 						$totalEgresoEnt-=$row[3];
 					}
 
-					
+
 
 				}
 				}
@@ -492,7 +492,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 	$sql="SELECT 1 FROM pptocuentashomologacion WHERE cuentacentral='$numCuenta' ";
 	$res=mysql_query($sql,$linkbd);
 	$num = mysql_num_rows($res);
-	
+
 	if($agregado=="S" && $num>0){
 		$arreglo=generaReporteExterno($numCuenta,$vigencia,$fechaf,$fechaf2);
 		$ejecucionxcuenta[0]=$arreglo[0];  //INICIAL
@@ -506,11 +506,11 @@ $ejecucionxcuenta[2]=$totentReduccion;
 		$ejecucionxcuenta[8]=$arreglo[8];  //CXP
 		$ejecucionxcuenta[9]=$arreglo[10];  //EGRESO
 		$ejecucionxcuenta[10]=$arreglo[11]; //SALDO
-		
+
 	}
-	
-	return $ejecucionxcuenta;	
-	
+
+	return $ejecucionxcuenta;
+
 }
 
 function generaReporteSinPagos($codcatastral,$vigusu){
@@ -666,8 +666,8 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 		$ord=$rowot[0];
 		$tot=$rowot[1];
 
-		$sqlr="select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";		
-		$res=mysql_query($sqlr,$linkbd);
+	$sqlr="select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";		
+	$res=mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_row($res))
 	{
 		$_POST[catastral]=$row[0];
@@ -691,12 +691,12 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 		$_POST[dtcuentas][]=$row[1];		 
 		$_POST[dvalores][]=$row[5];
 		$_POST[buscav]="";
-		$sqlr2="select *from tesotarifaspredial where vigencia='$vigusu' and tipo='$_POST[tipop]' and estratos='$tipopp'";
+		$sqlr2="select IF(tasa=-1,0,tasa) from tesoprediosavaluos where vigencia='$vigusu' and codigocatastral='$row[0]' ";
 		$res2=mysql_query($sqlr2,$linkbd);
 		while($row2=mysql_fetch_row($res2))
 		{
-			$_POST[tasa]=$row2[5];
-			$_POST[predial]=($row2[5]/1000)*$_POST[vavaluo];
+			$_POST[tasa]=$row2[0];
+			$_POST[predial]=($row2[0]/1000)*$_POST[vavaluo];
 			$_POST[predial]=number_format($_POST[predial],2);
 		}
 	 }
@@ -733,7 +733,8 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 		WHERE TB1.codigocatastral = '$codcatastral'
 		AND TB1.estado = 'S'
 		AND (TB1.pago = 'N' OR TB1.pago = 'P')
-		ORDER BY TB1.vigencia ASC ";						
+		ORDER BY TB1.vigencia ASC ";	
+		//echo $sqlr;
 		$res=mysql_query($sqlr,$linkbd);
 		
 		$cv=0;
@@ -746,16 +747,15 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 		{		
 			$banderapre++;
 			$otros=0; 
-			$sqlr2="select *from tesotarifaspredial where vigencia='$r[0]' and tipo='$r[5]' and estratos='$r[6]'";
-			
+			$sqlr2="select IF(tasa=-1,0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]'  ";
 			$res2=mysql_query($sqlr2,$linkbd);
 			$row2=mysql_fetch_row($res2);
 			$base=$r[2];
 		
-			$valorperiodo=$base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100);
+			$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
 
-			$tasav=$row2[5];
-			$predial=round($base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100),2);
+			$tasav=$row2[0];
+			$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
 
 			//**validacion normatividad predial *****
 			if($_POST[aplicapredial]=='S')
@@ -767,7 +767,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 				$baseant=0;		
 				$estant=$rowpr[3];
 				$baseant=$rowpr[2]+0;
-				$predialant=$baseant*($row2[5]/1000);
+				$predialant=$baseant*($rowpr[10]/1000);
 				$areaanterior=$rowpr[9];
 				if($estant=='S')
 				{	
@@ -785,7 +785,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 				else
 				{
 					$baseant=$rowpr[2]+0;
-					$predialant=$baseant*($row2[5]/1000);
+					$predialant=$baseant*($rowpr[10]/1000);
 				}
 				if ($baseant>0)
 				{
@@ -821,7 +821,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 					$totalintereses=0; 
 					$sidescuentos=0;
 				}
-				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del año 
+				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del aÃ±o 
 				{
 			
 					$fechaini=mktime(0,0,0,1,1,$r[0]);
@@ -831,7 +831,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 					$diasd=floor($diasd);
 					$totalintereses=0; 
 				}
-				else //Si se cuentan los dias desde el principio del año 
+				else //Si se cuentan los dias desde el principio del aÃ±o 
 				{
 					
 					$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
@@ -864,7 +864,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 					$tdescuentos+=round(($predial)*$pdescuento,0);
 					
 				}
-				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del año 
+				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del aÃ±o 
 				{
 				
 					$fechaini=mktime(0,0,0,1,1,$r[0]);
@@ -874,7 +874,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 					$diasd=floor($diasd);
 					$totalintereses=0; 
 				}
-				else //Si se cuentan los dias desde el principio del año 
+				else //Si se cuentan los dias desde el principio del aÃ±o 
 				{
 					
 					$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
@@ -972,6 +972,7 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 				}
 				else{$varcol=$co;$clihis=""; $titvig="";}
 			}
+			
 			if($r[3]=="N")
 			{
 				$tipopredio=$_POST[tipop];
@@ -987,7 +988,8 @@ function generaReporteSinPagos($codcatastral,$vigusu){
 									   "iambiental" => $intereses[1],
 									   "descuentos" => $tdescuentos,
 									   "total" => $totalpagar,
-									   "tipopredio" => $tipopredio);
+									   "tipopredio" => $tipopredio,
+									   "vigencia" => $r[0]);
 		
 			}
 		}
@@ -1004,7 +1006,7 @@ function bloqueos($usuario,$fechadoc)
 	$sqlr="Select count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechadoc'  AND dom.valor_inicial =  '$usuario' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;	
+	return $valor;
 }
 function vigencia_usuarios($usuario)
  {
@@ -1016,7 +1018,7 @@ function vigencia_usuarios($usuario)
 	$sqlr="Select dom.tipo From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_inicial =  '".$usuario."'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;	
+	return $valor;
 }
 //****** cuentas contables ***
 function buscacuentacont($cuenta)
@@ -1072,8 +1074,8 @@ $sqlr="select porcentaje from tesogastos_det where codigo='$gasto'";
 //echo $sqlr;
 $res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res))
-	{ 
-	 $valor=$r[0];	
+	{
+	 $valor=$r[0];
 	}
 return $valor;
 }
@@ -1124,7 +1126,7 @@ function codifica($cadena,$cadena2)
  	for ($x=0;$x<$tam;$x++)
   	{
 		$asci=  abs(((ord(substr($cadena,$x,1))+ord(substr($cadena2,$con,1)))));
-		$asci=abs($asci-255);	
+		$asci=abs($asci-255);
    		$nuevacadena.=chr($asci);
     	if($con<($tam2-1)){$con+=1;}
   	 	else{$con=0;}
@@ -1139,11 +1141,11 @@ function decodifica($cadena,$cadena2)
 	$nuevacadena='';
  	for ($x=0;$x<$tam;$x++)
   	{
-		$asci=abs(ord(substr($cadena,$x,1))-255);  
+		$asci=abs(ord(substr($cadena,$x,1))-255);
 		$asci=abs($asci-ord(substr($cadena2,$con,1)));
    		$nuevacadena.=chr($asci);
       	if($con<$tam2-1){$con+=1;}
-   		else{$con=0;}  
+   		else{$con=0;}
   	}
  	return $nuevacadena;
 }
@@ -1156,11 +1158,11 @@ function software()
 	die("no se puede seleccionar bd");
   	$sqlr="select * from admcon where  id=1 ";
 	$res=mysql_query($sqlr,$conexion);
-	$fec=date("d/m/Y"); 
+	$fec=date("d/m/Y");
 	while ($row =mysql_fetch_row($res)){$f1=$row[1];$f2=$row[2];$cadena2=$row[3];$estado=$row[4];}
 	if($estado=='N')
 	{
-		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	
+		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");
 	}
 	if($estado=='A')
 	{
@@ -1168,14 +1170,14 @@ function software()
 	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec,$fecha);
 	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
 	 	$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
-	 	$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	 
+	 	$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 	 	if(($fechafin-$fechactual)<0)
 	  	{
 	   		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");
 	   		$sqlr='UPDATE  admcon SET estado="N", where  id=1 ';
 			mysql_query($sqlr,$conexion);
 	   	}
-		$resultado=codifica($cadena,$cadena2);  
+		$resultado=codifica($cadena,$cadena2);
 	}
  }
 //**** busca centro costo
@@ -1212,7 +1214,7 @@ $res=mysql_query($sqlr,$conexion);
 	 $valor2=$r[1];
 	 $co+=1;
 	}
-  $nombre=$valor2; 
+  $nombre=$valor2;
   return $nombre;
 }
 //***** busca cuentas presupuestales
@@ -1235,7 +1237,7 @@ $res=mysql_query($sqlr,$conexion);
 	 $valor2=$r[1];
 	 $co+=1;
 	}
-  $nombre=$valor2; 
+  $nombre=$valor2;
 return $nombre;
 }
 // busca si existe una cuenta
@@ -1287,7 +1289,7 @@ function existecuentain($cuenta)
 	else{$nombre="";}
 	return $nombre;
 }
-// busca si la cuenta es auxiliar o no 
+// busca si la cuenta es auxiliar o no
 function mayaux($cuenta)
 {
 	$datin=datosiniciales();
@@ -1375,7 +1377,7 @@ function anularprediales($fecha)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
  	die("no se puede conectar");
   	if(!mysql_select_db($datin[0]))
-  	die("no se puede seleccionar bd"); 
+  	die("no se puede seleccionar bd");
 	$sqlr="Select *  From dominios dom where dom.nombre_dominio = 'FECHA_LIMITE_MODIFICA_DOC'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$fecha2=$r[0];}
@@ -1398,7 +1400,7 @@ function anularprediales($fecha)
   		$sqlr="update comprobante_det set debito=0,credito=0 where tipo_comp=2 and numerotipo=$r[0]";
   		mysql_query($sqlr,$conexion);
 	}*/
-	//echo "CONSULTA".$sqlr;  
+	//echo "CONSULTA".$sqlr;
  }
 //*********
 function buscaciiu($cuenta)
@@ -1529,7 +1531,7 @@ function buscaccnomina($tercero)
 	$sqlr="
 	SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
 	FROM hum_funcionarios T1
-	WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') 
+	WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
 	GROUP BY T1.codfun
 	ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 	$res=mysql_query($sqlr,$conexion);
@@ -1745,33 +1747,33 @@ function buscaconciliacion_fecha($idconc,$fechaini,$fechafin)
 	return $valor;
 }
 //***ultimo dia de un mes
-function ultimodia($anho,$mes){ 
-   if (((fmod($anho,4)==0) and (fmod($anho,100)!=0)) or (fmod($anho,400)==0)) {$dias_febrero = 29; } 
-   else {$dias_febrero = 28;} 
+function ultimodia($anho,$mes){
+   if (((fmod($anho,4)==0) and (fmod($anho,100)!=0)) or (fmod($anho,400)==0)) {$dias_febrero = 29; }
+   else {$dias_febrero = 28;}
    switch($mes)
-   { 
-       case 1: return 31; break; 
-       case 2: return $dias_febrero; break; 
-       case 3:  return 31; break; 
-       case 4: return 30; break; 
-       case 5: return 31; break; 
-       case 6:  return 30; break; 
-       case 7:  return 31; break; 
-       case 8:  return 31; break; 
-       case 9:  return 30; break; 
-       case '01': return 31; break; 
-       case '02': return $dias_febrero; break; 
-       case '03' :  return 31; break; 
-       case '04' :  return 30; break; 
-       case '05' : return 31; break; 
-       case '06' :  return 30; break; 
-       case '07' : return 31; break; 
-       case '08':  return 31; break; 
-       case '09':  return 30; break; 
-       case 10: return 31; break; 
-       case 11: return 30; break; 
-       case 12: return 31; break; 
-   } 
+   {
+       case 1: return 31; break;
+       case 2: return $dias_febrero; break;
+       case 3:  return 31; break;
+       case 4: return 30; break;
+       case 5: return 31; break;
+       case 6:  return 30; break;
+       case 7:  return 31; break;
+       case 8:  return 31; break;
+       case 9:  return 30; break;
+       case '01': return 31; break;
+       case '02': return $dias_febrero; break;
+       case '03' :  return 31; break;
+       case '04' :  return 30; break;
+       case '05' : return 31; break;
+       case '06' :  return 30; break;
+       case '07' : return 31; break;
+       case '08':  return 31; break;
+       case '09':  return 30; break;
+       case 10: return 31; break;
+       case 11: return 30; break;
+       case 12: return 31; break;
+   }
 }
 function buscacomprobante($tipocomp)
 {
@@ -1810,14 +1812,14 @@ function pptovalor($cuentap,$mes,$vigencia)
 	$sqlr="select pptorecibocajappto.valor, pptorecibocajappto.idrecibo from pptorecibocajappto, tesoreciboscaja where pptorecibocajappto.cuenta='$cuentap' AND tesoreciboscaja.id_recibos=pptorecibocajappto.idrecibo and pptorecibocajappto.vigencia='".$vigencia."' and MONTH(tesoreciboscaja.fecha)='$mes' and tesoreciboscaja.estado<>'N' ORDER BY pptorecibocajappto.idrecibo";
 	echo "<br>re:".$sqlr;
  	$res=mysql_query($sqlr,$conexion);
- 	$valor=0;		 
+ 	$valor=0;
  	while ($row =mysql_fetch_row($res)){$valor+=$row[0];}
 	//RETENCIONES
 	$sqlr="select pptoretencionpago.valor,pptoretencionpago.idrecibo from pptoretencionpago, tesoegresos where pptoretencionpago.cuenta='$_POST[cuenta]' AND tesoegresos.id_egreso=pptoretencionpago.idrecibo and pptoretencionpago.vigencia='".$vigencia."' and MONTH(tesoegresos.fecha)='$mes' and tesoegresos.estado<>'N' ORDER BY pptoretencionpago.idrecibo";
 	echo "v:$valor<br>ret:".$sqlr;
  	$res=mysql_query($sqlr,$conexion);
  	while ($row =mysql_fetch_row($res)){$valor+=$row[0];}
- 	//****INGRESOS TRANSFERENCIAS 
+ 	//****INGRESOS TRANSFERENCIAS
  	$sqlr="select pptoingtranppto.valor,pptoingtranppto.idrecibo from pptoingtranppto, tesorecaudotransferencia where pptoingtranppto.cuenta='$_POST[cuenta]' AND tesorecaudotransferencia.id_recaudo=pptoingtranppto.idrecibo and pptoingtranppto.vigencia='".$vigencia."' and MONTH(tesorecaudotransferencia.fecha) ='$mes' and tesorecaudotransferencia.estado<>'N'   ORDER BY pptoingtranppto.idrecibo";
  	echo "v:$valor<br>ing:".$sqlr;
   	$res=mysql_query($sqlr,$conexion);
@@ -1887,21 +1889,21 @@ function diferenciamesesfechas($fechainicial,$fechafinal)
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
 	$dif=$fechaf-$fechai;
-	$meses=floor($dif/(30*24*60*60));	
-	$meses=($yearf-$yeari)*12+($mesesf-$mesesi);	  
+	$meses=floor($dif/(30*24*60*60));
+	$meses=($yearf-$yeari)*12+($mesesf-$mesesi);
  	return $meses;
 }
 function dias_transcurridos($fecha_i,$fecha_f)
 {
 	$dias	= (strtotime($fecha_i)-strtotime($fecha_f))/86400;
-	$dias 	= abs($dias); $dias = floor($dias);		
+	$dias 	= abs($dias); $dias = floor($dias);
 	return $dias;
 }
 function sumamesesfecha($fechainicial,$meses)
  {
 	$fechaf=date("Y-m-d",strtotime("$fechainicial+$meses months"));
 	return $fechaf;
- } 
+ }
  function diferenciamesesfechas_f2($fechainicial,$fechafinal)
  {
 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fechainicial,$fecha);
@@ -1913,8 +1915,8 @@ function sumamesesfecha($fechainicial,$meses)
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
 	$dif=$fechaf-$fechai;
-	$meses=floor($dif/(30*24*60*60));	
-	$meses=($yearf-$yeari)*12+($mesesf-$mesesi);	  
+	$meses=floor($dif/(30*24*60*60));
+	$meses=($yearf-$yeari)*12+($mesesf-$mesesi);
 	return $dif;
  }
  function diferenciamesesfechas_f3($fechainicial,$fechafinal)
@@ -1928,12 +1930,12 @@ function sumamesesfecha($fechainicial,$meses)
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
 	$dif=$fechaf-$fechai;
-	$meses=floor($dif/(30*24*60*60));	
-	$meses=($yearf-$yeari)*12+($mesesf-$mesesi);	  
+	$meses=floor($dif/(30*24*60*60));
+	$meses=($yearf-$yeari)*12+($mesesf-$mesesi);
 	return $dif;
  }
 //******BUSCAR FUENTES DE RECURSOS PRESUPUESTALES
-function buscafuenteppto($rubro,$vigencia) 
+function buscafuenteppto($rubro,$vigencia)
 {
 
 	$datin=datosiniciales();
@@ -1947,7 +1949,7 @@ function buscafuenteppto($rubro,$vigencia)
 	$row=mysql_fetch_row($res);
 	$ind=$row[0];
 	//****clasificacion
-	$criterio="and (pptocuentas.vigencia=".$vigencia." or  pptocuentas.vigenciaf=$vigencia)";	
+	$criterio="and (pptocuentas.vigencia=".$vigencia." or  pptocuentas.vigenciaf=$vigencia)";
 	if ($ind=='funcionamiento')
 		//$sqlr="select pptocuentas.futfuentefunc,pptocuentaspptoinicial.saldos,pptofutfuentefunc.nombre from pptocuentas,pptocuentaspptoinicial,pptofutfuentefunc where pptocuentas.vigencia=$vigusu and pptocuentas.cuenta='$rubro' and pptocuentas.cuenta=pptocuentaspptoinicial.cuenta and pptocuentas.futfuentefunc=pptofutfuentefunc.codigo ".$criterio;
 		$sqlr="select distinct pptocuentas.futfuentefunc,pptofutfuentefunc.nombre from pptocuentas,pptofutfuentefunc where pptocuentas.cuenta='$rubro' and pptocuentas.futfuentefunc=pptofutfuentefunc.codigo ".$criterio;
@@ -1960,7 +1962,7 @@ function buscafuenteppto($rubro,$vigencia)
     if($row[1]!='' || $row[1]!=0)
 	{
 	$recurso=$row[0].'_'.$row[1];
-	} 
+	}
 	if($ind=='sgr-gastos'){
 		$sql="SELECT pf.nombre FROM pptocuentas_fuen_regalias AS pr,pptofutfuentesgr AS pf WHERE pr.cuenta='$rubro' AND (pr.vigenciai='$vigencia' OR pr.vigenciaf='$vigencia' ) AND pf.codigo=pr.fuente ";
 		$res=mysql_query($sql,$conexion);
@@ -1970,7 +1972,7 @@ function buscafuenteppto($rubro,$vigencia)
 	//echo $sqlr;
 	return $recurso;
 }//****** funcion de busqueda de sector empleado pension
- 
+
 function buscasector($cedulausu,$prenom)
 {
 	$datin=datosiniciales();
@@ -1978,13 +1980,13 @@ function buscasector($cedulausu,$prenom)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	$sqlr="SELECT fondopensionestipo FROM hum_prenomina_det WHERE documefun='$cedulausu' AND codigo=$prenom"; 
+	$sqlr="SELECT fondopensionestipo FROM hum_prenomina_det WHERE documefun='$cedulausu' AND codigo=$prenom";
 	$res=mysql_query($sqlr,$conexion);
 	$row=mysql_fetch_row($res);
 	$sector=$row[0];
 	return $sector;
 }
- 
+
 //***** NOMINA BUSCAR VARIABLE
 function buscapptovarnom($codigo,$tipo,$vigencia)
 {
@@ -2006,7 +2008,7 @@ function buscapptovarnom($codigo,$tipo,$vigencia)
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
 }
-//**** 
+//****
 function buscapptovarnom_ppto($codigo,$tipo,$cc,$vigencia)
 {
 	$datin=datosiniciales();
@@ -2112,12 +2114,12 @@ function buscatercero_cta($tercero)
 	$sqlr="select * from terceros_cuentasban where cedulanit='$tercero' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$nombre=$r[1];}
-	return $nombre;	
+	return $nombre;
 }
 // INICIO CARGA MENU DESPLEGABLE
 function menu_desplegable($modulo)
 {
-																	 
+
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
@@ -2131,7 +2133,7 @@ function menu_desplegable($modulo)
 	if ( strpos($nombre_archivo, '/') !== FALSE )
   	$nombre_archivo = array_pop(explode('/', $nombre_archivo));
 	echo '<td colspan="3"> <div class="divmenu">';
-	switch ($modulo) 
+	switch ($modulo)
 	{
 		case "plan":
 			echo ('
@@ -2290,7 +2292,7 @@ function menu_desplegable($modulo)
 						<a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a>
 					</li>
 				</ul>');
-		   
+
 			break;
 		case "teso":
 			echo('
@@ -2419,23 +2421,23 @@ function menu_desplegable($modulo)
 					</li>
 					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION[cedulausu]).'</a></li>');
 
-														 
-		 
-		
 
-   
-																																																	   
-										
-										
-										
-										
-										
-										
-			  
 
-		 
-		
-			 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			break;
@@ -2550,7 +2552,7 @@ function menu_desplegable($modulo)
 			break;
 		case "inve":
 			echo ('
-					<ul class="navmenu">	
+					<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
 						$estilos=ajustar_menu($_SESSION[linksetin][1]);
@@ -2603,7 +2605,7 @@ function cuadro_titulos()
 	$sqlr="SELECT * FROM interfaz01 ";
     $resp = mysql_query($sqlr,$conexion);
 	$ntr = mysql_num_rows($resp);
-	$row =mysql_fetch_row($resp);	
+	$row =mysql_fetch_row($resp);
 	if($ntr==0)
 	{
 		$ttlema="Ingresar Lema de la Entidad";
@@ -2652,7 +2654,7 @@ function cuadro_titulos()
 			</tr>
 		</table>
 	</td>";
-    
+
     echo('
 	<td style="margin-left:0px;padding-left:0px ">
 		<table class="inicio" style="width:100%;margin-left:0px;padding-left:0px">
@@ -2670,8 +2672,8 @@ function cuadro_titulos()
 				<td>'.' '.date ( "h:i:s" , $hora ).'</td>
 			</tr>
 		</table>
-	</td>'); 
-	
+	</td>');
+
 }
 //FIN CARGA CUADRO DE TITULOS
 //****BUSQUEDA RECURSIVA
@@ -2685,27 +2687,27 @@ function buscaplan($padre,$prioridad,$minimaprioridad,$color,$color2)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	//echo "<tr class=$color><td>$padre</td><td>$row[1]</td><td ><a href='plan-editaplandesarrollo.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";		
+	//echo "<tr class=$color><td>$padre</td><td>$row[1]</td><td ><a href='plan-editaplandesarrollo.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
 	$sqlr="Select distinct *from presuplandesarrollo where padre like '$padre'";
 	$resp2 = mysql_query($sqlr,$conexion);
 	//echo "<br>$sqlr";
-	while ($row=mysql_fetch_row($resp2)) 
-    {	
+	while ($row=mysql_fetch_row($resp2))
+    {
 		/*$sqlr="Select distinct *from presuplandesarrollo where codigo=$padre";
 		$resp3 = mysql_query($sqlr,$conexion);
-		$fila=mysql_fetch_row($resp3); 	
+		$fila=mysql_fetch_row($resp3);
 		*/
 		if($minimaprioridad==$row[5]){$clase="file";$vinculo="plan-indicadores.php";}
 		else{$clase="folder";$vinculo="plan-indicadores.php";}
 		$aux=$color;
 		$color=$color2;
-		$color2=$aux; 
-		echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[5]'><img src='imagenes/ver.png' ></a></span>";	
+		$color2=$aux;
+		echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[5]'><img src='imagenes/ver.png' ></a></span>";
 		$aux=$color;
 		$color=$color2;
 		$color2=$aux;
 		if($row){buscaplan($row[0],$row[5],$minimaprioridad,$color,$color2);echo "</li></ul>";}
-    }	
+    }
 }
 function buscaplanedit($padre,$prioridad,$minimaprioridad,$color,$color2)
  {
@@ -2717,27 +2719,27 @@ function buscaplanedit($padre,$prioridad,$minimaprioridad,$color,$color2)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	//echo "<tr class=$color><td>$padre</td><td>$row[1]</td><td ><a href='plan-editaplandesarrollo.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";		
+	//echo "<tr class=$color><td>$padre</td><td>$row[1]</td><td ><a href='plan-editaplandesarrollo.php?idproceso=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
 	$sqlr="Select distinct *from presuplandesarrollo where padre like '$padre'";
 	$resp2 = mysql_query($sqlr,$conexion);
 	//echo "<br>$sqlr";
-	while ($row=mysql_fetch_row($resp2)) 
-    {	
+	while ($row=mysql_fetch_row($resp2))
+    {
 		/*$sqlr="Select distinct *from presuplandesarrollo where codigo=$padre";
 		$resp3 = mysql_query($sqlr,$conexion);
-		$fila=mysql_fetch_row($resp3); 	
+		$fila=mysql_fetch_row($resp3);
 		*/
 		if($minimaprioridad==$row[5]){$clase="file";$vinculo="plan-editaplandesarrollo.php";}
 		else{$clase="folder";	$vinculo="plan-editaplandesarrollo.php";}
 		$aux=$color;
 		$color=$color2;
-		$color2=$aux; 
-		echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[5]'><img src='imagenes/ver.png' ></a></span>";	
+		$color2=$aux;
+		echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[5]'><img src='imagenes/ver.png' ></a></span>";
 		$aux=$color;
 		$color=$color2;
 		$color2=$aux;
 		if($row){buscaplanedit($row[0],$row[5],$minimaprioridad,$color,$color2);echo "</li></ul>";}
-    }	
+    }
 }
 //***
 function buscavariable_pd($codigo,$vigenciai,$vigenciaf)
@@ -2750,14 +2752,14 @@ function buscavariable_pd($codigo,$vigenciai,$vigenciaf)
 	$sqlr="Select distinct *from presuplandesarrollo where codigo like '$codigo' and vigencia=$vigenciai and vigenciaf=$vigenciaf";
 	$resp2 = mysql_query($sqlr,$conexion);
 	$variable=array();
-	while ($row=mysql_fetch_row($resp2)) 
-    {	
+	while ($row=mysql_fetch_row($resp2))
+    {
 		$variable[0]=$row[0];
 		$variable[1]=$row[1];
 		$variable[2]=$row[5];
 		$variable[3]=$row[2];
 	}
-	return $variable;	
+	return $variable;
 }
 function tipos_pd($tipo)
 {
@@ -2769,7 +2771,7 @@ function tipos_pd($tipo)
 	$sqlr="select *from dominios where nombre_dominio='PLAN_DESARROLLO' and VALOR_INICIAL=$tipo order by VALOR_INICIAL";
 	$resp2 = mysql_query($sqlr,$conexion);
 	while ($row=mysql_fetch_row($resp2)){$variable=$row[1];}
-	return $variable;	
+	return $variable;
 }
 //***
 function buscaestrato_servicios($codigo)
@@ -2793,7 +2795,7 @@ function buscaclienteserv($documento)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select terceros_servicios.cedulanit from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.consecutivo='$documento'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$nombre=$r[0];}
@@ -2805,7 +2807,7 @@ function buscaclienteserv2($codigo)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select terceros_servicios.consecutivo from terceros, terceros_servicios where terceros.cedulanit=terceros_servicios.cedulanit and terceros_servicios.cedulanit='$codigo'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$nombre=$r[0];}
@@ -2819,11 +2821,11 @@ function buscaclienteserv3($codigo)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select t.razonsocial,t.apellido1,t.apellido2,t.nombre1,t.nombre2 from terceros t, servclientes sc where sc.terceroactual=t.cedulanit and sc.codigo='$codigo'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res))
-	{	
+	{
 		if($r[0]==""){$nombre[0]=$r[1].' '.$r[2].' '.$r[3].' '.$r[4];}
 		else{$nombre[0]=$r[0];}
 	}
@@ -2840,11 +2842,11 @@ function buscasubsidio_valor($servicio,$estrato,$tipoliquida, $valormed)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	if($tipoliquida==1)
 	$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and 	servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and  servsubsidios_det.estado='S'";
 	if($tipoliquida==2)
-	$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and '$valormed' between servsubsidios_det.rango2 and servsubsidios_det.rango2 and  servsubsidios_det.estado='S' ";	
+	$sqlr="select servsubsidios_det.valor from servsubsidios,servsubsidios_det where servsubsidios.codigo=servsubsidios_det.codigo and servsubsidios.codservicio='$servicio' and servsubsidios_det.estrato='$estrato' and '$valormed' between servsubsidios_det.rango2 and servsubsidios_det.rango2 and  servsubsidios_det.estado='S' ";
 	$res=mysql_query($sqlr,$conexion);
 	$valor=0;
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
@@ -2856,11 +2858,11 @@ function buscadescuento_valor($servicio,$estrato,$tipoliquida, $valormed)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	if($tipoliquida==1)
 		$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servdescuentos.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and  servdescuentos_det.estado='S'";
 	if($tipoliquida==2)
-		$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servsubsidios.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and '$valormed' between servdescuentos_det.rango2 and servdescuentos_det.rango2 and  servdescuentos_det.estado='S' ";	
+		$sqlr="select servdescuentos_det.valor from servdescuentos,servdescuentos_det where servsubsidios.codigo=servdescuentos_det.codigo and servdescuentos.codservicio='$servicio' and servdescuentos_det.estrato='$estrato' and '$valormed' between servdescuentos_det.rango2 and servdescuentos_det.rango2 and  servdescuentos_det.estado='S' ";
 	$res=mysql_query($sqlr,$conexion);
 	$valor=0;
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
@@ -2872,11 +2874,11 @@ function buscatarifa_valor($servicio,$estrato,$tipoliquida, $valormed)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	if($tipoliquida==1)
 		$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and  servtarifas_det.estado='S'";
 	if($tipoliquida==2)
-		$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and '$valormed' between servtarifas_det.rango2 and servtarifas_det.rango2 and  servtarifas_det.estado='S' ";	
+		$sqlr="select servtarifas_det.valor, servtarifas_det.valorcf from servtarifas,servtarifas_det where servtarifas.codigo=servtarifas_det.codigo and servtarifas.codservicio='$servicio' and servtarifas_det.estrato='$estrato' and '$valormed' between servtarifas_det.rango2 and servtarifas_det.rango2 and  servtarifas_det.estado='S' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
 	return $valor;
@@ -2887,11 +2889,11 @@ function buscacontribucion_valor($servicio,$estrato,$tipoliquida,$valormed)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	if($tipoliquida==1)
 		$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigo=servcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and  servcontribuciones_det.estado='S'";
 	if($tipoliquida==2)
-		$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigoservcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and '$valormed' between servcontribuciones_det.rango2 and servcontribuciones_det.rango2 and  servcontribuciones_det.estado='S' ";	
+		$sqlr="select servcontribuciones_det.valor from servcontribuciones,servcontribuciones_det where servcontribuciones.codigoservcontribuciones_det.codigo and servcontribuciones.codservicio='$servicio' and servcontribuciones_det.estrato='$estrato' and '$valormed' between servcontribuciones_det.rango2 and servcontribuciones_det.rango2 and  servcontribuciones_det.estado='S' ";
 	$res=mysql_query($sqlr,$conexion);
 	$valor=0;
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
@@ -2903,7 +2905,7 @@ function mostrarservicios($cliente)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select servicio from  terceros_servicios where  terceros_servicios.estado='S' and terceros_servicios.consecutivo='$cliente' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor.=" ".$r[0];}
@@ -2915,7 +2917,7 @@ function buscaservicio_liquida($servicio)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select tipo_liqui from  servservicios where  servservicios.codigo='$servicio' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
@@ -2927,7 +2929,7 @@ function buscaservicio_cc($servicio)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select cc from  servservicios where  servservicios.codigo='$servicio' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
@@ -2935,7 +2937,7 @@ function buscaservicio_cc($servicio)
 }
 function buscamedicion($servicio,$medidor,$cliente)
 {
- 
+
 }
 function buscasaldoanterior($servicio,$cliente)
 {
@@ -2943,7 +2945,7 @@ function buscasaldoanterior($servicio,$cliente)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$valor=0;
 	$c=0;
 	//$sqlr="select codigo from  servliquidaciones, servliquidaciones_det where  servliquidaciones.estado='S' and servliquidaciones.codusuario='$cliente' and servliquidaciones.id_liquidacion=servliquidaciones_det.id_liquidacion and servliquidaciones_det.servicio='$servicio'";
@@ -2955,7 +2957,7 @@ function buscasaldoanterior($servicio,$cliente)
 						ORDER BY sn.id_liquidacion DESC)SUB	";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res))
-	{	
+	{
 		if($r[4]=='S'){$valor=$r[0];}
 		else{$c+=1;exit;}
 	}
@@ -2965,9 +2967,9 @@ function buscasaldoanterior($servicio,$cliente)
 		//echo "<br>sw: ".$sqlr;
 		$resp=mysql_query($sqlr,$conexion);
 		while($rowEmp =mysql_fetch_row($resp)){$valor=	$rowEmp[0];}
-		//echo "suma: ".$valor;	
+		//echo "suma: ".$valor;
 	}
-	return $valor;		 
+	return $valor;
 }
 function buscarmedidor($cliente)
 {
@@ -2975,11 +2977,11 @@ function buscarmedidor($cliente)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select codigo from  servmedidores where  servmedidores.estado='S' and servmedidores.cliente='$cliente' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;		
+	return $valor;
 }
 function buscarmedidor_servicios($cliente)
 {
@@ -2987,13 +2989,13 @@ function buscarmedidor_servicios($cliente)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select servicio from  servmedidores_servicios where  servmedidores_servicios.estado='S' and servmedidores_servicios.codigo='$cliente' ";
 	$res=mysql_query($sqlr,$conexion);
 	$valor=' ';
 	while($r=mysql_fetch_row($res))
 	{$valor.=$r[0]." ";}
-	return $valor;		
+	return $valor;
 }
 function buscaconcepto_sp($servicio,$tipo)
 {
@@ -3001,7 +3003,7 @@ function buscaconcepto_sp($servicio,$tipo)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	switch ($tipo)
 	{
 		case 'TR':  //tarifas
@@ -3024,7 +3026,7 @@ function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto,$fecha)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sq="select fechainicial from conceptoscontables_det where codigo='$concepto' and modulo='$modulo' and cc='$centrocosto' and tipo='$tipo' and fechainicial<'$fecha' and cuenta!='' order by fechainicial asc";
 	$re=mysql_query($sq,$conexion);
 	while($ro=mysql_fetch_assoc($re))
@@ -3037,7 +3039,7 @@ function concepto_cuentas($concepto,$tipo,$modulo,$centrocosto,$fecha)
 	$valor[]=array();
 	$con=0;
 	while($r=mysql_fetch_row($res))
-	{	
+	{
 	$valor[$con][0]=$r[0]; //cuenta
 	$valor[$con][1]=$r[1]; //tipo cuenta
 	$valor[$con][2]=$r[2]; //debito
@@ -3053,11 +3055,11 @@ function buscarareatrabajo($idarea)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	$sqlr="select nombrearea from  planacareas where   planacareas.codarea='$idarea' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;		
+	return $valor;
 }
 
 //**** buscar datos de cualquier dominio
@@ -3067,7 +3069,7 @@ function buscar_dominio($dominio,$valini,$valfin,$tipo,$varsalida)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
+	die("no se puede seleccionar bd");
 	if($valini==NULL){$cond1=" and (valor_inicial is NULL or valor_inicial='')";}
 	else{$cond1=" and  valor_inicial = '$valini'";}
 	if($valfin==NULL){$cond2=" and (valor_final is NULL or valor_final='')";}
@@ -3077,24 +3079,24 @@ function buscar_dominio($dominio,$valini,$valfin,$tipo,$varsalida)
 	$sqlr="select $varsalida from  dominios where nombre_dominio='$dominio' $cond1 $cond2 $cond3 ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
-	return $valor;	
+	return $valor;
 }
 function buscar_empleado($documento,$campo)
 {
 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))	
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");		
+	die("no se puede seleccionar bd");
 	if($campo == NULL || $campo>1)
 	$campo=0;
 	$crit2=" and t.cedulanit like '%$documento%' ";
 	$sqlr='SELECT concat(t.nombre1," ",t.nombre2," ",t.apellido1," ",t.apellido2), pl.nombrecargo, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado="S" AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo'.$crit1.$crit2.' order by t.apellido1, t.apellido2, t.nombre1, t.nombre2';
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[$campo];}
-	return $valor;	
+	return $valor;
 }
-//***** genera semaforo 
+//***** genera semaforo
 function  semaforo($estadofase)
 {
 	switch ($estadofase)
@@ -3115,7 +3117,7 @@ function busca_cdpcontrato($cdp,$vigencia,$tipodoc)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	$valor=array();		
+	$valor=array();
 	$sqlr="select proceso from contrasolicitudcdpppto where vigencia='$vigencia' and tipodoc='$tipodoc' and ndoc=$cdp";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$proceso=$r[0];}
@@ -3127,29 +3129,29 @@ function busca_cdpcontrato($cdp,$vigencia,$tipodoc)
 
 	//echo $sqlr;
 	$sqlr="select numcontrato,contratista from contracontrato where vigencia='$vigencia'  and numcontrato=$contrato";
-	$res=mysql_query($sqlr,$conexion);	
+	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res))
 	{
 	$valor[0]=$r[0];
 	$valor[1]=$r[1];
 	}
 	//echo $sqlr;
-	return $valor;	
+	return $valor;
 }
 //**Inicio copiar carpeta con todo el contenido
-function full_copy( $source, $target ) 
+function full_copy( $source, $target )
 {
-	if ( is_dir( $source ) ) 
-	{ 
-		@mkdir( $target ); 
-		$d = dir( $source ); 
-		while ( FALSE !== ( $entry = $d->read() ) ) 
-		{ 
-			if ( $entry == '.' || $entry == '..' ) { continue;} 
-			$Entry = $source . '/' . $entry; 
-			if ( is_dir( $Entry ) ){full_copy( $Entry, $target . '/' . $entry ); continue;} 
-			copy( $Entry, $target . '/' . $entry ); 
-		} 
+	if ( is_dir( $source ) )
+	{
+		@mkdir( $target );
+		$d = dir( $source );
+		while ( FALSE !== ( $entry = $d->read() ) )
+		{
+			if ( $entry == '.' || $entry == '..' ) { continue;}
+			$Entry = $source . '/' . $entry;
+			if ( is_dir( $Entry ) ){full_copy( $Entry, $target . '/' . $entry ); continue;}
+			copy( $Entry, $target . '/' . $entry );
+		}
 		$d->close();
 	}
 	else {copy( $source, $target );}
@@ -3164,8 +3166,8 @@ function comprimir($ruta, $zip_salida, $handle = false, $recursivo = false)
 	}
 	if(is_dir($ruta))
 	{
-		$ruta = dirname($ruta.'/arch.ext'); 
-		$handle->addEmptyDir($ruta); 
+		$ruta = dirname($ruta.'/arch.ext');
+		$handle->addEmptyDir($ruta);
 		foreach(glob($ruta.'/*') as $url){comprimir($url, $zip_salida, $handle, true);}
 	}
 	else{$handle->addFile($ruta);}
@@ -3175,17 +3177,17 @@ function comprimir($ruta, $zip_salida, $handle = false, $recursivo = false)
 function descomprimir($ruta)
 {
 	$zip = new ZipArchive;
-	if ($zip->open($ruta.".zip") === TRUE) 
+	if ($zip->open($ruta.".zip") === TRUE)
 	{
 		$zip->extractTo(getcwd()."/");
 		$zip->close();
-	} 
+	}
 }
 //**mirar icono del archivo
 function traeico($archivo)
 {
 	$ext=explode(".",$archivo);
-	switch (strtoupper($ext[1])) 
+	switch (strtoupper($ext[1]))
 	{
 		case "":
 			$icono='<img style="width:17px; height:17px" src="imagenes/tipodoc/sinarch.png" title="Sin Archivo">';
@@ -3216,7 +3218,7 @@ function traeico($archivo)
 			break;
 		default:
 			$icono='<img style="width:20px" src="imagenes/tipodoc/unknown.png" title="Desconocido">';
-		
+
 	}
 	return $icono;
 }
@@ -3244,8 +3246,8 @@ function buscaproductos($padre,$prioridad,$minimaprioridad,$color,$color2)
 	die("no se puede seleccionar bd");
 	$sqlr="Select distinct *from productospaa where padre like '$padre'";
 	$resp2 = mysql_query($sqlr,$conexion);
-	while ($row=mysql_fetch_row($resp2)) 
-    {	
+	while ($row=mysql_fetch_row($resp2))
+    {
 		switch($row[2])
 		{
 			case "2":
@@ -3269,29 +3271,29 @@ function buscaproductos($padre,$prioridad,$minimaprioridad,$color,$color2)
 function buscaproductos_arbol($padre,$prioridad,$minimaprioridad,$color,$color2)
 {
 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))	
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	$sqlr="Select distinct *from productospaa where padre like '$padre'";
 	$resp2 = mysql_query($sqlr,$conexion);
-	while ($row=mysql_fetch_row($resp2)) 
-    {	
+	while ($row=mysql_fetch_row($resp2))
+    {
 		if($minimaprioridad==$row[3]){$clase="file";$vinculo="plan-indicadores.php";}
 		else{$clase="folder";$vinculo="plan-indicadores.php";}
 		$aux=$color;
 		$color=$color2;
-		$color2=$aux; 
-	 	echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[3]'><img src='imagenes/ver.png' ></a></span>";	
+		$color2=$aux;
+	 	echo "<ul><li><span class='$clase'>$row[0] $row[1]<a href='$vinculo?idproceso=$row[0]&tipo=$row[3]'><img src='imagenes/ver.png' ></a></span>";
 		$aux=$color;
 		$color=$color2;
 		$color2=$aux;
-		if($row)	
+		if($row)
 		{
-			//echo "<br>$row[11]";	
+			//echo "<br>$row[11]";
 			buscaproductos_arbol($row[0],$row[3],$minimaprioridad,$color,$color2);
 			echo "</li></ul>";
-		}				
+		}
   	}
 }
 //*****BUSCA PRODUCTOS COMPRAS
@@ -3386,10 +3388,10 @@ function buscatercerod($cuenta)
 	 	$co+=1;
 	}
 	if ($co>0)
-	 { 
+	 {
 	  $nombre[0]=$ntercero;
-	  $nombre[1]=$dependencia;  
-	  $nombre[2]=$coddependencia;     
+	  $nombre[1]=$dependencia;
+	  $nombre[2]=$coddependencia;
 	 }
 	else {$nombre[0]=""; }
 	return $nombre;
@@ -3401,11 +3403,11 @@ function buscaingreso_recaudo($recibo, $ingreso)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");		
+	die("no se puede seleccionar bd");
 	$sqlr="select ingreso, valor from tesoreciboscaja_det where id_recibos=$recibo and ingreso='$ingreso'";
 	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];} 
-	return $valor;	
+	while($r=mysql_fetch_row($res)){$valor[0]=$r[0];$valor[1]=$r[1];}
+	return $valor;
 }
 function buscaing_cobrorecibo($vigencia)
 {
@@ -3413,11 +3415,11 @@ function buscaing_cobrorecibo($vigencia)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");		
+	die("no se puede seleccionar bd");
 	$sqlr="select valor_inicial,valor_final from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigencia' and  tipo='S'";
 	$res=mysql_query($sqlr,$conexion);
 	while ($row =mysql_fetch_row($res)){$valor[0]=$row[0];$valor[1]=$row[1];}
-	return $valor;	
+	return $valor;
 }
 function buscacomprobanteppto($tipocomp)
 {
@@ -3472,11 +3474,11 @@ function buscapagotercero_detalle($codpago,$mes,$vigencia)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	$sqlr="SELECT tesopagoterceros_det.valor,tesopagoterceros.fecha FROM tesopagoterceros, tesopagoterceros_det 
-	WHERE 
-	tesopagoterceros_det.id_pago=tesopagoterceros.id_pago 
+	$sqlr="SELECT tesopagoterceros_det.valor,tesopagoterceros.fecha FROM tesopagoterceros, tesopagoterceros_det
+	WHERE
+	tesopagoterceros_det.id_pago=tesopagoterceros.id_pago
 	and tesopagoterceros_det.movimiento='$codpago'
-	and MONTH(tesopagoterceros.fecha)='$mes' 
+	and MONTH(tesopagoterceros.fecha)='$mes'
 	and YEAR(tesopagoterceros.fecha)='$vigencia' and tesopagoterceros.estado='S'";
 	//echo "ssss   ".$sqlr;
 	$r=mysql_fetch_row(mysql_query($sqlr,$conexion));
@@ -3524,7 +3526,7 @@ function cargainfomenus($cod,$nivel)
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	switch ($cod) 
+	switch ($cod)
 	{
 		case "PE":
 			$marcalink="linksetpl";
@@ -3586,11 +3588,11 @@ function buscacdp_detalle($numero,$vigencia)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
-	$sqlr="select objeto from pptocdp where vigencia=$vigencia and consvigencia=$numero";	
+	die("no se puede seleccionar bd");
+	$sqlr="select objeto from pptocdp where vigencia=$vigencia and consvigencia=$numero";
 	$res=mysql_query($sqlr,$conexion);
 	while($row=mysql_fetch_row($res)){$valor=$row[0];}
- return $valor;	
+ return $valor;
 }
 function buscacdp_rp($numero,$vigencia)
 {
@@ -3598,11 +3600,11 @@ function buscacdp_rp($numero,$vigencia)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
-	$sqlr="select idcdp from pptorp where vigencia=$vigencia and consvigencia=$numero";	
+	die("no se puede seleccionar bd");
+	$sqlr="select idcdp from pptorp where vigencia=$vigencia and consvigencia=$numero";
 	$res=mysql_query($sqlr,$conexion);
 	while($row=mysql_fetch_row($res)){$valor=$row[0];}
- 	return $valor;	
+ 	return $valor;
 }
 function buscaescalas($numero)
 {
@@ -3610,8 +3612,8 @@ function buscaescalas($numero)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
-	$sqlr="SELECT * FROM humnivelsalarial WHERE id_nivel='$numero'";	
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT * FROM humnivelsalarial WHERE id_nivel='$numero'";
 	$res=mysql_query($sqlr,$conexion);
 	while($row=mysql_fetch_row($res))
 	{$valor[0]=$row[1];$valor[1]=$row[2];}
@@ -3619,7 +3621,7 @@ function buscaescalas($numero)
 }
 function mesletras($mes)
 {
-	switch ($mes) 
+	switch ($mes)
 	{
 		case "1":	$mesl="Enero";break;
 		case "2":	$mesl="Febrero";break;
@@ -3634,7 +3636,7 @@ function mesletras($mes)
 		case "11":	$mesl="Noviembre";break;
 		case "12":	$mesl="Diciembre";
 	}
-	 return $mesl;	
+	 return $mesl;
 }
 function buscararticulos($codigo)
 {
@@ -3642,8 +3644,8 @@ function buscararticulos($codigo)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
-	$sqlr="SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo)='$codigo'";	
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo)='$codigo'";
 	$row=mysql_fetch_row(mysql_query($sqlr,$conexion));
 	return $row[0];
 }
@@ -3692,8 +3694,8 @@ function busquedageneralSN($ntabla,$ncampo,$datocp)
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");	
-	$sqlr="SELECT * FROM $ntabla WHERE $ncampo='$datocp'";	
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT * FROM $ntabla WHERE $ncampo='$datocp'";
 	$res=mysql_query($sqlr,$conexion);
 	while($row=mysql_fetch_row($res))
 	{
@@ -3741,7 +3743,7 @@ function ajustar_menu($menu){
 }
 function paginasnuevas($modulo)
 {
-	switch ($modulo) 
+	switch ($modulo)
 	{
 		case "cont":	$pagina="mypop=window.open('../spid.php?pagina=cont-principal.php','','');mypop.focus();";break;
 		case "meci":	$pagina="mypop=window.open('../spid.php?pagina=meci-principal.php','','');mypop.focus();";break;
@@ -3763,66 +3765,66 @@ function busca_recaudos($recibo,$tipo)
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
  $liquidacion=array();
- switch ($tipo) 
+ switch ($tipo)
 	{
 		case 16:
-	 	$sqlrw="select id_recaudo,tipo from tesoreciboscaja where id_recibos=$recibo";	
+	 	$sqlrw="select id_recaudo,tipo from tesoreciboscaja where id_recibos=$recibo";
 		$resw=mysql_query($sqlrw,$conexion);
 		 //echo "<br>".$sqlr;
 		 while($roww=mysql_fetch_row($resw))
 		 {
 
-		   $liquidacion[0]=$roww[0]; 
+		   $liquidacion[0]=$roww[0];
 		   if($roww[1]==1)
 		   $tipo='Predial';
 		   if($roww[1]==2)
 		   $tipo='Industria y Comercio';
 		   if($roww[1]==3)
 		   $tipo='Otros Recaudos';
-   		   $liquidacion[1]=$tipo; 
-		 }	
+   		   $liquidacion[1]=$tipo;
+		 }
 		break;
 		case 17:
-		$sqlrw="select id_orden from tesoordenpago_retenciones where id_orden=$recibo";	
+		$sqlrw="select id_orden from tesoordenpago_retenciones where id_orden=$recibo";
 		$resw=mysql_query($sqlrw,$conexion);
 		 while($roww=mysql_fetch_row($resw))
 		 {
-		   $liquidacion[0]=$roww[0]; 
-   		   $liquidacion[1]=$roww[1]; 		    
-		 }	
+		   $liquidacion[0]=$roww[0];
+   		   $liquidacion[1]=$roww[1];
+		 }
 		break;
 		case 18:
-		$sqlrw="select id_recaudo,tipo from tesosinreciboscaja where id_recibos=$recibo";	
+		$sqlrw="select id_recaudo,tipo from tesosinreciboscaja where id_recibos=$recibo";
 		$resw=mysql_query($sqlrw,$conexion);
 		 while($roww=mysql_fetch_row($resw))
 		 {
-		   $liquidacion[0]=$roww[0]; 
-   		   $liquidacion[1]=$roww[1]; 		    
+		   $liquidacion[0]=$roww[0];
+   		   $liquidacion[1]=$roww[1];
 		 }
 		break;
 		case 19:
-	 	$sqlrw="select idcomp from tesorecaudotransferencia where id_recaudo=$recibo";	
+	 	$sqlrw="select idcomp from tesorecaudotransferencia where id_recaudo=$recibo";
 		$resw=mysql_query($sqlrw,$conexion);
 		 while($roww=mysql_fetch_row($resw))
 		 {
-		   $liquidacion[0]=$roww[0]; 
-   		   $liquidacion[1]=$roww[1]; 		    
-		 }	
+		   $liquidacion[0]=$roww[0];
+   		   $liquidacion[1]=$roww[1];
+		 }
 		break;
 		case 21:
-	 	$sqlrw="select id_recaudo from  tesossfingreso_cab where id_recaudo=$recibo";	
+	 	$sqlrw="select id_recaudo from  tesossfingreso_cab where id_recaudo=$recibo";
 		$resw=mysql_query($sqlrw,$conexion);
 		 while($roww=mysql_fetch_row($resw))
 		 {
-		   $liquidacion[0]=$roww[0]; 
-   		   $liquidacion[1]=$roww[1]; 		    
-		 }	
+		   $liquidacion[0]=$roww[0];
+   		   $liquidacion[1]=$roww[1];
+		 }
 		break;
 		case 22:
-		   $liquidacion[0]=""; 
-   		   $liquidacion[1]=""; 
+		   $liquidacion[0]="";
+   		   $liquidacion[1]="";
 		break;
-	}	
+	}
 
  return $liquidacion;
 }
@@ -3838,7 +3840,7 @@ function convertirdecimal($numero,$div)
 function verificavigencia()
 {
 	if (vigencia_usuarios($_SESSION[cedulausu])=="")
-	{echo"<script>despliegamodalm('visible','2','No tiene activo un año para la vigencia, favor agregarlo');</script>";}
+	{echo"<script>despliegamodalm('visible','2','No tiene activo un aï¿½o para la vigencia, favor agregarlo');</script>";}
 }
 function delnominaxx($idnom)
 {
@@ -3865,36 +3867,36 @@ function delnominaxx($idnom)
 	mysql_query($sqlr,$conexion);
 	$sqlr ="DELETE FROM humnom_presupuestal WHERE id_nom='$idnom'";//8
 	mysql_query($sqlr,$conexion);
-	
-	//$sqlr="UPDATE humretenempleados SET SNCUOTAS=SNCUOTAS-1 where estado='S' and empleado='".$_POST[ccemp][$x]."' and sncuotas>0";	
-	//$sqlr="UPDATE humretenempleados SET estado='P' where estado='S' and empleado='".$_POST[ccemp][$x]."'  and sncuotas<=0";			
-	
+
+	//$sqlr="UPDATE humretenempleados SET SNCUOTAS=SNCUOTAS-1 where estado='S' and empleado='".$_POST[ccemp][$x]."' and sncuotas>0";
+	//$sqlr="UPDATE humretenempleados SET estado='P' where estado='S' and empleado='".$_POST[ccemp][$x]."'  and sncuotas<=0";
+
 }
- function intercalar_caracteres( $cadena1, $cadena2, $posicion ) 
-{ 
-	$cadena2 = str_split( $cadena2 ); 
-	$nueva = ''; 
-	$l=1; $k=0; 
+ function intercalar_caracteres( $cadena1, $cadena2, $posicion )
+{
+	$cadena2 = str_split( $cadena2 );
+	$nueva = '';
+	$l=1; $k=0;
 	for( $n=0; $n < strlen( $cadena1 ); $n++ )
-	{ 
-    	if( $l % $posicion == 0 ) 
-		{ 
-        	$l=0; 
-        	$letra = $cadena2[ $k ]; 
-       	 	$k++; 
-    	} 
-    	$l++; 
-    	$nueva .=  $cadena1[ $n ] . $letra ; 
-    	$letra = ''; 
-	} 
-	return $nueva; 
-} 
+	{
+    	if( $l % $posicion == 0 )
+		{
+        	$l=0;
+        	$letra = $cadena2[ $k ];
+       	 	$k++;
+    	}
+    	$l++;
+    	$nueva .=  $cadena1[ $n ] . $letra ;
+    	$letra = '';
+	}
+	return $nueva;
+}
 function quitarcomas($quitarcom)
 {
-	return str_replace(',','',$quitarcom); 
-		   
-	 
-	
+	return str_replace(',','',$quitarcom);
+
+
+
 }
 function cambiar_fecha($fecha){
 	$fecha=str_replace('/','-',$fecha);
@@ -3929,7 +3931,7 @@ function buscaconcontalbles($codigo,$concepto,$vigencia)
 function estadotipoprenimina($prenomina,$codigo)
 {
 	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))	
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
@@ -3937,7 +3939,7 @@ function estadotipoprenimina($prenomina,$codigo)
 	$resp = mysql_query($sqlr,$conexion);
 	$row =mysql_fetch_row($resp);
 	return $row[0];
-}																			  
+}
 function array_null($valor) {return !empty($valor);}
 
 function array_zero($valor) {if($valor!=0){return $valor;}}
@@ -3949,7 +3951,7 @@ function buscadatofuncionario($tercero,$item)
 	$sqlr="
 	SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->')
 	FROM hum_funcionarios T1
-	WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') 
+	WHERE (T1.item = '$item') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '$tercero' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO')
 	GROUP BY T1.codfun
 	ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 	$res=mysql_query($sqlr,$conexion);
@@ -3974,19 +3976,19 @@ function buscasectoremp($empresa,$tipo)
 		else {$valor="error";}
 	}
 	return $valor;
-}			
-//conceptos contables en general Nuevo con fecha								 
+}
+//conceptos contables en general Nuevo con fecha
 function concepto_cuentasn($concepto,$tipo,$modulo,$centrocosto,$fecha)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");	
+	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
 	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto')";
 	$res=mysql_query($sqlr,$conexion);
 	$valor[]=array();
 	$con=0;
 	while($r=mysql_fetch_row($res))
-	{	
+	{
 		$valor[$con][0]=$r[0]; //cuenta
 		$valor[$con][1]=$r[1]; //tipo cuenta
 		$valor[$con][2]=$r[2]; //debito

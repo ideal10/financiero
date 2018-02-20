@@ -146,6 +146,46 @@ function verDetallePredialAcumulado(id, codcat,ceros,data){
 		return false;
 }
 
+function verDetallePreFactura(id, codcat,ceros,data){
+	var json=eval(data);
+	var str="0";
+	var nuevo=str.repeat(ceros);
+	var ultcod=nuevo.concat(codcat);
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+
+		tabla="<table width='100%'>";
+		tabla+="<tr class='titulos'>";
+		tabla+="<td ></td>";
+		tabla+="<td >Vigencia</td>";
+		tabla+="<td >Cedula Catastral</td>";
+		tabla+="<td>Predial</td>";
+		tabla+="<td>Sobretasa Bomberial</td>";
+		tabla+="<td>Sobretasa Ambiental</td>";
+		tabla+="<td>Valor Total</td>";
+		tabla+="</tr>";
+		for(var i=0;i<json.length; i++){
+			var objson = { predial : json[i].predial, bomberil : json[i].bomberil, ambiental : json[i].ambiental , total : json[i].total }
+			tabla+="<tr class='zebra1'>";
+			tabla+="<td><input type='checkbox' name='itempredio[]' checked onChange='acumularPorPredio("+ id +",this,"+JSON.stringify(objson)+")'/>  </td>";
+			tabla+="<td> "+json[i].vigencia+"</td>";
+			tabla+="<td>"+ultcod+"</td>";
+			tabla+="<td> $ "+new Intl.NumberFormat("de-DE").format(json[i].predial)+"</td>";
+			tabla+="<td>$ "+new Intl.NumberFormat("de-DE").format(json[i].bomberil)+"</td>";
+			tabla+="<td> $ "+new Intl.NumberFormat("de-DE").format(json[i].ambiental)+"</td>";
+			tabla+="<td> $ "+new Intl.NumberFormat("de-DE").format(json[i].total)+"</td>";
+			tabla+="</tr>";
+		}
+		tabla+="</table>";
+		$('#detalle'+id).html(tabla);
+		return false;
+}
 
 function verDetalleRadicacion(id, radicado){
 	if($('#detalle'+id).css('display')=='none'){
