@@ -4008,4 +4008,15 @@ function buscavariablepagon($codigo,$cc,$vigencia)
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
 }
+function obtenerTipoPredio($codicatastral)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
+	$co=0;
+	$sqlr="SELECT tipopredio FROM  tesopredios WHERE cedulacatastral='$codicatastral' AND estado='S'";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res)){$valor=$r[0];}
+	return $valor;
+}
 ?>
