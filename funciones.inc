@@ -1240,6 +1240,28 @@ $res=mysql_query($sqlr,$conexion);
   $nombre=$valor2;
 return $nombre;
 }
+//***** busca cuentas presupuestales
+function buscacuentaprescxp($cuenta,$vigencia)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$co=0;
+  	 $criterio=" and (vigencia=$vigencia or vigenciaf=$vigencia)";
+   $sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
+// echo $sqlr." fff";
+$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res))
+	{
+	 $valor=$r[0];
+	 $valor2=$r[1];
+	 $co+=1;
+	}
+  $nombre=$valor2;
+return $nombre;
+}
 // busca si existe una cuenta
 function existecuenta($cuenta)
 {
