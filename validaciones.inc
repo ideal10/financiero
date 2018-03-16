@@ -282,15 +282,15 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 			
 
 						$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND pr.vigencia=$vigenciai AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
-
+						//echo $queryReducciones;
 						$result=mysql_query($queryReducciones, $linkbd);
 						$totentReduccion=0.0;
 						$totsalReduccion=0.0;
 						if(mysql_num_rows($result)!=0){
 							while($row=mysql_fetch_array($result)){
-							$presuDefinitivo+=$row[0];
-							$totentReduccion+=$row[0];
-							$totsalReduccion+=0.0;
+							$presuDefinitivo-=$row[0];
+							$totentReduccion-=$row[0];
+							$totsalReduccion-=0.0;
 						}
 						}
 
@@ -298,7 +298,6 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 			
 
 						$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,pt.valor,pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigenciai AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2'";
-
 						$presuSalida=0.0;
 						$totentTraslado=0.0;
 						$totsalTraslado=0.0;
@@ -324,7 +323,6 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 
 			$presuDefinitivoSalida=$valCDP+$presuSalida;
 			$ejecucionxcuenta[5]=$presuDefinitivo;
-
 			return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
