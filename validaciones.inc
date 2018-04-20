@@ -245,10 +245,10 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 
 						$ejecucionxcuenta[0]=$presuDefinitivo;
 
-						$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' AND D.estado='S' GROUP BY D.cuenta";
-						//echo $querySalidaPresuDefi;
+						$querySalidaCDP="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND NOT(C.estado='N') AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+						//echo $querySalidaCDP;
 						$valCDP=0.0;
-						$result=mysql_query($querySalidaPresuDefi, $linkbd);
+						$result=mysql_query($querySalidaCDP, $linkbd);
 						if(mysql_num_rows($result)!=0){
 							while($row=mysql_fetch_array($result)){
 						$valCDP=$row[0];
@@ -323,6 +323,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 
 			$presuDefinitivoSalida=$valCDP+$presuSalida;
 			$ejecucionxcuenta[5]=$presuDefinitivo;
+			//echo "SALDO $presuDefinitivo-$valCDP+$valCDPRevers";
 			return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
