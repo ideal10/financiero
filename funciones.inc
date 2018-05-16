@@ -465,7 +465,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					$fechar4=$vigenciarf."-".$fecha2[1]."-".$fecha2[2];
 					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where (TE.vigencia=$vigenciari OR TE.vigencia=$vigenciarf) AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 ";
 				}else{
-					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia=$vigencia AND TIA.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia=$vigencia AND TIO.id_orden=TD.id_orden AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
+					$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where TE.vigencia=$vigencia AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD where TE.vigencia=$vigencia AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaf' AND '$fechaf2')";
 				}
 
 				$result=mysql_query($queryTraslados, $linkbd);
@@ -2163,28 +2163,28 @@ function menu_desplegable($modulo)
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a>
 					</li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpl][1],'pl',1);
+						$estilos=ajustar_menu($_SESSION[linksetpl][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpl][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpl][2],'pl',2);
+						$estilos=ajustar_menu($_SESSION[linksetpl][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpl][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpl][3],'pl',3);
+						$estilos=ajustar_menu($_SESSION[linksetpl][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpl][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpl][4],'pl',4);
+						$estilos=ajustar_menu($_SESSION[linksetpl][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpl][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2200,28 +2200,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Sistema</a>');
-						$estilos=ajustar_menu($_SESSION[linksetad][0],'ad',0);
+						$estilos=ajustar_menu($_SESSION[linksetad][0]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetad][0]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Parametros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetad][1],'ad',1);
+						$estilos=ajustar_menu($_SESSION[linksetad][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetad][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetad][2],'ad',2);
+						$estilos=ajustar_menu($_SESSION[linksetad][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetad][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetad][3],'ad',3);
+						$estilos=ajustar_menu($_SESSION[linksetad][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetad][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2236,28 +2236,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetac][1],'ac',1);
+						$estilos=ajustar_menu($_SESSION[linksetac][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetac][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksetac][2],'ac',2);
+						$estilos=ajustar_menu($_SESSION[linksetac][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetac][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetac][3],'ac',3);
+						$estilos=ajustar_menu($_SESSION[linksetac][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetac][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetac][4],'ac',4);
+						$estilos=ajustar_menu($_SESSION[linksetac][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetac][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2273,28 +2273,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetco][1],'co',1);
+						$estilos=ajustar_menu($_SESSION[linksetco][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetco][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksetco][2],'co',2);
+						$estilos=ajustar_menu($_SESSION[linksetco][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetco][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetco][3],'co',3);
+						$estilos=ajustar_menu($_SESSION[linksetco][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetco][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetco][4],'co',4);
+						$estilos=ajustar_menu($_SESSION[linksetco][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetco][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2321,42 +2321,42 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksette][1],'te',1);
+						$estilos=ajustar_menu($_SESSION[linksette][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksette][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Recaudo</a>');
-						$estilos=ajustar_menu($_SESSION[linksette][2],'te',2);
+						$estilos=ajustar_menu($_SESSION[linksette][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksette][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Pago</a>');
-						$estilos=ajustar_menu($_SESSION[linksette][3],'te',3);
+						$estilos=ajustar_menu($_SESSION[linksette][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksette][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Traslados</a>');
-						$estilos=ajustar_menu($_SESSION[linksette][4],'te',4);
+						$estilos=ajustar_menu($_SESSION[linksette][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksette][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksette][5],'te',5);
+						$estilos=ajustar_menu($_SESSION[linksette][5]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksette][5]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksette][6],'te',6);
+						$estilos=ajustar_menu($_SESSION[linksette][6]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksette][6]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2371,28 +2371,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetct][1],'ct',1);
+						$estilos=ajustar_menu($_SESSION[linksetct][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetct][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksetct][2],'ct',2);
+						$estilos=ajustar_menu($_SESSION[linksetct][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetct][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetct][3],'ct',3);
+						$estilos=ajustar_menu($_SESSION[linksetct][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetct][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetct][4],'ct',4);
+						$estilos=ajustar_menu($_SESSION[linksetct][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetct][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2407,41 +2407,59 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpr][1],'pr',1);
+						$estilos=ajustar_menu($_SESSION[linksetpr][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpr][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Proceso Ingreso </a>');
-						$estilos=ajustar_menu($_SESSION[linksetpr][2],'pr',2);
+						$estilos=ajustar_menu($_SESSION[linksetpr][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpr][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Proceso Gastos </a>');
-						$estilos=ajustar_menu($_SESSION[linksetpr][3],'pr',3);
+						$estilos=ajustar_menu($_SESSION[linksetpr][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpr][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Reportes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpr][4],'pr',4);
+						$estilos=ajustar_menu($_SESSION[linksetpr][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpr][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetpr][5],'pr',5);
+						$estilos=ajustar_menu($_SESSION[linksetpr][5]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetpr][5]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios($_SESSION[cedulausu]).'</a></li>');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 			break;
@@ -2450,28 +2468,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetser][1],'ser',1);
+						$estilos=ajustar_menu($_SESSION[linksetser][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetser][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksetser][2],'ser',2);
+						$estilos=ajustar_menu($_SESSION[linksetser][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetser][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetser][3],'ser',3);
+						$estilos=ajustar_menu($_SESSION[linksetser][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetser][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetser][4],'ser',4);
+						$estilos=ajustar_menu($_SESSION[linksetser][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetser][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2486,28 +2504,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;"">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksethu][1],'hu',1);
+						$estilos=ajustar_menu($_SESSION[linksethu][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksethu][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksethu][2],'hu',2);
+						$estilos=ajustar_menu($_SESSION[linksethu][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksethu][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksethu][3],'hu',3);
+						$estilos=ajustar_menu($_SESSION[linksethu][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksethu][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksethu][4],'hu',4);
+						$estilos=ajustar_menu($_SESSION[linksethu][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksethu][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2523,28 +2541,28 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linkset][1],'',1);
+						$estilos=ajustar_menu($_SESSION[linkset][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linkset][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linkset][2],'',2);
+						$estilos=ajustar_menu($_SESSION[linkset][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linkset][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linkset][3],'',3);
+						$estilos=ajustar_menu($_SESSION[linkset][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linkset][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linkset][4],'',4);
+						$estilos=ajustar_menu($_SESSION[linkset][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linkset][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -2559,28 +2577,28 @@ function menu_desplegable($modulo)
 					<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-						$estilos=ajustar_menu($_SESSION[linksetin][1],'in',1);
+						$estilos=ajustar_menu($_SESSION[linksetin][1]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetin][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Procesos</a>');
-						$estilos=ajustar_menu($_SESSION[linksetin][2],'in',2);
+						$estilos=ajustar_menu($_SESSION[linksetin][2]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetin][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Herramientas</a>');
-						$estilos=ajustar_menu($_SESSION[linksetin][3],'in',3);
+						$estilos=ajustar_menu($_SESSION[linksetin][3]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetin][3]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
 						</ul>
 					</li>
 					<li><a style="cursor:pointer;">Informes</a>');
-						$estilos=ajustar_menu($_SESSION[linksetin][4],'in',4);
+						$estilos=ajustar_menu($_SESSION[linksetin][4]);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',$_SESSION[linksetin][4]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
 							'.$filas.'
@@ -3724,70 +3742,26 @@ function mortal_strike()
 	//$fechahoy = new DateTime('now');
 	//if($fechakill < $fechahoy){kill_SiiP();}
 }
-function validar_li($datos){
-	$cont = count(explode('style',$datos[1]));
-	$res = ($cont<4) ? true : false ;
-	return array($res, count($datos));
-}
-function ajustar_menu($menu,$nomb = '',$id = 1){
+function ajustar_menu($menu){
 	$arrmenu=explode('<li>',$menu);
-	$valid = validar_li(explode('<li',$menu));
-	if ($valid[0]) {
-		$filas=count($arrmenu);
-		$cols=ceil($filas/10);
-		if($cols<=1){
-			$ancho='240px';
-			$estilo='style="margin-left:-30px;
-			padding-left:0px;"';
-		}
-		else{
-			$valor=$cols*275;
-			$ancho=$valor.'px';
-			$top = 369;
-			$estilo='style="margin-left:-40px;
-			border-left:#ccc 1px solid;
-			padding-left:10px;
-			padding-right:50px;"';
-			$style='style="float: right;
-			width: 0%;
-			margin-left: -40px;
-			margin-top: -333px;
-			border-left:#ccc 1px solid;
-			padding-right: 287px;"';
-
-			$j = 0;
-			for ($i=0; $i < $filas; $i++) { 
-				if (($i>9)&&($j<1)) {
-					$j++;
-				}
-				$menus[$j][] = $arrmenu[$i];
-			}
-			$menus[0] = implode('<li>', $menus[0]);
-			$menus[0] = str_replace('<li>','<li '.$estilo.'>',$menus[0]);
-
-			foreach ($menus[1] as $key => $val) {
-				$top = $top-37;
-				$temp = str_replace('333',$top,$style);
-				$menus[1][$key] = ' '.$temp.'>'.$val;
-				unset($temp);
-			}
-			$menus[1] = implode('<li', $menus[1]);
-			$_SESSION['linkset'.$nomb][$id] = $menus[0].'<li'.$menus[1];
-			$estilo = '';
-		}
-	}else{
-		$cols=ceil($valid[1]/10);
-		if($cols<=1){
-			$ancho='240px';
-			$estilo='style="margin-left:-30px;
-			padding-left:0px;"';
-		}else{
-			$valor=$cols*275;
-			$ancho=$valor.'px';
-		}
+	$filas=count($arrmenu);
+	$cols=round($filas/11);
+	if($cols<=1){
+		$ancho='240px';
+		$estilo='style="margin-left:-30px;
+		padding-left:0px;"';
+		$estilo2='';
 	}
-
-	return array($ancho, $estilo);
+	else{
+		$valor=$cols*265;
+		$ancho=$valor.'px';
+		$estilo='style="margin-left:-40px;
+		border-left:#ccc 1px solid;
+		padding-left:10px;
+		padding-right:50px;"';
+	}
+	$arreglo=array($ancho, $estilo);
+	return $arreglo;
 }
 function paginasnuevas($modulo)
 {
@@ -4056,71 +4030,4 @@ function buscavariablepagon($codigo,$cc,$vigencia)
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
 }
-function totalinventario($codpro,$bodega)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
-	if($bodega!=""){$crit2="AND almginventario_det.bodega='$bodega' ";}
-	else{$crit2="";}
-	//ENTRADAS					
-	$sqls="SELECT SUM(almginventario_det.cantidad) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario.estado='S' and almginventario_det.codart='$codpro' AND almginventario.tipomov='1' $crit2";	
-	$res=mysql_query($sqls,$conexion);
-	$r=mysql_fetch_row($res);
-	$entradas=$r[0];
-	//SALIDAS								
-	$sqls="SELECT SUM(almginventario_det.cantidad) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario.estado='S' and almginventario_det.codart='$row[0]$row[1]' AND almginventario.tipomov='2' $crit2";	
-	$res=mysql_query($sqls,$conexion);
-	$r=mysql_fetch_row($res);
-	$salidas=$r[0];
-	$total=$entradas-$salidas;
-	return $total;
-}
-
-//***** FUNCIONES BY GECO
-function consultar_grupo($id,$clase){
-	global $linkbd;
-	if ($id<10) {
-		$id = str_replace('0', '', $id);
-	}
-	$sqlr="SELECT * from acti_grupo where estado='S' and id='$id' and id_clase='$clase' LIMIT 1";
-	$resp = mysql_query($sqlr,$linkbd);
-	$row=mysql_fetch_row($resp);
-	return $row[2];
-}
-
-function consultar_clasificacion(){
-	global $linkbd;
-	$link=conectar_bd();
-	$sqlr= "SELECT * from acti_clase where estado='S'";
-	$resp = mysql_query($sqlr,$linkbd);
-    while ($row =mysql_fetch_row($resp)) 
-    {
-	    $vector_clasificacion[$row[0]] = $row[1];
-	}
-	return $vector_clasificacion;
-}
-
-function consultar_tipo(){
-	global $linkbd;
-	$sqlr= $sqlr="SELECT * from acti_tipo_cab where estado='S'";;
-	$resp = mysql_query($sqlr,$linkbd);
-    while ($row =mysql_fetch_row($resp)) 
-    {
-	    $vector_tipo[$row[0]] = $row[1];
-	}
-	return $vector_tipo;
-}
-
-function consultar_origen(){
-	global $linkbd;
-	$sqlr= $sqlr="SELECT * from actiorigenes where estado='S'";;
-	$resp = mysql_query($sqlr,$linkbd);
-    while ($row =mysql_fetch_row($resp)) 
-    {
-	    $vector_origen[$row[0]] = $row[1];
-	}
-	return $vector_origen;
-}
-
 ?>
