@@ -366,7 +366,8 @@ margin-top:1px;
 height:23.5px;
 border-radius: 1px;
 }
-.saludo1a:hover{
+.saludo1a:hover
+{
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .saludo11{
@@ -1853,4 +1854,7 @@ height:10px;
 {
 	background:#229954;
 	background-image: -webkit-gradient(linear, 0% 0%, 0% 95%, from(rgba(255, 255, 255, 0.5)), to(rgba(255, 255, 255, 0)));
+}
+.subsmenu{
+	background-color:rgb(38,171,215,0.5);
 }

@@ -499,6 +499,7 @@ function barra_imgbotones(modulo)
 	b1a="compact";b2a="compact";b3a="compact";b4a="compact";b5a="none";
 	imbot1="imagenes/add.png";imbot2="imagenes/guardad.png";imbot3="imagenes/buscad.png";imbot4="imagenes/nv.png";imbot5="imagenes/print_off.png";
 	vin1="href=\"#\"";vin2="";vin3="";vin4="href=\"#\"";vin5="href=\"#\"";
+	clase="mgbt";
 	instr1="";instr2="";instr3="";instr4="mypop=window.open(pagini,'','');mypop.focus();";instr5="";
 	switch(modulo)
 	{
@@ -523,7 +524,7 @@ function barra_imgbotones(modulo)
 		case "hum":
 			break;
 	}
-	document.write('<tr><td colspan="3" class="cinta"><a id="bot1" '+vin1+' style="display:'+b1a+';margin-right:3px; " onClick='+instr1+'><img id="imbot1" src='+imbot1+' alt="Nuevo" border="0"/></a><a id="bot2" '+vin2+' style="display:'+b2a+';margin-right:3px;" onClick='+instr2+'><img id="imbot2" src='+imbot2+' alt="Guardar"/></a><a id="bot3" '+vin3+' style="display:'+b3a+';margin-right:3px;" onClick='+instr3+'><img id="imbot3" src='+imbot3+' title="Buscar"/></a><a id="bot4" '+vin4+' style="display:'+b4a+';margin-right:3px;" onClick='+instr4+'><img id="imbot4" src='+imbot4+' title="nueva ventana"></a><a id="bot5" '+vin5+' style="display:'+b5a+';margin-right:3px;" onClick='+instr5+'><img id="imbot5" src='+imbot5+' title="nueva ventana"></a></td></tr>');
+	document.write('<tr><td colspan="3" class="cinta"><a id="bot1" '+vin1+' style="display:'+b1a+';margin-right:3px;" onClick='+instr1+' class="mgbt"><img id="imbot1" src='+imbot1+' alt="Nuevo" border="0"/></a><a id="bot2" '+vin2+' style="display:'+b2a+';margin-right:3px;" onClick='+instr2+' class="mgbt"><img id="imbot2" src='+imbot2+' alt="Guardar"/></a><a id="bot3" '+vin3+' style="display:'+b3a+';margin-right:3px;" onClick='+instr3+' class="mgbt"><img id="imbot3" src='+imbot3+' title="Buscar"/></a><a id="bot4" '+vin4+' style="display:'+b4a+';margin-right:3px;" onClick='+instr4+' class="mgbt"><img id="imbot4" src='+imbot4+' title="nueva ventana"></a><a id="bot5" '+vin5+' style="display:'+b5a+';margin-right:3px;" onClick='+instr5+' class="mgbt"><img id="imbot5" src='+imbot5+' title="nueva ventana"></a></td></tr>');
 }
 
 function boton_cerrar()
