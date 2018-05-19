@@ -1727,6 +1727,21 @@ function buscadominiov2($dominio,$tipo)
 	else {$nombre="";}
 	return $nombre;
 }
+function buscaclase($tipo)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$co=0;
+	$sqlr="select * from acti_clase where id='$tipo'";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res)){$ncc=$r[1];$valor=$r[0];$valor2=$ncc;$co+=1;}
+	if ($co>0){$nombre=$valor2;}
+	else {$nombre="";}
+	return $nombre;
+}
 function buscaperfil($idrol)
 {
 	$datin=datosiniciales();
