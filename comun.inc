@@ -1,32 +1,19 @@
 <?php
 ob_end_clean();
-//contable_cumaribo//
-function datosiniciales()
-{
-	$datin[0] = 'contable_cumaribo';
-	$datin[1] = 'localhost'; 
+//ptorico11042018//
+function datosiniciales(){
+	$datin[0] = 'gyccontable';
+	$datin[0] = 'ptorico11042018';
 	$datin[2] = 'spid';
 	$datin[3] = 'spidsoftware';
 	return $datin;
 }	
 function sesion()
 {
-	//date_default_timezone_set("America/Bogota");
-	session_start();
-	/*$inactivo=18000;
-	if(isset($_SESSION["tiempo"]))
-	{
-	 	$vida=time()-$_SESSION["tiempo"];
-	 	if($vida>$inactivo)
-	 	{
-	 		session_destroy();
-			header("Location: index2.php");
-	 	}
-	}
-	$_SESSION["tiempo"]=time();*/
-	/*//pregunta si se ha inicado por la principal
+	date_default_timezone_set("America/Bogota");
+	//pregunta si se ha inicado por la principal
 	if (!isset($_SESSION["usuario"]))
-		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASEÑA  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	*/
+		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASEÑA  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	
 }
 function conectar_bd()
 {
@@ -50,15 +37,11 @@ function esta_en_array($objetos, $elemento)
 {
 	$i=0;
 $encontrado=false;
-//echo "N: ".count($objetos);
   while(($i<count($objetos))&& !$encontrado)
  {
-
- //echo  "<br>".$objetos[$i]." ".$elemento." ".$encontrado;	
 if(0==strcmp($objetos[$i],$elemento))
-{$encontrado=1;
+$encontrado=1;
 	//echo  "<br>".$objetos[$i]." ".$elemento." ".$encontrado;	
-}
   $i++;
  }
 return $encontrado;
@@ -68,7 +51,7 @@ function pos_en_array($objetos, $elemento)
 $i=0;
  while(($i<count($objetos))&& !$encontrado)
  {
-//echo "C:".$objetos[$i];	 
+	 
   if ($objetos[$i]==$elemento)
     { $pos=$i; }
   $i++;
