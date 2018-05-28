@@ -3749,7 +3749,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1){
 	$valid = validar_li(explode('<li',$menu));
 	if ($valid[0]) {
 		$filas=count($arrmenu);
-		$cols=ceil($filas/10);
+		$cols=ceil($filas/11);
 		if($cols<=1){
 			$ancho='240px';
 			$estilo='style="margin-left:-30px;
@@ -3758,7 +3758,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1){
 		else{
 			$valor=$cols*275;
 			$ancho=$valor.'px';
-			$top = 369;
+			$top = 406;
 			$estilo='style="margin-left:-40px;
 			border-left:#ccc 1px solid;
 			padding-left:10px;
@@ -3772,7 +3772,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1){
 
 			$j = 0;
 			for ($i=0; $i < $filas; $i++) { 
-				if (($i>9)&&($j<1)) {
+				if (($i>10)&&($j<1)) {
 					$j++;
 				}
 				$menus[$j][] = $arrmenu[$i];
@@ -3791,7 +3791,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1){
 			$estilo = '';
 		}
 	}else{
-		$cols=ceil($valid[1]/10);
+		$cols=ceil($valid[1]/11);
 		if($cols<=1){
 			$ancho='240px';
 			$estilo='style="margin-left:-30px;
@@ -4071,65 +4071,49 @@ function buscavariablepagon($codigo,$cc,$vigencia)
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
 }
-function totalinventario($codpro,$bodega)
+function totalinventario($codpro,$bodega,$cc)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))die("no se puede seleccionar bd");
-	if($bodega!=""){$crit2="AND almginventario_det.bodega='$bodega' ";}
+	global $linkbd;
+	if($bodega!=""){$crit2="AND T2.bodega='$bodega' ";}
 	else{$crit2="";}
-	//ENTRADAS					
-	$sqls="SELECT SUM(almginventario_det.cantidad) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario.estado='S' and almginventario_det.codart='$codpro' AND almginventario.tipomov='1' $crit2";	
-	$res=mysql_query($sqls,$conexion);
-	$r=mysql_fetch_row($res);
-	$entradas=$r[0];
+	//ENTRADAS	
+	$sumentradas=$sumsalidas=$sumreserva=0;				
+	$sqls="SELECT T2.cantidad,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' AND T1.cc='$cc' $crit2";	
+	$res=mysql_query($sqls,$linkbd);
+	while ($row =mysql_fetch_row($res)) 
+    {
+	    $factor=almconsulta_factorarticulo($codpro,$row[1]);
+		$canti=$row[0]*$factor;
+		$sumentradas+=$canti;
+	}
 	//SALIDAS								
-	$sqls="SELECT SUM(almginventario_det.cantidad) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario.estado='S' and almginventario_det.codart='$row[0]$row[1]' AND almginventario.tipomov='2' $crit2";	
-	$res=mysql_query($sqls,$conexion);
-	$r=mysql_fetch_row($res);
-	$salidas=$r[0];
-	$total=$entradas-$salidas;
+	$sqls="SELECT T2.cantidad,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T2.tipomov='2' $crit2";	
+	$res=mysql_query($sqls,$linkbd);
+	while ($row =mysql_fetch_row($res)) 
+    {
+	    $factor=almconsulta_factorarticulo($codpro,$row[1]);
+		$canti=$row[0]*$factor;
+		$sumsalidas+=$canti;
+	}
+	//RESERVAS
+	$sqls="SELECT T1.cantidad,T1.unidad FROM almreservas_det T1 INNER JOIN almreservas T2 ON T1.codreserva=T2.codigo WHERE T2.estado='S' AND T1.articulo='$codpro' AND T1.cc='$cc'";
+	$res=mysql_query($sqls,$linkbd);
+	while($row=mysql_fetch_row($res))
+	{
+		 $factor=almconsulta_factorarticulo($codpro,$row[1]);
+		 $canti=$row[0]*$factor;
+		 $sumreserva+=$canti;
+	}
+	$total=$sumentradas-$sumsalidas-$sumreserva;
 	return $total;
 }
 
 //***** FUNCIONES BY GECO
-function consultar_grupo($id,$clase){
-	global $linkbd;
-	if ($id<10) {
-		$id = str_replace('0', '', $id);
-	}
-	$sqlr="SELECT * from acti_grupo where estado='S' and id='$id' and id_clase='$clase' LIMIT 1";
-	$resp = mysql_query($sqlr,$linkbd);
-	$row=mysql_fetch_row($resp);
-	return $row[2];
-}
 
-function consultar_clasificacion(){
-	global $linkbd;
-	$link=conectar_bd();
-	$sqlr= "SELECT * from acti_clase where estado='S'";
-	$resp = mysql_query($sqlr,$linkbd);
-    while ($row =mysql_fetch_row($resp)) 
-    {
-	    $vector_clasificacion[$row[0]] = $row[1];
-	}
-	return $vector_clasificacion;
-}
-
-function consultar_tipo(){
-	global $linkbd;
-	$sqlr= $sqlr="SELECT * from acti_tipo_cab where estado='S'";;
-	$resp = mysql_query($sqlr,$linkbd);
-    while ($row =mysql_fetch_row($resp)) 
-    {
-	    $vector_tipo[$row[0]] = $row[1];
-	}
-	return $vector_tipo;
-}
 
 function consultar_origen(){
 	global $linkbd;
-	$sqlr= $sqlr="SELECT * from actiorigenes where estado='S'";;
+	$sqlr="SELECT * from actiorigenes where estado='S'";
 	$resp = mysql_query($sqlr,$linkbd);
     while ($row =mysql_fetch_row($resp)) 
     {
@@ -4137,5 +4121,20 @@ function consultar_origen(){
 	}
 	return $vector_origen;
 }
-
+function almconculta_um_principal($articulo)
+{
+	global $linkbd;
+	$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo='$articulo' AND principal='1'";
+	$resp = mysql_query($sqlr,$linkbd);
+	$row =mysql_fetch_row($resp);
+	return $row[0];
+}
+function almconsulta_factorarticulo($articulo,$unidad)
+{
+	global $linkbd;
+	$sqlr="SELECT factor FROM almarticulos_det WHERE articulo='$articulo' AND unidad='$unidad'";
+	$resp = mysql_query($sqlr,$linkbd);
+	$row =mysql_fetch_row($resp);
+	return $row[0];
+}
 ?>
