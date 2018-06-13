@@ -8,7 +8,6 @@ function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf){
 	$row=mysql_fetch_row($result);
 	return $row[0];
 }
-
 function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 	$ejecucionxcuenta=Array();
 	global $linkbd;
