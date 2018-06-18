@@ -3358,15 +3358,12 @@ function buscasolreserva($codigo){
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
-	$sqlr="SELECT almreservas.codigo, almreservas.solicitante, terceros.nombre1, terceros.nombre2, terceros.apellido1, terceros.apellido2 FROM almreservas INNER JOIN terceros ON almreservas.solicitante=terceros.cedulanit WHERE almreservas.codigo='$codigo' AND (almreservas.estado='ACT' OR almreservas.estado='PND')";
+	$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' AND (almreservas.estado='S' OR almreservas.estado='PND')";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){
 		$valor[0]=$r[0];
 		$valor[1]=$r[1];
 		$valor[2]=$r[2];
-		$valor[3]=$r[3];
-		$valor[4]=$r[4];
-		$valor[5]=$r[5];
 	}
 	return $valor;
 }
