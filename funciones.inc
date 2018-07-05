@@ -4135,4 +4135,11 @@ function almconsulta_factorarticulo($articulo,$unidad)
 	$row =mysql_fetch_row($resp);
 	return $row[0];
 }
+function parse_number($number, $dec_point=null) {
+    if (empty($dec_point)) {
+        $locale = localeconv();
+        $dec_point = $locale['decimal_point'];
+    }
+    return floatval(str_replace($dec_point, '.', preg_replace('/[^\d'.preg_quote($dec_point).']/', '', $number)));
+}
 ?>
