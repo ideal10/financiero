@@ -150,7 +150,7 @@ function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){
 
  	
  	$query1="SELECT R.consvigencia,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND TD.cuentap='$cuenta' AND  T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM pptorp R,pptorp_detalle RD where R.consvigencia=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.consvigencia=R.consvigencia AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
- 	//echo $query1;
+ 	//echo $query1."<BR>";
 	$result=mysql_query($query1, $linkbd);			
 	$row=mysql_fetch_array($result);
 
@@ -246,7 +246,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 						$ejecucionxcuenta[0]=$presuDefinitivo;
 
 						$querySalidaCDP="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND NOT(C.estado='N') AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
-						//echo $querySalidaCDP;
+						echo $querySalidaCDP;
 						$valCDP=0.0;
 						$result=mysql_query($querySalidaCDP, $linkbd);
 						if(mysql_num_rows($result)!=0){
@@ -255,7 +255,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
 						    }
 						}
 
-					$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+					$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND D.vigencia = C.vigencia AND C.tipo_mov like'4%' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 						
 						$valCDPRevers=0.0;
 						$result=mysql_query($querySalidaPresuDefi, $linkbd);
