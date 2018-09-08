@@ -4182,4 +4182,50 @@ function parse_number($number, $dec_point=null) {
     }
     return floatval(str_replace($dec_point, '.', preg_replace('/[^\d'.preg_quote($dec_point).']/', '', $number)));
 }
+function generaLogs($usuario,$modulo,$tipo,$accion,$origen)
+{
+    $hora=str_pad(date("H:i:s"),10," ");
+    $usuario=strtoupper(str_pad($usuario,15," "));
+    $accion=strtoupper(str_pad($accion,50," "));
+    $cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
+    $pre="log";
+    $date=date("ymd");
+    $fileName=str_replace (' ','',"$pre$usuario$date");
+    $f = fopen("logs/$fileName.TXT","a");
+   fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
+    fclose($f);
+}
+function getUserIpAddr()
+{
+    if(!empty($_SERVER['HTTP_CLIENT_IP']))//IP de un servicio compartido
+	{$ip = $_SERVER['HTTP_CLIENT_IP']; }
+	elseif(!empty($_SERVER['HTTP_X_FORWARDED_FOR']))//IP pass from proxy
+	{ $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];}
+	else {$ip = $_SERVER['REMOTE_ADDR']; }
+    return $ip;
+}
+function buscavalorotrospagos($prenom,$tipo,$codfunc)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT valpago FROM hum_otrospagos WHERE codpre='$prenom' AND codpag='$tipo' AND codigofun='$codfunc'";
+	$res=mysql_query($sqlr,$conexion);
+	$r=mysql_fetch_row($res);
+	return $r[0];
+}
+function buscasipagaparafiscales($codigo,$tipo)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT $tipo FROM humvariables WHERE codigo='$codigo'";
+	$res=mysql_query($sqlr,$conexion);
+	$r=mysql_fetch_row($res);
+	return $r[0];
+}
 ?>
