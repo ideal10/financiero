@@ -632,6 +632,11 @@ function sinpuntitos(_val1,_val2)
   {
 	  document.getElementById(''+_val1).value=document.getElementById(''+_val2).value.replace(/[$,]/g, '');
   }
+   function sinpuntitos3(_val1,_val2,cadecimal)
+  {
+	  if(cadecimal==".")  {document.getElementById(''+_val1).value=document.getElementById(''+_val2).value.replace(/[$,]/g, '');}
+	  else {document.getElementById(''+_val1).value=document.getElementById(''+_val2).value.replace(/[$.]/g, '');}
+  }
  function cambiocheckbox(nomobj){if (document.getElementById(''+nomobj).checked){document.getElementById(''+nomobj).value="1"}}
  function cambiocheckbox2(nomobj,nomdes)
  {
