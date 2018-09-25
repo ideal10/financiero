@@ -4215,7 +4215,7 @@ function buscavalorotrospagos($prenom,$tipo,$codfunc)
 	$res=mysql_query($sqlr,$conexion);
 	$r=mysql_fetch_row($res);
 	return $r[0];
-}
+} 
 function buscasipagaparafiscales($codigo,$tipo)
 {
 	$datin=datosiniciales();
