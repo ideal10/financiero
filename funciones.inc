@@ -4203,18 +4203,6 @@ function getUserIpAddr()
 	{ $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];}
 	else {$ip = $_SERVER['REMOTE_ADDR']; }
     return $ip;
-}
-function buscavalorotrospagos($prenom,$tipo,$codfunc)
-{
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-	$sqlr="SELECT valpago FROM hum_otrospagos WHERE codpre='$prenom' AND codpag='$tipo' AND codigofun='$codfunc'";
-	$res=mysql_query($sqlr,$conexion);
-	$r=mysql_fetch_row($res);
-	return $r[0];
 } 
 function buscasipagaparafiscales($codigo,$tipo)
 {
