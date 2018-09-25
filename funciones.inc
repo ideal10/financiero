@@ -4228,4 +4228,15 @@ function buscasipagaparafiscales($codigo,$tipo)
 	$r=mysql_fetch_row($res);
 	return $r[0];
 }
+function obtenerNombre($codigo,$tipo){ 
+			global $linkbd;
+			$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
+			$res=mysql_query($sql,$linkbd);
+			$row = mysql_fetch_row($res);
+			if($tipo==0){
+				return $row[0];
+			}else{
+				return $row[1];
+			}
+	}
 ?>
