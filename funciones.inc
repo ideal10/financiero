@@ -4216,7 +4216,7 @@ function buscasipagaparafiscales($codigo,$tipo)
 	$r=mysql_fetch_row($res);
 	return $r[0];
 }
-function obtenerNombre($codigo,$tipo){ 
+function obtenerNombreZona($codigo,$tipo){ 
 			global $linkbd;
 			$sql="SELECT nombre,nom_rango FROM teso_clasificapredios WHERE codigo=$codigo LIMIT 0,1";
 			$res=mysql_query($sql,$linkbd);
