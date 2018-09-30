@@ -3367,6 +3367,22 @@ function buscasolreserva($codigo){
 	}
 	return $valor;
 }
+//*****BUSCA PRODUCTOS SOLICIUD RESERVA
+function buscasolreserva_temp($codigo){
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT almreservas.codigo, almreservas.solicitante, almreservas.detalle FROM almreservas WHERE almreservas.codigo='$codigo' ";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res)){
+		$valor[0]=$r[0];
+		$valor[1]=$r[1];
+		$valor[2]=$r[2];
+	}
+	return $valor;
+}
 //*****BUSCA REVERSION
 function buscainveitem($codigo, $movimiento, $tipoentra){
 	$datin=datosiniciales();
