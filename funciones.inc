@@ -290,7 +290,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 	$ejecucionxcuenta[3]=$totentTraslado;
 	$ejecucionxcuenta[4]=$totsalTraslado;
 
-	$presuDefinitivoSalida=$valCDP+$presuSalida;
+	$presuDefinitivoSalida=round($valCDP,2)+round($presuSalida,2);
 	$ejecucionxcuenta[5]=$presuDefinitivo;
 
 	$totalCDPEnt=0;
@@ -312,21 +312,19 @@ $ejecucionxcuenta[2]=$totentReduccion;
 		$pos=4;
 		$pos1=5;
 	}
-		//echo $queryTraslados;
-
 		$result=mysql_query($queryTraslados, $linkbd);
 				if(mysql_num_rows($result)!=0){
 					while($row=mysql_fetch_array($result)){
 					if($row[$pos1]=='201'){
-						$totalCDPEnt+=$row[$pos];
+						$totalCDPEnt+=round($row[$pos],2);
 					}else if(($row[$pos1]=='401') || ($row[$pos1]=='402')){
-						$totalCDPEnt-=$row[$pos];
+						$totalCDPEnt-=round($row[$pos],2);
 					}
 
 				}
 				}
 		$ejecucionxcuenta[6]=$totalCDPEnt;
-
+		
 				$totalRPEnt=0;
 				$totalRPSal=0;
 				$arregloRP=Array();
