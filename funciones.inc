@@ -4129,7 +4129,7 @@ function totalinventario1($codpro,$bodega='',$cc='')
 	else{$crit1="";}
 	//ENTRADAS	
 	$sumentradas=$sumsalidas=$sumreserva=0;				
-	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";	
+	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov,T1.tiporeg) = CONCAT(T2.codigo,T2.tipomov,T2.tiporeg) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
 	$res=mysql_query($sqls,$linkbd);
 	while ($row =mysql_fetch_row($res)) 
     {
