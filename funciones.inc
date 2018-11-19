@@ -1109,7 +1109,7 @@ function buscatercero($cuenta)
 	 	$valor2=$ntercero;
 	 	$co+=1;
 	}
-	if ($co>0){$nombre=$valor2;}
+	if ($co>0){$nombre=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$valor2);}
 	else {$nombre="";}
 	return $nombre;
 }
