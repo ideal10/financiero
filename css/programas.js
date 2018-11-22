@@ -20,6 +20,28 @@ function solonumeros(e)
  return true;
 }
 
+function solonumerossinpuntos(e)
+{
+
+ var key;
+
+ if(window.event) // IE
+ {
+  key = e.keyCode;
+ }
+  else if(e.which) // Netscape/Firefox/Opera
+ {
+  key = e.which;
+ }
+
+ if (key < 48 || key > 57)
+    {
+      return false;
+    }
+
+ return true;
+}
+
 function tabular(e,obj)  
 { 
   tecla=(document.all) ? e.keyCode : e.which; 
@@ -270,8 +292,8 @@ function recalcularegreso()
   	//difs=debs-creds;
 	//  alert("base: ".debs)
   	if(regimenes==1){
-		document.getElementById("iva").value=Math.round(debs-(debs/(1.16)));	
-		iva2=anteriores-(anteriores/1.16);	   
+		document.getElementById("iva").value=Math.round(debs-(debs/(1.19)));	
+		iva2=anteriores-(anteriores/1.19);	   
 		document.getElementById("iva").value=parseInt(document.getElementById("iva").value)+parseInt(iva2);
   	}	
 	else {
