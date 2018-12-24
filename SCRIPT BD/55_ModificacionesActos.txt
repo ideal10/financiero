@@ -1,5 +1,3 @@
-ALTER TABLE `almactoajusteent` ADD `cc` VARCHAR(5) NOT NULL AFTER `estado`;
-
 ALTER TABLE `almactodonacionesent` ADD `cc` VARCHAR(5) NOT NULL AFTER `estado`;
 
 ALTER TABLE `almactoajusteentarticu` ADD `codigo` VARCHAR(20) NOT NULL AFTER `idacto`;
