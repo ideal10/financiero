@@ -1,1 +1,27 @@
-# Add any directories, files, or patterns you don't want to be tracked by version control
+#Php files
+comun.inc
+*.txt
+*.csv
+*.xlsx
+.*xls
+archivos/
+barras/
+balances/
+bootstrap/
+calendario1/
+chat/
+Excel/
+files/
+font/
+imagenes/
+informacion/
+jpgraph/
+jQuery/
+makefont/
+PHPExcel/
+PHPMailer-master/
+FORMATOS PRESUPUESTO/
+tcpdf/
+swiftmailer-5.x/
+tcpdf - copia/
+php-excel-reader/
