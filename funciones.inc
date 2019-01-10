@@ -1334,7 +1334,7 @@ function buscaregistro($cuenta,$vigencia)
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	$co=0;
-	$sqlr="select * from pptorp where consvigencia='$cuenta' and vigencia='$vigencia' and estado='S'";
+	$sqlr="select * from pptorp where consvigencia='$cuenta' and vigencia='$vigencia'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[1];$valor2=$r[2];$co+=1;}
 	if ($co>0){$nombre=$valor2;}
