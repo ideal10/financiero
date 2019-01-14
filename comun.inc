@@ -1,6 +1,6 @@
 <?php
 ob_end_clean();
-//ptorico//
+//dorado//
 function datosiniciales()
 {
 	$datin[0] = 'ptorico';
