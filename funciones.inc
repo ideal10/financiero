@@ -4241,4 +4241,36 @@ function obtenerNombreZona($codigo,$tipo){
 				return $row[1];
 			}
 	}
+function nombrefuncionario($codigo)
+	{
+		global $linkbd;
+		$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NOMTERCERO' AND estado='S'";
+		$res=mysql_query($sql,$linkbd);
+		$row = mysql_fetch_row($res);
+		return $row[0];
+	}
+	function ccfuncionario($codigo,$tipo)
+	{
+		global $linkbd;
+		switch ($tipo)
+		{
+			case 1:	$sql="SELECT descripcion FROM hum_funcionarios WHERE codfun='$codigo' AND item='NUMCC' AND estado='S'";
+					$res=mysql_query($sql,$linkbd);
+					$row = mysql_fetch_row($res);
+					$ccfun = $row[0];break;
+			case 2:	$sql="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NUMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion='$codigo' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
+					$res=mysql_query($sql,$linkbd);
+					$row = mysql_fetch_row($res);
+					$ccfun = $row[0];
+		}
+		return $ccfun;
+	}
+	function ccdescuentoconid($codigo)
+	{
+		global $linkbd;
+		$sql="SELECT empleado FROM humretenempleados WHERE id='$codigo'";
+		$res=mysql_query($sql,$linkbd);
+		$row = mysql_fetch_row($res);
+		return ccfuncionario($row[0],'2');
+	}
 ?>
