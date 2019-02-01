@@ -1,9 +1,9 @@
 <?php
 //include "comun.inc";
 //****** BLOQUEOS USUARIO Y PERIODOS
-function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf){
+function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	global $linkbd;
-	$query="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '' AND '$fechaf' GROUP BY psd.cuenta";
+	$query="SELECT SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$cuenta' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.cuenta";
 	$result=mysql_query($query,$linkbd);
 	$row=mysql_fetch_row($result);
 	return $row[0];
