@@ -2423,7 +2423,7 @@ function buscatercero2($cuenta)
 	}
 	if ($co>0){$nombre=$valor2;}
 	else {$nombre="";}
-	$pruebav[0]=$nombre;
+	$pruebav[0]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nombre);
 	$pruebav[1]=trim($terdireccion);
 	$pruebav[2]=trim($tertelefono);
 	$pruebav[3]=trim($tercelular);
