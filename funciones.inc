@@ -4498,10 +4498,13 @@ function generaLogs($usuario,$modulo,$tipo,$accion,$origen)
     $accion=strtoupper(str_pad($accion,50," "));
     $cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
     $pre="log";
+	$directory = "logs";
     $date=date("ymd");
     $fileName=str_replace (' ','',"$pre$usuario$date");
-    $f = fopen("logs/$fileName.TXT","a");
-   fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
+	if(!file_exists($directory)) mkdir($directory, 0700);
+	
+    $f = fopen("$directory/$fileName.TXT","a");
+    fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
     fclose($f);
 }
 function getUserIpAddr()
