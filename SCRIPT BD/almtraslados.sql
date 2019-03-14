@@ -36,6 +36,7 @@ CREATE TABLE `almtraslados` (
   `codarticulo` varchar(20) NOT NULL,
   `unspsc` varchar(20) NOT NULL,
   `tipotraslado` varchar(20) NOT NULL,
+  `cuenta` varchar(25),
   `estado` varchar(5) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
