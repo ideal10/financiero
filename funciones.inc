@@ -4571,4 +4571,12 @@ function nombrefuncionario($codigo)
 		$row = mysql_fetch_row($res);
 		return ccfuncionario($row[0],'2');
 	}
+	function buscavariblespagonomina($codigo)
+	{
+		global $linkbd;
+		$sql="SELECT nombre FROM humvariables WHERE codigo='$codigo'";
+		$res=mysql_query($sql,$linkbd);
+		$row = mysql_fetch_row($res);
+		return $row[0];
+	}
 ?>
