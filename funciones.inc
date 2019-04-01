@@ -312,6 +312,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 		$pos=4;
 		$pos1=5;
 	}
+	//echo $queryTraslados."<br>";
 		$result=mysql_query($queryTraslados, $linkbd);
 				if(mysql_num_rows($result)!=0){
 					while($row=mysql_fetch_array($result)){
@@ -425,7 +426,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					$rowegre=mysql_fetch_array($resultegre);
 
 				$totalCxPEnt+=$row[2];
-				$totalEgresoEnt+=$row[2];
+				//$totalEgresoEnt+=$row[2];
 				//echo $totalCxPEnt."<br>";
 				}
 			}
@@ -481,10 +482,10 @@ $ejecucionxcuenta[2]=$totentReduccion;
 				}
 				}
 
-				//for($i=0;$i<sizeof($arregloEgresosNom);$i++){
-				//	$valor=$arregloEgresosNom[$i]['valor'];
-				//	$totalEgresoEnt+=$totalCxPEnt;
-				//}
+				for($i=0;$i<sizeof($arregloEgresosNom);$i++){
+					$valor=$arregloEgresosNom[$i]['valor'];
+					$totalEgresoEnt+=$valor;
+				}
 	$ejecucionxcuenta[9]=$totalEgresoEnt;
 	$ejecucionxcuenta[10]=$presuDefinitivo-$totalCDPEnt;
 	$ejecucionxcuenta[11]=$numCuenta;
