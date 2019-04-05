@@ -4586,6 +4586,22 @@ function nombrefuncionario($codigo)
 		$sql="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NOMCARGO') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.codfun='$codigo' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='NOMCARGO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 		$res=mysql_query($sql,$linkbd);
 		$row = mysql_fetch_row($res);
-		return $row[0];
+		return iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[0]);
+	}
+	function cargofuncionarioid($codigo)
+	{
+		global $linkbd;
+		$sql="SELECT nombrecargo FROM planaccargos WHERE codcargo='$codigo' ";
+		$res=mysql_query($sql,$linkbd);
+		$row = mysql_fetch_row($res);
+		return iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[0]);
+	}
+	function nombrecentrocosto($codigo)
+	{
+		global $linkbd;
+		$sql="SELECT nombre FROM centrocosto WHERE id_cc='$codigo'";
+		$res=mysql_query($sql,$linkbd);
+		$row = mysql_fetch_row($res);
+		return iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[0]);
 	}
 ?>
