@@ -1,3 +1,189 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:3e171a1b5b940211b3b5ef8f9855b978d0ae6b5e497628404f910e1315290936
-size 5767
+<?php
+//V 1000 12/12/16 
+require('fpdf.php');
+require('comun.inc');
+session_start();
+$nomuser=$_SESSION[usuario];
+date_default_timezone_set("America/Bogota");
+$linkbd=conectar_bd();
+//*****las variables con los contenidos***********
+//**********pdf*******
+//$pdf=new FPDF('P','mm','Letter'); 
+class PDF extends FPDF{
+	//Cabecera de página
+	function Header(){	
+		$sqlr="select *from configbasica where estado='S'";
+		$res=mysql_query($sqlr,$linkbd);
+		while($row=mysql_fetch_row($res)){
+	  		$nit=$row[0];
+  			$rs=$row[1];
+ 		}
+	  	//Parte Izquierda
+    	$this->Image('imagenes/eng.jpg',23,10,25,25);
+		$this->SetFont('Arial','B',10);
+		$this->SetY(10);
+		$this->RoundedRect(10, 10, 260, 38, 5,'' );
+		$this->Cell(0.1);
+    	$this->Cell(50,38,'','R',0,'C'); 
+		$this->SetY(31);
+    	$this->Cell(0.1);
+    	$this->Cell(50,5,''.$rs,0,0,'C'); 
+		$this->SetFont('Arial','B',8);
+		$this->SetY(35);
+    	$this->Cell(0.1);
+    	$this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
+//*****************************************************************************************************************************
+		$this->SetFont('Arial','B',14);
+		$this->SetY(7);
+	    $this->Cell(50.1);
+		if($_POST[tipomov]==1){
+			$this->Cell(149,20,'Entrada',0,1,'C'); 
+		}
+		else{
+			if($_POST[tipomov]==2){
+				$this->Cell(149,31,'Salida',0,1,'C');
+			}
+			else{
+				if($_POST[tipomov]==3){
+					$this->Cell(149,31,'Reversion de Entrada',0,1,'C');
+				}else{
+					if($_POST[tipomov]==4){
+						$this->Cell(149,31,'Reversion de Salida'.$_POST[tipomov],0,1,'C');
+					}
+				}
+			}
+		}
+
+		$this->SetY(8);
+    	$this->Cell(50.1);
+	    $this->Cell(149,20,''.$_POST[ntipoentra],0,0,'C'); 
+//************************************
+	    $this->SetFont('Arial','B',10);
+	
+		$this->SetY(27);
+		$this->Cell(50.2);
+		$this->multiCell(209.5,4,''.$_POST[nombre],'T','L');
+	
+		$this->SetY(10);
+    	$this->Cell(222.1);
+		$this->Cell(37.8,17,'','L',0,'L');
+
+	    $this->SetFont('Arial','B',8);
+	
+		$this->SetY(12);
+		$this->Cell(223);
+		$this->Cell(35,5,'NUMERO : '.$_POST[numero],0,0,'L');
+
+		$this->SetY(16);
+		$this->Cell(223);
+		$this->Cell(35,5,'SOLICITUD : '.$_POST[docum],0,0,'L');
+	
+		$this->SetY(20);
+	    $this->Cell(223);
+		$this->Cell(35,5,'FECHA: '.date('d-m-Y',strtotime($_POST[fecha])),0,0,'L');
+
+		$this->SetY(27);
+		$this->Cell(50.2);
+
+		$this->MultiCell(110.7,4,'',0,'L');		
+	
+//********************************************************************************************************************************
+		$this->line(10.1,52,269,52);
+		$this->RoundedRect(10,53, 260, 9, 1.2,'' );	
+		$this->SetFont('Arial','B',9);
+		$this->SetY(55);
+    	$this->Cell(0.1);
+    	$this->Cell(15,5,'UNSPSC ',0,0,'C'); 
+		$this->SetY(55);
+   		$this->Cell(10);
+		$this->Cell(55,5,'Codigo Articulo',0,0,'C');
+		$this->SetY(55);
+   		$this->Cell(75.1);
+		$this->Cell(41,5,'Nombre del Articulo',0,0,'C');
+		$this->SetY(55);
+   		$this->Cell(101.1);
+		$this->Cell(75,5,'Cantidad',0,0,'C');			
+		$this->SetY(55);
+   		$this->Cell(170.1);
+		$this->Cell(31,5,'Vr.Unitario',0,0,'C');
+		$this->SetY(55);
+       	$this->Cell(180.1);
+		$this->Cell(62,5,'Vr.Total',0,0,'C');
+		$this->line(10.1,63,269,63);
+		$this->ln(4);
+//********************************************************************************************************************************
+	}
+//Pie de página
+	function Footer(){
+	    $this->SetY(-15);
+		$this->SetFont('Arial','I',10);
+		$this->Cell(0,10,'Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+	}
+}
+//Creación del objeto de la clase heredada
+//$pdf=new PDF('P','mm',array(210,140));
+$pdf=new PDF('L','mm','Letter'); 
+$pdf->AliasNbPages();
+$pdf->AddPage();
+
+$pdf->SetFont('Times','',8);
+
+$pdf->SetAutoPageBreak(true,20);
+
+$pdf->SetY(65);   
+$con=0;
+$total=0;
+$sql="SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.nombre, almginventario_det.cantidad_entrada,almginventario_det.cantidad_salida, almginventario_det.valorunit, almginventario_det.valortotal FROM almginventario_det INNER JOIN almarticulos ON almginventario_det.codart=CONCAT(almarticulos.grupoinven, almarticulos.codigo) WHERE almginventario_det.codigo='$_POST[numero]' AND almginventario_det.tipomov='$_POST[tipomov]' ORDER BY almginventario_det.id_det";
+$res=mysql_query($sql, $linkbd);
+$cant=0;
+while($row=mysql_fetch_array($res)){
+	if ($con%2==0){
+		$pdf->SetFillColor(255,255,255);
+	}
+    else{
+		$pdf->SetFillColor(245,245,245);
+	}
+	$cant=$row[3];
+	if($cant==0)
+		$cant=$row[4];
+    $pdf->Cell(30,4,$row[0],0,0,'L',1);//descrip
+    $pdf->Cell(40,4,$row[1],0,0,'L',1);//descrip
+	$pdf->Cell(63,4,$row[2],0,0,'L',1);//descrip
+	$pdf->Cell(24,4,$cant,0,0,'L',1);//descrip
+    $pdf->Cell(31,4,number_format($row[5]),0,0,'R',1);//descrip
+    $pdf->Cell(30,4,number_format($row[6]),0,0,'R',1);//descrip
+	$total=$total+$row[6];	
+	$pdf->ln(4);	
+$con=$con+1;
+}
+$pdf->ln(10);
+$v=$pdf->gety();
+$x=$pdf->getx();
+$pdf->line(10.1,$v-2,269,$v-2);
+$pdf->Cell(171);
+$pdf->SetFont('Arial','B',9);
+$pdf->Cell(30,4,'Total',0,0,'C');
+$pdf->Cell(22,4,''.number_format($total),0,1,'C');
+$pdf->ln(3);
+$v=$pdf->gety();
+$x=$pdf->getx();
+
+$pdf->RoundedRect($x+7, $v, 120, 20, 1.2,'' );
+$pdf->RoundedRect($x+132, $v, 120, 20, 1.2,'' );
+$pdf->Cell(8);
+$pdf->Cell(125,5,'ENTREGA: ',0,0,'L');
+$pdf->Cell(117,5,'RECIBIO: ',0,1,'L');
+$pdf->Cell(8);
+$pdf->Cell(125,5,'Nombre: ',0,0,'L');
+$pdf->Cell(117,5,'Nombre: ',0,1,'L');
+$pdf->Cell(8);
+$pdf->Cell(125,5,'C.C: ',0,0,'L');
+$pdf->Cell(117,5,'C.C: ',0,1,'L');
+$pdf->Cell(8);
+$pdf->Cell(125,5,'Cargo: ',0,0,'L');
+$pdf->Cell(117,5,'Cargo: ',0,1,'L');
+
+$pdf->Output();
+?> 
+
+

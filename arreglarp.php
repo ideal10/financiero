@@ -1,3 +1,14 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:eb5f98fc70cf6a3645593ba006d9b867a987e15f94df65094089bb9f74f9c8ee
-size 437
+<?php //V 1000 12/12/16 ?> 
+<?php
+require"comun.inc";
+require"funciones.inc";
+	 $linkbd=conectar_bd();	
+	  $sqlr="select * from tesoordenpago_det where id_orden=743";
+  	  $resp=mysql_query($sqlr,$linkbd);
+	  while($r=mysql_fetch_row($resp))
+	   {
+		$sqlr="update pptorp_detalle set saldo=saldo+$r[4] where cuenta='$r[2]' and vigencia='2014' and consvigencia=48";
+		mysql_query($sqlr,$linkbd);
+		echo "<br>".$sqlr;
+	   }	
+?>

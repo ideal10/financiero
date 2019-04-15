@@ -1,3 +1,14 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e30263e2796f2c175aa42e461c1e70c9d021b244c6febec56378ca8aa2b612ab
-size 464
+<?php //V 1000 12/12/16 ?> 
+<?php
+require"comun.inc";
+require"funciones.inc";
+	 $linkbd=conectar_bd();	
+	  $sqlr="select * from  acticlasificacion";
+  	  $resp=mysql_query($sqlr,$linkbd);
+	  while($r=mysql_fetch_row($resp))
+	   {
+		$sqlr="update acticrearact set valdepmen=(valor/($r[3]*12)),saldodepact=(valor), nummesesdep=($r[3]*12),saldomesesdep=($r[3]*12) where clasificacion='$r[0]'";
+		mysql_query($sqlr,$linkbd);
+		echo "<br>".$sqlr;
+	   }	
+?>

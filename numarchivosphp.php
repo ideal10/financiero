@@ -1,3 +1,16 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:b5a2ce0fb7ad898941be4b42848816027a1f5e5817a581a8ed6bbf706a2526e1
-size 385
+<?php //V 1000 12/12/16 ?> 
+<?php 
+
+	require"comun.inc";
+	require"funciones.inc";
+	require "conversor.php";
+	session_start();
+	$linkbd=conectar_bd();	
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	header("Cache-control: private"); // Arregla IE 6
+	date_default_timezone_set("America/Bogota");
+
+	
+echo "Cont: ". count(glob("financiero/{*.php}",GLOB_BRACE));
+	
+?>

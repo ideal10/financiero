@@ -1,3 +1,13 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:00e7abaad29d1d2f29db9f341feed0c86f738fce8429cfeee1f6b1be9a4b4f8c
-size 555
+<?php //V 1000 12/12/16 ?> 
+<?php
+require"comun.inc";
+$linkbd=conectar_bd();
+$sqlr="select *from pptorp, pptocdp_detalle where pptorp.idcdp=pptocdp_detalle.consvigencia and pptocdp_detalle.vigencia='2013' order by pptorp.consvigencia";
+$res=mysql_query($sqlr,$linkbd);
+while($row=mysql_fetch_row($res))
+  {
+   $sqlr="insert into pptorp_detalle (vigencia, consvigencia, cuenta, fuente, valor, estado, saldo) values('$row[10]',$row[1],'$row[12]',$row[13],$row[14],'$row[15]',$row[16])";
+   mysql_query($sqlr,$linkbd);
+   echo "<br>$sqlr";
+  }
+?>

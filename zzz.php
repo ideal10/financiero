@@ -1,3 +1,13 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:b1c2fa16061c912bd1651db3c28ce0245363760bd8c97f9d4562e26e5552d807
-size 418
+<?php //V 1000 12/12/16 ?> 
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Documento sin título</title>
+<link href="css/css4.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+hola
+</body>
+</html>

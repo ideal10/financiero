@@ -1,3 +1,31 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c7db6bcb825def63557c820408f92e634e307b6d5b69080ea348212ca92c5fe1
-size 982
+<?php //V 1000 12/12/16 ?> 
+<?php 
+require "comun.inc";
+require"funciones.inc";
+//require "encrip.inc";
+?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta http-equiv="X-UA-Compatible" content="IE=9" />
+<title>:: Spid</title>
+<script>
+function continuar()
+{parent.despliegamodalm("hidden");parent.funcionmensaje2("<?php echo $_GET[idresp];?>");}
+</script>
+
+<link href="css/css2.css" rel="stylesheet" type="text/css" />
+</head>
+<body style="overflow:hidden"></br></br>
+  <table id='ventanamensaje1' class='inicio'>
+  	<tr>
+    	<td class='saludo1' style="text-align:center;width:100%"><?php echo $_GET[titulos];?> <img src='imagenes\confirm.png'></td>
+    </tr>
+  </table>
+  <table>
+  	<tr>
+    	<td style="text-align:center"><input type="button" name="continuar" id="continuar" value="   Continuar   " onClick="continuar()" ></td>
+    </tr>
+  </table>
+</body>
+</html>
