@@ -579,7 +579,6 @@
 						$signo=cuenta_colocar_signo($row[1]);
 						
 						$sqlr4="SELECT cuentaexterna,nombrecuenta,cc FROM contcuentashomologacion WHERE cuentacentral='$row[1]'";
-						echo $sqlr4."<br>";
 						$res4=mysql_query($sqlr4,$linkbd);
 						$ro4=mysql_fetch_row($res4);
 						
