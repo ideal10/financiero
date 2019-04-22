@@ -144,8 +144,13 @@
       				<input type="hidden" value="<?php echo $_POST[hvalorp]?>" name="hvalorp"/>
      				<input type="text" value="<?php echo number_format($_POST[valorp],2)?>" name="valorp" size="14" readonly/>
                	</td>
-                <td class="saludo1">CDP:</td>
-	 			<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp]?>" size="10" readonly></td>
+                <td class="saludo1" style="width:3cm">Causacion Contable:</td>
+				<td >
+					<select name="causacion" id="causacion" onKeyUp="return tabular(event,this)">
+						<option value="1" <?php if($_POST[causacion]=='1') echo "selected" ?> >Si</option>
+						<option value="2" <?php if($_POST[causacion]=='2') echo "selected" ?> >No</option>
+					</select>
+				</td>
           	</tr>
             <tr>
 	 			<td class="saludo1">Detalle RP:</td>
@@ -161,6 +166,8 @@
                 <td><input type="text" id="saldorp" name="saldorp"  value="<?php echo $_POST[saldorp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
 	  			<td class="saludo1" >Valor a Pagar:</td>
                 <td><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="15" readonly></td>
+				<td class="saludo1" >CDP:</td>
+	 			<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp]?>" size="10" readonly></td>
      		</tr>
       		<tr>
         		<td class="saludo1">Periodo Liquidar:</td>
@@ -1553,12 +1560,17 @@
    				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	  			$lastday = mktime (0,0,0,$_POST[periodo],1,$_POST[vigenomi]);
-	 			$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($id,4,'$fechaf','CAUSACION $primanom MES $meslnomina',0,0,0,0,'1')";
+				if($_POST[causacion]!='2'){$descripgen="CAUSACION $primanom MES $meslnomina";}
+				else {$descripgen="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";}
+	 			$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($id,4,'$fechaf','$descripgen',0,0,0,0,'1')";
 				mysql_query($sqlr,$linkbd);
-				for ($x=0;$x<count($listacuentas);$x++) 
-	 			{
-					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '$_POST[vigenomi]')";	
-					mysql_query($sqlr,$linkbd);		
+				if($_POST[causacion]!='2')
+				{
+					for ($x=0;$x<count($listacuentas);$x++) 
+					{
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '$_POST[vigenomi]')";	
+						mysql_query($sqlr,$linkbd);		
+					}
 				}
  			}
 ?>
