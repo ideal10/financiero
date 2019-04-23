@@ -2049,7 +2049,7 @@ function buscaperfil($idrol)
 	return $valor;
 }
 //****BUSCA CONCILIACION ***
-function buscaconciliacion($idconc,$fechaini,$fechafin)
+function buscaconciliacion($idconc,$numerocom,$fechaini,$fechafin)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
@@ -2058,12 +2058,12 @@ function buscaconciliacion($idconc,$fechaini,$fechafin)
 	die("no se puede seleccionar bd");
 	$co=0;
 //	$valor=0;
-	$sqlr="select COUNT(*) from  CONCILIACION where id_DET='$idconc' and periodo2 not between '$fechaini' and '$fechafin' ";
+	$sqlr="select COUNT(*) from  CONCILIACION where id_comp='$idconc $numerocom' and periodo2 not between '$fechaini' and '$fechafin' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];	}
 	return $valor;
 }
-function buscaconciliacion_fecha($idconc,$fechaini,$fechafin)
+function buscaconciliacion_fecha($idconc,$numerocom,$fechaini,$fechafin)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
@@ -2071,7 +2071,7 @@ function buscaconciliacion_fecha($idconc,$fechaini,$fechafin)
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	$co=0;
-	$sqlr="select periodo2 from  CONCILIACION where id_DET='$idconc' and periodo2 not between '$fechaini' and '$fechafin'";
+	$sqlr="select periodo2 from  CONCILIACION where id_comp='$idconc $numerocom' and periodo2 not between '$fechaini' and '$fechafin'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;

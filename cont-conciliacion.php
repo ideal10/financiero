@@ -592,7 +592,7 @@
  								<td><input type='hidden' name='detalles[]' value='$row[5]'><input type='checkbox' name='conciliados[]' value='$row[5]' $chk onClick='marcar($row[5],$i);' class='defaultcheckbox'> ";
   								if($chk!="" and $chk!=NULL){echo "<img src='imagenes/confirm2.png' style='width:14px' title='Conciliado'> $fecon ";}
    								else 
-								{
+								{ 
 								$concant=0;
 	   								$concant=buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2);
 									$feconc=buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2);					
