@@ -1599,7 +1599,6 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
                                 <td><input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valorpagar]?>"  readonly> </td>
                           	</tr>           
       						<?php 
-	 			 			
 	  							if($_POST[tipop]=='cheque')//**** if del cheques
 	    						{
 									echo "<tr>
@@ -1705,7 +1704,8 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 											<input type='hidden' name='valordeducciones' value='".$_POST[valdeducciones][$jp]."'/>
 										";
 									}
-									if ($_POST[tdet][$jp]=='01')
+									//if ($_POST[tdet][$jp]=='01')
+									if($_POST[tdet][$jp]!='PR' && $_POST[tdet][$jp]!='SE' && $_POST[tdet][$jp]!='SR' && $_POST[tdet][$jp]!='PE' && $_POST[tdet][$jp]!='F' && $_POST[tdet][$jp]!='DS' && $_POST[tdet][$jp]!='DR')
 									{
 										$sqlr="SELECT * FROM humnomina WHERE id_nom=$_POST[orden]";
 										$resp = mysql_query($sqlr,$linkbd);
@@ -1717,7 +1717,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 		  										document.form2.ntercero.value='".$_POST[dncuentas][$jp]."';   
 												document.form2.concepto.value='$concepegre';   
 											</script>";
-										$sqlrtt="SELECT netopagar,cc,tipopago,cedulanit,estado,totaldev,salbas,arp,salud,pension, fondosolid,otrasdeduc FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' ORDER BY cedulanit";
+										$sqlrtt="SELECT netopagar,cc,tipopago,cedulanit,estado,totaldev,salbas,arp,salud,pension, fondosolid,otrasdeduc FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' ORDER BY cedulanit,tipopago";
 										$restt= mysql_query($sqlrtt,$linkbd);
 										while($rowtt=mysql_fetch_row($restt))
 										{
