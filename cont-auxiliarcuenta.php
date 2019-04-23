@@ -224,7 +224,7 @@
 					$condicioninic2="";
 					if((substr($fechaf,0,4)==$agetra))
 					{
-						$condicioninic= "AND YEAR(comprobante_cab.fecha)= '".substr($fechaf,0,4)."'";	
+						//$condicioninic= "AND YEAR(comprobante_cab.fecha)= '".substr($fechaf,0,4)."'";	
 						$condicioninic2= "AND comprobante_cab.tipo_comp <> '7'";	
 					}
 					//echo $condicioninic;
@@ -235,7 +235,7 @@
 					}
 	 				if(($fechaf <= $fechafa and $fechaf2 > $fechafa) && (substr($fechaf,0,4)==$agetra))
 					{   
-						$sqlr="SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' $cuentanterior) and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7' $condicioninic $critcons $critcons2 ".$critconscierre." AND comprobante_det.centrocosto like '%$_POST[cc]%' AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
+						$sqlr="SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' $cuentanterior) and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='102' $condicioninic $critcons $critcons2 ".$critconscierre." AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
    						$res=mysql_query($sqlr,$linkbd);
 						$row =mysql_fetch_row($res);
 						$compini=$row[1];
@@ -251,8 +251,8 @@
 					$res=mysql_query($sqlr,$linkbd);
 					$saldoperant=0;	
 					while ($row =mysql_fetch_row($res)){$saldoperant=$row[1];}
-					//echo $saldoperant;	
-					$saldant=round($compini+$saldoperant,2);
+					//echo $saldoperant;
+					$saldant=round($saldoperant-$compini,2);
 					$compinicial=$saldant;
 					//$_POST[saldofin]=$_POST[saldoini];	
 					$nc=buscacuenta($_POST[cuenta]);
