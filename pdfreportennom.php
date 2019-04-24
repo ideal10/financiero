@@ -120,7 +120,7 @@ EOD;
 		else{$pdf->SetFillColor(255,255,255);}
 		$pdf->SetFont('Times','',6.5);
 		$pdf->cell(5,5,$_POST[cont][$con],0,0,'L',1); 
-		$pdf->cell(45,5,$_POST[empleados][$con],0,0,'L',1);
+		$pdf->cell(45,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[empleados][$con]),0,0,'L',1);
 		$pdf->cell(10,5,number_format($_POST[basico][$con]),0,0,'R',1);
 		$pdf->cell(8,5,$_POST[dias][$con],0,0,'C',1);
 		$pdf->cell(15,5,number_format($_POST[deveng][$con]),0,0,'R',1);
