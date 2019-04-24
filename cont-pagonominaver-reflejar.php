@@ -239,10 +239,10 @@
 								{ 
 								 	$concepto=buscapptovarnom($_POST[salud_empleado], $_POST[tedet][$y],$vigusu); 	
 									$ccosto=$_POST[deccs][$y];	
-									$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' and tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";echo "$sqlr<br>";
+									$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' and tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";
 									$respc = mysql_query($sqlr,$linkbd);
 									while ($rowr=mysql_fetch_row($respc)) 
-									{	echo "$rowr[7] <-> $rowr[6]<br>";	
+									{	
 								  		$ctacont=$rowr[4];	 
 								 		if('S'==$rowr[7])
 										{
