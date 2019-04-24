@@ -235,16 +235,11 @@
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 					$nr="1";
 					$sqlr="UPDATE humretenempleados SET descripcion='$_POST[nombre]',id_retencion='$_POST[retencion]',fecha='$fechaf', empleado='$_POST[tercero]',deuda=$_POST[deuda],ncuotas=$_POST[cuotas],valorcuota=$_POST[vcuotas], habilitado='$_POST[habilita]', tipopago='$_POST[variablepago]' WHERE id='$_POST[codigo]'";
- echo "sqlr:".$sqlr;
 					if (!mysql_query($sqlr,$linkbd))
 					{
 	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-//	 $e =mysql_error($respquery);
 	 echo "Ocurrió el siguiente problema:<br>";
-  	 //echo htmlentities($e['message']);
   	 echo "<pre>";
-     ///echo htmlentities($e['sqltext']);
-    // printf("\n%".($e['offset']+1)."s", "^");
      echo "</pre></center></td></tr></table>";
 	}
   else

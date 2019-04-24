@@ -239,10 +239,10 @@
 								{ 
 								 	$concepto=buscapptovarnom($_POST[salud_empleado], $_POST[tedet][$y],$vigusu); 	
 									$ccosto=$_POST[deccs][$y];	
-									$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' and tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";	  
+									$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' and tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";echo "$sqlr<br>";
 									$respc = mysql_query($sqlr,$linkbd);
 									while ($rowr=mysql_fetch_row($respc)) 
-									{						
+									{	echo "$rowr[7] <-> $rowr[6]<br>";	
 								  		$ctacont=$rowr[4];	 
 								 		if('S'==$rowr[7])
 										{
@@ -387,7 +387,7 @@
 										$concepto=buscapptovarnom($_POST[tedet][$y],'N',$vigusu); 
 										$ccosto=$_POST[deccs][$y];	
 										$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='".$_POST[tedet][$y]."'";
-										$resdes = mysql_query($sqlrdes,$linkbd);
+										$resdes = mysql_query($sqlrdes,$linkbd); 
 										$rowdes =mysql_fetch_row($resdes);
 										$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' AND tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";
 										$resc = mysql_query($sqlr,$linkbd);
