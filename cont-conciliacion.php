@@ -287,7 +287,6 @@
                     //********** calcular saldo inicial ***********
                     $fechafa=$agetra."-01-01";
                     $fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
-					
                     //***** buscar saldo inicial ***
                     $compinicial=0;
 					$sqlr="select *from  conciliacion_cab where cuenta='$_POST[cuenta]' and periodo1='$fechaf' and periodo2='$fechaf2'";
