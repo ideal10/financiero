@@ -170,17 +170,14 @@
 						$sql = "select codigo,sum(valortotal),concepto,cc from almginventario_det where codigo='$row[0]' AND tiporeg='06' AND tipomov='2' group by codigo ";
 						$resinvd = mysql_query($sql,$linkbd);
 						$rowinvdet = mysql_fetch_row($resinvd);
-						
 						$sql = "select numerotipo,total_debito,total_credito from comprobante_cab where numerotipo='$row[0]' AND tipo_comp='65' AND estado='1' ";
 						$rescont=mysql_query($sql,$linkbd);
 						$rowcont=mysql_fetch_row($rescont);
 						
-						$sql="select numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' AND tipo_comp='65' AND estado='1' ";
+						$sql="select numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' AND tipo_comp='54' AND estado='1' ";
 						$rs=mysql_query($sql,$linkbd);
 						$rw=mysql_fetch_row($rs);
-						
 						if($rw[0]!=null && $rowcont[0]!=null){
-							
 							$totaldebitocab = $rowcont[1];
 							$totalcreditocab = $rowcont[2];
 							$totaldebitodet = $rw[1];
@@ -192,7 +189,7 @@
 							if($totaldebitocab!=$totaldebitodet || $totalcreditocab!=$totalcreditodet || $difround!=0){
 								$_POST[recaudocc][] = $row[0];
 								$_POST[conceptocc][] = $row[3];
-								$_POST[valtotaltescc][] = $row[1];
+								$_POST[valtotaltescc][] = $rowinvdet[1];
 								$_POST[valtotalcontcc][] = $rw[1];
 								$_POST[diferenciacc][] = $difround;
 								$_POST[fechacc][] = $row[4];
@@ -203,9 +200,9 @@
 						}else{
 							$_POST[recaudocc][] = $row[0];
 							$_POST[conceptocc][] = $row[3];
-							$_POST[valtotaltescc][] = $row[1];
+							$_POST[valtotaltescc][] = $rowinvdet[1];
 							$_POST[valtotalcontcc][] = 0;
-							$_POST[diferenciacc][] = $row[1];
+							$_POST[diferenciacc][] = $rowinvdet[1];
 							$_POST[fechacc][] = $row[4];
 							$_POST[cc][] = $rowinvdet[3];
 							$_POST[conceptoscc][] = $rowinvdet[2];
@@ -331,7 +328,6 @@
 							//COMPROBANTE DEBITO
 							$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$nfecha."' AND T2.codigo='".$_POST[agcuen][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
 							$row = view($sql);
-							echo $sql."<br>";
 							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('65 ".$_POST[recaudocc][$n]."','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','".$_POST[conceptocc][$n]."',".$_POST[valtotald][$x].",0,1,'$vigusu','65','".$_POST[recaudocc][$n]."')";
 							view($sql);
 							
