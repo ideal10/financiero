@@ -558,7 +558,7 @@ if($_POST[oculto]=='2')
                     {
                         $_POST[ccd][$x]='01';
                     }
-                    if($_POST[agcuen][$x]=='')
+                    if($_POST[agcuen][$x]=='' || $_POST[agcuen][$x]==0)
                     {
                         $_POST[agcuen][$x]=39;
 					}
