@@ -171,7 +171,7 @@ function pdf()
 	 							echo "<script> document.form2.vigencia.value = $row1[7]; </script>";
 	 							
 	 						}
-							$sqlrt="SELECT id_nom,cedulanit,salbas,diaslab,SUM(devendias),ibc,SUM(auxalim),SUM(auxtran),SUM(valhorex), SUM(totaldev),SUM(salud),SUM(saludemp),SUM(pension),SUM(pensionemp),SUM(fondosolid),SUM(retefte),SUM(otrasdeduc),SUM(totaldeduc),SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '$_POST[idcomp]' GROUP BY idfuncionario ";
+							$sqlrt="SELECT id_nom,cedulanit,salbas,diaslab,SUM(devendias),SUM(ibc),SUM(auxalim),SUM(auxtran),SUM(valhorex), SUM(totaldev),SUM(salud),SUM(saludemp),SUM(pension),SUM(pensionemp),SUM(fondosolid),SUM(retefte),SUM(otrasdeduc),SUM(totaldeduc),SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '$_POST[idcomp]' GROUP BY idfuncionario ";
 							$respt = mysql_query($sqlrt,$linkbd);
 	 						while ($rowt =mysql_fetch_row($respt)) 
 							{
