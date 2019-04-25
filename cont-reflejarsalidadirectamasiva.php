@@ -174,7 +174,7 @@
 						$rescont=mysql_query($sql,$linkbd);
 						$rowcont=mysql_fetch_row($rescont);
 						
-						$sql="select numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' AND tipo_comp='54' AND estado='1' ";
+						$sql="select numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' AND tipo_comp='65' AND estado='1' ";
 						$rs=mysql_query($sql,$linkbd);
 						$rw=mysql_fetch_row($rs);
 						if($rw[0]!=null && $rowcont[0]!=null){
