@@ -357,7 +357,7 @@
 					</tr>";
 				$iter="zebra1";
 				$iter2="zebra2";	
-				$sqlr="SELECT cedulanit,devendias,auxalim,auxtran,salud,saludemp,pension,pensionemp,fondosolid,otrasdeduc,arp,cajacf,sena,icbf, instecnicos,esap,tipofondopension,prima_navi,cc,tipopago,retefte FROM humnomina_det WHERE id_nom='$_POST[idliq]'"; 
+				$sqlr="SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension),SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp), SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap),tipofondopension,prima_navi,cc,tipopago,SUM(retefte) FROM humnomina_det WHERE id_nom='$_POST[idliq]' GROUP BY idfuncionario, tipopago ORDER BY tipopago"; 
 				$resp = mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($resp)) 
 				{
@@ -1177,6 +1177,7 @@
 					$totalicbf=array_sum($listaicbf[$rowcc[0]]);
 					$totalinstecnicos=array_sum($listainstecnicos[$rowcc[0]]);
 					$totalesap=array_sum($listaesap[$rowcc[0]]);
+					$ccosto=$rowcc[0];
 					if($totalcajacf!=0)//Caja de compensación familiar 
 					{
 						$ctaconcepto=$ctacont='';
