@@ -276,10 +276,14 @@ $cuentanp=array();
 	 //*****ppto inicial ********
 	//*** todos los ingresos ***
 	$pini=0;
+	$adicion=0;
 	$pdef=0;
+	$reduccion=0;
 	$arregloIngresos=generaReporteIngresos($pctas[$x],$vigusu,$fechai,$fechaf);
 	$pini=$arregloIngresos[0];
-	$pdef=$arregloIngresos[3];
+	$adicion=$arregloIngresos[1];
+	$reduccion=$arregloIngresos[2];
+	$pdef=$pini+$adicion-$reduccion;
 	$totrec=generaRecaudo($pctas[$x],$vigusu,$vigusu,$fechai,$fechaf);
  	$vitot=generaRecaudo($pctas[$x],$vigusu,$vigusu,$fechai,$fechaf);
 	$i+=1;
