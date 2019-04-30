@@ -310,19 +310,19 @@ if($_POST[oculto])
 	 switch($_POST[periodos]){
 		 case "1":
 		 $totaldias=cal_days_in_month(CAL_GREGORIAN, 3, date("Y"));
-		 $fechaf2="2018-03-$totaldias";
+		 $fechaf2="2019-03-$totaldias";
 		 break;
 		 case "2":
 		 $totaldias=cal_days_in_month(CAL_GREGORIAN, 6, date("Y"));
-		 $fechaf2="2018-06-$totaldias";
+		 $fechaf2="2019-06-$totaldias";
 		 break;
 		 case "3":
 		 $totaldias=cal_days_in_month(CAL_GREGORIAN, 9, date("Y"));
-		 $fechaf2="2018-09-$totaldias";
+		 $fechaf2="2019-09-$totaldias";
 		 break;
 		 case "4":
 		 $totaldias=cal_days_in_month(CAL_GREGORIAN, 12, date("Y"));
-		 $fechaf2="2018-12-$totaldias";
+		 $fechaf2="2019-12-$totaldias";
 		 break;
 	 }
 	 $arregloFinal=generaReporteIngresos($pctas[$x],$pctasvig1[$pctas[$x]],$pctasvig1[$pctas[$x]]."-01-01",$fechaf2);
