@@ -403,7 +403,7 @@
 								$listapensionempresa[]=$rowt[13];
 								$listapensiontotal[]=$rowt[32];
 								$listafondosolidaridad[]=$rowt[14];
-								$listaretenciones[]=$rownet[15];
+								$listaretenciones[]=$rowt[15];
 								$listaotrasdeducciones[]=$rowt[16];
 								$listatotaldeducciones[]=$rowt[17];
 								$listanetoapagar[]=$rowt[18];
@@ -552,6 +552,7 @@
 						<input type='hidden' name='lista_pensiontotalg' value='".serialize($listapensiontotalg)."'/>
 						<input type='hidden' name='lista_fondosolidaridad' value='".serialize($listafondosolidaridad)."'/>
 						<input type='hidden' name='lista_fondosolidaridadg' value='".serialize($listafondosolidaridadg)."'/>
+						<input type='hidden' name='lista_retenciones' value='".serialize($listaretenciones)."'/>
 						<input type='hidden' name='lista_otrasdeducciones' value='".serialize($listaotrasdeducciones)."'/>
 						<input type='hidden' name='lista_totaldeducciones' value='".serialize($listatotaldeducciones)."'/>
 						<input type='hidden' name='lista_netoapagar' value='".serialize($listanetoapagar)."'/>

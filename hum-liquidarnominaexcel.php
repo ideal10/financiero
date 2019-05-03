@@ -1,4 +1,4 @@
-<?php  
+<?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
@@ -31,6 +31,7 @@
 	$listapensiontotalg=unserialize($_POST['lista_pensiontotalg']);
 	$listafondosolidaridad=unserialize($_POST['lista_fondosolidaridad']);
 	$listafondosolidaridadg=unserialize($_POST['lista_fondosolidaridadg']);
+	$listaretenciones=unserialize($_POST['lista_retenciones']);
 	$listaotrasdeducciones=unserialize($_POST['lista_otrasdeducciones']);
 	$listatotaldeducciones=unserialize($_POST['lista_totaldeducciones']);
 	$listanetoapagar=unserialize($_POST['lista_netoapagar']);
@@ -41,61 +42,58 @@
 	$listaesap=unserialize($_POST['lista_esap']);
 	$listadiasincapacidad=unserialize($_POST['lista_diasincapacidad']);
 	$listadiaslaborados=unserialize($_POST['lista_diaslaborados']);
-	$linkbd=conectar_bd();  
+	$linkbd=conectar_bd();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
-        ->setTitle("Liquidacion de Nomina")
-        ->setSubject("Nomina")
-        ->setDescription("Nomina")
-        ->setKeywords("Nomina")
-        ->setCategory("Gestion Humana");
+		->setCreator("SPID")
+		->setLastModifiedBy("SPID")
+		->setTitle("Liquidacion de Nomina")
+		->setSubject("Nomina")
+		->setDescription("Nomina")
+		->setKeywords("Nomina")
+		->setCategory("Gestion Humana");
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:AD1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'NOMINA');
-
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'NOMINA DETALLADA');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-	$objFont->setName('Courier New'); 
-	$objFont->setSize(15); 
-	$objFont->setBold(true); 
+	$objFont->setName('Courier New');
+	$objFont->setSize(15);
+	$objFont->setBold(true);
 	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-
 	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:AD2")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getStyle ("A2:AD2")
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A1")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+				'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:AD2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
-           // ->setCellValue('A2', iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'N°'))
-		   ->setCellValue('B2', 'TIPO PAGO')
+			->setCellValue('A2', 'TIPO PAGO')
 			->setCellValue('B2', 'DOCUMENTO')
-            ->setCellValue('C2', 'EMPLEADO')
+			->setCellValue('C2', 'EMPLEADO')
 			->setCellValue('D2', 'SALARIO BASICO')
-            ->setCellValue('E2', 'DIAS')
-            ->setCellValue('F2', 'DEVENGADO')
-            ->setCellValue('G2', 'AUX ALIMENTACION')
+			->setCellValue('E2', 'DIAS')
+			->setCellValue('F2', 'DEVENGADO')
+			->setCellValue('G2', 'AUX ALIMENTACION')
 			->setCellValue('H2', 'AUX TRANSPORTE')
 			->setCellValue('I2', 'OTROS PAGOS')
 			->setCellValue('J2', 'TOTAL DEVENGADO')
@@ -121,7 +119,7 @@
 			->setCellValue('AD2', 'ESAP');
 	$i=3;
 	for($ii=0;$ii<count ($listaempleados);$ii++)
-	{
+	{	
 		$nomfuncionario=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaempleados[$ii]);
 		if($listatipopago[$ii]=='NN'){$tipopa='NETO TOTAL';}
 		else
@@ -153,7 +151,7 @@
 		->setCellValueExplicit ("S$i", round ($listapensionempresa[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("T$i", round ($listapensiontotal[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("U$i", round ($listafondosolidaridad[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("V$i", round ($listaretenciones[$xy],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V$i", round ($listaretenciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("W$i", round ($listaotrasdeducciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("X$i", round ($listatotaldeducciones[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("Y$i", round ($listanetoapagar[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
@@ -198,42 +196,41 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('AB')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('AC')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('AD')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->setTitle('Nomina');
+	$objPHPExcel->getActiveSheet()->setTitle('Detallado');
 	// hoja 2
 	$objPHPExcel->createSheet(1);
 	$objPHPExcel->setActiveSheetIndex(1);
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:AD1');
-	$objPHPExcel->getActiveSheet()->setCellValue('A1', 'NOMINA GLOBAL');
+	$objPHPExcel->getActiveSheet()->setCellValue('A1', 'NOMINA TOTALES');
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-	$objFont->setName('Courier New'); 
-	$objFont->setSize(15); 
-	$objFont->setBold(true); 
+	$objFont->setName('Courier New');
+	$objFont->setSize(15);
+	$objFont->setBold(true);
 	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-
-	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment();
+	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:AD2")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getStyle ("A2:AD2")
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A1")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
+		-> getStyle ("A1")
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
 	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+				'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:AD2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(1)
 		->setCellValue('A2', iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'N°'))
