@@ -56,6 +56,8 @@
 							<option value='7' <?php if($_POST[selecob]=='7'){echo "SELECTED";}?>>7: cuadrar cuenta de presupuestal egresos nomina</option>
 							<option value='8' <?php if($_POST[selecob]=='8'){echo "SELECTED";}?>>8: Verificar formatos para E&ntilde;es y Tildes HTML</option>
 							<option value='9' <?php if($_POST[selecob]=='9'){echo "SELECTED";}?>>9: Verificar formatos para E&ntilde;es y Tildes PDF</option>
+                            <option value='10' <?php if($_POST[selecob]=='10'){echo "SELECTED";}?>>10: Corregir Egresos de Nomina</option>
+                            <option value='11' <?php if($_POST[selecob]=='11'){echo "SELECTED";}?>>11: corregir cuanta presupuestal en el egreso de nomina</option>
 
 						</select>
 							<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
@@ -157,15 +159,19 @@
 											case 'PR':	//**** Tipo PR: Pago Pension Empresa ****
 											case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
 											case 'F':	//**** Tipo F: Pago Parafiscales ****
-											case 'DS':	//***+ Tipo DS: Pago Descuentos Empleado ****
-											case 'RE':	//***+ Tipo DS: Pago Descuentos Empleado ****
+											case 'DS':	//**** Tipo DS: Pago Descuentos Empleado ****
+											case 'RE':	//**** Tipo DS: Pago Descuentos Empleado ****
+											{
 														$sql2="UPDATE tesoegresosnomina_det SET valordevengado='$row1[1]' WHERE id_det='$row1[2]'";
 														mysql_query($sql2,$linkbd);
 														break;
+											}
 											default:	//**** Tipo N: Pago Salarios ****
-														$sql2="UPDATE tesoegresosnomina_det T1 JOIN humnomina_det T2 ON T2.id_nom=T1.id_orden AND T2.cedulanit=T1.tercero SET T1.valordevengado = T2.devendias WHERE id_det='$row1[2]'";
+											{
+														$sql2="UPDATE tesoegresosnomina_det T1 JOIN humnomina_det T2 ON T2.id_nom=T1.id_orden AND T2.cedulanit=T1.tercero AND T1.tipo=T2.tipopago SET T1.valordevengado = T2.devendias WHERE id_det='$row1[2]' ";
 														mysql_query($sql2,$linkbd);
 														break;
+											}
 										}
 									}
 								}
@@ -262,6 +268,56 @@
 									document.form2.target='';
 								</script>";
 							}break;
+							case '10':	//**********Verificar formato para eñes y tildes PDF
+							{
+								$facini=$_POST[varini];
+								$facfin=$_POST[varfin];
+								for ($xy = $facini; $xy <= $facfin; $xy++)
+								{
+									
+								}
+							}break;
+							case '11':	//**********corregir cuanta presupuestal en el egreso de nomina
+							{
+								$facini=$_POST[varini];
+								$facfin=$_POST[varfin];
+								for ($xy = $facini; $xy <= $facfin; $xy++)
+								{
+									$sql1="SELECT T1.id_det,T1.tipo,T1.cc,T1.ndes,T2.vigencia FROM tesoegresosnomina_det T1 JOIN tesoegresosnomina T2 ON T2.id_egreso=T1.id_egreso WHERE T1.id_egreso = '$xy'";
+									$res1=mysql_query($sql1,$linkbd);
+									while($row1=mysql_fetch_row($res1))
+									{
+										switch($row1[1])
+										{
+											case 'SR':	//**** Tipo SR: Pago Salud Empresa ****
+											case 'SE':	//**** Tipo SE: Pago Salud Empleado ****
+											case 'PR':	//**** Tipo PR: Pago Pension Empresa ****
+											case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
+											case 'F':	//**** Tipo F: Pago Parafiscales ****
+											{
+												$sql2="SELECT cuentapres FROM humparafiscales_det WHERE codigo='$row1[3]' AND cc='$row1[2]' AND vigencia='$row1[4]' ORDER BY codigo ASC";
+												$res2=mysql_query($sql2,$linkbd);
+												$row2=mysql_fetch_row($res2);
+												$sql3="UPDATE tesoegresosnomina_det SET cuentap='$row2[0]' WHERE id_det='$row1[0]'";
+												mysql_query($sql3,$linkbd);
+												break;
+											}
+											case 'DS':	//***+ Tipo DS: Pago Descuentos Empleado ****
+											break;
+											case 'RE':	//***+ Tipo DR: Pago Retenciones Empleado ****
+											break;
+											default:	//**** Tipo N: Pago Salarios ****
+											{
+												$sql2="SELECT cuentapres FROM humvariables_det WHERE codigo='$row1[1]' AND modulo='2' AND cc= '$row1[2]' AND vigencia='$row1[4]' ORDER BY codigo ASC";
+												$res2=mysql_query($sql2,$linkbd);
+												$row2=mysql_fetch_row($res2);
+												$sql3="UPDATE tesoegresosnomina_det SET cuentap='$row2[0]' WHERE id_det='$row1[0]'";
+												mysql_query($sql3,$linkbd);
+											}
+										}
+									}
+								}
+							}
 						}
 					}
 					else{echo "error contenido inicial";}
