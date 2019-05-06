@@ -1724,7 +1724,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 											if($rowtt[0]>0)
 											{
 												$ntercero=buscatercero($rowtt[3]);
-												$ctapres=buscavariablepago($_POST[salmin],$rowtt[1]);
+												$ctapres=buscavariablepago($rowtt[2],$rowtt[1]);
 												$tipopago=buscavariblespagonomina($rowtt[2]);
 												echo "
 												<input type='hidden' name='tedet[]' value='$rowtt[2]'/>
