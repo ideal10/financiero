@@ -111,7 +111,7 @@ $pdf->Cell(40,4,'CÉDULA / NIT',0,0,'L');
 $pdf->Line(148,41,148,53);
 $pdf->Cell(50,4,'FECHA DE LIQUIDACIÓN',0,0,'L');
 $pdf->SetY(48);
-$pdf->Cell(100,4,$_POST[ntercero],0,0,'L');
+$pdf->Cell(100,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ntercero]),0,0,'L');
 $pdf->Cell(40,4,$_POST[tercero],0,0,'L');
 $pdf->Cell(50,4,$_POST[fecha],0,0,'L');
 $pdf->SetY(57);
