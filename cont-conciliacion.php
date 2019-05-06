@@ -245,7 +245,7 @@
 				/*$sqlr1="select cuentant from tesobancosctas where cuenta='$_POST[cuenta]'";
 				$res1=mysql_query($sqlr1,$linkbd);
 				$row1=mysql_fetch_row($res1);
-				$cuenav=$row1[0];*/
+				$cuenav=$row1[0];*/ 
                 if ($_POST[bconc]=='1')
                 {
 					if(strpos($_POST[fecha],"/")===true){
