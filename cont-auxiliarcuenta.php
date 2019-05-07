@@ -247,12 +247,20 @@
 					$compinicial=$row[1]+$inicial;
    				 	$compinicial=$inicial;
 					$saldant=$compinicial;*/
-					$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' $cuentanterior) and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+					$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' $cuentanterior) and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 					$res=mysql_query($sqlr,$linkbd);
 					$saldoperant=0;	
 					while ($row =mysql_fetch_row($res)){$saldoperant=$row[1];}
 					//echo $saldoperant;
-					$saldant=round($saldoperant-$compini,2);
+					/*if($compini < 0)
+					{
+						$saldant=round($saldoperant+$compini,2);
+					}
+					else
+					{
+						$saldant=round($saldoperant-$compini,2);
+					}*/
+					$saldant=round($compini+$saldoperant,2);
 					$compinicial=$saldant;
 					//$_POST[saldofin]=$_POST[saldoini];	
 					$nc=buscacuenta($_POST[cuenta]);
