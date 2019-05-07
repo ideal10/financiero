@@ -215,6 +215,7 @@ EOD;
 		$pdf->Cell(40,5,'$'.number_format($tfondosol,2),'R',1,'R',1);
 		$sumegr=$sumegr+$tfondosol;
 	}
+	/*
 	$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='$_POST[pdfidnom]' AND hp.cedulanit='$_POST[pdftercero]' AND hr.id=hp.id ORDER BY hr.id";
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp))
@@ -229,6 +230,7 @@ EOD;
 		$pdf->Cell(40,$altura,'$'.number_format($row[3],2),'R',1,'R',1);
 		$sumegr+=$row[3];
 	}
+	*/
 	if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
 	else {$pdf->SetFillColor(245,245,245);$x=0;}
 	$pdf->Cell(119,5,'Totales:',1,0,'L',1); 
