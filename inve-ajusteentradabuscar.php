@@ -122,7 +122,7 @@
         	<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>"/>
         	<table class="inicio">
       			<tr>
-        			<td class="titulos" colspan="7">.: Buscar Actos Administrativos de Acuerdo de Ajuste</td>
+        			<td class="titulos" colspan="9">.: Buscar Actos Administrativos de Acuerdo de Ajuste</td>
                     <td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
       			</tr>
                <tr>
@@ -130,6 +130,26 @@
        				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
        				<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
        				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+					<td class='saludo1' style='width:7%'>Tipo Entrada</td>
+					<td style='width:7%'>
+						<select name='tipoentra' id='tipoentra' onChange='validar()'>
+							<option value='-1'>Seleccione ....</option>
+								<?php
+								$sqlr="SELECT * FROM almtipomov WHERE requiereacto='2' ORDER BY tipom, codigo";
+								$resp = mysql_query($sqlr,$linkbd);
+								while($row =mysql_fetch_row($resp)) 
+								{
+									if("$row[1]$row[0]"==$_POST[tipoentra])
+									{
+										$_POST[tipoentra]="$row[1]$row[0]";
+										$_POST[ntipoentra]=$row[2];
+										echo "<option value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
+									}
+									else {echo "<option value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>"; }
+								}
+								?>           
+						</select>
+					</td>
                     <td class="saludo1" style="width:3cm;">Tercero:</td>
                     <td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST[numero];?>" /></td>
                    <td style="width:10%;"><label class="boton02" onClick="document.form2.submit();">&nbsp;&nbsp;Buscar&nbsp;&nbsp;</label></td>
@@ -157,12 +177,15 @@
 					else{$crit1=" ";}
 					if ($_POST[fecha]!="" && $_POST[fecha2]!="" && $_POST[numero]==""){$crit2=" WHERE fecha BETWEEN '$f1' AND '$f2' ";}
 					else{$crit2=" ";}
-					$sqlr="SELECT id FROM almactoajusteent $crit1 $crit2";
+					if($_POST[tipoentra]!="-1" && $_POST[numero]=="" && $_POST[fecha]=="" && $_POST[fecha2]==""){$crit3=" WHERE tipo_mov='$_POST[tipoentra]' ";}
+					elseif($_POST[tipoentra]!="-1" && $_POST[fecha]!="" && $_POST[fecha2]!=""){$crit3=" AND tipo_mov='$_POST[tipoentra]' ";}
+					else{$crit3=" ";}
+					$sqlr="SELECT id FROM almactoajusteent $crit1 $crit2 $crit3";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$sqlr="
-					SELECT id,fecha,nomtercero,motivo,valortotal,estado FROM almactoajusteent $crit1 $crit2 GROUP BY id ASC LIMIT $_POST[numpos], $_POST[numres]";
+					SELECT id,fecha,nomtercero,motivo,valortotal,estado FROM almactoajusteent $crit1 $crit2 $crit3 GROUP BY id ASC LIMIT $_POST[numpos], $_POST[numres]";
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
 					$con=1;
