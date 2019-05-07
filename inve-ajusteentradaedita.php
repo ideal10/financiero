@@ -232,15 +232,22 @@
 					$_POST[lugarfi]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[6]);
 					$_POST[motivo]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
 					$_POST[otdetalles]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[8]);
+					$_POST[consec]=$row[12];
 					$_POST[estadogn]=$row[9];
-					$_POST[tipomov]=$row[11];
+					$_POST[tipomovimiento]=$row[11];
+					$tipocodigo = substr($row[11],-2);
+					$tipom = substr($row[11],0,1);
+					$sqlrTipoMov = "select nombre from almtipomov where tipom='$tipom' and codigo='$tipocodigo'";
+					$respTipoMov = mysql_query($sqlrTipoMov,$linkbd);
+					$rowTipoMov =mysql_fetch_row($respTipoMov);
+					$_POST[tipomov]=$rowTipoMov[0];
 					unset($_POST[agcodigoart]);
 					unset($_POST[agdescripcion]);
 					unset($_POST[agunimedida]);
 					unset($_POST[agcantidad]);
 					unset($_POST[agvalortotal]);
 					unset($_POST[agestado]);
-					$sqlr="SELECT id,documento,nombre,cargo FROM almactoajusteentpartici WHERE idacto='$_POST[ncomp]' AND estado='S'";
+					$sqlr="SELECT id,documento,nombre,cargo FROM almactoajusteentpartici WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
@@ -249,7 +256,7 @@
 						$_POST[agntercerop][]=$row[2];
 						$_POST[agcargop][]=$row[3]; 
 					}
-					$sqlr="SELECT id,codigo,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[ncomp]' AND estado='S'";
+					$sqlr="SELECT id,codigo,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
@@ -289,15 +296,15 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:8%;" >.: Consecutivo:</td>
+					<td class="saludo1" style="width:8%;" >.: Id:</td>
 					<input type="hidden" name="ncomp" value="<?php echo $_POST[ncomp]?>"/>
 					<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo"/>
 					<td style="width:10%;"><img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">&nbsp;<input type="text" id="codigo" name="codigo" style="width:50%; text-align:center" value="<?php echo $_POST[codigo] ?>" readonly/>&nbsp;<img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut"/></td>
+					<td class="saludo1" style="width:8%;" >.: Consecutivo:</td>
+					<td style="width:10%;"><input type="text" id="consec" name="consec"  style="width:100%;" value="<?php echo $_POST[consec] ?>" readonly/></td>
 					<td class="saludo1" style="width:9%;">.: Fecha Registro:</td>
 					<td style="width:13%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
-					<td class="saludo1" style="width:10%;"  >.: Tercero:</td>
-					<td style="width:12%;"><input type="text" id="tercero" name="tercero"  style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros"/></td>
-					<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly></td>
+					
 				</tr>
 				<tr>
                 	<td class="saludo1" >.: Valor Total:</td>
@@ -310,7 +317,10 @@
 				</tr>
                 <tr>
 					<td class="saludo1" >.: Motivo:</td>
-					<td colspan="6"><input type="text" id="motivo" name="motivo" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[motivo]?>"/></td>
+					<td colspan="3"><input type="text" id="motivo" name="motivo" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[motivo]?>"/></td>
+					<td class="saludo1" style="width:10%;"  >.: Tercero:</td>
+					<td style="width:12%;"><input type="text" id="tercero" name="tercero"  style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros"/></td>
+					<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly></td>
 				</tr>
 				<tr>
 					<td class="saludo1" >.: Otros Detalles:</td>
@@ -565,7 +575,7 @@
 							if($_POST[agcodigo][$x]=="N")
 							{
 								$consp=selconsecutivo('almactoajusteentpartici','id');
-								$sqlr="INSERT INTO almactoajusteentpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$_POST[codigo]','".$_POST[agtercerop][$x]."','".$_POST[agntercerop][$x]."','".$_POST[agcargop][$x]."','S')";
+								$sqlr="INSERT INTO almactoajusteentpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$_POST[consec]','".$_POST[agtercerop][$x]."','".$_POST[agntercerop][$x]."','".$_POST[agcargop][$x]."','S')";
 								if (!mysql_query($sqlr,$linkbd)){$cont=$cont+1;}
 							}
 						}
@@ -585,7 +595,7 @@
 							if($_POST[agcodigo][$x]=="N")
 							{
 								$consa=selconsecutivo('almactoajusteentarticu','id');
-								$sqlr="INSERT INTO almactoajusteentarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estadou,estado) VALUES ('$consa','$_POST[codigo]','".$_POST[agcodigoart][$x]."','".$_POST[agdescripcion][$x]."','".$_POST[agunimedida][$x]."','".$_POST[agcantidad][$x]."','".$_POST[agvalor][$x]."','".$_POST[agestado][$x]."','S')";
+								$sqlr="INSERT INTO almactoajusteentarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estadou,estado) VALUES ('$consa','$_POST[consec]','".$_POST[agcodigoart][$x]."','".$_POST[agdescripcion][$x]."','".$_POST[agunimedida][$x]."','".$_POST[agcantidad][$x]."','".$_POST[agvalor][$x]."','".$_POST[agestado][$x]."','S')";
 								if (!mysql_query($sqlr,$linkbd)){$cont2=$cont2+1;}
 							}
 						}

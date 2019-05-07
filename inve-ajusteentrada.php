@@ -80,7 +80,7 @@
 			}
 			function funcionmensaje()
 			{
-				var codig=document.form2.codigo.value;
+				var codig=document.form2.idv.value;
 				document.location.href = "inve-ajusteentradaedita.php?codi="+codig;
 			}
 			function buscater(tipo)
@@ -186,11 +186,14 @@
 					$_POST[contadorParticipantes] = 0;
 				}
 				if ($_POST[oculto]=="")
-				{ 
-					$_POST[codigo]=selconsecutivo('almactoajusteent','id');
+				{
 					$_POST[fecha]=date("d/m/Y");
 					$_POST[tabgroup1]=1;
 					$total=0;
+				}
+				if($_POST[tipoentra]!='-1')
+				{
+					$_POST[codigo]=selconsecutivo1('almactoajusteent','consecutivo',"$_POST[tipoentra]");
 				}
 				if($_POST[bt]=='1')
 			 	{
@@ -221,20 +224,20 @@
 				<tr>
 					<td class='saludo1' style='width:7%'>Tipo Entrada</td>
 					<td style='width:7%'>
-						<select name='tipoentra' id='tipoentra' onChange='cambiarTipoEntrada()'>
+						<select name='tipoentra' id='tipoentra' onChange='validar()'>
 							<option value='-1'>Seleccione ....</option>
 								<?php
 								$sqlr="SELECT * FROM almtipomov WHERE requiereacto='2' ORDER BY tipom, codigo";
 								$resp = mysql_query($sqlr,$linkbd);
 								while($row =mysql_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[tipoentra])
+									if("$row[1]$row[0]"==$_POST[tipoentra])
 									{
 										$_POST[tipoentra]="$row[1]$row[0]";
 										$_POST[ntipoentra]=$row[2];
-										echo "<option value='$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
+										echo "<option value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]$row[0] - $row[2]</option>"; }
+									else {echo "<option value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>"; }
 								}
 								?>           
 						</select>
@@ -494,9 +497,11 @@
 				if($_POST[oculto]=="2")
 				{
 					$cons=selconsecutivo('almactoajusteent','id');
+					$consec=selconsecutivo1('almactoajusteent','consecutivo',"$_POST[tipoentra]");
+					echo "<input name='idv' value='$cons'>";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					 $sqlr="INSERT INTO almactoajusteent (id,fecha,doctercero,nomtercero,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,valorsaldo,tipo_mov) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[valort]','$_POST[ntipoentra]')";
+					 $sqlr="INSERT INTO almactoajusteent (id,fecha,doctercero,nomtercero,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,valorsaldo,tipo_mov,consecutivo) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[valort]','$_POST[tipoentra]','$consec')";
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error al almacenar');</script>";}	
 					else 
 					{
@@ -505,7 +510,7 @@
 						for ($x=0;$x<$contx;$x++)
 						{
 							$consp=selconsecutivo('almactoajusteentpartici','id');
-							$sqlr="INSERT INTO almactoajusteentpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$cons','".$_POST[agtercerop][$x]."','".$_POST[agntercerop][$x]."','".$_POST[agcargop][$x]."','S')";
+							$sqlr="INSERT INTO almactoajusteentpartici (id,idacto,documento,nombre,cargo,estado,tipo_mov) VALUES ('$consp','$consec','".$_POST[agtercerop][$x]."','".$_POST[agntercerop][$x]."','".$_POST[agcargop][$x]."','S','$_POST[tipoentra]')";
 							if (!mysql_query($sqlr,$linkbd)){$cont=$cont+1;}
 						}
 						$cont2=0;
@@ -513,7 +518,7 @@
 						for ($x=0;$x<$contx;$x++)
 						{
 							$consa=selconsecutivo('almactoajusteentarticu','id');
-							$sqlr="INSERT INTO almactoajusteentarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estadou,estado,saldo) VALUES ('$consa','$cons','".$_POST[agcodigo][$x]."','".$_POST[agdescripcion][$x]."','".$_POST[agunimedida][$x]."','".$_POST[agcantidad][$x]."','".$_POST[agvalor][$x]."','".$_POST[agestado][$x]."','S','".$_POST[agcantidad][$x]."')";
+							$sqlr="INSERT INTO almactoajusteentarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estadou,estado,saldo,tipo_mov) VALUES ('$consa','$consec','".$_POST[agcodigo][$x]."','".$_POST[agdescripcion][$x]."','".$_POST[agunimedida][$x]."','".$_POST[agcantidad][$x]."','".$_POST[agvalor][$x]."','".$_POST[agestado][$x]."','S','".$_POST[agcantidad][$x]."','$_POST[tipoentra]')";
 							if (!mysql_query($sqlr,$linkbd)){$cont2=$cont2+1;}
 						}
 						
@@ -521,11 +526,11 @@
 						elseif ($cont2!=0){echo"<script>despliegamodalm('visible','2','Error al almacenar Articulos');</script>";}
 						if($cont!=0 || $cont2!=0)
 						{
-							$sqlr ="DELETE FROM almactoajusteent WHERE id='$cons'";
+							$sqlr ="DELETE FROM almactoajusteent WHERE id='$consec' AND tipo_mpv='$_POST[tipoentra]'";
 							mysql_query($sqlr,$linkbd);
-							$sqlr ="DELETE FROM almactoajusteentpartici WHERE idacto='$cons'";
+							$sqlr ="DELETE FROM almactoajusteentpartici WHERE idacto='$consec' AND tipo_mpv='$_POST[tipoentra]'";
 							mysql_query($sqlr,$linkbd);
-							$sqlr ="DELETE FROM almactoajusteentarticu WHERE idacto='$cons'";
+							$sqlr ="DELETE FROM almactoajusteentarticu WHERE idacto='$consec' AND tipo_mpv='$_POST[tipoentra]'";
 							mysql_query($sqlr,$linkbd);
 						}
 						else {echo"<script>despliegamodalm('visible','1','Acto administrativo No $_POST[codigo] solicitada con Exito');</script>";}

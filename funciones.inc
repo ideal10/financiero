@@ -3987,6 +3987,19 @@ function selconsecutivo($base,$campo)
 	$mx=$mx+1;
 	return $mx;
 }
+function selconsecutivo1($base,$campo,$campo1)
+{
+	$datin=datosiniciales();
+	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+	die("no se puede conectar");
+	if(!mysql_select_db($datin[0]))
+	die("no se puede seleccionar bd");
+	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base WHERE tipo_mov=$campo1";
+    $resp = mysql_query($sqlr,$conexion);
+    while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
+	$mx=$mx+1;
+	return $mx;
+}
 function selconsecutivodomi($campo,$domi)
 {
 	$datin=datosiniciales();
@@ -4386,7 +4399,7 @@ function totalinventario($codpro,$bodega='',$cc='')
 	else{$crit1="";}
 	//ENTRADAS	
 	$sumentradas=$sumsalidas=$sumreserva=0;				
-	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";	
+	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
 	$res=mysql_query($sqls,$linkbd);
 	while ($row =mysql_fetch_row($res)) 
     {

@@ -19,6 +19,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
         <script>
 			var ctrlPressed = false;
 			var tecla01 = 16, tecla02 = 80, tecla03 = 81;
@@ -121,10 +122,14 @@
         	<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff];?>"/>
         	<table class="inicio">
       			<tr>
-        			<td class="titulos" colspan="5">.: Buscar Actos Administrativos de Acuerdo de Ajuste</td>
+        			<td class="titulos" colspan="7">.: Buscar Actos Administrativos de Acuerdo de Ajuste</td>
                     <td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
       			</tr>
                <tr>
+			   		<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
+       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
+       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
                     <td class="saludo1" style="width:3cm;">Tercero:</td>
                     <td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo $_POST[numero];?>" /></td>
                    <td style="width:10%;"><label class="boton02" onClick="document.form2.submit();">&nbsp;&nbsp;Buscar&nbsp;&nbsp;</label></td>
@@ -144,15 +149,20 @@
             
             <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
             	<?php
+					$fech1=split("/",$_POST[fecha]);
+					$fech2=split("/",$_POST[fecha2]);
+					$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+					$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 					if ($_POST[numero]!=""){$crit1="WHERE nomtercero like '%$_POST[numero]%' ";}
 					else{$crit1=" ";}
-					$sqlr="
-					SELECT id FROM almactoajusteent $crit1";
+					if ($_POST[fecha]!="" && $_POST[fecha2]!="" && $_POST[numero]==""){$crit2=" WHERE fecha BETWEEN '$f1' AND '$f2' ";}
+					else{$crit2=" ";}
+					$sqlr="SELECT id FROM almactoajusteent $crit1 $crit2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$sqlr="
-					SELECT id,fecha,nomtercero,motivo,valortotal,estado FROM almactoajusteent $crit1 GROUP BY id ASC LIMIT $_POST[numpos], $_POST[numres]";
+					SELECT id,fecha,nomtercero,motivo,valortotal,estado FROM almactoajusteent $crit1 $crit2 GROUP BY id ASC LIMIT $_POST[numpos], $_POST[numres]";
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
 					$con=1;
