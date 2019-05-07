@@ -219,13 +219,30 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
+					<td class='saludo1' style='width:7%'>Tipo Entrada</td>
+					<td style='width:7%'>
+						<select name='tipoentra' id='tipoentra' onChange='cambiarTipoEntrada()'>
+							<option value='-1'>Seleccione ....</option>
+								<?php
+								$sqlr="SELECT * FROM almtipomov WHERE requiereacto='2' ORDER BY tipom, codigo";
+								$resp = mysql_query($sqlr,$linkbd);
+								while($row =mysql_fetch_row($resp)) 
+								{
+									if($row[0]==$_POST[tipoentra])
+									{
+										$_POST[tipoentra]="$row[1]$row[0]";
+										$_POST[ntipoentra]=$row[2];
+										echo "<option value='$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]$row[0] - $row[2]</option>"; }
+								}
+								?>           
+						</select>
+					</td>
 					<td class="saludo1" style="width:8%;" >.: Consecutivo:</td>
 					<td style="width:10%;"><input type="text" id="codigo" name="codigo" style="width:100%; text-align:center" value="<?php echo $_POST[codigo] ?>" readonly/></td>
 					<td class="saludo1" style="width:9%;">.: Fecha Registro:</td>
 					<td style="width:13%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
-					<td class="saludo1" style="width:10%;"  >.: Tercero:</td>
-					<td style="width:12%;"><input type="text" id="tercero" name="tercero"  style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros"/></td>
-					<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly></td>
 				</tr>
 				<tr>
                 	<td class="saludo1" >.: Valor Total:</td>
@@ -237,7 +254,10 @@
 				</tr>
                 <tr>
 					<td class="saludo1" >.: Motivo:</td>
-					<td colspan="6"><input type="text" id="motivo" name="motivo" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[motivo]?>"/></td>
+					<td colspan="3"><input type="text" id="motivo" name="motivo" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[motivo]?>"/></td>
+					<td class="saludo1" style="width:10%;"  >.: Tercero:</td>
+					<td style="width:12%;"><input type="text" id="tercero" name="tercero"  style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros"/></td>
+					<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly></td>
 				</tr>
 				<tr>
 					<td class="saludo1" >.: Otros Detalles:</td>
@@ -476,7 +496,7 @@
 					$cons=selconsecutivo('almactoajusteent','id');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					 $sqlr="INSERT INTO almactoajusteent (id,fecha,doctercero,nomtercero,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,valorsaldo) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[valort]')";
+					 $sqlr="INSERT INTO almactoajusteent (id,fecha,doctercero,nomtercero,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,valorsaldo,tipo_mov) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[valort]','$_POST[ntipoentra]')";
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error al almacenar');</script>";}	
 					else 
 					{

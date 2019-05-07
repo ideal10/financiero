@@ -233,6 +233,13 @@
 					$_POST[motivo]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
 					$_POST[otdetalles]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[8]);
 					$_POST[estadogn]=$row[9];
+					$_POST[tipomov]=$row[11];
+					unset($_POST[agcodigoart]);
+					unset($_POST[agdescripcion]);
+					unset($_POST[agunimedida]);
+					unset($_POST[agcantidad]);
+					unset($_POST[agvalortotal]);
+					unset($_POST[agestado]);
 					$sqlr="SELECT id,documento,nombre,cargo FROM almactoajusteentpartici WHERE idacto='$_POST[ncomp]' AND estado='S'";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
@@ -242,7 +249,7 @@
 						$_POST[agntercerop][]=$row[2];
 						$_POST[agcargop][]=$row[3]; 
 					}
-					$sqlr="SELECT id,idacto,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[ncomp]' AND estado='S'";
+					$sqlr="SELECT id,codigo,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[ncomp]' AND estado='S'";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
@@ -298,7 +305,8 @@
 					<td class="saludo1" >.: Ciudad:</td>
 					<td ><input type="text" id="ciudad" name="ciudad"  style="width:100%;" value="<?php echo $_POST[ciudad] ?>" /></td>
 					<td class="saludo1" >.: Lugar f&iacute;sico:</td>
-					<td colspan="2"><input type="text" id="lugarfi" name="lugarfi"  style="width:100%;" value="<?php echo $_POST[lugarfi] ?>" /></td>
+					<td colspan="1"><input type="text" id="lugarfi" name="lugarfi"  style="width:100%;" value="<?php echo $_POST[lugarfi] ?>" /></td>
+					<td ><input type="text" id="tipomov" name="tipomov"  style="width:100%; text-align:center" value="<?php echo $_POST[tipomov] ?>" readonly/></td>
 				</tr>
                 <tr>
 					<td class="saludo1" >.: Motivo:</td>

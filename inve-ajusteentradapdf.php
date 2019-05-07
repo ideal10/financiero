@@ -25,7 +25,7 @@
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
 			$this->SetX(62);
-			$this->Cell(100,17,"ACTO ADMINISTRATIVO DE ACUERDO DE AJUSTE",1,0,'C'); 
+			$this->Cell(100,17,"ACTO ADMINISTRATIVO ".$_POST[tipomov],1,0,'C'); 
 			$this->SetFont('helvetica','I',10);
 			$this->SetY(27);
 			$this->SetX(62);
