@@ -247,16 +247,16 @@ else{
         <td width="61" class="cerrar" ><a href="inve-principal.php">Cerrar</a></td>
       </tr>
       <tr>
-				<td class="saludo1" style="width:8%">Tipo Mov:</td>
+				<td class="saludo1" style="width:10%">Tipo Mov:</td>
 				<td style="width:8%">
 					<select name="tipom" style="width:90%" onChange="validar()">
 		   			<option value="1" <?php if($_POST[tipom]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
           	<option value="2" <?php if($_POST[tipom]=='2') echo "SELECTED"; ?>>2 - Salida</option>
 					</select>
 					<input type="hidden" value="" id="oculto" name="oculto"> <input type="hidden" value="<?php echo $_POST[tmov]?>" name="tmov"></td>
-				<td  class="saludo1" style="width:8%">Codigo Tipo Mov.:</td>
+				<td  class="saludo1" style="width:10%">Codigo Tipo Mov.:</td>
 				<td valign="middle" style="width:8%"><input type="text" id="codtipomov" name="codtipomov" style="width:90%"  value="<?php if($_POST[tipom]=="") echo 1; else echo $_POST[tipom]; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST[codtm]?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST[codmov]?>" ></td>
-				<td  class="saludo1" style="width:8%">Nombre:</td>
+				<td  class="saludo1" style="width:10%">Nombre:</td>
         <td valign="middle" style="width:40%">
 					<input type="text" id="nombre" name="nombre" style="width:90%"
 					onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()">
