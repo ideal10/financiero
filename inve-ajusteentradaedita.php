@@ -242,7 +242,7 @@
 						$_POST[agntercerop][]=$row[2];
 						$_POST[agcargop][]=$row[3]; 
 					}
-					$sqlr="SELECT id,codigo,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[ncomp]' AND estado='S'";
+					$sqlr="SELECT id,idacto,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[ncomp]' AND estado='S'";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
@@ -449,7 +449,7 @@
 								</tr>
                                 <?php
 									if ($_POST[tipoelimina]=='2')
-									{ echo "hola";
+									{ 
 										$posi=$_POST[elimina];
 										unset($_POST[agcodigoart][$posi]);
 										unset($_POST[agdescripcion][$posi]);
