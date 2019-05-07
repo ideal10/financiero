@@ -65,10 +65,10 @@
 			<?php
 				if($_POST[oculto]==""){$_POST[tobjeto]=$_GET[objeto];}
          	 ?>
-			<table  class="inicio" align="center" >
+			<table class="inicio" style="width:99.5%">
       			<tr>
                 	<td class="titulos" colspan="3">:: Buscar Funcionario</td>
-                	<td class="cerrar" style="width:7%;"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
+                	<td class="cerrar" style="width:7%;" onClick="parent.despliegamodal2('hidden')">&nbsp;Cerrar</td>
                 </tr>
       			<tr>
                 	<td class="saludo1" style='width:4cm;'>:: Documento o Nombre:</td>
@@ -98,18 +98,20 @@
     		</table> 
             <input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST[tobjeto]?>"/>
-            <div class="subpantalla" style="height:83.5%; width:99.6%; overflow-x:hidden;">
+            <div class="subpantalla" style="height:82%; width:99.2%; overflow-x:hidden;">
 				<?php
-					$crit1=" ";
-					//if ($_POST[nombre]!="")
-					//{$crit1="AND (SELECT descripcion LIKE  '%$_POST[nombre]%' "; }
-				
-					$sqlr="SELECT codfun, 
-					GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
-					FROM hum_funcionarios
-					WHERE (item = 'NOMCARGO' OR item = 'DOCTERCERO' OR item = 'NOMTERCERO' OR item = 'ESTGEN' OR item = 'NUMCC' OR item = 'NOMCC') AND estado='S'  
-					GROUP BY codfun
-					ORDER BY CONVERT(codfun, SIGNED INTEGER)"; 
+					if ($_POST[nombre]!="")
+					{$crit1=" AND (SELECT T4.codfun FROM hum_funcionarios T4 WHERE T4.descripcion  LIKE  '%$_POST[nombre]%' AND T4.estado='S' AND T4.codfun=T1.codfun AND (T4.item='NOMTERCERO' OR T4.item='DOCTERCERO'))  ";}
+					else{$crit1="";}
+					if($_POST[cc]!='')
+					{$crit2=" AND (SELECT T3.codfun FROM hum_funcionarios T3 WHERE T3.descripcion LIKE '$_POST[cc]' AND T3.estado='S' AND T3.codfun=T1.codfun AND T3.item='NUMCC')";}
+					else{$crit2="";}
+					$sqlr="SELECT T1.codfun, 
+					GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.valor, SIGNED INTEGER) SEPARATOR '<->')
+					FROM hum_funcionarios T1
+					WHERE (T1.item = 'NOMCARGO' OR T1.item = 'DOCTERCERO' OR T1.item = 'NOMTERCERO' OR T1.item = 'ESTGEN' OR T1.item = 'NUMCC' OR T1.item = 'NOMCC') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion LIKE 'S' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='ESTGEN') $crit2 $crit1
+					GROUP BY T1.codfun
+					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)"; 
 					$resp = mysql_query($sqlr,$linkbd);
 					$con=mysql_num_rows($resp);
 					echo "
@@ -119,24 +121,25 @@
 						</tr>
 						<tr><td colspan='7'>funcionarios Encontrados: $con</td></tr>
 						<tr>
-							<td class='titulos2' width='2%'>ID</td>
+							<td class='titulos2' width='3%'>No</td>
+							<td class='titulos2' width='3%'>ID</td>
 							<td class='titulos2' width='10%'>DOCUMENTO</td>
 							<td class='titulos2' width='20%'>NOMBRE</td>
 							<td class='titulos2' >CARGO</td>
 							<td class='titulos2' width='15%'>CENTRO COSTO</td>
-							<td class='titulos2' width='5%'><input type='checkbox' name='totalsel' value='0' onClick='fseltodos()'/></td>
+							<td class='titulos2' width='4%'><input type='checkbox' name='totalsel' value='0' onClick='fseltodos()'/></td>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$conta=1;
 					while ($row =mysql_fetch_row($resp)) 
 					{
 						$datos = explode('<->', $row[1]);
-						if($datos[5]=="S")
-						{
-							if($datos[3]==$_POST[cc] || $_POST[cc]=="")
+							//if($datos[3]==$_POST[cc] || $_POST[cc]=="")
 							{
 								echo "
 								<tr class='$iter'>
+									<td>$conta</>
 									<td>$row[0]</td>
 									<td>$datos[1]</td>
 									<td>$datos[2]</td>
@@ -148,8 +151,8 @@
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
+								$conta++;
 							}
-						}
 					}
 					echo"</table>";
                 ?>
