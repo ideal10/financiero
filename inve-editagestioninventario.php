@@ -240,12 +240,11 @@ $linkbd=conectar_bd();
             	<input type="text" name="numacta"  style="width:100%;" value="<?php echo $_POST[numacta];?>">
            	</td>
 			<td>
-				<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:50%; height:22px" onClick="acta()" >
+				<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:80%; height:22px" onClick="acta()" >
 			</td>
 		</tr>
 	</table>
-    <div class="subpantalla"  style="height:62%; width:99.8%; overflow-x:hidden;">
-		<div class="subpantallac" style="height:47%; overflow-x:hidden;">
+		<div class="subpantallac" style="height:50%; overflow-x:hidden;">
 			<table class='inicio'>
 				<tr>
     				<td class="titulos" colspan="7">Detalle Gesti&oacute;n Inventario - Entrada</td>
@@ -254,19 +253,24 @@ $linkbd=conectar_bd();
         			<td class="titulos2">Codigo UNSPSC</td>
 			       	<td class="titulos2">Codigo Articulo</td>
 			        <td class="titulos2">Nombre Articulo</td>
-            		<td class="titulos2">Cantidad</td>
-            		<td class="titulos2">U.M</td>
+							<td class="titulos2">Cantidad</td>
+							<td class="titulos2">U.M</td>
+							<td class="titulos2">Valor Unitario</td>
+							<td class="titulos2">Valor Total</td>
 				</tr>
   			<?php
-			//FIN BUSQUEDA
+			  //FIN BUSQUEDA
 				$cant=0;
 				$sqld="SELECT * FROM almginventario_det WHERE codigo='$_GET[is]' AND tipomov='$_GET[mov]' AND tiporeg='$_GET[ent]'  ORDER BY id_det";
 				$resd=mysql_query($sqld,$linkbd);
+				$sumvalortotal=0;
+				$iter='saludo1a';
+        $iter2='saludo2';
 				while($rowd=mysql_fetch_array($resd)){
 					$cant=$rowd[5];
 					if($cant==0)
 						$cant=$rowd[6];
-					echo"<tr>
+					echo"<tr class='$iter'>
 						<td  style='width:10%'>
 							<input class='inpnovisibles' name='codunsd[]' value='".$rowd[2]."' type='text'  style='width:100%' readonly>	
 						</td> 
@@ -284,16 +288,31 @@ $linkbd=conectar_bd();
 							<input class='inpnovisibles' name='cantidadd[]' value='".$cant."' type='text'  style='width:100%; text-align:left;' readonly>	
 						</td> 
 						<td style='width:10%'>
-							<input class='inpnovisibles' name='unidadd[]' value='".$rowd[9]."' type='text'  style='width:100%; text-align:left;' readonly>	
-							<input type='hidden' name='valunit[]' value='".$rowd[7]."'>
-							<input type='hidden' name='valtotal[]' value='".$rowd[8]."'>
-						</td> 
-				 	</tr>";
+							<input class='inpnovisibles' name='unidadd[]' value='".$rowd[9]."' type='text'  style='width:100%; text-align:left;' readonly>
+						</td>
+						<td style='text-align:right; width:10%'>
+							$ ".number_format($rowd[7],0,',','.')."
+							<input class='inpnovisibles' type='hidden' name='valunit[]' value='".$rowd[7]."'>
+						</td>
+						<td style='text-align:right; width:10%'>
+							$ ".number_format($rowd[8],0,',','.')."
+							<input class='inpnovisibles' type='hidden' name='valtotal[]' value='".$rowd[8]."'>
+						</td>
+					 </tr>";
+					 $sumvalortotal+=$rowd[8];
+					 $aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
 			}
+			//$sumvalortotal=array_sum($_POST[valtotal]);
+			echo"
+				<tr class='$iter'>
+						<td colspan='6'><h2>Total:</h2></td>
+						<td style='text-align:right;'>$ ".number_format($sumvalortotal,0,',','.')."</td>
+				</tr>";
 		echo "</table>";
 		?>
 	</div>
-</div>
 </form>
 </td></tr>     
 </table>

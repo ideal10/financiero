@@ -1,65 +1,70 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+require"comun.inc";
+require"funciones.inc";
+session_start();
+$linkbd=conectar_bd();	
+cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+header("Cache-control: private"); // Arregla IE 6
+date_default_timezone_set("America/Bogota");
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$idcta=$_GET['idcta'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+$scroll=$_GET['scrtop'];
+$totreg=$_GET['totreg'];
+$idcta=$_GET['idcta'];
+$altura=$_GET['altura'];
+$filtro="'".$_GET['filtro']."'";
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-<title>:: SPID - Almacen</title>
-<script>
-	//**************FUNCIONES*********
-	function despliegamodalm(_valor,_tip,mensa,pregunta){
-		document.getElementById("bgventanamodalm").style.visibility=_valor;
-		if(_valor=="hidden"){
-			document.getElementById('ventanam').src="";
-			if(document.getElementById('valfocus').value=="2"){
-				document.getElementById('valfocus').value='1';
-				document.getElementById('documento').focus();
-				document.getElementById('documento').select();
+		<title>:: SPID - Almacen</title>
+		<script>
+			//**************FUNCIONES*********
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
+			{
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventanam').src="";
+					if(document.getElementById('valfocus').value=="2")
+					{
+						document.getElementById('valfocus').value='1';
+						document.getElementById('documento').focus();
+						document.getElementById('documento').select();
+					}
+				}
+				else
+				{
+					switch(_tip)
+					{
+						case "1":
+							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":
+							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":
+							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+					}
+				}
 			}
-		}
-		else{
-			switch(_tip){
-				case "1":
-					document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-				case "2":
-					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-				case "3":
-					document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-				case "4":
-					document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+			function funcionmensaje(){}
+			function respuestaconsulta(pregunta){
+				switch(pregunta){
+					case "1":
+						document.form2.oculto.value="2";
+						document.form2.submit();
+						break;
+				}
 			}
-		}
-	}
-	function funcionmensaje(){}
-	function respuestaconsulta(pregunta){
-		switch(pregunta){
-			case "1":
-				document.form2.oculto.value="2";
-				document.form2.submit();
-				break;
-		}
-	}
 //************* guardar ************
 	function guardar(){
 		var validacion00=document.getElementById('numero').value;
 		var validacion01=document.getElementById('nombre').value;
 		if((validacion00.trim()!='')&&(validacion01.trim()!='')){
-			despliegamodalm('visible','4','Esta Seguro de Modificar la Información del Tipo de Movimiento','1');
+			despliegamodalm('visible','4','Esta Seguro de Modificar la Informaciï¿½n del Tipo de Movimiento','1');
 		}
 		else{
 			despliegamodalm('visible','2','Faltan Datos para Completar el Registro');
@@ -208,6 +213,7 @@ if($_POST[oculto]==0){
 		$_POST[tmov]=$row[1];
 		$_POST[nomrev]=$row[2];
 		$_POST[numrev]=$row[0];
+		$_POST[tipocomp]=$row[4];
 	}
 }
 else{
@@ -232,34 +238,40 @@ else{
  <form name="form2" method="post" action=""> 
     <table class="inicio" align="center"  >
       <tr >
-        <td class="titulos" colspan="8">.: Editar Tipo Movimiento</td>
+        <td class="titulos" colspan="10">.: Editar Tipo Movimiento</td>
         <td width="61" class="cerrar" ><a href="inve-principal.php">Cerrar</a></td>
       </tr>
       <tr>
-      <td class="saludo1">Tipo Mov:</td><td><select name="tipom" onChange="validar()">
-		   <option value="1" <?php if($_POST[tipom]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
-          <option value="2" <?php if($_POST[tipom]=='2') echo "SELECTED"; ?>>2 - Salida</option>
-		  </select>  <input type="hidden" value="" name="oculto"> <input type="hidden" value="<?php echo $_POST[tmov]?>" name="tmov"></td>
-		<td  class="saludo1">Codigo Tipo Mov.:</td>
-        <td valign="middle" ><input type="text" id="codtipomov" name="codtipomov" size="10"  value="<?php if($_POST[tipom]=="") echo 1; else echo $_POST[tipom]; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST[codtm]?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST[codmov]?>" ></td>
-		<td width="119" class="saludo1">Codigo:</td>
-          <td valign="middle" ><input type="text" id="numero" name="numero" size="10" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly></td>
-		 <td width="119" class="saludo1">Nombre:</td>
-          <td valign="middle" ><input type="text" id="nombre" name="nombre" size="80" 
-		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()"></td>
-	    </tr>
-         <tr>
-        <td></td><td></td>		
+				<td class="saludo1">Tipo Mov:</td>
+				<td style="width:8%">
+					<select name="tipom" style="width:90%" onChange="validar()">
+		   			<option value="1" <?php if($_POST[tipom]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
+          	<option value="2" <?php if($_POST[tipom]=='2') echo "SELECTED"; ?>>2 - Salida</option>
+					</select>  
+					<input type="hidden" value="" name="oculto"> <input type="hidden" value="<?php echo $_POST[tmov]?>" name="tmov"></td>
+				<td  class="saludo1" style="width:10%">Codigo Tipo Mov.:</td>
+				<td valign="middle" style="width:2%"><input type="text" id="codtipomov" name="codtipomov" style="width:90%"  value="<?php if($_POST[tipom]=="") echo 1; else echo $_POST[tipom]; ?>"  readonly=readonly><input type="hidden" id="codtm" name="codtm" value="<?php echo $_POST[codtm]?>" ><input type="hidden" id="codmov" name="codmov" value="<?php echo $_POST[codmov]?>" ></td>
+				<td  class="saludo1">Nombre:</td>
+        <td valign="middle" style="width:30%">
+					<input type="text" id="nombre" name="nombre" style="width:90%"
+					onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();" onKeyDown="rever()" onChange="rever()">
+				</td>
+				<td class="saludo1">Codigo:</td>
+        <td valign="middle" style="width:10%">
+					<input type="text" id="numero" name="numero" style="width:90%" onKeyPress="javascript:return solonumeros(event)" 
+					onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();" readonly>
+				</td>
+	    	</tr>
+        <tr>		
         	<td  class="saludo1">Codigo Tipo Mov.:</td>
-          	<td valign="middle" ><input type="text" id="codtipomov" name="codtipomov" size="10"  value="<?php if($_POST[tipom]=="")echo 3; else echo $_POST[tipom]+2; ?>"  readonly=readonly></td>
-        <td width="119" class="saludo1">Codigo Reversi&oacute;n:</td>
-          <td valign="middle" ><input type="text" id="numrev" name="numrev" size="10"  value="<?php echo $_POST[numrev]?>"  readonly=readonly></td>
-		
-        <td width="119" class="saludo1">Nombre Reversi&oacute;n:</td>
-          <td valign="middle" ><input type="text" id="nomrev" name="nomrev" size="80" 
-		   value="<?php echo $_POST[nomrev]?>" readonly=readonly> </td>
-        
+					<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" style="width:90%" value="<?php if($_POST[tipom]=="")echo 3; else echo $_POST[tipom]+2; ?>"  readonly=readonly></td>
+					<td class="saludo1">Codigo Reversi&oacute;n:</td>
+					<td valign="middle" style="width:10%"><input type="text" id="numrev" name="numrev" value="<?php echo $_POST[numrev]?>" style="width:90%" readonly=readonly></td>
+	
+					<td class="saludo1">Nombre Reversi&oacute;n:</td>
+					<td valign="middle" ><input type="text" id="nomrev" name="nomrev" style="width:90%" value="<?php echo $_POST[nomrev]?>" readonly=readonly> </td>
+					<td class="saludo1">Tipo Comprobnte</td>
+					<td><input type="text" id="tipocomp" name="tipocomp" style="width:90%" value="<?php echo $_POST[tipocomp] ?>"></td>
         </tr>
     </table>
 </form>
@@ -268,7 +280,7 @@ else{
 	if($_POST[oculto]=='2'){
 		//rutina de guardado cabecera
 		$linkbd=conectar_bd();	
-		$sqlr="update almtipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='$_POST[tipom]'";
+		$sqlr="update almtipomov set nombre='$_POST[nombre]', tipo_comp='$_POST[tipocomp]' where codigo='$_POST[numero]' and tipom='$_POST[tipom]'";
 		//echo $sqlr;
 		if(!mysql_query($sqlr,$linkbd)){
 			echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";

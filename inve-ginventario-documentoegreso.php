@@ -25,6 +25,7 @@
 				parent.document.getElementById('valoregreso').value=opc3;
 				parent.document.getElementById('vigenciaorden').value=opc4;
 				parent.document.getElementById('actcheck').value=1;
+				parent.document.getElementById('limpiar').value='';
 				parent.validar();
 				parent.despliegamodal2('hidden');
 			} 

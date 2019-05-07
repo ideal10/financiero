@@ -44,10 +44,7 @@
 				<tr>
                     <td class='saludo1' width='45%'>
              			<ol id="lista2">
-                        	<li class='icoom' onClick="location.href='inve-donacionentrada.php'">Acto Administrativo Acuerdo Donaci&oacute;n de Entrada</li>
-                            <li class='icoom' onClick="location.href='inve-donacionsalida.php'">Acto Administrativo Acuerdo Donaci&oacute;n de Salida</li>
-                            <li class='icoom' onClick="location.href='inve-ajusteentrada.php'">Acto Administrativo Acuerdo Ajuste de Entrada</li>
-							<li class='icoom' onClick="location.href='inve-ajustesalida.php'">Acto Administrativo Acuerdo Ajuste de Salida</li>
+                            <li class='icoom' onClick="location.href='inve-ajusteentrada.php'">Acto Administrativo de Entrada</li>
                         </ol>
                     </td>
 				</tr>							

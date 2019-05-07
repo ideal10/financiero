@@ -29,6 +29,7 @@
 				parent.document.getElementById('ndocum').value=opc2;
 				parent.document.getElementById('ndocum').focus();
 				parent.document.getElementById('ndocum').select();
+				parent.document.getElementById('limpiar').value='';
 				parent.despliegamodal2('hidden');
 				parent.vartdoc(4);
 			} 

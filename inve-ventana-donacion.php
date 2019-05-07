@@ -26,7 +26,7 @@
 				parent.document.getElementById('ntercero').value=opc4;
 				parent.document.getElementById('valor').value=opc5;
 				parent.document.getElementById('ccselect').value=opc6;
-				
+				parent.document.getElementById('limpiar').value='';
 				parent.despliegamodal2('hidden');
 				parent.document.form2.submit();
 			} 

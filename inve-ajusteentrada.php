@@ -214,8 +214,8 @@
 			<input type="hidden" id="contadorArticulos" name="contadorArticulos" value="0"/>
 			<input type="hidden" id="valortotal" name="valortotal" value="<?php echo $_POST[valortotal]; ?>"/>
 			<table class="inicio" align="center" >
-				<tr >
-					<td class="titulos" colspan="7">.: Acto Administrativo de Acuerdo por Ajuste </td>
+				<tr>
+					<td class="titulos" colspan="7">.: Acto Administrativo </td>
 					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -476,7 +476,7 @@
 					$cons=selconsecutivo('almactoajusteent','id');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
- 					$sqlr="INSERT INTO almactoajusteent (id,fecha,doctercero,nomtercero,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,valorsaldo) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[valort]')";
+					 $sqlr="INSERT INTO almactoajusteent (id,fecha,doctercero,nomtercero,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,valorsaldo) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[valort]')";
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error al almacenar');</script>";}	
 					else 
 					{
@@ -508,7 +508,7 @@
 							$sqlr ="DELETE FROM almactoajusteentarticu WHERE idacto='$cons'";
 							mysql_query($sqlr,$linkbd);
 						}
-						else {echo"<script>despliegamodalm('visible','1','Ajuste N° $_POST[codigo] solicitada con Exito');</script>";}
+						else {echo"<script>despliegamodalm('visible','1','Acto administrativo No $_POST[codigo] solicitada con Exito');</script>";}
 					}
 				}
 			?>

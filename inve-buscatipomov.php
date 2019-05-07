@@ -207,7 +207,7 @@
 		$crit1=" ";
 		$crit2=" ";
 		if($_POST[nombre]!=""){$crit1="WHERE concat_ws(' ', nombre, concat_ws('', tipom, codigo)) LIKE '%$_POST[nombre]%'";}
-			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
+		//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 		$sqlr="select * from almtipomov  $crit1 order by tipom";
 		$resp = mysql_query($sqlr,$linkbd);
        	$_POST[numtop]=mysql_num_rows($resp);
@@ -273,22 +273,22 @@
 			else{
 				$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";;$_POST[lswitch1][$row[0]]=1;
 			}
-						if($gidcta!=""){
-							if($gidcta==$row[1].$row[0]){
-								$estilo='background-color:#FF9';
-							}
-							else{
-								$estilo="";
-							}
-						}
-						else{
-							$estilo="";
-						}	
-						$idcta="'".$row[0]."'";
-						$tm="'".$row[1]."'";
-						$numfil="'".$filas."'";
-						$filtro="'".$_POST[nombre]."'";
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+			if($gidcta!=""){
+				if($gidcta==$row[1].$row[0]){
+					$estilo='background-color:#FF9';
+				}
+				else{
+					$estilo="";
+				}
+			}
+			else{
+				$estilo="";
+			}	
+			$idcta="'".$row[0]."'";
+			$tm="'".$row[1]."'";
+			$numfil="'".$filas."'";
+			$filtro="'".$_POST[nombre]."'";
+			echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $tm, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 			 	<td>".strtoupper($row[1]).strtoupper($row[0])."</td>
 			 	<td>";
@@ -304,20 +304,20 @@
 				<td>
 					<input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$row[1]."\",\"".$_POST[lswitch1][$row[0]]."\")' />
 				</td>";
-								$idcta="'".$row[0]."'";
-								$tm="'".$row[1]."'";
-								$numfil="'".$filas."'";
-								echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $tm, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-									</a>
-								</td>
-							</tr>";
-			 $con+=1;
-			 $aux=$iter;
-			 $iter=$iter2;
-			 $iter2=$aux;
-			 $filas++;
+				$idcta="'".$row[0]."'";
+				$tm="'".$row[1]."'";
+				$numfil="'".$filas."'";
+				echo"<td style='text-align:center;'>
+						<a onClick=\"verUltimaPos($idcta, $tm, $numfil, $filtro)\" style='cursor:pointer;'>
+							<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
+						</a>
+					</td>
+				</tr>";
+			$con+=1;
+			$aux=$iter;
+			$iter=$iter2;
+			$iter2=$aux;
+			$filas++;
 		}
 		if ($_POST[numtop]==0)
 		{

@@ -113,7 +113,7 @@
 						val02=document.getElementById('ntercerop').value;
 						val03=document.getElementById('cargop').value;
 						if(val01!="" && val02!="" && val03!=""){document.form2.agregadet.value='01';document.form2.submit();}
-						else {despliegamodalm('visible','2','Falta información para poder Agregar Participante');}
+						else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Participante');}
 						break;
 						case '02':	
 						val01=document.getElementById('descripcion').value;
@@ -123,7 +123,7 @@
 						val05=document.getElementById('estado').value;
 						if(val01!="" && val02!="" && val03!="" && val04!="" && val05!="")
 						{document.form2.agregadet.value='02';document.form2.submit();}
-						else {despliegamodalm('visible','2','Falta información para poder Agregar Articulo');}
+						else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Articulo');}
 						break;
 				}
 			}
@@ -184,7 +184,7 @@
 			?>
 			<table class="inicio" align="center" >
 				<tr >
-					<td class="titulos" colspan="7">.: Acto Administrativo de Acuerdo de Donaci&oacute;n </td>
+					<td class="titulos" colspan="7">.: Acto Administrativo </td>
 					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -192,7 +192,7 @@
 					<td style="width:10%;"><input type="text" id="codigo" name="codigo" style="width:100%; text-align:center" value="<?php echo $_POST[codigo] ?>" readonly/></td>
 					<td class="saludo1" style="width:9%;">.: Fecha Registro:</td>
 					<td style="width:13%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
-					<td class="saludo1" style="width:10%;"  >.: Donante:</td>
+					<td class="saludo1" style="width:10%;"  >.: Tercero:</td>
 					<td style="width:12%;"><input type="text" id="tercero" name="tercero"  style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('01')"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercero','ntercero'); " class="icobut" title="Lista de Terceros"/></td>
 					<td><input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly></td>
 				</tr>
@@ -251,7 +251,7 @@
 							<table class='inicio' align='center' width='99%' >
 								<tr><td class="titulos" colspan="5">Participantes Inscritos</td></tr>
 								<tr>
-									<td class="titulos2" style="width:5%;">N°</td>
+									<td class="titulos2" style="width:5%;">Nï¿½</td>
 									<td class="titulos2" style="width:10%;">Documento</td>
 									<td class="titulos2" style="width:35%;">Nombre</td>
 									<td class="titulos2" >Cargo</td>
@@ -339,7 +339,7 @@
 							<table class='inicio' align='center' width='99%' >
 								<tr><td class="titulos" colspan="7">Articulos Contenidos en el Acta</td></tr>
 								<tr>
-									<td class="titulos2" style="width:5%;">N°</td>
+									<td class="titulos2" style="width:5%;">Nï¿½</td>
 									<td class="titulos2" >Descripci&oacute;n</td>
 									<td class="titulos2" style="width:15%;">Unidad de Medida</td>
 									<td class="titulos2" style="width:10%;">Catidad</td>
@@ -427,7 +427,7 @@
 					$cons=selconsecutivo('almactodonacionesent','id');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
- 					$sqlr="INSERT INTO almactodonacionesent (id,fecha,docdonante,nomdonante,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,cc) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[centrocosto]')";
+					 $sqlr="INSERT INTO almactodonacionesent (id,fecha,docdonante,nomdonante,valortotal,ciudad,lugarfisico,motivo,otrosdetalles,estado,cc) VALUES ('$cons','$fechaf','$_POST[tercero]', '$_POST[ntercero]','$_POST[valort]','$_POST[ciudad]','$_POST[lugarfi]','$_POST[motivo]','$_POST[otdetalles]','A','$_POST[centrocosto]')";
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error al almacenar');</script>";}	
 					else 
 					{
@@ -459,7 +459,7 @@
 							$sqlr ="DELETE FROM almactodonacionesentarticu WHERE idacto='$cons'";
 							mysql_query($sqlr,$linkbd);
 						}
-						else {echo"<script>despliegamodalm('visible','1','Donacion N° $_POST[codigo] solicitada con Exito');</script>";}
+						else {echo"<script>despliegamodalm('visible','1','Donacion No $_POST[codigo] solicitada con Exito');</script>";}
 					}
 				}
 			?>

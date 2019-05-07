@@ -26,7 +26,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else if(_pag=="1"){document.getElementById('ventana2').src="inve-greservas-articulos01.php";}
+				else if(_pag=="1"){document.getElementById('ventana2').src="inve-ginventario-artdonaciones.php";}
 				else if(_pag=="2")
 				{
 					var nompag="tercerosalm-ventana01.php?objeto="+cod01+"&nobjeto="+cod02;
@@ -34,7 +34,7 @@
 				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
+			{ 
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden")
 				{
@@ -112,7 +112,7 @@
 						val02=document.getElementById('ntercerop').value;
 						val03=document.getElementById('cargop').value;
 						if(val01!="" && val02!="" && val03!=""){document.form2.agregadet.value='01';document.form2.submit();}
-						else {despliegamodalm('visible','2','Falta información para poder Agregar Participante');}
+						else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Participante');}
 						break;
 						case '02':	
 						val01=document.getElementById('narticulo').value;
@@ -125,7 +125,7 @@
 						val08=document.getElementById('estado').value;
 						if(val01!="" && val02!="" && val03!="" && val04!="" && val05!="" && val06!="" && val07!="" && val08!="")
 						{document.form2.agregadet.value='02';document.form2.submit();}
-						else {despliegamodalm('visible','2','Falta información para poder Agregar Articulo');}
+						else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Articulo');}
 						break;
 				}
 			}
@@ -255,7 +255,7 @@
 							<table class='inicio' align='center' width='99%' >
 								<tr><td class="titulos" colspan="5">Participantes Inscritos</td></tr>
 								<tr>
-									<td class="titulos2" style="width:5%;">N°</td>
+									<td class="titulos2" style="width:5%;">Nï¿½</td>
 									<td class="titulos2" style="width:10%;">Documento</td>
 									<td class="titulos2" style="width:35%;">Nombre</td>
 									<td class="titulos2" >Cargo</td>
@@ -352,7 +352,7 @@
 							<table class='inicio' align='center' width='99%' >
 								<tr><td class="titulos" colspan="10">Articulos Contenidos en el Acta</td></tr>
 								<tr>
-									<td class="titulos2" style="width:5%;">N°</td>
+									<td class="titulos2" style="width:5%;">Nï¿½</td>
 									<td class="titulos2" style="width:10%;">Cod. Articulo</td>
                                     <td class="titulos2" >Nombre Articulo</td>
 									<td class="titulos2" style="width:15%;">Unidad de Medida</td>
@@ -498,7 +498,7 @@
 							$sqlr ="DELETE FROM almactodonacionessalarticu WHERE idacto='$cons'";
 							mysql_query($sqlr,$linkbd);
 						}
-						else {echo"<script>despliegamodalm('visible','1','La Salida de Donacion N° $_POST[codigo] solicitada con Exito');</script>";}
+						else {echo"<script>despliegamodalm('visible','1','La Salida de Donacion Nï¿½ $_POST[codigo] solicitada con Exito');</script>";}
 					}
 				}
 			?>

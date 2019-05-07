@@ -25,7 +25,7 @@
 				parent.document.getElementById('tercero').value=opc3;
 				parent.document.getElementById('ntercero').value=opc4;
 				parent.document.getElementById('valor').value=opc5;
-				
+				parent.document.getElementById('limpiar').value='';
 				parent.despliegamodal2('hidden');
 				parent.document.form2.submit();
 			} 
@@ -44,7 +44,7 @@
 			?>
  			<table  class="inicio" style="width:99.4%;" >
       			<tr>
-              		<td class="titulos" colspan="4">:: Buscar Ajustes</td>
+              		<td class="titulos" colspan="4">:: Buscar </td>
                     <td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
                 </tr>
      			<tr>
@@ -112,7 +112,7 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='5'>Ajustes Encontrados: $_POST[numtop]</td></tr>
+						<tr><td colspan='5'>Actos Administrativos Encontrados: $_POST[numtop]</td></tr>
  						<tr class='titulos2'>
 							<td style='width:10%'>C&oacute;digo</td>
 							<td style='width:20%'>Fecha</td>

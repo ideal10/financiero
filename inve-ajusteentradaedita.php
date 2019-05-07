@@ -278,7 +278,7 @@
 			?>
 			<table class="inicio" align="center" >
 				<tr >
-					<td class="titulos" colspan="7">.: Acto Administrativo de Acuerdo de Ajuste </td>
+					<td class="titulos" colspan="7">.: Acto Administrativo </td>
 					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -592,7 +592,7 @@
 						}
 						if ($cont!=0){echo"<script>despliegamodalm('visible','2','Error al almacenar Participantes');</script>";}
 						elseif ($cont2!=0){echo"<script>despliegamodalm('visible','2','Error al almacenar Articulos');</script>";}
-						else {echo"<script>despliegamodalm('visible','1','Ajuste N° $_POST[codigo] editada con Exito');</script>";}
+						else {echo"<script>despliegamodalm('visible','1','Acto Administrativo No $_POST[codigo] editada con Exito');</script>";}
 					}
 				}
 			?>
