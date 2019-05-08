@@ -17,6 +17,7 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta, variable)
 			{
@@ -97,10 +98,10 @@
      			</tr>
       			<tr>
                 	<td class="saludo1" style="width:2.5cm">Fecha Inicial:</td>
-        			<td style="width:8%"><input type="date" name="fechain" id="fechain" value="<?php echo $_POST[fechain];?>" style="width:100%"/></td>
+					 <td style="width:12%"><input type="text" name="fechain" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fechain]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;"/>&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icoop"/></td>
                     <td class="saludo1" style="width:2.5cm">Fecha Final:</td>
-                    <td style="width:8%"><input type="date" name="fechafi" id="fechafi" value="<?php echo $_POST[fechafi];?>" style="width:100%"/></td>
-			    	<td class="saludo1" style="width:2.5cm">.: Art�culo:</td>
+					<td style="width:12%"><input type="text" name="fechafi" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST[fechafi]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;">&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icoop"></td>
+			    	<td class="saludo1" style="width:2.5cm">.: Art&iacuteculo:</td>
                     <td style="width:12%;"><input type="text" name="articulo" id="articulo" value="<?php echo $_POST[articulo]?>" onBlur="busarticulo();" style="width:80%"/>&nbsp;<a onClick="despliegamodal2('visible','1');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;" title="Lista Art&iacute;culos"/></a></td>
                     <td ><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo]?>" style="width:90%;text-transform:uppercase" readonly/>&nbsp;&nbsp;<img src="imagenes/eraser.png" style="width:20px; cursor:pointer;" title="Borrar Art&iacute;culo" onClick="document.getElementById('articulo').value='';document.getElementById('narticulo').value='';"/></td>
        			</tr>                       
@@ -151,11 +152,10 @@
 				{
 					$crit1="";
 					$crit2="";
-					$fecha1=explode("-",date('d-m-Y',strtotime($_POST[fechain])));
-					$fecha2=explode("-",date('d-m-Y',strtotime($_POST[fechafi])));
+					$fecha1=explode("/",$_POST[fechain]);
+					$fecha2=explode("/",$_POST[fechafi]);
 					$fecha1g=gregoriantojd($fecha1[1],$fecha1[0],$fecha1[2]);
 					$fecha2g=gregoriantojd($fecha2[1],$fecha2[0],$fecha2[2]);
-				//	if(($_POST[fechain]!="")&&($_POST[fechafi]!=""))
 					{
 						if($_POST[narticulo]!=""){$crit1=" AND CONCAT(T1.grupoinven,T1.codigo) = '$_POST[articulo]'";}
 						if($_POST[bodega]!="-1")
@@ -195,7 +195,7 @@
 									<td class='titulos2' >Costo Total</td>
 								</tr>";
 								//BUSCAR KARDEX
-								$sqlkar="SELECT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";	
+								$sqlkar="SELECT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
 								//echo $sqlkar;
 								$reskar=mysql_query($sqlkar,$linkbd);
 								$sumarent=0;
@@ -205,73 +205,73 @@
 								$totalcantidad=$totalcosto=$valunitariopro=0;
 								$iter1='saludo1c';
 								$iter2='saludo2c';
-								
 								while($rowkar=mysql_fetch_array($reskar))
 								{
-									if($rowkar[2]=='1' || $rowkar[2]=='4')
+									$fecha3=explode("-",date('d-m-Y',strtotime($rowkar[4])));
+									$fecha3g=gregoriantojd($fecha3[1],$fecha3[0],$fecha3[2]);
+									switch($rowkar[2])
 									{
-										$totalcantidad+=$rowkar[0];
-										$totalcosto+=$rowkar[1];
-										$valunitariopro=$totalcosto/$totalcantidad;
-										//if(($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))
+										case '1':
+										case '4':
 										{
-											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
-											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
-											echo"
-											<tr class='$iter1'>
-												<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
-												<td style='text-align:center;'>$rowkar[5]</td>
-												<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
-												<td style='text-align:center;'>$rowkar[0]</td>
-												<td style='text-align:center;'>$rowkar[6]</td>
-												<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
-												<td style='text-align:center;'>-</td>
-												<td style='text-align:center;'>-</td>
-												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
-												<td style='text-align:center;'>$totalcantidad</td>
-												<td style='text-align:center;'>$rowkar[6]</td>
-												<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
-											</tr>";
-										}
-									}
-									elseif($wkar[8]=='2')
-									{
-										$subtotala=$wkar[5]*$promedio;
-										$sumarsal+=$subtotala;
-										$saldos-=$wkar[5];
-										$subtotalb=$saldos*$promedio;
-										if(($fecha1g <= $fecha3g)&&($fecha3g <= $fecha2g))
+											$totalcantidad+=$rowkar[0];
+											$totalcosto+=$rowkar[1];
+											$valunitariopro=$totalcosto/$totalcantidad;
+											if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
+											{
+												$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
+												$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
+												echo"
+												<tr class='$iter1'>
+													<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
+													<td style='text-align:center;'>$rowkar[5]</td>
+													<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
+													<td style='text-align:center;'>$rowkar[0]</td>
+													<td style='text-align:center;'>$rowkar[6]</td>
+													<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
+													<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
+													<td style='text-align:center;'>-</td>
+													<td style='text-align:center;'>-</td>
+													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+													<td style='text-align:center;'>$totalcantidad</td>
+													<td style='text-align:center;'>$rowkar[6]</td>
+													<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
+													<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
+												</tr>";
+											}
+										}break;
+										case '2':
+										case '3':
 										{
-											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
-											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
-											echo"
-											<tr class='$iter1' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-												<td style='text-align:center;'>".date('d-m-Y',strtotime($wkar[0]))."</td>
-												<td style='text-align:center;'>$wkar[1]</td>
-												<td style='text-align:center;' title='$rowtmv[0]'>$wkar[3]$wkar[4]</td>
-												<td></td>
-												<td></td>
-												<td></td>
-												<td></td>
-												<td style='text-align:center;'>$wkar[5]</td>
-												<td style='text-align:center;'>$wkar[6]</td>
-												<td style='text-align:right;'>$".number_format($promedio,2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format($subtotala,2,',','.')."</td>
-												<td style='text-align:center;'>$saldos</td>
-												<td style='text-align:center;'>$wkar[6]</td>
-												<td style='text-align:right;'>$".number_format($promedio,2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format($subtotalb,2,',','.')."</td>
-											</tr>";
+											$totalcantidad-=$rowkar[0];
+											$totalcosto=$totalcosto-$rowkar[1];
+											$valunitariopro=$totalcosto/$totalcantidad;
+											if((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))|| ($fecha1g==$fecha2g))
+											{
+												$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$rowkar[3]$rowkar[4]'";
+												$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
+												echo"
+												<tr class='$iter1'>
+													<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
+													<td style='text-align:center;'>$rowkar[5]</td>
+													<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
+													<td style='text-align:center;'>-</td>
+													<td style='text-align:center;'>-</td>
+													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+													<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+													<td style='text-align:center;'>$rowkar[0]</td>
+													<td style='text-align:center;'>$rowkar[6]</td>
+													<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
+													<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
+													<td style='text-align:center;'>$totalcantidad</td>
+													<td style='text-align:center;'>$rowkar[6]</td>
+													<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
+													<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
+												</tr>";
 											
-										}
-									}
-									if($fecha3g <= $fecha2g)
-									{
-										$canbod=$saldos;
-										$cansal=$saldos*$promedio;
+											}
+										}break;
 									}
 									$aux=$iter1;
 									$iter1=$iter2;
