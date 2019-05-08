@@ -118,10 +118,11 @@ function redirecciona(cod,mov,ent){
 	window.location.href = "inve-editagestioninventario.php?is="+cod+"&mov="+mov+"&ent="+ent;
 }
 </script>
-<script type="text/javascript" src="css/programas.js"></script>
-<script type="text/javascript" src="css/calendario.js"></script>
 <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+<script type="text/javascript" src="css/calendario.js"></script>
 <?php titlepag();?>
 </head>
 <body>
@@ -181,7 +182,7 @@ function redirecciona(cod,mov,ent){
 		   	</tr>
 				<tr>
 					<td class="saludo1a" style="width:8%;">Fecha Inicial:</td>
-					<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+					<td style="width:9%;"><input name="fecha1"  type="text" value="<?php echo $_POST[fecha1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 					<td class="saludo1a" style="width:8%;">Fecha Final:</td>
 					<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 				
@@ -222,7 +223,6 @@ function redirecciona(cod,mov,ent){
                 </td>         
        		</tr>                       
     	</table>    
-	    <input name="oculto" type="hidden" value="1"> 
    		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
 	    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
     	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
@@ -232,7 +232,7 @@ function redirecciona(cod,mov,ent){
         <div class="subpantalla"  style="height:69.5%; width:99.6%; overflow-x:hidden;">
       		<?php
 			$linkbd=conectar_bd();
-			$fech1=split("/",$_POST[fecha]);
+			$fech1=split("/",$_POST[fecha1]);
 			$fech2=split("/",$_POST[fecha2]);
 			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
@@ -244,73 +244,81 @@ function redirecciona(cod,mov,ent){
 				$crit2=" and almginventario.consec like '%$_POST[documento]%' ";
 			if ($_POST[tipoentrada]!="")
 				$crit3=" and almginventario.tiporeg like '%$_POST[tipoentrada]%' ";
-			if ($_POST[fecha]!="" && $_POST[fecha2]!=""){$crit4=" and fecha BETWEEN '$f1' AND '$f2' ";}
+			if ($_POST[fecha1]!="" && $_POST[fecha2]!=""){$crit4=" and fecha BETWEEN '$f1' AND '$f2' ";}
 			else{$crit4=" ";}
 			//sacar el consecutivo 
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-			$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3.$crit4." order by almginventario.codigo";
-			$resp = mysql_query($sqlr,$linkbd);
-    	   	$_POST[numtop]=mysql_num_rows($resp);
-			$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-			$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3.$crit4." order by almginventario.codigo desc";
-			$resp = mysql_query($sqlr,$linkbd);
-    	    $con=1;
-			$numcontrol=$_POST[nummul]+1;
-			if($nuncilumnas==$numcontrol){
-				$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-				$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-			}
-			else{
-				$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-				$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-			}
-			if($_POST[numpos]==0){
-				$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-				$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-			}
-			else{
-				$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-				$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-			}
-			echo "<table class='inicio' align='center' width='80%'>
-				<tr>
-					<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
-				</tr>
-				<tr>
-					<td colspan='5'>Destino de Compra Encontrados: $_POST[numtop]</td>
-				</tr>
-				<tr>
-					<td width='5%' class='titulos2'>Codigo</td>
-					<td class='titulos2' width='10%'>Fecha</td>
-					<td class='titulos2' width='20%'>Tipo de Movimiento</td>
-					<td class='titulos2' width='60%'>Nombre</td>
-					<td class='titulos2' width='5%'>Editar</td>
-				</tr>";	
-				//echo "nr:".$nr;
-				$iter='saludo1a';
-				$iter2='saludo2';
-				while($row =mysql_fetch_row($resp)){
- 					echo "<tr class='$iter' onDblClick='redirecciona($row[9],$row[2],\"$row[3]\")'>
-						<td>".$row[9]."</td>
-						<td>".$row[1]."</td>
-						<td>";
-						if($row[2]>2) $tpmov='REVERSION';
-						else $tpmov='';
-					 	$sqlm="Select * from almtipomov where codigo='$row[3]' and tipom='$row[2]'";
-	 					$respm = mysql_query($sqlm,$linkbd);
-						$rowm =mysql_fetch_row($respm);
-						$tpmov.=' '.$rowm[2];
-						echo $tpmov."</td>
-						<td>".strtoupper($row[8])."</td>
-						<td><a href='inve-editagestioninventario.php?is=$row[9]&mov=$row[2]&ent=$row[3]'>
-							<center><img src='imagenes/b_edit.png'></center></a>
-						</td>
-				</tr>";
- 				$con+=1;
- 				$aux=$iter;
- 				$iter=$iter2;
-	 			$iter2=$aux;
+			if($_POST[oculto]!='0')
+			{
+				$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3.$crit4." order by almginventario.codigo";
+				$resp = mysql_query($sqlr,$linkbd);
+						 $_POST[numtop]=mysql_num_rows($resp);
+				$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+				$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3.$crit4." order by almginventario.codigo desc";
+				$resp = mysql_query($sqlr,$linkbd);
+						$con=1;
+				$numcontrol=$_POST[nummul]+1;
+				if($nuncilumnas==$numcontrol){
+					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
+					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
 				}
+				else{
+					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+				}
+				if($_POST[numpos]==0){
+					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
+					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+				}
+				else{
+					$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+					$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+				}
+				echo "<table class='inicio' align='center' width='80%'>
+					<tr>
+						<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+					</tr>
+					<tr>
+						<td colspan='5'>Destino de Compra Encontrados: $_POST[numtop]</td>
+					</tr>
+					<tr>
+						<td width='5%' class='titulos2'>Codigo</td>
+						<td class='titulos2' width='10%'>Fecha</td>
+						<td class='titulos2' width='20%'>Tipo de Movimiento</td>
+						<td class='titulos2' width='60%'>Nombre</td>
+						<td class='titulos2' width='5%'>Editar</td>
+					</tr>";	
+					//echo "nr:".$nr;
+					$iter='saludo1a';
+					$iter2='saludo2';
+					while($row =mysql_fetch_row($resp)){
+						 echo "<tr class='$iter' onDblClick='redirecciona($row[9],$row[2],\"$row[3]\")'>
+							<td>".$row[9]."</td>
+							<td>".$row[1]."</td>
+							<td>";
+							if($row[2]>2) $tpmov='REVERSION';
+							else $tpmov='';
+							 $sqlm="Select * from almtipomov where codigo='$row[3]' and tipom='$row[2]'";
+							 $respm = mysql_query($sqlm,$linkbd);
+							$rowm =mysql_fetch_row($respm);
+							$tpmov.=' '.$rowm[2];
+							echo $tpmov."</td>
+							<td>".strtoupper($row[8])."</td>
+							<td><a href='inve-editagestioninventario.php?is=$row[9]&mov=$row[2]&ent=$row[3]'>
+								<center><img src='imagenes/b_edit.png'></center></a>
+							</td>
+					</tr>";
+					 $con+=1;
+					 $aux=$iter;
+					 $iter=$iter2;
+					 $iter2=$aux;
+					}
+					?>
+					<input name="oculto" type="hidden" value="1"> 
+					<?php
+			
+			
+
 				echo"</table>
 					<table class='inicio'>
 						<tr>
@@ -339,7 +347,11 @@ function redirecciona(cod,mov,ent){
 							</td>
 						</tr>
 					</table>";
-					
+				}
+				else
+				{
+					echo "<table class='inicio'><tr><td class='saludo1a'><center> Seleccione uno o varios filtros y oprima buscar, para visualizar los registros almacenados.  <img src='imagenes\confirm.png'> </center></tr></table>";
+				}
        	?>	
 		</div>
         <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
