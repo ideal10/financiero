@@ -3,19 +3,19 @@
   	require"comun.inc";
   	require"funciones.inc";
   	session_start();
- 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
+ 	$linkbd=conectar_bd();  
+  	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+ 	header("Cache-control: private"); // Arregla IE 6
+  	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-	<head>
+  	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Almacen</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta, variable)
@@ -66,7 +66,7 @@
 			{
 				document.form2.action="inve-pdfkardex.php";
 				document.form2.target="_BLANK";
-				document.form2.submit();
+				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
@@ -80,15 +80,7 @@
     		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("inve");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta">
-					<a onClick="location.href='inve-kardex.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
-					<a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("inve");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a class="mgbt" onClick="pdf();" ><img src="imagenes/print.png" title="Imprimir" style="width:29px; height:25px;"></a>
-					<a href="inve-kardexcsv.php?fecha1=<?php echo $_POST[fechain]?>&fecha2=<?php echo $_POST[fechafi]?>&bodega=<?php echo $_POST[bodega]?>&articulo=<?php echo $_POST[articulo]?>&narticulo=<?php echo $_POST[narticulo]?>" target="_blank"><img src="imagenes/csv.png"  class="mgbt" alt="csv"></a>
-				</td>
+  				<td colspan="3" class="cinta"><a onClick="location.href='inve-kardex.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt1"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a><a onClick="<?php echo paginasnuevas("inve");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf();" ><img src="imagenes/print.png" title="Imprimir" style="width:29px; height:25px;"></a></td>
         	</tr>	
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -108,7 +100,7 @@
         			<td style="width:8%"><input type="date" name="fechain" id="fechain" value="<?php echo $_POST[fechain];?>" style="width:100%"/></td>
                     <td class="saludo1" style="width:2.5cm">Fecha Final:</td>
                     <td style="width:8%"><input type="date" name="fechafi" id="fechafi" value="<?php echo $_POST[fechafi];?>" style="width:100%"/></td>
-			    	<td class="saludo1" style="width:2.5cm">.: Artï¿½culo:</td>
+			    	<td class="saludo1" style="width:2.5cm">.: Artículo:</td>
                     <td style="width:12%;"><input type="text" name="articulo" id="articulo" value="<?php echo $_POST[articulo]?>" onBlur="busarticulo();" style="width:80%"/>&nbsp;<a onClick="despliegamodal2('visible','1');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;" title="Lista Art&iacute;culos"/></a></td>
                     <td ><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo]?>" style="width:90%;text-transform:uppercase" readonly/>&nbsp;&nbsp;<img src="imagenes/eraser.png" style="width:20px; cursor:pointer;" title="Borrar Art&iacute;culo" onClick="document.getElementById('articulo').value='';document.getElementById('narticulo').value='';"/></td>
        			</tr>                       
@@ -147,7 +139,7 @@
 					$row=mysql_fetch_row($resp);
 					if($numres==0)
 					{
-						echo "<script>despliegamodalm('visible','2','No existe un Artï¿½culo con el cï¿½digo: $_POST[articulo]');</script>";
+						echo "<script>despliegamodalm('visible','2','No existe un Artículo con el código: $_POST[articulo]');</script>";
 					}
 					else
 					{
@@ -163,15 +155,15 @@
 					$fecha2=explode("-",date('d-m-Y',strtotime($_POST[fechafi])));
 					$fecha1g=gregoriantojd($fecha1[1],$fecha1[0],$fecha1[2]);
 					$fecha2g=gregoriantojd($fecha2[1],$fecha2[0],$fecha2[2]);
-					if(($_POST[fechain]!="")&&($_POST[fechafi]!=""))
+				//	if(($_POST[fechain]!="")&&($_POST[fechafi]!=""))
 					{
-						if($_POST[narticulo]!=""){$crit1=" and CONCAT(almarticulos.grupoinven,almarticulos.codigo) = '$_POST[articulo]'";}
+						if($_POST[narticulo]!=""){$crit1=" AND CONCAT(T1.grupoinven,T1.codigo) = '$_POST[articulo]'";}
 						if($_POST[bodega]!="-1")
 						{
-							if($_POST[narticulo]!=""){$crit2=" and  almginventario_det.bodega = '$_POST[bodega]' ";}
-							else {$crit2="and almginventario_det.bodega = '$_POST[bodega]' ";}
+							if($_POST[narticulo]!=""){$crit2=" AND T2.bodega = '$_POST[bodega]' ";}
+							else {$crit2="AND T2.bodega = '$_POST[bodega]' ";}
 						}
-						$sqlr="SELECT almarticulos.grupoinven, almarticulos.codigo, almarticulos.nombre FROM almarticulos INNER JOIN (almginventario_det INNER JOIN almginventario ON CONCAT(almginventario_det.codigo,almginventario_det.tipomov)=CONCAT(almginventario.consec,almginventario.tipomov)) ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almginventario_det.codart where almginventario.estado='S' $crit1 $crit2 GROUP BY almarticulos.grupoinven, almarticulos.codigo, almarticulos.nombre ORDER BY grupoinven ASC, codigo ASC ";
+						$sqlr="SELECT T1.grupoinven,T1.codigo,T1.nombre FROM almarticulos T1 INNER JOIN (almginventario_det T2 INNER JOIN almginventario T3 ON CONCAT(T2.codigo,T2.tipomov)=CONCAT(T3.consec,T3.tipomov)) ON CONCAT(T1.grupoinven,T1.codigo)=T2.codart where T3.estado='S' $crit1 $crit2 GROUP BY T1.grupoinven, T1.codigo, T1.nombre ORDER BY T1.grupoinven ASC, T1.codigo ASC ";
 						//echo $sqlr;
 						$resp = mysql_query($sqlr,$linkbd);
 						while($row =mysql_fetch_row($resp))
@@ -202,85 +194,54 @@
 									<td class='titulos2' style='width:8%'>Valor Unitario</td>
 									<td class='titulos2' >Costo Total</td>
 								</tr>";
-								//SALDOS INICIALES
-								//ENTRADAS								
-								$sqls="SELECT SUM(almginventario_det.cantidad_entrada) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov,almginventario.tiporeg)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov,almginventario_det.tiporeg) WHERE almginventario.estado='S' and almginventario_det.codart='$row[0]$row[1]' AND almginventario.fecha<'$_POST[fechain]' AND almginventario.tipomov='1' $crit2";	
-								$ress=mysql_query($sqls,$linkbd);
-								$went=mysql_fetch_array($ress);
-								//SALIDAS								
-								$sqls="SELECT SUM(almginventario_det.cantidad_salida) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario.estado='S' and almginventario_det.codart='$row[0]$row[1]' AND almginventario.fecha<'$_POST[fechain]' AND almginventario.tipomov='2' $crit2";	
-								//echo $sqls;
-								$ress=mysql_query($sqls,$linkbd);
-								$wsal=mysql_fetch_array($ress);
-								//REVERSIONES ENTRADAS
-								$sqls="SELECT SUM(almginventario_det.cantidad_entrada) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov,almginventario.tiporeg)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov,almginventario_det.tiporeg) WHERE  almginventario_det.codart='$row[0]$row[1]' AND almginventario.fecha<'$_POST[fechain]' AND almginventario.tipomov='3' $crit2";	
-								//echo $sqls;
-								$ress=mysql_query($sqls,$linkbd);
-								$wrent=mysql_fetch_array($ress);
-								//REVERSIONES SALIDAS
-								$sqls="SELECT SUM(almginventario_det.cantidad_salida) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario_det.codart='$row[0]$row[1]' AND almginventario.fecha<'$_POST[fechain]' AND almginventario.tipomov='4' $crit2";	
-								//echo $sqls;
-								$ress=mysql_query($sqls,$linkbd);
-								$wrsal=mysql_fetch_array($ress);
-								if($went[0]=="")$went[0]=0;
-								if($wsal[0]=="")$wsal[0]=0;
-								if($wrent[0]=="")$wrent[0]=0;
-								if($wrsal[0]=="")$wrsal[0]=0;
-								$saldos=$went[0]+$wrsal[0]-($wsal[0]+$wrent[0]);
 								//BUSCAR KARDEX
-								$sqld="SELECT almginventario.fecha, almginventario.consec, almginventario.nombre, almginventario.tipomov, almginventario.tiporeg, almginventario_det.cantidad_entrada, almginventario_det.unidad, almginventario_det.codart, almginventario.tipomov, almginventario_det.valorunit, almginventario_det.valortotal,almginventario_det.cantidad_salida FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov,almginventario.tiporeg)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov,almginventario_det.tiporeg) WHERE almginventario_det.codart='$row[0]$row[1]'  $crit2 ORDER BY almginventario.codigo";	
-								//echo $sqld;
-								$rkar=mysql_query($sqld,$linkbd);
+								$sqlkar="SELECT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.solicitud,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";	
+								//echo $sqlkar;
+								$reskar=mysql_query($sqlkar,$linkbd);
 								$sumarent=0;
 								$sumarsal=0;
 								$canbod=0;
 								$cansal=0;
+								$totalcantidad=$totalcosto=$valunitariopro=0;
 								$iter1='saludo1c';
 								$iter2='saludo2c';
-								while($wkar=mysql_fetch_array($rkar)){
-									//HALLAR PRECIO PROMEDIO
-									$sqlp="SELECT SUM(almginventario_det.valortotal), SUM(almginventario_det.cantidad_entrada) FROM almginventario INNER JOIN almginventario_det ON CONCAT(almginventario.consec,almginventario.tipomov)=CONCAT(almginventario_det.codigo,almginventario_det.tipomov) WHERE almginventario_det.codart='$wkar[7]' AND almginventario.tipomov='1' ";
-									//echo $sqlp;
-									$rpre=mysql_query($sqlp,$linkbd);
-									$wpre=mysql_fetch_array($rpre);
-									$promedio=$wpre[0]/$wpre[1];
-									$fecha3=explode("-",date('d-m-Y',strtotime($wkar[0])));
-									$fecha3g=gregoriantojd($fecha3[1],$fecha3[0],$fecha3[2]);
-									if($wkar[8]=='1')
+								
+								while($rowkar=mysql_fetch_array($reskar))
+								{
+									if($rowkar[2]=='1' || $rowkar[2]=='4')
 									{
-										$subtotala=$wkar[5]*$promedio;
-										$sumarent+=$subtotala;
-										$saldos+=$wkar[5];
-										$subtotalb=$saldos*$promedio;
-										if(($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))
+										$totalcantidad+=$rowkar[0];
+										$totalcosto+=$rowkar[1];
+										$valunitariopro=$totalcosto/$totalcantidad;
+										//if(($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g))
 										{
 											$sqlrtmv="SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
 											$rowtmv =mysql_fetch_row(mysql_query($sqlrtmv,$linkbd));
 											echo"
-											<tr class='$iter1' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-												<td style='text-align:center;'>".date('d-m-Y',strtotime($wkar[0]))."</td>
-												<td style='text-align:center;'>$wkar[1]</td>
-												<td style='text-align:center;' title='$rowtmv[0]'>$wkar[3]$wkar[4]</td>
-												<td style='text-align:center;'>$wkar[5]</td>
-												<td style='text-align:center;'>$wkar[6]</td>
-												<td style='text-align:right;'>$".number_format($promedio,2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format($subtotala,2,',','.')."</td>
-												<td></td>
-												<td></td>
-												<td></td>
-												<td></td>
-												<td style='text-align:center;'>$saldos</td>
-												<td style='text-align:center;'>$wkar[6]</td>
-												<td style='text-align:right;'>$".number_format($promedio,2,',','.')."</td>
-												<td style='text-align:right;'>$".number_format($subtotalb,2,',','.')."</td>
+											<tr class='$iter1'>
+												<td style='text-align:center;'>".date('d-m-Y',strtotime($rowkar[4]))."</td>
+												<td style='text-align:center;'>$rowkar[5]</td>
+												<td style='text-align:center;' title='$rowtmv[0]'>$rowkar[2]$rowkar[3]</td>
+												<td style='text-align:center;'>$rowkar[0]</td>
+												<td style='text-align:center;'>$rowkar[6]</td>
+												<td style='text-align:right;'>$".number_format($rowkar[7],2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format($rowkar[1],2,',','.')."</td>
+												<td style='text-align:center;'>-</td>
+												<td style='text-align:center;'>-</td>
+												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format(0,2,',','.')."</td>
+												<td style='text-align:center;'>$totalcantidad</td>
+												<td style='text-align:center;'>$rowkar[6]</td>
+												<td style='text-align:right;'>$".number_format($valunitariopro,2,',','.')."</td>
+												<td style='text-align:right;'>$".number_format($totalcosto,2,',','.')."</td>
 											</tr>";
 										}
 									}
 									elseif($wkar[8]=='2')
 									{
-										$subtotala=$wkar[11]*$promedio;
+										$subtotala=$wkar[5]*$promedio;
 										$sumarsal+=$subtotala;
-										$saldos-=$wkar[11];
+										$saldos-=$wkar[5];
 										$subtotalb=$saldos*$promedio;
 										if(($fecha1g <= $fecha3g)&&($fecha3g <= $fecha2g))
 										{
@@ -295,7 +256,7 @@
 												<td></td>
 												<td></td>
 												<td></td>
-												<td style='text-align:center;'>$wkar[11]</td>
+												<td style='text-align:center;'>$wkar[5]</td>
 												<td style='text-align:center;'>$wkar[6]</td>
 												<td style='text-align:right;'>$".number_format($promedio,2,',','.')."</td>
 												<td style='text-align:right;'>$".number_format($subtotala,2,',','.')."</td>
@@ -319,14 +280,14 @@
 								echo"
 									<tr>
 										<td colspan='11' style='text-align:right;'>Cantidad en Bodega:</td>
-										<td style='text-align:left;'>&nbsp;&nbsp;$canbod</td>
+										<td style='text-align:left;'>&nbsp;&nbsp;$totalcantidad</td>
 										<td style='text-align:right;'>Valor:</td>
-										<td colspan='2' style='text-align:left;'>&nbsp;&nbsp;$".number_format($cansal,2,',','.')."</td>
+										<td colspan='2' style='text-align:left;'>&nbsp;&nbsp;$".number_format($totalcosto,2,',','.')."</td>
 									</tr>
 								</table>";
 						}
 					}
-					else {echo "<script>despliegamodalm('visible','2','Ingrese el Rango de Fechas para Su Busqueda');</script>";}
+					//else {echo "<script>despliegamodalm('visible','2','Ingrese el Rango de Fechas para Su Busqueda');</script>";}
 				}
 				?>
 			</div>
