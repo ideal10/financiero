@@ -27,7 +27,7 @@
 			{
 				if (document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.solicita.value!='')
 				{
-					if (confirm("Esta Seguro de Guardar"))
+					if (confirm("Esta Seguro de Cambiar el destino de compra?"))
 					{
 						document.form2.oculto.value=2;
 						document.form2.submit();
@@ -119,7 +119,7 @@
 			<tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("presu");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='presu-rp.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='presu-buscarp.php'" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("presu");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" ><img  src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='presu-buscarp.php'"class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='presu-rp.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" onClick="#" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='presu-buscarp.php'" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("presu");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" ><img  src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='presu-buscarp.php'"class="mgbt"/></td>
 			</tr>
 		</table>
 		<?php
@@ -310,8 +310,8 @@
 									}
 								?>
 							</select>
-						
-						</td> 
+						</td>
+						<td colspan="3"><em class="botonflecha" onClick="guardar()">Cambiar Destino</em></td>
 					<?php
 						if($_POST[movimiento]=='401' || $_POST[movimiento]=='402')
 						{
