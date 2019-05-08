@@ -119,6 +119,7 @@ function redirecciona(cod,mov,ent){
 }
 </script>
 <script type="text/javascript" src="css/programas.js"></script>
+<script type="text/javascript" src="css/calendario.js"></script>
 <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 <?php titlepag();?>
@@ -175,16 +176,21 @@ function redirecciona(cod,mov,ent){
  	<form name="form2" method="post" action="inve-buscagestioninventario.php">
 		<table  class="inicio" align="center" >
 	    	<tr>
-    	  		<td class="titulos" colspan="8">:: Buscar Gestión de Inventario</td>
+    	  		<td class="titulos" colspan="11">:: Buscar Gestion de Inventario</td>
 	        	<td class="cerrar" style="width:7%"><a href="inve-principal.php">Cerrar</a></td>
 		   	</tr>
-	      	<tr >
-    			<td class="saludo1a" style="width:10%">Codigo:</td>
-        		<td style="width:10%">
+				<tr>
+					<td class="saludo1a" style="width:8%;">Fecha Inicial:</td>
+					<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+					<td class="saludo1a" style="width:8%;">Fecha Final:</td>
+					<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+				
+    			<td class="saludo1a" style="width:5%">Codigo:</td>
+        		<td style="width:5%">
                 	<input name="documento" type="text" id="documento" value="<?php echo $_POST[documento];?>">
                	</td>
-				<td class="saludo1a" style="width:10%">Tipo de Movimiento:</td>
-        		<td style="width:20%">
+				<td class="saludo1a" style="width:12%">Tipo de Movimiento:</td>
+        		<td style="width:10%">
 	          		<select name="tipomov" id="tipomov" onChange="validar()" style="width:90%">
 						<option value="">Seleccione ....</option>
         	  			<option value="1" <?php if($_POST[tipomov]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
@@ -193,9 +199,9 @@ function redirecciona(cod,mov,ent){
           				<option value="4" <?php if($_POST[tipomov]=='4') echo "SELECTED"; ?>>4 - Reversi&oacute;n de Salida</option>
       	 			</select>
                	</td>  
-               	<td class='saludo1' style="width:10%">Tipo Entrada</td>
+               	<td class='saludo1a' style="width:8%">Tipo Entrada</td>
                 <td style="width:25%">
-                    <select name='tipoentrada' id='tipoentrada' onChange='validar()' style="width:70%">
+                    <select name='tipoentrada' id='tipoentrada' onChange='validar()' style="width:66%">
                         <option value=''>Seleccione ....</option>
                         <?php
 		                 	$sqlr="SELECT * FROM almtipomov WHERE tipom='$_POST[tipomov]' ORDER BY tipom, codigo";
@@ -226,21 +232,27 @@ function redirecciona(cod,mov,ent){
         <div class="subpantalla"  style="height:69.5%; width:99.6%; overflow-x:hidden;">
       		<?php
 			$linkbd=conectar_bd();
+			$fech1=split("/",$_POST[fecha]);
+			$fech2=split("/",$_POST[fecha2]);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 			$crit1=" ";
 			$crit2=" ";
 			if ($_POST[tipomov]!="")
 				$crit1=" and almginventario.tipomov like '%".$_POST[tipomov]."%' ";
 			if ($_POST[documento]!="")
-				$crit2=" and almginventario.codigo like '%$_POST[documento]%' ";
+				$crit2=" and almginventario.consec like '%$_POST[documento]%' ";
 			if ($_POST[tipoentrada]!="")
 				$crit3=" and almginventario.tiporeg like '%$_POST[tipoentrada]%' ";
+			if ($_POST[fecha]!="" && $_POST[fecha2]!=""){$crit4=" and fecha BETWEEN '$f1' AND '$f2' ";}
+			else{$crit4=" ";}
 			//sacar el consecutivo 
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-			$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3." order by almginventario.codigo";
+			$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3.$crit4." order by almginventario.codigo";
 			$resp = mysql_query($sqlr,$linkbd);
     	   	$_POST[numtop]=mysql_num_rows($resp);
 			$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-			$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3." order by almginventario.codigo desc";
+			$sqlr="select *from almginventario where almginventario.estado<>''".$crit1.$crit2.$crit3.$crit4." order by almginventario.codigo desc";
 			$resp = mysql_query($sqlr,$linkbd);
     	    $con=1;
 			$numcontrol=$_POST[nummul]+1;
