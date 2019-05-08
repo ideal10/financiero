@@ -100,7 +100,7 @@
         			<td style="width:8%"><input type="date" name="fechain" id="fechain" value="<?php echo $_POST[fechain];?>" style="width:100%"/></td>
                     <td class="saludo1" style="width:2.5cm">Fecha Final:</td>
                     <td style="width:8%"><input type="date" name="fechafi" id="fechafi" value="<?php echo $_POST[fechafi];?>" style="width:100%"/></td>
-			    	<td class="saludo1" style="width:2.5cm">.: Artículo:</td>
+			    	<td class="saludo1" style="width:2.5cm">.: Artï¿½culo:</td>
                     <td style="width:12%;"><input type="text" name="articulo" id="articulo" value="<?php echo $_POST[articulo]?>" onBlur="busarticulo();" style="width:80%"/>&nbsp;<a onClick="despliegamodal2('visible','1');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;" title="Lista Art&iacute;culos"/></a></td>
                     <td ><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo]?>" style="width:90%;text-transform:uppercase" readonly/>&nbsp;&nbsp;<img src="imagenes/eraser.png" style="width:20px; cursor:pointer;" title="Borrar Art&iacute;culo" onClick="document.getElementById('articulo').value='';document.getElementById('narticulo').value='';"/></td>
        			</tr>                       
@@ -139,7 +139,7 @@
 					$row=mysql_fetch_row($resp);
 					if($numres==0)
 					{
-						echo "<script>despliegamodalm('visible','2','No existe un Artículo con el código: $_POST[articulo]');</script>";
+						echo "<script>despliegamodalm('visible','2','No existe un Artï¿½culo con el cï¿½digo: $_POST[articulo]');</script>";
 					}
 					else
 					{
@@ -195,7 +195,7 @@
 									<td class='titulos2' >Costo Total</td>
 								</tr>";
 								//BUSCAR KARDEX
-								$sqlkar="SELECT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.solicitud,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";	
+								$sqlkar="SELECT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";	
 								//echo $sqlkar;
 								$reskar=mysql_query($sqlkar,$linkbd);
 								$sumarent=0;
