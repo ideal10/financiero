@@ -54,6 +54,10 @@
 						{
 							document.getElementById('ventana2').src="cuentas-ventana4.php?fecha="+document.form2.fecha1.value;
 						}
+						else if(v==5)
+						{
+							document.getElementById('ventana2').src="cuenta-cajamenor.php";
+						}
 					}
 			}
 		</script>
@@ -122,6 +126,8 @@
 						$_POST[intbomber]=$row[20];
 						$_POST[cuenta_abono]=$row[21];
 						$_POST[ncuenta_abono]=buscacuenta($row[21]);
+						$_POST[ncuenta_caja_menor]=$row[22];
+						$_POST[ncuenta_caja_menor]=buscacuenta($row[22]);
 					}
     				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu'";
 					$res=mysql_query($sqlr,$linkbd);
@@ -176,11 +182,6 @@
 			 		else {$_POST[ntercero]="";}
 			 	}
 			?>
-			<div class="tabsic" style="height:68%; width:99.6%;"> 
-			<div class="tab"> 
-       		<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-	  		<label for="tab-1">Parametrizacion</label>
-			<div class="content" width="100%" style="overflow-y:hidden;">
   			<table width="160%" class="inicio" align="center" >
     			<tr>
       				<td class="titulos" colspan="8">Parametrizacion</td>
@@ -380,6 +381,16 @@
                         <input id="ncuenta_abono" name="ncuenta_abono" type="text" value="<?php echo $_POST[ncuenta_abono]?>" style="width:100%;" onKeyUp="return tabular(event,this)" readonly>     
                    	</td>
                 </tr>
+				<tr>
+					<td class="saludo1" >Cuenta Caja menor:</td>
+      				<td style="width:13%;">
+					  	<input name="cuenta_caja_menor" id="cuenta_caja_menor" type="text"  value="<?php echo $_POST[cuenta_caja_menor]?>" onKeyUp="return tabular(event,this) " style="width:80%;" onBlur="validar2()">
+						<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',5);" title="Buscar cuenta" class="icobut" />
+                    </td>
+					<td colspan="4">
+                        <input name="ncuenta_caja_menor" id="ncuenta_caja_menor" type="text" style="width:100%;" value="<?php echo $_POST[ncuenta_caja_menor]?>" readonly/>
+                  	</td>
+				</tr>
       		</table>
             <table width="160%" class="inicio" align="center" >
     			<tr>
@@ -439,63 +450,6 @@
      		<input type="hidden" value="0" name="oculto">
             <input type="hidden" value="0" name="bt">
             <input type="hidden" value="0" name="bc">
-			</div>
-			</div>
-			<div class="tab">
-       				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
-       				<label for="tab-2">Parametrizacion firmas</label>
-       				<div class="content" style="overflow: scroll;"> 
-         				<table class="inicio" style="overflow: scroll">
-							
-							<head>
-								<td class='titulos2' align="center">Cargos</td>
-							<?php 
-								//selecciona el nombre del cargo registrado, para el titulo de la tabla
-								$sqlr="select nombrecargo from planaccargos where estado='S'";
-								$res = mysql_query($sqlr,$linkbd);
-								$cont=count($angu);
-								$k=0;
-								while($row=mysql_fetch_row($res))
-								{
-									echo "<td class='titulos2' align='center'>$row[0]</td>";
-								}
-								//seleccionael nombre y el id de cada comprobante de contabilidad
-								$sqlr="select nombre,id_tipo from tipo_comprobante where estado='S' order by id_tipo";
-								$res = mysql_query($sqlr,$linkbd);
-								?>
-								</head>
-								<?php
-								while($row=mysql_fetch_row($res))
-								{
-									echo "<tr>";
-									echo "<td class='saludo1'>$row[0]</td>";
-									//selecciona el codigo del cargo para crear los checkboxs
-									$sqlr1="select codcargo from planaccargos where estado='S'";
-									$res1 = mysql_query($sqlr1,$linkbd);
-									while($row1=mysql_fetch_row($res1))
-									{
-										$pos="$row[1]-$row1[0]";
-										$check="";
-										for($f=0;$f<$cont;$f++)
-										{
-											if($angu[$f]==$pos){
-												$check="checked";
-											}
-										}
-										
-										$k=$f+$cont;
-										$_POST[select1]="$row[1]-$row1[0]";
-										
-										echo "<td class='saludo1' align='center'><input name='selec[]' value='$_POST[select1]' type='checkbox' $check/></td>";	
-									}
-									echo "</tr>";
-								} 
-							?>
-							</tr>
-						</table>
-			</div>
-			</div>
-			</div>
       		<?php
 	  			if($_POST[bt]=='1')
 			 	{
@@ -534,7 +488,7 @@
 					else{$bomberile="N";}
 					if($_POST[checka]=="1"){$ambientale="S";}
 					else{$ambientale="N";}
-					$sqlr="INSERT INTO tesoparametros (id,cc_terorero,age_prespred,estado,nombreteso,cuentatraslado,tmindustria,bomberil, impbeneficiario,interespredial,cuentacaja,conta_pago,imptesorero,impalcalde,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil,cuentapuente) VALUES ('1','$_POST[tercero]', '$_POST[agepres]','S','$_POST[ntercero]','$_POST[cuenta]','$_POST[tmindustria]','$bomberile','$_POST[impben]', '$_POST[intpredial]', '$_POST[cuentacaja]','$_POST[contabiliza]','$_POST[imptesorero]','$_POST[impalcalde]','$_POST[desindcom]','$_POST[desavitab]', '$_POST[desbomber]','$_POST[intindcom]','$_POST[intavitab]','$_POST[intbomber]','$_POST[cuenta_abono]')";
+					$sqlr="INSERT INTO tesoparametros (id,cc_terorero,age_prespred,estado,nombreteso,cuentatraslado,tmindustria,bomberil, impbeneficiario,interespredial,cuentacaja,conta_pago,imptesorero,impalcalde,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil,cuentapuente,cuentacajamenor) VALUES ('1','$_POST[tercero]', '$_POST[agepres]','S','$_POST[ntercero]','$_POST[cuenta]','$_POST[tmindustria]','$bomberile','$_POST[impben]', '$_POST[intpredial]', '$_POST[cuentacaja]','$_POST[contabiliza]','$_POST[imptesorero]','$_POST[impalcalde]','$_POST[desindcom]','$_POST[desavitab]', '$_POST[desbomber]','$_POST[intindcom]','$_POST[intavitab]','$_POST[intbomber]','$_POST[cuenta_abono]','$_POST[cuenta_caja_menor]')";
 					if(!mysql_query($sqlr,$linkbd))
  					{
 						echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Actualizado la informacion ".mysql_error($linkbd)." <img src='imagenes/alert.png'></center></td></tr></table>";
