@@ -3501,351 +3501,356 @@ if($_POST[tipomov]>2)
 		$rs=mysql_query($sq,$linkbd);
 		$rw = mysql_fetch_row($rs);
 		$numacta=$rw[0]+1;
-		//rutina de guardado cabecera
-		$sqlr="insert into almginventario (consec, fecha, tipomov, tiporeg, codmov, valortotal, usuario, estado, nombre, bodega1, bodega2,vigenciadoc) values ('$_POST[numero]', '$nfecha','$_POST[tipomov]','$_POST[tipoentra]','$_POST[docum]','0', '".$_SESSION[cedulausu]."', 'S', '$_POST[nombre]', '$_POST[codbod]', '$numacta', '$vigusu')";
-		if(!view($sqlr,'confirm')){
-			echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
-		 }else{
-	
-			if($_POST[tipomov]==2){
-				$tercero = view("SELECT nit FROM configbasica LIMIT 1");
-				$tercero = explode('-', $tercero[0][nit]);
-				switch($_POST[tipoentra]){
-					//**** crear el detalle del concepto para salida reservas
-					case 1: 
-						$valtotf=0;
-						$totalcab=0;
-						for($x=0;$x<count($_POST[codinard]);$x++){
-							$valtotf=str_replace('.','',$_POST[cantidadd][$x]);
-							$totalcab+=$valtotf;
-							//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
-							if($valtotf>0){
-								$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST[codinard][$x]."'";
-								//echo $sqlpp;
-								$data = view($sqlpp);
-								$valtotal = 0;
-								$canttotal = 0;
-								foreach ($data as $key => $val) {
-									$f1 = almconsulta_factorarticulo($_POST[codinard][$x],$val[unidad]);
-									$rec = 1/$f1;
-									$rec_val = $val[valorunit];
-									$f2 = almconsulta_factorarticulo($_POST[codinard][$x],$_POST[undadd][$x]);
-									$res = 1/$f2;
-									$res_val = ($rec_val*$res)/$rec;
-									$cantidad_entrada = ($val[cantidad_entrada]*$rec)/$res;
-									$cantidad_salida = ($val[cantidad_salida]*$rec)/$res;
-									$valtotal += ($res_val*$cantidad_entrada)-($res_val*$cantidad_salida);
-									$canttotal += $cantidad_entrada-$cantidad_salida;
+		$sqlrTipoComp = "SELECT tipo_comp FROM almtipomov WHERE tipom='$_POST[tipomov]' AND codigo='$_POST[tipoentra]'";
+		$resTipoComp = mysql_query($sqlrTipoComp,$linkbd);
+		$rowTipoComp = mysql_fetch_row($resTipoComp);
+		if($rowTipoComp[0]!='' && $rowTipoComp[0]!=0)
+		{
+			//rutina de guardado cabecera
+			$sqlr="insert into almginventario (consec, fecha, tipomov, tiporeg, codmov, valortotal, usuario, estado, nombre, bodega1, bodega2,vigenciadoc) values ('$_POST[numero]', '$nfecha','$_POST[tipomov]','$_POST[tipoentra]','$_POST[docum]','0', '".$_SESSION[cedulausu]."', 'S', '$_POST[nombre]', '$_POST[codbod]', '$numacta', '$vigusu')";
+			if(!view($sqlr,'confirm')){
+				echo"<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
+			}else{
+		
+				if($_POST[tipomov]==2){
+					$tercero = view("SELECT nit FROM configbasica LIMIT 1");
+					$tercero = explode('-', $tercero[0][nit]);
+					switch($_POST[tipoentra]){
+						//**** crear el detalle del concepto para salida reservas
+						case 1: 
+							$valtotf=0;
+							$totalcab=0;
+							for($x=0;$x<count($_POST[codinard]);$x++){
+								$valtotf=str_replace('.','',$_POST[cantidadd][$x]);
+								$totalcab+=$valtotf;
+								//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
+								if($valtotf>0){
+									$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST[codinard][$x]."'";
+									//echo $sqlpp;
+									$data = view($sqlpp);
+									$valtotal = 0;
+									$canttotal = 0;
+									foreach ($data as $key => $val) {
+										$f1 = almconsulta_factorarticulo($_POST[codinard][$x],$val[unidad]);
+										$rec = 1/$f1;
+										$rec_val = $val[valorunit];
+										$f2 = almconsulta_factorarticulo($_POST[codinard][$x],$_POST[undadd][$x]);
+										$res = 1/$f2;
+										$res_val = ($rec_val*$res)/$rec;
+										$cantidad_entrada = ($val[cantidad_entrada]*$rec)/$res;
+										$cantidad_salida = ($val[cantidad_salida]*$rec)/$res;
+										$valtotal += ($res_val*$cantidad_entrada)-($res_val*$cantidad_salida);
+										$canttotal += $cantidad_entrada-$cantidad_salida;
+									}
+									$valor_unit = $valtotal/$canttotal;
+								}else{
+									$valor_unit = 0;
 								}
-								$valor_unit = $valtotal/$canttotal;
-							}else{
-								$valor_unit = 0;
-							}
-							$valtotall = $valtotf*$valor_unit;
-							
-							//COMPROBANTE DEBITO
-							$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM almreservas_det T1 INNER JOIN conceptoscontables T2 ON T1.cuenta = T2.codigo INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T1.cc=T3.cc AND T1.codreserva='".$_POST[docum]."' AND T1.articulo = '".$_POST[codinard][$x]."' AND T3.fechainicial<'".$nfecha."' ORDER BY T3.fechainicial DESC LIMIT 1";
-							$row = view($sql);
-							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('60 $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','60','$_POST[numero]')";
-							view($sql);
-							
-							//COMPROBANTE CREDITO
-							$ginv = substr($_POST[codinard][$x], 0, 4);
-							$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent INNER JOIN almreservas_det T3 ON T3.cc = T2.cc WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T3.codreserva='".$_POST[docum]."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
-							$row = view($sql);
-							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('60 $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','60','$_POST[numero]')";
-							view($sql);
+								$valtotall = $valtotf*$valor_unit;
+								
+								//COMPROBANTE DEBITO
+								$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM almreservas_det T1 INNER JOIN conceptoscontables T2 ON T1.cuenta = T2.codigo INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T1.cc=T3.cc AND T1.codreserva='".$_POST[docum]."' AND T1.articulo = '".$_POST[codinard][$x]."' AND T3.fechainicial<'".$nfecha."' ORDER BY T3.fechainicial DESC LIMIT 1";
+								$row = view($sql);
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								view($sql);
+								
+								//COMPROBANTE CREDITO
+								$ginv = substr($_POST[codinard][$x], 0, 4);
+								$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent INNER JOIN almreservas_det T3 ON T3.cc = T2.cc WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T3.codreserva='".$_POST[docum]."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
+								$row = view($sql);
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								view($sql);
 
-							//DETALLES INVENTARIO
-							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$valor_unit."','".$valtotall."','".$_POST[undadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$row[0][cuenta]."','".$row[0][cc]."')";
-							view($sqlr);
+								//DETALLES INVENTARIO
+								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$valor_unit."','".$valtotall."','".$_POST[undadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$row[0][cuenta]."','".$row[0][cc]."')";
+								view($sqlr);
 
-							//RESERVA ENTREGADA
-							if ($_POST[reservad][$x]==$_POST[cantidadd][$x]) {
-								//ACTUALIZAR ESTADO DEL DETALLE DE LA RESERVA
-					  			$sql="UPDATE almreservas_det SET estado='ENT' WHERE codreserva='$_POST[docum]' AND articulo='".$_POST[codinard][$x]."' AND unidad='".$_POST[unidadd][$x]."'";
-					  			view($sql);
-					  			//BUSCAR DETALLES DE RESERVA NO ENTREGADOS
-					  			$sql="SELECT estado FROM almreservas_det WHERE codreserva='$_POST[docum]'";
-					  			$data = view($sql);
-					  			$bandera = true;
-					  			foreach ($data  as $key => $val) {
-					  				if ($val[estado]!='ENT') {
-					  					$bandera = false;
-					  				}
-					  			}
-					  			//ACTUALIZAR ESTADO DE LA RESERVA
-					  			if ($bandera) {
-					  				$sql="UPDATE almreservas SET estado='ENT' WHERE codigo='$_POST[docum]'";
-					  				view($sql);
-					  			}
+								//RESERVA ENTREGADA
+								if ($_POST[reservad][$x]==$_POST[cantidadd][$x]) {
+									//ACTUALIZAR ESTADO DEL DETALLE DE LA RESERVA
+									$sql="UPDATE almreservas_det SET estado='ENT' WHERE codreserva='$_POST[docum]' AND articulo='".$_POST[codinard][$x]."' AND unidad='".$_POST[unidadd][$x]."'";
+									view($sql);
+									//BUSCAR DETALLES DE RESERVA NO ENTREGADOS
+									$sql="SELECT estado FROM almreservas_det WHERE codreserva='$_POST[docum]'";
+									$data = view($sql);
+									$bandera = true;
+									foreach ($data  as $key => $val) {
+										if ($val[estado]!='ENT') {
+											$bandera = false;
+										}
+									}
+									//ACTUALIZAR ESTADO DE LA RESERVA
+									if ($bandera) {
+										$sql="UPDATE almreservas SET estado='ENT' WHERE codigo='$_POST[docum]'";
+										view($sql);
+									}
+								}
 							}
-						}
-						//CABECERA COMPROBANTE
-						$totalcab = $totalcab*$valor_unit;
-						$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[numero]','60',$nfecha,'$_POST[nombre]',0,$totalcab,$totalcab,1)";
-						view($sql);
-					break;
-					case 3: //***SALIDA POR TRASLADOS
-					for($x=0;$x<$_POST[contad];$x++)
-					{
-						//Salida de bodega
-						$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$_POST[tipcredit][$x]."','".$_POST[dccbod][$x]."')";
-						$res=mysql_query($sqlr,$linkbd) or die($varinventario1=1);
-						//Entrada a bodega
-						$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd2][$x]."','".$_POST[tipcredit][$x]."','".$_POST[dccbod][$x]."')";
-						$res=mysql_query($sqlr,$linkbd) or die($varinventario2=1);
-					}
-					
-					for($x=0;$x<$_POST[contadcc];$x++)
-					{
-						//Salida de CC
-						$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd2][$x]."','".$_POST[codinard2][$x]."','$_POST[docum]','".$_POST[cantidadd2][$x]."','".$_POST[valore2][$x]."','".$_POST[valortotal2][$x]."','".$_POST[unidadd2][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codboddcc][$x]."','".$_POST[tipcredit][$x]."','".$_POST[codcc][$x]."')";
-						$res=mysql_query($sqlr,$linkbd) or die($varinventario3=1);
-						//Entrada de CC
-						$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd2][$x]."','".$_POST[codinard2][$x]."','$_POST[docum]','".$_POST[cantidadd2][$x]."','".$_POST[valore2][$x]."','".$_POST[valortotal2][$x]."','".$_POST[unidadd2][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codboddcc][$x]."','".$_POST[tipcredit][$x]."','".$_POST[codcc2][$x]."')";
-						$res=mysql_query($sqlr,$linkbd) or die($varinventario4=1);
-						//CONCEPTO CONTABLE TRASLADOS
-						if($_POST[cuentacon][$x]!=""){
-							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('52 $codinv','".$_POST[cuentacon][$x]."','".$tercero[0]."','".$_POST[codcc][$x]."','$_POST[nombre]','','0','".$_POST[valortotal2][$x]."','1','$vigusu','52','$codinv')";
-							mysql_query($sqlr,$linkbd) or die($varcontable1=1);
-						}else{
-							$varcontable1=1;
-						}
-						
-						if($_POST[cuentacre][$x]!=""){
-							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('52 $codinv','".$_POST[cuentacre][$x]."','".$tercero[0]."','".$_POST[codcc][$x]."','$_POST[nombre]','','".$_POST[valortotal2][$x]."','0','1','$vigusu','52','$codinv')";
-							mysql_query($sqlr,$linkbd) or die($varcontable2=1);
-						}else{
-							$varcontable2=1;
-						}
-						
-						if($_POST[cuentacon][$x]!=""){
-							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('52 $codinv','".$_POST[cuentacon][$x]."','".$tercero[0]."','".$_POST[codcc2][$x]."','$_POST[nombre]','','".$_POST[valortotal2][$x]."','0','1','$vigusu','52','$codinv')";
-							mysql_query($sqlr,$linkbd) or die($varcontable3=1);
-						}else{
-							$varcontable3=1;
-						}
-						
-						if($_POST[cuentacre][$x]!=""){
-							$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('52 $codinv','".$_POST[cuentacre][$x]."','".$tercero[0]."','".$_POST[codcc2][$x]."','$_POST[nombre]','','0','".$_POST[valortotal2][$x]."','1','$vigusu','52','$codinv')";
-							mysql_query($sqlr,$linkbd) or die($varcontable4=1);
-						}else{
-							$varcontable4=1;
-						}
-						
-					}
-					
-					$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,52,'$fechaf','$_POST[nombre]',0,$totalcc,$totalcc,0,'1')";
-					mysql_query($sqlr,$linkbd) or die($varcontable5=1);
-					if($varcontable1!=0 || $varcontable2!=0 || $varcontable3!=0 || $varcontable4!=0 || $varcontable5!=0 || $varinventario1!=0 || $varinventario2!=0 || $varinventario3!=0 || $varinventario4!=0)
-					{
-					 echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
-					}
-					
-				break;
-					case 5:
-						$totalcab=$varcontable1=$varcontable2=$varcontable3=$varinventario1=0;
-						for($x=0;$x<count($_POST[codinard]);$x++)
+							//CABECERA COMPROBANTE
+							$totalcab = $totalcab*$valor_unit;
+							$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[numero]','$rowTipoComp[0]',$nfecha,'$_POST[nombre]',0,$totalcab,$totalcab,1)";
+							view($sql);
+						break;
+						case 3: //***SALIDA POR TRASLADOS
+						for($x=0;$x<$_POST[contad];$x++)
 						{
-							$sql="SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo='".$_POST[dcuentas][$x]."' and conceptoscontables_det.modulo=3 and conceptoscontables_det.tipo='C' AND conceptoscontables_det.cuenta!='' AND conceptoscontables_det.cc = '".$_POST[dcc][$x]."' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '".$_POST[dcc][$x]."' AND T3.modulo='3' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
-							$res = mysql_query($sql,$linkbd);
-							$conceptoscont = mysql_fetch_row($res);
-						
-							$sqlr="INSERT INTO almginventario_det(codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$conceptoscont[0]."','".$_POST[dcc][$x]."')";
+							//Salida de bodega
+							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$_POST[tipcredit][$x]."','".$_POST[dccbod][$x]."')";
 							$res=mysql_query($sqlr,$linkbd) or die($varinventario1=1);
-							//CREDITO
+							//Entrada a bodega
+							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd2][$x]."','".$_POST[tipcredit][$x]."','".$_POST[dccbod][$x]."')";
+							$res=mysql_query($sqlr,$linkbd) or die($varinventario2=1);
+						}
+						
+						for($x=0;$x<$_POST[contadcc];$x++)
+						{
+							//Salida de CC
+							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd2][$x]."','".$_POST[codinard2][$x]."','$_POST[docum]','".$_POST[cantidadd2][$x]."','".$_POST[valore2][$x]."','".$_POST[valortotal2][$x]."','".$_POST[unidadd2][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codboddcc][$x]."','".$_POST[tipcredit][$x]."','".$_POST[codcc][$x]."')";
+							$res=mysql_query($sqlr,$linkbd) or die($varinventario3=1);
+							//Entrada de CC
+							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd2][$x]."','".$_POST[codinard2][$x]."','$_POST[docum]','".$_POST[cantidadd2][$x]."','".$_POST[valore2][$x]."','".$_POST[valortotal2][$x]."','".$_POST[unidadd2][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codboddcc][$x]."','".$_POST[tipcredit][$x]."','".$_POST[codcc2][$x]."')";
+							$res=mysql_query($sqlr,$linkbd) or die($varinventario4=1);
+							//CONCEPTO CONTABLE TRASLADOS
 							if($_POST[cuentacon][$x]!=""){
-								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('64 $codinv','".$_POST[cuentacon][$x]."','".$_POST[tercero]."','".$_POST[dcc][$x]."','$_POST[nombre]','','0','".$_POST[valortotal1][$x]."','1','$vigusu','64','$codinv')";
+								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST[cuentacon][$x]."','".$tercero[0]."','".$_POST[codcc][$x]."','$_POST[nombre]','','0','".$_POST[valortotal2][$x]."','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
 								mysql_query($sqlr,$linkbd) or die($varcontable1=1);
 							}else{
 								$varcontable1=1;
 							}
 							
-							//DEBITO
-							if($conceptoscont[2]!=""){
-								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('64 $codinv','".$conceptoscont[2]."','".$_POST[tercero]."','".$_POST[dcc][$x]."','$_POST[nombre]','','".$_POST[valortotal1][$x]."','0','1','$vigusu','64','$codinv')";
+							if($_POST[cuentacre][$x]!=""){
+								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST[cuentacre][$x]."','".$tercero[0]."','".$_POST[codcc][$x]."','$_POST[nombre]','','".$_POST[valortotal2][$x]."','0','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
 								mysql_query($sqlr,$linkbd) or die($varcontable2=1);
 							}else{
 								$varcontable2=1;
 							}
-
-							$sqlr="UPDATE almactoajustesalarticu SET saldo=saldo-".$_POST[cantidadd][$x]." WHERE idacto=".$_POST[docum]." AND codigo=".$_POST[codinard][$x];
-							mysql_query($sqlr,$linkbd);
-						}
-						
-						$sqlr="UPDATE almactoajustesal SET valorsaldo=valorsaldo-".$sumvalortotal." WHERE id=".$_POST[docum];
-						mysql_query($sqlr,$linkbd);
-						
-						$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,64,'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'1')";
-						mysql_query($sqlr,$linkbd) or die($varcontable3=1);
-						if($varcontable1!=0 || $varcontable2!=0 || $varcontable3!=0 ||$varinventario1!=0)
-						{
-						 echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
-						}
-					break;
-					case 6:
-						//Aqui logica para almacenar salida directa
-						$valtotf=0;
-						$totalcab=0;
-						for($x=0;$x<count($_POST[codinard]);$x++){
-							$valtotf=str_replace('.','',$_POST[cantidadd][$x]);
-							$totalcab+=$valtotf;
-							//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
-							if($valtotf>0){
-								$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST[codinard][$x]."'";
-								//echo $sqlpp;
-								$data = view($sqlpp);
-								$valtotal = 0;
-								$canttotal = 0;
-								foreach ($data as $key => $val) {
-									$f1 = almconsulta_factorarticulo($_POST[codinard][$x],$val[unidad]);
-									$rec = 1/$f1;
-									$rec_val = $val[valorunit];
-									$f2 = almconsulta_factorarticulo($_POST[codinard][$x],$_POST[undadd][$x]);
-									$res = 1/$f2;
-									$res_val = ($rec_val*$res)/$rec;
-									$cantidad_entrada = ($val[cantidad_entrada]*$rec)/$res;
-									$cantidad_salida = ($val[cantidad_salida]*$rec)/$res;
-									$valtotal += ($res_val*$cantidad_entrada)-($res_val*$cantidad_salida);
-									$canttotal += $cantidad_entrada-$cantidad_salida;
-								}
-								$valor_unit = $valtotal/$canttotal;
+							
+							if($_POST[cuentacon][$x]!=""){
+								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST[cuentacon][$x]."','".$tercero[0]."','".$_POST[codcc2][$x]."','$_POST[nombre]','','".$_POST[valortotal2][$x]."','0','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								mysql_query($sqlr,$linkbd) or die($varcontable3=1);
 							}else{
-								$valor_unit = 0;
+								$varcontable3=1;
 							}
-							$valtotall = $valtotf*$valor_unit;
 							
-							//COMPROBANTE DEBITO
-							$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$nfecha."' AND T2.codigo='".$_POST[agcuen][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
-							$row = view($sql);
-							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('60 $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','60','$_POST[numero]')";
-							view($sql);
+							if($_POST[cuentacre][$x]!=""){
+								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST[cuentacre][$x]."','".$tercero[0]."','".$_POST[codcc2][$x]."','$_POST[nombre]','','0','".$_POST[valortotal2][$x]."','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								mysql_query($sqlr,$linkbd) or die($varcontable4=1);
+							}else{
+								$varcontable4=1;
+							}
 							
-							//COMPROBANTE CREDITO
-							$ginv = substr($_POST[codinard][$x], 0, 4);
-							$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
-							$row = view($sql);
-							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('60 $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','60','$_POST[numero]')";
-							view($sql);
+						}
+						
+						$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,'$rowTipoComp[0]','$fechaf','$_POST[nombre]',0,$totalcc,$totalcc,0,'1')";
+						mysql_query($sqlr,$linkbd) or die($varcontable5=1);
+						if($varcontable1!=0 || $varcontable2!=0 || $varcontable3!=0 || $varcontable4!=0 || $varcontable5!=0 || $varinventario1!=0 || $varinventario2!=0 || $varinventario3!=0 || $varinventario4!=0)
+						{
+						echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
+						}
+						
+					break;
+						case 5:
+							$totalcab=$varcontable1=$varcontable2=$varcontable3=$varinventario1=0;
+							for($x=0;$x<count($_POST[codinard]);$x++)
+							{
+								$sql="SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo='".$_POST[dcuentas][$x]."' and conceptoscontables_det.modulo=3 and conceptoscontables_det.tipo='C' AND conceptoscontables_det.cuenta!='' AND conceptoscontables_det.cc = '".$_POST[dcc][$x]."' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '".$_POST[dcc][$x]."' AND T3.modulo='3' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
+								$res = mysql_query($sql,$linkbd);
+								$conceptoscont = mysql_fetch_row($res);
+							
+								$sqlr="INSERT INTO almginventario_det(codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$conceptoscont[0]."','".$_POST[dcc][$x]."')";
+								$res=mysql_query($sqlr,$linkbd) or die($varinventario1=1);
+								//CREDITO
+								if($_POST[cuentacon][$x]!=""){
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST[cuentacon][$x]."','".$_POST[tercero]."','".$_POST[dcc][$x]."','$_POST[nombre]','','0','".$_POST[valortotal1][$x]."','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+									mysql_query($sqlr,$linkbd) or die($varcontable1=1);
+								}else{
+									$varcontable1=1;
+								}
+								
+								//DEBITO
+								if($conceptoscont[2]!=""){
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$conceptoscont[2]."','".$_POST[tercero]."','".$_POST[dcc][$x]."','$_POST[nombre]','','".$_POST[valortotal1][$x]."','0','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+									mysql_query($sqlr,$linkbd) or die($varcontable2=1);
+								}else{
+									$varcontable2=1;
+								}
 
-							//DETALLES INVENTARIO
-							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc,concepto) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$valor_unit."','".$valtotall."','".$_POST[undadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$row[0][cuenta]."','".$row[0][cc]."','".$_POST[agcuen][$x]."')";
+								$sqlr="UPDATE almactoajustesalarticu SET saldo=saldo-".$_POST[cantidadd][$x]." WHERE idacto=".$_POST[docum]." AND codigo=".$_POST[codinard][$x];
+								mysql_query($sqlr,$linkbd);
+							}
+							
+							$sqlr="UPDATE almactoajustesal SET valorsaldo=valorsaldo-".$sumvalortotal." WHERE id=".$_POST[docum];
+							mysql_query($sqlr,$linkbd);
+							
+							$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'1')";
+							mysql_query($sqlr,$linkbd) or die($varcontable3=1);
+							if($varcontable1!=0 || $varcontable2!=0 || $varcontable3!=0 ||$varinventario1!=0)
+							{
+							echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
+							}
+						break;
+						case 6:
+							//Aqui logica para almacenar salida directa
+							$valtotf=0;
+							$totalcab=0;
+							for($x=0;$x<count($_POST[codinard]);$x++){
+								$valtotf=str_replace('.','',$_POST[cantidadd][$x]);
+								$totalcab+=$valtotf;
+								//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
+								if($valtotf>0){
+									$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST[codinard][$x]."'";
+									//echo $sqlpp;
+									$data = view($sqlpp);
+									$valtotal = 0;
+									$canttotal = 0;
+									foreach ($data as $key => $val) {
+										$f1 = almconsulta_factorarticulo($_POST[codinard][$x],$val[unidad]);
+										$rec = 1/$f1;
+										$rec_val = $val[valorunit];
+										$f2 = almconsulta_factorarticulo($_POST[codinard][$x],$_POST[undadd][$x]);
+										$res = 1/$f2;
+										$res_val = ($rec_val*$res)/$rec;
+										$cantidad_entrada = ($val[cantidad_entrada]*$rec)/$res;
+										$cantidad_salida = ($val[cantidad_salida]*$rec)/$res;
+										$valtotal += ($res_val*$cantidad_entrada)-($res_val*$cantidad_salida);
+										$canttotal += $cantidad_entrada-$cantidad_salida;
+									}
+									$valor_unit = $valtotal/$canttotal;
+								}else{
+									$valor_unit = 0;
+								}
+								$valtotall = $valtotf*$valor_unit;
+								
+								//COMPROBANTE DEBITO
+								$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$nfecha."' AND T2.codigo='".$_POST[agcuen][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
+								$row = view($sql);
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								view($sql);
+								
+								//COMPROBANTE CREDITO
+								$ginv = substr($_POST[codinard][$x], 0, 4);
+								$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
+								$row = view($sql);
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								view($sql);
+
+								//DETALLES INVENTARIO
+								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_salida,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc,concepto) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$valor_unit."','".$valtotall."','".$_POST[undadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$row[0][cuenta]."','".$row[0][cc]."','".$_POST[agcuen][$x]."')";
+								view($sqlr);
+
+							}
+							//CABECERA COMPROBANTE
+							$totalcab = $totalcab*$valor_unit;
+							$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[numero]','$rowTipoComp[0]','$nfecha','$_POST[nombre]','0','$totalcab','$totalcab','0','1')";
+							view($sql);
+						break;
+					}
+				}else{
+					$tercero = view("SELECT nit FROM configbasica LIMIT 1");
+					$tercero = explode('-', $tercero[0][nit]);
+					switch($_POST[tipoentra]){
+						//**** crear el detalle del concepto para reversiones para salida reservas
+						case 1: 
+							$sumvalortotal = 0;
+							for($x=0;$x<$_POST[contad];$x++){
+								//DATOS DEL DETALLE
+								$sql = "SELECT T1.solicitud,T1.valorunit,T1.valortotal,T1.codcuentacre,T1.cc FROM almginventario_det T1 WHERE T1.id_det = '".$_POST[dcoddetalle][$x]."' LIMIT 1";
+								$data = view($sql);
+								//DETALLE REVERSION
+								$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$data[0][valorunit]."','".$data[0][valortotal]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$data[0][codcuentacre]."','".$data[0][cc]."')";
+								view($sqlr);
+							
+								//CUENTA DEL CONCEPTO
+								$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM almreservas_det T1 INNER JOIN conceptoscontables T2 ON T1.cuenta = T2.codigo INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T1.cc=T3.cc AND T1.codreserva='".$data[0][solicitud]."' AND T1.articulo = '".$_POST[codinard][$x]."' AND T3.fechainicial<'".$nfecha."' ORDER BY T3.fechainicial DESC LIMIT 1";
+								$row = view($sql);
+								//COMPROBANTE DEBITO
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								view($sql);
+								
+								//CUENTA DEL CONCEPTO
+								$ginv = substr($_POST[codinard][$x], 0, 4);
+								$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent INNER JOIN almreservas_det T3 ON T3.cc = T2.cc WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T3.codreserva='".$data[0][solicitud]."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
+								$row = view($sql);
+								//COMPROBANTE CREDITO
+								$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','$rowTipoComp[0]','$_POST[numero]','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
+								view($sql);
+
+								//***RESERVA ENTREGADA REVERSADA***
+								//ACTUALIZAR ESTADO DEL DETALLE DE LA RESERVA
+								$sql="UPDATE almreservas_det SET estado='S' WHERE codreserva='".$data[0][solicitud]."' AND articulo='".$_POST[codinard][$x]."' AND unidad='".$_POST[unidadd][$x]."'";
+								view($sql);
+								//BUSCAR DETALLES DE RESERVA NO ENTREGADOS
+								$sql="SELECT estado FROM almreservas_det WHERE codreserva='".$data[0][solicitud]."'";
+								$data = view($sql);
+								$bandera = true;
+								foreach ($data  as $key => $val) {
+									if ($val[estado]!='ENT') {
+										$bandera = false;
+									}
+								}
+								//ACTUALIZAR ESTADO DE LA RESERVA
+								if (!$bandera) {
+									$sql="UPDATE almreservas SET estado='S' WHERE codigo='$_POST[docum]'";
+									view($sql);
+								}
+								$sumvalortotal += $data[0][valortotal];
+							}
+							$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($_POST[numero],$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'2')";
 							view($sqlr);
-
-						}
-						//CABECERA COMPROBANTE
-						$totalcab = $totalcab*$valor_unit;
-						$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[numero]','60','$nfecha','$_POST[nombre]','0','$totalcab','$totalcab','0','1')";
-						view($sql);
-					break;
-				}
-			}else{
-				$tercero = view("SELECT nit FROM configbasica LIMIT 1");
-				$tercero = explode('-', $tercero[0][nit]);
-				switch($_POST[tipoentra]){
-					//**** crear el detalle del concepto para reversiones para salida reservas
-					case 1: 
-						$sumvalortotal = 0;
-						for($x=0;$x<$_POST[contad];$x++){
-							//DATOS DEL DETALLE
-							$sql = "SELECT T1.solicitud,T1.valorunit,T1.valortotal,T1.codcuentacre,T1.cc FROM almginventario_det T1 WHERE T1.id_det = '".$_POST[dcoddetalle][$x]."' LIMIT 1";
-							$data = view($sql);
-							//DETALLE REVERSION
-							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$_POST[numero]', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$data[0][valorunit]."','".$data[0][valortotal]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$data[0][codcuentacre]."','".$data[0][cc]."')";
-				  			view($sqlr);
-				  		
-				  			//CUENTA DEL CONCEPTO
-							$sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM almreservas_det T1 INNER JOIN conceptoscontables T2 ON T1.cuenta = T2.codigo INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T1.cc=T3.cc AND T1.codreserva='".$data[0][solicitud]."' AND T1.articulo = '".$_POST[codinard][$x]."' AND T3.fechainicial<'".$nfecha."' ORDER BY T3.fechainicial DESC LIMIT 1";
-							$row = view($sql);
-							//COMPROBANTE DEBITO
-							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('60 $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',$valtotall,0,1,'$vigusu','60','$_POST[numero]')";
-							view($sql);
-							
-							//CUENTA DEL CONCEPTO
-							$ginv = substr($_POST[codinard][$x], 0, 4);
-							$sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent INNER JOIN almreservas_det T3 ON T3.cc = T2.cc WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T3.codreserva='".$data[0][solicitud]."' AND T2.fechainicial<'".$nfecha."' ORDER BY T2.fechainicial DESC LIMIT 1";
-							$row = view($sql);
-							//COMPROBANTE CREDITO
-							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('60 $_POST[numero]','".$row[0][cuenta]."','".$tercero[0]."','".$row[0][cc]."','$_POST[nombre]',0,$valtotall,1,'$vigusu','60','$_POST[numero]')";
-							view($sql);
-
-							//***RESERVA ENTREGADA REVERSADA***
-							//ACTUALIZAR ESTADO DEL DETALLE DE LA RESERVA
-				  			$sql="UPDATE almreservas_det SET estado='S' WHERE codreserva='".$data[0][solicitud]."' AND articulo='".$_POST[codinard][$x]."' AND unidad='".$_POST[unidadd][$x]."'";
-				  			view($sql);
-				  			//BUSCAR DETALLES DE RESERVA NO ENTREGADOS
-				  			$sql="SELECT estado FROM almreservas_det WHERE codreserva='".$data[0][solicitud]."'";
-				  			$data = view($sql);
-				  			$bandera = true;
-				  			foreach ($data  as $key => $val) {
-				  				if ($val[estado]!='ENT') {
-				  					$bandera = false;
-				  				}
-				  			}
-				  			//ACTUALIZAR ESTADO DE LA RESERVA
-				  			if (!$bandera) {
-				  				$sql="UPDATE almreservas SET estado='S' WHERE codigo='$_POST[docum]'";
-				  				view($sql);
-				  			}
-							$sumvalortotal += $data[0][valortotal];
-						}
-						$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($_POST[numero],60,'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'2')";
-						view($sqlr);
-				 	break;
-					case 6:
-						//Aqui logica para reversion de salida directa
-					break;
-			 	}
-			}
-		  //**** crear el detalle del concepto para salida devoluciones
-			if(count($_POST[devolved])>0){
-				for($x=0;$x<$_POST[contad];$x++){
-					$sqlr="insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','".$_POST[codbodd][$x]."')";
-		  			$res=mysql_query($sqlr,$linkbd);
-					//BUSCA PRODUCTOS POR BODEGA
-					$sqlr="SELECT almarticulos_exis.existencia, almarticulos_det.factor FROM almarticulos_exis INNER JOIN almarticulos_det ON almarticulos_exis.articulo=almarticulos_det.articulo WHERE almarticulos_exis.articulo='".$_POST[codinard][$x]."' AND almarticulos_exis.bodega='".$_POST[codbodd][$x]."' AND almarticulos_det.unidad='".$_POST[unidadd][$x]."'";
-					$rart=mysql_query($sqlr,$linkbd);
-					//ACTUALIZA CANTIDAD PRODUCTOS POR BODEGA
-					if(mysql_num_rows($rart)!=0){
-						$wart=mysql_fetch_array($rart);
-						$exis=$wart[0]-($_POST[cantidadd][$x]*$wart[1]);
-						$sql="UPDATE almarticulos_exis SET existencia='$exis' WHERE articulo='".$_POST[codinard][$x]."' AND bodega='".$_POST[codbodd][$x]."'";
-			  			$res=mysql_query($sql,$linkbd);
+						break;
+						case 6:
+							//Aqui logica para reversion de salida directa
+						break;
 					}
-					//ACTUALIZA CANTIDAD TOTAL DE ARTICULOS
-					$sqlr="SELECT SUM(existencia) FROM almarticulos_exis WHERE articulo='".$_POST[codinard][$x]."'";
-					$rart=mysql_query($sqlr,$linkbd);
-					$wart=mysql_fetch_array($rart);
-					$sql="UPDATE almarticulos SET existencia='$wart[0]' WHERE CONCAT(grupoinven,codigo)='".$_POST[codinard][$x]."'";
-		  			$res=mysql_query($sql,$linkbd);
 				}
-		 	}
-		  //**** crear el detalle del concepto para salida traslados
-			if(count($_POST[traslad])>0){
-				for($x=0;$x<$_POST[contad];$x++){
-					$sqlr="insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','".$_POST[codbodd][$x]."')";
-		  			$res=mysql_query($sqlr,$linkbd);
-					//BUSCA PRODUCTOS POR BODEGA
-					$sqlr="SELECT almarticulos_exis.existencia, almarticulos_det.factor FROM almarticulos_exis INNER JOIN almarticulos_det ON almarticulos_exis.articulo=almarticulos_det.articulo WHERE almarticulos_exis.articulo='".$_POST[codinard][$x]."' AND almarticulos_exis.bodega='".$_POST[codbodd][$x]."' AND almarticulos_det.unidad='".$_POST[unidadd][$x]."'";
-					$rart=mysql_query($sqlr,$linkbd);
-					//ACTUALIZA CANTIDAD PRODUCTOS POR BODEGA
-					if(mysql_num_rows($rart)!=0){
+				//**** crear el detalle del concepto para salida devoluciones
+				if(count($_POST[devolved])>0){
+					for($x=0;$x<$_POST[contad];$x++){
+						$sqlr="insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','".$_POST[codbodd][$x]."')";
+						$res=mysql_query($sqlr,$linkbd);
+						//BUSCA PRODUCTOS POR BODEGA
+						$sqlr="SELECT almarticulos_exis.existencia, almarticulos_det.factor FROM almarticulos_exis INNER JOIN almarticulos_det ON almarticulos_exis.articulo=almarticulos_det.articulo WHERE almarticulos_exis.articulo='".$_POST[codinard][$x]."' AND almarticulos_exis.bodega='".$_POST[codbodd][$x]."' AND almarticulos_det.unidad='".$_POST[unidadd][$x]."'";
+						$rart=mysql_query($sqlr,$linkbd);
+						//ACTUALIZA CANTIDAD PRODUCTOS POR BODEGA
+						if(mysql_num_rows($rart)!=0){
+							$wart=mysql_fetch_array($rart);
+							$exis=$wart[0]-($_POST[cantidadd][$x]*$wart[1]);
+							$sql="UPDATE almarticulos_exis SET existencia='$exis' WHERE articulo='".$_POST[codinard][$x]."' AND bodega='".$_POST[codbodd][$x]."'";
+							$res=mysql_query($sql,$linkbd);
+						}
+						//ACTUALIZA CANTIDAD TOTAL DE ARTICULOS
+						$sqlr="SELECT SUM(existencia) FROM almarticulos_exis WHERE articulo='".$_POST[codinard][$x]."'";
+						$rart=mysql_query($sqlr,$linkbd);
 						$wart=mysql_fetch_array($rart);
-						$exis=$wart[0]-($_POST[cantidadd][$x]*$wart[1]);
-						$sql="UPDATE almarticulos_exis SET existencia='$exis' WHERE articulo='".$_POST[codinard][$x]."' AND bodega='".$_POST[codbodd][$x]."'";
-			  			$res=mysql_query($sql,$linkbd);
+						$sql="UPDATE almarticulos SET existencia='$wart[0]' WHERE CONCAT(grupoinven,codigo)='".$_POST[codinard][$x]."'";
+						$res=mysql_query($sql,$linkbd);
 					}
-					//ACTUALIZA CANTIDAD TOTAL DE ARTICULOS
-					$sqlr="SELECT SUM(existencia) FROM almarticulos_exis WHERE articulo='".$_POST[codinard][$x]."'";
-					$rart=mysql_query($sqlr,$linkbd);
-					$wart=mysql_fetch_array($rart);
-					$sql="UPDATE almarticulos SET existencia='$wart[0]' WHERE CONCAT(grupoinven,codigo)='".$_POST[codinard][$x]."'";
-		  			$res=mysql_query($sql,$linkbd);
 				}
-		 	}
-		  //**** crear el detalle del concepto para salida deterioro o baja
-			if(count($_POST[bajad])>0){
+				//**** crear el detalle del concepto para salida traslados
+				if(count($_POST[traslad])>0){
+					for($x=0;$x<$_POST[contad];$x++){
+						$sqlr="insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','".$_POST[codbodd][$x]."')";
+						$res=mysql_query($sqlr,$linkbd);
+						//BUSCA PRODUCTOS POR BODEGA
+						$sqlr="SELECT almarticulos_exis.existencia, almarticulos_det.factor FROM almarticulos_exis INNER JOIN almarticulos_det ON almarticulos_exis.articulo=almarticulos_det.articulo WHERE almarticulos_exis.articulo='".$_POST[codinard][$x]."' AND almarticulos_exis.bodega='".$_POST[codbodd][$x]."' AND almarticulos_det.unidad='".$_POST[unidadd][$x]."'";
+						$rart=mysql_query($sqlr,$linkbd);
+						//ACTUALIZA CANTIDAD PRODUCTOS POR BODEGA
+						if(mysql_num_rows($rart)!=0){
+							$wart=mysql_fetch_array($rart);
+							$exis=$wart[0]-($_POST[cantidadd][$x]*$wart[1]);
+							$sql="UPDATE almarticulos_exis SET existencia='$exis' WHERE articulo='".$_POST[codinard][$x]."' AND bodega='".$_POST[codbodd][$x]."'";
+							$res=mysql_query($sql,$linkbd);
+						}
+						//ACTUALIZA CANTIDAD TOTAL DE ARTICULOS
+						$sqlr="SELECT SUM(existencia) FROM almarticulos_exis WHERE articulo='".$_POST[codinard][$x]."'";
+						$rart=mysql_query($sqlr,$linkbd);
+						$wart=mysql_fetch_array($rart);
+						$sql="UPDATE almarticulos SET existencia='$wart[0]' WHERE CONCAT(grupoinven,codigo)='".$_POST[codinard][$x]."'";
+						$res=mysql_query($sql,$linkbd);
+					}
+				}
+				//**** crear el detalle del concepto para salida deterioro o baja
+				if(count($_POST[bajad])>0){
 				for($x=0;$x<$_POST[contad];$x++){
 					$sqlr="insert into almginventario_det (codigo, unspsc, codart, cantidad, unidad, tipomov, bodega) values ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','".$_POST[codbodd][$x]."')";
 		  			$res=mysql_query($sqlr,$linkbd);
@@ -3895,7 +3900,14 @@ if($_POST[tipomov]>2)
 			echo"<script>
 				despliegamodalm('visible','1','Se ha almacenado la Gestion de Inventario con Exito');
 			</script>";
-		}	
+		}
+	}
+	else
+	{
+		echo"<script>
+				despliegamodalm('visible','2','Falta asignarle el tipo de comprobante contable a los tipo de movimiento.');
+			</script>";
+	}
 	}
 	?>	
 </form>
