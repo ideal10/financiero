@@ -1136,9 +1136,9 @@ date_default_timezone_set("America/Bogota");
 				if($nmesesdep==0) $nmesesdep==1;
 				$vmendep=$valact/$nmesesdep;
 				
-				$sqlr="insert into acticrearact_det (codigo, placa, nombre, referencia, modelo, serial, unidadmed, fechacom, fechact, clasificacion, origen, area, ubicacion, grupo, cc, valor, valorcorrec, mesesdepacum, saldomesesdep,valdepact, saldodepact, valdepmen, estadoactivo, foto, estado, fechaultdep, bloque, tipo, prototipo,ficha,dispoact,tipo_mov,vigencia) values ('$_POST[orden]','".$_POST[dplaca][$x]."', '".$_POST[dnombre][$x]."', '".$_POST[dref][$x]."','".$_POST[dmodelo][$x]."','".$_POST[dserial][$x]."', '".$_POST[dumed][$x]."','$fechafcom', '$fechafact','".$_POST[dclase][$x]."', '$_POST[origen]','".$_POST[darea][$x]."','".$_POST[dubi][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dccs][$x]."',$valact,$nmesesdep,0,$nmesesdep,0,$valact,'$vmendep','".$_POST[destado][$x]."','".$_POST[dfoto][$x]."','$testado','','".$_POST[dbloq][$x]."','".$_POST[dtipo][$x]."','".$_POST[dproto][$x]."','".$_POST[dficha][$x]."','".$_POST[ddispo][$x]."','$tipomovimiento','".$vigusu."')";
+				$sqlr="insert into acticrearact_det (codigo, placa, nombre, referencia, modelo, serial, unidadmed, fechacom, fechact, clasificacion, origen, area, ubicacion, grupo, cc, valor, mesesdepacum, saldomesesdep,valdepact, saldodepact, valdepmen, estadoactivo, foto, estado, fechaultdep, bloque, tipo, prototipo,ficha,dispoact,tipo_mov,vigencia) values ('$_POST[orden]','".$_POST[dplaca][$x]."', '".$_POST[dnombre][$x]."', '".$_POST[dref][$x]."','".$_POST[dmodelo][$x]."','".$_POST[dserial][$x]."', '".$_POST[dumed][$x]."','$fechafcom', '$fechafact','".$_POST[dclase][$x]."', '$_POST[origen]','".$_POST[darea][$x]."','".$_POST[dubi][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dccs][$x]."',$valact,0,$nmesesdep,0,$valact,'$vmendep','".$_POST[destado][$x]."','".$_POST[dfoto][$x]."','$testado','','".$_POST[dbloq][$x]."','".$_POST[dtipo][$x]."','".$_POST[dproto][$x]."','".$_POST[dficha][$x]."','".$_POST[ddispo][$x]."','$tipomovimiento','".$vigusu."')";
+				//echo $sqlr;
 				mysql_query($sqlr,$linkbd);
-				echo $sqlr;
 			}
 			echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
 		 	$consec=$_POST[orden];

@@ -75,7 +75,7 @@
 		    <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
 		    <tr><?php menu_desplegable("inve");?></tr>
           	<tr>
-          		<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt" /><img src="imagenes/buscad.png" title="Buscar" class="mgbt" /><a href="#" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" href="pdfsaldoinv.php" target="_blank"><img src="imagenes/print.png"></a><a class="mgbt"><img src="imagenes/excel.png"></a></td>
+          		<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt" /><img src="imagenes/buscad.png" title="Buscar" class="mgbt" /><a href="#" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" href="	" target="_blank"><img src="imagenes/print.png"></a><a class="mgbt"><img src="imagenes/excel.png"></a></td>
         	</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -126,7 +126,7 @@
                     <td class="cerrar" style="width:7%"><a href="inve-principal.php">&nbsp;Cerrar</a></td>
             	</tr>
 			</table>
-				<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+				<div class="subpantalla" style="height:62%; width:99.6%; overflow-x:hidden;">
                     	<table class='inicio' width="100%">
                         	<tr>
 								<td class="titulos2">Codigo sUNSPSC</td>
