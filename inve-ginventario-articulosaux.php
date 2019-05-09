@@ -86,19 +86,6 @@
 					}
 					echo"
  					<table class='inicio'>
-						<tr>
-							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
-							<td class='submenu' style='width:5%;'>
-								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-								</select>
-							</td>
-						</tr>
-
  						<tr>
 							<td class='titulos2' style='width:10%'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
@@ -119,12 +106,13 @@
 						$codart="$row[3]$row[0]";
 						$unprinart=almconculta_um_principal($codart);
 						
-						$sqlcc="SELECT id_cc,nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
+						/*$sqlcc="SELECT id_cc,nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
+						echo $sqlcc;
 						$rescc=mysql_query($sqlcc,$linkbd);
 						while($rowcc = mysql_fetch_row($rescc))
-						{
+						{*/
 							$totalreserva=0;
-							$disponible=totalinventario1($codart,'',$rowcc[0]);
+							$disponible=totalinventario2($codart);
 							if($disponible>0)
 							{
 								echo"
@@ -140,7 +128,7 @@
 								$co=$co2;
 								$co2=$aux;
 							}
-						}
+						//}
   					}
  					echo"
 						</table>";

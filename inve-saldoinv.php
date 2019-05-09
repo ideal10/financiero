@@ -19,7 +19,12 @@
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script>
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
 		 	function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -63,6 +68,7 @@
 		?>
 	</head>
 	<body>
+		
   		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
@@ -79,6 +85,9 @@
             </div>
         </div>
  		<form name="form2" id="form2" method="post" enctype="multipart/form-data">
+			<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+				<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+			</div>
 			<table  class="inicio" align="center" >
       			<tr>
         			<td class="titulos" colspan="5">.: Saldo Inventario</td>
@@ -104,26 +113,11 @@
 							?>
         		        </select>
                     </td>
-                	<td class="saludo1" style="width:10%">Bodega:</td>
-        			<td style="width:15%">
-		                <select name="bodega" id="bodega">
-							<option value="-1">Seleccione ....</option>
-							<?php
-						 	$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
-							$resp = mysql_query($sqlr,$linkbd);
-							while($row =mysql_fetch_row($resp)) {
-								$i=$row[0];
-								echo "<option value=$row[0] ";
-								if($i==$_POST[bodega]){
-			 						echo "SELECTED";
-			 						$_POST[bodega]=$row[0];
-				 				}
-								echo " >".$row[0]." - ".$row[1]."</option>";	  
-		     				}   
-							?>
-        		        </select>
-                    </td>
-                    <td><input type="button" name="buscarb" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" onClick="validar();" /></td>              	</tr>
+                    <td><input type="button" name="buscarb" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" onClick="validar();" /></td>      
+					<td class="tamano03">
+						<input type="checkbox" name="todos" id="todos" class="defaultcheckbox"  <?php if(!empty($_POST[todos])){echo "CHECKED"; }?>/>Todos
+					</td>
+			</tr>
     		</table>   
            	<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]?>" > 
 			<table class="inicio">
@@ -131,11 +125,11 @@
 					<td class="titulos" style="width:93%">:.Saldo Inventario</td>
                     <td class="cerrar" style="width:7%"><a href="inve-principal.php">&nbsp;Cerrar</a></td>
             	</tr>
-				<tr>
-                	<td width="100%" class="saludo1" style="width:100%" colspan="2" >
-                    	<table width="100%">
+			</table>
+				<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+                    	<table class='inicio' width="100%">
                         	<tr>
-								<td class="titulos2">Codigo UNSPSC</td>
+								<td class="titulos2">Codigo sUNSPSC</td>
 							    <td class="titulos2">Codigo Articulo</td>
 						    	<td class="titulos2">Nombre Articulo</td>
 								<td class="titulos2">Unidad de Medida</td>
@@ -145,31 +139,62 @@
                             <?php
 							$crit1="";
 							$crit2="";
+							$co='saludo1a';
+ 							$co2='saludo2';
 							if($_POST[grupoinv]!="-1")
-								$crit1="almarticulos.grupoinven = '$_POST[grupoinv]' AND";
+								$crit1=" AND grupoinven = '$_POST[grupoinv]' ";
 							if($_POST[bodega]!="-1")
 								$crit2="almarticulos_exis.bodega = '$_POST[bodega]' AND";
-							
-							$sql="SELECT almarticulos.nombre, almarticulos.codunspsc, almarticulos.codigo, almarticulos.grupoinven, almarticulos_det.unidad, almgrupoinv.nombre, almarticulos.existencia, almarticulos_exis.existencia FROM ((almarticulos INNER JOIN almgrupoinv ON almarticulos.grupoinven=almgrupoinv.codigo) INNER JOIN almarticulos_det ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almarticulos_det.articulo) INNER JOIN almarticulos_exis ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almarticulos_exis.articulo WHERE $crit1 $crit2 almarticulos_det.principal='1' AND almarticulos.estado='S' GROUP BY almarticulos.codigo, almarticulos.grupoinven ORDER BY almarticulos.codunspsc";
-							$res=mysql_query($sql, $linkbd);
-							while($row=mysql_fetch_array($res)){
-								echo'<tr>
-									<td style="width:10%">'.$row[1].'</td>
-									<td style="width:10%">'.$row[3].$row[2].'</td>
-									<td style="width:40%">'.$row[0].'</td>
-									<td style="width:10%" align="center">'.$row[4].'</td>
-									<td style="width:20%">'.$row[5].'</td>';
-									if($_POST[bodega]!="-1")
-										echo'<td style="width:10%" align="center">'.$row[7].'</td>';
-									else
-										echo'<td style="width:10%" align="center">'.$row[6].'</td>';
-								echo'</tr>';
+							$sqlr="SELECT * FROM almarticulos WHERE estado='S' $crit1  ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
+							$resp=mysql_query($sqlr,$linkbd);
+							while($row=mysql_fetch_row($resp))
+  							{
+								$sqlr1="SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
+								$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+								$codUNSPSC="$row[2] - $row1[0]";
+								$sqlr2="SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
+								$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
+								$grupinv="$row2[0]";
+								$codart="$row[3]$row[0]";
+								$unprinart=almconculta_um_principal($codart);
+								$disponible=totalinventario2($codart);
+								if(!empty($_POST[todos]))
+								{
+									echo"
+									<tr class='$co' style='text-transform:uppercase'>
+										<td>$codUNSPSC</td>
+										<td>$codart</td>
+										<td>$row[1]</td>
+										<td>$unprinart</td>
+										<td>ALMACEN GENERAL</td>
+										<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
+									</tr>";
+									$aux=$co;
+									$co=$co2;
+									$co2=$aux;
+								}
+								else
+								{
+									if($disponible!=0)
+									{
+										echo"
+										<tr class='$co' style='text-transform:uppercase'>
+											<td>$codUNSPSC</td>
+											<td>$codart</td>
+											<td>$row[1]</td>
+											<td>$unprinart</td>
+											<td>ALMACEN GENERAL</td>
+											<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
+										</tr>";
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
+									}
+								}
 							}
 							?>
-                     	</table>
-					</td>
-				</tr>
-	   		</table>
+	   				</table>
+				</div>
         </form>
         <div id="bgventanamodal2">
             <div id="ventanamodal2">

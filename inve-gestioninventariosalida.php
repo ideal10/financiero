@@ -449,7 +449,6 @@
 				var cantidadBodega = parseInt(document.getElementById("cbodega").value);
 				var cc = document.getElementById("cc").value;
 				var cuentacont = document.getElementById("cuenta").val;
-				
 				if(articulo && cantidadSalida > 0 && bodega!="-1" && um!="-1" && cc!="" && cuentacont!=""){
 					if(cantidadBodega>=cantidadSalida){
 						document.form2.agregadet.value=1;
@@ -1233,7 +1232,7 @@
 										if(isset($_POST[reservasal][$i])){
 											//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS
 											$cantmp = str_replace('.','',$_POST[cantidadr][$i]);
-											$disponible = totalinventario($_POST[codartr][$i]);
+											$disponible = totalinventario2($_POST[codartr][$i]);
 											$fact = almconsulta_factorarticulo($_POST[codartr][$i],$_POST[umed][$i]);
 											$numcon = $cantmp/$fact;
 							
@@ -1246,7 +1245,7 @@
 												
 												$numart=0; $posicion=-1; $numbod=0;
 												//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS POR BODEGA
-												$disponible = totalinventario($_POST[codartr][$i],$_POST[bodega][$i]);
+												$disponible = totalinventario2($_POST[codartr][$i]);
 												$totbod=$disponible;
 												$numbod=$cantmp/$fact;
 
@@ -1657,11 +1656,11 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							$_POST[umedida] = $row[0];
 							
 							if($_POST[bodega]!="-1"){
-								$_POST[cantbodact] = totalinventario($_POST[articulo],$_POST[bodega]);
+								$_POST[cantbodact] = totalinventario2($_POST[articulo]);
 								$_POST[saldobod] = $_POST[cantbodact];
 							}
 							if($_POST[centrocosto]!="-1"){
-								$_POST[cantccact] = totalinventario($_POST[articulo],'',$_POST[centrocosto]);
+								$_POST[cantccact] = totalinventario2($_POST[articulo]);
 								$_POST[saldocc] = $_POST[cantccact];
 							}
 						}
@@ -2515,7 +2514,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			{
 				
 				$pos = $_POST[posAjuste];
-				$saldoinvcc=totalinventario($_POST[codart],$_POST[codbod],$_POST[centrocosto][$pos]);
+				$saldoinvcc=totalinventario2($_POST[codart]);
 				if($_POST[cantart] > $saldoinvcc){
 					echo "<script>document.getElementsByName('saldo[]').item(".$pos.").value =  document.getElementsByName('saldo[]').item(".$pos.").value + ".$_POST[cantart]."; </script>";
 					echo "<script>despliegamodalm('visible','2','El saldo del acto no coincide con el saldo del inventario para el centro de costo "+ $_POST[centrocosto][$pos] +"');</script>";
@@ -2725,7 +2724,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td ><select id="cuenta" name="cuenta" onChange="validar()" style="width:100%">
 									<option value="">Seleccione...</option>
 									<?php
-									$sqlm="SELECT * FROM conceptoscontables WHERE almacen='S' AND almacen='S' ORDER BY codigo";
+									$sqlm="SELECT * FROM conceptoscontables WHERE almacen='S' AND modulo=3 ORDER BY codigo";
 									$resm=mysql_query($sqlm,$linkbd);
 									while($rowm=mysql_fetch_array($resm))
 									{
@@ -2804,7 +2803,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								if($_POST[agregadet]=='1'){
 									//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS
 									$cantmp = str_replace('.','',$_POST[cbodegasalida]);
-									$disponible = totalinventario($_POST[codigoarticulo]);
+									$disponible = totalinventario2($_POST[codigoarticulo]);
 									$fact = almconsulta_factorarticulo($_POST[codigoarticulo],$_POST[unidadmedidaart]);
 									$numcon = $cantmp/$fact;
 									if($numcon>$disponible)
@@ -2816,7 +2815,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										
 										$numart=0; $posicion=-1; $numbod=0;
 										//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS POR BODEGA
-										$disponible = totalinventario($_POST[codigoarticulo],$_POST[bodega]);
+										$disponible = totalinventario2($_POST[codigoarticulo]);
 										$totbod=$disponible;
 										$numbod=$cantmp/$fact;
 

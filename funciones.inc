@@ -4397,7 +4397,7 @@ function totalinventario($codpro,$bodega='',$cc='')
 	else{$crit2="";}
 	if($cc!=""){$crit1="AND T2.cc='$cc' ";}
 	else{$crit1="";}
-	//ENTRADAS	
+	//ENTRADAS
 	$sumentradas=$sumsalidas=$sumreserva=0;				
 	$sqls="SELECT T2.cantidad_entrada,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov) = CONCAT(T2.codigo,T2.tipomov) WHERE T1.estado='S' and T2.codart='$codpro' AND T1.tipomov='1' $crit1 $crit2";
 	$res=mysql_query($sqls,$linkbd);
@@ -4468,6 +4468,22 @@ function totalinventario1($codpro,$bodega='',$cc='')
 	}
 	$total=$sumentradas-$sumsalidas-$sumreserva;
 	return $total;
+}
+function totalinventario2($codpro)
+{
+	global $linkbd;
+	$sqlkar="SELECT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
+	$res=mysql_query($sqlkar,$linkbd);
+	while ($row =mysql_fetch_row($res)) 
+    {
+	    $factor=almconsulta_factorarticulo($codpro,$row[6]);
+		$canti=$row[0]/$factor;
+		if($row[2]==1)
+			$sumentradas+=$canti;
+		elseif($row[2]==2)
+			$sumentradas-=$canti;
+	}
+	return $sumentradas;
 }
 //***** FUNCIONES BY GECO
 
