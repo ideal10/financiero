@@ -412,7 +412,10 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
         $_POST[um]= array();
         $_POST[valunitario]= array();
 		$_POST[valtotal]= array(); 	
-		
+		if($_POST[oculto]!=2)
+		{
+			$_POST[agcuen]= array(); 
+		}
   		$res=mysql_query($sqlr,$linkbd);
         while ($row =mysql_fetch_row($res))
         {
@@ -426,7 +429,6 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
 			$_POST[ccd][]=$row[14];
 			if($_POST[oculto]!=2)
 			{
-				$_POST[agcuen]= array(); 
 				$_POST[agcuen][]=$row[15];
 			}
 			
