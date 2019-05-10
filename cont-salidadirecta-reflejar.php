@@ -394,6 +394,10 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
            	<td>
                	<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST[valor],2,',','.')?>"  style="width:100%; text-align:right;" readonly >
           	</td>
+			<td class="saludo1" width="101">Concepto Contable:</td>
+           	<td>
+               	<input name="conceptocont" type="text" id="conceptocont" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[conceptocont]?>"  style="width:100%; text-align:right;" readonly >
+          	</td>
       	</tr>
   	</table>
    	<div class="subpantalla">
@@ -408,7 +412,7 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
         $_POST[um]= array();
         $_POST[valunitario]= array();
 		$_POST[valtotal]= array(); 	
-		$_POST[agcuen]= array(); 
+		
   		$res=mysql_query($sqlr,$linkbd);
         while ($row =mysql_fetch_row($res))
         {
@@ -419,18 +423,24 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
             $_POST[um][]=$row[9];
             $_POST[valunitario][]=$row[7];
             $_POST[valtotal][]=$row[8];
-            $_POST[ccd][]=$row[14];
-			$_POST[agcuen][]=$row[15];
+			$_POST[ccd][]=$row[14];
+			if($_POST[oculto]!=2)
+			{
+				$_POST[agcuen]= array(); 
+				$_POST[agcuen][]=$row[15];
+			}
+			
 		}
   		?>
 	   	<table class="inicio">
 	   		<tr>
-            	<td colspan="7" class="titulos">Detalle Gestion Inventario Entrada</td>
+            	<td colspan="8" class="titulos">Detalle Gestion Inventario Entrada</td>
           	</tr>                  
 			<tr>
             	<td class="titulos2">Codigo UNSPSC</td>
                 <td class="titulos2">Codigo Articulo</td>
                 <td class="titulos2">Nombre Articulo</td>
+				<td class="titulos2">Concepto Contable</td>
                 <td class="titulos2">Cantidad</td>
                 <td class="titulos2">U.M</td>
                 <td class="titulos2">Valor Unitario</td>
@@ -450,8 +460,11 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
 					</td>
 					<td style='width:70%'>
 						<input name='codartnom[]' value='".$_POST[codartnom][$x]."' type='hidden'>".$_POST[codartnom][$x]."
-                    </td>
-                    <td style='width:10%'>
+					</td>
+					<td style='width:10%'>
+						<input name='agcuen[]' value='".$_POST[agcuen][$x]."' type='text'>
+					</td>
+					<td style='width:10%'>
 						<input name='cantidad[]' value='".$_POST[cantidad][$x]."' type='hidden'>".$_POST[cantidad][$x]."
                     </td>
                     <td style='width:10%'>
@@ -463,7 +476,6 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
                     <td align='right'>
                         <input name='valtotal[]' value='".$_POST[valtotal][$x]."' type='hidden'>".number_format($_POST[valtotal][$x],2,',','.')."
                         <input name='ccd[]' value='".$_POST[ccd][$x]."' type='hidden'>
-                        <input name='agcuen[]' value='".$_POST[agcuen][$x]."' type='hidden'>
 					</td>
 				</tr>";
 		 		$_POST[totalc]=$_POST[totalc]+$_POST[valtotal][$x];
@@ -479,7 +491,8 @@ if($_GET[consecutivo]!=""){echo "<script>document.getElementById('codrec').value
                 <td></td>
                 <td></td>
                 <td></td>
-                <td></td>
+				<td></td>
+				<td></td>
 				<td>Total</td>
 				<td align='right'>
                     <input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
@@ -562,19 +575,19 @@ if($_POST[oculto]=='2')
                     {
                         $_POST[agcuen][$x]=39;
 					}
-					
+					$sqlr="UPDATE almginventario_det set concepto='".$_POST[agcuen][$x]."' WHERE codigo='$_POST[idcomp]' AND codart='".$_POST[codart][$x]."' AND tipomov=2";
+                	mysql_query($sqlr,$linkbd);	
                     //COMPROBANTE DEBITO
                     $sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$fechaf."' AND T2.codigo='".$_POST[agcuen][$x]."' ORDER BY T3.fechainicial DESC LIMIT 1";
 					$row = view($sql);
-					//echo $sql."<br>";
-                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('65 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','".$_POST[valtotal][$x]."',0,1,'$_POST[anioact]','65','$_POST[idcomp]')";
+                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','".$_POST[valtotal][$x]."',0,1,'$_POST[anioact]','65','$_POST[idcomp]','".$_POST[codart][$x]."','".$_POST[cantidad][$x]."')";
                     view($sql);
 							
                     //COMPROBANTE CREDITO
                     $ginv = substr($_POST[codart][$x], 0, 4);
                     $sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$fechaf."' ORDER BY T2.fechainicial DESC LIMIT 1";
                     $row = view($sql);
-                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('65 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]',0,'".$_POST[valtotal][$x]."',1,'$_POST[anioact]','65','$_POST[idcomp]')";
+                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]',0,'".$_POST[valtotal][$x]."',1,'$_POST[anioact]','65','$_POST[idcomp]','".$_POST[codart][$x]."','".$_POST[cantidad][$x]."')";
                     view($sql);
                 }
                 $sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','65','$fechaf','$_POST[concepto]','0','".round($_POST[totalalm])."','".round($_POST[totalalm])."','0','1')";
