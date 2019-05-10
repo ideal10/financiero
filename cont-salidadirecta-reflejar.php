@@ -560,7 +560,7 @@ if($_POST[oculto]=='2')
 				mysql_query($sqlr,$linkbd);
 				//echo $_POST[causacion];
                 //$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-                $sqlr="update comprobante_cab set estado=1 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
+                $sqlr="delete from comprobante_cab where tipo_comp=65 and numerotipo=$_POST[idcomp]";
                 mysql_query($sqlr,$linkbd);			
             
                 //***cabecera comprobante
