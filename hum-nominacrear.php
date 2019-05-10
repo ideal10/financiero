@@ -108,7 +108,8 @@
 				$sqlr="SELECT SUM(valpago) FROM hum_otrospagos WHERE codpre='$prenom' AND codigofun='$codfunc' AND $condi";
 				$res=mysql_query($sqlr,$linkbd);
 				$r=mysql_fetch_row($res);
-				return $r[0];
+				//return $r[0];
+				return 0;
 			}
 			function aplicaredondeo($valor,$resino,$renivel,$retipo)
 			{
@@ -686,10 +687,12 @@
 								//calcular SALUD
 								$porcentaje1=buscaporcentajeparafiscal($_POST[tsaludemr],'A');
 								$porcentaje2=buscaporcentajeparafiscal($_POST[tsaludemp],'D');
-								if($row[7]=='30218905')
+								//if($row[7]=='30218905'){echo "$rowic[5] <-> $row[6] <-> $row[15]";}
+								
+								if($rowic[5]=='LNR')
 								{
 									$porcentajet=$porcentaje1;
-									$listasaludtotal[]=$valsaludtot=ceil((2633000*$porcentajet)/10000)*100;
+									$listasaludtotal[]=$valsaludtot=ceil(((($row[6]/30)*$rowic[4])*$porcentajet)/10000)*100;
 									$listasaludempleado[]=$rsalud=0;
 									$listasaludempresa[]=$rsaludemp=$valsaludtot;
 								}
@@ -705,10 +708,11 @@
 								//calular PENSION
 								$porcentaje1=buscaporcentajeparafiscal($_POST[tpensionemr],'A');
 								$porcentaje2=buscaporcentajeparafiscal($_POST[tpensionemp],'D');
-								if($row[7]=='30218905')
+								//if(($row[7]=='30218905')|| ($row[7]=='35261542'))
+								if($rowic[5]=='LNR')
 								{
 									$porcentajet=$porcentaje1;
-									$listapensiontotal[]=$valpensiontot=ceil ((2633000*$porcentajet)/10000)*100;
+									$listapensiontotal[]=$valpensiontot=ceil(((($row[6]/30)*$rowic[4])*$porcentajet)/10000)*100;
 									$listapensionempleado[]=0;
 									$listapensionempresa[]=$rpensionemp=$valpensiontot;
 								}
@@ -918,7 +922,7 @@
 					}
 					//calcula el listado de otros pagos
 					$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='$_POST[idpreli]'  ORDER BY T1.id_det";
-					//$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='$_POST[idpreli]' AND NOT EXISTS(SELECT 1 FROM hum_prenomina_det T2 WHERE T2.codigo='$_POST[idpreli]' AND T2.codigofun=T1.codigofun) ORDER BY T1.id_det"; echo $sqlr;
+					//$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='$_POST[idpreli]' AND NOT EXISTS(SELECT 1 FROM hum_prenomina_det T2 WHERE T2.codigo='$_POST[idpreli]' AND T2.codigofun=T1.codigofun) ORDER BY T1.id_det"; 
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
@@ -940,8 +944,9 @@
 						$listadocumentos[]=$row[7];
 						$listasalariobasico[]=$row[6];
 						$listadiasliquidados[]=$row[11];
-						if($row[2]=='16' || $row[2]=='17'){$valdevotr=($row[10]/30)*$row[11];}
-						else {$valdevotr=$row[10];}
+						//if($row[2]=='16' || $row[2]=='17'){$valdevotr=($row[10]/30)*$row[11];}
+						//else {$valdevotr=$row[10];}
+						$valdevotr=$row[10];
 						if($valdevotr==0){$valpagoibc=$row[6];}
 						else {$valpagoibc=$valdevotr;}
 						if($row[15]=='S')

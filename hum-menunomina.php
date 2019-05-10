@@ -52,6 +52,7 @@
                             <li class='icoom' onClick="location.href='hum-retencionesbuscar.php'">Ingresar Retenciones</li>
                             <li class='icoom' onClick="location.href='hum-incapacidadesbuscar.php'">Ingresar Incapacidades</li>
                             <li class='icoom' onClick="location.href='hum-vacacionesagregarbuscar.php'">Ingresar Vacaciones</li>
+							<li class='icoom' onClick="location.href='hum-novedadespagosbuscar.php'">Novedad de Pagos Funcionario</li>
                         	<li class='icoom' onClick="location.href='hum-prepararnomina.php'">Preparar Liquidaci&oacute;n</li>
   							<li class='icoom' onClick="location.href='hum-nominacrear.php'">Crear Liquidaci&oacute;n</li>
                  			<li class='icoom' onClick="location.href='hum-liquidarnominaaprobar.php'">Aprobar Nomina</li>

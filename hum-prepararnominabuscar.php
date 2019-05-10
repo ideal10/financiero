@@ -134,6 +134,8 @@
 					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
 					$sqlr ="DELETE FROM hum_prenomina_tipos WHERE num_nomi='$_POST[iddeshacer]'";
 					mysql_fetch_row(mysql_query($sqlr,$linkbd));
+					$sqlr ="DELETE FROM hum_otrospagos WHERE codpre='$_POST[iddeshacer]'";
+					mysql_fetch_row(mysql_query($sqlr,$linkbd));
 					$sqlr ="DELETE FROM hum_preprima_det WHERE codigo=(SELECT codigo FROM hum_preprima WHERE id_nom='$_POST[iddeshacer]')";
 					mysql_fetch_row(mysql_query($sqlr,$linkbd));
 					$sqlr ="DELETE FROM hum_preprima WHERE id_nom='$_POST[iddeshacer]'";
@@ -238,8 +240,20 @@
 						$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
 						$sqlr3="SELECT count(codigofun) FROM hum_prenomina_det WHERE codigo	= '$row[0]'";
 						$row3 =mysql_fetch_row(mysql_query($sqlr3,$linkbd));
+						if($row[4]==0 && $row[7]=='S')
+						{
+							$imgedi="<img src='imagenes/b_edit.png' title='Editar' class='icoop' onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"/>";
+							$imgdes="<img src='imagenes/flechades.png' title='Deshacer No: $row[0]' onClick=\"fundeshacer('$row[0]')\" class='icoop'/>";
+							$cargaclick="onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"";
+						}
+						else
+						{
+							$imgedi="<img src='imagenes/find02.png' title='Visualizar' class='icoop' onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"/>";
+							$imgdes="<img src='imagenes/flechadesd.png' title='Deshacer No: $row[0]' class='icoop'/>";
+							$cargaclick="onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"";
+						}
 						echo "
-						<tr class='$iter' style='text-transform:uppercase'>
+						<tr class='$iter' style='text-transform:uppercase' >
 							<td style='text-align:center;'>$row[0]&nbsp;</td>
 							<td style='text-align:center;'>$row[1]</td>
 							<td>".mesletras($row[2])."</td>
@@ -247,10 +261,10 @@
 							<td style='text-align:center;'>$row3[0]</td>
 							<td style='text-align:center;'>$row1[0]</td>
 							<td style='text-align:center;'>$row2[0]</td>
-							<td style='text-align:center;'><img src='imagenes/b_edit.png' title='Editar' class='icoop' onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"/></td>
+							<td style='text-align:center;'>$imgedi</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
-							<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[0]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[0]')\" class='icoop'/></td>
+							<td style='text-align:center;'>$imgdes</td>
 						</tr>";
 						$aux=$iter;
 						$iter=$iter2;

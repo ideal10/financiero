@@ -105,7 +105,11 @@
 					if (document.form2.tipoacti.value=='S' ){despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 					else{despliegamodalm('visible','2','Faltan datos para poder guardar');}
 			}
-			function funcionmensaje(){/*document.location.href = "";*/}
+			function funcionmensaje()
+			{
+				var nid=document.form2.idcomp.value
+				document.location.href = "hum-prepararnominaeditar.php?idpre="+nid;
+			}
 			
 			function respuestaconsulta(estado,pregunta)
 			{
@@ -167,6 +171,20 @@
 				else{nomsem.value='S';}
 				document.form2.submit();
 			}
+			function valnumpre()
+			{
+				if(document.form2.idcomp.value < document.form2.idcomph.value)
+				{
+					document.form2.valnp.value=document.form2.idcomp.value;
+					document.form2.submit();
+				}
+				else if(document.form2.idcomp.value != document.form2.idcomph.value)
+				{
+					despliegamodalm('visible','2','El numero de Preliquidacion esta fuera de rango');
+					document.form2.idcomp.value = document.form2.idcomph.value;
+				}
+					
+			}			
 		</script>
 		<?php titlepag();?>
     </head>
@@ -193,8 +211,8 @@
 					$_POST[tiponum]=$_POST[tiponom]=$_POST[tpcheck]="";
 					$_POST[tipoacti]="N";
 					$_POST[funcionarios01]="";
-					$_POST[vigencia]=vigencia_usuarios($_SESSION[cedulausu]);
 					$_POST[idcomp]=selconsecutivo('hum_prenomina','codigo');
+					$_POST[idcomph]=$_POST[idcomp];
 					$_POST[fecha]=date('d/m/Y');
 					$_POST[datodel01]=$_POST[datodel02]=$_POST[datodel03]=$_POST[datodel04]="";
 					//carga parametros admfiscales
@@ -207,6 +225,7 @@
 					$_POST[btrans]=$row[3];
 					$_POST[anauxalim]=$row[4];
 					$_POST[anauxtrans]=$row[5];
+					$_POST[valnp]=0;
 				}
 				$vtiponum=array();
 				$vtiponum = explode('<->', $_POST[tiponum]);
@@ -232,6 +251,20 @@
 					}
 					$_POST[datodel01]=$_POST[datodel02]=$_POST[datodel03]=$_POST[datodel04]="";
 				}
+				if($_POST[valnp]!=0)
+				{
+					$sqlr="SELECT num_liq FROM hum_prenomina WHERE codigo='$_POST[idcomp]'";
+					$resp = mysql_query($sqlr,$linkbd);
+					$row =mysql_fetch_row($resp);echo $row[0];
+					if ($row[0]==0)
+					{
+						echo"
+							despliegamodalm('visible','2','El numero de Preliquidacion ya tiene nomina asignada');
+							document.form2.idcomp.value = document.form2.idcomph.value;
+							document.form2.valnp.value=0;";
+					}
+					$_POST[valnp]=0;
+				}
 			?>
 			<!-- Variables parametros admfiscales --> 
 			<input type="hidden" id="balim" name="balim"  value="<?php echo $_POST[balim];?>"/>
@@ -240,68 +273,44 @@
 			<input type="hidden" id="transp" name="transp"  value="<?php echo $_POST[transp];?>"/>
             <input type="hidden" id="anauxalim" name="anauxalim"  value="<?php echo $_POST[anauxalim];?>"/>
             <input type="hidden" id="anauxtrans" name="anauxtrans"  value="<?php echo $_POST[anauxtrans];?>"/>
-            
+			<input type="hidden" id="valnp" name="valnp"  value="<?php echo $_POST[valnp];?>"/>
     		<table class="inicio">
       			<tr>
-        			<td class="titulos" colspan="8">.: Preparar Preliquidaci&oacute;n</td>
+        			<td class="titulos" colspan="10">.: Preparar Preliquidaci&oacute;n</td>
                     <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
       			</tr>
                 <tr>
                 	<td class="saludo1" style="width:3cm;">No Preliquidaci&oacute;n:</td>
-                    <td style="width:10%;"><input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp]?>" style="width:95%;" readonly></td>
-                   	<td class="saludo1" style="width:2.5cm;">Fecha:</td>
+                    <td style="width:10%;"><input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp]?>" style="width:95%;" onChange="valnumpre();"/></td>
+					<input type="hidden" id="idcomph" name="idcomph" value="<?php echo $_POST[idcomph]?>"/>
+                   	<td class="saludo1" style="width:2cm;">Fecha:</td>
                     <td style="width:15%;"><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
-                    <td class="saludo1" style="width:2.5cm;">Vigencia:</td> 
-                    <td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" style="width:80%;" readonly></td>
-                    <td class="saludo1" style="width:2.5cm;">Mes:</td>
-          			<td>
-                    	<select name="periodo" id="periodo" >
-				  			<option value="-1">Seleccione ....</option>
+					<td class="saludo1" style="width:2cm;">Novedades:</td>
+					<td>
+                    	<select name="novepagos" id="novepagos" onChange="document.form2.submit();">
+							<option value="-1">Seleccione ....</option>
 							<?php
-					 			$sqlr="Select * from meses where estado='S' ";
-		 						$resp = mysql_query($sqlr,$linkbd);
+								$sqlr="SELECT codigo,mes,vigencia FROM hum_novedadespagos WHERE codpre=0 GROUP BY codigo";
+								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[periodo])
+									$mesle=mesletras($row[1]);
+									if($row[0]==$_POST[novepagos])
 			 						{
-				 						echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-				 						$_POST[periodonom]=$row[1];
-				 						$_POST[periodonom]=$row[2];
+				 						echo "<option value='$row[0]' SELECTED>$row[0] - $mesle $row[2]</option>";
+										$_POST[periodo]=$row[1];
+										$_POST[vigencia]=$row[2];
 				 					}
-									else {echo "<option value='$row[0]'>$row[1]</option>";}
+									else {echo "<option value='$row[0]'>$row[0] - $mesle $row[2]</option>";}
 			     				}   
 							?>
-		  				</select>
-                 	</td>
+						</select>
+					</td>
 	    		</tr>
-                <tr>
-               		<td class="saludo1" >Tipo de Pago:</td>
-                	<td colspan="3">
-                    	<select name="variablepago" id="variablepago" style="width:100%; height:30px">
-				  			<option value="-1">Seleccione ....</option>
-							<?php
-					 			$sqlr="SELECT codigo,nombre FROM humvariables WHERE estado='S'";
-		 						$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
-								{
-									if(in_array($row[0], $vtiponum)){$vartip="S";}
-									else{$vartip="N";}
-									if($row[0]==$_POST[variablepago])
-									{
-										if($vartip=="N"){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-									}
-									else 
-									{
-										if($vartip=="N"){echo "<option value='$row[0]' >$row[0] - $row[1]</option>";}
-									}
-			     				}   
-							?>
-		  				</select>
-                       <td> <label class="boton02" onClick="fagregar()">&nbsp;&nbsp;Agregar&nbsp;&nbsp;</label></td>
-                    </td>
-                </tr>
     		</table>
             <input type="hidden" name="oculto" id="oculto" value="0"/>
+			<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]?>"/>
+			<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo];?>"/>
             <input type="hidden" name="tiponum" id="tiponum" value="<?php echo $_POST[tiponum];?>"/>
             <input type="hidden" name="tiponom" id="tiponom" value="<?php echo $_POST[tiponom];?>"/>
             <input type="hidden" name="tipoacti" id="tipoacti" value="<?php echo $_POST[tipoacti];?>"/>
@@ -310,7 +319,19 @@
             <input type='hidden' name='datodel02' id="datodel02" value="<?php echo $_POST[datodel02];?>"/>
             <input type='hidden' name='datodel03' id="datodel03" value="<?php echo $_POST[datodel03];?>"/>
             <input type='hidden' name='datodel04' id="datodel04" value="<?php echo $_POST[datodel04];?>"/>
-           
+			<?php
+				if($_POST[novepagos]!="-1")
+				{
+					$sqlr="SELECT tipo FROM hum_novedadespagos WHERE codigo='$_POST[novepagos]' GROUP BY tipo ORDER BY tipo";
+					$resp = mysql_query($sqlr,$linkbd);
+					while ($row =mysql_fetch_row($resp)) 
+					{
+						$tiposc[]=$row[0];
+						$vtiponum[]=$row[0];
+					}
+				}
+			?>
+		   
             <div class="tabscontra" style="height:60%; width:99.6%;"> 
             	<?php 
 					for($xtipos=0;$xtipos<count($vtiponum);$xtipos++)
@@ -320,7 +341,7 @@
 							$_POST[tipoacti]='S';
 							if(($_POST[tpcheck]==$vtiponum[$xtipos])){$vcheck='checked';}
 							else {$vcheck='';}
-							$nomtitulo=explode(' - ', $vtiponom[$xtipos]);
+							$nomtitulo=buscavariblespagonomina($vtiponum[$xtipos]);
 							$vtab="tab-$vtiponum[$xtipos]";
 							$nomv="funcionarios".$vtiponum[$xtipos];
 							echo"
@@ -328,13 +349,10 @@
 							<script>document.form2.tipoacti.value='S'</script>
 							<div class='tab'>
 								<input type='radio' id='$vtab' name='tabgroup1' value='1' $vcheck  onClick=\"cambiopes('$vtiponum[$xtipos]');\"/>
-								<label for='$vtab'>$nomtitulo[1]</label>
+								<label for='$vtab'>$nomtitulo</label>
 								<div class='content' style='overflow:hidden'>
 									<table class='inicio' >
-										<tr>
-											<td class='titulos' colspan='2'>.: SUELDO PERSONAL DE NOMINA</td>
-											<td class='bagregar' style='width:5%' onClick=\"despliegamodal2('visible','1');\" title='Lista de Funcionarios'>Agregar</td>
-										</tr>
+										<tr><td class='titulos' colspan='2'>.: SUELDO PERSONAL DE NOMINA</td></tr>
 									</table>
 									<div class='subpantalla1' style='height:90%; width:99.6%;overflow-x:hidden'>
 										<table class='inicio' align='center'>
@@ -357,36 +375,36 @@
 												<td class='titulos2' style='width:5%'>PAGO PARAFIS.</td>
 												<td class='titulos2' style='width:5%'>RETIRO</td>
 											</tr>";
-							if($_POST[funcionarios01]!="")
+							//if($_POST[funcionarios01]!="")
 							{
-								$listacod=str_replace(":","",$_POST[funcionarios01]);
-								$codfun = explode('<->', $listacod);
 								$iter='saludo1b';
 								$iter2='saludo2b';
-								$numfunc=count($codfun);
-								for($x=0;$x<$numfunc;$x++)
+								$x=0;
+								$sqlrf="SELECT idfun,documento,mes,vigencia,dias FROM hum_novedadespagos WHERE codigo='$_POST[novepagos]' AND tipo='$vtiponum[$xtipos]' ORDER BY id";
+								$respf = mysql_query($sqlrf,$linkbd);
+								while ($rowf =mysql_fetch_row($respf)) 
 								{
 									$sqlr="
 									SELECT codfun, 
 									GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
 									FROM hum_funcionarios
-									WHERE codfun='$codfun[$x]' AND estado='S'
+									WHERE codfun='$rowf[0]' AND estado='S'
 									GROUP BY codfun";
 									$resp = mysql_query($sqlr,$linkbd);
 									$row =mysql_fetch_row($resp);
 									$datos = explode('<->', $row[1]);
-									$sqlric="SELECT SUM(dias_inca) FROM hum_incapacidades_det WHERE doc_funcionario='$datos[5]' AND mes='$_POST[periodo]' AND vigencia='$_POST[vigencia]' AND estado='S'";
+									$sqlric="SELECT SUM(dias_inca) FROM hum_incapacidades_det WHERE doc_funcionario='$rowf[1]' AND mes='$rowf[2]' AND vigencia='$rowf[3]' AND estado='S'";
 									$respic = mysql_query($sqlric,$linkbd);
 									$rowic =mysql_fetch_row($respic);
 									$diasinca=$rowic[0];
 									if($diasinca==""){$diasinca=0;}
-									$sqlrvc="SELECT SUM(dias_vaca) FROM hum_vacaciones_det WHERE doc_funcionario='$datos[5]' AND mes='$_POST[periodo]' AND vigencia='$_POST[vigencia]' AND estado='S'";
+									$sqlrvc="SELECT SUM(dias_vaca) FROM hum_vacaciones_det WHERE doc_funcionario='$rowf[1]' AND mes='$rowf[2]' AND vigencia='$rowf[3]' AND estado='S'";
 									$respvc = mysql_query($sqlrvc,$linkbd);
 									$rowvc =mysql_fetch_row($respvc);
 									$diasvaca=$rowvc[0];
 									if($diasvaca==""){$diasvaca=0;}
 									$diasnovedad=$diasinca+$diasvaca;
-									$diasla=30-$diasnovedad;
+									$diasla=$rowf[4]-$diasnovedad;
 									if($datos[23]==30){$verper="MENSUAL";}							
 									else {$verper="QUINCENAL";}
 									$diastr=$datos[23]-$diasnovedad;
@@ -448,10 +466,10 @@
 												<td class='icoop'>$datos[21] - $datos[22]</td>
 												<td class='icoop'>$verper</td>
 												<td class='icoop' style='text-align:right;'>$ ".number_format($datos[4],0)."&nbsp;</td>
-												<td class='icoop' style='text-align:right;'><input type='text' name='diast[]' value='".$_POST[diast][$x]."' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles' onChange=\"validadias($diasla,'".$_POST[diast][$x]."',$x)\";/></td>
+												<td class='icoop' style='text-align:right;'><input type='text' name='diast[]' value='".$_POST[diast][$x]."' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles' readonly/></td>
 												<td class='icoop' style='text-align:right;'>$diasinca&nbsp;</td>
 												<td class='icoop' style='text-align:right;'>$diasvaca&nbsp;</td>
-												<td class='icoop' style='text-align:right;'><input type='text' name='devengado[]' value='".$_POST[devengado][$x]."' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles'/></td>
+												<td class='icoop' style='text-align:right;'><input type='text' name='devengado[]' value='".$_POST[devengado][$x]."' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles' readonly/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal01','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemb onClick=\"cambiosema('peps01','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemc onClick=\"cambiosema('ppen01','$x');\"/></td>
@@ -462,6 +480,7 @@
 									$aux=$iter;
 									$iter=$iter2;
 									$iter2=$aux;
+									$x++;
 								}
 							}	
 									echo"
@@ -476,7 +495,7 @@
 							$_POST[tipoacti]='S';
 							if($_POST[tpcheck]==$vtiponum[$xtipos]){$vcheck='checked';}
 							else {$vcheck='';}
-							$nomtitulo=explode(' - ', $vtiponom[$xtipos]);
+							$nomtitulo=buscavariblespagonomina($vtiponum[$xtipos]);
 							$vtab="tab-$vtiponum[$xtipos]";
 							switch(true)
    							{
@@ -491,13 +510,10 @@
 							<script>document.form2.tipoacti.value='S'</script>
 							<div class='tab'>
 								<input type='radio' id='$vtab' name='tabgroup1' value='2' $vcheck  onClick=\"cambiopes('$vtiponum[$xtipos]');\"/>
-								<label for='$vtab'>$nomtitulo[1]</label>
+								<label for='$vtab'>$nomtitulo</label>
 								<div class='content' style='overflow:hidden'>
 									<table class='inicio'>
-										<tr>
-											<td class='titulos' colspan='2'>.: $nomtitulo[1]</td>
-											<td class='bagregar' style='width:5%' onClick=\"despliegamodal2('visible','2','$nomv');\" title='Lista de Funcionarios'>Agregar</td>
-										</tr>
+										<tr><td class='titulos' colspan='2'>.: $nomtitulo</td></tr>
 									</table>
 									<div class='subpantalla1' style='height:90%; width:99.6%;overflow-x:hidden'>
 										<table class='inicio' align='center'>
@@ -516,24 +532,26 @@
 												<td class='titulos2' style='width:5%'>PAGO ARL</td>
 												<td class='titulos2' style='width:5%'>PAGO PARAFIS.</td>
 											</tr>";
-							if($_POST[$nomv]!="")
+							//if($_POST[$nomv]!="")
 							{
-								$listacod=str_replace(":","",$_POST[$nomv]);
-								$codfun = explode('<->', $listacod);
+								$x=0;
 								$iter='saludo1b';
 								$iter2='saludo2b';
-								for($x=0;$x<count($codfun);$x++)
+								$sqlrf="SELECT idfun,documento,mes,vigencia,dias,valorb,valord FROM hum_novedadespagos WHERE codigo='$_POST[novepagos]' AND tipo='$vtiponum[$xtipos]' ORDER BY id";
+								$respf = mysql_query($sqlrf,$linkbd);
+								while ($rowf =mysql_fetch_row($respf)) 
 								{
 									$sqlr="
 									SELECT codfun, 
 									GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
 									FROM hum_funcionarios
-									WHERE (item = 'NOMCARGO' OR item = 'DOCTERCERO' OR item = 'NOMTERCERO' OR item = 'NOMCC' OR item = 'VALESCALA' OR item = 'NUMCC') AND codfun='$codfun[$x]' AND estado='S'
+									WHERE (item = 'NOMCARGO' OR item = 'DOCTERCERO' OR item = 'NOMTERCERO' OR item = 'NOMCC' OR item = 'VALESCALA' OR item = 'NUMCC') AND codfun='$rowf[0]' AND estado='S'
 									GROUP BY codfun";
 									$resp = mysql_query($sqlr,$linkbd);
 									$row =mysql_fetch_row($resp);
 									$datos = explode('<->', $row[1]);
-									
+									$_POST["hordias".$vtiponum[$xtipos]][$x]=$rowf[4];
+									$_POST["valasig".$vtiponum[$xtipos]][$x]=$rowf[6];
 									if(($vtiponum[$xtipos]=='07') && ($_POST[anauxalim]=='S'))//calcular auxilio de alimentación
 									{
 										if($_POST["hordias".$vtiponum[$xtipos]][$x]=='')
@@ -542,7 +560,7 @@
 										{
 											if($datos[1]<=$_POST[balim])
 											{
-												$sqlrest="SELECT COUNT(*) FROM hum_restricciones WHERE documento='$row[7]' AND tipo_rest='AXAL' AND estado='S'";
+												$sqlrest="SELECT COUNT(*) FROM hum_restricciones WHERE documento='$rowf[1]' AND tipo_rest='AXAL' AND estado='S'";
 												$resprest = mysql_query($sqlrest,$linkbd);
 												$rowrest =mysql_fetch_row($resprest);
 												if($rowrest[0]==0 || $rowrest[0]=='')
@@ -603,9 +621,9 @@
 												<td>$datos[3]</td>
 												<td>$datos[0]</td>
 												<td>$datos[5]</td>
-												<td style='text-align:right;'>$ ".number_format($datos[1],0)."</td>
-												<td style='text-align:right;'><input type='text' name='hordias".$vtiponum[$xtipos]."[]' value='".$_POST["hordias".$vtiponum[$xtipos]][$x]."' style='text-align:right; width:100%' class='inpnovisibles' onKeyPress='javascript:return solonumeros(event)'/></td>
-												<td style='text-align:right;'><input type='text' name='valasig".$vtiponum[$xtipos]."[]' value='".$_POST["valasig".$vtiponum[$xtipos]][$x]."' style='text-align:right; width:100%' class='inpnovisibles' onKeyPress='javascript:return solonumeros(event)' onFocus=\"selprimas('$x')\"/></td>
+												<td style='text-align:right;'>$ ".number_format($rowf[5],0)."</td>
+												<td style='text-align:right;'><input type='text' name='hordias".$vtiponum[$xtipos]."[]' value='".$_POST["hordias".$vtiponum[$xtipos]][$x]."' style='text-align:right; width:100%' class='inpnovisibles' readonly/></td>
+												<td style='text-align:right;'><input type='text' name='valasig".$vtiponum[$xtipos]."[]' value='".$_POST["valasig".$vtiponum[$xtipos]][$x]."' style='text-align:right; width:100%' class='inpnovisibles' readonly/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal$vtiponum[$xtipos]','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemb onClick=\"cambiosema('peps$vtiponum[$xtipos]','$x');\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsemc onClick=\"cambiosema('ppen$vtiponum[$xtipos]','$x');\"/></td>
@@ -615,6 +633,7 @@
 									$aux=$iter;
 									$iter=$iter2;
 									$iter2=$aux;
+									$x++;
 								}
 							}	
 							echo"
@@ -662,9 +681,10 @@
 											$nomv='funcionarios01';break;
 										default: $nomv="funcionarios".$vtiponum[$xtipos];
 									}
-									$listacod=str_replace(":","",$_POST[$nomv]);
-									$codfun = explode('<->', $listacod); 
-									for($x=0;$x<count($codfun);$x++)
+									$x=0;
+									$sqlrf="SELECT idfun,documento,mes,vigencia,dias,valorb,valord FROM hum_novedadespagos WHERE codigo='$_POST[novepagos]' AND tipo='$vtiponum[$xtipos]' ORDER BY id";
+									$respf = mysql_query($sqlrf,$linkbd);
+									while ($rowf =mysql_fetch_row($respf)) 
 									{
 										$consdet=selconsecutivo('hum_otrospagos','id_det');
 										$codigofunxx="codigofun".$vtiponum[$xtipos];
@@ -681,6 +701,7 @@
 											if($errores!=""){$errores+="<->T2:$numerror";}
 											else{$errores+="T2:$numerror";}
 										}
+										$x++;
 									}
 								}
 								if($numerror==0) {echo "<script>despliegamodalm('visible','1','La Preliquidación Almacenada Exitosamente');</script>";}

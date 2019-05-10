@@ -19,8 +19,13 @@
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			
-			function fagregar(documento)
+			function fagregar(documento,idfun)
 			{	
+				if(document.getElementById('tcodfun').value!='' && document.getElementById('tcodfun').value != null)
+				{
+					tcodfun=document.getElementById('tcodfun').value;
+					parent.document.getElementById(''+tcodfun).value=idfun;
+				}
 				tobjeto=document.getElementById('tobjeto').value;
 				parent.document.getElementById(''+tobjeto).value =documento;
 				parent.document.getElementById(''+tobjeto).select();
@@ -33,9 +38,13 @@
 	<body>
 		<form name="form2" method="post">
 			<?php
-				if($_POST[oculto]==""){$_POST[tobjeto]=$_GET[objeto];}
+				if($_POST[oculto]=="")
+				{
+					$_POST[tobjeto]=$_GET[objeto];
+					$_POST[tcodfun]=$_GET[vcodfun];
+				}
          	 ?>
-			<table  class="inicio" align="center" >
+			<table  class="inicio" style="width:99.5%">
       			<tr>
                 	<td class="titulos" colspan="6">:: Buscar Funcionario</td>
                 	<td class="cerrar" style="width:7%;"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
@@ -67,7 +76,8 @@
     		</table> 
             <input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="tobjeto" id="tobjeto" value="<?php echo $_POST[tobjeto]?>"/>
-            <div class="subpantalla" style="height:83.5%; width:99.6%; overflow-x:hidden;">
+			<input type="hidden" name="tcodfun" id="tcodfun" value="<?php echo $_POST[tcodfun]?>"/>
+            <div class="subpantalla" style="height:82%; width:99.2%; overflow-x:hidden;">
 				<?php 
 					if ($_POST[nombre]!="")
 					{$crit1="AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '%$_POST[nombre]%' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='NOMTERCERO' OR T2.item='DOCTERCERO'))";}
@@ -90,6 +100,7 @@
 						<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
 						<tr><td colspan='7'>funcionarios Encontrados: </td></tr>
 						<tr class='titulos2' >
+							<td>No</td>
 							<td width='2%'>ID</td>
 							<td width='12%'>DOCUMENTO</td>
 							<td >NOMBRE</td>
@@ -98,23 +109,26 @@
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$conta=1;
 					while ($row =mysql_fetch_row($resp)) 
 					{
 						$datos = explode('<->', $row[1]);
 						if($datos[4]=="S")
 						{
 							echo "
-							<tr class='$iter' onClick=\"javascript:fagregar('$datos[1]')\">
-								<td class='icoop'>$row[0]</td>
-								<td class='icoop' style='text-align:right;'>".number_format($datos[1],0,'','.')."</td>
-								<td class='icoop'>$datos[2]</td>
-								<td class='icoop' style='text-align:right;'>$ ".number_format($datos[0],0,'','.')."</td>
-								<td class='icoop'>$datos[3]</td>
+							<tr class='$iter' onClick=\"javascript:fagregar('$datos[1]','$row[0]')\">
+								<td>$conta</td>
+								<td>$row[0]</td>
+								<td style='text-align:right;'>".number_format($datos[1],0,'','.')."</td>
+								<td>$datos[2]</td>
+								<td style='text-align:right;'>$ ".number_format($datos[0],0,'','.')."</td>
+								<td>$datos[3]</td>
 							</tr>
 							";
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
+							$conta++;
 						}
 					}
 					echo"</table>";

@@ -418,6 +418,7 @@
 							
 							switch($_POST[tipoinca])
 							{
+								case "EG":
 								case "LR":
 									switch($_POST[porcinca])
 									{ 

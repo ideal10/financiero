@@ -135,24 +135,20 @@
 					while ($row =mysql_fetch_row($resp)) 
 					{
 						$datos = explode('<->', $row[1]);
-							//if($datos[3]==$_POST[cc] || $_POST[cc]=="")
-							{
-								echo "
-								<tr class='$iter'>
-									<td>$conta</>
-									<td>$row[0]</td>
-									<td>$datos[1]</td>
-									<td>$datos[2]</td>
-									<td>$datos[0]</td>
-									<td>$datos[4]</td>
-									<td><input type='checkbox' name='selfuncionario[]' value='$row[0]' /></td>
-								</tr>
-								";
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
-								$conta++;
-							}
+						echo "
+						<tr class='$iter'>
+							<td>$conta</>
+							<td>$row[0]</td>
+							<td>$datos[1]</td>
+							<td>$datos[2]</td>
+							<td>$datos[0]</td>
+							<td>$datos[4]</td>
+							<td><input type='checkbox' name='selfuncionario[]' value='$row[0]' /></td>
+						</tr>";
+						$aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
+						$conta++;
 					}
 					echo"</table>";
                 ?>

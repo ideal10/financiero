@@ -199,7 +199,7 @@
             <div class="tabscontra" style="height:60%; width:99.6%;"> 
             	<?php 
 					for($xtipos=0;$xtipos<count($vtiponum);$xtipos++)
-					{
+					{ 
 						if ($vtiponum[$xtipos]=="01")
 						{	
 							$_POST[tipoacti]='S';
@@ -305,7 +305,7 @@
 							$vtab="tab-$vtiponum[$xtipos]";
 							$sqlft="SELECT DISTINCT codpag FROM hum_otrospagos WHERE codpre='$_POST[idcomp]' ORDER BY codpag";
 							$resft = mysql_query($sqlft,$linkbd);
-							while ($rowft =mysql_fetch_row($resft))
+							//while ($rowft =mysql_fetch_row($resft))
 							{
 								echo"
 								<input type='hidden' name='$nomv' id='$nomv' value='$_POST[$nomv]'/>
