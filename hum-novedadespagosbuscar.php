@@ -24,7 +24,6 @@
         <script>
 			function verUltimaPos(idcta)
 			{
-				alert();
 				location.href="hum-novedadespagoseditar.php?codig="+idcta;
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -138,8 +137,6 @@
         			generaLogs($_SESSION["nickusu"],'HUM','V',$accion,$origen);
 				}
 				//*****************************************************************
-				
-				
 			?>
         	<table class="inicio">
       			<tr>
@@ -230,19 +227,17 @@
 									else{$estilo="";}
 								}
 								else{$estilo="";}	
-							
-								
 								$mes=mesletras($row[1]);
 								if($row[5]=="N")
 								{
-									$acdobleclick="onDblClick=\"verUltimaPos($idcta)\"";
+									$acdobleclick="onDblClick=\"verUltimaPos('$row[0]')\"";
 									$acswich="
 									<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")'</td>
 									<td  class='icoop' style='text-align:center;'><img src='imagenes/b_edit.png' title='Editar' onClick=\"verUltimaPos($idcta)\" style='width:18px;'/></td>
 								</tr>";
 								}
 								
-								echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta)\" style='text-transform:uppercase; $estilo'>
+								echo"<tr class='$iter' onDblClick=\"verUltimaPos('$row[0]')\" style='text-transform:uppercase; $estilo'>
 									<td>$con2</td>
 									<td>$row[0]</td>
 									<td>$row[2]</td>
@@ -257,7 +252,6 @@
 								$iter2=$aux;
 								$filas++;
 							}
-
 							if ($_POST[numtop]==0)
 							{
 								echo "
@@ -289,6 +283,7 @@
 							</tr>
 						</table>";
 			?>
+            </div>
 			<input type="hidden" name="ocules" id="ocules" value="<?php echo $_POST[ocules];?>">
             <input type="hidden" name="actdes" id="actdes" value="<?php echo $_POST[actdes];?>">
             <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
