@@ -273,12 +273,12 @@ for($v=0;$v<$disc;$v++)
 	 		}
 	 	}
 		
-		
+		$age = substr($fecha,0,4);
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy+10);
 		$pdf->Cell(0.5);
 		$pdf->SetFont('Arial','B',10);		
-		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.date('Y'),0,'C'); //'.$numresolucion[$v].'
+		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.$age,0,'C'); //'.$numresolucion[$v].'
 		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL SECRETARIA DE HACIENDA MUNICIPAL '.strtoupper($rs)),0,'C');
 		$pdf->SetFont('Arial','',10);
 		$pdf->MultiCell(195,4,utf8_decode('La Secretaria de Hacienda del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 018 de Diciembre 2016, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].' denominado y/o ubicado en '.strtoupper($direccion).' zona '.$zona.', del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario, tenedor y/o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
@@ -428,10 +428,10 @@ for($v=0;$v<$disc;$v++)
 		$pdf->MultiCell(195,4,utf8_decode('De conformidad con el decreto 2150 de 1995, la firma mecánica aquí plasmada tiene validez para todos los efectos legales.'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
 		$meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
-		$dias = substr($fecha,9,2);
+		$dias = substr($fecha,8,2);
 		$mes = substr($fecha,5,2);
-		$age = substr($fecha,0,4);
-		$pdf->MultiCell(195,4,utf8_decode('Dada en '.$rs.' a los '.strtoupper(convertir($dias)).' ('.$dias.') días del mes de '.$meses[1].' de '.strtoupper(convertir($age)).' ('.$age.').'),0,'J');
+		$mes = (int) $mes;
+		$pdf->MultiCell(195,4,utf8_decode('Dada en '.$rs.' a los '.strtoupper(convertir($dias)).' ('.$dias.') días del mes de '.$meses[$mes-1].' de '.strtoupper(convertir($age)).' ('.$age.').'),0,'J');
 		$pdf->SetFont('Arial','B',10);		
 		$pdf->MultiCell(200,6," \n \n NOTIFIQUESE Y CUMPLASE  \n ",0,'C');	
 		$pdf->SetFont('Times','B',9);
