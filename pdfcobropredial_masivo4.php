@@ -236,7 +236,6 @@ for($v=0;$v<$disc;$v++)
 	
 	if($dcodcatas[$v]!=$actual)
 	{
-
 		$pdf->AddPage();
 		$direccion="";
 		$tercero="";

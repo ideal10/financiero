@@ -289,14 +289,11 @@
 							case "N":	echo "<td ><center><img src='imagenes/del3.png'></center></td>";break;
 							case "R":	echo "<td ><center><img src='imagenes/reversado.png' style='width:18px'></center></td>";break;
 						}
-						if($_SESSION["preditar"]==1)
-						{
 							echo"<td style='text-align:center;'>
 									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='cursor:pointer;'>
 										<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
 									</a>
 								</td>";
-						}
 						
 						$con+=1;
 						$aux=$iter;
