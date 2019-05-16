@@ -241,8 +241,11 @@ for($v=0;$v<$disc;$v++)
 		$direccion="";
 		$tercero="";
 		$ntercero="";
-		
-		$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S'";
+		if($_POST[numbusqueda]!='')
+			$numBusqueda=' ';
+		else
+			$numBusqueda="and idconsulta=$_POST[numbusqueda]";
+		$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S' $numBusqueda ";
 		$res2=mysql_query($sqlr2,$linkbd);
 		while($row2=mysql_fetch_row($res2))
 		{
