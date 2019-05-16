@@ -223,8 +223,6 @@
                     }
 					$ntips1=7;
 					$ntips2=9;
-					if($_SESSION["preditar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
-					if($_SESSION["preliminar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
 					echo "
 					<table class='inicio' align='center' >
 						<tr>
@@ -248,10 +246,8 @@
 							<td class='titulos2' width='6%'>Fecha</td>
 							<td class='titulos2' style='text-align:center' width='7%'>Valor</td>
 							<td class='titulos2' style='text-align:center'>Concepto</td>
-							<td class='titulos2' width='4%'><center>Estado</td>";
-					if($_SESSION["preditar"]==1){
-						echo"<td class='titulos2' width='4%'><center>Ver</td>";
-					}
+							<td class='titulos2' width='4%'><center>Estado</td>
+							<td class='titulos2' width='4%'><center>Ver</td>";
 					echo"</tr>";	
 					$iter='zebra1';
 					$iter2='zebra2';
