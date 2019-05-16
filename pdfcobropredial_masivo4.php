@@ -428,7 +428,10 @@ for($v=0;$v<$disc;$v++)
 		$pdf->MultiCell(195,4,utf8_decode('De conformidad con el decreto 2150 de 1995, la firma mecánica aquí plasmada tiene validez para todos los efectos legales.'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
 		$meses = array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre");
-		$pdf->MultiCell(195,4,utf8_decode('Dada en '.$rs.' a los '.strtoupper(convertir(date('d'))).' ('.(date('d')).') días del mes de '.$meses[date('n')-1].' de '.strtoupper(convertir(date('Y'))).' ('.(date('Y')).').'),0,'J');
+		$dias = substr($fecha,9,2);
+		$mes = substr($fecha,5,2);
+		$age = substr($fecha,0,4);
+		$pdf->MultiCell(195,4,utf8_decode('Dada en '.$rs.' a los '.strtoupper(convertir($dias)).' ('.$dias.') días del mes de '.$meses[1].' de '.strtoupper(convertir($age)).' ('.$age.').'),0,'J');
 		$pdf->SetFont('Arial','B',10);		
 		$pdf->MultiCell(200,6," \n \n NOTIFIQUESE Y CUMPLASE  \n ",0,'C');	
 		$pdf->SetFont('Times','B',9);
