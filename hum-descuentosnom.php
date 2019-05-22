@@ -49,7 +49,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="tercerosgral-ventana02.php?objeto=tercero&nobjeto=ntercero&nfoco=retencion";}
+				else {document.getElementById('ventana2').src="cargafuncionarios-ventana03.php?objeto=tercero";}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
