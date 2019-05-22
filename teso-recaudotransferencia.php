@@ -132,20 +132,20 @@ function buscaing(e)
 		document.form2.submit();
 	}
 }
-
-function despliegamodal2(_valor)
+function despliegamodal2(_valor,_num)
 {
 	document.getElementById("bgventanamodal2").style.visibility=_valor;
-	if(_valor=="hidden")
-	{
-		document.getElementById('ventana2').src="";
-	}
+	if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 	else 
 	{
-		document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
-		
+		switch(_num)
+		{
+			case '1':	document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";break;
+			case '2':	document.getElementById('ventana2').src="teso-liquidacionrecaudo.php";break;
+		}
 	}
 }
+
 function respuestamensaje(){
 	location.href="teso-editarecaudotransferencia.php?idrecaudo="+document.form2.idcomp.value;
 }
@@ -250,7 +250,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 	//$_POST[idcomp]=$_GET[idrecaudo];	
 	$total=0;
 	while ($row =mysql_fetch_row($res)) 
-	{	
+	{
 	 $_POST[concepto]=$row[6];			
 	 $_POST[tercero]=$row[7];				 
 	 $_POST[ntercero]=buscatercero($row[7]);				 	 
@@ -302,7 +302,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
       	<tr>
       		<td style="width:80%;">
       			<table>
-      				<tr  >
+      				<tr>
 			        	<td style="width:5%;" class="saludo1" >No Recaudo:</td>
 			        	<td style="width:10%;">
 			        		<input name="idcomp" type="text" value="<?php echo $_POST[idcomp]?>" style="width:75%;" onKeyUp="return tabular(event,this) "  readonly>
@@ -320,7 +320,47 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 					  	</td> 
 					</tr>
 			        <tr>
-			         	<td style="width:5%;" class="saludo1">Recaudado:</td>
+							<td style="width:6%;" class="saludo1">Concepto Recaudo:</td>
+			        	<td colspan="3">
+			        		<input name="concepto" type="text" value="<?php echo $_POST[concepto]?>" style="width:100%;" onKeyUp="return tabular(event,this)" readonly>
+			        	</td>
+			        	<td style="width:3%;" class="saludo1">No Liquid:</td>
+								<td style="width:5%;">
+									<input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST[idrecaudo]?>" style="width:70%;" onKeyUp="return tabular(event,this)" onBlur="validar()" ><a onClick="despliegamodal2('visible','2');" style="cursor:pointer;" title="Listado Ordenes Pago"><img src="imagenes/find02.png" style="width:20px;"/></a> 
+								</td>
+									<td style="width:4%;" class="saludo1">Centro Costo:</td>
+								<td style="width:10%;">
+								<select name="cc"  onChange="validar()" style="width:100%;" onKeyUp="return tabular(event,this)">
+								<?php
+									$linkbd=conectar_bd();
+									$sqlr="select *from centrocosto where estado='S'";
+									$res=mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($res)) 
+									{
+										echo "<option value=$row[0] ";
+										$i=$row[0];
+										if($i==$_POST[cc])
+										{
+											echo "SELECTED";
+										}
+										echo ">".$row[0]." - ".$row[1]."</option>";	 	 
+									}	 	
+								?>
+									</select>
+							</td>
+					  	
+			        </tr>
+			     	<tr>
+						 <?php
+						 	$_POST[conSinBanco]='';
+							$sqlrRegalias = "SELECT terceros FROM tesoingresos WHERE codigo='".$_POST[dcoding][0]."'";
+							$resRegalias = mysql_query($sqlrRegalias,$linkbd);
+							$rowRegalias =mysql_fetch_row($resRegalias);
+							if($rowRegalias[0] == 'normal' || $rowRegalias[0] == 1 || $rowRegalias[0] == '' || $rowRegalias[0] == 'sgp')
+							{
+								$_POST[conSinBanco]='SI';
+						 ?>
+						 	<td style="width:5%;" class="saludo1">Recaudado:</td>
 			         	<td style="width:10%;">
 			         	<!-- 
 			         		<select id="banco" name="banco"  onChange="validar()" onKeyUp="return tabular(event,this)">
@@ -346,7 +386,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 								?>
 			            	</select>-->
 			            	<input type="text" name="cb" id="cb" value="<?php echo $_POST[cb]; ?>" style="width:75%;"/>&nbsp;
-				                <a onClick="despliegamodal2('visible');"  style="cursor:pointer;" title="Listado Cuentas Bancarias">	
+				                <a onClick="despliegamodal2('visible','1');"  style="cursor:pointer;" title="Listado Cuentas Bancarias">	
 				                    <img src='imagenes/find02.png' style='width:20px;'/>
 				                </a>
 			       			<input name="banco" id="banco" type="hidden" value="<?php echo $_POST[banco]?>" >
@@ -355,37 +395,35 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 			       		<td colspan="6"> 
 			       			<input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST[nbanco]?>" style="width:100%;" readonly>
 			          	</td>
-					  	
-			        </tr>
-			     	<tr>
-			        	<td style="width:5%;" class="saludo1">Concepto Recaudo:</td>
-			        	<td colspan="3">
-			        		<input name="concepto" type="text" value="<?php echo $_POST[concepto]?>" style="width:100%;" onKeyUp="return tabular(event,this)" readonly>
-			        	</td>
-			        	<td style="width:3%;" class="saludo1">No Liquid:</td>
-					  	<td style="width:5%;">
-					  		<input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST[idrecaudo]?>" style="width:100%;" onKeyUp="return tabular(event,this)" onChange="validar()" > 
-					  	</td>
-			        	<td style="width:4%;" class="saludo1">Centro Costo:</td>
-				  		<td style="width:10%;">
-							<select name="cc"  onChange="validar()" style="width:100%;" onKeyUp="return tabular(event,this)">
-							<?php
-								$linkbd=conectar_bd();
-								$sqlr="select *from centrocosto where estado='S'";
-								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res)) 
+			        	<?php
+								}
+								else
 								{
-									echo "<option value=$row[0] ";
-									$i=$row[0];
-									if($i==$_POST[cc])
-							 		{
-										echo "SELECTED";
+									$_POST[conSinBanco]='NO';
+									if($rowRegalias[0] == 'sgr')
+									{
+										$regalias = "SISTEMA GENERAL DE REGALIAS";
 									}
-									echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-								}	 	
-							?>
-				   			</select>
-				 		</td>
+									elseif($rowRegalias[0] == 'SGP')
+									{
+										$regalias = "SISTEMA GENERAL DE PARTICIPACION";
+									}
+									elseif($rowRegalias[0] == 'salud')
+									{
+										$regalias = "SALUD SSF";
+									}
+									elseif($rowRegalias[0] == 'educacion')
+									{
+										$regalias = "EDUCACION SSF";
+									}
+									?>
+									<td class="saludo1">Recaudo: </td>
+									<td colspan="7"> 
+			       			<input type="text" id="regalias" value="<?php echo $regalias;?>" style="width:100%;" readonly>
+			          	</td>
+									<?php
+								}
+								?>
 				 	</tr>
 				 	<tr>
 			        	<td style="width:5%;" class="saludo1">NIT: </td>
@@ -559,13 +597,19 @@ if($_POST[oculto]=='2')
 	 }
 	 $consec+=1;
 //***cabecera comprobante
+	 if($_POST[conSinBanco] == "NO")
+	 {
+		$_POST[concepto] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE ".$_POST[concepto];
+	 }
 	 $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,14,'$fechaf','".strtoupper($_POST[concepto])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
 	mysql_query($sqlr,$linkbd);
 	
 	$idcomp=mysql_insert_id();
 	echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
+	if($_POST[conSinBanco] == "SI")
+	{
+		for($x=0;$x<count($_POST[dcoding]);$x++)
 	 {
 		 //***** BUSQUEDA INGRESO ********
 		$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."'  and vigencia=$vigusu";
@@ -573,7 +617,7 @@ if($_POST[oculto]=='2')
 		//	echo "$sqlri <br>";	    
 		while($rowi=mysql_fetch_row($resi))
 		 {
-	    //**** busqueda concepto contable*****
+			//**** busqueda concepto contable*****
 		$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 		$re=mysql_query($sq,$linkbd);
 		while($ro=mysql_fetch_assoc($re))
@@ -612,7 +656,8 @@ if($_POST[oculto]=='2')
 	//echo "Conc: $sqlr <br>";
 		 }
 		 }
-	}	
+	}
+}
 	//************ insercion de cabecera recaudos ************
 
 	$sqlr="insert into tesorecaudotransferencia (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado) values($_POST[idrecaudo],'$fechaf','".$_POST[vigencia]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S')";	  
@@ -628,9 +673,9 @@ if($_POST[oculto]=='2')
 	$sqlr="insert into tesorecaudotransferencia_det (id_recaudo,ingreso,valor,estado) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S')";	  
 	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

@@ -225,10 +225,10 @@ if ($_POST[nombre]!="")
 	$con=1;
 	$namearch="archivos/".$_SESSION[usuario]."-reporteingresos.csv";
 	$Descriptor1 = fopen($namearch,"w+"); 
-	fputs($Descriptor1,"No LIQUIDACION;VIGENCIA;COD CATASTRAL;TERCERO;FECHA;AVALUO;TASA;PREDIAL;INT PREDIAL;BOMBERIL;INT BOMBERIL;MEDIO AMBIENTE;INT MEDIO AMBIENTE;DESCUENTOS;TOTAL\r\n");
+	fputs($Descriptor1,"No LIQUIDACION;VIGENCIA;COD CATASTRAL;TERCERO;FECHA;AVALUO;TASA;PREDIAL;INT PREDIAL;BOMBERIL;INT BOMBERIL;MEDIO AMBIENTE;INT MEDIO AMBIENTE;DESCUENTOS;TOTAL;ID RECIBOS CAJA;FECHA RECIBOS CAJA\r\n");
 	echo "<table class='inicio' align='center' >
 		<tr>
-			<td colspan='15' class='titulos'>.: Resultados Busqueda:</td>
+			<td colspan='17' class='titulos'>.: Resultados Busqueda:</td>
 		</tr>
 		<tr>
 			<td colspan='4'>Recibos de Liquidacion Encontrados: $ntr</td>
@@ -249,6 +249,8 @@ if ($_POST[nombre]!="")
 			<td class='titulos2'>Interes M. Amb.</td>
 			<td class='titulos2'>Descuentos</td>
 			<td class='titulos2'>Total</td>
+			<td class='titulos2'>Recibo Caja</td>
+			<td class='titulos2'>Fecha Recibo Caja</td>
 		</tr>";	
 //echo "nr:".$nr;
 $iter='saludo1';
@@ -256,6 +258,9 @@ $iter2='saludo2';
  while ($row =mysql_fetch_assoc($resp)) 
  {
 	$tercero=buscatercero($row['tercero']);
+	$sqlrCaja = "SELECT id_recibos, fecha FROM tesoreciboscaja WHERE id_recaudo=".$row['idpredial']." AND tipo=1";
+	$resCaja = mysql_query($sqlrCaja,$linkbd);
+	$rowCaja = mysql_fetch_row($resCaja);
     echo "<tr >
     		<td class='$iter'>".$row['idpredial']."</td>
     		<td class='$iter'>".$row['vigliquidada']."</td>
@@ -272,12 +277,14 @@ $iter2='saludo2';
 			<td class='$iter'>".$row['intmedioambiente']."</td>
 			<td class='$iter'>".$row['descuentos']."</td>
 			<td class='$iter'>$ ".number_format($row['totaliquidavig'],2)."</td>
+			<td class='$iter'>".$rowCaja[0]."</td>
+			<td class='$iter'>".$rowCaja[1]."</td>
     	</tr>";	
 	$con+=1;
 	$aux=$iter;
 	$iter=$iter2;
 	$iter2=$aux;
-	fputs($Descriptor1,$row['idpredial'].";".$row['vigliquidada'].";".$row['codigocatastral'].";".$row['tercero']." - ".$tercero.";".$row['fecha'].";".$row['avaluo'].";".$row['tasav'].";".$row['predial'].";".$row['intpredial'].";".$row['bomberil'].";".$row['intbomb'].";".$row['medioambiente'].";".$row['intmedioambiente'].";".$row['descuentos'].";".$row['totaliquidavig']."\r\n");	
+	fputs($Descriptor1,$row['idpredial'].";".$row['vigliquidada'].";".$row['codigocatastral'].";".$row['tercero']." - ".$tercero.";".$row['fecha'].";".$row['avaluo'].";".$row['tasav'].";".$row['predial'].";".$row['intpredial'].";".$row['bomberil'].";".$row['intbomb'].";".$row['medioambiente'].";".$row['intmedioambiente'].";".$row['descuentos'].";".$row['totaliquidavig'].";".$rowCaja[0].";".$rowCaja[1]."\r\n");	
  }
  echo"</table>";
 }

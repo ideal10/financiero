@@ -139,7 +139,7 @@
 								if(saldo<=0){
 								despliegamodalm('visible','2','No hay saldo en dicho registro');
 								}else{
-									if( document.form2.fecha.value!='' && document.form2.destino.value!='' && document.form2.cc.value!='')
+									if( document.form2.fecha.value!='' && document.form2.destino.value!='' && document.form2.cc.value!='' && document.form2.medioDePago.value!='-1')
 									{
 										despliegamodalm('visible','4','Esta Seguro de Guardar','1');					
 									}
@@ -607,8 +607,15 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
                               	</td>
 	  							<td class="saludo1" style="width:3.1cm;">Fecha:</td>
        							<td style="width:12%;"><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-	  							<td class="saludo1" style="width:3cm;">Vigencia: </td>
-        						<td style="width:14%;"><input type="text" name="vigencia"  value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" readonly/></td>
+	  							<td class="saludo1" style="width:3cm;">Medio de pago: </td>
+        						<td style="width:14%;">
+									<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:80%">
+										<option value="-1" <?php if(($_POST[medioDePago]=='-1')) echo "SELECTED"; ?>>Seleccione...</option>
+         								<option value="1" <?php if(($_POST[medioDePago]=='1')) echo "SELECTED"; ?>>Con SF</option>
+          								<option value="2" <?php if($_POST[medioDePago]=='2') echo "SELECTED"; ?>>Sin SF</option>         
+        							</select>
+									<input type="hidden" name="vigencia"  value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" readonly/>
+								</td>
                                 <td rowspan="7" colspan="2" style="background:url(imagenes/factura03.png); background-repeat:no-repeat; background-position:right; background-size: 90% 95%"></td>
  							</tr>
         					<tr>
@@ -1640,20 +1647,21 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 																mysql_query($sqlr3,$linkbd);
 																$sqlr4="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$tercero."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 																mysql_query($sqlr4,$linkbd);
-																
-																$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='$rowdes[0]'"; 
-																$rs=mysql_query($sq,$linkbd);
-																while($rw1=mysql_fetch_row($rs))
+																if ($_POST[medioDePago]=='1')
 																{
-																	$ideg=$_POST[idcomp];
-																	//*** afectacion pptal DESCUENTOS
-																	if($rw1[0]!='')
+																	$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='$rowdes[0]'"; 
+																	$rs=mysql_query($sq,$linkbd);
+																	while($rw1=mysql_fetch_row($rs))
 																	{
-																		$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rw1[0]."',$consec,$valordes,'$vigusu','orden')";
-																		mysql_query($sql,$linkbd); 	
+																		$ideg=$_POST[idcomp];
+																		//*** afectacion pptal DESCUENTOS
+																		if($rw1[0]!='')
+																		{
+																			$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rw1[0]."',$consec,$valordes,'$vigusu','orden')";
+																			mysql_query($sql,$linkbd); 	
+																		}
 																	}
 																}
-															
 															}
 														}
 													}
@@ -1849,7 +1857,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							}
 							//*******INCIO DE TABLAS DE TESORERIA **************
 							//**** ENCABEZADO ORDEN DE PAGO
-							$sqlr="insert into tesoordenpago (id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar, cuentapagar,valorretenciones,estado,base,iva,anticipo,user,tipo_mov) values($idcomp,'$fechaf',".$vigusu.",$_POST[rp],'$_POST[cc]','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[saldorp],$_POST[totalc],'$_POST[cuentapagar]',$_POST[totaldes],'S','$_POST[base]','$_POST[iva]','$_POST[anticipo]','".$_SESSION['nickusu']."','201')";	  
+							$sqlr="insert into tesoordenpago (id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar, cuentapagar,valorretenciones,estado,base,iva,anticipo,user,tipo_mov,medio_pago) values($idcomp,'$fechaf',".$vigusu.",$_POST[rp],'$_POST[cc]','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[saldorp],$_POST[totalc],'$_POST[cuentapagar]',$_POST[totaldes],'S','$_POST[base]','$_POST[iva]','$_POST[anticipo]','".$_SESSION['nickusu']."','201','$_POST[medioDePago]')";	  
 							mysql_query($sqlr,$linkbd);
 							$idorden=mysql_insert_id();
 							//****** DETALLE ORDEN DE PAGO

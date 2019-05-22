@@ -185,6 +185,9 @@
 						$_POST[rp]=$r[4];
 						$_POST[estado]=$r[13];
 						$_POST[estadoc]=$r[13];
+						$_POST[medioDePago]	= $r[19];
+						if($_POST[medioDePago]=='')
+							$_POST[medioDePago] = '-1';
 					}
 					$_POST[idcomp]=$consec;
 				}
@@ -211,6 +214,9 @@
 					if($cont>0){$_POST[estado]="R";}
 					else{$_POST[estado]=$r[13];}
 					$_POST[estadoc]=$r[13];	
+					$_POST[medioDePago]	= $r[19];
+						if($_POST[medioDePago]=='')
+							$_POST[medioDePago] = '-1';
 				}
 				$nresul=buscaregistro($_POST[rp],$vigusu);
 				$_POST[cdp]=$nresul;
@@ -324,7 +330,15 @@
 								</td>
 								<td class="saludo1">Tercero:</td>
 								<td><input id="tercero" type="text" name="tercero" style="width:100%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[tercero]?>" readonly/></td>
-								<td colspan="6"><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/></td>
+								<td colspan="4"><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/></td>
+								<td class="saludo1" style="width:3cm;">Medio de pago: </td>
+        						<td style="width:17%;">
+									<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" disabled style="width:80%">
+										<option value="-1" <?php if(($_POST[medioDePago]=='-1')) echo "SELECTED"; ?>>Seleccione...</option>
+         								<option value="1" <?php if(($_POST[medioDePago]=='1')) echo "SELECTED"; ?>>Con SF</option>
+          								<option value="2" <?php if($_POST[medioDePago]=='2') echo "SELECTED"; ?>>Sin SF</option>
+        							</select>
+								</td>
 							</tr>
 							<tr>
 								<td class="saludo1">Detalle Orden de Pago:</td>
