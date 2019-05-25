@@ -109,6 +109,7 @@ if(!$_POST[oculto])
 						<li onclick="location.href='teso-buscaconcecontablesanticipo.php'" style="cursor:pointer;">Parametros Anticipo</li>
 						<li onclick="location.href='teso-buscaconceretencion.php'" style="cursor:pointer;">Parametros Retencion Causacion DB</li>
 						<li onclick="location.href='teso-buscaconceretencioningresos.php'" style="cursor:pointer;">Parametros Retencion Ingresos CR</li>
+						<li onclick="location.href='teso-buscaconceretencionsgr.php'" style="cursor:pointer;">Parametros Retencion SGR</li>
 		</ol>
 	</td>
 	</tr>			

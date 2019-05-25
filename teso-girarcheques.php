@@ -35,6 +35,7 @@
 						case '2':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=C";break;
 						case '3':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=D";break;
 						case '4':	document.getElementById('ventana2').src="reversar-egreso.php?vigencia="+document.form2.vigencia.value;break;
+						case '5':	document.getElementById('ventana2').src="ingresosgral-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr";break;
 					}
 				}
 			}
@@ -70,27 +71,39 @@
 					if(saldo<=0){
 						despliegamodalm('visible','2','No hay saldo en dicha orden de pago');
 					}else{
-
-					if((validacion01.trim()!='') && document.getElementById('tipop').value!='' && document.form2.fecha.value!='')
-					{
-						// alert("tipo 1.1");
-						if(document.getElementById('tipop').value=='cheque')
+						var medioDePago1 = document.form2.codingreso.value;
+						if(medioDePago1!='')
 						{
-							var validacion02=document.getElementById('ncheque').value;
-							if ((validacion02.trim()!='')&& document.getElementById('nbanco').value!='')
-							{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+							if((validacion01.trim()!='') && document.form2.fecha.value!='')
+							{
+								despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+							}
 							else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
 						}
-						else if(document.getElementById('tipop').value=='transferencia')
+						else
 						{
-							var validacion02=document.getElementById('ntransfe').value;
-							if ((validacion02.trim()!='')&& document.getElementById('nbanco').value!='')
-							{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+							if((validacion01.trim()!='') && (document.getElementById('tipop').value!='' || document.getElementById('tipop').value!='') && document.form2.fecha.value!='')
+							{
+								// alert("tipo 1.1");
+								if(document.getElementById('tipop').value=='cheque')
+								{
+									var validacion02=document.getElementById('ncheque').value;
+									if ((validacion02.trim()!='')&& document.getElementById('nbanco').value!='')
+									{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+									else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+								}
+								else if(document.getElementById('tipop').value=='transferencia')
+								{
+									var validacion02=document.getElementById('ntransfe').value;
+									if ((validacion02.trim()!='')&& document.getElementById('nbanco').value!='')
+									{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+									else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+								}
+								else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+							}
 							else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
 						}
-						else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
-					}
-					else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+						
 					}
 
 				}else{
@@ -189,7 +202,7 @@
         <form name="form2" method="post" action=""> 
 
 			<?php
-                //$_POST[vigenciaop]=vigencia_usuarios($_SESSION[cedulausu]); 
+                $_POST[vigenciaop]=vigencia_usuarios($_SESSION[cedulausu]); 
                 $sesion=$_SESSION[cedulausu];
  				$sqlr="Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 				$resp = mysql_query($sqlr,$linkbd);
@@ -259,6 +272,10 @@
 						$_POST[base]=$row[14];
 						$_POST[iva]=$row[15];
 						$_POST[bop]="";
+
+						$_POST[medioDePago] = $row[19];
+						if($_POST[medioDePago] == '')
+							$_POST[medioDePago] = '-1';
 			  		}
 			 		else
 			 		{
@@ -331,16 +348,37 @@
                                     <input type="text" name="vigencia" value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" style="width:22%;" readonly>
                               	</td>
        	  						<td class="saludo1" style="width:2cm;">Fecha: </td>
-        						<td style="width:20%"><input type="text" id="fc_1198971545" name="fecha" value="<?php echo $_POST[fecha]?>" title="DD/MM/YYYY" maxlength="10" onKeyDown="mascara(this,'/',patron,true)" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:60%">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" ></a></td>       
-       							<td class="saludo1" style="width:2.8cm;">Forma de Pago:</td>
-       							<td style="width:14%">
-       								<select name="tipop" id="tipop" onChange="validar();" onKeyUp="return tabular(event,this)" style="width:100%">
-       									<option value="">Seleccione ...</option>
-				  						<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
-  				  						<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
-				  					</select> 
-                                 </td>
-                                 <td rowspan="7" colspan="2" style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:right; background-size: 90% 90%"></td>
+        						<td style="width:20%"><input type="text" id="fc_1198971545" name="fecha" value="<?php echo $_POST[fecha]?>" title="DD/MM/YYYY" maxlength="10" onKeyDown="mascara(this,'/',patron,true)" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:60%">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" ></a></td>
+								<?php
+									if($_POST[medioDePago]!='2')
+									{
+										?>    
+										<td class="saludo1" style="width:2.8cm;">Forma de Pago:</td>
+										<td style="width:14%">
+											<select name="tipop" id="tipop" onChange="validar();" onKeyUp="return tabular(event,this)" style="width:100%">
+												<option value="">Seleccione ...</option>
+												<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
+												<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
+											</select>
+										</td>
+										<td rowspan="7" colspan="2" style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:right; background-size: 90% 90%"></td>
+									<?php 
+									}
+									else
+									{
+										$_POST[tipop]='';
+										//echo "<td style='width:2.8cm;'></td><td style='width:14%'></td>";
+										?>
+										<td class="saludo1" style="width:10%;">Ingreso:</td>
+										<td style="width:5%;">
+											<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST[codingreso]?>"  onKeyUp="return tabular(event,this)" onBlur="buscaing(event)" style="width:80%;" readonly>&nbsp;<a onClick="despliegamodal2('visible','5');" title="Listado de Ingresos"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
+											<input type="hidden" value="0" name="bin">
+										</td> 
+										<td><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST[ningreso]?>" style="width:100%;" readonly></td>
+										<?php 
+									}
+									?>
+                                 
        						</tr>
 							<tr>  
                             	<td class="saludo1">N&deg; Orden Pago:</td> 
@@ -792,7 +830,7 @@
 							$nreg=$row[0];
 							if ($nreg==0)
 							{
-								$sqlr="insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','201','".$_SESSION['nickusu']."')"; 
+								$sqlr="insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','".$_SESSION['nickusu']."')"; 
 
 								if (!mysql_query($sqlr,$linkbd))
 								{
@@ -850,25 +888,35 @@
 											//echo $sqlr."<br>";
 											$resdes=mysql_query($sqlr);
 											$valordes=0;
-											while($rowdes=mysql_fetch_row($resdes))
+											while($rowdes=mysql_fetch_assoc($resdes))
 											{
-												if($_POST[iva]>0 && $rowdes[15]==1)
+												if ($_POST[medioDePago]!='1' && $rowdes['terceros']!='1')
 												{
-													$valordes=round(($rw['base']*$rowdes[14]/100)*($rowdes[7]/100),0);
+													$codigoRetencion = $rowdes['conceptosgr'];
+													$rest='SR';
 												}
 												else
 												{
-													$valordes=round(($rw['base']*$rowdes[14]/100)*($rowdes[7]/100),0);
+													$codigoRetencion = $rowdes['conceptoingreso'];
+													$rest=substr($rowdes['tipoconce'],-2);
+												}
+												if($_POST[iva]>0 && $rowdes['terceros']==1)
+												{
+													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($rowdes['porcentaje']/100),0);
+												}
+												else
+												{
+													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($rowdes['porcentaje']/100),0);
 												}	
 												$valopb+=$valordes;
-												$rest=substr($rowdes[6],-2);
-												$sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[4]' and modulo='$rowdes[5]' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+												
+												$sq="select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 												$re=mysql_query($sq,$linkbd);
 												while($ro=mysql_fetch_assoc($re))
 												{
 													$_POST[fechacausa]=$ro["fechainicial"];
 												}
-												$sqlr="select * from conceptoscontables_det where codigo='$rowdes[4]' and modulo='$rowdes[5]' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
+												$sqlr="select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
 												//echo $sqlr."<br>";
 												$rst=mysql_query($sqlr,$linkbd);
 												$row1=mysql_fetch_assoc($rst);
@@ -880,18 +928,17 @@
 												//	echo $sqlr."<br>";
 													mysql_query($sqlr,$linkbd);
 												}
-												//cuenta puente
-												if($rowdes[3]!='-1')
+												if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1')
 												{
 													//concepto contable //********************************************* */
-													$rest=substr($rowdes[6],0,2);
-													$sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+													$rest=substr($rowdes['tipoconce'],0,2);
+													$sq="select fechainicial from conceptoscontables_det where codigo='".$rowdes['conceptocausa']."' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 													$re=mysql_query($sq,$linkbd);
 													while($ro=mysql_fetch_assoc($re))
 													{
 														$_POST[fechacausa]=$ro["fechainicial"];
 													}
-													$sqlr="select * from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";	
+													$sqlr="select * from conceptoscontables_det where codigo='".$rowdes['conceptocausa']."' and modulo='".$rowdes['modulo']."' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";	
 													//echo $sqlr." hoal <br>";
 													$rst=mysql_query($sqlr,$linkbd);
 													$row1=mysql_fetch_assoc($rst);
@@ -903,7 +950,7 @@
 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$rw['cc']."' , 'Descuento ".$gdndescuentos[$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
 														mysql_query($sqlr,$linkbd);
 														
-														$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='$rowdes[0]'"; 
+														$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='".$rowdes['id']."'"; 
 														$rs=mysql_query($sq,$linkbd);
 														while($rw1=mysql_fetch_row($rs))
 														{
@@ -967,12 +1014,51 @@
 										$cc=$row2[3];
 									}
 									$totdes=$valorades-$valopb;
-									if($totdes>0)
+									if($_POST[codingreso]!='')
 									{
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$_POST[banco]."','".$_POST[tercero]."' ,'$cc' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$totdes.",'1' ,'".$_POST[vigenciaop]."')";
-										//echo "5 $sqlr </br>";														
-										mysql_query($sqlr,$linkbd);
+										$sqlri="Select * from tesoingresos_det where codigo='".$_POST[codingreso]."' and vigencia='$vigegreso'";
+										$resi=mysql_query($sqlri,$linkbd);
+										while($rowi=mysql_fetch_row($resi))
+										{
+											//**** busqueda concepto contable*****
+											$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$re=mysql_query($sq,$linkbd);
+											while($ro=mysql_fetch_assoc($re))
+											{
+												$_POST[fechacausa]=$ro["fechainicial"];
+											} 
+											$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+											$resc=mysql_query($sqlrc,$linkbd);	  
+											while($rowc=mysql_fetch_row($resc))
+											{
+												if($cc==$rowc[5])
+												{
+													if($rowc[3]=='N')
+													{				
+														if($rowc[6]=='S')
+														{
+															if($totdes>0)
+															{
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$rowc[4]."','".$_POST[tercero]."' ,'$cc' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$totdes.",'1' ,'".$_POST[vigenciaop]."')";
+																//echo "5 $sqlr </br>";										
+																mysql_query($sqlr,$linkbd);
+															}
+														}  
+													}			   
+												}
+											}
+										}
 									}
+									else
+									{
+										if($totdes>0)
+										{
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$_POST[banco]."','".$_POST[tercero]."' ,'$cc' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$totdes.",'1' ,'".$_POST[vigenciaop]."')";
+											//echo "5 $sqlr </br>";														
+											mysql_query($sqlr,$linkbd);
+										}
+									}
+									
 									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
 								}
 							}

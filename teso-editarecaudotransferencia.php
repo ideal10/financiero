@@ -393,6 +393,15 @@ $check3='checked';
 		  	</td>
 		</tr>
         <tr>
+				<?php
+						 	$_POST[conSinBanco]='';
+							$sqlrRegalias = "SELECT terceros FROM tesoingresos WHERE codigo='".$_POST[dcoding][0]."'";
+							$resRegalias = mysql_query($sqlrRegalias,$linkbd);
+							$rowRegalias =mysql_fetch_row($resRegalias);
+							if($rowRegalias[0] == 'normal' || $rowRegalias[0] == 1 || $rowRegalias[0] == '' || $rowRegalias[0] == 'sgp')
+							{
+								$_POST[conSinBanco]='SI';
+								?>
          	<td style="width:10%;" class="saludo1">Recaudado:</td>
          	<td colspan="3"> 
          		<select id="banco" name="banco" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)">
@@ -423,6 +432,35 @@ $check3='checked';
        		<td colspan="4"> 
        			<input type="text" id="nbanco" name="nbanco" style="width:100%;" value="<?php echo $_POST[nbanco]?>" readonly>
           	</td>
+						<?php
+						}
+						else
+						{
+							$_POST[conSinBanco]='NO';
+							if($rowRegalias[0] == 'sgr')
+							{
+								$regalias = "SISTEMA GENERAL DE REGALIAS";
+							}
+							elseif($rowRegalias[0] == 'SGP')
+							{
+								$regalias = "SISTEMA GENERAL DE PARTICIPACION";
+							}
+							elseif($rowRegalias[0] == 'salud')
+							{
+								$regalias = "SALUD SSF";
+							}
+							elseif($rowRegalias[0] == 'educacion')
+							{
+								$regalias = "EDUCACION SSF";
+							}
+							?>
+							<td class="saludo1">Recaudo: </td>
+							<td colspan="7"> 
+							<input type="text" id="regalias" value="<?php echo $regalias;?>" style="width:100%;" readonly>
+							</td>
+							<?php
+						}
+						?>
         </tr>
       	<tr>
        	 	<td style="width:10%;" class="saludo1">Concepto Recaudo:</td>
@@ -777,9 +815,9 @@ $sqlr="delete from comprobante_det where id_comp='14 $_POST[idcomp]'";
 	$sqlr="insert into tesorecaudotransferencia_det (id_recaudo,ingreso,valor,estado) values($consec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'$_POST[estadoc]')";	  
 	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

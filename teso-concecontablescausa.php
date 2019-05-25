@@ -464,7 +464,6 @@ if(!$_POST[oculto])
 			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x],$fecha);
 			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		  $sqlr="insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','".$_POST[dcuentas][$x]."','".$_POST[dccs][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','4','$fechaf')";
-		  echo $sqlr;
 		  $res=mysql_query($sqlr,$linkbd);
 		 }
 		 }	

@@ -95,11 +95,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		 var id=e.id;
 		 var check=e.checked;
 		 if(id=='terceros'){
-			 document.form2.regalias.checked=false;
+			document.getElementById('terceros').value=1;
 		 }else{
 			 document.form2.terceros.checked=false;
 		 }
-		 var x = document.getElementById("tipop").value;
+		 document.getElementById('oculto').value='6';
 		 document.form2.submit();
 	 }
 </script>
@@ -202,14 +202,16 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		
  			if(($_POST[oculto]!="2")&&($_POST[oculto]!="6")&&($_POST[oculto]!="7")){	
  		 		$linkbd=conectar_bd();
-		 		$sqlr="select *from tesoingresos where tesoingresos.codigo='$_POST[codigo]' ";
+				$sqlr="select *from tesoingresos where tesoingresos.codigo='$_POST[codigo]' ";
  				$cont=0;
  				$resp = mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($resp)){	 
 					$_POST[codigo]=$row[0];
 				 	$_POST[nombre]=$row[1]; 	
 				 	$_POST[tipo]=$row[2];
-				 	$_POST[terceros]=$row[4];
+					$_POST[terceros]=$row[4];
+					if($_POST[terceros] != '1')
+						$_POST[regalias] = $row[4];
 				}	 
 			}
 
@@ -349,13 +351,27 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								<label for="terceros" id="t1" ></label
 						</div>
 					</td>
-			        <td  style="width:10%;" class="saludo1">Regalias:</td> 
-					<td> 
-						<div class="c1">
-							<input type="checkbox" id="regalias" name="regalias"  onChange="validafinalizar(this)" <?php if($_POST[terceros]=="R"){echo "checked"; }?> />
-							<label for="regalias" id="t1" ></label>
-						</div>
+			        <td  style="width:10%;" class="saludo1"></td>
+					<td>
+						<?php 
+							if($_POST[terceros]=="1")
+							{
+								$habilitado = "disabled";
+							}
+							else
+							{
+								$habilitado = "";
+							}
+						?>
+			        	<select name="regalias" id="regalias" onChange="validar()" <?php echo $habilitado ?>>
+							<option value="normal" <?php if($_POST[regalias]=='normal') echo "SELECTED"?>>Normal</option>
+				  			<option value="sgr" <?php if($_POST[regalias]=='sgr') echo "SELECTED"?>>SGR</option>
+							<option value="sgp" <?php if($_POST[regalias]=='sgp') echo "SELECTED"?>>SGP</option>
+							<option value="salud" <?php if($_POST[regalias]=='salud') echo "SELECTED"?>>Salud ssf</option>
+							<option value="educacion" <?php if($_POST[regalias]=='educacion') echo "SELECTED"?>>Educacion ssf</option>
+						</select>
 					</td>
+					
 			    </tr> 
 			</table>
 	   	<?php
@@ -633,9 +649,9 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						{
 							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='' where codigo = '$_POST[codigo]'";
 						}
-						if($_POST[regalias]!='')
+						if($_POST[regalias]!='normal')
 						{
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='R' where codigo = '$_POST[codigo]'";
+							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$_POST[regalias]' where codigo = '$_POST[codigo]'";
 						}
 						
 					 	//echo "sqlr:".$sqlr;

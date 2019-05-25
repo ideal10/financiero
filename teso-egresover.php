@@ -229,7 +229,10 @@
                     $consec=$r[0];	  
                     $_POST[rp]=$r[4];
                     $_POST[estado]=$r[13];                    
-                    $_POST[estadoc]=$r[3];
+					$_POST[estadoc]=$r[3];
+					$_POST[medioDePago]	= $r[19];
+					if($_POST[medioDePago]=='')
+						$_POST[medioDePago] = '-1';
                 }
                 ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
                 $fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
@@ -257,7 +260,10 @@
 	 					$_POST[iva]=$r[15];
 	 		 			$_POST[vigencia]=$r[3]; 		
 	 		 			$_POST[estado]=$r[13];
-			  		  	$_POST[estadoc]=$r[13];
+						$_POST[estadoc]=$r[13];
+						$_POST[medioDePago]	= $r[19];
+						if($_POST[medioDePago]=='')
+							$_POST[medioDePago] = '-1';
 					}
 			 		$nresul=buscaregistro($_POST[rp],$_POST[vigencia]);
 			  		$_POST[cdp]=$nresul;
@@ -320,9 +326,14 @@
        							</td>
 	  							<td class="saludo1" style="width:3.1cm;">Fecha: </td>
         						<td style="width:10%;"><input type="text" name="fecha" value="<?php echo $_POST[fecha]?>" style='width:100%' id="fc_1198971545"  readonly></td>
-	  							<td class="saludo1" style="width:3cm;">Vigencia: </td>
+	  							<td class="saludo1" style="width:3cm;">Medio de pago: </td>
         						<td style="width:17%;">
-                                	<input type="text" name="vigencia" value="<?php echo $_POST[vigencia]?>" style='width:50%' readonly>
+									<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" disabled style="width:80%">
+										<option value="-1" <?php if(($_POST[medioDePago]=='-1')) echo "SELECTED"; ?>>Seleccione...</option>
+         								<option value="1" <?php if(($_POST[medioDePago]=='1')) echo "SELECTED"; ?>>Con SF</option>
+          								<option value="2" <?php if($_POST[medioDePago]=='2') echo "SELECTED"; ?>>Sin SF</option>
+        							</select>
+                                	<input type="hidden" name="vigencia" value="<?php echo $_POST[vigencia]?>" style='width:50%' readonly>
         							<input type="hidden" name="estadoc" value="<?php echo $_POST[estadoc]?>" > 
                                     <input type="hidden" name="estado" value="<?php echo $_POST[estado]?>" > 
                                	</td>

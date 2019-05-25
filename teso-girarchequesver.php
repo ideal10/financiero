@@ -213,6 +213,8 @@ document.form2.submit();
 					$_POST[cb]=$r[12];
 		  			$_POST[transferencia]=$r[12];
 					$_POST[fecha]=$r[3];
+					$_POST[codingreso] = $r[15];
+					$_POST[ningreso] = buscaingreso($r[15]);
 	 			}
 				ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
 				$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
@@ -248,7 +250,12 @@ document.form2.submit();
                     $_POST[retenciones]=$row[12];
                     $_POST[totaldes]=number_format($_POST[retenciones],2);
                     $_POST[valorpagar]=$_POST[valororden]-$_POST[retenciones];
-                    $_POST[bop]="";
+					$_POST[bop]="";
+					
+					$_POST[medioDePago] = $row[19];
+						if($_POST[medioDePago] == '')
+							$_POST[medioDePago] = '-1';
+					
                 }
                 else
                 {
@@ -283,16 +290,34 @@ document.form2.submit();
                            	</td>
        	  					<td class="saludo1" style="width:2.7cm;">Fecha: </td>
         					<td style="width:12%"><input type="text" id="fc_1198971545" name="fecha"  value="<?php echo $_POST[fecha]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"></a></td>
-       						<td class="saludo1" style="width:2.8cm;">Forma de Pago:</td>
-       						<td style="width:15%">
-       							<select name="tipop" onChange="validar();" ="return tabular(event,this)" style="width:100%">
-       								<option value="">Seleccione ...</option>
-				  					<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
-  				  					<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
-				  				</select>
-          					</td>
-                            <td rowspan="7" style="width:5%"></td>
-                           	<td rowspan="7" colspan="2" style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:center; background-size: 80% 80%"></td>
+							<?php
+								if($_POST[medioDePago]!='2')
+								{
+									?> 
+									<td class="saludo1" style="width:2.8cm;">Forma de Pago:</td>
+									<td style="width:15%">
+										<select name="tipop" onChange="validar();" ="return tabular(event,this)" style="width:100%">
+											<option value="">Seleccione ...</option>
+											<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
+											<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
+										</select>
+									</td>
+								<?php 
+								}
+								else
+								{
+									$_POST[tipop]='';
+									//echo "<td style='width:2.8cm;'></td><td style='width:14%'></td>";
+									?>
+									<td class="saludo1" style="width:10%">Ingreso:</td>
+									<td style="width:6%;">
+										<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST[codingreso]?>"  onKeyUp="return tabular(event,this)" onBlur="buscaing(event)" style="width:100%;" readonly>
+										<input type="hidden" value="0" name="bin">
+									</td>
+									<td><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST[ningreso]?>" style="width:100%;" readonly></td>
+									<?php 
+								}
+								?>
        					</tr>
 						<tr>
                         	<td class="saludo1">Estado:</td>
@@ -341,6 +366,7 @@ document.form2.submit();
                  ?>
                  </select>
 	 						</td>
+							 
                         </tr>
                         <tr>
       						<td class="saludo1">Tercero:</td>
@@ -351,7 +377,7 @@ document.form2.submit();
                      	</tr>
 						<tr>
                         	<td class="saludo1">Concepto:</td>
-							<td colspan="5"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#E6F7FF;color:#333;border-color:#ccc;" readonly><?php echo $_POST[concepto];?></textarea></td>
+							<td colspan="6"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#E6F7FF;color:#333;border-color:#ccc;" readonly><?php echo $_POST[concepto];?></textarea></td>
                      	</tr>
       					<?php
 	  						if($_POST[tipop]=='cheque')//**** if del cheques
@@ -607,8 +633,7 @@ document.form2.submit();
 				  //$_POST[dvalores][]=$row2[4];
 		 echo "
 		 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-		 	<td><input name='dcuentas[]' value='".$row2[2]."' type='hidden'>$row2[2]</td>
-			<td><input name='iva' id='iva' value='".$_POST[iva]."' type='hidden'>$_POST[iva]</td>
+		 	<td><input name='iva' id='iva' value='".$_POST[iva]."' type='hidden'><input name='dcuentas[]' value='".$row2[2]."' type='hidden'>$row2[2]</td>
 			<td><input name='dncuentas[]' value='".$nombre."' type='hidden' >$nombre</td>
 			<td><input name='drecursos[]' value='".$nfuente."' type='hidden' >$nfuente</td>
 			<td style='text-align:right;'><input name='dvalores[]' value='".$row2[4]."' type='hidden' readonly>$row2[4]</td>

@@ -638,25 +638,26 @@
 											$rst=mysql_query($sqlr,$linkbd);
 											$row1=mysql_fetch_assoc($rst);
 											if($row1['cuenta']!='' && $valordes>0)
-											{	
+											{
 												$sqlr3="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$tercero."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',".$valordes.",0,'1' ,'".$vigencia."')";
 												mysql_query($sqlr3,$linkbd);
 												$sqlr4="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','".$row1['cuenta']."','".$tercero."' ,'".$cc."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$vigencia."')";
 												mysql_query($sqlr4,$linkbd);
-													
-												$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='$rowdes[0]'"; 
-												$rs=mysql_query($sq,$linkbd);
-												while($rw1=mysql_fetch_row($rs))
+												if ($_POST[medioDePago]=='1')
 												{
-													$ideg=$_POST[idcomp];
-													//*** afectacion pptal DESCUENTOS
-													if($rw1[0]!='')
+													$sq="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='$rowdes[0]'"; 
+													$rs=mysql_query($sq,$linkbd);
+													while($rw1=mysql_fetch_row($rs))
 													{
-														$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rw1[0]."',$consec,$valordes,'$vigusu','orden')";
-														mysql_query($sql,$linkbd); 	
+														$ideg=$_POST[idcomp];
+														//*** afectacion pptal DESCUENTOS
+														if($rw1[0]!='')
+														{
+															$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rw1[0]."',$consec,$valordes,'$vigusu','orden')";
+															mysql_query($sql,$linkbd);
+														}
 													}
 												}
-												
 											}
 										}
 									}
