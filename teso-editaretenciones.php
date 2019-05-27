@@ -235,9 +235,9 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							$sqlr2="Select * from conceptoscontables  where modulo='4' and tipo='RI' and codigo ='".$row["conceptoingreso"]."' ";
 							$resp2 = mysql_query($sqlr2,$linkbd);
 							$row2 =mysql_fetch_assoc($resp2);
-							$sqlr3="Select * from conceptoscontables  where modulo='4' and tipo='SR' and codigo ='".$row["conceptosgr"]."' ";
-							$resp3 = mysql_query($sqlr3,$linkbd);
-							$row3 =mysql_fetch_assoc($resp3);
+							$sqlr4 = "Select * from conceptoscontables  where modulo='4' and tipo='SR' and codigo ='".$row["conceptosgr"]."' ";
+							$resp4 = mysql_query($sqlr4,$linkbd);
+							$row4 =mysql_fetch_assoc($resp4);
 				 			if($row["tipo"]=='C')
 							{
 								$_POST[dconceptocausa][$cont]=$row["conceptocausa"];
@@ -245,7 +245,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$_POST[dconceptoingreso][$cont]=$row["conceptoingreso"];
 								$_POST[dnconceptoingreso][$cont]=$row2["codigo"]." ".$row2["nombre"];
 								$_POST[conceptosgr][$cont]=$row["conceptosgr"];
-								$_POST[nconceptosgr][$cont]=$row3["codigo"]." ".$row3["nombre"];
+								$_POST[nconceptosgr][$cont]=$row4["codigo"]." ".$row4["nombre"];
 							  	$_POST[dvalores][$cont]=$row["porcentaje"];	
 							  	$_POST[tcuentas][$cont]='N';
 								$_POST[dcuentasp][$cont]=$row3["cuentapres"];
@@ -260,7 +260,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$_POST[cuentap]=$row3["cuentapres"];	 		  			 
 								$_POST[ncuentap]=buscacuentapres($row3["cuentapres"],1);
 								$_POST[conceptosgr]=$row["conceptosgr"];
-								$_POST[nconceptosgr]=$row3["codigo"]." ".$row3["nombre"];
+								$_POST[nconceptosgr]=$row4["codigo"]." ".$row4["nombre"];
 				 			}
 							$cont=$cont+1;
 		   				}
