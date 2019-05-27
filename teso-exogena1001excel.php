@@ -24,7 +24,8 @@
 	$xy=4;
 	while ($row = mysql_fetch_row($res)) 
 	{
-		if($row[0]!=5001 || $row[0]!=5055 || $row[0]!=5090 || $row[0]!=5091 || $row[0]!=5092 || $row[0]!=5093)
+		//echo $row[0]."<br>";
+		if($row[0] != '5001' && $row[0] != '5055' && $row[0] != '5090' && $row[0] != '5091' && $row[0] != '5092' && $row[0] != '5093')
 		{
 			$sqlrt="select * from terceros where cedulanit='$row[1]'";
 			$rest=mysql_query($sqlrt,$linkbd);
