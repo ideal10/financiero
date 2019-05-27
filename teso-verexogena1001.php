@@ -119,6 +119,14 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function excell1()
+			{
+				document.form2.action="teso-exogena1001excel1.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -129,7 +137,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
- 				<td colspan="3" class="cinta"><a onClick="location.href='teso-exogena1001.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaexogena1001.php'"><img src="imagenes/busca.png" title="Buscar" /></a><a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"/></a><a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><a class="mgbt" onClick="excell();"><img src="imagenes/excel.png" title="Exogena 1001" style='width:24px;height:24px;'></a><a href="teso-buscaexogena1001.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+ 				<td colspan="3" class="cinta"><a onClick="location.href='teso-exogena1001.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaexogena1001.php'"><img src="imagenes/busca.png" title="Buscar" /></a><a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"/></a><a class="mgbt" onClick="excell1();" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><a class="mgbt" onClick="excell();"><img src="imagenes/excel.png" title="Exogena 1001" style='width:24px;height:24px;'></a><a href="teso-buscaexogena1001.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
         	</tr>	
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -221,7 +229,7 @@
 					$Descriptor2 = fopen($namearch2,"w+"); 
 					fputs($Descriptor1,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 					//fputs($Descriptor2,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
-					fputs($Descriptor2,"Concepto;Tipo de documento;Número identificación del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Razón social informado;Dirección;Código dpto;Código mcp;País de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retención en la fuente practicada en renta;Retención en la fuente asumida en renta;Retención en la fuente practicada IVA régimen común;Retención en la fuente asumida  IVA régimen simplificado;Retención en la fuente practicada IVA no domiciliados;Retención en la fuente practicadas CREE;Retención en la fuente asumidas CREE\r\n");
+					fputs($Descriptor2,"Concepto;Tipo de documento;Nï¿½mero identificaciï¿½n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Razï¿½n social informado;Direcciï¿½n;Cï¿½digo dpto;Cï¿½digo mcp;Paï¿½s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenciï¿½n en la fuente practicada en renta;Retenciï¿½n en la fuente asumida en renta;Retenciï¿½n en la fuente practicada IVA rï¿½gimen comï¿½n;Retenciï¿½n en la fuente asumida  IVA rï¿½gimen simplificado;Retenciï¿½n en la fuente practicada IVA no domiciliados;Retenciï¿½n en la fuente practicadas CREE;Retenciï¿½n en la fuente asumidas CREE\r\n");
 					echo "
 					<table class='inicio' align='center' >
 					<tr><td colspan='11' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -280,7 +288,7 @@
 							$sqlr="delete from exogena_det where id_exo=$_POST[idexo]";
 							mysql_query($sqlr,$linkbd);
 	 						echo"<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-	 						$conta=count($_POST[conexogena]);
+	 						$conta=count($_POST[egresos]);
 	 						for($x=0;$x<$conta;$x++)
 	 						{
 	  							$sqlr="insert into exogena_det (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($_POST[idexo],'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."')";
@@ -296,7 +304,7 @@
 		 							$rest=mysql_query($sqlrt,$linkbd);
 		 							$rowt=mysql_fetch_row($rest);
 									fputs($Descriptor2,$row[0].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5].";".$rowt[6].";".$rowt[14].";".$rowt[15].";169;0;".$row[2].";0;0;".$row[3].";0;".$row[4].";0;0;0;0\r\n");
-		 							//***Concepto	Tipo de documento	Número identificación del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Razón social informado	Dirección	Código dpto.	Código mcp	País de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retención en la fuente practicada en renta 	 Retención en la fuente asumida en renta 	 Retención en la fuente practicada IVA régimen común 	 Retención en la fuente asumida  IVA régimen simplificado 	 Retención en la fuente practicada IVA no domiciliados 	" Retención en la fuente practicadas CREE "	" Retención en la fuente asumidas CREE "
+		 							//***Concepto	Tipo de documento	Nï¿½mero identificaciï¿½n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Razï¿½n social informado	Direcciï¿½n	Cï¿½digo dpto.	Cï¿½digo mcp	Paï¿½s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenciï¿½n en la fuente practicada en renta 	 Retenciï¿½n en la fuente asumida en renta 	 Retenciï¿½n en la fuente practicada IVA rï¿½gimen comï¿½n 	 Retenciï¿½n en la fuente asumida  IVA rï¿½gimen simplificado 	 Retenciï¿½n en la fuente practicada IVA no domiciliados 	" Retenciï¿½n en la fuente practicadas CREE "	" Retenciï¿½n en la fuente asumidas CREE "
 								}
 	   						}		 
 						}
