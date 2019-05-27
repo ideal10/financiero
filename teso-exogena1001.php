@@ -325,9 +325,9 @@
 					$namearch2="archivos/fmt1001_".$_POST[vigencias].".csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					$Descriptor2 = fopen($namearch2,"w+"); 
-					fputs($Descriptor1,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
+					fputs($Descriptor1,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;RETENCION EN LA FUENTE;RETE IVA;VALOR PAGO;CONCEPTO;ESTADO\r\n");
 					//fputs($Descriptor2,"CONCEPTO;TIPODOC;Doc Tercero;DV;FECHA;CHEQUE;VALOR;VALOR PAGO;CONCEPTO;ESTADO\r\n");
-					fputs($Descriptor2,"Concepto;Tipo de documento;Número identificación del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Razón social informado;Dirección;Código dpto;Código mcp;País de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retención en la fuente practicada en renta;Retención en la fuente asumida en renta;Retención en la fuente practicada IVA régimen común;Retención en la fuente asumida  IVA régimen simplificado;Retención en la fuente practicada IVA no domiciliados;Retención en la fuente practicadas CREE;Retención en la fuente asumidas CREE\r\n");
+					fputs($Descriptor2,"Concepto;Tipo de documento;Nï¿½mero identificaciï¿½n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Razï¿½n social informado;Direcciï¿½n;Cï¿½digo dpto;Cï¿½digo mcp;Paï¿½s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenciï¿½n en la fuente practicada en renta;Retenciï¿½n en la fuente asumida en renta;Retenciï¿½n en la fuente practicada IVA rï¿½gimen comï¿½n;Retenciï¿½n en la fuente asumida  IVA rï¿½gimen simplificado;Retenciï¿½n en la fuente practicada IVA no domiciliados;Retenciï¿½n en la fuente practicadas CREE;Retenciï¿½n en la fuente asumidas CREE\r\n");
 					echo "
 					<table class='inicio' align='center' >
 						<tr><td colspan='11' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -381,7 +381,7 @@
 						$aux=$iter;
 						$iter=$iter2;
 						$iter2=$aux;
-  						fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
+  						fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
  					}
  					while ($row2 =mysql_fetch_row($resp2)) 
  					{
@@ -404,7 +404,7 @@
 					    $aux=$iter;
 					    $iter=$iter2;
 					    $iter2=$aux;
-  						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row[5],2,".","").";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
+  						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
 					}
 					while ($row3 =mysql_fetch_row($resp3)) 
 					{
@@ -427,7 +427,7 @@
 						$aux=$iter;
 						$iter=$iter2;
 						$iter2=$aux;
-  						fputs($Descriptor1,$row3[0].";".$row3[0].";".$row3[1].";".$ntr.";".$row3[10].";".$row3[3].";".number_format($row[5],2,".","").";".number_format($row3[5],2,".","").";".strtoupper("PAGO TERCEROS".$row3[7]).";".strtoupper($row3[9])."\r\n");
+  						fputs($Descriptor1,$row3[0].";".$row3[0].";".$row3[1].";".$ntr.";".$row3[10].";".$row3[3].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row3[5],2,".","").";".strtoupper("PAGO TERCEROS".$row3[7]).";".strtoupper($row3[9])."\r\n");
 					}
  					$valreteiva=0;
   					while ($row4 =mysql_fetch_row($resp4)) 
@@ -451,7 +451,7 @@
 						$aux=$iter;
 						$iter=$iter2;
 						$iter2=$aux;
-   						fputs($Descriptor1,$row4[0].";".$row4[0].";".$row4[1].";".$ntr.";".$row4[10].";".$row4[3].";".number_format($row4[5],2,".","").";".number_format($row4[5],2,".","").";".strtoupper("PAGO VIG ANTERIOR".$row4[7]).";".strtoupper($row4[9])."\r\n");
+   						fputs($Descriptor1,$row4[0].";".$row4[0].";".$row4[1].";".$ntr.";".$row4[10].";".$row4[3].";".number_format($row4[5],2,".","").";".$valret.";".$valretiva.";".number_format($row4[5],2,".","").";".strtoupper("PAGO VIG ANTERIOR".$row4[7]).";".strtoupper($row4[9])."\r\n");
  					}
  					fclose($Descriptor1);
  					echo"</table>";
@@ -486,7 +486,7 @@
 								$rowt=mysql_fetch_row($rest);
 								fputs($Descriptor2,$row[0].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5].";".$rowt[6].";".$rowt[14].";".$rowt[15].";169;0;".$row[2].";0;0;".$row[3].";0;".$row[4].";0;0;0;0\r\n");
 //fputs($Descriptor2,$row[1].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5]."; ".$rowt[6].";".$rowt[14]."; ".$rowt[15].";169;0;".$row[7].";0;0;".$row[8].";0;".$row[9].";0;0;0;0\r\n");
-								//***Concepto	Tipo de documento	Número identificación del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Razón social informado	Dirección	Código dpto.	Código mcp	País de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retención en la fuente practicada en renta 	 Retención en la fuente asumida en renta 	 Retención en la fuente practicada IVA régimen común 	 Retención en la fuente asumida  IVA régimen simplificado 	 Retención en la fuente practicada IVA no domiciliados 	" Retención en la fuente practicadas CREE "	" Retención en la fuente asumidas CREE "
+								//***Concepto	Tipo de documento	Nï¿½mero identificaciï¿½n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Razï¿½n social informado	Direcciï¿½n	Cï¿½digo dpto.	Cï¿½digo mcp	Paï¿½s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenciï¿½n en la fuente practicada en renta 	 Retenciï¿½n en la fuente asumida en renta 	 Retenciï¿½n en la fuente practicada IVA rï¿½gimen comï¿½n 	 Retenciï¿½n en la fuente asumida  IVA rï¿½gimen simplificado 	 Retenciï¿½n en la fuente practicada IVA no domiciliados 	" Retenciï¿½n en la fuente practicadas CREE "	" Retenciï¿½n en la fuente asumidas CREE "
 							}
 	   					}		 
 					}
