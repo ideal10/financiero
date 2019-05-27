@@ -71,6 +71,9 @@
 					if(isset($_GET['show'])){
 					      $crit1.="AND codigo NOT IN (01,02,03)";
 					  }
+					if(isset($_GET['medioDePago'])){
+						$crit1.=" AND terceros IN ('sgr','sgp','educacion','salud') ";
+					}
 					if ($_POST[nombre]!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";}
 					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1";
 					$resp = mysql_query($sqlr,$linkbd);
