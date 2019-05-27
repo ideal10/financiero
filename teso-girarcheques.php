@@ -111,10 +111,6 @@
 				}
 						
 					}
-
-					
-				
-				
 				
 			}
 			
@@ -360,6 +356,7 @@
 												<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
 												<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
 											</select>
+											<input type="hidden" id="codingreso" name="codingreso" value="" >
 										</td>
 										<td rowspan="7" colspan="2" style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:right; background-size: 90% 90%"></td>
 									<?php 
