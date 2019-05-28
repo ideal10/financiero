@@ -85,7 +85,6 @@
 	//echo "hola".$sqlrExogena;
 	while($row=mysql_fetch_row($resExogena))
   	{
-		//echo $row[0]." - ".$row[1]." - ".$row[2]." - ".$row[3]." - ".$row[4]." - ".$row[5]." - ".$row[6]."<br>";
 		$sqlrNomina = "select tipo,valor from humnomina_saludpension where id_nom>='$min' and id_nom<=$max and empleado='$row[0]'";
 		//echo $sqlrNomina."<br>";
 		$restNomina = mysql_query($sqlrNomina,$linkbd);

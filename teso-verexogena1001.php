@@ -128,6 +128,7 @@
 				document.form2.target="";
 			}
 		</script>
+		
 		<?php titlepag();?>
 	</head>
 	<body>
