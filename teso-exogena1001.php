@@ -308,7 +308,7 @@
 					//sacar el consecutivo 
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 					$sqlr="SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
-					$sqlr2="SELECT * FROM tesoegresosnomina WHERE tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and estado='S' order by tesoegresosnomina.id_egreso DESC";
+					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
 					$sqlr3="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_PAGO>-1 $crit5 $crit8 $crit11 AND YEAR(tesopagoterceros.fecha)='$_POST[vigencias]' and estado='S' order by tesopagoterceros.id_PAGO DESC";
 					$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 $crit6 $crit9 $crit12 AND YEAR(tesopagotercerosvigant.fecha)='$_POST[vigencias]' and estado='S' order by tesopagotercerosvigant.id_PAGO DESC";
 					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
@@ -385,26 +385,52 @@
  					}
  					while ($row2 =mysql_fetch_row($resp2)) 
  					{
-	 					$ntr=buscatercero($row2[11]);
-	 					echo "
-					   	<tr class='$iter'>
-						  <td ><input type='text' name='conexogena[]' value='5001' size='4'></td>
-						  <td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
-						  <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
-						  <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
-						  <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
-						  <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-						  <td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."</td>
-						  <td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
-						  <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
-						  <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
-						  <td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
-					  	</tr>";
-						$con+=1;
-					    $aux=$iter;
-					    $iter=$iter2;
-					    $iter2=$aux;
-  						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
+						 if($row2[18]=='01' || $row2[18]=='N')
+						 {
+							$ntr=buscatercero($row2[11]);
+							echo "
+							<tr class='$iter'>
+							<td ><input type='text' name='conexogena[]' value='5001' size='4'></td>
+							<td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
+							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
+							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
+							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
+							<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
+							<td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format(calculavalordevengado($row2[0]),2)."</td>
+							<td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
+							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
+							<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
+							<td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format(calculavalordevengado($row2[0]),2,".","").";".$row2[6].";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
+						 }
+						 else
+						 {
+							$ntr=buscatercero($row2[11]);
+							echo "
+							  <tr class='$iter'>
+							 <td ><input type='text' name='conexogena[]' value='5001' size='4'></td>
+							 <td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
+							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
+							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
+							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
+							 <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
+							 <td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."</td>
+							 <td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
+							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
+							 <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
+							 <td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
+							 </tr>";
+						   $con+=1;
+						   $aux=$iter;
+						   $iter=$iter2;
+						   $iter2=$aux;
+						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row2[5],2,".","").";".$row2[6].";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
+						 }
 					}
 					while ($row3 =mysql_fetch_row($resp3)) 
 					{
