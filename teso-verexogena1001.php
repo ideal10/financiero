@@ -119,15 +119,16 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function excell1()
+			function excell2276()
 			{
-				document.form2.action="teso-exogena1001excel1.php";
+				document.form2.action="teso-exogena2276excel.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
 			}
 		</script>
+		
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -137,7 +138,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
- 				<td colspan="3" class="cinta"><a onClick="location.href='teso-exogena1001.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaexogena1001.php'"><img src="imagenes/busca.png" title="Buscar" /></a><a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"/></a><a class="mgbt" onClick="excell1();" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><a class="mgbt" onClick="excell();"><img src="imagenes/excel.png" title="Exogena 1001" style='width:24px;height:24px;'></a><a href="teso-buscaexogena1001.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+ 				<td colspan="3" class="cinta"><a onClick="location.href='teso-exogena1001.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()" ><img src="imagenes/guarda.png" title="Guardar" /></a><a class="mgbt" onClick="location.href='teso-buscaexogena1001.php'"><img src="imagenes/busca.png" title="Buscar" /></a><a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"/></a><a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><a class="mgbt" onClick="excell();"><img src="imagenes/excel.png" title="Exogena 1001" style='width:24px;height:24px;'></a><a class="mgbt" onClick="excell2276();"><img src="imagenes/excel.png" title="Exogena 2276" style='width:24px;height:24px;'></a><a href="teso-buscaexogena1001.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
         	</tr>	
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -288,7 +289,7 @@
 							$sqlr="delete from exogena_det where id_exo=$_POST[idexo]";
 							mysql_query($sqlr,$linkbd);
 	 						echo"<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-	 						$conta=count($_POST[egresos]);
+	 						$conta=count($_POST[conexogena]);
 	 						for($x=0;$x<$conta;$x++)
 	 						{
 	  							$sqlr="insert into exogena_det (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($_POST[idexo],'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."')";
