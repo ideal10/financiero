@@ -4633,4 +4633,14 @@ function nombrefuncionario($codigo)
 		$row = mysql_fetch_row($res);
 		return iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[0]);
 	}
+	function calculavalordevengado($codigo)
+	{
+		global $linkbd;
+		$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo' and (tipo='01' or tipo='N')";
+		$res=mysql_query($sql,$linkbd);
+		$row = mysql_fetch_row($res);
+		if($row[0] < 1687297)
+			$row[0]=$row[0]+60170;
+		return $row[0];
+	}
 ?>
