@@ -1,4 +1,3 @@
-<?php //V 1001 20/12/16 ?> 
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -17,7 +16,9 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
+		<script>
 			function funordenar(var01)
 			{
 				if(document.getElementById(''+var01).value==0){document.getElementById(''+var01).value=1;}
@@ -29,26 +30,36 @@
 									document.getElementById('cel03').value=0
 									document.getElementById('cel04').value=0;
 									document.getElementById('cel05').value=0;
+									var cotar = document.getElementById('cel01').value
+									document.getElementById('celall').value=cotar+'0000';
 									break;
 					case 'cel02':	document.getElementById('cel01').value=0;
 									document.getElementById('cel03').value=0;
 									document.getElementById('cel04').value=0;
 									document.getElementById('cel05').value=0;
+									var cotar = document.getElementById('cel02').value
+									document.getElementById('celall').value='0'+cotar+'000';
 									break;
 					case 'cel03':	document.getElementById('cel01').value=0;
 									document.getElementById('cel02').value=0;
 									document.getElementById('cel04').value=0;
 									document.getElementById('cel05').value=0;
+									var cotar = document.getElementById('cel03').value
+									document.getElementById('celall').value='00'+cotar+'00';
 									break;
 					case 'cel04':	document.getElementById('cel01').value=0;
 									document.getElementById('cel02').value=0;
 									document.getElementById('cel03').value=0;
 									document.getElementById('cel05').value=0;
+									var cotar = document.getElementById('cel04').value
+									document.getElementById('celall').value='000'+cotar+'0';
 									break;
 					case 'cel05':	document.getElementById('cel01').value=0;
 									document.getElementById('cel02').value=0;
 									document.getElementById('cel03').value=0;
 									document.getElementById('cel04').value=0;
+									var cotar = document.getElementById('cel05').value
+									document.getElementById('celall').value='0000'+cotar;
 									break;
 				}
 				document.form2.submit();
@@ -61,40 +72,109 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function verUltimaPos(idcta, filas, filtro)
+			{
+				var scrtop = $('#divdet').scrollTop();
+				var altura = $('#divdet').height();
+				var numpag = $('#nummul').val();
+				var limreg = $('#numres').val();
+				var numcelt = document.getElementById('celall').value;
+				var fechaini = document.getElementById('fc_1198971545').value.replace(/\//gi,'');
+				var fechafin = document.getElementById('fc_1198971546').value.replace(/\//gi,'');
+				var filnum = document.getElementById('numero').value;
+				if((numpag<=0)||(numpag=="")){numpag=0;}
+				if((limreg==0)||(limreg=="")){limreg=10;}
+				numpag++;
+				location.href="hum-editadescuentosnom.php?idr=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro + "&numcelt=" + numcelt + "&feini="+ fechaini + "&fefin=" + fechafin +"&filnum=" + filnum;
+			}
 		</script>
-		<?php titlepag();?>
+		<?php
+			titlepag();
+			$scrtop=$_GET['scrtop'];
+			if($scrtop=="") {$scrtop=0;}
+			echo"<script> window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
+			$gidcta=$_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST[nombre]=$_GET['filtro'];}
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
 				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
-			</tr>	
+			</tr>
 		</table>
 		<form name="form2" method="post" action="hum-buscadescuentosnom.php">
-			<?php 
+			<?php
+				if($_GET[numpag]!="")
+				{
+					if($_POST[oculto]=='')
+					{
+						$_POST[numres]=$_GET[limreg];
+						$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
+						$_POST[nummul]=$_GET[numpag]-1;
+					}
+				}
+				else
+				{
+					if($_POST[nummul]=="")
+					{
+						$_POST[numres]=10;
+						$_POST[numpos]=0;
+						$_POST[nummul]=0;
+					}
+				}
 				if($_POST[oculto]=="")
 				{
-					$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;
-					$_POST[cel01]=2;
-					$_POST[cel02]=$_POST[cel03]=$_POST[cel04]=$_POST[cel05]=0;
+					if($_POST[celall]=="")
+					{
+						if($_GET[numcelt]=="")
+						{
+							$_POST[cel01]=2;
+							$_POST[cel02]=$_POST[cel03]=$_POST[cel04]=$_POST[cel05]=0;
+							$_POST[celall]='20000';
+						}
+						else
+						{
+							$_POST[celall]=$_GET[numcelt];
+							$_POST[cel01]=substr($_POST[celall],0,1);
+							$_POST[cel02]=substr($_POST[celall],1,1);
+							$_POST[cel03]=substr($_POST[celall],2,1);
+							$_POST[cel04]=substr($_POST[celall],3,1);
+							$_POST[cel05]=substr($_POST[celall],4,1);
+						}
+					}
+					if($_GET[feini]!="")
+					{
+						$_POST[fecha]=substr($_GET[feini],0,2) . '/' . substr($_GET[feini],2,2)  . '/' . substr($_GET[feini],4,4);
+						$_POST[fecha2]=substr($_GET[fefin],0,2) . '/' . substr($_GET[fefin],2,2)  . '/' . substr($_GET[fefin],4,4);
+					}
+					if($_GET[filnum]!=""){$_POST[numero]=$_GET[filnum];}
+					
 				}
+
 			?>
 			<table  class="inicio" align="center" >
 				<tr>
-					<td class="titulos" colspan="7">:. Buscar Descuentos de Nomina</td>
+					<td class="titulos" colspan="8">:. Buscar Descuentos de Nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:1.8cm;">CC/NIT:</td>
+					<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
+					<td style="width:10%;"><input type="search" name="fecha" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td class="tamano01" style="width:2.5cm;">Fecha Final:</td>
+					<td style="width:10%;"><input type="search" name="fecha2" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+					<td class="tamano01" style="width:1.8cm;">CC/NIT:</td>
 					<td style="width:8%;"><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style="width:100%;height:30px"></td>
-					<td class="saludo1" style="width:2.5cm;">Funcionario: </td>
+					<td class="tamano01" style="width:2.5cm;">Funcionario: </td>
 					<td  style="width:25%;"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:100%;height:30px"></td>
-                    <td class="saludo1" style="width:2.5cm;">Descripci&oacute;n: </td>
-					<td><input type="search" name="descrip" id="descrip" value="<?php echo $_POST[descrip];?>" style="width:100%;height:30px"></td>
+				</tr>
+				<tr>
+					<td class="tamano01" style="width:2.5cm;">Descripci&oacute;n: </td>
+					<td colspan="4"><input type="search" name="descrip" id="descrip" value="<?php echo $_POST[descrip];?>" style="width:100%;height:30px"></td>
 					<td style=" padding-bottom:5px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table> 
@@ -106,8 +186,9 @@
 			<input type="hidden" name="cel03" id="cel03" value="<?php echo $_POST[cel03];?>"/>
 			<input type="hidden" name="cel04" id="cel04" value="<?php echo $_POST[cel04];?>"/>
 			<input type="hidden" name="cel05" id="cel05" value="<?php echo $_POST[cel05];?>"/>
-			<input type="hidden" name="oculto" id="oculto" value="1">   
-			<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+			<input type="hidden" name="celall" id="celall" value="<?php echo $_POST[celall];?>"/>
+			<input type="hidden" name="oculto" id="oculto" value="1">
+			<div class="subpantallac5" style="height:62%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
 					if ($_POST[numero]!=""){$crit1=" AND empleado LIKE '%$_POST[numero]%'";}
 					else {$crit1="";}
@@ -115,6 +196,15 @@
 					else {$crit2="";}
 					if ($_POST[descrip]!=""){$crit3=" AND descripcion LIKE '%$_POST[descrip]%'";}
 					else {$crit3="";}
+					if ($_POST[fecha]!='')
+					{
+						$fech1=split("/",$_POST[fecha]);
+						$fech2=split("/",$_POST[fecha2]);
+						$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+						$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+						$crit4="AND fecha between '$f1' AND '$f2'";
+					}
+					else {$crit4="";}
 					if($_POST[cel01]==0){$cl01='titulos3';$ord01=$ico01="";}
 					else 
 					{
@@ -124,7 +214,7 @@
 							$ord01="ORDER BY id ASC";
 							$ico01="<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 						}
-						else 
+						else
 						{
 							$ord01="ORDER BY id DESC";
 							$ico01="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
@@ -190,13 +280,13 @@
 							$ico05="<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 						}
 					}
-					$sqlr="SELECT * FROM humvistadescuentos WHERE estado<>'' $crit1 $crit2 $crit3";
+					$sqlr="SELECT * FROM humvistadescuentos WHERE estado<>'' $crit1 $crit2 $crit3 $crit4";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 					else{$cond2="";}
-					$sqlr="SELECT * FROM humvistadescuentos WHERE estado<>'' $crit1 $crit2 $crit3 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
+					$sqlr="SELECT * FROM humvistadescuentos WHERE estado<>'' $crit1 $crit2 $crit3 $crit4 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
 					$con=1;
@@ -224,7 +314,7 @@
 					echo "
 					<table class='inicio' align='center' id='columns'>
 						<tr>
-							<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
@@ -236,7 +326,7 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='12'>Variables Encontradas: $_POST[numtop]</td></tr>
+						<tr><td colspan='11'>Variables Encontradas: $_POST[numtop]</td></tr>
 						<tr>
 							<th class='$cl01' style='width:8%;' onClick=\"funordenar('cel01');\">C&oacute;digo $ico01</th>
 							<th class='$cl02' onClick=\"funordenar('cel02');\">Descripci&oacute;n $ico02</th>
@@ -248,7 +338,6 @@
 							<th class='titulos3' style='width:8%;'>Cuotas Faltantes</th>
 							<th class='titulos3' style='width:8%;'>Total Cuotas</th>
 							<th class='titulos3' style='width:8%;'>Estado</th>
-							<th class='titulos3' style='text-align:center;width:5%;'>Anular</th>
 							<th class='titulos3' style='text-align:center;width:5%;'>Editar</th>
 						</tr>";	
 					$iter='saludo1a';
@@ -272,8 +361,17 @@
 						$nomdesc=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[1]);
 						$nemp=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[12]);
 						$fechar=date('d-m-Y',strtotime($row[3]));
+						if($gidcta!="")
+						{
+							if($gidcta==$row[0]){$estilo='background-color:#FF9';}
+							else{$estilo="";}
+						}
+						else{$estilo="";}
+						$idcta="$row[0]";
+						$numfil="$filas";
+						$filtro="$_POST[nombre]";
 						echo"
-						<tr class='$iter' onDblClick=\"location.href='hum-editadescuentosnom.php?idr=$row[0]'\" style='text-transform:uppercase; $estilo' id='$row[0]'>
+						<tr class='$iter' onDblClick=\"verUltimaPos('$idcta','$numfil','$filtro')\" style='text-transform:uppercase; $estilo' id='$row[0]'>
 							<td>$row[0]</td>
 							<td>$nomdesc</td>
 							<td>$row[4]</td>
@@ -284,8 +382,7 @@
 							<td>$cuotaf</td>
 							<td>$row[6]</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td style='text-align:center;'><a href='#'><img src='imagenes/anular.png'></a></td>
-							<td style='text-align:center;'><a href='hum-editadescuentosnom.php?idr=$row[0]'><img src='imagenes/b_edit.png'></a></td>
+							<td style='text-align:center;'><img src='imagenes/b_edit.png' class='icoop' onClick=\"verUltimaPos('$idcta','$numfil','$filtro')\"/></td>
 						</tr>";
 						$con+=1;
 						$aux=$iter;
