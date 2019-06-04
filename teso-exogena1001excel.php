@@ -1,6 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
-<?php 
-	
+<?php 	
 	require_once '/PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel 
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
@@ -54,12 +52,12 @@
 			->setCellValueExplicit ("K".$xy, utf8_encode($rowt[15]), PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("L".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("N".$xy, utf8_encode($row[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("N".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("P".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("Q".$xy, utf8_encode($row[3]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("S".$xy, utf8_encode($row[4]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("S".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING);
 			$xy++;
 		}
