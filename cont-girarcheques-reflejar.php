@@ -835,6 +835,7 @@ if($_POST[oculto]=='2')
 							$_POST[fechacausa]=$ro["fechainicial"];
 						}
 						$sqlr="select * from conceptoscontables_det where codigo='$rowp[0]' and modulo='3' and cc='$row2[3]' and tipo='P' and fechainicial='".$_POST[fechacausa]."'";
+						//echo $sqlr;
 						$resc = mysql_query($sqlr,$linkbd);
 						while($rowc=mysql_fetch_row($resc))
 						{
@@ -945,21 +946,20 @@ if($_POST[oculto]=='2')
 										{
 											$_POST[fechacausa]=$ro["fechainicial"];
 										} 
-										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-										//echo $sqlrc;
-										$resc=mysql_query($sqlrc,$linkbd);	  
-										while($rowc=mysql_fetch_row($resc))
+										$sqlrc12="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+										
+										$resc12=mysql_query($sqlrc12,$linkbd);	  
+										while($rowc12=mysql_fetch_row($resc12))
 										{
-											if($cc==$rowc[5])
+											if($cc==$rowc12[5])
 											{
-												if($rowc[3]=='N')
+												if($rowc12[3]=='N')
 												{
-													if($rowc[6]=='S')
+													if($rowc12[6]=='S')
 													{
 														if($row2[4]>0)
 														{
-															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$rowc[4]."','".$_POST[tercero]."' ,'".$row2[3]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$valopb.",'1' ,'".$_POST[vigencia2]."')";	
-																									
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$rowc12[4]."','".$_POST[tercero]."' ,'".$row2[3]."' , 'Ingreso ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$valopb.",'1' ,'".$_POST[vigencia2]."')";						
 															mysql_query($sqlr,$linkbd);
 														}
 													}  
