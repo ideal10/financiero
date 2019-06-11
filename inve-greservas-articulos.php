@@ -132,12 +132,12 @@
 						$codart="$row[3]$row[0]";
 						$unprinart=almconculta_um_principal($codart);
 						
-						$sqlcc="SELECT id_cc,nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
+						/*$sqlcc="SELECT id_cc,nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
 						$rescc=mysql_query($sqlcc,$linkbd);
 						while($rowcc = mysql_fetch_row($rescc))
-						{
+						{*/
 							$totalreserva=0;
-							$disponible=totalinventario1($codart,'',$rowcc[0]);
+							$disponible=totalinventario2($codart);
 							if($disponible>0)
 							{
 								echo"
@@ -153,7 +153,7 @@
 								$co=$co2;
 								$co2=$aux;
 							}
-						}
+						//}
   					}
  					echo"
 						</table>

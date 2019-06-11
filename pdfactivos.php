@@ -108,7 +108,7 @@ for ($x=0;$x< count($_POST[dclase]);$x++)
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35,5,'Nombre del Activo: ',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST[dnombre][$x])),0,100),'L',1,'L',1);
+	$pdf->Multicell(165,5,''.substr(ucwords(strtolower($_POST[dnombre][$x])),0,100),'L',1,'L',1);
 	$pdf->cell(0.2);  
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('Arial','B',10);
@@ -215,7 +215,7 @@ for ($x=0;$x< count($_POST[dclase]);$x++)
 	$pdf->SetFont('Arial','',10);
 	$pdf->cell(163.5,5,strtoupper($row[0]),'TL',1,'L',1);
 
-	$pdf->RoundedRect(10, 58 ,199 , 63, 2,'' );
+	$pdf->RoundedRect(10, 58 ,199 , 68, 2,'' );
 
 	$pdf->ln(32);
 	$pdf->SetFont('times','B',9);
@@ -225,10 +225,19 @@ for ($x=0;$x< count($_POST[dclase]);$x++)
 	$pdf->Line(112,$v,202,$v);
 	$v2=$pdf->gety();
 	$pdf->Cell(4,4,'',0,1,'C',false,0,0,false,'T','C');
-	$pdf->Cell(104,4,'ENCARGADO DE ACTIVOS FIJOS',0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(104,4,'ELABORO',0,1,'C',false,0,0,false,'T','C');
 	$pdf->SetY($v2);
 	$pdf->Cell(295,4,'',0,1,'C',false,0,0,false,'T','C');
-	$pdf->Cell(295,4,'REVISO CONTABILIDAD',0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(295,4,'REVISO',0,1,'C',false,0,0,false,'T','C');
+
+	$pdf->ln(20);
+	$pdf->SetFont('times','B',9);
+	$pdf->Cell(50);	
+	$v=$pdf->gety();
+	$pdf->Line(70,$v,150,$v);
+
+	$pdf->Cell(128,4,'',0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(200,4,'RESPONSABLE',0,1,'C',false,0,0,false,'T','C');
 
 	$pdf->SetFont('times','',10);
 	$pdf->cell(25);

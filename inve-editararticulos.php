@@ -85,7 +85,7 @@
 					document.form2.submit();
 				}
 				else{
-					despliegamodalm('visible','2','Faltan Información para poder Agregar');
+					despliegamodalm('visible','2','Faltan Informaciï¿½n para poder Agregar');
 				}
 			}
 
@@ -224,7 +224,8 @@
                     {
                         $_POST[nombre]=$row[1];
                         $_POST[estado]=$row[4];
-                        $_POST[codigo]=$row[0];
+						$_POST[codigo]=$row[0];
+						$_POST[codinterno]=$row[6];
                         $_POST[cuenta]=$row[2];
                         $_POST[ncuenta]=buscaproducto($row[2]);
                         $_POST[grupoinv]=$row[3];
@@ -324,7 +325,7 @@
        			</tr>
        			<tr>
         			<td class="saludo1">.: Nombre Articulo: </td>
-        			<td colspan="4"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+        			<td colspan="3"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
         			<td>
         				<span class="saludo1" style="position: absolute;width: 6.5%;margin-top: -4px;padding-top: 5px;">.: Activo:</span>
         				<select name="estado" id="estado" style="width: 30%;position: relative;float: right;">
@@ -332,6 +333,10 @@
           					<option value="N">NO</option>
         				</select> 
         			</td>
+					<td class="saludo1">.: Cod Interno:</td>
+					<td>
+						<input id="codinterno" name="codinterno" value="<?php echo $_POST[codinterno] ?>" readonly	>
+					</td>
        			</tr>           
       			<tr>
        				<td class="saludo1">.: Unidad de Medida:</td>
@@ -356,13 +361,13 @@
 		           	<td>			
 		           		<input type="checkbox" id="principal" name="principal" onclick="art_principal()" value="1">
         			</td>
-       				<td class="saludo1" >.: Factor de Conversión: </td>
+       				<td class="saludo1" >.: Factor de Conversion: </td>
         			<td >
                     	<input type="text" name="factor" id="factor" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="" style="width:100%; text-align:right;"/>
 		           	</td>
 	           	</tr>
 	           	<tr>
-		           	<td class="saludo1" >.: Código UNSPSC: </td>
+		           	<td class="saludo1" >.: Codigo UNSPSC: </td>
         			<td width="10%">
                     	<input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[cuenta]?>" style="width:86%; text-align:right;" onBlur="buscar()"/> <a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" class="icobut"></a>
 		           	</td>
@@ -463,11 +468,11 @@
 			<div class="subpantallac" style="height:76.5%; width:99.6%">
 				<table class="inicio">
 					<tr>
-				    	<td class="titulos" colspan="4">.:Detalle Artículos - Unidades de Medida</td>
+				    	<td class="titulos" colspan="4">.:Detalle Artï¿½culos - Unidades de Medida</td>
 				   	</tr>
 					<tr>
 				    	<td class="titulos2">Unidad de Medida</td>
-				    	<td class="titulos2">Factor de Conversión</td>
+				    	<td class="titulos2">Factor de Conversion</td>
 				    	<td class="titulos2">Principal</td>
 				        <td class="titulos2">
                         	<img src="imagenes/del.png" >
@@ -547,7 +552,7 @@
 						{
 							echo"
 							<script>
-								despliegamodalm('visible','2','Código Incorrecto');
+								despliegamodalm('visible','2','Cï¿½digo Incorrecto');
 								document.form2.ncuenta.value='';
 								document.form2.cuenta.value='';
 							</script>";
@@ -557,7 +562,7 @@
 					{
 						echo"
 						<script>
-							despliegamodalm('visible','2','Código Incorrecto');
+							despliegamodalm('visible','2','Cï¿½digo Incorrecto');
 							document.form2.ncuenta.value='';
 							document.form2.cuenta.value='';
 						</script>";
