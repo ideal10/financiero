@@ -38,6 +38,39 @@ session_start();
  	}
 </script>
 <script language="JavaScript1.2">
+	
+	//aqui inicia el codigo incrustado
+
+	function adelante()
+	{
+		var maximo=document.form2.maximo.value;
+		//alert(maximo);
+		var actual=document.form2.idcomp.value;
+		if(parseFloat(maximo)>parseFloat(actual))
+		{
+			var idcta=parseFloat(document.form2.idcomp.value)+1;
+			location.href="teso-editarecaudotransferenciasgr.php?idrecaudo="+idcta;
+		}
+	}
+		
+	function atrasc()
+	{
+		var actual=document.form2.idcomp.value;
+		if(0<parseFloat(actual))
+		{
+			var idcta=document.form2.idcomp.value-1;
+			location.href="teso-editarecaudotransferenciasgr.php?idrecaudo="+idcta;
+		}
+	}
+	
+	function iratras()
+	{
+		var idcomp=document.form2.idcomp.value;
+		location.href="teso-buscarecaudotransferenciasgr.php?id="+idcomp;
+	}
+	
+	//aqui termina el codigo incrustado
+		
 	function validar()
 	{
 		document.form2.submit();
@@ -162,6 +195,7 @@ session_start();
                 <a href="teso-buscarecaudotransferenciasgr.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" /></a>
                 <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
                 <a href="#" onClick="pdf()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar" /></a>
+				<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
             </td>
         </tr>		  
     </table>
@@ -308,8 +342,17 @@ session_start();
                             <tr>
                                 <td style="width:10%;" class="saludo1" >No Recaudo:</td>
                                 <td style="width:10%;">
+									<a href="#" onClick="atrasc()">
+										<img src="imagenes/back.png" alt="anterior" align="absmiddle">
+									</a>
                                     <input name="idcomp" id="idcomp" type="text" value="<?php echo $_POST[idcomp]?>" style="width:65%;" onKeyUp="return tabular(event,this) "  readonly>
                                     <input name="ncomp" type="hidden" value="<?php echo $_POST[ncomp]?>">
+									<a href="#" onClick="adelante()">
+										<img src="imagenes/next.png" alt="siguiente" align="absmiddle">
+									</a>
+									<input type="hidden" value="a" name="atras" >
+									<input type="hidden" value="s" name="siguiente" >	
+									<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
         	                    </td>
                                 <td style="width:15%;">
                                     <input name="estadoc" type="hidden"  value="<?php echo $_POST[estadoc]?>" onKeyUp="return tabular(event,this) "  readonly>
@@ -461,9 +504,9 @@ session_start();
                                     </select>
                                 </td>
                                 <td class="saludo1" >Valor:</td>
-                                <td >
-                                    <input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" onKeyUp="return tabular(event,this)" style="width:60%;" >
-                                    <input  type="button" name="agregact" value="Agregar" onClick="agregardetalle()">	      
+                                <td style=" padding-bottom:15px">
+                                    <input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" onKeyUp="return tabular(event,this)" style="width:60%;" ><br><br>
+									<em class="botonflecha" onClick="agregardetalle()" name="agregact" value="" >Agregar</em>      
                                     <input type="hidden" value="0" name="agregadet">
                                 </td>
                             </tr>
