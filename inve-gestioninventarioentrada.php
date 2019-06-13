@@ -2797,7 +2797,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								</td>
 							</tr>
 						</table>";?>
-						<div class="tabs" style="height:56%">
+						<div class="tabs" style="height:53%">
                             <div class="tab">
                                 <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
                                 <label for="tab-1">Art&iacute;culos</label>
@@ -2853,7 +2853,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                             </tr>
                                         </table>
                     </div>
-                                    <div class="subpantallac" style="height:82%; overflow-x:hidden;">
+                                    <div class="subpantallac" style="height:77%; overflow-x:hidden;">
                                     <table class="inicio">
                                         <tr>
                                             <td class="titulos" colspan="9">Detalle Gesti&oacute;n Inventario - Entrada por Compra</td>
