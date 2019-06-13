@@ -233,7 +233,7 @@ $iter2='zebra2';
  {
  	$estilo='';
  	if($id==$row[0]){
- 		$estilo='background-color:#FF9';
+ 		$estilo='background-color:yellow';
  	}
 	$nter=buscatercero($row[7]);
 	if($row[10]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	}			  
