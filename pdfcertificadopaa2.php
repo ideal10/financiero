@@ -28,7 +28,7 @@ class PDF extends FPDF
 		     //Parte Izquierda
 
 		    $this->Image('imagenes/eng.jpg',18,10,25,25);
-		    $this->Image('imagenes/pais.jpg',175,10,25,25);
+		    $this->Image('imagenes/eng.jpg',175,10,25,25);
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
 			$this->Cell(0.1);

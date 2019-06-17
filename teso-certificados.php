@@ -175,7 +175,7 @@ document.form2.target="";
              <select name="vigencias" id="vigencias" 	>
       <option value="">Sel..</option>
 	  <?php	  
-      for($x=$vigusu;$x>=$vigusu-2;$x--)
+      for($x=$vigusu;$x>=$vigusu-5;$x--)
 	   {
 		 $i=$x;  
 		 echo "<option  value=$x ";

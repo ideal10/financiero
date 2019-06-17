@@ -67,14 +67,16 @@
  					$co='saludo1a';
  					$co2='saludo2';
 					$crit1="";
-                    $crit2="";
+					$crit2="";
+					if($_GET[tipoEntrada]!='')
+						$tipoEntrada = $_GET[tipoEntrada];
 					if ($_POST[codigo]!=""){$crit1="AND id LIKE '%$_POST[codigo]%'";}
                     if ($_POST[descripcion]!=""){$crit2="AND motivo LIKE '%$_POST[descripcion]%'";}
- 					$sqlr="SELECT id FROM almactoajusteent WHERE estado='A' AND valorsaldo>0 $crit1 $crit2";
+ 					$sqlr="SELECT consecutivo FROM almactoajusteent WHERE estado='A' AND valorsaldo>0 AND tipo_mov=$tipoEntrada $crit1 $crit2";
  					$resp=mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-					$sqlr="SELECT id,fecha,motivo,doctercero,nomtercero,valorsaldo FROM almactoajusteent WHERE estado='A'  AND valorsaldo>0 $crit1 $crit2 ORDER BY id ASC LIMIT $_POST[numpos],$_POST[numres]";
+					$sqlr="SELECT consecutivo,fecha,motivo,doctercero,nomtercero,valorsaldo FROM almactoajusteent WHERE estado='A' AND tipo_mov=$tipoEntrada AND valorsaldo>0 $crit1 $crit2 ORDER BY id ASC LIMIT $_POST[numpos],$_POST[numres]";
  					$resp=mysql_query($sqlr,$linkbd);
 
 					$numcontrol=$_POST[nummul]+1;

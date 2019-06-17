@@ -877,7 +877,7 @@
 												{
 													$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 													$totdiastri += $numdias;
-													if($i==$fechainiciocobro)
+													if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 														$numdias=$diascobro1;
 													if($vigcal>'2006' && $vigcal<'2017')
 													{
@@ -940,7 +940,7 @@
 												{
 													$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 													$totdiastri += $numdias;
-													if($i==$fechainiciocobro)
+													if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 														$numdias=$diascobro1;
 													if($vigcal<'2017')
 													{
@@ -995,7 +995,7 @@
 								{
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
-									if($i==$fechainiciocobro)
+									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 										$numdias=$diascobro1;
 									if($vigcal<'2017')
 									{

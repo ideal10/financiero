@@ -327,7 +327,6 @@ session_start();
                 $iter2=$aux;
 				$filas++;
            	}
-     	
 		if($_POST[excel]==1){
 		?>
 			<script>crearexcel();</script>

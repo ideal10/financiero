@@ -1,5 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
-<?php 
+<?php
+	ini_set('max_execution_time',3600);
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
@@ -176,17 +177,19 @@
 			$oculto=$_POST['oculto'];
 			if($_POST[oculto])
 			{	 
-				if($_POST[consolidado]=='1'){$critcons=" ";$_POST[cc]="";}
+				if($_POST[consolidado]=='1'){$critcons=" ";}
+				else{$critcons=" and comprobante_det.tipo_comp <> 19 ";}
 				if($_POST[consolidado]!='1')
 				{
-					$critcons="";
-					if($_POST[tipocc]=='N'){$critcons="";}
+					$critcons2="";
+					if($_POST[tipocc]=='N' ){$critcons2="";}
 					else
 					{
 						$sqlrcc="select id_cc from centrocosto where entidad='N'";
 						$rescc=mysql_query($sqlrcc,$linkbd);
-						while($rowcc=mysql_fetch_row($rescc)){$critcons.=" and comprobante_det.centrocosto <> '".$rowcc[0]."' ";}
- 					}	 
+						while($rowcc=mysql_fetch_row($rescc))
+						{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+					}	 
 				}
 	
 				if($_POST[cierre]=='1'){$critconscierre=" ";}
@@ -266,6 +269,17 @@
 					$pctasb["$row[0]"][2]=$row[1];
 					$pctasb["$row[0]"][3]=$row[2];
 				}
+				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
+				$resTipoComp=mysql_query($sqlrTipoComp,$linkbd);
+				$rowTipoComp =mysql_fetch_row($resTipoComp);
+				if($rowTipoComp[0]!='')
+				{
+					$tipo_comp = 102;
+				}
+				else
+				{
+					$tipo_comp = 7;
+				}
 				//**** SALDO INICIAL ***
 				$sqlr3="SELECT DISTINCT
 				SUBSTR(comprobante_det.cuenta,1,$tam),
@@ -277,13 +291,12 @@
 				AND comprobante_cab.estado = 1
 				AND (comprobante_det.valdebito > 0
 				OR comprobante_det.valcredito > 0)         
-				AND comprobante_det.tipo_comp = 102 
+				AND comprobante_det.tipo_comp = $tipo_comp 
 				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'   
 				AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons."
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 				$res=mysql_query($sqlr3,$linkbd);
-				//echo $sqlr3;z
 				while ($row =mysql_fetch_row($res)) 
 				{
 					$pctasb["$row[0]"][0]=$row[0];
@@ -309,13 +322,12 @@
 					AND comprobante_det.tipo_comp <> 102
 					AND comprobante_det.tipo_comp <> 104
 					AND comprobante_det.cuenta!=''
-					AND comprobante_det.tipo_comp <> 7  ".$critcons."  
+					AND comprobante_det.tipo_comp <> 7  $critcons   
 					AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
-					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
-					//echo $sqlr3;
 					$res=mysql_query($sqlr3,$linkbd);
 					//  sort($pctasb[]);
 					while ($row =mysql_fetch_row($res)) 

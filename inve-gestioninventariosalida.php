@@ -735,7 +735,7 @@
     	   						<select name='tipoentra' id='tipoentra' onChange='validar()'>
 									<option value='-1'>Seleccione ....</option>";
 						
-				$sqlr="Select * from almtipomov where tipom='$_POST[tipomov]' ORDER BY tipom, codigo";
+				$sqlr="Select * from almtipomov where tipom='$_POST[tipomov]' AND estado='S' ORDER BY tipom, codigo";
 				$resp = mysql_query($sqlr,$linkbd);
 				while($row =mysql_fetch_row($resp)) 
 				{

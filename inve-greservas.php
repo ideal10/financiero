@@ -137,6 +137,7 @@
 					$_POST[conarticulos]=0;
 					$_POST[codigo]=selconsecutivo('almreservas','codigo');
 				}
+
 			?>
     		<table class="inicio" align="center" >
                 <tr>
@@ -198,7 +199,7 @@
                                 while($row = mysql_fetch_row($result))
                                 {
                                     if($row[0]==$_POST[ccaux]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-                                   // else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+                                    else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
                                 }
                             ?>
 						</select>

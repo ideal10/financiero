@@ -200,14 +200,22 @@
  			?>
 			<table class="inicio" style="width:99.6%">
                 <tr >
-                    <td class="titulos" colspan="5">Liquidar Recaudos Transferencias</td>
+                    <td class="titulos" colspan="7">Liquidar Recaudos Transferencias</td>
                     <td class="cerrar" style="width:7%;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
                 </tr>
                 <tr>
-                    <td class="saludo1" style="width:4cm;" >N�mero Liquidaci�n:</td>
+                    <td class="saludo1" style="width:4cm;" >Numero Liquidacion:</td>
                     <td style="width:16%;"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" onKeyUp="return tabular(event,this)" style="width:80%;" readonly/></td>
                     <td class="saludo1" style="width:4cm;">Fecha:</td>
-                    <td style="width:35%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"/></a></td>
+                    <td style="width:15%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<a onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"/></a></td>
+					<td class="saludo1" style="width:3cm;">Medio de pago: </td>
+					<td style="width:14%;">
+						<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:80%">
+							<option value="1" <?php if(($_POST[medioDePago]=='1')) echo "SELECTED"; ?>>Con SF</option>
+							<option value="2" <?php if($_POST[medioDePago]=='2') echo "SELECTED"; ?>>Sin SF</option>         
+						</select>
+						<input type="hidden" name="vigencia"  value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" readonly/>
+					</td>
                     <td rowspan="6" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>
               	</tr>
                 <tr>
@@ -223,14 +231,14 @@
                 </tr>
                 <tr>
                     <td  class="saludo1">Concepto Recaudo:</td>
-                    <td colspan="3"><input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+                    <td colspan="5"><input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>" onKeyUp="return tabular(event,this)" style="width:95.8%;"/></td>
                 </tr>  
                 <tr>
                     <td  class="saludo1">NIT: </td>
                     <td ><input type="text" name="tercero" id="tercero" value="<?php echo $_POST[tercero]?>" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" style="width:80%;"/>&nbsp;<a onClick="despliegamodal2('visible','1');" title="Listado Contribuyentes"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a></td>
                     <td class="saludo1">Contribuyente:</td>
-                    <td>
-                        <input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly>
+                    <td colspan="3">
+                        <input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" onKeyUp="return tabular(event,this)" style="width:93%;" readonly>
                         <input type="hidden" value="0" name="bt">
                         <input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" >
                         <input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct]?>" >
@@ -243,7 +251,7 @@
                    		<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST[codingreso]?>"  onKeyUp="return tabular(event,this)" onBlur="buscaing(event)" style="width:80%;">&nbsp;<a onClick="despliegamodal2('visible','2');" title="Listado de Ingresos"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
                        	<input type="hidden" value="0" name="bin">
                   	</td> 
-                    <td colspan="2"><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST[ningreso]?>" style="width:100%;" readonly></td>
+                    <td colspan="4"><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST[ningreso]?>" style="width:94.6%;" readonly></td>
              	</tr>
                 <tr>
                		<td class="saludo1">Centro Costo:</td>
@@ -263,7 +271,7 @@
                     <td class="saludo1" >Valor:</td>
                     <td>
                     	<input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>"/>
-                        <input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valor','valorvl');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='text-align:right;' />
+                        <input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valor','valorvl');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='text-align:right; width:60%;' style=""/>
                    		<input type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" name="agregadet"/>
                   	</td>
               	</tr>
@@ -326,9 +334,9 @@
                         <td class="titulos2" style="width:5%;">Eliminar</td>
                   	</tr>
                     <input type='hidden' name='elimina' id='elimina'>
-					<?php 		
+					<?php
 						if ($_POST[oculto]=='3')
-		 				{ 
+		 				{
 		 					$posi=$_POST[elimina];
 							unset($_POST[dcoding][$posi]);	
 							unset($_POST[dncoding][$posi]);			 
@@ -336,7 +344,7 @@
 							$_POST[dcoding]= array_values($_POST[dcoding]); 		 
 							$_POST[dncoding]= array_values($_POST[dncoding]); 		 		 
 							$_POST[dvalores]= array_values($_POST[dvalores]); 		 		 		 		 		 
-						}	 
+						}
 						if ($_POST[agregadet]=='1')
 						{
 							$_POST[dcoding][]=$_POST[codingreso];
@@ -462,7 +470,7 @@
 	 						}
 						}	
 						//************ insercion de cabecera recaudos ************
-						$sqlr="insert into tesorecaudotransferencialiquidar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal, estado) values($idcomp,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S')";	  
+						$sqlr="insert into tesorecaudotransferencialiquidar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal, estado,medio_pago) values($idcomp,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[medioDePago]')";	  
 						mysql_query($sqlr,$linkbd);
 						$idrec=mysql_insert_id();
 						//************** insercion de consignaciones **************

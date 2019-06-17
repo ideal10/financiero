@@ -227,7 +227,7 @@
 						<select name='tipoentra' id='tipoentra' onChange='validar()'>
 							<option value='-1'>Seleccione ....</option>
 								<?php
-								$sqlr="SELECT * FROM almtipomov WHERE requiereacto='2' ORDER BY tipom, codigo";
+								$sqlr="SELECT * FROM almtipomov WHERE requiereacto='2' AND estado='S' ORDER BY tipom, codigo";
 								$resp = mysql_query($sqlr,$linkbd);
 								while($row =mysql_fetch_row($resp)) 
 								{

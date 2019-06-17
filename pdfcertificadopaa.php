@@ -121,8 +121,10 @@
 	$fila=mysql_fetch_row($res);
 	$nombrePerson=$fila[1];
 	$cargoPerson=$fila[0];
-	
-	$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[codigot]' ";
+	if($_POST[tipo]=='1')
+		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[codigot]' ";
+	else
+		$sql="SELECT codigosaprob,codplan FROM contrasolicitudpaa WHERE  codsolicitud='$_POST[solproyec]' ";
 	$res=mysql_query($sql,$linkbd);
 	$row=mysql_fetch_row($res);
 	$arregloplanes=explode("-",$row[1]);
