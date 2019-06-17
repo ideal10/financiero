@@ -895,8 +895,30 @@
           			<td class="saludo1" style="width:10%;">Fecha Registro:</td>
           			<td style="width:9%"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%"/>&nbsp;<img src="imagenes/calendario04.png" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut" /></td>
                     <input type="hidden" name="chacuerdo" value="1"/>
-		 			<td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-          			<td style="width:25%"><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>"/></td>
+		<!-- Uso de Javascript para convertir un text en textarea con un click -->
+					<script type="text/javascript">
+						function A(f)
+						{
+							var vis="none";
+							var visible="block";
+							f.nombre.style.display=vis;
+							f.tarea.style.display=visible;
+						}
+						function B(f)
+						{
+							var vis="block";
+							var visible="none";
+							f.nombre.style.display=vis;
+							f.tarea.style.display=visible;
+						}
+					</script>
+			 			<td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
+	          			<td style="width:25%; height: 90%;">
+	          				<input type="text" id="nombre" name="nombre" placeholder="haga click para ver descripción" style="width:100%;" onclick="A(this.form,this.value);" value="<?php echo $_POST[nombre]?>"/>
+	          				<textarea name="tarea" cols="20" rows="5" ondblclick="B(this.form,this.value);" style="display:none;width:100%" spry:sort=""><?php echo $_POST[nombre]?></textarea>
+	          			</td>
+  					</tr>
+  			<!-- Fin espacio de conversión text a textarea -->		
 	   				<td class="saludo1" style="width:14%">Tipo de Movimiento: </td>
           			<td style="width:14%">
                         <select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
@@ -904,7 +926,7 @@
                             <option value="1" <?php if($_POST[tipomov]=='1') echo "SELECTED"; ?>>1 - Entrada</option>
                             <option value="3" <?php if($_POST[tipomov]=='3') echo "SELECTED"; ?>>2 - Reversi&oacute;n de Entrada</option>
                         </select>
-       				</td>
+       																																																																																																																																				</td>
                     <input type="hidden" name="sw" id="sw" value="<?php echo $_POST[tipomov];?>"/>
 	   				<td style="width:7%"></td>
        			</tr>
