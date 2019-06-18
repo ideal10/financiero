@@ -583,7 +583,8 @@
 						$cuentavigencias=1;
 					}
                     while($r=mysql_fetch_row($res))
-                    {		
+                    {
+						$totalintereses=0;
 						$sql="SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo='$idacuerdopre[0]' and vigencia='$r[0]'";
 						$rst=mysql_query($sql,$linkbd);
 						if(!mysql_fetch_row($rst))

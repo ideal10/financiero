@@ -869,7 +869,7 @@ $('#tot').val('000');
 	
 		for ($i=0; $i < count($vecotorNombre); $i++) { 
 		
-			if (!buscarCc($vecotorCc[$i])) {
+			if (buscarCc($vecotorCc[$i])) {
 				$sqlr="INSERT into tesopredios (cedulacatastral,ord,tot,e,d,documento,nombrepropietario,direccion,ha,met2,areacon,avaluo,vigencia,estado,tipopredio,estratos) values ('$_POST[catastral]','$vectorOrd[$i]','$_POST[tot]','','$vectorTipoDoc[$i]','$vecotorCc[$i]','$vecotorNombre[$i]','$_POST[direccion]','$_POST[ha]','$_POST[mt2]','$_POST[areac]',$_POST[avaluo],'$vigusu','S','$_POST[tipop]','$_POST[rangos]$_POST[estrato]')";
 				mysql_query($sqlr,$linkbd);
 				$sqlr="UPDATE tesoprediosavaluos SET areacon='$_POST[areac]' WHERE codigocatastral='$_POST[catastral]' AND vigencia='$vigusu'";

@@ -675,7 +675,7 @@
 						}	
 						while($r=mysql_fetch_row($res))
 						{
-							
+							$totalintereses=0;
 							$sql="SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo='$idacuerdopre[0]' and vigencia='$r[0]'";
 							$rst=mysql_query($sql,$linkbd);
 							if(!mysql_fetch_row($rst))
@@ -874,7 +874,6 @@
 							$res3=mysql_query($sqlr2,$linkbd);
 							while($r3=mysql_fetch_row($res3))
 							{
-
 								if($r3[5]>0 && $r3[5]<100)
 					 			{
 					  				if($r3[2]=='03')
@@ -1145,6 +1144,7 @@
 								$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
 							}
 							$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
+							//echo "$predial+$otros+$totalintereses-$descipred+$ipredial <br>";
 							$totalpagar=round($totalpredial- round($tdescuentos,0),0);
 						
 							$sqlrat="SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral='$r[1]' AND TB1.vigliquidada='$r[0]' AND TB2.estado='S'";
