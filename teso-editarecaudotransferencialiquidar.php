@@ -258,17 +258,18 @@ if($_POST[oculto]=="")
 		$p3=substr($row[2],8,2);
 		$_POST[fecha]=$p3."/".$p2."/".$p1;	
 		$_POST[cc]=$row[8];
-		$_POST[dcoding][$cont]=$row[13];			 
-		$_POST[banco]=$row[16];		 
+		$_POST[dcoding][$cont]=$row[14];			 
+		$_POST[banco]=$row[17];		 
 		$_POST[dnbanco]=buscatercero($row[4]);		 
-		$_POST[dncoding][$cont]=buscaingreso($row[13]);
+		$_POST[dncoding][$cont]=buscaingreso($row[14]);
 		$_POST[tercero]=$row[7];
 		$_POST[ntercero]=buscatercero($row[7]);
 		$_POST[concepto]=$row[6];
-		$total=$total+$row[15]; 
+		$total=$total+$row[16]; 
 		$_POST[totalc]=$total;
-		$_POST[dvalores][$cont]=$row[14];
-		$cont=$cont+1;		
+		$_POST[dvalores][$cont]=$row[15];
+		$_POST[medioDePago]=$row[11];
+		$cont=$cont+1;
 	}		
 	
 		
@@ -291,17 +292,18 @@ if($_POST[oculto]!='2')
 		$p3=substr($row[2],8,2);
 		$_POST[fecha]=$p3."/".$p2."/".$p1;	
 		$_POST[cc]=$row[8];
-		$_POST[dcoding][$cont]=$row[13];			 
-		$_POST[banco]=$row[16];		 
+		$_POST[dcoding][$cont]=$row[14];			 
+		$_POST[banco]=$row[17];		 
 		$_POST[dnbanco]=buscatercero($row[4]);		 
-		$_POST[dncoding][$cont]=buscaingreso($row[13]);
+		$_POST[dncoding][$cont]=buscaingreso($row[14]);
 		$_POST[tercero]=$row[7];
 		$_POST[ntercero]=buscatercero($row[7]);
 		$_POST[concepto]=$row[6];
-		$total=$total+$row[15]; 
+		$total=$total+$row[16]; 
 		$_POST[totalc]=$total;
-		$_POST[dvalores][$cont]=$row[14];
-		$cont=$cont+1;		
+		$_POST[dvalores][$cont]=$row[15];
+		$_POST[medioDePago]=$row[11];
+		$cont=$cont+1;
 	}	
 }
 switch($_POST[tabgroup1])
@@ -353,7 +355,7 @@ $check3='checked';
 
     <table class="inicio" align="center" >
     	<tr >
-        	<td class="titulos" colspan="9">Recaudos Transferencias</td>
+        	<td class="titulos" colspan="11">Recaudos Transferencias</td>
         	<td  class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
       	</tr>
       	<tr  >
@@ -388,7 +390,15 @@ $check3='checked';
          			<option value="1" <?php if($_POST[causacion]=='1') echo "SELECTED"; ?>>Si</option>
           			<option value="2" <?php if($_POST[causacion]=='2') echo "SELECTED"; ?>>No</option>         
         		</select>
-        	</td>         
+        	</td>
+			<td class="saludo1" style="width:3cm;">Medio de pago: </td>
+			<td style="width:14%;">
+				<select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:80%">
+					<option value="1" <?php if(($_POST[medioDePago]=='1')) echo "SELECTED"; ?>>Con SF</option>
+					<option value="2" <?php if($_POST[medioDePago]=='2') echo "SELECTED"; ?>>Sin SF</option>         
+				</select>
+				<input type="hidden" name="vigencia"  value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" readonly/>
+			</td>       
         </tr>
         <tr>
         	<td  class="saludo1">Concepto Recaudo:</td>
@@ -667,7 +677,7 @@ if($_POST[oculto]=='2')
 	mysql_query($sqlr,$linkbd);
 
 			  
-	$sqlr="insert into tesorecaudotransferencialiquidar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado) values($consec,$idcomp,'$fechaf',".$vigusu.",'$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S')";
+	$sqlr="insert into tesorecaudotransferencialiquidar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,medio_pago) values($consec,$idcomp,'$fechaf',".$vigusu.",'$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[medioDePago]')";
 	mysql_query($sqlr,$linkbd);
 	$idrec=mysql_insert_id();
 	//echo "Conc: $sqlr <br>";
