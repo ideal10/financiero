@@ -238,7 +238,7 @@
 			<table class="inicio" align="center" >
 				<tr>
 					<td class="titulos" colspan="10">.: Agregar Variable de Pago</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+					<td style="width:7%"><label class="boton02" onClick="location.href='hum-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">Codigo:</td>
@@ -331,8 +331,8 @@
 					<td><input type="text" name="ncuentap" id="ncuentap" value="<?php echo $_POST[ncuentap]?>" style="width:100%;" class="tamano02" readonly/></td>
 				<tr>
 					<td class="tamano01">CC:</td>
-					<td colspan="5">
-						<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" class="tamano02">
+					<td >
+						<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%">
 							<?php
 								$sqlr="select *from centrocosto where estado='S'";
 								$res=mysql_query($sqlr,$linkbd);
@@ -343,9 +343,10 @@
 								}
 							?>
 						</select>
-						<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
-						<input type="hidden" value="0" name="agregadet">
-					</td> 
+						
+					</td>
+					<td style="padding-bottom:5px"><em class="botonflecha" onClick="agregardetalle()">Agregar</em></td>
+					<input type="hidden" value="0" name="agregadet">
 				</tr>
 			</table>
 			<?php

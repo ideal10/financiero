@@ -334,7 +334,7 @@
 			<table class="inicio" align="center" >
 				<tr>
 					<td class="titulos" colspan="10">.: Agregar Variable de Pago</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+					<td style="width:7%"><label class="boton02" onClick="location.href='hum-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">Codigo:</td>
@@ -428,11 +428,11 @@
 				<tr><td colspan="6" class="titulos">Agregar Detalle Variable de Pago</td></tr>
 				<tr>
 					<td class="tamano01" style="width:15%;">Cuenta presupuestal: </td>
-					<td colspan="1"  valign="middle" style="width:15%;"><input type="text" id="cuentap" name="cuentap" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST[cuentap]?>" style="width:80%;" class="tamano02"/><input type="hidden" value="" name="bcp" id="bcp"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','2');"/></td>
+					<td style="width:15%;"><input type="text" id="cuentap" name="cuentap" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST[cuentap]?>" style="width:80%;" class="tamano02"/><input type="hidden" value="" name="bcp" id="bcp"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','2');"/></td>
 					<td><input type="text" name="ncuentap" id="ncuentap" value="<?php echo $_POST[ncuentap]?>" style="width:100%;" class="tamano02" readonly/></td>
 				<tr>
 					<td class="tamano01">CC:</td>
-					<td colspan="1">
+					<td>
 						<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%">
 							<?php
 								$sqlr="SELECT * FROM centrocosto WHERE estado='S' ORDER BY length(id_cc),id_cc ASC";
@@ -444,9 +444,9 @@
 								}
 							?>
 						</select>
-						<td style="padding-bottom:5px"><em class="botonflecha" onClick="agregardetalle()">agregar</em></td>
-						<input type="hidden" value="0" name="agregadet">
 					</td> 
+					<td style="padding-bottom:5px"><em class="botonflecha" onClick="agregardetalle()">Agregar</em></td>
+					<input type="hidden" value="0" name="agregadet">
 				</tr>
 			</table>
 			<?php
