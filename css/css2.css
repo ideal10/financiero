@@ -559,17 +559,17 @@ font-size:10px;
 padding-left:3px;
  border-radius: 1px;
 }
-.titulos{
+.titulos
+{
 	text-align:justify;
-background-color:#39C;
-background-image:url(../imagenes/barra-submenu.png);
-font-family:Verdana, Arial, Helvetica, sans-serif;
-font-size:11px;
-font-weight:bold;
-color:#fff;
-height:20px;
-padding-left:2px;    -moz-border-radius: 1px;
-    -webkit-border-radius: 1px;}
+	background-color:#39C;
+	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-size:11px;
+	font-weight:bold;
+	color:#fff;
+	height:24px;
+	padding-left:2px;
+}
 .menuskin{
 position:absolute;
 width:175px;
