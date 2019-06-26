@@ -144,7 +144,7 @@
 						}
 						if($_GET[idrecaudo]!='')
 						{
-							$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det   where	  tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";	
+							$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det   where	  tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";
 							$res=mysql_query($sqlr,$linkbd);
 							$cont=0;
 							$_POST[idcomp]=$_GET[idrecaudo];	
@@ -160,13 +160,13 @@
 							$_POST[cc]=$row[8];
 							$_POST[liquidacion]=$row[1];
 							$_POST[dcoding][$cont]=$row[14];			 
-							$_POST[banco]=$row[17];		 
+							$_POST[banco]=$row[4];		 
 							$_POST[dnbanco]=buscatercero($row[4]);		 
 							$_POST[dncoding][$cont]=buscaingreso($row[14]);
 							$_POST[tercero]=$row[7];
 							$_POST[ntercero]=buscatercero($row[7]);
 							$_POST[concepto]=$row[6];
-							$total=$total+$row[16]; 
+							$total=$total+$row[15]; 
 							$_POST[totalc]=$total;
 							$_POST[dvalores][$cont]=$row[15];
 							$_POST[estadoc]=$row[10];
@@ -189,7 +189,7 @@
 						}	
 						if($_GET[idrecaudo]!='')
 						{
-							$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";	
+							$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";
 							$res=mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($res)) 
 							{	
