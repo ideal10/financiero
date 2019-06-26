@@ -293,7 +293,7 @@
 				OR comprobante_det.valcredito > 0)         
 				AND comprobante_det.tipo_comp = $tipo_comp 
 				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'   
-				AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons."
+				AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons." ".$critcons2."
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 				$res=mysql_query($sqlr3,$linkbd);
