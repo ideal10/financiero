@@ -700,18 +700,13 @@ $check3='checked';
 			}
 		  }
 		  //************
-		  	if(substr($_POST[ddescuentos][$x],0,1)=='I')
-		  {
-		 $sqlr="select distinct tesorecaudos_det.ingreso from tesorecaudos, tesorecaudos_det where  tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo  ";
-		 $res=mysql_query($sqlr,$linkbd);		 
-		// 		  echo "<br> - ".$sqlr;
-		while ($row =mysql_fetch_row($res)) 
-	    {
-		 $sqlr="select *from  tesoingresos_det where codigo='$row[0]'  and vigencia=$vigusu ";
-		  $res2=mysql_query($sqlr,$linkbd);	
-		 // echo "<br>$row[0] - ".$sqlr;
-		  while($row2 =mysql_fetch_row($res2))
-		   {
+		if(substr($_POST[ddescuentos][$x],0,1)=='I')
+		{
+			$sqlr="select *from  tesoingresos_det where codigo='".substr($_POST[ddescuentos][$x],2,$tm-2)."'  and vigencia=$vigusu ";
+			$res2=mysql_query($sqlr,$linkbd);	
+			// echo "<br>$row[0] - ".$sqlr;
+			while($row2 =mysql_fetch_row($res2))
+			{
 				$sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and 	cuenta!='' order by fechainicial asc";
 				$re=mysql_query($sq,$linkbd);
 				while($ro=mysql_fetch_assoc($re))
@@ -720,25 +715,24 @@ $check3='checked';
 				}
 				$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
 				$res3=mysql_query($sqlr,$linkbd);	
-		  //echo "<br>$row2[1] - ".$sqlr;
-		   while($row3 =mysql_fetch_row($res3))
-		   {
-		   if(substr($row3[4],0,1)=='2')
-		    {
-		   $vpor=$row2[5];
-		   //$_POST[dtdescuentos][]='I';
-	   	   //$_POST[dvalores][]=$row[1]*($vpor/100);
-		   //$_POST[dfvalores][]=$row[1]*($vpor/100);		   
-		   //$_POST[ddescuentos][]=$row[0];
-		   $vcont=$row3[4];
-		   //$_POST[dndescuentos][]=buscaingreso($row[0]);
-		   //$totalpagar+=$row[1]*($vpor/100);		   
-		   //$nv=buscaingreso($row[0]);
-		  // echo "ing:$row3[4]";
+				//echo "<br>$row2[1] - ".$sqlr;
+				while($row3 =mysql_fetch_row($res3))
+				{
+					if(substr($row3[4],0,1)=='2')
+					{
+						$vpor=$row2[5];
+						//$_POST[dtdescuentos][]='I';
+						//$_POST[dvalores][]=$row[1]*($vpor/100);
+						//$_POST[dfvalores][]=$row[1]*($vpor/100);		   
+						//$_POST[ddescuentos][]=$row[0];
+						$vcont=$row3[4];
+						//$_POST[dndescuentos][]=buscaingreso($row[0]);
+						//$totalpagar+=$row[1]*($vpor/100);		   
+						//$nv=buscaingreso($row[0]);
+						// echo "ing:$row3[4]";
+					}
+				}
 			}
-		   }
-		  }
-		 }
 		}
 		//**********
 		 echo "<tr><td class='saludo2'><input name='dtdescuentos[]' value='".$_POST[dtdescuentos][$x]."' type='hidden'><input name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."' type='text' size='100' readonly><input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'></td><td class='saludo2'><input name='dcontable[]' value='".$vcont."' type='text' size='20' readonly></td><td class='saludo2'><input name='dfvalores[]' value='".$_POST[dfvalores][$x]."' type='text' size='20' readonly><input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'></td>";		
