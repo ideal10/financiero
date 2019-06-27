@@ -18,7 +18,7 @@
       ),
     );
 	// Agregar Informacion
-	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]'  GROUP BY TB2.codigocatastral";  
+	$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral,TB1.tot FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]'  GROUP BY TB2.codigocatastral";  
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=3;
 	ini_set('max_execution_time', 7200);
@@ -30,13 +30,19 @@
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
 		$resf=mysql_query($sqlrf,$linkbd);
 		$rowf = mysql_fetch_row($resf);
-		$sqlrtp="SELECT tasa FROM tesotarifaspredial WHERE vigencia='$_POST[vigencias]' AND tipo='$row[3]' AND estratos='$row[4]' ";
+		$sqlrtp="SELECT tasapredial FROM tesoliquidapredial WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
 		$restp=mysql_query($sqlrtp,$linkbd);
 		$rowtp = mysql_fetch_row($restp);
+		if($rowtp[0] == '')
+		{
+			$sqlrtp12="SELECT tasa FROM tesoprediosavaluos WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
+			$restp12=mysql_query($sqlrtp12,$linkbd);
+			$rowtp = mysql_fetch_row($restp12);
+		}
 		$valimp=$row[2]*($rowtp[0]/1000);
 		if ("$row[3]"=="urbano"){$tipre=2;}
 		if ("$row[3]"=="rural"){$tipre=1;}
-		$filbor="A".$xy.":W".$xy;
+		$filbor="A".$xy.":U".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
@@ -58,18 +64,16 @@
 		->setCellValueExplicit ("I".$xy, utf8_encode($row[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("J".$xy, utf8_encode($rowf[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("K".$xy, utf8_encode($rowf[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, utf8_encode($row[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, utf8_encode($rowf[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, utf8_encode($rowf[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, utf8_encode($row[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, utf8_encode($valimp), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("L".$xy, utf8_encode($row[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, utf8_encode($valimp), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, utf8_encode($row[5]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, utf8_encode($row[5]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, utf8_encode($tipre), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("V".$xy, utf8_encode($tipre), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("W".$xy, "1", PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("U".$xy, $row[6], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$xy++;
 	}
 	// Renombrar Hoja

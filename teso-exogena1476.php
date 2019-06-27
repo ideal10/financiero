@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -17,7 +16,11 @@
          <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
+			$(window).load(function () {
+				$('#cargando').hide();
+			});
 			function excell()
 			{
 				if (document.getElementById('vigencias').value!='')
@@ -33,6 +36,9 @@
 		<?php titlepag();?>
 	</head>
 	<body>
+		<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
+			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
+		</div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
@@ -134,10 +140,15 @@
 							$sqlrf="SELECT depto,mnpio FROM configbasica ";
 							$resf=mysql_query($sqlrf,$linkbd);
 							$rowf = mysql_fetch_row($resf);
-							$sqlrtp="SELECT tasa FROM tesoprediosavaluos WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
-							//echo $sqlrtp."<br>";
+							$sqlrtp="SELECT tasapredial FROM tesoliquidapredial WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
 							$restp=mysql_query($sqlrtp,$linkbd);
 							$rowtp = mysql_fetch_row($restp);
+							if($rowtp[0] == '')
+							{
+								$sqlrtp12="SELECT tasa FROM tesoprediosavaluos WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
+								$restp12=mysql_query($sqlrtp12,$linkbd);
+								$rowtp = mysql_fetch_row($restp12);
+							}
 							$valimp=$row[2]*($rowtp[0]/1000);
 							if ("$row[3]"=="urbano"){$tipre=2;}
 							if ("$row[3]"=="rural"){$tipre=1;}
