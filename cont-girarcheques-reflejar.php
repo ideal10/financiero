@@ -864,25 +864,29 @@ if($_POST[oculto]=='2')
 										$resdes=mysql_query($sqlr);
 										while($rowdes=mysql_fetch_assoc($resdes))
 										{	
-											if ($_POST[medioDePago]!='1' && $rowdes['terceros']!='1')
+											if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 											{
 												$codigoRetencion = $rowdes['conceptosgr'];
+												if($codigoRetencion == '')
+													continue;
 												$rest='SR';
+												$val2=100;
 											}
 											else
 											{
 												$codigoRetencion = $rowdes['conceptoingreso'];
 												$rest=substr($rowdes['tipoconce'],-2);
+												$val2=$rowdes['porcentaje'];
 											}
 											$valordes=0;
 											if($_POST[iva]>0 && $rowdes['terceros']==1)
 											{
-												$valordes=round(($row2[4]/$_POST[valororden])*($rowdes['porcentaje']/100)*$_POST[ddesvalores][$x],0);
+												$valordes=round(($row2[4]/$_POST[valororden])*($val2/100)*$_POST[ddesvalores][$x],0);
 												//$valordes=round(($rw['base']*$rowdes['retencion']/100)*($rowdes['porcentaje']/100),0);
 											}
 											else
 											{
-												$valordes=round(($row2[4]/$_POST[valororden])*($rowdes['porcentaje']/100)*$_POST[ddesvalores][$x],0);	
+												$valordes=round(($row2[4]/$_POST[valororden])*($val2/100)*$_POST[ddesvalores][$x],0);	
 											}	
 											$valopb-= $valordes; 
 											$cc=$_POST[cc];
