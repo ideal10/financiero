@@ -244,8 +244,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$_POST[dnconceptocausa][$cont]=$row1["codigo"]." ".$row1["nombre"];
 								$_POST[dconceptoingreso][$cont]=$row["conceptoingreso"];
 								$_POST[dnconceptoingreso][$cont]=$row2["codigo"]." ".$row2["nombre"];
-								$_POST[conceptosgr][$cont]=$row["conceptosgr"];
-								$_POST[nconceptosgr][$cont]=$row4["codigo"]." ".$row4["nombre"];
+								$_POST[dconceptosgr][$cont]=$row["conceptosgr"];
+								$_POST[dnconceptosgr][$cont]=$row4["codigo"]." ".$row4["nombre"];
 							  	$_POST[dvalores][$cont]=$row["porcentaje"];	
 							  	$_POST[tcuentas][$cont]='N';
 								$_POST[dcuentasp][$cont]=$row3["cuentapres"];
@@ -574,10 +574,6 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					</td>
 					<td></td>
 				</tr>
-				<?php 
-					if($_POST[terceros]!='1')
-					{
-				?>
 					<tr>
 						<td class="saludo1">Concepto Contable SGR:</td>
 						<td style="width:40%;" colspan="2">
@@ -603,9 +599,6 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						</td>
 						<td></td>
 					</tr>
-				<?php
-					}
-				?>
 				<tr>
 					<td class="saludo1">Cuenta presupuestal: </td>
           			<td valign="middle" style="width:10%;">
@@ -707,6 +700,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				<tr>
 					<td class="titulos2">Concepto Contable Causacion</td>
 					<td class="titulos2">Concepto Contable Ingreso</td>
+					<td class="titulos2">Concepto Contable SGR:</td>
 					<td class="titulos2">Cta Pres</td>
 					<td class="titulos2">Nombre Cta Pres</td>
 					<td class="titulos2">%</td>
@@ -791,6 +785,9 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						<input name='dconceptoingreso[]' value='".$_POST[dconceptoingreso][$x]."' type='hidden' style='width:100%;' readonly>
 						<input name='dconceptosgr[]' value='".$_POST[dconceptosgr][$x]."' type='hidden' style='width:100%;' readonly>
 						<input name='dnconceptoingreso[]' value='".$_POST[dnconceptoingreso][$x]."' type='text' style='width:100%;' readonly>
+					</td>
+					<td class='saludo2'style='width:20%;'>
+						<input name='dnconceptosgr[]' value='".$_POST[dnconceptosgr][$x]."' type='text' style='width:100%;' readonly>
 					</td>
 					<td class='saludo2' style='width:5%;'>
 						<input name='dcuentasp[]' value='".$_POST[dcuentasp][$x]."' type='text' style='width:100%;' onDblClick='llamarventanadeb(this,$x)' onBlur='buscacuentap()'>
