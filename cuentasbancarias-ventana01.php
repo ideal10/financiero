@@ -1,6 +1,3 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
 	require "comun.inc";
 	require"funciones.inc";
@@ -13,23 +10,20 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: SieS</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script> 
 			function ponprefijo(var01,var02,var03,var04,var05)
 			{
-   				parent.document.form2.banco.value =var01;
+				parent.document.form2.banco.value =var01;
 				parent.document.form2.nbanco.value =var02;
 				parent.document.form2.ter.value =var03;
 				parent.document.form2.cb.value =var04;
 				parent.document.form2.tcta.value =var05;
-				//parent.document.form2.orden.focus();	
-				//parent.document.form2.orden.select();
-				//parent.document.form2.iva.focus();
 				parent.despliegamodal2("hidden");
 				parent.document.form2.submit();
 			} 
@@ -37,8 +31,8 @@
 		<?php titlepag();?>
 	</head>
 	<body >
-  	<form action="" method="post" name="form2">
-    	<?php 
+	<form action="" method="post" name="form2">
+		<?php 
 			if($_POST[oculto]=="")
 			{
 				$_POST[numpos]=0;
@@ -47,16 +41,15 @@
 				$_POST[tipo]=$_GET[tipoc];
 			}
 		?>
-		<table  class="inicio" style="width:99.4%;">
-  			<tr >
-    			<td class="titulos" colspan="2">:. Buscar Cuentas Bancarias</td>
-				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden');" style="cursor:pointer;">Cerrar</a></td>
+		<table class="inicio" style="width:99.4%;">
+			<tr >
+				<td class="titulos" colspan="3">:. Buscar Cuentas Bancarias</td>
+				<td style="width:7%"><label class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</label></td>
 			</tr>
-      		<tr >
-        		<td style="width:4.5cm" class="saludo1">:. N&deg; Documento, Nombre o Razón Social:
-                	<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST[nombre]; ?>">
-                	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-              	</td>
+			<tr>
+        		<td style="width:4.5cm" class="tamano01">:. N&deg; Documento, Nombre o Razón Social:</td>
+				<td><input type="search" name="nombre" id="nombre" style="width:100%" value="<?php echo $_POST[nombre];?>" class="tamano02"/></td>
+				<td style="padding-bottom:5px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
        		</tr>                       
     	</table> 
     	<input type="hidden" name="oculto" id="oculto" value="1">
@@ -65,7 +58,7 @@
         <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
         <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
         <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-		<div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
+		<div class="subpantalla" style="height:85%; width:99%; overflow-x:hidden;">
 			<?php
 				$crit1="";
 				if ($_POST[nombre]!=""){$crit1="AND concat_ws(' ', TB2.tercero, TB1.razonsocial) LIKE '%$_POST[nombre]%'";}
@@ -145,7 +138,7 @@
 						else {$varcol='resaltar01';}
 					}
 					else{$varcol=$iter;}
-					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[2]','$row[1]','$row[5]', '$row[3]','$row[5]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[2]','$row[1]','$row[5]', '$row[3]','$row[5]')\" >
 					<td>$con2 $colval </td>
 					 	<td>$row[0]</td>
 					 	<td>$row[1]</td>

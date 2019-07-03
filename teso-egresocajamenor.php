@@ -1,192 +1,146 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
-require "conversor.php";
-require "validaciones.inc";
-session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	require"comun.inc";
+	require"funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+	session_start();
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
-<script>
-//************* ver reporte ************
-//***************************************
-function verep(idfac)
-{
-  document.form1.oculto.value=idfac;
-  document.form1.submit();
-  }
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
-</script>
-<script>
-function buscacta(e)
- {
-if (document.form2.cuenta.value!="")
-{
- document.form2.bc.value='1';
- document.form2.submit();
- }
- }
-</script>
-<script language="JavaScript1.2">
-function validar()
-{
-
-document.form2.submit();
-}
-</script>
-<script>
-function buscarp(e)
- {
-if (document.form2.rp.value!="")
-{
- document.form2.brp.value='1';
- document.form2.submit();
- }
- }
-</script>
-<script>
-function agregardetalle()
-{
-if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-{ 
-				document.form2.agregadet.value=1;
-	//			document.form2.chacuerdo.value=2;
-				document.form2.submit();
- }
- else {
- alert("Falta informacion para poder Agregar");
- }
-}
-</script>
-<script>
-function agregardetalled()
-{
-if(document.form2.retencion.value!="" &&  document.form2.vporcentaje.value!=""  )
-{ 
-				document.form2.agregadetdes.value=1;
-	//			document.form2.chacuerdo.value=2;
-				document.form2.submit();
- }
- else {
- alert("Falta informacion para poder Agregar");
- }
-}
-</script>
-<script>
-function eliminar(variable)
-{
-if (confirm("Esta Seguro de Eliminar"))
-  {
-document.form2.elimina.value=variable;
-//eli=document.getElementById(elimina);
-vvend=document.getElementById('elimina');
-//eli.value=elimina;
-vvend.value=variable;
-document.form2.submit();
-}
-}
-</script>
-<script>
-function eliminard(variable)
-{
-if (confirm("Esta Seguro de Eliminar"))
-  {
-document.form2.eliminad.value=variable;
-//eli=document.getElementById(elimina);
-vvend=document.getElementById('eliminad');
-//eli.value=elimina;
-vvend.value=variable;
-document.form2.submit();
-}
-}
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function guardar()
-{
-	valoracuerdo=document.form2.valorac2.value;
-	valortotal=document.form2.totalc.value;
-	tipegreso = document.form2.tipoegreso.value;
-	if(tipegreso == "apertura")
-	{
-		if(parseFloat(valoracuerdo) >= parseFloat(valortotal))
-		{
-			if (document.form2.fecha.value!='' && document.form2.detallegreso.value!='')
+<!DOCTYPE >
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+	<head>
+	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: SPID - Tesoreria</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
+		<script>
+			function validar(){document.form2.submit();}
+			function buscarp(e)
 			{
-				if (confirm("Esta Seguro de Guardar"))
+				if (document.form2.rp.value!="")
 				{
-					document.form2.oculto.value=2;
+					document.form2.brp.value='1';
 					document.form2.submit();
 				}
 			}
-			else
+			function agregardetalle()
 			{
-				alert('Faltan datos para completar el registro');
-				document.form2.fecha.focus();
-				document.form2.fecha.select();
+				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
+				{ 
+					document.form2.agregadet.value=1;
+					//document.form2.chacuerdo.value=2;
+					document.form2.submit();
+				 }
+				else {alert("Falta informacion para poder Agregar");}
 			}
-		}
-		else
-		{
-			alert('El valor del comprobante no debe ser mayor al acto administrativo');
-		}
-	}
-	else
-	{
-		if(parseFloat(valoracuerdo) == parseFloat(valortotal))
-		{
-			if (document.form2.fecha.value!='' && document.form2.detallegreso.value!='')
+			function agregardetalled()
 			{
-				if (confirm("Esta Seguro de Guardar"))
+				if(document.form2.retencion.value!="" &&  document.form2.vporcentaje.value!=""  )
+				{ 
+					document.form2.agregadetdes.value=1;
+					//document.form2.chacuerdo.value=2;
+					document.form2.submit();
+				}
+				else {alert("Falta informacion para poder Agregar");}
+			}
+			function eliminar(variable)
+			{
+				if (confirm("Esta Seguro de Eliminar"))
 				{
-					document.form2.oculto.value=2;
+					document.form2.elimina.value=variable;
+					//eli=document.getElementById(elimina);
+					vvend=document.getElementById('elimina');
+					//eli.value=elimina;
+					vvend.value=variable;
 					document.form2.submit();
 				}
 			}
-			else
+			function eliminard(variable)
 			{
-				alert('Faltan datos para completar el registro');
-				document.form2.fecha.focus();
-				document.form2.fecha.select();
+				if (confirm("Esta Seguro de Eliminar"))
+				{
+					document.form2.eliminad.value=variable;
+					//eli=document.getElementById(elimina);
+					vvend=document.getElementById('eliminad');
+					//eli.value=elimina;
+					vvend.value=variable;
+					document.form2.submit();
+				}
 			}
-		}
-		else
-		{
-			alert('El valor del comprobante no debe ser diferente al valor del reintegro');
-		}
-	}
+			function guardar()
+			{
+				valoracuerdo=document.form2.valorac2.value;
+				valortotal=document.form2.totalc.value;
+				tipegreso = document.form2.tipoegreso.value;
+				if(tipegreso == "apertura")
+				{
+					if(parseFloat(valoracuerdo) >= parseFloat(valortotal))
+					{
+						if (document.form2.fecha.value!='' && document.form2.detallegreso.value!='')
+						{
+							if (confirm("Esta Seguro de Guardar"))
+							{
+								document.form2.oculto.value=2;
+								document.form2.submit();
+							}
+						}
+						else
+						{
+							alert('Faltan datos para completar el registro');
+							document.form2.fecha.focus();
+							document.form2.fecha.select();
+						}
+					}
+					else
+					{
+						alert('El valor del comprobante no debe ser mayor al acto administrativo');
+					}
+				}
+				else
+				{
+					if(parseFloat(valoracuerdo) == parseFloat(valortotal))
+					{
+						if (document.form2.fecha.value!='' && document.form2.detallegreso.value!='')
+						{
+							if (confirm("Esta Seguro de Guardar"))
+							{
+								document.form2.oculto.value=2;
+								document.form2.submit();
+							}
+						}
+						else
+						{
+							alert('Faltan datos para completar el registro');
+							document.form2.fecha.focus();
+							document.form2.fecha.select();
+						}
+					}
+					else
+					{
+						alert('El valor del comprobante no debe ser diferente al valor del reintegro');
+					}
+				}
 	
-}
-function despliegamodal2(_valor,_num)
-{
-	document.getElementById("bgventanamodal2").style.visibility=_valor;
-	if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-	else 
-	{
-		switch(_num)
-		{
-			case '1':	document.getElementById('ventana2').src="ordenpago-ventana1.php?vigencia="+document.form2.vigencia.value;break;
-			case '2':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=C";break;
-			case '3':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=D";break;
-			case '4':	document.getElementById('ventana2').src="reversar-egreso.php?vigencia="+document.form2.vigencia.value;break;
-		}
-	}
-}
-function despliegamodalm(_valor,_tip,mensa,pregunta)
+			}
+			function despliegamodal2(_valor,_num)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				else 
+				{
+					switch(_num)
+					{
+						case '1':	document.getElementById('ventana2').src="ordenpago-ventana1.php?vigencia="+document.form2.vigencia.value;break;
+						case '2':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=C";break;
+						case '3':	document.getElementById('ventana2').src="cuentasbancarias-ventana01.php?tipoc=D";break;
+						case '4':	document.getElementById('ventana2').src="reversar-egreso.php?vigencia="+document.form2.vigencia.value;break;
+					}
+				}
+			}
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
@@ -206,32 +160,26 @@ function despliegamodalm(_valor,_tip,mensa,pregunta)
 				var _cons=document.getElementById('idcomp').value;
 				document.location.href = "teso-editaegresocajamenor.php?idegreso="+_cons;
 			}
-</script>
-<script>
-function calcularpago()
- {
-	//alert("dddadadad");
-	valorp=document.form2.valor.value;
-	document.form2.base.value=valorp-document.form2.iva.value;
-	descuentos=document.form2.totaldes.value;
-	valorc=valorp-descuentos;
-	document.form2.valorcheque.value=valorc;
-	document.form2.valoregreso.value=valorp;
-	document.form2.valorretencion.value=descuentos;	
-	  	document.form2.submit();
- }
-</script>
-<script>
-function pdf()
-{
-document.form2.action="pdfegresocajamenor.php";
-document.form2.target="_BLANK";
-document.form2.submit(); 
-document.form2.action="";
-document.form2.target="";
-}
-</script>
-<script >
+			function calcularpago()
+			{
+				//alert("dddadadad");
+				valorp=document.form2.valor.value;
+				document.form2.base.value=valorp-document.form2.iva.value;
+				descuentos=document.form2.totaldes.value;
+				valorc=valorp-descuentos;
+				document.form2.valorcheque.value=valorc;
+				document.form2.valoregreso.value=valorp;
+				document.form2.valorretencion.value=descuentos;	
+	  			document.form2.submit();
+			}
+			function pdf()
+			{
+				document.form2.action="pdfegresocajamenor.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
 function sumapagosant() 
 { 
 
@@ -314,11 +262,7 @@ if (document.form2.tercero.value!="")
  }
  }
 </script>
-<script src="css/programas.js"></script>
-<script src="css/calendario.js"></script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+
 <?php titlepag();?>
 </head>
 <body>
@@ -328,13 +272,7 @@ if (document.form2.tercero.value!="")
 	<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr class="cinta">
-		<td colspan="3" class="cinta">
-			<a href="teso-egresocajamenor.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" /></a> 
-			<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" /></a>
-			<a href="teso-buscaegresocajamenor.php" accesskey="b" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" border="0" /></a> 
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>  
-		</td>
+		<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-egresocajamenor.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='teso-buscaegresocajamenor.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png"title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-gestioncajamenor.php'" class="mgbt"/></td>
 	</tr>
 </table>
 <div id="bgventanamodalm" class="bgventanamodalm">
@@ -533,9 +471,9 @@ if(!$_POST[oculto])
 								if($i==$_POST[reintegro])
 								{
 										echo "SELECTED";
-										$_POST[valorac]=$row[3];
-										$_POST[valorac2]=$row[3];
-										$_POST[valorac]=number_format($_POST[valorac],2,'.',',');
+										$_POST[valorreintegro]=$row[3];
+										$_POST[valorreintegro2]=$row[3];
+										$_POST[valorreintegro]=number_format($_POST[valorreintegro],2,'.',',');
 								}
 								echo ">".$row[0]."-".$row[1]."</option>";	
 						}
@@ -544,8 +482,8 @@ if(!$_POST[oculto])
 						<td style='width:10%;' class='saludo1'>
 						<input type='hidden' value='1'>Valor Reintegro:</td>
 						<td style='width:10%;'>
-						<input name='valorac' type='text' value='$_POST[valorac]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' readonly>
-						<input type='hidden'  id='valorac2' name='valorac2' value='$_POST[valorac2]'>
+						<input name='valorreintegro' type='text' value='$_POST[valorreintegro]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' readonly>
+						<input type='hidden'  id='valorreintegro2' name='valorac2' value='$_POST[valorreintegro2]'>
 						</td>  
 						";	
 				}
@@ -598,7 +536,6 @@ if(!$_POST[oculto])
 						//echo $sqlc;
 						$resc = mysql_query($sqlc,$linkbd);
 						$rowc =mysql_fetch_row($resc);
-						//echo "cheque: ".$rowc[0];
 						if($rowc[0]==''){
 							
 						}else{
@@ -703,6 +640,7 @@ if(!$_POST[oculto])
 	  		<td style="width:15%;">
 	  			<input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>"  readonly> 
 	  			<input type="hidden" value="1" name="oculto">
+					<input type="hidden" name="escuentas" id="escuentas" value="<?php echo $_POST[escuentas];?>"/>
 	  		</td>
 	  	
 	  	</tr>
@@ -892,7 +830,6 @@ if(!$_POST[oculto])
         </script>
 	   </table></div>
 	  <?php
-	  //echo "oc:".$_POST[oculto];
 if($_POST[oculto]=='2')
 {
 	$linkbd=conectar_bd();
@@ -973,10 +910,11 @@ if($_POST[oculto]=='2')
 				$sqlr="update pptorp set saldo=saldo-".$_POST[valoregreso]." where consvigencia=".$_POST[rp]." and vigencia=".$vigusu;
 				$res=mysql_query($sqlr,$linkbd);
 			}
-			//*****
+			if($_POST[tipop]=='cheque'){$valtipo=$_POST[ncheque];}
+			else{$valtipo=$_POST[ntransfe];}
 			///*******INCIO DE TABLAS DE TESORERIA **************
 			//**** ENCABEZADO ORDEN DE PAGO
-			$sqlr="insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado) values($consec,'$fechaf',".$vigusu.",$_POST[rp],'$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro]',$_POST[banco],'$_POST[cc]','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[totalc],'$_POST[cuentapagar]','S')";
+			$sqlr="insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf',".$vigusu.",$_POST[rp],'$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]',$_POST[banco],'$_POST[cc]','$_POST[tercero]','$_POST[detallegreso]',$_POST[valorrp],$_POST[totalc],'$_POST[cuentapagar]','S','$_POST[tipop]','$valtipo')";
 			mysql_query($sqlr,$linkbd);
 			$idorden=mysql_insert_id();
 			//****** DETALLE ORDEN DE PAGO
@@ -992,7 +930,7 @@ if($_POST[oculto]=='2')
 						{
 		 					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 							//	 $e =mysql_error($respquery);
-		 					echo "Ocurri� el siguiente problema:<br>";
+		 					echo "Ocurrio el siguiente problema:<br>";
   	 					//echo htmlentities($e['message']);
   	 	 				echo "<pre>";
      					///echo htmlentities($e['sqltext']);
