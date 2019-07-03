@@ -99,8 +99,8 @@ EOD;
 	$pdf->SetTitle('Certificados');
 	$pdf->SetSubject('Certificado de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 101, 10);// set margins
-	$pdf->SetHeaderMargin(101);// set margins
+	$pdf->SetMargins(10, 48, 10);// set margins
+	$pdf->SetHeaderMargin(48);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
@@ -210,7 +210,7 @@ EOD;
 	$pdf->Cell(44,5,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	$pdf->ln(5); 
+	$pdf->ln(5);
  	for($x=0;$x<count($_POST[ddescuentos]);$x++)
 	{	
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
@@ -232,7 +232,7 @@ EOD;
 	}
 	$beneficiario=strtoupper($_POST[ntercero]).' CC/NIT '.$_POST[tercero];
 	
-	$sqlr="select *from  tesoparametros where estado='S'";
+	$sqlr="select *from tesoparametros where estado='S'";
 	$res=mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_row($res)){$teso=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[4]);}
 	$pdf->ln(32);
