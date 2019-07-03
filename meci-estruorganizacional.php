@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -11,10 +10,15 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Meci Calidad</title>
-        <script>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: Spid - Meci Calidad</title>
+		
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/programas.js"></script>
+		<script>
 			function despliegamodalm(_valor,_tip,mensa)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -38,16 +42,16 @@
 			{
 				var pesact=document.form2.tabgroup1.value;
 				switch(pesact)
-                {
-                    case "1":
+				{
+					case "1":
 						if(document.getElementById('vision').value=="Escribe aquí la Descripció de la Visión")
-				(document.getElementById('vision').value="");
-                        break;
-                    case "2":
+						{document.getElementById('vision').value="";}
+						break;
+					case "2":
 						if(document.getElementById('mision').value=="Escribe aquí la Descripció de la Visión")
-				(document.getElementById('mision').value="");
-                        break;
-                }
+						{document.getElementById('mision').value="";}
+						break;
+				}
 			}
 			function guardar()
 			{
@@ -55,23 +59,27 @@
 				var varver='N';
 				var nomgua='';
 				switch(pesact)
-                {
-                    case "1":
-						if((document.getElementById('vision').value!="Escribe aquí la Descripció de la Visión") &&(document.getElementById('vision').value!="") && (document.getElementById('vervia').value!="") && (document.getElementById('vervib').value!="") && (document.getElementById('fecvis').value!=""))
+				{
+					case "1":
+						if((document.getElementById('vision').value!="Escribe aquí la Descripción de la Visión") &&(document.getElementById('vision').value!="") && (document.getElementById('vervia').value!="") && (document.getElementById('vervib').value!="") && (document.getElementById('fecvis').value!=""))
 						{varver='S'; nomgua='la Visi\xf3n';}
-                        break;
-                    case "2":
-						if((document.getElementById('mision').value!="Escribe aquí la Descripció de la Visión") &&(document.getElementById('mision').value!="") && (document.getElementById('vermia').value!="") && (document.getElementById('vermib').value!="") && (document.getElementById('fecmis').value!=""))
+						break;
+					case "2":
+						if((document.getElementById('mision').value!="Escribe aquí la Descripción de la Visión") &&(document.getElementById('mision').value!="") && (document.getElementById('vermia').value!="") && (document.getElementById('vermib').value!="") && (document.getElementById('fecmis').value!=""))
 						{varver='S'; nomgua='la Misi\xf3n';}
-                        break;
-                    case "3":
+						break;
+					case "3":
 						if((document.getElementById('objgen').value!="") && (document.getElementById('veroba').value!="") && (document.getElementById('verobb').value!="") && (document.getElementById('fecobj').value!="")&&(document.getElementById('banobj').value!=0))
 						{varver='S';nomgua='los Objetivos'}
-                        break;
-                    case "4":
+						break;
+					case "4":
 						if(document.getElementById('banmlg').value!=0){varver='S'; nomgua='El Marco Legal'}
-                        break;
-                }
+						break;
+					case "5":
+						if((document.getElementById('policalidad').value!="Escribe aquí la Descripción de la Politica de Calidad") &&(document.getElementById('policalidad').value!="") && (document.getElementById('verpca').value!="") && (document.getElementById('verpcb').value!="") && (document.getElementById('fecpcl').value!=""))
+						{varver='S'; nomgua='la Politica de Calidad';}
+						break;
+				}
 				if(varver=='S'){if (confirm("Esta Seguro de Guardar "+nomgua)){document.form2.oculto.value="1";document.form2.submit();}}
 				else{despliegamodalm('visible','2','Falta informaci\xf3n para poder Guardar');}
 			}
@@ -79,19 +87,19 @@
 			{
 				var pesact=document.form2.tabgroup1.value;
 				switch(pesact)
-                {
-                    case "1":
+				{
+					case "1":
 						if (confirm("Desea crear una nueva Visi\xf3n")){document.form2.ocuvis.value="";document.form2.submit();}
-                        break;
-                    case "2":
+						break;
+					case "2":
 						if (confirm("Desea crear una nueva Misi\xf3n")){document.form2.ocumis.value="";document.form2.submit();}
-                        break;
-                    case "3":
+						break;
+					case "3":
 						if (confirm("Desea crear un nuevo Objetivo")){document.form2.ocuobj.value="";document.form2.submit();}
-                        break;
-                    case "4":
-                        break;
-                }
+						break;
+					case "4":
+						break;
+				}
 			}
 			function agregardetalle()
 			{
@@ -101,12 +109,12 @@
 					document.form2.agregadet.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar Objetivo');}
+				else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar Objetivo');}
 			}
 			function eliminar(variable)
 			{
 				if (confirm("Esta Seguro de Eliminar"))
-			 	{
+				{
 					document.getElementById('banobj').value=parseInt(document.getElementById('banobj').value)-1;
 					document.form2.elimina.value=variable;
 					document.getElementById('elimina').value=variable;
@@ -121,12 +129,12 @@
 					document.form2.agregamlg.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar Documento al Marco Legal');}	
+				else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar Documento al Marco Legal');}	
 			}
 			function eliminarml(variable)
 			{
 				if (confirm("Esta Seguro de Eliminar"))
-			 	{
+				{
 					document.getElementById('banmlg').value=parseInt(document.getElementById('banmlg').value)-1;
 					document.form2.eliminaml.value=variable;
 					document.getElementById('eliminaml').value=variable;
@@ -134,10 +142,6 @@
 				}
 			}
 		</script>
-		<script type="text/javascript" src="css/programas.js"></script>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<?php 
 			titlepag();
 			function eliminarDir()
@@ -154,27 +158,25 @@
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
+		<span id="todastablas2"></span>
+		<table>
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("meci");?></tr>
-          	<tr>
-          		<td colspan="3" class="cinta"><a href="#" onClick="nuevo();" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="meci-estruorganizacionalbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
-        	</tr>
+			<tr><?php menu_desplegable("meci");?></tr>
+			<tr>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="nuevo();" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='meci-estruorganizacionalbusca.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"/></td>
+			</tr>
 		</table>
-         <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
- 		<form name="form2" method="post" enctype="multipart/form-data"> 
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" enctype="multipart/form-data"> 
 			<?php
-                $vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-                $linkbd=conectar_bd(); 
-				//*****************************************************************
-                if($_POST[ocuvis]=="")
-                {
+				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+				$linkbd=conectar_bd(); 
+				if($_POST[ocuvis]=="")//version de la vision
+				{
 					$sqlv="SELECT version FROM meciestructuraorg WHERE clase='VIS' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='VIS')";
 					$rowv=mysql_fetch_row(mysql_query($sqlv,$linkbd));
 					if($rowv[0]==""){$convia=1;$convib=0;}
@@ -182,18 +184,17 @@
 					{
 						$divpro=explode(".",$rowv[0]);
 						$convia=$divpro[0];
-						$convib=$divpro[1]+1;		
+						$convib=$divpro[1]+1;
 					}
 					$_POST[vervia]=$convia;
 					$_POST[vervib]=$convib;
 					$_POST[fecvis]=date("Y-m-d");
-					$_POST[vision]="Escribe aqu&iacute; la Descripci&oacute; de la Visi&oacute;n";
+					$_POST[vision]="Escribe aqu&iacute; la Descripci&oacute;n de la Visi&oacute;n";
 					$_POST[idvisi]="";
 					$_POST[ocuvis]="1";
 				}
-				//*****************************************************************
-				if($_POST[ocumis]=="")
-                {
+				if($_POST[ocumis]=="")//version de la mision
+				{
 					$sqlm="SELECT version FROM meciestructuraorg WHERE clase='MIS' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='MIS')";
 					$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
 					if($rowm[0]==""){$conmia=1;$conmib=0;}
@@ -206,12 +207,29 @@
 					$_POST[vermia]=$conmia;
 					$_POST[vermib]=$conmib;
 					$_POST[fecmis]=date("Y-m-d");
-					$_POST[mision]="Escribe aqu&iacute; la Descripci&oacute; de la Visi&oacute;n";
+					$_POST[mision]="Escribe aqu&iacute; la Descripci&oacute;n de la Visi&oacute;n";
 					$_POST[idmisi]="";
 					$_POST[ocumis]="1";
 				}
-				//*****************************************************************
-				if($_POST[ocuobj]=="")
+				if($_POST[ocupcl]=="")//version de lapolitica de calidad
+				{
+					$sqlm="SELECT version FROM meciestructuraorg WHERE clase='PCL' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='PCL')";
+					$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
+					if($rowm[0]==""){$conmia=1;$conmib=0;}
+					else
+					{
+						$divpro=explode(".",$rowm[0]);
+						$conmia=$divpro[0];
+						$conmib=$divpro[1]+1;
+					}
+					$_POST[verpca]=$conmia;
+					$_POST[verpcb]=$conmib;
+					$_POST[fecpcl]=date("Y-m-d");
+					$_POST[policalidad]="Escribe aqu&iacute; la Descripci&oacute;n de la Politica de Calidad";
+					$_POST[idpcl]="";
+					$_POST[ocupcl]="1";
+				}
+				if($_POST[ocuobj]=="")//version de los objetivos
 				{
 					$sqlo="SELECT version FROM meciestructuraorg WHERE clase='OBJ' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='OBJ')";
 					$rowo=mysql_fetch_row(mysql_query($sqlo,$linkbd));
@@ -220,7 +238,7 @@
 					{
 						$divpro=explode(".",$rowo[0]);
 						$conoba=$divpro[0];
-						$conobb=$divpro[1]+1;		
+						$conobb=$divpro[1]+1;
 					}
 					$_POST[veroba]=$conoba;
 					$_POST[verobb]=$conobb;
@@ -239,8 +257,7 @@
 					$_POST[idobje]="";
 					$_POST[ocuobj]="1";
 				}
-				//*****************************************************************
-				if($_POST[ocumlg]=="")
+				if($_POST[ocumlg]=="")//marco legal
 				{
 					$rutaad="informacion/marco_legal/temp/";
 					if(!file_exists($rutaad)){mkdir ($rutaad);}
@@ -263,34 +280,27 @@
 					$_POST[banmlg]=0;
 					$_POST[ocumlg]="1";
 				}
-				//*****************************************************************
- 				if($_POST[oculto]=="")
-                {
+				if($_POST[oculto]=="")
+				{
 					$_POST[tabgroup1]=1;
 					$_POST[oculto]="0";
-                }
-				//*****************************************************************
-                switch($_POST[tabgroup1])
-                {
-                    case 1:
-                        $check1='checked';break;
-                    case 2:
-                        $check2='checked';break;
-                    case 3:
-                        $check3='checked';break;
-                    case 4:
-                        $check4='checked';break;
-                }
-				//*****************************************************************
-				if ($_POST[elimina]!='')
-				{ 
+				}
+				switch($_POST[tabgroup1])
+				{
+					case 1:	$check1='checked';break;
+					case 2:	$check2='checked';break;
+					case 3:	$check3='checked';break;
+					case 4:	$check4='checked';break;
+					case 5:	$check5='checked';break;
+				}
+				if($_POST[elimina]!='')
+				{
 					$posi=$_POST[elimina];
 					unset($_POST[dobjesp][$posi]);
 					$_POST[dobjesp]= array_values($_POST[dobjesp]); 
 				}
-				//*****************************************************************
-				if ($_POST[eliminaml]!='')
-				{ 
+				if($_POST[eliminaml]!='')
+				{
 					$posi=$_POST[eliminaml];
 					unset($_POST[marcla][$posi]);
 					unset($_POST[marfec][$posi]);
@@ -304,7 +314,7 @@
 				//*****************************************************************
 				if ($_POST[agregadet]=='1')
 				{
-					$_POST[dobjesp][]=$_POST[objesp];	
+					$_POST[dobjesp][]=$_POST[objesp];
 					$_POST[objesp]="";	
 					$_POST[agregadet]='0';
 				}
@@ -322,212 +332,239 @@
 					$_POST[agregamlg]='0';
 				}
 				//*****************************************************************
-            ?>
-            <input type="hidden" name="banobj" id="banobj" value="<?php echo $_POST[banobj];?>" >
-            <input type="hidden" name="banmlg" id="banmlg" value="<?php echo $_POST[banmlg];?>" >
-            <div class="tabsmeci"  style="height:76.5%; width:99.6%">
-                <div class="tab">
-                    <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-                    <label for="tab-1">Visi&oacute;n</label>
-                    <div class="content" style="overflow:hidden;">
-                        <table class="inicio" >
-                            <tr>
-                                <td class="titulos" colspan="6" style="width:93%">Visi&oacute;n</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
-                            </tr>
-                            <tr>
-                                <td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-                                <td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
-                            </tr>
-                            <tr>
-                                <td colspan="4" ><textarea name="vision" id="vision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[vision];?></textarea></td>  
-                            </tr>
-                             <tr>
-                                <td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
-                                <td style="width:10%;">
-                                	<input type="text"  name="vervia" id="vervia" value="<?php echo $_POST[vervia];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="vervib" id="vervib" value="<?php echo $_POST[vervib];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
-                                </td>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecvis" id="fecvis" value="<?php echo $_POST[fecvis]?>"></td>
-                                <td></td>
-                            </tr>
-                        </table>
-                    </div>
-                </div> 
-                <div class="tab">
-                    <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-                    <label for="tab-2">Misi&oacute;n</label>
-                    <div class="content" style="overflow:hidden;">
-                        <table class="inicio" >
-                       		<tr>
-                                <td class="titulos" colspan="5" style="width:93%">Misi&oacute;n</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
-                            </tr>
-                            <tr>
-                                <td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
-                                <td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
-                            </tr>
-                            <tr>
-                                <td colspan="4" ><textarea name="mision" id="mision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[mision];?></textarea></td>  
-                            </tr>
-                             <tr>
-                                <td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
-                                <td style="width:10%;">
-                                	<input type="text"  name="vermia" id="vermia" value="<?php echo $_POST[vermia];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="vermib" id="vermib" value="<?php echo $_POST[vermib];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
-                                </td>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecmis" id="fecmis" value="<?php echo $_POST[fecmis]?>"></td>
-                                <td></td>
-                            </tr>
-                        </table>
-                    </div>
-                </div>
-                <div class="tab">
-                    <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
-                    <label for="tab-3">Objetivos</label>
-                    <div class="content" style="overflow:hidden;">
-                        <table class="inicio">
-                            <tr>
-                                <td class="titulos" colspan="5">Objetivos</td>
-                                <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
-                            </tr>
-                            <tr>
-                                <td class="saludo1" style="width:12%;">Objetivo General:</td>
-                                <td colspan="4"><input type="text" name="objgen" id="objgen" value="<?php echo $_POST[objgen];?>" style="width:100%;"></td>
-                            </tr>
-                            <tr>
-                                <td class="saludo1" >Versi&oacute;n:</td>
-                                <td style=" width:10%;">
-                                	<input type="text"  name="veroba" id="veroba" value="<?php echo $_POST[veroba];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="verobb" id="verobb" value="<?php echo $_POST[verobb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
-                                </td>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST[fecobj]?>"></td>
-                                <td></td>
-       						</tr>
-                            <tr>
-                                <td class="saludo1">Objetivos Espec&iacute;ficos:</td>
-                                <td colspan="3" style="width:72%">
-                                 	<input type="text" name="objesp" id="objesp" value="<?php echo $_POST[objesp];?>" style="width:100%">
-                                </td>
-                                <td style="width:5%">
-                                	<input name="agregaobj" type="button" value="  Agregar Objetivo " onClick="agregardetalle()">
-                               </td>
-                            </tr>
-                        </table>
-                        <div class="subpantallac5" style="overflow:hidden-x;">
-                            <table class="inicio">
-                                <tr>
-                                    <td class="titulos" style="width:6%;">Item</td>
-                                    <td class="titulos" style="width:90%;">Objetivo Espec&iacute;fico</td>
-                                    <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
-                                </tr>
-                                <?php
-                                    $iter="saludo1";
-                                    $iter2="saludo2";
-                                    $tam=count($_POST[dobjesp]);   
-                                    for($x=0;$x<$tam;$x++)
-                                    {
-                                        echo "
-                                            <tr class='$iter'>
-                                                <td>".($x+1)."</td>
-                                                <td><input class='inpnovisibles' type='text' name='dobjesp[]' value='".$_POST[dobjesp][$x]."' style='width:100%;' readonly></td>
-                                                <td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
-                                            </tr>";  
+			?>
+			<input type="hidden" name="banobj" id="banobj" value="<?php echo $_POST[banobj];?>" >
+			<input type="hidden" name="banmlg" id="banmlg" value="<?php echo $_POST[banmlg];?>" >
+			<div class="tabsmeci"  style="height:76.5%; width:99.6%">
+				<div class="tab">
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+					<label for="tab-1">Visi&oacute;n</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td class="titulos" colspan="6" style="width:93%">Visi&oacute;n</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
+								<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							</tr>
+							<tr>
+								<td colspan="4" ><textarea name="vision" id="vision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[vision];?></textarea></td>  
+							</tr>
+							<tr>
+								<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
+								<td style="width:10%;">
+									<input type="text"  name="vervia" id="vervia" value="<?php echo $_POST[vervia];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="vervib" id="vervib" value="<?php echo $_POST[vervib];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
+								</td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecvis" id="fecvis" value="<?php echo $_POST[fecvis]?>"></td>
+								<td></td>
+							</tr>
+						</table>
+					</div>
+				</div> 
+				<div class="tab">
+					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
+					<label for="tab-2">Misi&oacute;n</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td class="titulos" colspan="5" style="width:93%">Misi&oacute;n</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
+								<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							</tr>
+							<tr>
+								<td colspan="4" ><textarea name="mision" id="mision" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[mision];?></textarea></td>  
+							</tr>
+							 <tr>
+								<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
+								<td style="width:10%;">
+									<input type="text"  name="vermia" id="vermia" value="<?php echo $_POST[vermia];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="vermib" id="vermib" value="<?php echo $_POST[vermib];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
+								</td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecmis" id="fecmis" value="<?php echo $_POST[fecmis]?>"></td>
+								<td></td>
+							</tr>
+						</table>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
+					<label for="tab-5">Politica de Calidad</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td class="titulos" colspan="5" style="width:93%">Politica de Calidad</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
+								<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							</tr>
+							<tr>
+								<td colspan="4" ><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[policalidad];?></textarea></td>
+							</tr>
+							 <tr>
+								<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
+								<td style="width:10%;">
+									<input type="text"  name="verpca" id="verpca" value="<?php echo $_POST[verpca];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="verpcb" id="verpcb" value="<?php echo $_POST[verpcb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
+								</td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecpcl" id="fecpcl" value="<?php echo $_POST[fecpcl]?>"></td>
+								<td></td>
+							</tr>
+						</table>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+					<label for="tab-3">Objetivos</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio">
+							<tr>
+								<td class="titulos" colspan="5">Objetivos</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" style="width:12%;">Objetivo General:</td>
+								<td colspan="4"><input type="text" name="objgen" id="objgen" value="<?php echo $_POST[objgen];?>" style="width:100%;"></td>
+							</tr>
+							<tr>
+								<td class="saludo1" >Versi&oacute;n:</td>
+								<td style=" width:10%;">
+									<input type="text"  name="veroba" id="veroba" value="<?php echo $_POST[veroba];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="verobb" id="verobb" value="<?php echo $_POST[verobb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
+								</td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST[fecobj]?>"></td>
+								<td></td>
+							</tr>
+							<tr>
+								<td class="saludo1">Objetivos Espec&iacute;ficos:</td>
+								<td colspan="3" style="width:72%">
+									<input type="text" name="objesp" id="objesp" value="<?php echo $_POST[objesp];?>" style="width:100%">
+								</td>
+								<td style="width:5%">
+									<input name="agregaobj" type="button" value="  Agregar Objetivo " onClick="agregardetalle()">
+							   </td>
+							</tr>
+						</table>
+						<div class="subpantallac5" style="overflow:hidden-x;">
+							<table class="inicio">
+								<tr>
+									<td class="titulos" style="width:6%;">Item</td>
+									<td class="titulos" style="width:90%;">Objetivo Espec&iacute;fico</td>
+									<td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
+								</tr>
+								<?php
+									$iter="saludo1";
+									$iter2="saludo2";
+									$tam=count($_POST[dobjesp]);
+									for($x=0;$x<$tam;$x++)
+									{
+										echo "
+											<tr class='$iter'>
+												<td>".($x+1)."</td>
+												<td><input class='inpnovisibles' type='text' name='dobjesp[]' value='".$_POST[dobjesp][$x]."' style='width:100%;' readonly></td>
+												<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
+											</tr>";  
 										$aux=$iter;
 										$iter=$iter2;
 										$iter2=$aux; 
-                                    }
-                                ?>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="tab">
-                    <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
-                    <label for="tab-4">Marco Legal</label>
-                    <div class="content" style="overflow:hidden;">
-                        <table class="inicio" >
-                            <tr>
-                                <td class="titulos" colspan="6">Marco Legal</td>
-                                 <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
-                            </tr>
-                            <tr>
-                            	<td class="saludo1" style="width:10%;">Clase Normativa:</td>
-                                <td style="width:15%;">
-                                	<select name="normativa" id="normativa" style="width:100%;" >
-                                    	<?php
-                                            $sqlr="SELECT * FROM mecivariables WHERE clase='NML' AND estado='S' ORDER BY id ASC";
-                                            $res=mysql_query($sqlr,$linkbd);
-                                            while ($row =mysql_fetch_row($res)) 
-                                            {
-                                                echo "<option value=$row[0] ";
-                                                $i=$row[0];
-                                                if($i==$_POST[normativa]){echo "SELECTED"; $_POST[normativa]=$row[1];}
-                                                echo ">".$row[0]." - ".$row[1]." </option>";
-                                            }	 	
-                                        ?>
-                                    </select>
-                                </td>
-                                <td class="saludo1" style="width:12%;">Documento Adjunto:</td>
-                                <td ><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST[nomarch]?>" readonly></td>
-                                <td>
-                                    <div class='upload'> 
-                                        <input type="file" name="plantillaad" onChange="document.form2.submit();" />
-                                        <img src='imagenes/attach.png'  title='Cargar Documento'  /> 
-                                    </div> 
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="saludo1">Descripci&oacute;:</td>
-                                <td colspan="3" style="width:72%">
-                					<input type="text" name="desmar" id="desmar" value="<?php echo $_POST[desmar];?>" style="width:100%">
-                                </td>
-                            </tr>
-                             <tr>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecmls" id="fecmls" value="<?php echo $_POST[fecmls]?>"></td>
-                                <td style="width:5%">
-                                	<input name="agregamar" type="button" value="  Agregar Documento " onClick="agregarmarco()">
-                               </td>
-                            </tr>
-                        </table>
-                        <div class="subpantallac5" style="overflow:hidden-x;">
-                            <table class="inicio">
-                            	 <tr>
-                                    <td class="titulos" style="width:6%;">Item</td>
-                                    <td class="titulos" style="width:15%;">Clase</td>
-                                    <td class="titulos" style="width:35%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:30%;">Adjunto</td>
-                                    <td class="titulos" style="width:10%;">Fecha</td>
-                                    <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
-                                </tr>
-                                <?php
-                                    $iter="saludo1";
-                                    $iter2="saludo2";
-                                    $tam=count($_POST[marcla]);   
-                                    for($x=0;$x<$tam;$x++)
-                                    {
-                                        echo "
-                                            <tr class='$iter'>
-                                                <td>".($x+1)."</td>
-                                                <td><input class='inpnovisibles type='text' name='marcla[]' value='".$_POST[marcla][$x]."' style='width:100%;' readonly></td>
-                                                <td><input class='inpnovisibles type='text' name='mardes[]' value='".$_POST[mardes][$x]."' style='width:100%;' readonly></td>
+									}
+								?>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
+					<label for="tab-4">Marco Legal</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td class="titulos" colspan="6">Marco Legal</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" style="width:10%;">Clase Normativa:</td>
+								<td style="width:15%;">
+									<select name="normativa" id="normativa" style="width:100%;" >
+										<?php
+											$sqlr="SELECT * FROM mecivariables WHERE clase='NML' AND estado='S' ORDER BY id ASC";
+											$res=mysql_query($sqlr,$linkbd);
+											while ($row =mysql_fetch_row($res)) 
+											{
+												echo "<option value=$row[0] ";
+												$i=$row[0];
+												if($i==$_POST[normativa]){echo "SELECTED"; $_POST[normativa]=$row[1];}
+												echo ">".$row[0]." - ".$row[1]." </option>";
+											}	 	
+										?>
+									</select>
+								</td>
+								<td class="saludo1" style="width:12%;">Documento Adjunto:</td>
+								<td ><input type="text" name="nomarch" id="nomarch"  style="width:100%" value="<?php echo $_POST[nomarch]?>" readonly></td>
+								<td>
+									<div class='upload'> 
+										<input type="file" name="plantillaad" onChange="document.form2.submit();" />
+										<img src='imagenes/attach.png'  title='Cargar Documento'  /> 
+									</div> 
+								</td>
+							</tr>
+							<tr>
+								<td class="saludo1">Descripci&oacute;:</td>
+								<td colspan="3" style="width:72%">
+									<input type="text" name="desmar" id="desmar" value="<?php echo $_POST[desmar];?>" style="width:100%">
+								</td>
+							</tr>
+							 <tr>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecmls" id="fecmls" value="<?php echo $_POST[fecmls]?>"></td>
+								<td style="width:5%">
+									<input name="agregamar" type="button" value="  Agregar Documento " onClick="agregarmarco()">
+							   </td>
+							</tr>
+						</table>
+						<div class="subpantallac5" style="overflow:hidden-x;">
+							<table class="inicio">
+								 <tr>
+									<td class="titulos" style="width:6%;">Item</td>
+									<td class="titulos" style="width:15%;">Clase</td>
+									<td class="titulos" style="width:35%;">Descripci&oacute;n</td>
+									<td class="titulos" style="width:30%;">Adjunto</td>
+									<td class="titulos" style="width:10%;">Fecha</td>
+									<td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
+								</tr>
+								<?php
+									$iter="saludo1";
+									$iter2="saludo2";
+									$tam=count($_POST[marcla]);   
+									for($x=0;$x<$tam;$x++)
+									{
+										echo "
+											<tr class='$iter'>
+												<td>".($x+1)."</td>
+												<td><input class='inpnovisibles type='text' name='marcla[]' value='".$_POST[marcla][$x]."' style='width:100%;' readonly></td>
+												<td><input class='inpnovisibles type='text' name='mardes[]' value='".$_POST[mardes][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles type='text' name='maradj[]' value='".$_POST[maradj][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles type='text' name='marfec[]' value='".$_POST[marfec][$x]."' style='width:100%;' readonly></td>
-                                                <td><a href='#' onclick='eliminarml($x)'><img src='imagenes/del.png'></a></td>
-                                            </tr>";   
+												<td><a href='#' onclick='eliminarml($x)'><img src='imagenes/del.png'></a></td>
+											</tr>";   
 										$aux=$iter;
 										$iter=$iter2;
 										$iter2=$aux;
-                                    }
-                                ?>
-                            </table>
-                    	</div>
-                    </div>
-                </div>
-            </div>  
-           
-            <?php  
+									}
+								?>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+			<?php
 				//archivos
 				if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) 
 				{
@@ -545,13 +582,12 @@
 						copy($_FILES['plantillaad']['tmp_name'], $rutaad.$_FILES['plantillaad']['name']);
 					}
 				}
-                //********guardar
-                if($_POST[oculto]=="1")
-                {
+				if($_POST[oculto]=="1")//********guardar
+				{
 					$estalm="Nuevo";
 					$sqlid="SELECT MAX(id) FROM meciestructuraorg ";
 					$rowid=mysql_fetch_row(mysql_query($sqlid,$linkbd));
-                    switch($_POST[tabgroup1])
+					switch($_POST[tabgroup1])
 					{
 						case 1:
 							if($_POST[idvisi]!=""){$estalm="Modif";}
@@ -607,6 +643,16 @@
 								copy("informacion/marco_legal/temp/".$_POST[maradj][$x],("informacion/marco_legal/".$_POST[maradj][$x]));
 							}
 							break;
+						case 5:
+							if($_POST[idpcl]!=""){$estalm="Modif";}
+							else{$_POST[idpcl]=$rowid[0]+1;}
+							$numid=$_POST[idpcl];
+							$clase="PCL";
+							$version=$_POST[verpca].".".$_POST[verpcb];
+							$fecha=$_POST[fecpcl];
+							$contex=preg_replace("/\n/","&lt;br/&gt;",$_POST["policalidad"]);
+							$clamensaje="la politica de calidad";
+							break;
 					}
 					if ($_POST[tabgroup1]!=4)
 					{
@@ -627,21 +673,23 @@
 					}
 					else {?><script>despliegamodalm('visible','1');</script><?php }
 					$_POST[oculto]="0";
-                }
-            ?>
-            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>">
-            <input type="hidden" name="ocumis" id="ocumis" value="<?php echo $_POST[ocumis];?>">
-            <input type="hidden" name="ocuvis" id="ocuvis" value="<?php echo $_POST[ocuvis];?>">
-            <input type="hidden" name="ocuobj" id="ocuobj" value="<?php echo $_POST[ocuobj];?>">
-            <input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST[ocumlg];?>">
-            <input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST[idvisi];?>">
-            <input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST[idmisi];?>">
-            <input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST[idobje];?>">
-            <input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idobje];?>">
-            <input type="hidden" name="agregadet" value="0">
-            <input type="hidden" name="agregamlg" value="0">
-            <input type='hidden' name='elimina' id='elimina'>
-            <input type='hidden' name='eliminaml' id='eliminaml'>
- 		</form>       
+				}
+			?>
+			<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>">
+			<input type="hidden" name="ocumis" id="ocumis" value="<?php echo $_POST[ocumis];?>">
+			<input type="hidden" name="ocupcl" id="ocupcl" value="<?php echo $_POST[ocupcl];?>">
+			<input type="hidden" name="ocuvis" id="ocuvis" value="<?php echo $_POST[ocuvis];?>">
+			<input type="hidden" name="ocuobj" id="ocuobj" value="<?php echo $_POST[ocuobj];?>">
+			<input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST[ocumlg];?>">
+			<input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST[idvisi];?>">
+			<input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST[idmisi];?>">
+			<input type="hidden" name="idpcl" id="idpcl" value="<?php echo $_POST[idpcl];?>">
+			<input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST[idobje];?>">
+			<input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idobje];?>">
+			<input type="hidden" name="agregadet" value="0">
+			<input type="hidden" name="agregamlg" value="0">
+			<input type='hidden' name='elimina' id='elimina'>
+			<input type='hidden' name='eliminaml' id='eliminaml'>
+ 		</form
 	</body>
 </html>

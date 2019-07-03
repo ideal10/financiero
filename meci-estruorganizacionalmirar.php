@@ -1,20 +1,19 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-    require"comun.inc";
-    require"funciones.inc";
-    session_start();
-    $linkbd=conectar_bd();  
-    cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-    header("Cache-control: private"); // Arregla IE 6
-    date_default_timezone_set("America/Bogota");
+	require"comun.inc";
+	require"funciones.inc";
+	session_start();
+	$linkbd=conectar_bd();  
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	header("Cache-control: private"); // Arregla IE 6
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Calidad</title>
-        <script>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: Spid - Calidad</title>
+		<script>
 		
 			function agregarmarco()
 			{
@@ -29,7 +28,7 @@
 			function eliminarml(variable)
 			{
 				if (confirm("Esta Seguro de Eliminar"))
-			 	{
+				{
 					document.getElementById('banmlg').value=parseInt(document.getElementById('banmlg').value)-1;
 					document.form2.eliminaml.value=variable;
 					document.getElementById('eliminaml').value=variable;
@@ -37,7 +36,6 @@
 				}
 			}
             function iratras(){
-                
                 location.href="meci-estruorganizacionalbusca.php";
             }
 		</script>
@@ -118,6 +116,7 @@
 							$bloqueo2="disabled";
 							$bloqueo3="disabled";
 							$bloqueo4="disabled";
+							$bloqueo5="disabled";
 							$sqlv="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
 							$rowv=mysql_fetch_row(mysql_query($sqlv,$linkbd));
 							$divpro=explode(".",$rowv[2]);
@@ -132,6 +131,7 @@
 							$bloqueo1="disabled";
 							$bloqueo3="disabled";
 							$bloqueo4="disabled";
+							$bloqueo5="disabled";
 							$sqlm="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
 							$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
 							$divpro=explode(".",$rowm[2]);
@@ -141,11 +141,27 @@
 							$_POST[mision]=str_replace("&lt;br/&gt;","\n",$rowm[4]);
 							$_POST[idmisi]=$_POST[oculid];
                         	break;
+						case "PCL":
+							$_POST[tabgroup1]=5;
+							$bloqueo1="disabled";
+							$bloqueo2="disabled";
+							$bloqueo3="disabled";
+							$bloqueo4="disabled";
+							$sqlm="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
+							$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
+							$divpro=explode(".",$rowm[2]);
+							$_POST[verpca]=$divpro[0];
+							$_POST[verpcb]=$divpro[1];	
+							$_POST[fecpcl]=$rowm[3];
+							$_POST[policalidad]=str_replace("&lt;br/&gt;","\n",$rowm[4]);
+							$_POST[idpcl]=$_POST[oculid];
+                        	break;
 						case "OBJ":
 							$_POST[tabgroup1]=3;
 							$bloqueo1="disabled";
 							$bloqueo2="disabled";
 							$bloqueo4="disabled";
+							$bloqueo5="disabled";
 							$sqlo="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
 							$rowo=mysql_fetch_row(mysql_query($sqlo,$linkbd));
 							$divpro=explode(".",$rowo[2]);
@@ -165,22 +181,20 @@
 							$bloqueo1="disabled";
 							$bloqueo2="disabled";
 							$bloqueo3="disabled";
+							$bloqueo5="disabled";
                         	break;
 					}
 					$_POST[oculto]="0";
                 }
 				//*****************************************************************
-                switch($_POST[tabgroup1])
-                {
-                    case 1:
-                        $check1='checked';break;
-                    case 2:
-                        $check2='checked';break;
-                    case 3:
-                        $check3='checked';break;
-                    case 4:
-                        $check4='checked';break;
-                }
+				switch($_POST[tabgroup1])
+				{
+					case 1:	$check1='checked';break;
+					case 2:	$check2='checked';break;
+					case 3:	$check3='checked';break;
+					case 4:	$check4='checked';break;
+					case 5:	$check5='checked';break;
+				}
 				//*****************************************************************
 				if ($_POST[eliminaml]!='')
 				{ 
@@ -268,6 +282,34 @@
                         </table>
                     </div>
                 </div>
+				<div class="tab">
+					<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> <?php echo $bloqueo5;?>>
+					<label for="tab-5">Politica de Calidad</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td class="titulos" colspan="5" style="width:93%">Politica de Calidad</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
+								<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							</tr>
+							<tr>
+								<td colspan="4" ><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" readonly><?php echo $_POST[policalidad];?></textarea></td>
+							</tr>
+							 <tr>
+								<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
+								<td style="width:10%;">
+									<input type="text"  name="verpca" id="verpca" value="<?php echo $_POST[verpca];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text"  name="verpcb" id="verpcb" value="<?php echo $_POST[verpcb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
+								</td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecpcl" id="fecpcl" value="<?php echo $_POST[fecpcl]?>" readonly></td>
+								<td></td>
+							</tr>
+						</table>
+					</div>
+				</div>
                 <div class="tab">
                     <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> <?php echo $bloqueo3;?>>
                     <label for="tab-3">Objetivos</label>

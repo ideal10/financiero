@@ -10,7 +10,7 @@ html,body {overflow:hidden;}
 	left: 0px;
 	top: 0px;
 	visibility: hidden;
-				}
+}
 #ventanamodal 
 {
 	background-color: #CCC;
@@ -47,7 +47,7 @@ html,body {overflow:hidden;}
 	top: 50%;
 	margin-top: -250px;
 	margin-left: -450px;
-	box-shadow: 10px 10px 0px rgba(21,21,21,0.43) ;
+	box-shadow: 10px 10px 0px rgba(21,21,21,0.43);
 }
 
 #bgventanamodal3 
@@ -416,7 +416,7 @@ div.upload input
 .ventanamodalm 
 {
 	background-color: #CCC;
-	border: 10px solid #FFF;
+	border: 10px ridge rgba(145,177,211,1.00);
 	position: absolute;
 	z-index: 99;
 	height: 130px;
@@ -425,6 +425,7 @@ div.upload input
 	top: 50%;
 	margin-top: -120px;
 	margin-left: -350px;
+	box-shadow: 10px 10px 0px rgba(21,21,21,0.43);
 }
 .defaultradio{display:block !important; }
 
