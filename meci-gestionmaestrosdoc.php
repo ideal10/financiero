@@ -40,20 +40,23 @@
                 <td style="width:30%">
                     <select id="tdocumento" name="tdocumento" class="elementosmensaje" style="width:95%"  onKeyUp="return tabular(event,this)" >
 					<option onChange="" value="">0 - TODOS</option>
+					<script>parent.document.form1.listado.value='0';</script>
 					<?php
 						$linkbd=conectar_bd();	
 						$sqlr="SELECT * FROM caldocumentos ORDER BY id ASC  ";
 						$res=mysql_query($sqlr,$linkbd);
 						while ($rowEmp = mysql_fetch_assoc($res)) 
 						{
-							echo "<option value= ".$rowEmp['id'];
-							$i=$rowEmp['id']."-".$rowEmp['prefijo'];
 					 		if($rowEmp['id']==$_POST[tdocumento])
 			 				{
-						 		echo "  SELECTED";
-						 		$_POST[octradicacion]=$rowEmp['nombre'];
+						 		echo "<option value='$rowEmp[id]' SELECTED>$rowEmp[id] - $rowEmp[nombre]</option>";
+								 $_POST[octradicacion]=$rowEmp['nombre'];
+								 echo"<script>parent.document.form1.listado.value='$rowEmp[id]';</script>";
 						 	}
-					  		echo ">".$rowEmp['id']." - ".$rowEmp['nombre']."</option>"; 	 
+							else{
+								echo "<option value='$rowEmp[id]'>$rowEmp[id] - $rowEmp[nombre]</option>";
+							}
+							
 						}		
 					?> 
            		</select> 

@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php 
 	require "comun.inc";
 	require"funciones.inc";
@@ -9,13 +8,23 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: FINANCIERO</title>
-		<link href="css/css2.css"<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css"<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssimagenes.css" rel="stylesheet" type="text/css" />
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+		<style>
+			body
+			{ 
+				background:url(imagenes/aguacolor03.jpg);
+				background-size:cover !important;
+				margin: 0 !important;
+			}
+		</style>
+		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+		<script type="text/javascript" src="JQuery/jquery.ripples.js"></script>
+		<script>$(document).ready(function(){$('body').ripples({resolution: 512,dropRadius: 10,perturbance: 0.04});});</script>
 		<script>
 			/** javascript slide-show **/
 			var cons = 0;
@@ -59,6 +68,7 @@
 					document.form1.submit();
 				}
 			}
+			if (e.keyCode == '13'){document.form1.submit();}
 			});
 			$(document).keyup(function(e){
 			if (e.keyCode ==tecla01){ctrlPressed = false;}
@@ -72,39 +82,38 @@
 				if($_POST[oculto]=="")
 				{
 					$_POST[vistab]='hidden';
-					$archivo = 'comun.inc';
-					$abrir = fopen($archivo,'r+');
-					$contenido = fread($abrir,filesize($archivo));
-					fclose($abrir);
+					$contenido = file_get_contents('comun.inc');
 					$contenido = explode("\n",$contenido);
 					$nombase = explode('//', $contenido[2]); 
 					$_POST[basesfun]=$nombase[1];
 				}
 			?>
-        <div style="margin-top:7%;">
+        <div style="margin-top:7%;">	
 		<div  style="float:left; width:33%;padding-left:2%;padding-right:2.3%;">
         	<div style="margin-top:-4;height:30%;width:100%;background:url(imagenes/siglas.png);background-repeat:no-repeat; background-size: 100% 100%"></div>
             <div style="margin-top:4%;height:26%;width:100%">
 				<table class="inicio"  style="margin: 0 0 0 1em; padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
-                    	<td style="border-bottom:#222 thin dotted; background-color:#0099FF; color:#FFFFFF; width:100%" colspan="3"><image src='imagenes/llaves.png' style=" height:30px; width:30px; "> Inicio de Sesion :.</td>	
+                    	<td style="border-bottom:#222 thin dotted; background-color:rgba(44,231,47,1.00); color:#FFFFFF; width:100%" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
                     </tr>
 					<tr>
-						<td style="border-bottom:#222 thin dotted; background-color: #003366; text-align:center" colspan="1"><image src='imagenes/usuario_on.png' style=" height:25px; width:25px; "></td>
+						<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/usuario_on.png' style=" height:20%; width:60%;"></td>
                         <td style="border-bottom:#222 thin dotted; background-color: #eeeeee;"> Usuario :.</td> 
                         <td style="border-bottom:#222 thin dotted; text-align:center"><input type="text" name="user" id="user" value="<?php echo $_POST[user];?>" style="width:65%; height:90%"/></td>
                                            	</tr>
 					<tr>
-                    	<td style="border-bottom:#222 thin dotted; background-color: #003366; text-align:center" colspan="1"><image src='imagenes/candado.png' style=" height:25px; width:25px;"></td> <td style="border-bottom:#222 thin dotted; background-color: #CCCCCC " colspan="1" >Contrase&ntilde;a :.</td>
-						<td style=" text-align:center;border-bottom:#222 thin dotted;"><input type="password" name="pass" id="pass" value="<?php echo $_POST[pass];?>"  style="width:65%; height:90%" /> </td>
-                        
+                    	<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/candado.png' style=" height:16%; width:50%;"></td> <td style="border-bottom:#222 thin dotted; background-color: #CCCCCC " colspan="1" >Contrase&ntilde;a :.</td>
+						<td style=" text-align:center;border-bottom:#222 thin dotted;"><input type="password" name="pass" id="pass" value="<?php echo $_POST[pass];?>"  style="width:65%; height:90%" /></td>
 					</tr>
-					<tr><td style="text-align:center" colspan="3"><input type="submit" name="aceptar" value=" Ingresar " style="width:65%; border-radius: 1px; box-shadow: 0 0 0px #fff; cursor:pointer;"/> </td></tr>
+					<tr>
+						<td colspan="3" style="padding-bottom:5px; text-align: center;" ><em class="botonflecha" onClick="document.form1.submit();">Aceptar</em></td>
+
+					</tr>
 				</table>
              </div>
 		</div>
 		<div >
-			<ul id="galeria" style="width:60%; height:60%">
+			<ul id="galeria" style="width:60%; height:60%;">
                 <li><img src="imagenes/photo_5.jpg" style="width:100%; height:100%; border:0;"/></li>
                 <li><img src="imagenes/photo_4.jpg" style="width:100%; height:100%; border:0;"/></li>
                 <li><img src="imagenes/photo_3.jpg" style="width:100%; height:100%; border:0;"/></li>
@@ -118,7 +127,7 @@
         </div>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;" > 
                 </IFRAME>
             </div>
         </div>
@@ -162,9 +171,7 @@
 					if($_POST[oculto]=="4")
 					{
 						$archivo = 'comun.inc';
-						$abrir = fopen($archivo,'r+');
-						$contenido = fread($abrir,filesize($archivo));
-						fclose($abrir);
+						$contenido = file_get_contents($archivo);
 						$contenido = explode("\n",$contenido);
 						$contenido[2] = "//$_POST[basesfun]//";
 						$contenido[5] = '	$datin[0] = \''.$_POST[basesfun].'\';';

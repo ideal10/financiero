@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -11,15 +10,15 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: SPID - Gestion Humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
-		 	/*boton1a*/
+			/*boton1a*/
 			.swslse
 			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
 			.swslse-checkbox {display: none;}
@@ -199,21 +198,57 @@
 			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
 			.swesap-checkbox:checked + .swesap-label .swesap-inner {margin-left: 0;}
 			.swesap-checkbox:checked + .swesap-label .swesap-switch {right: 0px;}
+			/*boton4*/
+			.swpsalar
+			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
+			.swpsalar-checkbox {display: none;}
+			.swpsalar-label 
+			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
+			.swpsalar-inner 
+			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
+			.swpsalar-inner:before, .swpsalar-inner:after 
+			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
+			.swpsalar-inner:before 
+			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
+			.swpsalar-inner:after 
+			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
+			.swpsalar-switch 
+			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
+			.swpsalar-checkbox:checked + .swpsalar-label .swpsalar-inner {margin-left: 0;}
+			.swpsalar-checkbox:checked + .swpsalar-label .swpsalar-switch {right: 0px;}
+			/*boton5*/
+			.swretiro
+			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
+			.swretiro-checkbox {display: none;}
+			.swretiro-label 
+			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
+			.swretiro-inner 
+			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
+			.swretiro-inner:before, .swretiro-inner:after 
+			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
+			.swretiro-inner:before 
+			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
+			.swretiro-inner:after 
+			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
+			.swretiro-switch 
+			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
+			.swretiro-checkbox:checked + .swretiro-label .swretiro-inner {margin-left: 0;}
+			.swretiro-checkbox:checked + .swretiro-label .swretiro-switch {right: 0px;}
 		</style>
 		<script>
 			function guardar()
 			{
 				
 				if (document.getElementById('codigo').value !='')
- 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
- 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
- 			}
+				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
+			}
 			function buscater(e)
- 			{
+			{
 				if (document.form2.tercero.value!="")
 				{
- 					document.form2.bt.value='1';
- 					document.form2.submit();
+					document.form2.bt.value='1';
+					document.form2.submit();
 				}
 			}
 			function despliegamodal2(_valor,_num)
@@ -331,6 +366,14 @@
 						if(document.getElementById('idswesap').value=='S'){document.getElementById('idswesap').value='N';}
 						else{document.getElementById('idswesap').value='S';}
 						break;
+					case '11':
+						if(document.getElementById('idswpsalar').value=='S'){document.getElementById('idswpsalar').value='N';}
+						else{document.getElementById('idswpsalar').value='S';}
+						break;
+					case '12':
+						if(document.getElementById('idswretiro').value=='S'){document.getElementById('idswretiro').value='N';}
+						else{document.getElementById('idswretiro').value='S';}
+						break;
 				}
 				document.form2.submit();
 			}
@@ -378,21 +421,19 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-novedadespagoscrear.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-novedadespagosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
-			</tr>		  
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-novedadespagoscrear.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-novedadespagosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+			</tr>
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
-        <form name="form2" method="post" action="">
-        	<input type="hidden" name="valfocus" id="valfocus" value="0"/>
-			
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" action="">
+		<input type="hidden" name="valfocus" id="valfocus" value="0"/>
 			<?php
 				if($_POST[oculto]=="")
 				{
@@ -414,7 +455,8 @@
 						if($valarray == false)
 						{
 							$indice = array_search($idfunenter,$_POST[vcftp],false);
-							$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
+							$sqlr="SELECT codfun, 
+							GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
 							FROM hum_funcionarios
 							WHERE (item = 'VALESCALA' OR item = 'DOCTERCERO' OR item = 'NOMTERCERO' OR item = '') AND codfun='$codfun[$x]' AND estado='S'
 							GROUP BY codfun";
@@ -473,16 +515,20 @@
 							else{$_POST[vpitec][]=$_POST[swintec];}
 							if($_POST[swesap]==''){$_POST[vpesap][]='N';}
 							else{$_POST[vpesap][]=$_POST[swesap];}
+							if($_POST[swpsalar]==''){$_POST[vpsalar][]='N';}
+							else {$_POST[vpsalar][]=$_POST[swpsalar];}
+							if($_POST[swretiro]==''){$_POST[vretiro][]='N';}
+							else {$_POST[vretiro][]=$_POST[swretiro];}
 							$_POST[vestado][]='S';
 						}
 					}
 					$_POST[lfuncionarios]='';
 				}
-			 	if($_POST[bt]=='1')//***** busca tercero
-			 	{
-			  		$nresul=buscatercero($_POST[tercero]);
-			  		if($nresul!=''){$_POST[ntercero]=$nresul;}
-			 		else { $_POST[ntercero]="";}
+				if($_POST[bt]=='1')//***** busca tercero
+				{
+					$nresul=buscatercero($_POST[tercero]);
+					if($nresul!=''){$_POST[ntercero]=$nresul;}
+					else { $_POST[ntercero]="";}
 				}
 				if($_POST[cambios]==2)
 				{
@@ -552,40 +598,40 @@
 				else if($_POST[variablepago]=='01' || $_POST[variablepago]=='07' || $_POST[variablepago]=='08'){$_POST[valdias]=0;}
 			 ?>
 			<input type="hidden" name="lfuncionarios" id="lfuncionarios" value="<?php echo $_POST[lfuncionarios];?>"/>
-    		<table class="inicio" align="center" >
-      			<tr>
-        			<td class="titulos" colspan="11">.: Agregar Novedad de Pagos Funcionario</td>
-                    <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
-      			</tr>
-      			<tr>
-	  				<td class="saludo1" style="width:2.2cm;">C&oacute;digo:</td>
-        			<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:90%;"  readonly></td>
-        			<td class="saludo1" style="width:2.2cm;">Fecha:</td>
-                    <td style="width:14%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;">&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icoop"></td>
+			<table class="inicio" align="center" >
+				<tr>
+					<td class="titulos" colspan="11">.: Agregar Novedad de Pagos Funcionario</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:2.2cm;">C&oacute;digo:</td>
+					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:90%;"  readonly></td>
+					<td class="saludo1" style="width:2.2cm;">Fecha:</td>
+					<td style="width:14%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;">&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icoop"></td>
 					<td class="saludo1" style="width:2.2m;">Vigencia:</td> 
-                    <td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" style="width:80%;" readonly></td>
-                    <td class="saludo1" style="width:2.2cm;">Mes:</td>
-          			<td>
-                    	<select name="periodo" id="periodo" >
-				  			<option value="-1">Seleccione ....</option>
+					<td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" style="width:80%;" readonly></td>
+					<td class="saludo1" style="width:2.2cm;">Mes:</td>
+					<td>
+						<select name="periodo" id="periodo" >
+							<option value="-1">Seleccione ....</option>
 							<?php
-					 			$sqlr="Select * from meses where estado='S' ";
-		 						$resp = mysql_query($sqlr,$linkbd);
+								$sqlr="Select * from meses where estado='S' ";
+								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
 									if($row[0]==$_POST[periodo])
-			 						{
-				 						echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-				 						$_POST[periodonom]=$row[1];
-				 						$_POST[periodonom]=$row[2];
-				 					}
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+										$_POST[periodonom]=$row[1];
+										$_POST[periodonom]=$row[2];
+									}
 									else {echo "<option value='$row[0]'>$row[1]</option>";}
-			     				}   
+								}
 							?>
-		  				</select>
-                 	</td>
+						</select>
+					</td>
 					<td class="saludo1" >Tipo de Pago:</td>
-					<td >
+					<td>
 						<select name="variablepago" id="variablepago" style="width:100%;" onChange="cambiotippago();">
 							<option value="-1">Seleccione ....</option>
 							<?php
@@ -609,151 +655,170 @@
 					</td>
 				</tr>
 				<tr>
-        			<td class="saludo1">Descripci&oacute;n:</td>
-        			<td colspan="8"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" onKeyUp="return tabular(event,this)" style="width:100%;"></td>
+					<td class="saludo1">Descripci&oacute;n:</td>
+					<td colspan="8"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" onKeyUp="return tabular(event,this)" style="width:100%;"></td>
 					<td style="padding-bottom:5px"><em class="botonflecha" onClick="despliegamodal2('visible','2');">Lista Funcionarios</em></td>
-       			</tr> 
-      		</table>
-	    	<table class="inicio">
-	   			<tr><td colspan="10" class="titulos">Detalle Novedad de Pagos Funcionario</td></tr>                  
-	  		  	<tr>
-                	<td class="saludo1" style="width:2.5cm;">Empleado:</td>
-          			<td style="width:15%"><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:80%;"/>&nbsp;&nbsp<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"></td>
-          			<td colspan="7"><input type="text" name="ntercero" id="ntercero"  value="<?php echo $_POST[ntercero]?>" style="width:100%;" readonly></td>
-                    <td style="width:7%;"></td>
-              	</tr>
-          		<tr>	       
-					<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST[codfun]?>"/>
-		  			<td class="saludo1" style="width:9%;">Valor B&aacute;sico:</td>
-                    <td><input type="text" name="salbasico" id="salbasico" value="<?php echo $_POST[salbasico]; ?>" style='text-align:right;' readonly/></td>
-				
-             		<td class="saludo1" style="width:9%;">D&iacute;as:</td>
-                    <td ><input type="text" name="diasn" id="diasn" value="<?php echo $_POST[diasn]?>" onChange="document.form2.submit();"/></td>
-          			<td class="saludo1" style="width:9%;">Valor D&iacute;as:</td>
-                    <td><input type="text" name="valdias" id="valdias" value="<?php echo $_POST[valdias]?>" <?php echo $vlectura;?>/></td>
-					<td style=" padding-bottom:5px"><em class="botonflecha" onClick="fagregar();">Agregar</em></td>
-	  			</tr>
-    		</table>
+				</tr>
+			</table>
 			<table class="inicio">
-	   			<tr><td colspan="11" class="titulos">Detalle Seguridad Social y Parafiscales</td></tr>
+				<tr><td colspan="10" class="titulos">Detalle Novedad de Pagos Funcionario</td></tr>
 				<tr>
+					<td class="saludo1" style="width:2.5cm;">Empleado:</td>
+					<td style="width:15%"><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:80%;"/>&nbsp;&nbsp<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"></td>
+					<td colspan="7"><input type="text" name="ntercero" id="ntercero"  value="<?php echo $_POST[ntercero]?>" style="width:100%;" readonly></td>
+					<td style="width:7%;"></td>
+				</tr>
+				<tr>
+					<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST[codfun]?>"/>
+					<td class="saludo1" style="width:9%;">Valor B&aacute;sico:</td>
+					<td><input type="text" name="salbasico" id="salbasico" value="<?php echo $_POST[salbasico]; ?>" style='text-align:right;' readonly/></td>
+					<td class="saludo1" style="width:9%;">D&iacute;as:</td>
+					<td ><input type="text" name="diasn" id="diasn" value="<?php echo $_POST[diasn]?>" onChange="document.form2.submit();"/></td>
+					<td class="saludo1" style="width:9%;">Valor D&iacute;as:</td>
+					<td><input type="text" name="valdias" id="valdias" value="<?php echo $_POST[valdias]?>" <?php echo $vlectura;?>/></td>
+					<td style=" padding-bottom:5px"><em class="botonflecha" onClick="fagregar();">Agregar</em></td>
+				</tr>
+			</table>
+			<table class="inicio">
+				<tr><td colspan="12" class="titulos">Detalle Seguridad Social y Parafiscales</td></tr>
+				<tr>
+					<td class="saludo1" style="width:3.5cm">Pagar Salario:</td>
+					<td style="width:7%">
+						<div class="swpsalar">
+							<input type="checkbox" name="swpsalar" class="swpsalar-checkbox" id="idswpsalar" value="<?php echo $_POST[swpsalar];?>" <?php if($_POST[swpsalar]=='S'){echo "checked";}?> onChange="cambiocheck('11');"/>
+							<label class="swpsalar-label" for="idswpsalar">
+								<span class="swpsalar-inner"></span>
+								<span class="swpsalar-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" style="width:3.5cm">Pagar Salud Empleado:</td>
 					<td style="width:7%">
-                    	<div class="swslse">
-                            <input type="checkbox" name="swslse" class="swslse-checkbox" id="idswslse" value="<?php echo $_POST[swslse];?>" <?php if($_POST[swslse]=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
-                            <label class="swslse-label" for="idswslse">
-                                <span class="swslse-inner"></span>
-                                <span class="swslse-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+						<div class="swslse">
+							<input type="checkbox" name="swslse" class="swslse-checkbox" id="idswslse" value="<?php echo $_POST[swslse];?>" <?php if($_POST[swslse]=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
+							<label class="swslse-label" for="idswslse">
+								<span class="swslse-inner"></span>
+								<span class="swslse-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" style="width:3.5cm">Pagar Salud Empresa:</td>
-        			<td style="width:7%">
-                    	<div class="swslsr">
-                            <input type="checkbox" name="swslsr" class="swslsr-checkbox" id="idswslsr" value="<?php echo $_POST[swslsr];?>" <?php if($_POST[swslsr]=='S'){echo "checked";}?> onChange="cambiocheck('2');"/>
-                            <label class="swslsr-label" for="idswslsr">
-                                <span class="swslsr-inner"></span>
-                                <span class="swslsr-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td style="width:7%">
+						<div class="swslsr">
+							<input type="checkbox" name="swslsr" class="swslsr-checkbox" id="idswslsr" value="<?php echo $_POST[swslsr];?>" <?php if($_POST[swslsr]=='S'){echo "checked";}?> onChange="cambiocheck('2');"/>
+							<label class="swslsr-label" for="idswslsr">
+								<span class="swslsr-inner"></span>
+								<span class="swslsr-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" style="width:4cm">Pagar Pension Empleado:</td>
-        			<td style="width:7%">
-                    	<div class="swslpe">
-                            <input type="checkbox" name="swslpe" class="swslpe-checkbox" id="idswslpe" value="<?php echo $_POST[swslpe];?>" <?php if($_POST[swslpe]=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
-                            <label class="swslpe-label" for="idswslpe">
-                                <span class="swslpe-inner"></span>
-                                <span class="swslpe-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td style="width:7%">
+						<div class="swslpe">
+							<input type="checkbox" name="swslpe" class="swslpe-checkbox" id="idswslpe" value="<?php echo $_POST[swslpe];?>" <?php if($_POST[swslpe]=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
+							<label class="swslpe-label" for="idswslpe">
+								<span class="swslpe-inner"></span>
+								<span class="swslpe-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" style="width:4cm">Pagar Pension Empresa:</td>
-        			<td style="width:7%">
-                    	<div class="swslpr">
-                            <input type="checkbox" name="swslpr" class="swslpr-checkbox" id="idswslpr" value="<?php echo $_POST[swslpr];?>" <?php if($_POST[swslpr]=='S'){echo "checked";}?> onChange="cambiocheck('4');"/>
-                            <label class="swslpr-label" for="idswslpr">
-                                <span class="swslpr-inner"></span>
-                                <span class="swslpr-switch"></span>
-                            </label>
-                        </div>
-           			</td>
-                	<td class="saludo1" style="width:3.5cm">Pagar ARL:</td>
-        			<td style="width:7%">
-                    	<div class="swarl">
-                            <input type="checkbox" name="swarl" class="swarl-checkbox" id="idswarl" value="<?php echo $_POST[swarl];?>" <?php if($_POST[swarl]=='S'){echo "checked";}?> onChange="cambiocheck('5');"/>
-                            <label class="swarl-label" for="idswarl">
-                                <span class="swarl-inner"></span>
-                                <span class="swarl-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td style="width:7%">
+						<div class="swslpr">
+							<input type="checkbox" name="swslpr" class="swslpr-checkbox" id="idswslpr" value="<?php echo $_POST[swslpr];?>" <?php if($_POST[swslpr]=='S'){echo "checked";}?> onChange="cambiocheck('4');"/>
+							<label class="swslpr-label" for="idswslpr">
+								<span class="swslpr-inner"></span>
+								<span class="swslpr-switch"></span>
+							</label>
+						</div>
+					</td>
+					<td class="saludo1" style="width:3.5cm">Pagar ARL:</td>
+					<td style="width:7%">
+						<div class="swarl">
+							<input type="checkbox" name="swarl" class="swarl-checkbox" id="idswarl" value="<?php echo $_POST[swarl];?>" <?php if($_POST[swarl]=='S'){echo "checked";}?> onChange="cambiocheck('5');"/>
+								<label class="swarl-label" for="idswarl">
+									<span class="swarl-inner"></span>
+									<span class="swarl-switch"></span>
+								</label>
+						</div>
+					</td>
 					<td></td>
 				</tr>
 				<tr>
-                    <td class="saludo1" title="Caja de Compensacion Familiar">Pagar CCF:</td>
-        			<td style="width:7%">
-                    	<div class="swccf">
-                            <input type="checkbox" name="swccf" class="swccf-checkbox" id="idswccf" value="<?php echo $_POST[swccf];?>" <?php if($_POST[swccf]=='S'){echo "checked";}?> onChange="cambiocheck('6');"/>
-                            <label class="swccf-label" for="idswccf">
-                                <span class="swccf-inner"></span>
-                                <span class="swccf-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td class="saludo1" title="Caja de Compensacion Familiar">Pagar CCF:</td>
+					<td style="width:7%">
+						<div class="swccf">
+							<input type="checkbox" name="swccf" class="swccf-checkbox" id="idswccf" value="<?php echo $_POST[swccf];?>" <?php if($_POST[swccf]=='S'){echo "checked";}?> onChange="cambiocheck('6');"/>
+							<label class="swccf-label" for="idswccf">
+								<span class="swccf-inner"></span>
+								<span class="swccf-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" title="Instituto Colombiano de Bienestar Familiar">Pagar ICBF:</td>
-        			<td style="width:7%">
-                    	<div class="swicbf">
-                            <input type="checkbox" name="swicbf" class="swicbf-checkbox" id="idswicbf" value="<?php echo $_POST[swicbf];?>" <?php if($_POST[swicbf]=='S'){echo "checked";}?> onChange="cambiocheck('7');"/>
-                            <label class="swicbf-label" for="idswicbf">
-                                <span class="swicbf-inner"></span>
-                                <span class="swicbf-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td style="width:7%">
+						<div class="swicbf">
+							<input type="checkbox" name="swicbf" class="swicbf-checkbox" id="idswicbf" value="<?php echo $_POST[swicbf];?>" <?php if($_POST[swicbf]=='S'){echo "checked";}?> onChange="cambiocheck('7');"/>
+							<label class="swicbf-label" for="idswicbf">
+								<span class="swicbf-inner"></span>
+								<span class="swicbf-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" title="Servicio Nacional de Aprendizaje">Pagar SENA:</td>
-        			<td style="width:7%">
-                    	<div class="swsena">
-                            <input type="checkbox" name="swsena" class="swsena-checkbox" id="idswsena" value="<?php echo $_POST[swsena];?>" <?php if($_POST[swsena]=='S'){echo "checked";}?> onChange="cambiocheck('8');"/>
-                            <label class="swsena-label" for="idswsena">
-                                <span class="swsena-inner"></span>
-                                <span class="swsena-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td style="width:7%">
+						<div class="swsena">
+							<input type="checkbox" name="swsena" class="swsena-checkbox" id="idswsena" value="<?php echo $_POST[swsena];?>" <?php if($_POST[swsena]=='S'){echo "checked";}?> onChange="cambiocheck('8');"/>
+							<label class="swsena-label" for="idswsena">
+								<span class="swsena-inner"></span>
+								<span class="swsena-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" title="Institutos Tecnicos">Pagar Ins. Tecnicos:</td>
-        			<td style="width:7%">
-                    	<div class="swintec">
-                            <input type="checkbox" name="swintec" class="swintec-checkbox" id="idswintec" value="<?php echo $_POST[swintec];?>" <?php if($_POST[swintec]=='S'){echo "checked";}?> onChange="cambiocheck('9');"/>
-                            <label class="swintec-label" for="idswintec">
-                                <span class="swintec-inner"></span>
-                                <span class="swintec-switch"></span>
-                            </label>
-                        </div>
-           			</td>
+					<td style="width:7%">
+						<div class="swintec">
+							<input type="checkbox" name="swintec" class="swintec-checkbox" id="idswintec" value="<?php echo $_POST[swintec];?>" <?php if($_POST[swintec]=='S'){echo "checked";}?> onChange="cambiocheck('9');"/>
+							<label class="swintec-label" for="idswintec">
+								<span class="swintec-inner"></span>
+								<span class="swintec-switch"></span>
+							</label>
+						</div>
+					</td>
 					<td class="saludo1" title="Escuela Superior de Administracion Publica">Pagar ESAP:</td>
-        			<td style="width:7%">
-                    	<div class="swesap">
-                            <input type="checkbox" name="swesap" class="swesap-checkbox" id="idswesap" value="<?php echo $_POST[swesap];?>" <?php if($_POST[swesap]=='S'){echo "checked";}?> onChange="cambiocheck('10');"/>
-                            <label class="swesap-label" for="idswesap">
-                                <span class="swesap-inner"></span>
-                                <span class="swesap-switch"></span>
-                            </label>
-                        </div>
-           			</td>
-                </tr>
+					<td style="width:7%">
+						<div class="swesap">
+							<input type="checkbox" name="swesap" class="swesap-checkbox" id="idswesap" value="<?php echo $_POST[swesap];?>" <?php if($_POST[swesap]=='S'){echo "checked";}?> onChange="cambiocheck('10');"/>
+							<label class="swesap-label" for="idswesap">
+								<span class="swesap-inner"></span>
+								<span class="swesap-switch"></span>
+							</label>
+						</div>
+					</td>
+					<td class="saludo1" >Ingreso o Retiro:</td>
+					<td style="width:7%">
+						<div class="swretiro">
+							<input type="checkbox" name="swretiro" class="swretiro-checkbox" id="idswretiro" value="<?php echo $_POST[swretiro];?>" <?php if($_POST[swretiro]=='S'){echo "checked";}?> onChange="cambiocheck('12');"/>
+							<label class="swretiro-label" for="idswretiro">
+								<span class="swretiro-inner"></span>
+								<span class="swretiro-switch"></span>
+							</label>
+						</div>
+					</td>
+				</tr>
 			</table>
 			<div class="subpantalla" style="height:35%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
 					<tr><td class="titulos" colspan="18">funcionarios Agregados</td></tr>
 					<tr>
-                    	<td class="titulos2" style="width:4%">No</td>
-                        <td class="titulos2" style="width:4%">Tipo</td>
-                        <td class="titulos2" style="width:8%">Documento</td>
-                        <td class="titulos2">Nombre</td>
-                        <td class="titulos2">B&aacute;sico</td>
-                        <td class="titulos2">D&iacute;as</td>
-                        <td class="titulos2">Valor D&iacute;as</td>
-                        <td class="titulos2" style="width:3%">SE</td>
+						<td class="titulos2" style="width:4%">No</td>
+						<td class="titulos2" style="width:4%">Tipo</td>
+						<td class="titulos2" style="width:8%">Documento</td>
+						<td class="titulos2">Nombre</td>
+						<td class="titulos2">B&aacute;sico</td>
+						<td class="titulos2">D&iacute;as</td>
+						<td class="titulos2">Valor D&iacute;as</td>
+						<td class="titulos2" style="width:3%">SE</td>
 						<td class="titulos2" style="width:3%">SR</td>
 						<td class="titulos2" style="width:3%">PE</td>
 						<td class="titulos2" style="width:3%">PR</td>
@@ -763,8 +828,8 @@
 						<td class="titulos2" style="width:3%">SENA</td>
 						<td class="titulos2" style="width:3%">INTEC</td>
 						<td class="titulos2" style="width:3%">ESAP</td>
-                        <td class="titulos2" style="width:3%">Eliminar</td>
-                	</tr>
+						<td class="titulos2" style="width:3%">Eliminar</td>
+					</tr>
 					<?php
 						if ($_POST[oculto]=='3')
 						{
@@ -793,6 +858,8 @@
 							unset($_POST[vpitec][$posi]);
 							unset($_POST[vpesap][$posi]);
 							unset($_POST[vestado][$posi]);
+							unset($_POST[vpsalar][$posi]);
+							unset($_POST[vretiro][$posi]);
 							$_POST[vcodid]= array_values($_POST[vcodid]);
 							$_POST[vcftp]= array_values($_POST[vcftp]);
 							$_POST[vidfun]= array_values($_POST[vidfun]);
@@ -817,6 +884,8 @@
 							$_POST[vpitec]= array_values($_POST[vpitec]);
 							$_POST[vpesap]= array_values($_POST[vpesap]);
 							$_POST[vestado]= array_values($_POST[vestado]);
+							$_POST[vpsalar]= array_values($_POST[vpsalar]);
+							$_POST[vretiro]= array_values($_POST[vretiro]);
 							$_POST[elimina]='';
 						}
 						if ($_POST[oculto]=='4')
@@ -858,6 +927,10 @@
 								else{$_POST[vpitec][]=$_POST[swintec];}
 								if($_POST[swesap]==''){$_POST[vpesap][]='N';}
 								else{$_POST[vpesap][]=$_POST[swesap];}
+								if($_POST[swpsalar]==''){$_POST[vpsalar][]='N';}
+								else {$_POST[vpsalar][]=$_POST[swpsalar];}
+								if($_POST[swretiro]==''){$_POST[vretiro][]='N';}
+								else {$_POST[vretiro][]=$_POST[swretiro];}
 								$_POST[vestado][]='S';
 							}
 							else
@@ -895,12 +968,16 @@
 								else{$_POST[vpitec][$indice]=$_POST[swintec];}
 								if($_POST[swesap]==''){$_POST[vpesap][$indice]='N';}
 								else{$_POST[vpesap][$indice]=$_POST[swesap];}
+								if($_POST[swpsalar]==''){$_POST[vpsalar][$indice]='N';}
+								else {$_POST[vpsalar][$indice]=$_POST[swpsalar];}
+								if($_POST[swretiro]==''){$_POST[vretiro][$indice]='N';}
+								else {$_POST[vretiro][$indice]=$_POST[swretiro];}
 								$_POST[vestado][$indice]='S';
 							}
 							$_POST[oculto]=1;
 						}
 						$co="saludo1a";
-		  				$co2="saludo2";
+						$co2="saludo2";
 						for ($x=0;$x<count($_POST[vidfun]);$x++)
 						{
 							echo"
@@ -927,6 +1004,8 @@
 							<input type='hidden' name='vpsena[]' value='".$_POST[vpsena][$x]."'/>
 							<input type='hidden' name='vpitec[]' value='".$_POST[vpitec][$x]."'/>
 							<input type='hidden' name='vpesap[]' value='".$_POST[vpesap][$x]."'/>
+							<input type='hidden' name='vpsalar[]' value='".$_POST[vpsalar][$x]."'/>
+							<input type='hidden' name='vretiro[]' value='".$_POST[vretiro][$x]."'/>
 							<input type='hidden' name='vestado[]' value='".$_POST[vestado][$x]."'/>";
 							if($_POST[vtipopago][$x]==$_POST[variablepago])
 							{
@@ -939,6 +1018,7 @@
 									<td style='text-align:right;'>$ ".number_format($_POST[vvbasico][$x],0)."&nbsp;</td>
 									<td style='text-align:right;'>".$_POST[vdias][$x]."&nbsp;</td>
 									<td style='text-align:right;'>$ ".number_format($_POST[vvdias][$x],0)."&nbsp;</td>
+									<td >".$_POST[vpsalar][$x]."</td>
 									<td >".$_POST[vpse][$x]."</td>
 									<td >".$_POST[vpsr][$x]."</td>
 									<td >".$_POST[vppe][$x]."</td>
@@ -949,6 +1029,7 @@
 									<td >".$_POST[vpsena][$x]."</td>
 									<td >".$_POST[vpitec][$x]."</td>
 									<td >".$_POST[vpesap][$x]."</td>
+									<td >".$_POST[vretiro][$x]."</td>
 									<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 								</tr>";
 								$aux=$co;
@@ -960,18 +1041,18 @@
 					<input type='hidden' name='elimina' id='elimina'/>
 				<table>
 			</div>
-   	 		<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="cambios" id="cambios" value="1"/>
-    		<input type="hidden" name="bt" id="bt" value="0" >
+			<input type="hidden" name="bt" id="bt" value="0" >
 			<?php
 				if($_POST[bt]=='1')//***** busca tercero
 				{
 					$nresul=buscatercero($_POST[tercero]);
-			  		if($nresul!='')
-			   		{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('retencion').focus();</script>";}
-				 	else
+					if($nresul!='')
+					{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('retencion').focus();</script>";}
+					else
 					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento Incorrecto');</script>";}
-			 	}
+				}
 				if($_POST[oculto]=='2')
 				{
 					$_POST[codigo]=selconsecutivo('hum_novedadespagos','codigo');
@@ -980,18 +1061,17 @@
 						$conid=selconsecutivo('hum_novedadespagos','id');
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[vfecha][$x],$fecha);
 						$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-						$sqlr="INSERT INTO hum_novedadespagos (id,codigo,fecha,mes,vigencia,tipo,descripcion,idfun,documento,nombrefun, valorb,dias,valord,pse,psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,codpre,estado) VALUES ('$conid','$_POST[codigo]','".$fechaf."','".$_POST[vmes][$x]."','".$_POST[vvigencia][$x]."','".$_POST[vtipopago][$x]."','".$_POST[vdescrip][$x]."','".$_POST[vidfun][$x]."','".$_POST[vdocum][$x]."','".$_POST[vnombre][$x]."','".$_POST[vvbasico][$x]."','".$_POST[vdias][$x]."','".$_POST[vvdias][$x]."','".$_POST[vpse][$x]."','".$_POST[vpsr][$x]."','".$_POST[vppe][$x]."','".$_POST[vppr][$x]."','".$_POST[vparl][$x]."','".$_POST[vpccf][$x]."','".$_POST[vpicbf][$x]."','".$_POST[vpsena][$x]."','".$_POST[vpitec][$x]."','".$_POST[vpesap][$x]."','0','S')";
+						$sqlr="INSERT INTO hum_novedadespagos (id,codigo,fecha,mes,vigencia,tipo,descripcion,idfun,documento,nombrefun, valorb,dias,valord,pse,psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,codpre,estado,) VALUES ('$conid','$_POST[codigo]','".$fechaf."','".$_POST[vmes][$x]."','".$_POST[vvigencia][$x]."','".$_POST[vtipopago][$x]."','".$_POST[vdescrip][$x]."','".$_POST[vidfun][$x]."','".$_POST[vdocum][$x]."','".$_POST[vnombre][$x]."','".$_POST[vvbasico][$x]."','".$_POST[vdias][$x]."','".$_POST[vvdias][$x]."','".$_POST[vpse][$x]."','".$_POST[vpsr][$x]."','".$_POST[vppe][$x]."','".$_POST[vppr][$x]."','".$_POST[vparl][$x]."','".$_POST[vpccf][$x]."','".$_POST[vpicbf][$x]."','".$_POST[vpsena][$x]."','".$_POST[vpitec][$x]."','".$_POST[vpesap][$x]."','0','S')";
 						mysql_query($sqlr,$linkbd);
 					}
-  					echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
 				}
-			?> 
+			?>
 		</form>
-        <div id="bgventanamodal2">
-      		<div id="ventanamodal2">
-        		<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-           		</IFRAME>
-         	</div>
-    	</div>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+			</div>
+		</div>
 	</body>
 </html>
