@@ -247,7 +247,7 @@
 							<td class='titulos2' style='text-align:center' width='7%'>Valor</td>
 							<td class='titulos2' style='text-align:center'>Concepto</td>
 							<td class='titulos2' width='4%'><center>Estado</td>
-							<td class='titulos2' width='4%'><center>Ver</td>";
+							<td class='titulos2' width='8%'><center>Medio de Pago</td>";
 					echo"</tr>";	
 					$iter='zebra1';
 					$iter2='zebra2';
@@ -289,11 +289,15 @@
 							case "N":	echo "<td ><center><img src='imagenes/del3.png'></center></td>";break;
 							case "R":	echo "<td ><center><img src='imagenes/reversado.png' style='width:18px'></center></td>";break;
 						}
-							echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='cursor:pointer;'>
-										<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-									</a>
-								</td>";
+						$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
+						$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
+						$rowMedioPago = mysql_fetch_row($respMedioPago);
+						if($rowMedioPago[0]==0)
+							$medioPago = "SSF";
+						else
+							$medioPago = "CSF";
+						
+							echo"<td style='text-align:center;'>".$medioPago."</td>";
 						
 						$con+=1;
 						$aux=$iter;
