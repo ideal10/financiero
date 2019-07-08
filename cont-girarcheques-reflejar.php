@@ -856,22 +856,45 @@ if($_POST[oculto]=='2')
 								$cc=$_POST[cc];
 							  if($opcion=="2"){
 								 if($row2[4]>0)
-								   {	
+								   {
 									//echo count($_POST[ddesvalores])."hola<br>";
 									for($x=0;$x<count($_POST[ddesvalores]);$x++)
-									{	
+									{
 										$sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$_POST[codigos][$x]."'";
 										//echo $sqlr."<br>";
 										$resdes=mysql_query($sqlr);
 										while($rowdes=mysql_fetch_assoc($resdes))
-										{	
+										{
 											if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 											{
 												$codigoRetencion = $rowdes['conceptosgr'];
-												if($codigoRetencion == '')
+												$codigoIngresoW = $rowdes['conceptocausa'];
+												if($codigoIngresoW == '-1' )
+												{
+													if($codigoRetencion == "")
+													{
+														$rest=substr($rowdes['tipoconce'],-2);
+														$codigoRetencion = $rowdes['conceptoingreso'];
+														$val2=$rowdes['porcentaje'];
+														//echo "$rest - $val2 <br>";
+													}
+													else
+													{
+														$rest='SR';
+														$val2=100-$val2;
+													}
+												}
+												elseif($rowdes['tipo'] == 'S')
+												{
+													$codigoRetencion = $rowdes['conceptoingreso'];
+													$rest=substr($rowdes['tipoconce'],-2);
+													$val2=$rowdes['porcentaje'];
+													
+												}
+												else
+												{
 													continue;
-												$rest='SR';
-												$val2=100;
+												}
 											}
 											else
 											{
@@ -899,6 +922,7 @@ if($_POST[oculto]=='2')
 												$_POST[fechacausa]=$ro["fechainicial"];
 											}
 											$sqlr="select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='$cc' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
+											//echo $sqlr."<br>";
 											$rst=mysql_query($sqlr,$linkbd);
 											$row1=mysql_fetch_assoc($rst);
 											//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
