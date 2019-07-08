@@ -292,7 +292,7 @@
 						$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
 						$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
 						$rowMedioPago = mysql_fetch_row($respMedioPago);
-						if($rowMedioPago[0]==0)
+						if($rowMedioPago[0]==2)
 							$medioPago = "SSF";
 						else
 							$medioPago = "CSF";
