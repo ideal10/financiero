@@ -892,14 +892,13 @@ if($_POST[oculto]=='2')
 											$valopb-= $valordes; 
 											
 											//concepto contable //********************************************* */
-											$sq="select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$sq="select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='$cc' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 											$re=mysql_query($sq,$linkbd);
 											while($ro=mysql_fetch_assoc($re))
 											{
 												$_POST[fechacausa]=$ro["fechainicial"];
 											}
 											$sqlr="select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='$cc' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
-											//echo $sqlr."<br>";
 											$rst=mysql_query($sqlr,$linkbd);
 											$row1=mysql_fetch_assoc($rst);
 											//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
