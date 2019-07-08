@@ -58,6 +58,7 @@
                         	<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>....</option>
           					<option value="VIS" <?php if($_POST[proceso]=='VIS') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Visi&oacute;n</option>
           					<option value="MIS" <?php if($_POST[proceso]=='MIS') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Misi&oacute;n</option>
+							<option value="PCL" <?php if($_POST[proceso]=='PCL') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Politicas de Calidad</option>
                             <option value="OBJ" <?php if($_POST[proceso]=='OBJ') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Objetivos</option>
                             <option value="MCL" <?php if($_POST[proceso]=='MCL') {echo "SELECTED";$_POST[ocublo]="visibility:visible;";}?>>Marco Legal</option>
         				</select>
@@ -82,7 +83,7 @@
                     </td>
                </tr>                       
    			</table>
-            <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>">
+            <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>" >
             <input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador]?>">
             <input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel]?>">
             <input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan]?>">
@@ -146,6 +147,7 @@
 								{
 									case "VIS": $clase="Visi&oacute;n";break;
 									case "MIS": $clase="Misi&oacute;n";break;
+									case "PCL": $clase="Politica de Calidad";break;
 									case "OBJ": $clase="Objetivos";break;
 									case "MCL": $clase="Marco Legal";break;
 								}
@@ -161,7 +163,7 @@
 								}
 								$mirar="<a href='meci-estruorganizacionalmirar.php?id=".$row[0]."&clase=".$row[1]."'><img src='imagenes/buscarep.png' style='width:18px' title='Mirar'></a>";
 								echo "
-									<tr class='$iter'>	
+									<tr class='$iter' onDblClick=\"location.href='meci-estruorganizacionalmirar.php?id=$row[0]&clase=$row[1]'\" >
 										<td>$con</td>
 										<td>$clase</td>
 										<td>".substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80)."</td>
@@ -233,7 +235,7 @@
 								}
 								$contad++;
 								echo "
-									<tr class='$iter'>	
+									<tr class='$iter'>
 										<td>$con</td>
 										<td>$rowdoc[0]</td>
 										<td>$row[4]</td>

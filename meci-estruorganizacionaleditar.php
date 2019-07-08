@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -11,10 +11,10 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Calidad</title>
-        <script>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: Spid - Calidad</title>
+		<script>
 			function despliegamodalm(_valor,_tip,mensa)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -38,11 +38,11 @@
 			{
 				var pesact=document.form2.tabgroup1.value;
 				switch(pesact)
-                {
-                    case "1":
+				{
+					case "1":
 						if(document.getElementById('vision').value=="Escribe aquí la Descripció de la Visión")
 				(document.getElementById('vision').value="");
-                        break;
+						break;
                     case "2":
 						if(document.getElementById('mision').value=="Escribe aquí la Descripció de la Visión")
 				(document.getElementById('mision').value="");
@@ -55,23 +55,27 @@
 				var varver='N';
 				var nomgua='';
 				switch(pesact)
-                {
-                    case "1":
+				{
+					case "1":
 						if((document.getElementById('vision').value!="")  && (document.getElementById('fecvis').value!=""))
 						{varver='S'; nomgua='la Visi\xf3n';}
-                        break;
-                    case "2":
+						break;
+					case "2":
 						if((document.getElementById('mision').value!="") && (document.getElementById('fecmis').value!=""))
 						{varver='S'; nomgua='la Misi\xf3n';}
-                        break;
-                    case "3":
+						break;
+					case "3":
 						if((document.getElementById('objgen').value!="") && (document.getElementById('fecobj').value!="")&&(document.getElementById('banobj').value!=0))
 						{varver='S';nomgua='los Objetivos'}
-                        break;
-                    case "4":
+						break;
+					case "4":
 						if(document.getElementById('banmlg').value!=0){varver='S'; nomgua='El Marco Legal'}
-                        break;
-                }
+						break;
+					case "5":
+						if((document.getElementById('policalidad').value!="") && (document.getElementById('fecpcl').value!=""))
+						{varver='S'; nomgua='la Politica de Calidad';}
+						break;
+				}
 				if(varver=='S'){if (confirm("Esta Seguro de Guardar "+nomgua)){document.form2.oculto.value="1";document.form2.submit();}}
 				else{despliegamodalm('visible','2','Falta informaci\xf3n para poder Guardar');}
 			}
@@ -157,16 +161,17 @@
                 $linkbd=conectar_bd(); 
 				//*****************************************************************
  				if($_POST[oculto]=="")
-                {
+				{
 					$_POST[oculid]=$_GET[id];
 					$_POST[oculcl]=$_GET[clase];
 					switch($_POST[oculcl])
-                	{
-                   		case "VIS":
+					{
+						case "VIS":
 							$_POST[tabgroup1]=1;
 							$bloqueo2="disabled";
 							$bloqueo3="disabled";
 							$bloqueo4="disabled";
+							$bloqueo5="disabled";
 							$sqlv="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
 							$rowv=mysql_fetch_row(mysql_query($sqlv,$linkbd));
 							$divpro=explode(".",$rowv[2]);
@@ -175,12 +180,13 @@
 							$_POST[fecvis]=$rowv[3];
 							$_POST[vision]=str_replace("&lt;br/&gt;","\n",$rowv[4]);
 							$_POST[idvisi]=$_POST[oculid];
-                        	break;
+							break;
 						case "MIS":
 							$_POST[tabgroup1]=2;
 							$bloqueo1="disabled";
 							$bloqueo3="disabled";
 							$bloqueo4="disabled";
+							$bloqueo5="disabled";
 							$sqlm="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
 							$rowm=mysql_fetch_row(mysql_query($sqlm,$linkbd));
 							$divpro=explode(".",$rowm[2]);
@@ -189,12 +195,28 @@
 							$_POST[fecmis]=$rowm[3];
 							$_POST[mision]=str_replace("&lt;br/&gt;","\n",$rowm[4]);
 							$_POST[idmisi]=$_POST[oculid];
-                        	break;
+							break;
+							case "PCL":
+							$_POST[tabgroup1]=5;
+							$bloqueo1="disabled";
+							$bloqueo2="disabled";
+							$bloqueo3="disabled";
+							$bloqueo4="disabled";
+							$sqlv="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
+							$rowv=mysql_fetch_row(mysql_query($sqlv,$linkbd));
+							$divpro=explode(".",$rowv[2]);
+							$_POST[verpca]=$divpro[0];
+							$_POST[verpcb]=$divpro[1];	
+							$_POST[fecpcl]=$rowv[3];
+							$_POST[policalidad]=str_replace("&lt;br/&gt;","\n",$rowv[4]);
+							$_POST[idpcl]=$_POST[oculid];
+							break;
 						case "OBJ":
 							$_POST[tabgroup1]=3;
 							$bloqueo1="disabled";
 							$bloqueo2="disabled";
 							$bloqueo4="disabled";
+							$bloqueo5="disabled";
 							$sqlo="SELECT * FROM meciestructuraorg WHERE id='".$_POST[oculid]."'";
 							$rowo=mysql_fetch_row(mysql_query($sqlo,$linkbd));
 							$divpro=explode(".",$rowo[2]);
@@ -208,12 +230,13 @@
 							while ($rowoe =mysql_fetch_row($resp)) {$_POST[dobjesp][]=$rowoe[2];}
 							$_POST[banobj]=$ntr;
 							$_POST[idobje]=$_POST[oculid];
-                        	break;
+							break;
 						case "MCL":
 							$_POST[tabgroup1]=4;
 							$bloqueo1="disabled";
 							$bloqueo2="disabled";
 							$bloqueo3="disabled";
+							$bloqueo5="disabled";
 							$rutaad="informacion/marco_legal/temp/";
 							$sqlml="SELECT * FROM meciestructuraorg_marcolegal WHERE id='".$_POST[oculid]."'";
 							$rowml=mysql_fetch_row(mysql_query($sqlml,$linkbd));
@@ -222,21 +245,18 @@
 							$_POST[desmar]=$rowml[4];;
 							$_POST[nomarch]=$rowml[5];
 							$_POST[idobje]=$_POST[oculid];
-                        	break;
+							break;
 					}
 					$_POST[oculto]="0";
                 }
 				//*****************************************************************
-                switch($_POST[tabgroup1])
-                {
-                    case 1:
-                        $check1='checked';break;
-                    case 2:
-                        $check2='checked';break;
-                    case 3:
-                        $check3='checked';break;
-                    case 4:
-                        $check4='checked';break;
+				switch($_POST[tabgroup1])
+				{
+					case 1:	$check1='checked';break;
+					case 2:	$check2='checked';break;
+					case 3:	$check3='checked';break;
+					case 4:	$check4='checked';break;
+					case 5:	$check5='checked';break;
                 }
 				//*****************************************************************
 				if ($_POST[elimina]!='')
@@ -313,6 +333,34 @@
                         </table>
                     </div>
                 </div>
+				<div class="tab">
+					<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> <?php echo $bloqueo5;?>>
+					<label for="tab-5">Politica de Calidad</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td class="titulos" colspan="5" style="width:93%">Politica de Calidad</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
+								<td rowspan="2" style="text-align:center;"><img src="imagenes/escudo.jpg" style="width:74%"></td>
+							</tr>
+							<tr>
+								<td colspan="4" ><textarea name="policalidad" id="policalidad" rows="20" style="width:100%;" onClick="borrarinicio();"><?php echo $_POST[policalidad];?></textarea></td>
+							</tr>
+							 <tr>
+								<td class="saludo1" style="width:5%;">Versi&oacute;n:</td>
+								<td style="width:10%;">
+									<input type="text"  name="verpca" id="verpca" value="<?php echo $_POST[verpca];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="verpcb" id="verpcb" value="<?php echo $_POST[verpcb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
+								</td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="date" name="fecpcl" id="fecpcl" value="<?php echo $_POST[fecpcl]?>"></td>
+								<td></td>
+							</tr>
+						</table>
+					</div>
+				</div>
                 <div class="tab">
                     <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> <?php echo $bloqueo3;?>>
                     <label for="tab-3">Objetivos</label>
@@ -334,7 +382,7 @@
                                 <td class="saludo1" style="width:5%;">Fecha:</td>
                                 <td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST[fecobj]?>"></td>
                                 <td></td>
-       						</tr>
+							</tr>
                             <tr>
                                 <td class="saludo1">Objetivos Espec&iacute;ficos:</td>
                                 <td colspan="3" style="width:72%">
@@ -478,6 +526,15 @@
 							mysql_query($sqlmlg,$linkbd);
 							copy("informacion/marco_legal/temp/".$_POST[maradj][$x],("informacion/marco_legal/".$_POST[maradj][$x]));
 							break;
+						case 5:
+							
+							$numid=$_POST[idpcl];
+							$clase="PCL";
+							$version=$_POST[verpca].".".$_POST[verpcb];
+							$fecha=$_POST[fecpcl];
+							$contex=preg_replace("/\n/","&lt;br/&gt;",$_POST["policalidad"]);
+							$clamensaje="la politica de calidad";
+							break;
 					}
 					if ($_POST[tabgroup1]!=4)
 					{
@@ -496,6 +553,7 @@
             <input type="hidden" name="ocumlg" id="ocumlg" value="<?php echo $_POST[ocumlg];?>">
             <input type="hidden" name="idvisi" id="idvisi" value="<?php echo $_POST[idvisi];?>">
             <input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST[idmisi];?>">
+			<input type="hidden" name="idpcl" id="idpcl" value="<?php echo $_POST[idpcl];?>">
             <input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST[idobje];?>">
             <input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idobje];?>">
             <input type="hidden" name="agregadet" value="0">

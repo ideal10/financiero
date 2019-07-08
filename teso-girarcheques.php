@@ -887,23 +887,27 @@
 											$valordes=0;
 											while($rowdes=mysql_fetch_assoc($resdes))
 											{
-												if ($_POST[medioDePago]!='1' && $rowdes['terceros']!='1')
+												if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 												{
 													$codigoRetencion = $rowdes['conceptosgr'];
+													if($codigoRetencion == '')
+														continue;
 													$rest='SR';
+													$val2=100;
 												}
 												else
 												{
 													$codigoRetencion = $rowdes['conceptoingreso'];
 													$rest=substr($rowdes['tipoconce'],-2);
+													$val2=$rowdes['porcentaje'];
 												}
 												if($_POST[iva]>0 && $rowdes['terceros']==1)
 												{
-													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($rowdes['porcentaje']/100),0);
+													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);
 												}
 												else
 												{
-													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($rowdes['porcentaje']/100),0);
+													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);
 												}	
 												$valopb+=$valordes;
 												

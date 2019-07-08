@@ -1717,7 +1717,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 		  										document.form2.ntercero.value='".$_POST[dncuentas][$jp]."';   
 												document.form2.concepto.value='$concepegre';   
 											</script>";
-										$sqlrtt="SELECT netopagar,cc,tipopago,cedulanit,estado,totaldev,salbas,arp,salud,pension, fondosolid,otrasdeduc FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' ORDER BY cedulanit,tipopago";
+										$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp), SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
 										$restt= mysql_query($sqlrtt,$linkbd);
 										while($rowtt=mysql_fetch_row($restt))
 										{
@@ -1737,7 +1737,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 												<input type='hidden' name='devalores[]' value='$rowtt[0]'>
 												<input type='hidden' name='salariodevengado[]' value='$rowtt[5]'/>
 												<tr class='$iter'>		
-													<td>$nid-$rowtt[2]-$tipopago</td>
+													<td>$nid-$rowtt[2]-$tipopago </td>
 													<td>$rowtt[3]</td>
 													<td>$ntercero</td>
 													<td>$rowtt[1]</td>

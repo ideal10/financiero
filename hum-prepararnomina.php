@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -12,15 +11,15 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Gesti&oacute;n Humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script>
+		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -187,25 +186,25 @@
 			}			
 		</script>
 		<?php titlepag();?>
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
-            <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("hum");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta"><img src="imagenes/add.png" class="mgbt1"  title="Nuevo" onClick="location.href='hum-prepararnomina.php'"/><img src="imagenes/guarda.png" title="Guardar" onClick="fguardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-prepararnominabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
-        	</tr>
-        </table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
- 		<form name="form2" method="post" action="">
-        	<?php
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("hum");?></tr>
+			<tr>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" class="mgbt1"  title="Nuevo" onClick="location.href='hum-prepararnomina.php'"/><img src="imagenes/guarda.png" title="Guardar" onClick="fguardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-prepararnominabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+			</tr>
+		</table>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" action="">
+			<?php
 				if ($_POST[oculto] =="")
 				{
 					$_POST[tiponum]=$_POST[tiponom]=$_POST[tpcheck]="";
@@ -271,23 +270,23 @@
 			<input type="hidden" id="alim" name="alim" value="<?php echo $_POST[alim];?>"/>
 			<input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST[btrans];?>"/>
 			<input type="hidden" id="transp" name="transp"  value="<?php echo $_POST[transp];?>"/>
-            <input type="hidden" id="anauxalim" name="anauxalim"  value="<?php echo $_POST[anauxalim];?>"/>
-            <input type="hidden" id="anauxtrans" name="anauxtrans"  value="<?php echo $_POST[anauxtrans];?>"/>
+			<input type="hidden" id="anauxalim" name="anauxalim"  value="<?php echo $_POST[anauxalim];?>"/>
+			<input type="hidden" id="anauxtrans" name="anauxtrans"  value="<?php echo $_POST[anauxtrans];?>"/>
 			<input type="hidden" id="valnp" name="valnp"  value="<?php echo $_POST[valnp];?>"/>
-    		<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="10">.: Preparar Preliquidaci&oacute;n</td>
-                    <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
-      			</tr>
-                <tr>
-                	<td class="saludo1" style="width:3cm;">No Preliquidaci&oacute;n:</td>
-                    <td style="width:10%;"><input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp]?>" style="width:95%;" onChange="valnumpre();"/></td>
+			<table class="inicio">
+				<tr>
+					<td class="titulos" colspan="10">.: Preparar Preliquidaci&oacute;n</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td class="saludo1" style="width:3cm;">No Preliquidaci&oacute;n:</td>
+					<td style="width:10%;"><input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp]?>" style="width:95%;" onChange="valnumpre();"/></td>
 					<input type="hidden" id="idcomph" name="idcomph" value="<?php echo $_POST[idcomph]?>"/>
-                   	<td class="saludo1" style="width:2cm;">Fecha:</td>
-                    <td style="width:15%;"><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
+					<td class="saludo1" style="width:2cm;">Fecha:</td>
+					<td style="width:15%;"><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
 					<td class="saludo1" style="width:2cm;">Novedades:</td>
 					<td>
-                    	<select name="novepagos" id="novepagos" onChange="document.form2.submit();">
+						<select name="novepagos" id="novepagos" onChange="document.form2.submit();">
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="SELECT codigo,mes,vigencia FROM hum_novedadespagos WHERE codpre=0 GROUP BY codigo";
@@ -296,29 +295,29 @@
 								{
 									$mesle=mesletras($row[1]);
 									if($row[0]==$_POST[novepagos])
-			 						{
-				 						echo "<option value='$row[0]' SELECTED>$row[0] - $mesle $row[2]</option>";
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $mesle $row[2]</option>";
 										$_POST[periodo]=$row[1];
 										$_POST[vigencia]=$row[2];
-				 					}
+									}
 									else {echo "<option value='$row[0]'>$row[0] - $mesle $row[2]</option>";}
-			     				}   
+								}   
 							?>
 						</select>
 					</td>
-	    		</tr>
-    		</table>
-            <input type="hidden" name="oculto" id="oculto" value="0"/>
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="0"/>
 			<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]?>"/>
 			<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo];?>"/>
-            <input type="hidden" name="tiponum" id="tiponum" value="<?php echo $_POST[tiponum];?>"/>
-            <input type="hidden" name="tiponom" id="tiponom" value="<?php echo $_POST[tiponom];?>"/>
-            <input type="hidden" name="tipoacti" id="tipoacti" value="<?php echo $_POST[tipoacti];?>"/>
-            <input type="hidden" name="tpcheck" id="tpcheck" value="<?php echo $_POST[tpcheck];?>"/>
-            <input type='hidden' name='datodel01' id="datodel01" value="<?php echo $_POST[datodel01];?>"/>
-            <input type='hidden' name='datodel02' id="datodel02" value="<?php echo $_POST[datodel02];?>"/>
-            <input type='hidden' name='datodel03' id="datodel03" value="<?php echo $_POST[datodel03];?>"/>
-            <input type='hidden' name='datodel04' id="datodel04" value="<?php echo $_POST[datodel04];?>"/>
+			<input type="hidden" name="tiponum" id="tiponum" value="<?php echo $_POST[tiponum];?>"/>
+			<input type="hidden" name="tiponom" id="tiponom" value="<?php echo $_POST[tiponom];?>"/>
+			<input type="hidden" name="tipoacti" id="tipoacti" value="<?php echo $_POST[tipoacti];?>"/>
+			<input type="hidden" name="tpcheck" id="tpcheck" value="<?php echo $_POST[tpcheck];?>"/>
+			<input type='hidden' name='datodel01' id="datodel01" value="<?php echo $_POST[datodel01];?>"/>
+			<input type='hidden' name='datodel02' id="datodel02" value="<?php echo $_POST[datodel02];?>"/>
+			<input type='hidden' name='datodel03' id="datodel03" value="<?php echo $_POST[datodel03];?>"/>
+			<input type='hidden' name='datodel04' id="datodel04" value="<?php echo $_POST[datodel04];?>"/>
 			<?php
 				if($_POST[novepagos]!="-1")
 				{
@@ -331,9 +330,9 @@
 					}
 				}
 			?>
-		   
-            <div class="tabscontra" style="height:60%; width:99.6%;"> 
-            	<?php 
+
+			<div class="tabscontra" style="height:60%; width:99.6%;"> 
+				<?php 
 					for($xtipos=0;$xtipos<count($vtiponum);$xtipos++)
 					{ 
 						if ($vtiponum[$xtipos]=="01")
@@ -380,16 +379,17 @@
 								$iter='saludo1b';
 								$iter2='saludo2b';
 								$x=0;
-								$sqlrf="SELECT idfun,documento,mes,vigencia,dias FROM hum_novedadespagos WHERE codigo='$_POST[novepagos]' AND tipo='$vtiponum[$xtipos]' ORDER BY id";
+								$sqlrf="SELECT idfun,documento,mes,vigencia,dias,pse,psr,ppe,ppr,parl,pccf,picbf,psena,pitec,pesap,psalario, retiro FROM hum_novedadespagos WHERE codigo='$_POST[novepagos]' AND tipo='$vtiponum[$xtipos]' ORDER BY id";
 								$respf = mysql_query($sqlrf,$linkbd);
 								while ($rowf =mysql_fetch_row($respf)) 
 								{
-									$sqlr="
-									SELECT codfun, 
-									GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
-									FROM hum_funcionarios
-									WHERE codfun='$rowf[0]' AND estado='S'
-									GROUP BY codfun";
+									
+									
+									$sqlr="SELECT codfun, 
+							GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
+							FROM hum_funcionarios
+							WHERE (item = 'VALESCALA' OR item = 'DOCTERCERO' OR item = 'NOMTERCERO' OR item = '') AND codfun='$codfun[$x]' AND estado='S'
+							GROUP BY codfun";
 									$resp = mysql_query($sqlr,$linkbd);
 									$row =mysql_fetch_row($resp);
 									$datos = explode('<->', $row[1]);
@@ -405,7 +405,7 @@
 									if($diasvaca==""){$diasvaca=0;}
 									$diasnovedad=$diasinca+$diasvaca;
 									$diasla=$rowf[4]-$diasnovedad;
-									if($datos[23]==30){$verper="MENSUAL";}							
+									if($datos[23]==30){$verper="MENSUAL";}
 									else {$verper="QUINCENAL";}
 									$diastr=$datos[23]-$diasnovedad;
 									$sqlrtp="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$datos[17]' AND estado='S'";
@@ -416,12 +416,18 @@
 									if($_POST[devengado][$x]==''){$_POST[devengado][$x]=round(($datos[4]/30)*$_POST[diast][$x],0);}
 									if ($_POST[psal01][$x]=="")
 									{
-										$_POST[psal01][$x]='S';
-										$_POST[peps01][$x]=buscasipagaparafiscales('01','psalud');
-										$_POST[ppen01][$x]=buscasipagaparafiscales('01','ppension');
-										$_POST[parl01][$x]=buscasipagaparafiscales('01','parl');
-										$_POST[ppar01][$x]=buscasipagaparafiscales('01','pparafiscal');
-										$_POST[retiro01][$x]='N';
+										$_POST[psal01][$x]=$rowf[15];
+										$_POST[peps01][$x]=$rowf[5];
+										$_POST[pepr01][$x]=$rowf[6];
+										$_POST[ppen01][$x]=$rowf[7];
+										$_POST[pper01][$x]=$rowf[8];
+										$_POST[parl01][$x]=$rowf[9];
+										$_POST[ppar01][$x]=$rowf[10];
+										$_POST[picbf01][$x]=$rowf[11];
+										$_POST[psena01][$x]=$rowf[12];
+										$_POST[pitec01][$x]=$rowf[13];
+										$_POST[pesap01][$x]=$rowf[14];
+										$_POST[retiro01][$x]=$rowf[16];
 									}
 									
 									if($_POST[psal01][$x]=='S'){$imgsema="src='imagenes/sema_verdeON.jpg' title=' Si Pagar'";}
@@ -454,9 +460,15 @@
 											<input type='hidden' name='pcesantias[]' value='$datos[24]'/>
 											<input type='hidden' name='psal01[]' value='".$_POST[psal01][$x]."'/>
 											<input type='hidden' name='peps01[]' value='".$_POST[peps01][$x]."'/>
+											<input type='hidden' name='pepr01[]' value='".$_POST[pepr01][$x]."'/>
 											<input type='hidden' name='ppen01[]' value='".$_POST[ppen01][$x]."'/>
+											<input type='hidden' name='pper01[]' value='".$_POST[pper01][$x]."'/>
 											<input type='hidden' name='parl01[]' value='".$_POST[parl01][$x]."'/>
 											<input type='hidden' name='ppar01[]' value='".$_POST[ppar01][$x]."'/>
+											<input type='hidden' name='picbf01[]' value='".$_POST[picbf01][$x]."'/>
+											<input type='hidden' name='psena01[]' value='".$_POST[psena01][$x]."'/>
+											<input type='hidden' name='pitec01[]' value='".$_POST[pitec01][$x]."'/>
+											<input type='hidden' name='pesap01[]' value='".$_POST[pesap01][$x]."'/>
 											<input type='hidden' name='retiro01[]' value='".$_POST[retiro01][$x]."'/>
 											<tr class='$iter' style='text-transform:uppercase'>
 												<td class='icoop' style='text-align:right;'>$row[0]&nbsp;</td>
@@ -498,10 +510,10 @@
 							$nomtitulo=buscavariblespagonomina($vtiponum[$xtipos]);
 							$vtab="tab-$vtiponum[$xtipos]";
 							switch(true)
-   							{
-								case ($vtiponum[$xtipos]=='07') && ($_POST[anauxalim]=='S') && ($_POST[funcionarios01]!=""):	
+							{
+								case ($vtiponum[$xtipos]=='07') && ($_POST[anauxalim]=='S') && ($_POST[funcionarios01]!=""):
 									$nomv='funcionarios01';break;
-								case ($vtiponum[$xtipos]=='08') && ($_POST[anauxtrans]=='S') && ($_POST[funcionarios01]!=""):	
+								case ($vtiponum[$xtipos]=='08') && ($_POST[anauxtrans]=='S') && ($_POST[funcionarios01]!=""):
 									$nomv='funcionarios01';break;
 								default: $nomv="funcionarios".$vtiponum[$xtipos];
 							}
@@ -710,13 +722,13 @@
 						}
 						else {echo"<script>despliegamodalm('visible','2','Error al crear la Preliquidación');</script>";}
 					}
-            	?>
-            </div>
+				?>
+			</div>
 		</form>
-        <div id="bgventanamodal2">
+		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
-        	</div>
+			</div>
 		</div>
 	</body>
 </html>

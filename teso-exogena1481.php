@@ -92,7 +92,8 @@
 				<?php	  
                     if($_POST[oculto])
                     {
-                     	$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB2.valor FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria";
+						$vigenciaAnt = $_POST[vigencias]-1;
+						$sqlr="SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
 						$res=mysql_query($sqlr,$linkbd);
 						$talbus=mysql_num_rows($res);
 						echo"

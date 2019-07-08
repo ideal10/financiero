@@ -17,7 +17,37 @@
     <title>:: Spid - Meci Calidad</title>
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js"></script>
+	<script>
+		function excell()
+		{
+			var tinfo=document.form1.tinforme.value;
+			//var lista=document.form2.tdocumento.value;
+			if (tinfo==0) {
+				
+			}else {
+				document.form1.action="meci-gestiondocmaestrosexcel.php";
+				document.form1.target="_BLANK";
+				document.form1.submit();
+				document.form1.action="";
+				document.form1.target="";
+			}
+		}
+		function pdf()
+		{
+			var tinfo=document.form1.tinforme.value;
+			//var lista=document.form2.tdocumento.value;
+			if (tinfo==0) {
+				
+			}else {
+				document.form1.action="pdfmeci-gestiondocm.php";
+				document.form1.target="_BLANK";
+				document.form1.submit();
+				document.form1.action="";
+				document.form1.target="";
+			}
+		}
+	</script>
 	<script>
 		function cargarinforme()
 		{
@@ -28,7 +58,7 @@
 					var winat="derogados";
 					var pagaux="meci-gestionmaestrospro.php";
 					document.getElementById('botbuscar').innerHTML='<img src="imagenes/busca.png" title="Buscar" onclick="parent.derogados.funbuscar();">';
-					document.getElementById('botpdf').innerHTML='<img src="imagenes/print.png" title="pdf" onclick="parent.derogados.pdf();">';
+					///document.getElementById('botpdf').innerHTML='<img src="imagenes/print.png" title="pdf" onclick="parent.derogados.pdf();">';
 					break;
 				case "2":
 					var winat="enmejora";
@@ -63,8 +93,8 @@
         		<a href="#" class="mgbt"><img src="imagenes/guardad.png"/></a> 
           		<a href="#" id="botbuscar" class="mgbt"><img src="imagenes/buscad.png"/></a> 				
             	<a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				<a href="#" id="botpdf" class="mgbt"> <img src="imagenes/print.png"  title="Buscar" /></a>
-               <a id="botcsv" href="#" class="mgbt"><img src="imagenes/csvb.png"></a>			   
+				<img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/>
+               	<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>		   
           	</td>
 		</tr>
 	</table>	
@@ -79,14 +109,15 @@
         	<td >
             	<select id="tinforme" name="tinforme" class="elementosmensaje" style="width:30%"  onKeyUp="return tabular(event,this)"  onChange="cargarinforme();" >
 					<option onChange="" value="0" <?php if($_POST[tinforme]=="0"){echo " SELECTED";}?>   >Seleccione....</option>
-                    <option onChange="" value="1" <?php if($_POST[tinforme]=="1"){echo " SELECTED";}?>  >Litado por Procesos</option>
+                    <option onChange="" value="1" <?php if($_POST[tinforme]=="1"){echo " SELECTED";}?>  >Listado por Procesos</option>
                     <option onChange="" value="2"<?php if($_POST[tinforme]=="2"){echo " SELECTED";}?>   >Listado por Documentos</option>
            		</select> 
             </td>
        </tr>                       
     </table>
     <input name="menubotones" id="menubotones" type="hidden" value="<?php echo $_POST[menubotones]?>">
-    <span id="todastablas" ></span> 
+	<span id="todastablas" ></span> 
+	<input name="listado" id="listado" type="hidden" value="<?php echo $_POST[listado]?>">
     </form>
 
 </body>
