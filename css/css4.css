@@ -43,6 +43,13 @@
  	line-height: 200px;
  	animation: a2 2s linear infinite;
 }
+
+/* Tbody ancho de input tipo text */
+.ancho td > [type=text] {
+	height: 30px !important;
+	padding: 5px;
+}
+
 @keyframes a1 
 {
 	to{ transform: rotate(360deg); }
