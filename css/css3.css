@@ -49,7 +49,6 @@ html,body {overflow:hidden;}
 	margin-left: -450px;
 	box-shadow: 10px 10px 0px rgba(21,21,21,0.43);
 }
-
 #bgventanamodal3 
 {
 	background-image: url(../imagenes/bgModal.png);
@@ -100,8 +99,7 @@ html,body {overflow:hidden;}
 	margin-left: -250px;
 }
 
-#ventanamensaje1 {visibility: hidden;}
-
+/*#ventanamensaje1 {visibility: hidden;}*/
 
 /*formato diferentes para los label*/
 .etiq0 {font-size:11px; font-weight:normal;}
@@ -285,6 +283,25 @@ div.upload input
 	width:20px;
 	cursor:pointer;
 	border: 1px solid #40b3ff;
+	opacity: 1;
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
+	box-shadow: 0px 0px 20px rgba(13,179,51,0.9);
+}
+.icoop2
+{
+	height:20px;
+	width:20px;
+	cursor:pointer;
+	opacity: 0.8;
+	transition: all 0.5s ease;
+ 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
+}
+.icoop2:hover
+{
+	height:20px;
+	width:20px;
+	cursor:pointer;
+	border: 0px solid #40b3ff;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
   	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
@@ -616,7 +633,15 @@ div.upload input
 	margin-bottom:1px;
 	margin-top:1px;
 	height:10px;
-    border-radius: 1px;  
+	border-radius: 1px;
+}
+.saludo1b:hover
+{
+	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
+	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
 }
 .saludo2b
 {
@@ -630,7 +655,15 @@ div.upload input
 	margin-bottom:1px;
 	margin-top:1px;
 	height:10px;
-    border-radius: 2px;  
+	border-radius: 2px;
+}
+.saludo2b:hover
+{
+	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
+	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
 }
 .saludo1c
 {
