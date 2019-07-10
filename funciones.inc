@@ -4377,6 +4377,16 @@ function concepto_cuentasn($concepto,$tipo,$modulo,$centrocosto,$fecha)
 		$valor[$con][3]=$r[3]; //credito
 		$con+=1;
 	}
+	$sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
+	$res=mysql_query($sqlr,$conexion);
+	while($r=mysql_fetch_row($res))
+	{
+		$valor[$con][0]=$r[0]; //cuenta
+		$valor[$con][1]=$r[1]; //tipo cuenta
+		$valor[$con][2]=$r[2]; //debito
+		$valor[$con][3]=$r[3]; //credito
+		$con+=1;
+	}
 	return $valor;
 }
 function buscavariablepagon($codigo,$cc,$vigencia)
