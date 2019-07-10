@@ -889,7 +889,6 @@ if($_POST[oculto]=='2')
 													$codigoRetencion = $rowdes['conceptoingreso'];
 													$rest=substr($rowdes['tipoconce'],-2);
 													$val2=$rowdes['porcentaje'];
-													
 												}
 												else
 												{
