@@ -228,12 +228,9 @@ $linkbd=conectar_bd();
 if(!$_POST[oculto])
 {
 $linkbd=conectar_bd();
-	
-	
 	$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det   where	  tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";	
 	$res=mysql_query($sqlr,$linkbd);
 	$cont=0;
-	//echo $sqlr;
 	$_POST[idcomp]=$_GET[idrecaudo];	
 	$total=0;
 	while ($row =mysql_fetch_row($res)) 
