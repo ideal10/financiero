@@ -304,8 +304,6 @@ $check3='checked';
 	//echo $_POST[maximo];
 
  //***** busca tercero
-
-
 			 if($_POST[bt]=='1')
 			 {
 			  $nresul=buscatercero($_POST[tercero]);
