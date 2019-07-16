@@ -2671,9 +2671,9 @@
 										$resi=mysql_query($sqlri,$linkbd);
 										while($rowi=mysql_fetch_row($resi))
 										{
+											$porce=$rowi[5];
 											if($rowi[6]!="")
 											{
-												$porce=$rowi[5];
 												$vi=$_POST[dvalores][$x]*($porce/100);
 												//****creacion documento presupuesto ingresos
 												$sql="SELECT terceros FROM tesoingresos WHERE codigo=".$_POST[dcoding][$x] ;
@@ -2702,7 +2702,6 @@
 												
 												if($_POST[dcoding][$x]==$_POST[cobrorecibo])
 												{
-														  
 													if($rowc[7]=='S'){$columna= $rowc[7];}
 													else{$columna= 'N';}
 													$cuentacont=$rowc[4];
@@ -2713,7 +2712,7 @@
 													$cuentacont=$rowc[4];			 
 												}
 												if($columna=='S')
-												{				 
+												{
 													$valorcred=$_POST[dvalores][$x]*($porce/100);
 													$valordeb=0;
 													if($rowc[3]=='N')
@@ -2729,8 +2728,7 @@
 														
 														//************ FIN MODIFICACION PPTAL
 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito, estado,vigencia) values ('5 $concecc','".$cuentacont."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
-														mysql_query($sqlr,$linkbd);
-														//echo $sqlr."<br>";						
+														mysql_query($sqlr,$linkbd);					
 														//***cuenta caja o banco
 														if($_POST[modorec]=='caja')
 														{				 
