@@ -188,7 +188,7 @@
                     <td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
                 </tr>
               	<tr>
-                	<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
+                	<td style="width:3.5cm" class="saludo1">:. Cï¿½digo o Nombre:</td>
                 	<td style="width:80%">
                     	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
                     	<input name="oculto" id="oculto" type="hidden" value="1"> 
@@ -273,7 +273,7 @@
                                     <td class='titulos2'>Presupuesto</td>
                                     <td class='titulos2'>Concepto</td>
                                     <td class='titulos2' style=\"width:5%; text-align:center;\">Estado</td>
-                                    <td class='titulos2' style=\"width:5%; text-align:center;\">Editar</td>
+                                    <td class='titulos2' style=\"width:8%; text-align:center;\">Tipo Ingreso</td>
                                 </tr>";	
 							$iter='saludo1a';
 							$iter2='saludo2';
@@ -326,14 +326,28 @@
 	                                <td>$concep</td>
 	                                <td style='text-align:center;$fondo'>
 	                                	$change
-	                            </td>";
-								$idcta="'".$row[0]."'";
-								$numfil="'".$filas."'";
-								echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-									</a>
-								</td>
+									</td>";
+									if($row[4]=='salud')
+									{
+										$tipoIngreso = 'SALUD';
+									}
+									elseif ($row[4]=='sgr') 
+									{
+										$tipoIngreso = 'SGR';
+									}
+									elseif ($row[4]=='sgp') 
+									{
+										$tipoIngreso = 'SGP';
+									}
+									elseif ($row[4]=='educacion') 
+									{
+										$tipoIngreso = 'EDUCACION';
+									}
+									else
+									{
+										$tipoIngreso = 'NORMAL';
+									}
+									echo "<td>$tipoIngreso</td>
 							</tr>";
                             $con+=1;
                             $aux=$iter;

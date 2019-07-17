@@ -351,7 +351,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								<label for="terceros" id="t1" ></label
 						</div>
 					</td>
-			        <td  style="width:10%;" class="saludo1"></td>
+			        <td  style="width:10%;" class="saludo1">Tipo Ingreso:</td>
 					<td>
 						<?php 
 							if($_POST[terceros]=="1")
@@ -391,7 +391,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						<?php
 					 		$sqlr="Select * from conceptoscontables where modulo='4' and tipo='C' order by codigo";
 		 					$resp = mysql_query($sqlr,$linkbd);
-							while ($row =mysql_fetch_row($resp)) 
+							while ($row =mysql_fetch_row($resp))
 							{
 								$i=$row[0];
 								echo "<option value=$row[0] ";
@@ -401,7 +401,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				 					$_POST[concecontnom]=$row[0]." - ".$row[3]." - ".$row[1];
 				 				}
 								echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
-			     			}			
+			     			}
 						?>
 				</select>
 				<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST[concecontnom]?>" >
@@ -689,8 +689,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										}
 
 								$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','".$_POST[concecont]."','4', 'S', '".$_POST[valor]."', '".$_POST[cuenta]."','S', '$vigusu')";
-								//		$sqlr="update tesoingresos_det set codigo='$_POST[codigo]',concepto='$_POST[concecont]',modulo='4',tipoconce='S',porcentaje='$_POST[valor]',cuentapres='$_POST[cuenta]',estado='S' where codigo='$_POST[codigo]'";
-								// 		echo "sqlr:".$sqlr;
+								//$sqlr="update tesoingresos_det set codigo='$_POST[codigo]',concepto='$_POST[concecont]',modulo='4',tipoconce='S',porcentaje='$_POST[valor]',cuentapres='$_POST[cuenta]',estado='S' where codigo='$_POST[codigo]'";
+								//echo "sqlr:".$sqlr;
 						  		if (!mysql_query($sqlr,$linkbd))
 						  		{
 									echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
