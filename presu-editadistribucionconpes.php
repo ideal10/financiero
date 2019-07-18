@@ -338,7 +338,7 @@ if(!$_POST[oculto])
 		 $_POST[dncoding][]=$_POST[ingresonom];	
 		 $_POST[dterceros][]=$_POST[tercero];			 
 		 $_POST[dnterceros][]=buscatercero($_POST[tercero]);			 		 
-		 $_POST[valor]=str_replace(".","",$_POST[valor]);		 		
+		 $_POST[valor]=str_replace(",",".",$_POST[valor]);		 		
 		  $_POST[dvalores][]=$_POST[valor];
 		  $_POST[dccs][]=$_POST[cc];		  
 		 $_POST[agregadet]=0;
