@@ -181,7 +181,7 @@ if(!$_POST[oculto])
 		   {
 		 $_POST[dmovs][]=$row[2];
 		 $_POST[dcoding][]=$row[5];		 
-		 $_POST[dncoding][]=buscaingresoconpes($row[5]);	
+		 $_POST[dncoding][]=buscaingreso($row[5]);	
 		 $_POST[dterceros][]=$row[4];			 
 		 $_POST[dnterceros][]=buscatercero($row[4]);			 		 
 //		 $_POST[valor]=str_replace(".","",$_POST[valor]);		 		
