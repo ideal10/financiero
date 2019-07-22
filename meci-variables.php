@@ -13,7 +13,8 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Meci Calidad</title>
+		<title>:: Spid - Meci Calidad</title>
+
         <script>
 			function despliegamodalm(_valor,_tip,mensa)
 			{
@@ -40,18 +41,21 @@
                     case "1":
 						document.getElementById('bana01').value=0;
 						document.getElementById('limpiar').value=1;break;
-					 case "2":
+					case "2":
 						document.getElementById('bana02').value=0;
 						document.getElementById('limpiar').value=2;break;
-					 case "3":
+					case "3":
 						document.getElementById('bana03').value=0;
 						document.getElementById('limpiar').value=3;break;
-					 case "4":
+					case "4":
 						document.getElementById('bana04').value=0;
 						document.getElementById('limpiar').value=4;break;
-					 case "5":
+					case "5":
 						document.getElementById('bana05').value=0;
 						document.getElementById('limpiar').value=5;break;
+					case "6":
+						document.getElementById('bana06').value=0;
+						document.getElementById('limpiar').value=6;break;
 				}
 				document.form2.submit();
 			}
@@ -66,21 +70,25 @@
 						if(document.getElementById('bana01').value!=0)
 							{nomgua='Esta Seguro de guardar las Normativas del Marco Legal';varver='S';}
 						 break;
-					 case "2":
+					case "2":
 						if(document.getElementById('bana02').value!=0)
 							{nomgua='Esta Seguro de guardar los Cargos para El Comit\xe9 Coordibador CI';varver='S';}
 						 break;
-					 case "3":
+					case "3":
 						if(document.getElementById('bana03').value!=0)
 							{nomgua='Esta Seguro de guardar los Cargos para la Alta Direcci\xf3n';varver='S';}
 						 break;
-					 case "4":
+					case "4":
 						if(document.getElementById('bana04').value!=0)
 							{nomgua='Esta Seguro de guardar los Cargos para el Equipo Meci';varver='S';}
 						 break;
-					 case "5":
+					case "5":
 						if(document.getElementById('bana05').value!=0)
 							{nomgua='Esta Seguro de guardar las Clases de Protocolos Eticos';varver='S';}
+						 break;
+					case "6":
+						if(document.getElementById('bana06').value!=0)
+							{nomgua='Esta Seguro de guardar las Categorías del Marco Legal';varver='S';}
 						 break;
 				}
 				if(varver=='S'){if (confirm(nomgua)){document.form2.oculto.value="1";document.form2.submit();}}
@@ -136,6 +144,16 @@
 				}
 			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
 			}
+			function agregarlista6()
+			{
+				if(document.getElementById('nombre6').value!="")
+				{
+					document.getElementById('bana06').value=parseInt(document.getElementById('bana06').value)+1;
+					document.form2.agregar06.value=1;
+					document.form2.submit();
+				}
+			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			}
 			function eliminarlista1(variable)
 			{
 				if (confirm("Esta Seguro de Eliminar"))
@@ -186,6 +204,16 @@
 					document.form2.submit();
 				}
 			}
+			function eliminarlista6(variable)
+			{
+				if (confirm("Esta Seguro de Eliminar"))
+			 	{
+					document.getElementById('bana06').value=parseInt(document.getElementById('bana06').value)-1;
+					document.form2.eliminal6.value=variable;
+					document.getElementById('eliminal6').value=variable;
+					document.form2.submit();
+				}
+			}
 			function cambioswitch(id,valor)
 			{
 				if(valor==1)
@@ -206,6 +234,7 @@
 		<script type="text/javascript" src="css/programas.js"></script>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <style>
 			input[type='range'] {
@@ -260,7 +289,9 @@
                     case 4:
                         $check4='checked';break;
 					case 5:
-                        $check5='checked';break;
+						$check5='checked';break;
+					case 6:
+                        $check6='checked';break;
                 }
 				//*****************************************************************
 				if($_POST[ocutc1]=="")
@@ -321,6 +352,17 @@
 					$_POST[nombre5]="";
 					$_POST[descripcion5]="";
 					$_POST[agregar05]='0';
+				}
+				//*****************************************************************
+				if ($_POST[agregar06]=='1')
+				{
+					$_POST[lnombre6][]=$_POST[nombre6];
+					$_POST[ldescripcion6][]=$_POST[descripcion6];
+					$_POST[lestado6][]="S";
+					$_POST[lswitch6][]=0;
+					$_POST[nombre6]="";
+					$_POST[descripcion6]="";
+					$_POST[agregar06]='0';
 				}
 				//*****************************************************************
 				if ($_POST[eliminal1]!='')
@@ -388,6 +430,20 @@
 					$_POST[lswitch5]= array_values($_POST[lswitch5]); 
 				}
 				//*****************************************************************
+				if ($_POST[eliminal6]!='')
+				{ 
+					$posi=$_POST[eliminal6];
+					unset($_POST[lnombre6][$posi]);
+					unset($_POST[ldescripcion6][$posi]);
+					unset($_POST[lestado6][$posi]);
+					unset($_POST[lswitch6][$posi]);
+					$_POST[lnombre6]= array_values($_POST[lnombre6]); 
+					$_POST[ldescripcion6]= array_values($_POST[ldescripcion6]); 
+					$_POST[lestado6]= array_values($_POST[lestado6]); 
+					$_POST[lswitch6]= array_values($_POST[lswitch6]); 
+				}
+				//*****************************************************************
+
 				if($_POST[cambioestado]!="")
 				{
 					 switch($_POST[tabgroup1])
@@ -415,6 +471,11 @@
 						case 5:
 							if($_POST[cambioestado]=="1"){$_POST[lestado5][$_POST[idestado]]="S";}
 							else {$_POST[lestado5][$_POST[idestado]]="N";}
+							$_POST[cambioestado]="";
+							break;
+						case 6:
+							if($_POST[cambioestado]=="1"){$_POST[lestado6][$_POST[idestado]]="S";}
+							else {$_POST[lestado6][$_POST[idestado]]="N";}
 							$_POST[cambioestado]="";
 							break;
 					}
@@ -447,6 +508,11 @@
 						case 5:
 							if($_POST[nocambioestado]=="1"){$_POST[lswitch5][$_POST[idestado]]=1;}
 							else {$_POST[lswitch5][$_POST[idestado]]=0;}
+							$_POST[nocambioestado]="";
+							break;
+						case 6:
+							if($_POST[nocambioestado]=="1"){$_POST[lswitch6][$_POST[idestado]]=1;}
+							else {$_POST[lswitch6][$_POST[idestado]]=0;}
 							$_POST[nocambioestado]="";
 							break;
 					}
@@ -519,6 +585,7 @@
 								$_POST[lestado4]= array_values($_POST[lestado4]); 
 								$_POST[lswitch4]= array_values($_POST[lswitch4]);
 							}
+							break;
 						case 5:
 							$_POST[nombre5]="";
 							$_POST[descripcion5]="";
@@ -534,6 +601,23 @@
 								$_POST[lestado5]= array_values($_POST[lestado5]); 
 								$_POST[lswitch5]= array_values($_POST[lswitch5]);
 							}
+							break;
+						case 6:
+							$_POST[nombre6]="";
+							$_POST[descripcion6]="";
+							$xx=count($_POST[lnombre6]);
+							for($posi=0;$posi<$xx;$posi++)
+							{
+								unset($_POST[lnombre6][0]);
+								unset($_POST[ldescripcion6][0]);
+								unset($_POST[lestado6][0]);
+								unset($_POST[lswitch6][0]);
+								$_POST[lnombre6]= array_values($_POST[lnombre6]); 
+								$_POST[ldescripcion6]= array_values($_POST[ldescripcion6]); 
+								$_POST[lestado6]= array_values($_POST[lestado6]); 
+								$_POST[lswitch6]= array_values($_POST[lswitch6]);
+							}
+							break;
 					}
 				}
 			?>
@@ -541,16 +625,17 @@
             <input type="hidden" name="bana02" id="bana02" value="<?php echo $_POST[bana02];?>">
             <input type="hidden" name="bana03" id="bana03" value="<?php echo $_POST[bana03];?>">
             <input type="hidden" name="bana04" id="bana04" value="<?php echo $_POST[bana04];?>">
-            <input type="hidden" name="bana05" id="bana05" value="<?php echo $_POST[bana05];?>">
+			<input type="hidden" name="bana05" id="bana05" value="<?php echo $_POST[bana05];?>">
+			<input type="hidden" name="bana06" id="bana06" value="<?php echo $_POST[bana06];?>">
             <div class="tabsmeci"  style="height:76.5%; width:99.6%">
                 <div class="tab">
                     <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
                     <label for="tab-1">Normativas Marco Legal</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Normativas Marco Legal</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -561,7 +646,9 @@
                                 <td style="width:50%">
                                 	<input type="text" name="descripcion1" id="descripcion1" value="<?php echo $_POST[descripcion1];?>" style="width:100%">
                                 </td>
-                                <td><input type="button" name="bagregar1"  value="  Agregar " onClick="agregarlista1()"></td>
+                                <td style="padding-bottom: 5px;">
+									<em name="bagregar1" class="botonflecha" onclick="agregarlista1()">Agregar</em>
+								</td>
                             </tr>
                         </table>
                          <div class="subpantallac5" style="overflow:hidden-x;">
@@ -600,15 +687,75 @@
                             </table>
                         </div>
                     </div>
+				</div> 
+				<div class="tab">
+                    <input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> >
+                    <label for="tab-6">Categor&iacute;as Marco Legal</label>
+                    <div class="content" style="overflow:hidden;">
+                    	<table class="inicio ancho">
+                        	<tr>
+                           		<td class="titulos" colspan="8" style="width:93%">Categor&iacute;as Marco Legal</td>
+                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                            </tr>
+                            <tr>
+                            	<td class="saludo1" style="width:8%">Nombre:</td>
+                                <td style="width:20%">
+                                	<input type="text" name="nombre6" id="nombre6" value="<?php echo $_POST[nombre6];?>" style="width:100%">
+                                </td>
+                                <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
+                                <td style="width:50%">
+                                	<input type="text" name="descripcion6" id="descripcion6" value="<?php echo $_POST[descripcion6];?>" style="width:100%">
+								</td>
+								<td style="padding-bottom: 5px;">
+									<em name="bagregar6" class="botonflecha" onclick="agregarlista6()">Agregar</em>
+								</td>
+                            </tr>
+                        </table>
+                         <div class="subpantallac5" style="overflow:hidden-x;">
+                            <table class="inicio">
+                                <tr>
+                                    <td class="titulos" style="width:4%;">N&deg;</td>
+                                    <td class="titulos" style="width:20%;">Nombre</td>
+                                    <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
+                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                     <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
+                                </tr>
+                                <?php
+                                    $iter="saludo1";
+                                    $iter2="saludo2";
+                                    $tam=count($_POST[lnombre6]);   
+                                    for($x=0;$x<$tam;$x++)
+                                    {
+										if($_POST[lestado6][$x]=='S') 
+										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										else 
+										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+                                        echo "
+                                            <tr class='$iter'>
+                                                <td>".($x+1)."</td>
+                                                <td><input class='inpnovisibles' type='text' name='lnombre6[]' value='".$_POST[lnombre6][$x]."' style='width:100%;' readonly></td>
+												<td><input class='inpnovisibles' type='text' name='ldescripcion6[]' value='".$_POST[ldescripcion6][$x]."' style='width:100%;' readonly></td>
+												<td><input class='inpnovisibles' type='hidden' name='lestado6[]' value='".$_POST[lestado6][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
+												<td><input type='range' name='lswitch6[]' value='".$_POST[lswitch6][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch6][$x]."\")' /></td>
+                                                <td><a href='#' onclick='eliminarlista6($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+                                            </tr>";  
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux; 
+                                    }
+                                ?>
+                            </table>
+                        </div>
+                    </div>
                 </div> 
                 <div class="tab">
                     <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
                     <label for="tab-2">Cargos Comit&eacute; Coordinador CI</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Cargos Comit&eacute; Coordinador CI</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -618,8 +765,10 @@
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
                                 <td style="width:50%">
                                 	<input type="text" name="descripcion2" id="descripcion2" value="<?php echo $_POST[descripcion2];?>" style="width:100%">
-                                </td>
-                                <td><input type="button" name="bagregar2"  value="  Agregar " onClick="agregarlista2()"></td>
+								</td>
+								<td style="padding-bottom: 5px;">
+									<em name="bagregar2" class="botonflecha" onclick="agregarlista2()">Agregar</em>
+								</td>
                             </tr>
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
@@ -663,10 +812,10 @@
                     <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
                     <label for="tab-3">Cargos Alta Direcci&oacute;n</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Cargos Alta Direcci&oacute;n</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -676,8 +825,10 @@
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
                                 <td style="width:50%">
                                 	<input type="text" name="descripcion3" id="descripcion3" value="<?php echo $_POST[descripcion3];?>" style="width:100%">
-                                </td>
-                                <td><input type="button" name="bagregar3"  value="  Agregar " onClick="agregarlista3()"></td>
+								</td>
+								<td style="padding-bottom: 5px;">
+									<em name="bagregar3" class="botonflecha" onclick="agregarlista3()">Agregar</em>
+								</td>
                             </tr>
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
@@ -721,10 +872,10 @@
                     <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
                     <label for="tab-4">Cargos Equipo Meci</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Cargos Equipo Meci</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -734,8 +885,10 @@
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
                                 <td style="width:50%">
                                 	<input type="text" name="descripcion4" id="descripcion4" value="<?php echo $_POST[descripcion4];?>" style="width:100%">
-                                </td>
-                                <td><input type="button" name="bagregar4"  value="  Agregar " onClick="agregarlista4()"></td>
+								</td>
+								<td style="padding-bottom: 5px;">
+									<em name="bagregar4" class="botonflecha" onclick="agregarlista4()">Agregar</em>
+								</td>
                             </tr>
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
@@ -779,10 +932,10 @@
                     <input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
                     <label for="tab-5">Clases Protocolos Eticos</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Clases Protocolos Eticos</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -792,8 +945,10 @@
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
                                 <td style="width:50%">
                                 	<input type="text" name="descripcion5" id="descripcion5" value="<?php echo $_POST[descripcion5];?>" style="width:100%">
-                                </td>
-                                <td><input type="button" name="bagregar5"  value="  Agregar " onClick="agregarlista5()"></td>
+								</td>
+								<td style="padding-bottom: 5px;">
+									<em name="bagregar5" class="botonflecha" onclick="agregarlista5()">Agregar</em>
+								</td>
                             </tr>
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
@@ -892,6 +1047,17 @@
 								mysql_query($sqlnorma,$linkbd);
 							}
 							break;
+						case 6://************************************************
+							$xconta=count($_POST[lnombre6]);
+							$conmensaje="Se Guardo con Exito Las Categorías del Marco Legal";
+							for($x=0;$x<$xconta;$x++)
+							{
+								$mxa=selconsecutivo('mecivariables','id');
+								$sqlnorma="INSERT INTO mecivariables (id,nombre,descripcion,estado,clase) VALUES ('$mxa','".$_POST[lnombre6][$x]."','".$_POST[ldescripcion6][$x]."','".$_POST[lestado6][$x]."','CML')";
+								mysql_query($sqlnorma,$linkbd);
+								
+							}
+							break;
 					}
 					echo"<script>despliegamodalm('visible','3','$conmensaje');</script>";
 					$_POST[oculto]="0";
@@ -902,12 +1068,14 @@
             <input type="hidden" name="agregar02" value="0">
             <input type="hidden" name="agregar03" value="0">
             <input type="hidden" name="agregar04" value="0">
-            <input type="hidden" name="agregar05" value="0">
+			<input type="hidden" name="agregar05" value="0">
+			<input type="hidden" name="agregar06" value="0">
             <input type='hidden' name='eliminal1' id='eliminal1'>
             <input type='hidden' name='eliminal2' id='eliminal2'>
             <input type='hidden' name='eliminal3' id='eliminal3'>
             <input type='hidden' name='eliminal4' id='eliminal4'>
-            <input type='hidden' name='eliminal5' id='eliminal5'>
+			<input type='hidden' name='eliminal5' id='eliminal5'>
+			<input type='hidden' name='eliminal6' id='eliminal6'>
             <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
             <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
             <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">

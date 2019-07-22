@@ -12,7 +12,9 @@
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+
 		<script>
 			function continuar(){parent.funcionmensaje();parent.despliegamodalm("hidden");}
 			setTimeout("continuar()",5000);
@@ -28,7 +30,9 @@
  		</table>
  		<table>
   			<tr>
-    			<td style="text-align:center"><input type="button" name="continuar" id="continuar" value="   Continuar   " onClick="continuar()" ></td>
+				<td style="padding: 5px;text-align:center">
+					<em name="continuar" id="continuar" class="botonflecha" onclick="continuar()">Continuar</em>
+				</td>
     		</tr>
   		</table>
 	</body>
