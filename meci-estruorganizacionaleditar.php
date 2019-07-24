@@ -7,6 +7,7 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	$id=$_GET['id'];
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -40,11 +41,11 @@
 				switch(pesact)
 				{
 					case "1":
-						if(document.getElementById('vision').value=="Escribe aquí la Descripció de la Visión")
+						if(document.getElementById('vision').value=="Escribe aquï¿½ la Descripciï¿½ de la Visiï¿½n")
 				(document.getElementById('vision').value="");
 						break;
                     case "2":
-						if(document.getElementById('mision').value=="Escribe aquí la Descripció de la Visión")
+						if(document.getElementById('mision').value=="Escribe aquï¿½ la Descripciï¿½ de la Visiï¿½n")
 				(document.getElementById('mision').value="");
                         break;
                 }
@@ -112,12 +113,17 @@
 			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar Documento al Marco Legal');}	
 			}
 			function iratras(){
-				
-				location.href="meci-estruorganizacionalbusca.php";
+				var id=document.getElementById('codigo').value;
+				var clase=document.getElementById('oculcl').value;
+				if( clase == 'MCL'){
+					var clas = document.getElementById('oculcl').value;
+				}
+				location.href="meci-estruorganizacionalbusca.php?id="+id+"&clase="+clas;
 			}
 			
 		</script>
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -144,8 +150,11 @@
             <tr><?php menu_desplegable("meci");?></tr>
           	<tr>
           		<td colspan="3" class="cinta">
-          		<a href="meci-estruorganizacional.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="meci-estruorganizacionalbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-          		<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				  	<a href="meci-estruorganizacional.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+				  	<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+				  	<a href="meci-estruorganizacionalbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+				  	<a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+          			<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
           		</td>
         	</tr>
 		</table>
@@ -177,7 +186,7 @@
 							$divpro=explode(".",$rowv[2]);
 							$_POST[vervia]=$divpro[0];
 							$_POST[vervib]=$divpro[1];	
-							$_POST[fecvis]=$rowv[3];
+							$_POST[fecvis]=date("d-m-Y", strtotime($rowv[3]));
 							$_POST[vision]=str_replace("&lt;br/&gt;","\n",$rowv[4]);
 							$_POST[idvisi]=$_POST[oculid];
 							break;
@@ -192,11 +201,11 @@
 							$divpro=explode(".",$rowm[2]);
 							$_POST[vermia]=$divpro[0];
 							$_POST[vermib]=$divpro[1];	
-							$_POST[fecmis]=$rowm[3];
+							$_POST[fecmis]=date("d-m-Y", strtotime($rowm[3]));
 							$_POST[mision]=str_replace("&lt;br/&gt;","\n",$rowm[4]);
 							$_POST[idmisi]=$_POST[oculid];
 							break;
-							case "PCL":
+						case "PCL":
 							$_POST[tabgroup1]=5;
 							$bloqueo1="disabled";
 							$bloqueo2="disabled";
@@ -207,7 +216,7 @@
 							$divpro=explode(".",$rowv[2]);
 							$_POST[verpca]=$divpro[0];
 							$_POST[verpcb]=$divpro[1];	
-							$_POST[fecpcl]=$rowv[3];
+							$_POST[fecpcl]=date("d-m-Y", strtotime($rowv[3]));
 							$_POST[policalidad]=str_replace("&lt;br/&gt;","\n",$rowv[4]);
 							$_POST[idpcl]=$_POST[oculid];
 							break;
@@ -222,7 +231,7 @@
 							$divpro=explode(".",$rowo[2]);
 							$_POST[veroba]=$divpro[0];
 							$_POST[verobb]=$divpro[1];
-							$_POST[fecobj]=$rowo[3];
+							$_POST[fecobj]=date("d-m-Y", strtotime($rowo[3]));
 							$_POST[objgen]=$rowo[4];
 							$sqloe="SELECT * FROM meciestructuraorg_objespe WHERE idobjesp='".$_POST[oculid]."' ORDER BY id ASC";
 							$resp=mysql_query($sqloe,$linkbd);
@@ -241,7 +250,7 @@
 							$sqlml="SELECT * FROM meciestructuraorg_marcolegal WHERE id='".$_POST[oculid]."'";
 							$rowml=mysql_fetch_row(mysql_query($sqlml,$linkbd));
 							$_POST[normativa]=$rowml[2];
-							$_POST[fecmls]=$rowml[3];
+							$_POST[fecmls]=date("d-m-Y", strtotime($rowml[3]));
 							$_POST[desmar]=$rowml[4];;
 							$_POST[nomarch]=$rowml[5];
 							$_POST[idobje]=$_POST[oculid];
@@ -298,8 +307,8 @@
                                 <td style="width:10%;">
                                 	<input type="text"  name="vervia" id="vervia" value="<?php echo $_POST[vervia];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text"  name="vervib" id="vervib" value="<?php echo $_POST[vervib];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
                                 </td>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecvis" id="fecvis" value="<?php echo $_POST[fecvis]?>"></td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="text" name="fecvis" value="<?php echo $_POST[fecvis]?> "maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971541" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971541');" title="Calendario" class="icobut"/></td>
                                 <td></td>
                             </tr>
                         </table>
@@ -326,8 +335,8 @@
                                 <td style="width:10%;">
                                 	<input type="text"  name="vermia" id="vermia" value="<?php echo $_POST[vermia];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text"  name="vermib" id="vermib" value="<?php echo $_POST[vermib];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
                                 </td>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecmis" id="fecmis" value="<?php echo $_POST[fecmis]?>"></td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="text" name="fecmis" value="<?php echo $_POST[fecmis]?> "maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971542" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971542');" title="Calendario" class="icobut"/></td>
                                 <td></td>
                             </tr>
                         </table>
@@ -355,7 +364,7 @@
 									<input type="text"  name="verpca" id="verpca" value="<?php echo $_POST[verpca];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">.<input type="text"  name="verpcb" id="verpcb" value="<?php echo $_POST[verpcb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)">
 								</td>
 								<td class="saludo1" style="width:5%;">Fecha:</td>
-								<td><input type="date" name="fecpcl" id="fecpcl" value="<?php echo $_POST[fecpcl]?>"></td>
+								<td><input type="text" name="fecpcl" value="<?php echo $_POST[fecpcl]?> "maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971543" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971543');" title="Calendario" class="icobut"/></td>
 								<td></td>
 							</tr>
 						</table>
@@ -379,8 +388,8 @@
                                 <td style=" width:10%;">
                                 	<input type="text"  name="veroba" id="veroba" value="<?php echo $_POST[veroba];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>.<input type="text"  name="verobb" id="verobb" value="<?php echo $_POST[verobb];?>" style="width:30%; text-align:right;" onKeyPress="javascript:return solonumeros(event)" readonly>
                                 </td>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST[fecobj]?>"></td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="text" name="fecobj" value="<?php echo $_POST[fecobj]?> "maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971544" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971544');" title="Calendario" class="icobut"/></td>
                                 <td></td>
 							</tr>
                             <tr>
@@ -431,6 +440,7 @@
                                  <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
                             </tr>
                             <tr>
+								<input type="hidden" value="<?php echo $_GET[id]?>" name="codigo" id="codigo">
                             	<td class="saludo1" style="width:10%;">Clase Normativa:</td>
                                 <td style="width:15%;">
                                 	<select name="normativa" id="normativa" style="width:100%;" >
@@ -463,11 +473,9 @@
                                 </td>
                             </tr>
                              <tr>
-                                <td class="saludo1" style="width:5%;">Fecha:</td>
-                                <td><input type="date" name="fecmls" id="fecmls" value="<?php echo $_POST[fecmls]?>"></td>
-                                <td style="width:5%">
-                                	
-                               </td>
+								<td class="saludo1" style="width:5%;">Fecha:</td>
+								<td><input type="text" name="fecmls" value="<?php echo $_POST[fecmls]?> "maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971540" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971540');" title="Calendario" class="icobut"/></td>                                
+								<td style="width:5%"></td>
                             </tr>
                         </table>
                     </div>
@@ -555,7 +563,7 @@
             <input type="hidden" name="idmisi" id="idmisi" value="<?php echo $_POST[idmisi];?>">
 			<input type="hidden" name="idpcl" id="idpcl" value="<?php echo $_POST[idpcl];?>">
             <input type="hidden" name="idobje" id="idobje" value="<?php echo $_POST[idobje];?>">
-            <input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idobje];?>">
+            <input type="hidden" name="idmale" id="idmale" value="<?php echo $_POST[idmale];?>">
             <input type="hidden" name="agregadet" value="0">
             <input type="hidden" name="agregamlg" value="0">
             <input type='hidden' name='elimina' id='elimina'>

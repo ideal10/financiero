@@ -97,7 +97,8 @@
                 	<td style="width:11%">
                     	<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:95%;" onChange="document.form2.submit();" >
                         	<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";}?>>....</option>
-          					<option value="NML" <?php if($_POST[proceso]=='NML') {echo "SELECTED";}?>>Normativas Marco Legal</option>
+							  <option value="NML" <?php if($_POST[proceso]=='NML') {echo "SELECTED";}?>>Normativas Marco Legal</option>
+							  <option value="CML" <?php if($_POST[proceso]=='CML') {echo "SELECTED";}?>>Categor&iacute;as Marco Legal</option>
           					<option value="CCC" <?php if($_POST[proceso]=='CCC') {echo "SELECTED";}?>>Cargos Comit&eacute; Coordinador CI</option>
                             <option value="CAD" <?php if($_POST[proceso]=='CAD') {echo "SELECTED";}?>>Cargos Alta Direcci&oacute;n</option>
                             <option value="CEM" <?php if($_POST[proceso]=='CEM') {echo "SELECTED";}?>>Cargos Equipo Meci</option>
@@ -121,6 +122,9 @@
 						{
 							case 'NML':
 								$clase="Normativa Marco Legal";
+								break;
+							case 'CML':
+								$clase="Categor&iacute;a Marco Legal";
 								break;
 							case 'CCC':
 								$clase="Cargo Comit&eacute; Coordinador CI";

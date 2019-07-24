@@ -26,7 +26,13 @@
 				}
 			}
 		</script>
-		<?php titlepag();?>
+		<?php 
+			titlepag();
+			$gid=$_GET['id'];
+			if($_GET['clase']<>''){
+				$_POST[proceso]=$_GET['clase'];
+			}
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -69,14 +75,14 @@
                         	<option value="" <?php if($_POST[normativa]=='') {echo "SELECTED";}?>>...</option>
                             <?php
 								$linkbd=conectar_bd();
-                                $sqlr="select * from mecinormativa order by id ASC";
+                                $sqlr="select * from mecivariables WHERE clase='NML' AND estado='S' order by id ASC";
                                 $res=mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($res)) 
                                 {
                                     echo "<option value=$row[0] ";
                                     $i=$row[0];
                                     if($i==$_POST[normativa]){echo "SELECTED"; $_POST[normativa]=$row[0];}
-                                    echo ">".$row[0]." - ".$row[1]." </option>";
+                                    echo ">".$row[1]." </option>";
                                 }	 	
                             ?>
                         </select>
@@ -112,6 +118,7 @@
 					
 					$crit1=" ";
 					$crit2=" ";
+									
 					if($_POST[proceso]!="")
 					{
 						if ($_POST[proceso]!="MCL")
@@ -121,7 +128,7 @@
 							$resp = mysql_query($sqlr,$linkbd);
 							$ntr = mysql_num_rows($resp);
 							$con=1;
-							$iter='saludo1';
+							$iter='saludo1a';
 							$iter2='saludo2';
 							echo "
 								<table class='inicio' align='center' width='80%'>
@@ -138,7 +145,6 @@
 										<td class='titulos2' style='width:8%'>Versi&oacute;n</td>
 										<td class='titulos2' style='width:8%'>Fecha</td>
 										<td class='titulos2' style='width:8%'>Estado</td>
-										<td class='titulos2' style='width:8%'>Editar</td>
 										<td class='titulos2' style='width:8%'>Mirar</td>
 									</tr>";
 							while ($row =mysql_fetch_row($resp)) 
@@ -151,28 +157,35 @@
 									case "OBJ": $clase="Objetivos";break;
 									case "MCL": $clase="Marco Legal";break;
 								}
+								$mirar="<a href='meci-estruorganizacionalmirar.php?id=".$row[0]."&clase=".$row[1]."'><img src='imagenes/buscarep.png' style='width:18px' title='Mirar'></a>";
 								if($row[5]=='S')
 								{
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
-									$imgedi="<a href='meci-estruorganizacionaleditar.php?id=".$row[0]."&clase=".$row[1]."'><img src='imagenes/b_edit.png' style='width:20px' title='Editar'></a>";
+									echo "
+									<tr class='$iter' onDblClick=\"location.href='meci-estruorganizacionaleditar.php?id=$row[0]&clase=$row[1]'\" >
+										<td class='icoop'>$con</td>
+										<td class='icoop'>$clase</td>
+										<td class='icoop'>".substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80)."</td>
+										<td class='icoop'>$row[2]</td>
+										<td>".date("d-m-Y",strtotime($row[3]))."</td>
+										<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
+										<td style='text-align:center;'>$mirar</td>
+									</tr>";
 								}
 								else
 								{
 									$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-									$imgedi="<a href='#'><img src='imagenes/b_editd.png' style='width:20px' title='No Editable'></a>";
-								}
-								$mirar="<a href='meci-estruorganizacionalmirar.php?id=".$row[0]."&clase=".$row[1]."'><img src='imagenes/buscarep.png' style='width:18px' title='Mirar'></a>";
-								echo "
-									<tr class='$iter' onDblClick=\"location.href='meci-estruorganizacionalmirar.php?id=$row[0]&clase=$row[1]'\" >
+									echo "
+									<tr class='$iter'>
 										<td>$con</td>
 										<td>$clase</td>
 										<td>".substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80)."</td>
 										<td>$row[2]</td>
 										<td>".date("d-m-Y",strtotime($row[3]))."</td>
 										<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-										<td style='text-align:center;'>$imgedi</td>
 										<td style='text-align:center;'>$mirar</td>
 									</tr>";
+								}
 								 $con+=1;
 								 $aux=$iter;
 								 $iter=$iter2;
@@ -188,7 +201,7 @@
 							$resp = mysql_query($sqlr,$linkbd);
 							$ntr = mysql_num_rows($resp);
 							$con=1;
-							$iter='saludo1';
+							$iter='saludo1a';
 							$iter2='saludo2';
 							echo "
 								<table class='inicio' align='center' width='80%'>
@@ -201,16 +214,18 @@
 									<tr>
 										<td class='titulos2' style='width:4%'>Item</td>
 										<td class='titulos2' style='width:10%'>Clase</td>
-										<td class='titulos2' style='width:41%'>Descripci&oacute;n</td>
+										<td class='titulos2' style='width:10%'>Categor&iacute;a</td>
+										<td class='titulos2' style='width:31%'>Descripci&oacute;n</td>
 										<td class='titulos2' style='width:8%'>Fecha</td>
 										<td class='titulos2' style='width:8%' colspan='3'>Documentos</td>
 										<td class='titulos2' style='width:4%'>Estado</td>
-										<td class='titulos2' style='width:4%'>Editar</td>
 									</tr>";
 							while ($row =mysql_fetch_row($resp)) 
 							{
 								$sqlrdoc="SELECT nombre FROM mecivariables WHERE id='$row[2]'";
 								$rowdoc =mysql_fetch_row(mysql_query($sqlrdoc,$linkbd));
+								$sqlrcate="SELECT nombre FROM mecivariables WHERE id='$row[7]'";
+								$rowcate =mysql_fetch_row(mysql_query($sqlrcate,$linkbd));
 								if ($row[5]!="")
 								{
 									$bdescargar='<a href="informacion/marco_legal/'.$row[5].'" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: '.$row[5].'" ></a><div class="upload" style="display:none"><input type="file" name="upload[]"/></div>';
@@ -226,30 +241,50 @@
 								{
 									case "S": 
 										$imgsem="src='imagenes/sema_verdeON.jpg' title='Vigente'";
+										if($gid!="")
+										{
+											if($gid==$row[0]){$estilo='background-color:yellow';}
+											else {$estilo="";}
+										}
+										else {
+											$estilo="";
+										}
+										echo "
+										<tr class='$iter' style='text-transform:uppercase; $estilo'>
+											<td class='icoop' onDblClick=\"location.href='meci-estruorganizacionaleditar.php?id=$row[0]&clase=MCL'\">$con</td>
+											<td class='icoop' onDblClick=\"location.href='meci-estruorganizacionaleditar.php?id=$row[0]&clase=MCL'\">$rowdoc[0]</td>
+											<td class='icoop' onDblClick=\"location.href='meci-estruorganizacionaleditar.php?id=$row[0]&clase=MCL'\">$rowcate[0]</td>
+											<td class='icoop' onDblClick=\"location.href='meci-estruorganizacionaleditar.php?id=$row[0]&clase=MCL'\">$row[4]</td>
+											<td>".date("d-m-Y",strtotime($row[3]))."</td>
+											<td style='text-align:center;'>".$bdescargar."</td>
+											<td align=\"middle\">".$beliminar."</td>
+											<td style='text-align:center;'>".traeico($row[5])."</td>
+											<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
+										</tr>";
 										break;
 									case "N": 
 										$imgsem="src='imagenes/sema_rojoON.jpg' title='No Vigente'";
+										echo "
+										<tr class='$iter'>
+											<td>$con</td>
+											<td>$rowdoc[0]</td>
+											<td>$rowcate[0]</td>
+											<td>$row[4]</td>
+											<td>".date("d-m-Y",strtotime($row[3]))."</td>
+											<td style='text-align:center;'>".$bdescargar."</td>
+											<td align=\"middle\">".$beliminar."</td>
+											<td style='text-align:center;'>".traeico($row[5])."</td>
+											<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
+										</tr>";
 										break;
 									case "M": $clase="Objetivos";break;
 									case "F": $clase="Marco Legal";break;
 								}
 								$contad++;
-								echo "
-									<tr class='$iter'>
-										<td>$con</td>
-										<td>$rowdoc[0]</td>
-										<td>$row[4]</td>
-										<td>".date("d-m-Y",strtotime($row[3]))."</td>
-										<td style='text-align:center;'>".$bdescargar."</td>
-										<td align=\"middle\">".$beliminar."</td>
-										<td style='text-align:center;'>".traeico($row[5])."</td>
-										<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-										<td style='text-align:center;'>$imgedi </td>
-									</tr>";
-								 $con+=1;
-								 $aux=$iter;
-								 $iter=$iter2;
-								 $iter2=$aux;
+								$con+=1;
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
 							}
 							echo"</table>";
 						}

@@ -33,25 +33,35 @@
 				}
 			}
 			function funcionmensaje()
-			{
+			{	
+				
 				var pesact=document.form2.tabgroup1.value;
 				switch(pesact)
                 {
                     case "1":
-						document.getElementById('bana01').value=0;
-						document.getElementById('limpiar').value=1;break;
-					 case "2":
-						document.getElementById('bana02').value=0;
-						document.getElementById('limpiar').value=2;break;
-					 case "3":
-						document.getElementById('bana03').value=0;
-						document.getElementById('limpiar').value=3;break;
-					 case "4":
-						document.getElementById('bana04').value=0;
-						document.getElementById('limpiar').value=4;break;
-					 case "5":
-						document.getElementById('bana05').value=0;
-						document.getElementById('limpiar').value=5;break;
+						//document.getElementById('bana01').value=0;
+						//document.getElementById('limpiar').value=1;
+						break;
+					case "2":
+						//document.getElementById('bana02').value=0;
+						//document.getElementById('limpiar').value=2;
+						break;
+					case "3":
+						//document.getElementById('bana03').value=0;
+						//document.getElementById('limpiar').value=3;
+						break;
+					case "4":
+						//document.getElementById('bana04').value=0;
+						//document.getElementById('limpiar').value=4;
+						break;
+					case "5":
+						//document.getElementById('bana05').value=0;
+						//document.getElementById('limpiar').value=5;
+						break;
+					case "6":
+						//document.getElementById('bana06').value=0;
+						//document.getElementById('limpiar').value=6;
+						break;
 				}
 				document.form2.submit();
 			}
@@ -66,21 +76,25 @@
 						if(document.getElementById('nombre1').value!="" && document.getElementById('descripcion1').value!="")
 							{nomgua='Esta Seguro de Modificar la Normativa del Marco Legal';varver='S';}
 						 break;
-					 case "2":
+					case "2":
 						if(document.getElementById('nombre2').value!="" && document.getElementById('descripcion2').value!="")
 							{nomgua='Esta Seguro de Modificar el Cargo para El Comit\xe9 Coordibador CI';varver='S';}
 						 break;
-					 case "3":
+					case "3":
 						if(document.getElementById('nombre3').value!="" && document.getElementById('descripcion3').value!="")
 							{nomgua='Esta Seguro de Modificar el Cargo para la Alta Direcci\xf3n';varver='S';}
 						 break;
-					 case "4":
+					case "4":
 						if(document.getElementById('nombre4').value!="" && document.getElementById('descripcion4').value!="")
 							{nomgua='Esta Seguro de Modificar el Cargo para el Equipo Meci';varver='S';}
 						 break;
-					 case "5":
+					case "5":
 						if(document.getElementById('nombre5').value!="" && document.getElementById('descripcion5').value!="")
 							{nomgua='Esta Seguro de Modificar la Clase de Protocolos Eticos';varver='S';}
+						 break;
+					case "6":
+						if(document.getElementById('nombre6').value!="" && document.getElementById('descripcion6').value!="")
+							{nomgua='Esta Seguro de Modificar la Categor√≠a de Marco Legal';varver='S';}
 						 break;
 				}
 				if(varver=='S'){if (confirm(nomgua)){document.form2.oculto.value="1";document.form2.submit();}}
@@ -90,7 +104,7 @@
        	<script type="text/javascript" src="css/programas.js"></script>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -127,10 +141,24 @@
 							$_POST[bloqueo3]="disabled";
 							$_POST[bloqueo4]="disabled";
 							$_POST[bloqueo5]="disabled";
+							$_POST[bloqueo6]="disabled";
 							$sql1="SELECT * FROM mecivariables WHERE id='".$_POST[oculid]."'";
 							$row1=mysql_fetch_row(mysql_query($sql1,$linkbd));
 							$_POST[nombre1]=$row1[1];
 							$_POST[descripcion1]=$row1[2];
+							break;
+						case 'CML':
+							$_POST[tabgroup1]=6;
+							$_POST[bloqueo1]="disabled";
+							$_POST[bloqueo2]="disabled";
+							$_POST[bloqueo3]="disabled";
+							$_POST[bloqueo4]="disabled";
+							$_POST[bloqueo5]="disabled";
+							$_POST[bloqueo6]="";
+							$sql1="SELECT * FROM mecivariables WHERE id='".$_POST[oculid]."'";
+							$row1=mysql_fetch_row(mysql_query($sql1,$linkbd));
+							$_POST[nombre6]=$row1[1];
+							$_POST[descripcion6]=$row1[2];
 							break;
 						case 'CCC':
 							$_POST[tabgroup1]=2;
@@ -139,6 +167,7 @@
 							$_POST[bloqueo3]="disabled";
 							$_POST[bloqueo4]="disabled";
 							$_POST[bloqueo5]="disabled";
+							$_POST[bloqueo6]="disabled";
 							$sql1="SELECT * FROM mecivariables WHERE id='".$_POST[oculid]."'";
 							$row1=mysql_fetch_row(mysql_query($sql1,$linkbd));
 							$_POST[nombre2]=$row1[1];
@@ -151,6 +180,7 @@
 							$_POST[bloqueo3]="";
 							$_POST[bloqueo4]="disabled";
 							$_POST[bloqueo5]="disabled";
+							$_POST[bloqueo6]="disabled";
 							$sql1="SELECT * FROM mecivariables WHERE id='".$_POST[oculid]."'";
 							$row1=mysql_fetch_row(mysql_query($sql1,$linkbd));
 							$_POST[nombre3]=$row1[1];
@@ -163,6 +193,7 @@
 							$_POST[bloqueo3]="disabled";
 							$_POST[bloqueo4]="";
 							$_POST[bloqueo5]="disabled";
+							$_POST[bloqueo6]="disabled";
 							$sql1="SELECT * FROM mecivariables WHERE id='".$_POST[oculid]."'";
 							$row1=mysql_fetch_row(mysql_query($sql1,$linkbd));
 							$_POST[nombre4]=$row1[1];
@@ -175,6 +206,7 @@
 							$_POST[bloqueo3]="disabled";
 							$_POST[bloqueo4]="disabled";
 							$_POST[bloqueo5]="";
+							$_POST[bloqueo6]="disabled";
 							$sql1="SELECT * FROM mecivariables WHERE id='".$_POST[oculid]."'";
 							$row1=mysql_fetch_row(mysql_query($sql1,$linkbd));
 							$_POST[nombre5]=$row1[1];
@@ -194,7 +226,9 @@
                     case 4:
                         $check4='checked';break;
 					case 5:
-                        $check5='checked';break;
+						$check5='checked';break;
+					case 6:
+                        $check6='checked';break;
                 }
 				//*****************************************************************
 			?>
@@ -220,7 +254,29 @@
                             </tr>
                         </table>
                     </div>
-                </div> 
+				</div> 
+				<div class="tab">
+                    <input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> <?php echo $_POST[bloqueo6];?>>
+                    <label for="tab-6">Categor&iacute;as de Marco Legal</label>
+                    <div class="content" style="overflow:hidden;">
+                    	<table class="inicio">
+                        	<tr>
+                           		<td class="titulos" colspan="8" style="width:93%">Categor&iacute;as de Marco Legal</td>
+                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                            </tr>
+                            <tr>
+                            	<td class="saludo1" style="width:8%">Nombre:</td>
+                                <td style="width:20%">
+                                	<input type="text" name="nombre6" id="nombre6" value="<?php echo $_POST[nombre6];?>" style="width:100%">
+                                </td>
+                                <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
+                                <td style="width:50%">
+                                	<input type="text" name="descripcion6" id="descripcion6" value="<?php echo $_POST[descripcion6];?>" style="width:100%">
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
                 <div class="tab">
                     <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> <?php echo $_POST[bloqueo2];?>>
                     <label for="tab-2">Cargos Comit&eacute; Coordinador CI</label>
@@ -324,12 +380,12 @@
 							break;
 						case 2://************************************************
 							$sqln="UPDATE mecivariables SET nombre='".$_POST[nombre2]."',descripcion='".$_POST[descripcion2]."' WHERE id='".$_POST[oculid]."'";
-							$conmensaje="Se modifico con exito el Cargo para El ComitÈ Coordinador CI";
+							$conmensaje="Se modifico con exito el Cargo para El ComitÔøΩ Coordinador CI";
 							mysql_query($sqln,$linkbd);
 							break;
 						case 3://************************************************
 							$sqln="UPDATE mecivariables SET nombre='".$_POST[nombre3]."',descripcion='".$_POST[descripcion3]."' WHERE id='".$_POST[oculid]."'";
-							$conmensaje="Se modifico con exito el Cargo para la Alta DirecciÛn";
+							$conmensaje="Se modifico con exito el Cargo para la Alta DirecciÔøΩn";
 							mysql_query($sqln,$linkbd);
 							break;
 						case 4://************************************************
@@ -342,6 +398,11 @@
 							$conmensaje="Se modifico con exito La Clase de Protocolos Eticos";
 							mysql_query($sqln,$linkbd);
 							break;
+						case 6://************************************************
+							$sqln="UPDATE mecivariables SET nombre='".$_POST[nombre6]."',descripcion='".$_POST[descripcion6]."' WHERE id='".$_POST[oculid]."'";
+							$conmensaje="Se modifico con exito la Categor√≠a del Marco Legal";
+							mysql_query($sqln,$linkbd);
+							break;
 					}
 					?><script>despliegamodalm('visible','3','<?php echo $conmensaje;?>');</script><?php
 					$_POST[oculto]="0";
@@ -352,7 +413,8 @@
 			<input type="hidden" name="bloqueo2" id="bloqueo2" value="<?php echo $_POST[bloqueo2];?>">
             <input type="hidden" name="bloqueo3" id="bloqueo3" value="<?php echo $_POST[bloqueo3];?>">
             <input type="hidden" name="bloqueo4" id="bloqueo4" value="<?php echo $_POST[bloqueo4];?>">
-            <input type="hidden" name="bloqueo5" id="bloqueo5" value="<?php echo $_POST[bloqueo5];?>">
+			<input type="hidden" name="bloqueo5" id="bloqueo5" value="<?php echo $_POST[bloqueo5];?>">
+			<input type="hidden" name="bloqueo6" id="bloqueo6" value="<?php echo $_POST[bloqueo6];?>">
             <input type="hidden" name="oculcl" id="oculcl" value="<?php echo $_POST[oculcl];?>">
             <input type="hidden" name="oculid" id="oculid" value="<?php echo $_POST[oculid];?>">
  		</form>     

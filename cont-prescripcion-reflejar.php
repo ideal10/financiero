@@ -378,11 +378,12 @@ function guardar(){
 						$vig= $_POST[pvigencias][$x];
 						
 						//*********COMPROBANTE CONTABLE - CONFIGURACIONES CONTABLES ******
-						$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$_POST[tipopn]' and estratos=$esra";
+						//	$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$_POST[tipopn]' and estratos=$esra";
+						$sqlr2="select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='".$_POST[pvigencias][$x]."' and codigocatastral='".$_POST[catastral]."' "; 
 						$res2=mysql_query($sqlr2,$linkbd);
 						$row2=mysql_fetch_row($res2);
 						$base=$_POST[pavaluo][$x];
-						$predial=$base*($row2[5]/1000);
+						$predial=$base*($row2[0]/1000);
 						
 						$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
 						$res3=mysql_query($sqlr2,$linkbd);

@@ -144,11 +144,20 @@
 			this.date = new Date();
 		}
 	}
+	/**
+	 * 
+	 * @param {*} d 
+	 * @param {*} m 
+	 * @param {*} y  envio de datos a input
+	 */
 	
 	function fc_setDate(d, m, y) {
 		this.date.setYear(y);
 		this.date.setMonth(m);
 		this.date.setDate(d);
+		if (this.date.setMonth(m)==5) {
+			this.date.setMonth(5);
+		}
 		if (this.mode == 1) {
 			this.element.value = this.formatDate();
 		} else {
@@ -235,7 +244,7 @@
 			}
 			html+='<option value="'+ my +'" '+ selected +'>' + my +'</option>'; 
 		} 
-		//html+='<option value="'+ fc_getYear(this.showDate) +'" selected="selected">' + fc_getYear(this.showDate) +'</option>'; 
+		html+='<option value="'+ fc_getYear(this.showDate) +'" selected="selected">' + fc_getYear(this.showDate) +'</option>'; 
 		html+='</select></TD><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(1);"><B>></B></TD><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(12);"><B>>></B></TD></TR>';
 		html += '<TR><TD WIDTH="14%" CLASS="fc_wk">Lu</TD><TD WIDTH="14%" CLASS="fc_wk">Ma</TD><TD WIDTH="14%" CLASS="fc_wk">Mi</TD><TD WIDTH="14%" CLASS="fc_wk">Ju</TD><TD WIDTH="14%" CLASS="fc_wk">Vi</TD><TD class="fc_wknd" WIDTH="14%">Sa</TD><TD class="fc_wknd" WIDTH="14%">Do</TD></TR>';
 		html += '<TR>';
@@ -247,13 +256,16 @@
 			html += '<TD> </TD>';
 		}
 		for (i = 1; i <= totald; i++) {
+
 			if (dow == 0) { html += '<TR>'; }
 			if (this.showDate.getMonth() == this.date.getMonth() && this.showDate.getYear() == this.date.getYear() && this.date.getDate() == i) { 
 				style = ' style="font-weight: bold;"';
 			} else {
 				style = '';
 			}
-			html += '<TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').setDate(' + i + ', ' + this.showDate.getMonth() + ', ' + this.showDate.getFullYear() + ');" ' + style + '>' + i + '</TD>';
+			var mes = this.showDate.getMonth();
+
+			html += '<TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').setDate(' + i + ', ' + mes + ', ' + this.showDate.getFullYear() + ');" ' + style + '>' + i + '</TD>';
 			dow++;
 			if (dow == 7) {
 				html += '</TR>';
@@ -289,12 +301,25 @@
 		this.showDate.setYear(anio);
 		this.div.innerHTML = this.generateHTML();
 	}
-
+	/**
+	 * Funcion para cambiar de mes a mes 
+	 * y año a a año
+	 * 
+	 */
 	function fc_moveMonth(amount) {
 		var m = this.showDate.getMonth();
 		var y = fc_getYear(this.showDate);
-		if (amount == 1)  {
-			if (m == 11)  {
+		if (amount == 1) {
+			if (m == 0
+				|| m == 2
+				|| m == 4
+				|| m == 6
+				|| m == 7
+				|| m == 9
+				|| m == 11) {
+				this.showDate.setMonth(m + 1);
+			}
+			if (m == 11) {
 				this.showDate.setMonth(0);
 				this.showDate.setYear(y + 1);
 			} else {
@@ -347,24 +372,30 @@
      	var y = date.getYear();
      	if (y > 1900) return y;
      	return 1900 + y;
-     }
+	 }
+	 
+	 /**
+	  * Dias del segun el mes
+	  * 
+	  */
      
      function fc_monthLength(date) {
 		var month = date.getMonth();
 		var totald = 30;
-		if (month == 0 
-			|| month == 2
-			|| month == 4
-			|| month == 6
-			|| month == 7
-			|| month == 9
-			|| month == 11) totald = 31;
+		 if (month == 0
+			 || month == 2
+			 || month == 4
+			 || month == 6
+			 || month == 7
+			 || month == 9
+			 || month == 11) { totald = 31; }
 		if (month == 1) {
 			var year = date.getYear();
-			if (year % 4 == 0 && (year % 400 == 0 || year % 100 != 0))
-		 		totald = 29;
-			else
-				totald = 28;
+			if (year % 4 == 0 && (year % 400 == 0 || year % 100 != 0)) {
+				totald = 29; 
+			} else {
+				totald = 28; 
+			}
 		}
 		return totald;
      }
