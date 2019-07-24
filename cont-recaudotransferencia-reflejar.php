@@ -138,7 +138,7 @@
 						$cont=0;	
 						$total=0;
 					}
-					if($_POST[consecutivo]!='')
+					if($_GET[consecutivo]!='')
 					{
 						$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det   where	  tesorecaudotransferencia.id_recaudo=$_GET[consecutivo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[consecutivo]";	
 						$res=mysql_query($sqlr,$linkbd);
