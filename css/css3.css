@@ -3597,7 +3597,6 @@ input[type='date'][readonly]
 	display: block;
 	border-radius: 5px;
 	box-shadow: 0px 6px 0px rgba(50,50,100,1), 0px 7px 25px rgba(0,0,0,.7);
-	margin-top: -4;
 	width: 90px;
 	text-align: center;
 	transition: all 500ms ease;
@@ -3616,7 +3615,12 @@ input[type='date'][readonly]
 	box-shadow: 0px 2px 0px rgba(50,50,100,1), 0px 2px 6px rgba(0,0,0,.9);
 	position: relative;
 	top: 5px;
-}		
+}
+/* CENTRAR TEXTO */
+.centrartext {
+	text-align:center;
+}
+
 .botonflecha {
 	background-color:#3bb3e0;
 	font-family: 'Open Sans', sans-serif;
@@ -3648,7 +3652,7 @@ input[type='date'][readonly]
 	box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
 }
 .botonflecha:active {
-	top:3px;
+	top:1px;
 	background-image: linear-gradient(bottom, rgb(62,184,229) 0%, rgb(44,160,202) 100%);
 	background-image: -o-linear-gradient(bottom, rgb(62,184,229) 0%, rgb(44,160,202) 100%);
 	background-image: -moz-linear-gradient(bottom, rgb(62,184,229) 0%, rgb(44,160,202) 100%);
