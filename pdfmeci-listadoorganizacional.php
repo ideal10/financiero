@@ -30,7 +30,6 @@ class PDF extends FPDF
             case "MIS": $clase="MISIÓN";break;
             case "PCL": $clase="POLITICA DE CALIDAD";break;
             case "OBJ": $clase="OBJETIVOS";break;
-            case "MCL": $clase="MARCO LEGAL";break;
         }
         $clase=utf8_decode($clase);
 
@@ -84,52 +83,28 @@ class PDF extends FPDF
         $this->RoundedRect(10,61, 199, 5, 1,'' );
 
 
-        if ($_POST[proceso]=="MCL") 
-        {
-            //********************************************************************************************************************************
-            
-            $this->SetFont('Arial','B',9);
-            $this->SetY(61);
-            $this->Cell(18,5,'Item ',0,1,'C'); 
-            $this->SetY(61);
-            $this->Cell(60,5,'Clase',0,1,'C');		
-            $this->SetY(61);
-            $this->Cell(160,5,utf8_decode('Descripción'),0,1,'C');
-            $this->SetY(61);
-            $this->Cell(260,5,'Fecha',0,1,'C');
-            $this->SetY(61);
-            $this->Cell(320,5,'Documento',0,1,'C');
-            $this->SetY(61);
-            $this->Cell(380,5,'Estado',0,1,'C');
-            
-            $this->line(10,67,209,67);
-            $this->ln(2);
-                    
-            //***********************************************************************************************************************************
-        }
-        else 
-        {
-            //********************************************************************************************************************************
-            
-            $this->SetFont('Arial','B',9);
-            $this->SetY(61);
-            $this->Cell(18,5,'Item ',0,1,'C'); 
-            $this->SetY(61);
-            $this->Cell(60,5,'Clase',0,1,'C');		
-            $this->SetY(61);
-            $this->Cell(160,5,utf8_decode('Descripción'),0,1,'C');
-            $this->SetY(61);
-            $this->Cell(260,5,utf8_decode('Versión'),0,1,'C');
-            $this->SetY(61);
-            $this->Cell(320,5,'Fecha',0,1,'C');
-            $this->SetY(61);
-            $this->Cell(380,5,'Estado',0,1,'C');
-            
-            $this->line(10,67,209,67);
-            $this->ln(2);
-                    
-            //***********************************************************************************************************************************
-        }
+
+        //********************************************************************************************************************************
+        
+        $this->SetFont('Arial','B',9);
+        $this->SetY(61);
+        $this->Cell(18,5,'Item ',0,1,'C'); 
+        $this->SetY(61);
+        $this->Cell(60,5,'Clase',0,1,'C');		
+        $this->SetY(61);
+        $this->Cell(160,5,utf8_decode('Descripción'),0,1,'C');
+        $this->SetY(61);
+        $this->Cell(260,5,utf8_decode('Versión'),0,1,'C');
+        $this->SetY(61);
+        $this->Cell(320,5,'Fecha',0,1,'C');
+        $this->SetY(61);
+        $this->Cell(380,5,'Estado',0,1,'C');
+        
+        $this->line(10,67,209,67);
+        $this->ln(2);
+                
+        //***********************************************************************************************************************************
+        
 
     }
     //Pie de página
@@ -158,31 +133,23 @@ $linkbd=conectar_bd();
 $crit1=" ";
 if($_POST[proceso]!="TODO")
 {
-    if ($_POST[proceso]!="MCL")
+    if ($_POST[proceso]!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
+    $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
+    $resp = mysql_query($sqlr,$linkbd);
+    $ntr = mysql_num_rows($resp);
+    $con=1;
+    while ($row =mysql_fetch_row($resp)) 
     {
-        if ($_POST[proceso]!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
-        $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
-        $resp = mysql_query($sqlr,$linkbd);
-        $ntr = mysql_num_rows($resp);
-        $con=1;
-        while ($row =mysql_fetch_row($resp)) 
+        switch($row[1])
         {
-            switch($row[1])
-            {
-                case "VIS": $clase="Visión";break;
-                case "MIS": $clase="Misión";break;
-                case "PCL": $clase="Politica de Calidad";break;
-                case "OBJ": $clase="Objetivos";break;
-                case "MCL": $clase="Marco Legal";break;
-            }
-            if($row[5]=='S')
-            {
-                $imgsem="Activo";
-            }
-            else
-            {
-                $imgsem="Inactivo";
-            }
+            case "VIS": $clase="Visión";break;
+            case "MIS": $clase="Misión";break;
+            case "PCL": $clase="Politica de Calidad";break;
+            case "OBJ": $clase="Objetivos";break;
+        }
+        if($row[5]=='S')
+        {
+            $imgsem="Activo";
             $desc = substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80);
 
             $clase=utf8_decode($clase);
@@ -199,42 +166,11 @@ if($_POST[proceso]!="TODO")
             $pdf->ln(4);
             $con+=1;
         }
-    }
-    else
-    {
-        if ($_POST[normativa]!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
-        $sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1." ORDER BY id DESC";
-        $resp = mysql_query($sqlr,$linkbd);
-        $ntr = mysql_num_rows($resp);
-        $con=1;
-        while ($row =mysql_fetch_row($resp)) 
+        else
         {
-            $sqlrdoc="SELECT nombre FROM mecivariables WHERE id='$row[2]'";
-            $rowdoc =mysql_fetch_row(mysql_query($sqlrdoc,$linkbd));
-            
-            switch($row[6])
-            {
-                case "S": 
-                    $imgsem="Vigente";
-                    break;
-                case "N": 
-                    $imgsem="No Vigente";
-                    break;
-                case "M": $clase="Objetivos";break;
-                case "F": $clase="Marco Legal";break;
-            }
-            $pdf->Cell(15,5,$con,0,0,'C');
-            $pdf->Cell(30,5,$rowdoc[0],0,0,'C');
-            $x=$pdf->GetX(); $y=$pdf->GetY(); 
-            $w=70;
-            $pdf->MultiCell(70,5,$row[4],0,'J',false);
-            $pdf->SetXY($x+$w,$y);
-            $pdf->Cell(30,5,date("d-m-Y",strtotime($row[3])),0,0,'C');
-            $pdf->Cell(30,5,traeico($row[5]),0,0,'C');
-            $pdf->Cell(30,5,$imgsem,0,0,'C');
-            $pdf->ln(4);
-            $con+=1;
+            $imgsem="Inactivo";
         }
+        
     }
 }else{
 
@@ -250,30 +186,30 @@ if($_POST[proceso]!="TODO")
             case "MIS": $clase="Misión";break;
             case "PCL": $clase="Politica de Calidad";break;
             case "OBJ": $clase="Objetivos";break;
-            case "MCL": $clase="Marco Legal";break;
         }
         if($row[5]=='S')
         {
             $imgsem="Activo";
+            $desc = substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80);
+
+            $clase=utf8_decode($clase);
+            $pdf->Cell(15,5,$con,0,0,'C');
+            $pdf->Cell(30,5,$clase,0,0,'C');
+            $x=$pdf->GetX(); $y=$pdf->GetY(); 
+            $w=70;
+            $pdf->MultiCell(70,5,$desc,0,'J',false);
+            $pdf->SetXY($x+$w,$y);
+            $pdf->Cell(30,5,$row[2],0,0,'C');
+            $pdf->Cell(30,5,date("d-m-Y",strtotime($row[3])),0,0,'C');
+            $pdf->Cell(30,5,$imgsem,0,0,'C');
+            $pdf->ln(10);
+            $con+=1;
         }
         else
         {
             $imgsem="Inactivo";
         }
-        $desc = substr(ucwords(strtolower(str_replace("&lt;br/&gt;","\n",$row[4]))), 0, 80);
 
-        $clase=utf8_decode($clase);
-        $pdf->Cell(15,5,$con,0,0,'C');
-        $pdf->Cell(30,5,$clase,0,0,'C');
-        $x=$pdf->GetX(); $y=$pdf->GetY(); 
-        $w=70;
-        $pdf->MultiCell(70,5,$desc,0,'J',false);
-        $pdf->SetXY($x+$w,$y);
-        $pdf->Cell(30,5,$row[2],0,0,'C');
-        $pdf->Cell(30,5,date("d-m-Y",strtotime($row[3])),0,0,'C');
-        $pdf->Cell(30,5,$imgsem,0,0,'C');
-        $pdf->ln(10);
-        $con+=1;
     }
 }
 

@@ -16,7 +16,8 @@ var tecla01 = 13;
 $(document).keydown(function(e){if (e.keyCode == tecla01){continuar();}})
 </script>
 
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
+<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 </head>
 <body style="overflow:hidden"></br></br>
   <table id='ventanamensaje1' class='inicio'>
@@ -26,7 +27,9 @@ $(document).keydown(function(e){if (e.keyCode == tecla01){continuar();}})
   </table>
   <table>
   	<tr>
-    	<td style="text-align:center"><input type="button" name="continuar" id="continuar" value="   Continuar   " onClick="continuar()"></td>
+	  	<td style="padding: 5px;text-align:center">
+			<em name="continuar" id="continuar" class="botonflecha" onclick="continuar()">Continuar</em>
+		</td>
     </tr>
   </table>
 </body>

@@ -73,7 +73,7 @@
         	<table class="inicio" >
 				<tr>
                 	<td class="titulos" colspan="4" style="width:95%">:: Buscar Estrucctura Organizacional </td>
-                	<td class="cerrar" style="width:5%"><a href="meci-principal.php">Cerrar</a></td>
+                	<td class="cerrar" style="width:5%" onclick="location.href='meci-principal.php'">Cerrar</td>
               	</tr>
               	<tr>
                 	<td style="width:9%" class="saludo1">Clase Proceso:</td>
@@ -84,27 +84,10 @@
           					<option value="MIS" <?php if($_POST[proceso]=='MIS') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Misi&oacute;n</option>
 							<option value="PCL" <?php if($_POST[proceso]=='PCL') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Politicas de Calidad</option>
                             <option value="OBJ" <?php if($_POST[proceso]=='OBJ') {echo "SELECTED";$_POST[ocublo]="visibility:hidden;";}?>>Objetivos</option>
-                            <option value="MCL" <?php if($_POST[proceso]=='MCL') {echo "SELECTED";$_POST[ocublo]="visibility:visible;";}?>>Marco Legal</option>
         				</select>
-                    </td>
-                    <td class="saludo1" style="width:10%; <?php echo $_POST[ocublo];?>">Clase Normativa:</td>
-                    <td style="width:43%; <?php echo $_POST[ocublo];?>">
-                        <select name="normativa" id="normativa" style="width:30%;" onChange="document.form2.submit();">
-                        	<option value="" <?php if($_POST[normativa]=='') {echo "SELECTED";}?>>...</option>
-                            <?php
-								$linkbd=conectar_bd();
-                                $sqlr="select * from mecinormativa order by id ASC";
-                                $res=mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($res)) 
-                                {
-                                    echo "<option value=$row[0] ";
-                                    $i=$row[0];
-                                    if($i==$_POST[normativa]){echo "SELECTED"; $_POST[normativa]=$row[0];}
-                                    echo ">".$row[0]." - ".$row[1]." </option>";
-                                }	 	
-                            ?>
-                        </select>
-                    </td>
+					</td>
+					<td class="saludo1" style="width:10%; <?php echo $_POST[ocublo];?>">Clase Normativa:</td>
+                    <td style="width:43%; <?php echo $_POST[ocublo];?>"></td>
                </tr>                       
    			</table>
             <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>" >
@@ -119,8 +102,6 @@
 					$crit1=" ";
 					if($_POST[proceso]!="TODO")
 					{
-						if ($_POST[proceso]!="MCL")
-						{
 							if ($_POST[proceso]!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
 							$sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
 							$resp = mysql_query($sqlr,$linkbd);
@@ -152,17 +133,11 @@
 									case "MIS": $clase="Misi&oacute;n";break;
 									case "PCL": $clase="Politica de Calidad";break;
 									case "OBJ": $clase="Objetivos";break;
-									case "MCL": $clase="Marco Legal";break;
 								}
 								if($row[5]=='S')
 								{
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
-								}
-								else
-								{
-									$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-								}
-								echo "
+									echo "
 									<tr class='$iter'>
 										<td>$con</td>
 										<td>$clase</td>
@@ -171,70 +146,13 @@
 										<td>".date("d-m-Y",strtotime($row[3]))."</td>
 										<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 									</tr>";
-								 $con+=1;
-								 $aux=$iter;
-								 $iter=$iter2;
-								 $iter2=$aux;
-							}
-							echo"</table>";
-						}
-						else
-						{
-							if ($_POST[normativa]!=""){$crit1=" AND idnormativa='$_POST[normativa]' ";}
-							$sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1." ORDER BY id DESC";
-							$resp = mysql_query($sqlr,$linkbd);
-							$ntr = mysql_num_rows($resp);
-							$con=1;
-							$iter='saludo1';
-							$iter2='saludo2';
-							echo "
-								<table class='inicio' align='center' width='80%'>
-									<tr>
-										<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
-									</tr>
-									<tr class='saludo3'>
-										<td colspan='9'>Encontrados: $ntr</td>
-									</tr>
-									<tr>
-										<td class='titulos2' style='width:4%'>Item</td>
-										<td class='titulos2' style='width:10%'>Clase</td>
-										<td class='titulos2' style='width:41%'>Descripci&oacute;n</td>
-										<td class='titulos2' style='width:8%'>Fecha</td>
-										<td class='titulos2' style='width:8%' colspan='3'>Documentos</td>
-										<td class='titulos2' style='width:4%'>Estado</td>
-									</tr>";
-							while ($row =mysql_fetch_row($resp)) 
-							{
-								$sqlrdoc="SELECT nombre FROM mecivariables WHERE id='$row[2]'";
-								$rowdoc =mysql_fetch_row(mysql_query($sqlrdoc,$linkbd));
-								
-								switch($row[6])
-								{
-									case "S": 
-										$imgsem="src='imagenes/sema_verdeON.jpg' title='Vigente'";
-										break;
-									case "N": 
-										$imgsem="src='imagenes/sema_rojoON.jpg' title='No Vigente'";
-										break;
-									case "M": $clase="Objetivos";break;
-									case "F": $clase="Marco Legal";break;
+									$con+=1;
 								}
-								echo "
-									<tr class='$iter'>
-										<td>$con</td>
-										<td>$rowdoc[0]</td>
-										<td>$row[4]</td>
-										<td>".date("d-m-Y",strtotime($row[3]))."</td>
-										<td style='text-align:center;'>".$bdescargar."</td>
-										<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-									</tr>";
-								 $con+=1;
-								 $aux=$iter;
-								 $iter=$iter2;
-								 $iter2=$aux;
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
 							}
 							echo"</table>";
-						}
 					}else{
 
                         $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
@@ -267,17 +185,11 @@
                                 case "MIS": $clase="Misi&oacute;n";break;
                                 case "PCL": $clase="Politica de Calidad";break;
                                 case "OBJ": $clase="Objetivos";break;
-                                case "MCL": $clase="Marco Legal";break;
                             }
                             if($row[5]=='S')
                             {
-                                $imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
-                            }
-                            else
-                            {
-                                $imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-                            }
-                            echo "
+								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
+								echo "
                                 <tr class='$iter'>
                                     <td>$con</td>
                                     <td>$clase</td>
@@ -285,11 +197,12 @@
                                     <td>$row[2]</td>
                                     <td>".date("d-m-Y",strtotime($row[3]))."</td>
                                     <td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-                                </tr>";
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
+								</tr>";
+								$con+=1;
+                            }							
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
                         }
                         echo"</table>";
                     }

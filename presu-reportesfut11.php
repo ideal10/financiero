@@ -296,8 +296,8 @@ $cuentanp=array();
 	 $aux=$iter;
 	 $iter=$iter2;
 	 $iter2=$aux;
-   	fputs($Descriptor1,"D;".$codigo.";".$fuente.";".round($presuini,0).";".round($predef,0).";".round($rps,0).";".round($cxps,0).";".round($pagos,0)."\r\n");
-   	fputs($Descriptor2,"D\t".$codigo."\t".$fuente."\t".round($presuini,0)."\t".round($predef,0)."\t".round($rps,0)."\t".round($cxps,0)."\t".round($pagos,0)."\r\n");
+   	fputs($Descriptor1,"D;".$codigo.";".$fuente.";".round($presuini,2).";".round($predef,2).";".round($rps,2).";".round($cxps,2).";".round($pagos,2)."\r\n");
+   	fputs($Descriptor2,"D\t".$codigo."\t".$fuente."\t".round($presuini,2)."\t".round($predef,2)."\t".round($rps,2)."\t".round($cxps,2)."\t".round($pagos,2)."\r\n");
 	}					
 	
 

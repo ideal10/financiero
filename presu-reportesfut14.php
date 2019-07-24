@@ -333,7 +333,7 @@ $cuentanp=array();
 		 $iter=$iter2;
 		 $iter2=$aux;
 		 
-		fputs($Descriptor1,"D;".$codigo.";".round($presuini,0).";".round($predef,0).";".round($vitot,0).";".round($vsitu,0).";".round($totrec,0).";".strtolower($destino).";$ndoc;".$porcdesti.";$valdest\r\n");
+		fputs($Descriptor1,"D;".$codigo.";".round($presuini,2).";".round($predef,2).";".round($vitot,2).";".round($vsitu,2).";".round($totrec,2).";".strtolower($destino).";$ndoc;".$porcdesti.";$valdest\r\n");
 		fputs($Descriptor2,"D\t".$codigo."\t".round($presuini,2)."\t".round($predef,2)."\t".round($vitot,2)."\t".$vsitu."\t".round($totrec,2)."\t".strtolower($destino)."\t$ndoc\t$porcdest\t$valdest\r\n");
 	}
 	

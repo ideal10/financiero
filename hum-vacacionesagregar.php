@@ -156,7 +156,7 @@
 							}
 							else{despliegamodalm('visible','2','Falta un funcionario con cargo asignado');}
 						}
-						else{despliegamodalm('visible','2','Falta asignar días de Vacaciones');}
+						else{despliegamodalm('visible','2','Falta asignar dï¿½as de Vacaciones');}
 					}
 					else{despliegamodalm('visible','2','Falta asignar el mes');}
 				}
