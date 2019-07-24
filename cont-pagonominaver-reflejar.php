@@ -149,20 +149,20 @@
 			$sqlr="select sueldo, cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte  from humparametrosliquida";
 			$resp = mysql_query($sqlr,$linkbd);
 			while ($row =mysql_fetch_row($resp))
-			{					 
+			{
 				$_POST[salmin]='01';
 				$_POST[cajacomp]=$row[1];
 				$_POST[icbf]=$row[2];
 				$_POST[sena]=$row[3];
 				$_POST[iti]=$row[4];
-				$_POST[esap]=$row[5];					 					 					 					 					 		 			
-				$_POST[arp]=$row[6];					 					 					 					 					 		 			
-				$_POST[salud_empleador]=$row[7];	
+				$_POST[esap]=$row[5];
+				$_POST[arp]=$row[6];
+				$_POST[salud_empleador]=$row[7];
 				$_POST[salud_empleado]=$row[8];
 				$_POST[pension_empleador]=$row[9];
 				$_POST[pension_empleado]=$row[10];
 				$_POST[auxtran]=$row[12];
-				$_POST[auxalim]=$row[11];					 
+				$_POST[auxalim]=$row[11];
 			}
 			if($_POST[oculto]=='2')
 			{
@@ -179,8 +179,8 @@
 				if($bloquear=="N")
 				{
 					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					$sqlr="select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";
+					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+					$sqlr="select count(*) from tesoegresosnomina where id_egreso='$_POST[egreso]' and estado ='S'";
 					$res=mysql_query($sqlr,$linkbd);
 					$row=mysql_fetch_row($res);
 					//***********crear el contabilidad
@@ -204,7 +204,7 @@
 						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values 		($ideg,17,'$fechaf','$_POST[concepto]','0','$_POST[valpalgar]','$_POST[valpalgar]','0','$_POST[estadoc]')";
 						mysql_query($sqlr,$linkbd);
 						$idcomp=mysql_insert_id();
-						for($y=0;$y<count($_POST[tedet]);$y++)				
+						for($y=0;$y<count($_POST[tedet]);$y++)
 						{	
 							switch($_POST[tedet][$y])
 							{
@@ -217,22 +217,22 @@
 									$tam=count($cuentas);
 									for ($zt=0;$zt<$tam;$zt++) 
 									{						
-										$ctacont=$cuentas[$zt][0];	 
+										$ctacont=$cuentas[$zt][0];
+										$ncppto=buscacuentapres($_POST[decuentas][$y],2);
 										if('S'==$cuentas[$zt][3])
 										{
 											$debito=$valorlibranza;
 											$credito=0;
-											$ncppto=buscacuentapres($_POST[decuentas][$y],2);
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$ctacont','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleador $ncppto','',".$_POST[devalores][$y].",'0','1','$vigusu')";
 											mysql_query($sqlr,$linkbd);
 										}
 										if('S'==$cuentas[$zt][2])
 										{
 											$valorp=$_POST[devalores][$y];
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]','0','$valorp','1','$vigusu')";					
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco Salud Empleador','$_POST[cheque]  $_POST[ntransfe]','0','$valorp','1', '$vigusu')";
 											mysql_query($sqlr,$linkbd);
-										}				 				 						
-									}					 					   
+										}
+									}
 									$sqlr="update `humnomina_saludpension` set estado='P' WHERE id='".$_POST[idedescuento][$y]."' and id_nom='$_POST[orden]'";
 								}break;
 								case 'SE':	//**** Tipo SE: Pago Salud Empleado ****
@@ -243,22 +243,22 @@
 									$respc = mysql_query($sqlr,$linkbd);
 									while ($rowr=mysql_fetch_row($respc)) 
 									{	
-								  		$ctacont=$rowr[4];	 
+								  		$ctacont=$rowr[4];
+										$ncppto=buscacuentapres($_POST[decuentas][$y],2);
 								 		if('S'==$rowr[7])
 										{
 											$debito=$valorlibranza;
 											$credito=0;
-											$ncppto=buscacuentapres($_POST[decuentas][$y],2);
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$rowr[4]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleado $ncppto','','".$_POST[devalores][$y]."','0','1','$vigusu')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$rowr[4]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleado','','".$_POST[devalores][$y]."','0','1','$vigusu')";
 											mysql_query($sqlr,$linkbd);
 									 	}
 								 		if('S'==$rowr[6])
 										{
 											$valorp=$_POST[devalores][$y];
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]','0','$valorp','1','$vigusu')";					
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco Salud Empleado','$_POST[cheque]  $_POST[ntransfe]','0','$valorp','1','$vigusu')";					
 											mysql_query($sqlr,$linkbd);
-										}				 				 						
-									}					 					   
+										}
+									}
 									$sqlr="update humnomina_saludpension set estado='P' WHERE id='".$_POST[idedescuento][$y]."' and id_nom='$_POST[orden]'";
 								}break;
 								case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
@@ -266,22 +266,22 @@
 									$concepto=buscapptovarnom($_POST[pension_empleado], $_POST[tedet][$y],$vigusu); 	
 									$ccosto=$_POST[deccs][$y];
 								 	$sqlr="SELECT * FROM conceptoscontables_det WHERE codigo='$concepto' AND modulo='2' AND cc='$ccosto' AND tipo='H' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$_POST[fechafl]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND codigo='$concepto')";	
-								 	$respc = mysql_query($sqlr,$linkbd);
+									$respc = mysql_query($sqlr,$linkbd);
 									while ($rowr=mysql_fetch_row($respc)) 
 									{						
-								  		$ctacont=$rowr[4];	 
-								 		if('S'==$rowr[7])
+										$ctacont=$rowr[4];	 
+										//$ncppto=buscacuentapres($_POST[decuentas][$y],2);
+										if('S'==$rowr[7])
 										{
 											$debito=$valorlibranza;
 											$credito=0;
-											$ncppto=buscacuentapres($_POST[decuentas][$y],2);
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$rowr[4]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Pension Empleado $ncppto','',".$_POST[devalores][$y].",'0','1' ,'$vigusu')";
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$rowr[4]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Pension Empleado','',".$_POST[devalores][$y].",'0','1' ,'$vigusu')";
 											mysql_query($sqlr,$linkbd);
 									 	}
 								 		if('S'==$rowr[6])
 										{
 											$valorp=$_POST[devalores][$y];
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]','0','$valorp','1','$vigusu')";					
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco Pension Empleado','$_POST[cheque]  $_POST[ntransfe]','0','$valorp','1','$vigusu')";					
 											mysql_query($sqlr,$linkbd);
 										}				 				 						
 								 	}
@@ -295,19 +295,19 @@
 									for ($zt=0;$zt<$tam;$zt++) 
 									{		
 													
-								  		$ctacont=$cuentas[$zt][0];	 
+								  		$ctacont=$cuentas[$zt][0];
+										$ncppto=buscacuentapres($_POST[decuentas][$y],2);
 								 		if('S'==$cuentas[$zt][3])
 										{
 											$debito=$valorlibranza;
 											$credito=0;
-											$ncppto=buscacuentapres($_POST[decuentas][$y],2);
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$ctacont','$_POST[tercero]' ,'".$_POST[deccs][$y]."' , 'Pago Pension Empleador".$ncppto."','',".$_POST[devalores][$y].",0,'1' ,'$vigusu')";
 											mysql_query($sqlr,$linkbd);
 									 	}
 								 		if('S'==$cuentas[$zt][2])
 										{
 											$valorp=$_POST[devalores][$y];
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."' , 'Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1' ,'$vigusu')";					
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."' , 'Pago Banco Pension Empleador','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1' ,'$vigusu')";					
 											mysql_query($sqlr,$linkbd);
 										}				 				 						
 									}					 					   
@@ -317,18 +317,18 @@
 									$concepto=$_POST[ttipo][$y]; 
 									$cuentas=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$_POST[fechafl]);	
 									$tam=count($cuentas);
-								  	for ($zt=0;$zt<$tam;$zt++) 
+									for ($zt=0;$zt<$tam;$zt++) 
 									{						
-										$ctacont=$cuentas[$zt][0];	 
+										$ctacont=$cuentas[$zt][0];
+										$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 									 	if('S'==$cuentas[$zt][3])
 										{
 											$debito=$valorlibranza;
 											$credito=0;
-											$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$ctacont','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales $ncppto','','".$_POST[devalores][$y]."',0,'1','$vigusu')";
 											mysql_query($sqlr,$linkbd);
-									 	}
-								 		if('S'==$cuentas[$zt][2])
+										}
+										if('S'==$cuentas[$zt][2])
 										{
 											$valorp=$_POST[devalores][$y];
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1','$vigusu')";					
@@ -348,23 +348,23 @@
 								 	$sqlr="SELECT DISTINCT * FROM humvariablesretenciones T1,humvariablesretenciones_det T2 WHERE T1.codigo='$rret[0]' AND T1.codigo=T2.codigo AND T2.fechainicial='$_POST[fechacausa]'";
 									$respr=mysql_query($sqlr,$linkbd);
 									while ($rowr=mysql_fetch_row($respr)) 
-									{						
-								  		$ctacont=$rowr[8];	 
+									{
+								 		$ctacont=$rowr[8];
+										$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 								 		if('S'==$rowr[10])
 										{
 											$debito=$valorlibranza;
 											$credito=0;
-											$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$rowr[8]','$_POST[tercero]' ,'".$_POST[deccs][$y]."' , 'Pago $ncppto','',".$_POST[devalores][$y].",0,'1' ,'$vigusu')";
 											mysql_query($sqlr,$linkbd);
 									 	}
 								 		if('S'==$rowr[9])
 										{
 											$valorp=$_POST[devalores][$y];
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."' , 'Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1' ,'$vigusu')";					
+											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."' , 'Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1' ,'$vigusu')";
 											mysql_query($sqlr,$linkbd);
-										}				 				 						
-									}					 					   
+										}
+									}
 									$sqlr="update humnominaretenemp set estado='P' WHERE id='".$_POST[decuentas][$y]."' and id_nom='$_POST[orden]'";
 								 	$respr=mysql_query($sqlr,$linkbd);
 							   	}break;
