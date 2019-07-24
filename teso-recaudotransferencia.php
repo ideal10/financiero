@@ -410,7 +410,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 								<td style="width:8%;" class="saludo1">Medio de Pago:</td>
 									<td style="width:10%;">
 										<select name="mediodepagosgr" style="width:100%;" onKeyUp="return tabular(event,this)">
-											<option value="">Seleccione ...</option>
+											<option value="">No contabiliza </option>
 											<?php
 												$linkbd=conectar_bd();
 												$sqlr="select *from tesomediodepago where estado='S'";
@@ -690,7 +690,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 							$porce=$rowi[5];
 			 				if($_POST[cc]==$rowc[5])
 			 				{
-								if($rowc[7]=='S')
+								if($rowc[6]=='S')
 			  					{
 									$valorcred=$_POST[dvalores][$x]*($porce/100);
 									$valordeb=0;
@@ -711,7 +711,6 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 									$_POST[nbanco]=$rowBanco[4];
 									$_POST[ter]=$rowBanco[5];
 									$_POST[cb]=$rowBanco[2];
-									//echo "<br>".$sqlr;
 									$vi=$_POST[dvalores][$x]*($porce/100);
 			  					}
 							}
@@ -721,7 +720,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 			}
 			//************ insercion de cabecera recaudos ************
 			
-			$sqlr="insert into tesorecaudotransferencia (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,presupuesto) values($_POST[idrecaudo],'$fechaf','".$_POST[vigencia]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[presupuesto]')";	  
+			$sqlr="insert into tesorecaudotransferencia (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,presupuesto,mediopago) values($_POST[idrecaudo],'$fechaf','".$_POST[vigencia]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[presupuesto]','$_POST[mediodepagosgr]')";	  
 			mysql_query($sqlr,$linkbd);
 			$idrec=mysql_insert_id();
 
@@ -791,7 +790,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 							}
 						}
 					}
-					echo "<table  class='inicio'>
+					/*echo "<table  class='inicio'>
 						<tr>
 							<td class='saludo1'>
 								<center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center>
@@ -799,7 +798,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 						</tr>
 					</table>
 					<script>respuestamensaje();</script>
-					";
+					";*/
 					?>
 					<script>
 						document.form2.numero.value="";
@@ -809,11 +808,6 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 				}
 				
 			}
-			?>
-			<script >
-			pdf();		
-			</script>
-			<?php 
 	   	}
 	   	else
 	   	{
