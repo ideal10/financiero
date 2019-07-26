@@ -200,7 +200,6 @@
 						//sacar el consecutivo 
 						//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 						$sqlr="select *from  tesotraslados_cab where estado<>'' ".$crit1.$crit2." order by tesotraslados_cab.id_consignacion DESC";
-					 	echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$resp = mysql_query($sqlr,$linkbd);
 						$ntr = mysql_num_rows($resp);
 						$con=1;
