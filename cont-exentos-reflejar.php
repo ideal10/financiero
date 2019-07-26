@@ -370,11 +370,11 @@ function guardar(){
 					//preg_match("/([0-9]{2})/([0-9]{2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 					$fechaf=$_POST[fecha];
 					$nid=$_POST[idpres];
-					$sql="DELETE FROM comprobante_cab WHERE numerotipo='$_POST[idpres]' AND  tipo_comp='30' ";
+					$sql="DELETE FROM comprobante_cab WHERE numerotipo='$_POST[idpres]' AND  tipo_comp='33' ";
 					mysql_query($sql,$linkbd);
-					$sql="DELETE FROM comprobante_det WHERE id_comp='30 $_POST[idpres]' ";
+					$sql="DELETE FROM comprobante_det WHERE id_comp='33 $_POST[idpres]' ";
 					mysql_query($sql,$linkbd);
-					$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($nid,30,'$fechaf','EXENTO PREDIAL COD CAT: $_POST[catastral]',0,0,0,0,'1')";
+					$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($nid,33,'$fechaf','EXENTO PREDIAL COD CAT: $_POST[catastral]',0,0,0,0,'1')";
 					//echo $sqlr;
 					mysql_query($sqlr,$linkbd);
 					
@@ -423,12 +423,12 @@ function guardar(){
 							{				 					  		
 								if($row2[6]=='S')
 								{
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO BOMBERIL COD CAT $_POST[catastral] - $vig','',".$bomberil.",0,'1','".$vigusu."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO BOMBERIL COD CAT $_POST[catastral] - $vig','',".$bomberil.",0,'1','".$vigusu."')";
 									mysql_query($sqlr,$linkbd);
 								}
 								if($row2[6]=='N')
 								{
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO BOMBERIL COD CAT $_POST[catastral] - $vig','',0,".$bomberil.",'1','".$vigusu."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO BOMBERIL COD CAT $_POST[catastral] - $vig','',0,".$bomberil.",'1','".$vigusu."')";
 									mysql_query($sqlr,$linkbd);
 								}				
 							}
@@ -448,12 +448,12 @@ function guardar(){
 							{				 				
 								if($row2[6]=='S')
 								{
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig','',".$ambiental.",0,'1','".$vigusu."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig','',".$ambiental.",0,'1','".$vigusu."')";
 									mysql_query($sqlr,$linkbd);
 								}
 								if($row2[6]=='N')
 								{
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig','',0,".$ambiental.",'1','".$vigusu."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig','',0,".$ambiental.",'1','".$vigusu."')";
 									mysql_query($sqlr,$linkbd);
 								}				
 							}
@@ -473,12 +473,12 @@ function guardar(){
 							{				 					  		
 								if($row2[6]=='S')
 								{
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO PREDIAL COD CAT $_POST[catastral] - $vig','',".$predial.",0,'1','".$vigusu."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO PREDIAL COD CAT $_POST[catastral] - $vig','',".$predial.",0,'1','".$vigusu."')";
 									mysql_query($sqlr,$linkbd);
 								}
 								if($row2[6]=='N')
 								{
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO PREDIAL COD CAT $_POST[catastral] - $vig','',0,".$predial.",'1','".$vigusu."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','".$row2[4]."','".$_POST[documento]."','".$row2[5]."','EXENTO PREDIAL COD CAT $_POST[catastral] - $vig','',0,".$predial.",'1','".$vigusu."')";
 									mysql_query($sqlr,$linkbd);
 								}				
 							}
