@@ -18,10 +18,13 @@
 		<title>:: Spid - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script>
 			//************* ver reporte ************
+			$(window).load(function () { $('#cargando').hide();});
 			function buscarconciliar()
 			{
 				if(document.getElementById('cuenta').value!="-1")
@@ -197,6 +200,7 @@
 		<?php titlepag();?>
 	</head>
 	<body>
+		
 		<table>
             <tr>
                 <script>barra_imagenes("cont");</script>
@@ -223,7 +227,9 @@
             </div>
         </div>
  		<form name="form2" method="post" action="">
+		 	<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
+				if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 				ini_set('max_execution_time', 7200);
 				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 				if($_POST[ban]=="")
@@ -609,7 +615,8 @@
  					//}
  					echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$".number_format($sumad,2)."<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$".number_format($sumac,2)."<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
 					echo"</table>";
- 					echo"<script> sumarconc();</script>";
+					 echo"<script> sumarconc();</script> <script>document.getElementById('divcarga').style.display='none';</script>";
+					 
 				}
 			?> 
 		</div>
