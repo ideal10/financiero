@@ -243,8 +243,7 @@ for($v=0;$v<$disc;$v++)
 		$direccion="";
 		$tercero="";
 		$ntercero="";
-		
-		
+
 		$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S'";
 		$res2=mysql_query($sqlr2,$linkbd);
 		while($row2=mysql_fetch_row($res2))
@@ -281,7 +280,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetY($posy+10);
 		$pdf->Cell(0.5);
 		$pdf->SetFont('Arial','B',10);		
-		$pdf->MultiCell(195,7,'FACTURA No. ______ - '.date('Y'),0,'C'); //'.$numresolucion[$v].'
+		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.date('Y'),0,'C'); 
 		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL TESORERIA MUNICIPAL '.strtoupper($rs)),0,'C');
 		$pdf->SetFont('Arial','',10);
 		$pdf->MultiCell(195,4,utf8_decode('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
