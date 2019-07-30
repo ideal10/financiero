@@ -1,4 +1,5 @@
 <?php
+	ini_set('max_execution_time',3600);
 	require"comun.inc";
 	require"funciones.inc";
 	require"validaciones.inc";
@@ -15,9 +16,12 @@
 		<title>:: Spid - Contabilidad</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script>
+			$(window).load(function () { $('#cargando').hide();});
 			function pdf()
 			{
 				document.form2.action="pdfvalidarchip.php";
@@ -87,6 +91,7 @@
          	</tr>
     	</table>
   		<form name="form2" action="cont-validarsaldos.php"  method="post" enctype="multipart/form-data" >
+		  	<div class="loading" id="divcarga"><span>Cargando...</span></div>
  			<?php
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
  				if($_POST[reglas]==1){$chkchip=" checked";}
@@ -451,7 +456,7 @@
 					$var2=number_format($rowc[2],0,",",".");
 					$var1=str_replace(',','.',str_replace('.','',$var1));
 					$var2=str_replace(',','.',str_replace('.','',$var2));
-					if((strlen($row[1])==6)&&(abs($var1)!=abs($var2))){
+					/*if((strlen($row[1])==6)&&(abs($var1)!=abs($var2))){
 						$estilo='background-color:yellow;';
 						
 						if(abs($var2)<0){
@@ -460,6 +465,11 @@
 						if(abs($var2)>0){
 							$dif=abs($var1)-abs($var2);
 						}
+					}*/
+					if((strlen($row[1])==6)&&(round($var1,0)!=round($var2,0)))
+					{
+						$estilo='background-color:yellow;';
+						$dif=round($var1,0) - round($var2,0);
 					}
 					else{
 						$estilo="";
@@ -469,8 +479,8 @@
 					
 					//$miles=abs($miles); 
 					//$miles=$miles*$signo;				
-					//$rowc[2]=abs($rowc[2]); 
-					//$rowc[2]=$rowc[2]*$signo;
+					$rowc[2]=abs($rowc[2]); 
+					$rowc[2]=$rowc[2]*$signo;
 					$dif=$dif*$signo;
 					echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -523,8 +533,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
   $horafin=date('h:i:s');	
   echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 				
-				
+ 			
 			}
+			echo"<script> sumarconc();</script> <script>document.getElementById('divcarga').style.display='none';</script>";
         ?> 
 		</div>
      
