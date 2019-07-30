@@ -456,21 +456,23 @@
 					$var2=number_format($rowc[2],0,",",".");
 					$var1=str_replace(',','.',str_replace('.','',$var1));
 					$var2=str_replace(',','.',str_replace('.','',$var2));
-					/*if((strlen($row[1])==6)&&(abs($var1)!=abs($var2))){
+					if((strlen($row[1])==6)&&(round($var1,0)!=round($var2,0))){
 						$estilo='background-color:yellow;';
 						
-						if(abs($var2)<0){
-							$dif=abs($var1)+abs($var2);
+						if((round($var1,0)<0 && round($var2,0)>0) || (round($var1,0)>0 && round($var2,0)<0))
+						{
+							$dif=round($var1,0)+round($var2,0);
 						}
-						if(abs($var2)>0){
-							$dif=abs($var1)-abs($var2);
+						else
+						{
+							$dif=round($var1,0)-round($var2,0);
 						}
-					}*/
-					if((strlen($row[1])==6)&&(round($var1,0)!=round($var2,0)))
+					}
+					/*if((strlen($row[1])==6)&&(round($var1,0)!=round($var2,0)))
 					{
 						$estilo='background-color:yellow;';
 						$dif=round($var1,0) - round($var2,0);
-					}
+					}*/
 					else{
 						$estilo="";
 						$dif=0;
