@@ -11,11 +11,10 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Meci Calidad</title>
+	 	<?php require "head.php"; ?>
+        <title>:: Spid - Calidad</title>
         <script>
-			function despliegamodalm(_valor,_tip,mensa)
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
@@ -24,47 +23,27 @@
 					switch(_tip)
 					{
 						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":
+							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":
+							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
-			function funcionmensaje()
-			{	
-				
-				var pesact=document.form2.tabgroup1.value;
-				switch(pesact)
+			function funcionmensaje(){document.location.href = "meci-variableslbusca.php";}
+            function respuestaconsulta(pregunta)
+            {
+                switch(pregunta)
                 {
                     case "1":
-						//document.getElementById('bana01').value=0;
-						//document.getElementById('limpiar').value=1;
-						break;
-					case "2":
-						//document.getElementById('bana02').value=0;
-						//document.getElementById('limpiar').value=2;
-						break;
-					case "3":
-						//document.getElementById('bana03').value=0;
-						//document.getElementById('limpiar').value=3;
-						break;
-					case "4":
-						//document.getElementById('bana04').value=0;
-						//document.getElementById('limpiar').value=4;
-						break;
-					case "5":
-						//document.getElementById('bana05').value=0;
-						//document.getElementById('limpiar').value=5;
-						break;
-					case "6":
-						//document.getElementById('bana06').value=0;
-						//document.getElementById('limpiar').value=6;
-						break;
-				}
-				document.form2.submit();
-			}
+						document.form2.oculto.value="1";
+						document.form2.submit();
+                    break;
+                }
+            }
 			function guardar()
 			{
 				var pesact=document.form2.tabgroup1.value;
@@ -97,15 +76,19 @@
 							{nomgua='Esta Seguro de Modificar la Categoría de Marco Legal';varver='S';}
 						 break;
 				}
-				if(varver=='S'){if (confirm(nomgua)){document.form2.oculto.value="1";document.form2.submit();}}
-				else{despliegamodalm('visible','1','Falta informaci\xf3n para poder Modificar');}
+				if(varver=='S')
+				{ 
+					despliegamodalm('visible','4',nomgua,'1');
+				}
+				else
+				{
+					despliegamodalm('visible','1','Falta informaci\xf3n para poder Modificar');
+				}
+			}
+			function iratras(){
+				location.href="meci-variableslbusca.php?id=<?php echo $_GET[id] ?>&clase=<?php echo "$_GET[clase]" ?>";
 			}
 		</script>
-       	<script type="text/javascript" src="css/programas.js"></script>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -114,7 +97,14 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("meci");?></tr>
           	<tr>
-          		<td colspan="3" class="cinta"><a href="meci-variables.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="meci-variableslbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+          		<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-variables.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="guardar();" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a onclick="location.href='meci-variableslbusca.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+					<a onClick="iratras()" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">Atr&aacute;s</span></a>
+				</td>
         	</tr>
 		</table>
          <div id="bgventanamodalm" class="bgventanamodalm">
@@ -237,10 +227,10 @@
                     <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> <?php echo $_POST[bloqueo1];?>>
                     <label for="tab-1">Normativas Marco Legal</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
-                           		<td class="titulos" colspan="8" style="width:93%">Normativas Marco Legal</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                           		<td class="titulos" colspan="8" style="width:100%">Normativas Marco Legal</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -248,7 +238,7 @@
                                 	<input type="text" name="nombre1" id="nombre1" value="<?php echo $_POST[nombre1];?>" style="width:100%">
                                 </td>
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-                                <td style="width:50%">
+                                <td>
                                 	<input type="text" name="descripcion1" id="descripcion1" value="<?php echo $_POST[descripcion1];?>" style="width:100%">
                                 </td>
                             </tr>
@@ -259,10 +249,10 @@
                     <input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> <?php echo $_POST[bloqueo6];?>>
                     <label for="tab-6">Categor&iacute;as de Marco Legal</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
-                           		<td class="titulos" colspan="8" style="width:93%">Categor&iacute;as de Marco Legal</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                           		<td class="titulos" colspan="8" style="width:100%">Categor&iacute;as de Marco Legal</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -270,7 +260,7 @@
                                 	<input type="text" name="nombre6" id="nombre6" value="<?php echo $_POST[nombre6];?>" style="width:100%">
                                 </td>
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-                                <td style="width:50%">
+                                <td>
                                 	<input type="text" name="descripcion6" id="descripcion6" value="<?php echo $_POST[descripcion6];?>" style="width:100%">
                                 </td>
                             </tr>
@@ -281,10 +271,10 @@
                     <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> <?php echo $_POST[bloqueo2];?>>
                     <label for="tab-2">Cargos Comit&eacute; Coordinador CI</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
-                           		<td class="titulos" colspan="8" style="width:93%">Cargos Comit&eacute; Coordinador CI</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                           		<td class="titulos" colspan="8" style="width:100%">Cargos Comit&eacute; Coordinador CI</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -292,7 +282,7 @@
                                 	<input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST[nombre2];?>" style="width:100%">
                                 </td>
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-                                <td style="width:50%">
+                                <td>
                                 	<input type="text" name="descripcion2" id="descripcion2" value="<?php echo $_POST[descripcion2];?>" style="width:100%">
                                 </td>
                             </tr>
@@ -303,10 +293,10 @@
                     <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> <?php echo $_POST[bloqueo3];?>>
                     <label for="tab-3">Cargos Alta Direcci&oacute;n</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
-                           		<td class="titulos" colspan="8" style="width:93%">Cargos Alta Direcci&oacute;n</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                           		<td class="titulos" colspan="8" style="width:100%">Cargos Alta Direcci&oacute;n</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -314,7 +304,7 @@
                                 	<input type="text" name="nombre3" id="nombre3" value="<?php echo $_POST[nombre3];?>" style="width:100%">
                                 </td>
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-                                <td style="width:50%">
+                                <td>
                                 	<input type="text" name="descripcion3" id="descripcion3" value="<?php echo $_POST[descripcion3];?>" style="width:100%">
                                 </td>
                             </tr>
@@ -325,10 +315,10 @@
                     <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> <?php echo $_POST[bloqueo4];?>>
                     <label for="tab-4">Cargos Equipo Meci</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
-                           		<td class="titulos" colspan="8" style="width:93%">Cargos Equipo Meci/td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                           		<td class="titulos" colspan="8" style="width:100%">Cargos Equipo Meci/td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -336,7 +326,7 @@
                                 	<input type="text" name="nombre4" id="nombre4" value="<?php echo $_POST[nombre4];?>" style="width:100%">
                                 </td>
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-                                <td style="width:50%">
+                                <td>
                                 	<input type="text" name="descripcion4" id="descripcion4" value="<?php echo $_POST[descripcion4];?>" style="width:100%">
                                 </td>
                             </tr>
@@ -347,10 +337,10 @@
                     <input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> <?php echo $_POST[bloqueo5];?>>
                     <label for="tab-5">Clases Protocolos Eticos</label>
                     <div class="content" style="overflow:hidden;">
-                    	<table class="inicio">
+                    	<table class="inicio ancho">
                         	<tr>
-                           		<td class="titulos" colspan="8" style="width:93%">Clases Protocolos Eticos</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                           		<td class="titulos" colspan="8" style="width:100%">Clases Protocolos Eticos</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -358,7 +348,7 @@
                                 	<input type="text" name="nombre5" id="nombre5" value="<?php echo $_POST[nombre5];?>" style="width:100%">
                                 </td>
                                 <td class="saludo1" style="width:8%">Descripci&oacute;n:</td>
-                                <td style="width:50%">
+                                <td>
                                 	<input type="text" name="descripcion5" id="descripcion5" value="<?php echo $_POST[descripcion5];?>" style="width:100%">
                                 </td>
                             </tr>
@@ -404,7 +394,7 @@
 							mysql_query($sqln,$linkbd);
 							break;
 					}
-					?><script>despliegamodalm('visible','3','<?php echo $conmensaje;?>');</script><?php
+					?><script>despliegamodalm('visible','1','<?php echo $conmensaje;?>');</script><?php
 					$_POST[oculto]="0";
 				}
             ?>

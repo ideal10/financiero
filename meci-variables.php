@@ -11,12 +11,11 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Meci Calidad</title>
+	 	<?php require "head.php"; ?>
+		<title>:: Spid - Calidad</title>
 
         <script>
-			function despliegamodalm(_valor,_tip,mensa)
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
@@ -25,11 +24,15 @@
 					switch(_tip)
 					{
 						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":
+							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":
+							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
+						case "5":	
+							document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -57,7 +60,7 @@
 						document.getElementById('bana06').value=0;
 						document.getElementById('limpiar').value=6;break;
 				}
-				document.form2.submit();
+				// document.form2.submit();
 			}
 			function guardar()
 			{
@@ -67,32 +70,45 @@
 				switch(pesact)
                 {
                     case "1":
+						nomgua='las Normativas del Marco Legal';
 						if(document.getElementById('bana01').value!=0)
-							{nomgua='Esta Seguro de guardar las Normativas del Marco Legal';varver='S';}
+							{varver='S';}
 						 break;
 					case "2":
+						nomgua='los Cargos para El Comité Coordibador CI';
 						if(document.getElementById('bana02').value!=0)
-							{nomgua='Esta Seguro de guardar los Cargos para El Comit\xe9 Coordibador CI';varver='S';}
+							{varver='S';}
 						 break;
 					case "3":
+						nomgua='los Cargos para la Alta Dirección';
 						if(document.getElementById('bana03').value!=0)
-							{nomgua='Esta Seguro de guardar los Cargos para la Alta Direcci\xf3n';varver='S';}
+							{varver='S';}
 						 break;
 					case "4":
+						nomgua='los Cargos para el Equipo Meci';
 						if(document.getElementById('bana04').value!=0)
-							{nomgua='Esta Seguro de guardar los Cargos para el Equipo Meci';varver='S';}
+							{varver='S';}
 						 break;
 					case "5":
+						nomgua='las Clases de Protocolos Eticos';
 						if(document.getElementById('bana05').value!=0)
-							{nomgua='Esta Seguro de guardar las Clases de Protocolos Eticos';varver='S';}
+							{varver='S';}
 						 break;
 					case "6":
+						nomgua='las Categorías del Marco Legal';
 						if(document.getElementById('bana06').value!=0)
-							{nomgua='Esta Seguro de guardar las Categorías del Marco Legal';varver='S';}
+							{varver='S';}
 						 break;
 				}
-				if(varver=='S'){if (confirm(nomgua)){document.form2.oculto.value="1";document.form2.submit();}}
-				else{despliegamodalm('visible','1','Falta informaci\xf3n para poder Guardar');}
+				//alert(nomgua);
+				if(varver=='S')
+				{
+					despliegamodalm('visible','4','Esta Seguro de guardar '+nomgua,'7');
+				}
+				else
+				{
+					despliegamodalm('visible','2','Falta información para poder Guardar '+nomgua);
+				}
 			}
 			function agregarlista1()
 			{
@@ -102,7 +118,7 @@
 					document.form2.agregar01.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			 	else {despliegamodalm('visible','2','Falta información para poder Agregar');}
 			}
 			function agregarlista2()
 			{
@@ -112,17 +128,17 @@
 					document.form2.agregar02.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			 	else {despliegamodalm('visible','2','Falta información para poder Agregar');}
 			}
 			function agregarlista3()
 			{
 				if(document.getElementById('nombre3').value!="")
-			  {
+			  	{
 					document.getElementById('bana03').value=parseInt(document.getElementById('bana03').value)+1;
 					document.form2.agregar03.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			 	else {despliegamodalm('visible','2','Falta información para poder Agregar');}
 			}
 			function agregarlista4()
 			{
@@ -132,7 +148,7 @@
 					document.form2.agregar04.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			 	else {despliegamodalm('visible','2','Falta información para poder Agregar');}
 			}
 			function agregarlista5()
 			{
@@ -142,7 +158,7 @@
 					document.form2.agregar05.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			 	else {despliegamodalm('visible','2','Falta información para poder Agregar');}
 			}
 			function agregarlista6()
 			{
@@ -152,91 +168,111 @@
 					document.form2.agregar06.value=1;
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta informaci\xf3n para poder Agregar');}
+			 	else {despliegamodalm('visible','2','Falta información para poder Agregar');}
 			}
 			function eliminarlista1(variable)
 			{
-				if (confirm("Esta Seguro de Eliminar"))
-			 	{
-					document.getElementById('bana01').value=parseInt(document.getElementById('bana01').value)-1;
-					document.form2.eliminal1.value=variable;
-					document.getElementById('eliminal1').value=variable;
-					document.form2.submit();
-				}
+				despliegamodalm('visible','4','Esta Seguro de Eliminar','1');
+				document.form2.eliminal1.value=variable;
+				document.getElementById('eliminal1').value=variable;
 			}
 			function eliminarlista2(variable)
 			{
-				if (confirm("Esta Seguro de Eliminar"))
-			 	{
-					document.getElementById('bana02').value=parseInt(document.getElementById('bana02').value)-1;
-					document.form2.eliminal2.value=variable;
-					document.getElementById('eliminal2').value=variable;
-					document.form2.submit();
-				}
+				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
+				document.form2.eliminal2.value=variable;
+				document.getElementById('eliminal2').value=variable;
 			}
 			function eliminarlista3(variable)
 			{
-				if (confirm("Esta Seguro de Eliminar"))
-			 	{
-					document.getElementById('bana03').value=parseInt(document.getElementById('bana03').value)-1;
-					document.form2.eliminal3.value=variable;
-					document.getElementById('eliminal3').value=variable;
-					document.form2.submit();
-				}
+				despliegamodalm('visible','4','Esta Seguro de Eliminar','3');
+				document.form2.eliminal3.value=variable;
+				document.getElementById('eliminal3').value=variable;
 			}
 			function eliminarlista4(variable)
 			{
-				if (confirm("Esta Seguro de Eliminar"))
-			 	{
-					document.getElementById('bana04').value=parseInt(document.getElementById('bana04').value)-1;
-					document.form2.eliminal4.value=variable;
-					document.getElementById('eliminal4').value=variable;
-					document.form2.submit();
-				}
+				despliegamodalm('visible','4','Esta Seguro de Eliminar','4');
+				document.form2.eliminal4.value=variable;
+				document.getElementById('eliminal4').value=variable;
 			}
 			function eliminarlista5(variable)
 			{
-				if (confirm("Esta Seguro de Eliminar"))
-			 	{
-					document.getElementById('bana05').value=parseInt(document.getElementById('bana05').value)-1;
-					document.form2.eliminal5.value=variable;
-					document.getElementById('eliminal5').value=variable;
-					document.form2.submit();
-				}
+				despliegamodalm('visible','4','Esta Seguro de Eliminar','5');
+				document.form2.eliminal5.value=variable;
+				document.getElementById('eliminal5').value=variable;
 			}
 			function eliminarlista6(variable)
 			{
-				if (confirm("Esta Seguro de Eliminar"))
-			 	{
-					document.getElementById('bana06').value=parseInt(document.getElementById('bana06').value)-1;
-					document.form2.eliminal6.value=variable;
-					document.getElementById('eliminal6').value=variable;
+				despliegamodalm('visible','4','Esta Seguro de Eliminar','6');
+				document.form2.eliminal6.value=variable;
+				document.getElementById('eliminal6').value=variable;
+			}
+			function respuestaconsulta(estado,pregunta)
+			{
+				switch(pregunta)
+				{
+					case "1":	
+						document.getElementById('bana01').value=parseInt(document.getElementById('bana01').value)-1;
+						document.form2.submit();
+					break;
+					case "2":	
+						document.getElementById('bana02').value=parseInt(document.getElementById('bana02').value)-1;
+						document.form2.submit();
+					break;
+					case "3":	
+						document.getElementById('bana03').value=parseInt(document.getElementById('bana03').value)-1;
+						document.form2.submit();
+					break;
+					case "4":	
+						document.getElementById('bana04').value=parseInt(document.getElementById('bana04').value)-1;
+						document.form2.submit();
+					break;
+					case "5":	
+						document.getElementById('bana05').value=parseInt(document.getElementById('bana05').value)-1;
+						document.form2.submit();
+					break;
+					case "6":	
+						document.getElementById('bana06').value=parseInt(document.getElementById('bana06').value)-1;
+						document.form2.submit();
+					break;
+					case "7":
+						document.form2.oculto.value="1";
+						document.form2.submit();
+					break;
+				}
+				if(estado=="S")
+				{
+					switch(pregunta)
+					{
+						case "8":	document.form2.cambioestado.value="1";break;
+						case "9":	document.form2.cambioestado.value="0";break;
+					}
+					document.form2.submit();
+				}
+				else
+				{
+					switch(pregunta)
+					{
+						case "8":	document.form2.nocambioestado.value="1";break;
+						case "9":	document.form2.nocambioestado.value="0";break;
+					}
 					document.form2.submit();
 				}
 			}
 			function cambioswitch(id,valor)
 			{
+				document.getElementById('idestado').value=id;
 				if(valor==1)
 				{
-					if (confirm("Desea activar esta Normativa")){document.form2.cambioestado.value="1";}
-					else{document.form2.nocambioestado.value="1"}
+					despliegamodalm('visible','5','Desea activar esta Normativa','8');
 				}
 				else
 				{
-					if (confirm("Desea Desactivar esta Normativa")){document.form2.cambioestado.value="0";}
-					else{document.form2.nocambioestado.value="0"}
+					despliegamodalm('visible','5','Desea Desactivar esta Normativa','9');
 				}
-				document.getElementById('idestado').value=id;
-				document.form2.submit();
 			}
 			
 		</script>
-		<script type="text/javascript" src="css/programas.js"></script>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <style>
+        <!-- <style>
 			input[type='range'] {
 			-webkit-appearance: none;
 			border-radius: 5px;
@@ -245,10 +281,7 @@
 			height: 10px;
 			vertical-align: middle;
 			}
-		</style>
-		<?php 
-			titlepag();
-		?>
+		</style> -->
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -257,7 +290,13 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("meci");?></tr>
           	<tr>
-          		<td colspan="3" class="cinta"><a href="#" onClick="nuevo();" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="meci-variableslbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+          		<td colspan="3" class="cinta">
+					<a onClick="nuevo();" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-variableslbusca.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+				</td>
         	</tr>
 		</table>
          <div id="bgventanamodalm" class="bgventanamodalm">
@@ -267,10 +306,14 @@
             </div>
         </div>
  		<form name="form2" method="post" enctype="multipart/form-data"> 
-        	<?php
+			<?php
         		//*****************************************************************
  				if($_POST[oculto]=="")
                 {
+					if ($_POST[bana01]==''||$_POST[bana02]==''||$_POST[bana03]==''||$_POST[bana04]==''||$_POST[bana05]==''||$_POST[bana06]=='') {
+						$_POST[bana01]=0;$_POST[bana02]=0;$_POST[bana03]=0;$_POST[bana04]=0;$_POST[bana05]=0;$_POST[bana06]=0;
+					}
+					
 					$_POST[tabgroup1]=1;
 					$_POST[cambioestado]="";
 					$_POST[nocambioestado]="";
@@ -294,6 +337,62 @@
                         $check6='checked';break;
                 }
 				//*****************************************************************
+
+				if($_POST[bana01]>0)
+				{
+					$_POST[bloqueo1]="";
+					$_POST[bloqueo2]="disabled";
+					$_POST[bloqueo3]="disabled";
+					$_POST[bloqueo4]="disabled";
+					$_POST[bloqueo5]="disabled";
+					$_POST[bloqueo6]="disabled";
+				}
+				if($_POST[bana06]>0)
+				{
+					$_POST[bloqueo1]="disabled";
+					$_POST[bloqueo2]="disabled";
+					$_POST[bloqueo3]="disabled";
+					$_POST[bloqueo4]="disabled";
+					$_POST[bloqueo5]="disabled";
+					$_POST[bloqueo6]="";
+				}
+				if($_POST[bana02]>0)
+				{
+					$_POST[bloqueo1]="disabled";
+					$_POST[bloqueo2]="";
+					$_POST[bloqueo3]="disabled";
+					$_POST[bloqueo4]="disabled";
+					$_POST[bloqueo5]="disabled";
+					$_POST[bloqueo6]="disabled";
+				}
+				if($_POST[bana03]>0)
+				{
+					$_POST[bloqueo1]="disabled";
+					$_POST[bloqueo2]="disabled";
+					$_POST[bloqueo3]="";
+					$_POST[bloqueo4]="disabled";
+					$_POST[bloqueo5]="disabled";
+					$_POST[bloqueo6]="disabled";
+				}
+				if($_POST[bana04]>0)
+				{
+					$_POST[bloqueo1]="disabled";
+					$_POST[bloqueo2]="disabled";
+					$_POST[bloqueo3]="disabled";
+					$_POST[bloqueo4]="";
+					$_POST[bloqueo5]="disabled";
+					$_POST[bloqueo6]="disabled";
+				}
+				if($_POST[bana05]>0)
+				{
+					$_POST[bloqueo1]="disabled";
+					$_POST[bloqueo2]="disabled";
+					$_POST[bloqueo3]="disabled";
+					$_POST[bloqueo4]="disabled";
+					$_POST[bloqueo5]="";
+					$_POST[bloqueo6]="disabled";
+				}
+
 				if($_POST[ocutc1]=="")
 				{
 					$_POST[ocutc1]="0";
@@ -629,13 +728,13 @@
 			<input type="hidden" name="bana06" id="bana06" value="<?php echo $_POST[bana06];?>">
             <div class="tabsmeci"  style="height:76.5%; width:99.6%">
                 <div class="tab">
-                    <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+                    <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> <?php echo $_POST[bloqueo1];?>>
                     <label for="tab-1">Normativas Marco Legal</label>
                     <div class="content" style="overflow:hidden;">
                     	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Normativas Marco Legal</td>
-                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -653,11 +752,11 @@
                         </table>
                          <div class="subpantallac5" style="overflow:hidden-x;">
                             <table class="inicio">
-                                <tr>
+                                <tr class="centrartext">
                                     <td class="titulos" style="width:4%;">N&deg;</td>
                                     <td class="titulos" style="width:20%;">Nombre</td>
                                     <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                    <td class="titulos" style="width:5%;">Estado</td>
                                      <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
                                 </tr>
                                 <?php
@@ -667,17 +766,19 @@
                                     for($x=0;$x<$tam;$x++)
                                     {
 										if($_POST[lestado1][$x]=='S') 
-										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										{$coloracti="#0F0";}
 										else 
-										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+										{$coloracti="#C00";}
                                         echo "
                                             <tr class='$iter'>
-                                                <td>".($x+1)."</td>
+                                                <td class='centrartext'>".($x+1)."</td>
                                                 <td><input class='inpnovisibles' type='text' name='lnombre1[]' value='".$_POST[lnombre1][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles' type='text' name='ldescripcion1[]' value='".$_POST[ldescripcion1][$x]."' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles' type='hidden' name='lestado1[]' value='".$_POST[lestado1][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch1][$x]."\")' /></td>
-                                                <td><a href='#' onclick='eliminarlista1($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+												<td class='centrartext'>
+													<input class='inpnovisibles' type='hidden' name='lestado1[]' value='".$_POST[lestado1][$x]."' style='width:100%;' readonly>
+													<input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch1][$x]."\")' />
+												</td>
+                                                <td class='centrartext'><a  onclick='eliminarlista1($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
                                             </tr>";  
 										$aux=$iter;
 										$iter=$iter2;
@@ -689,13 +790,13 @@
                     </div>
 				</div> 
 				<div class="tab">
-                    <input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> >
+                    <input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> <?php echo $_POST[bloqueo6];?>>
                     <label for="tab-6">Categor&iacute;as Marco Legal</label>
                     <div class="content" style="overflow:hidden;">
                     	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Categor&iacute;as Marco Legal</td>
-                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -713,11 +814,11 @@
                         </table>
                          <div class="subpantallac5" style="overflow:hidden-x;">
                             <table class="inicio">
-                                <tr>
+                                <tr class="centrartext">
                                     <td class="titulos" style="width:4%;">N&deg;</td>
                                     <td class="titulos" style="width:20%;">Nombre</td>
                                     <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                    <td class="titulos" style="width:5%;">Estado</td>
                                      <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
                                 </tr>
                                 <?php
@@ -727,17 +828,19 @@
                                     for($x=0;$x<$tam;$x++)
                                     {
 										if($_POST[lestado6][$x]=='S') 
-										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										{$coloracti="#0F0";}
 										else 
-										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+										{$coloracti="#C00";}
                                         echo "
                                             <tr class='$iter'>
-                                                <td>".($x+1)."</td>
+                                                <td class='centrartext'>".($x+1)."</td>
                                                 <td><input class='inpnovisibles' type='text' name='lnombre6[]' value='".$_POST[lnombre6][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles' type='text' name='ldescripcion6[]' value='".$_POST[ldescripcion6][$x]."' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles' type='hidden' name='lestado6[]' value='".$_POST[lestado6][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch6[]' value='".$_POST[lswitch6][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch6][$x]."\")' /></td>
-                                                <td><a href='#' onclick='eliminarlista6($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+												<td class='centrartext'>
+													<input class='inpnovisibles' type='hidden' name='lestado6[]' value='".$_POST[lestado6][$x]."' style='width:100%;' readonly>
+													<input type='range' name='lswitch6[]' value='".$_POST[lswitch6][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch6][$x]."\")' />
+												</td>
+                                                <td class='centrartext'><a  onclick='eliminarlista6($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
                                             </tr>";  
 										$aux=$iter;
 										$iter=$iter2;
@@ -749,13 +852,13 @@
                     </div>
                 </div> 
                 <div class="tab">
-                    <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
+                    <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?><?php echo $_POST[bloqueo2];?>>
                     <label for="tab-2">Cargos Comit&eacute; Coordinador CI</label>
                     <div class="content" style="overflow:hidden;">
                     	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Cargos Comit&eacute; Coordinador CI</td>
-                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -773,11 +876,11 @@
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
                             <table class="inicio">
-                                <tr>
+                                <tr class="centrartext">
                                     <td class="titulos" style="width:4%;">N&deg;</td>
                                     <td class="titulos" style="width:20%;">Nombre</td>
                                     <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                    <td class="titulos" style="width:5%;">Estado</td>
                                      <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
                                 </tr>
                                 <?php
@@ -787,17 +890,19 @@
                                     for($x=0;$x<$tam;$x++)
                                     {
 										if($_POST[lestado2][$x]=='S') 
-										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										{$coloracti="#0F0";}
 										else 
-										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+										{$coloracti="#C00";}
                                         echo "
                                             <tr class='$iter'>
-                                                <td>".($x+1)."</td>
+                                                <td class='centrartext'>".($x+1)."</td>
                                                 <td><input class='inpnovisibles' type='text' name='lnombre2[]' value='".$_POST[lnombre2][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles' type='text' name='ldescripcion2[]' value='".$_POST[ldescripcion2][$x]."' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles' type='hidden' name='lestado2[]' value='".$_POST[lestado2][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch2[]' value='".$_POST[lswitch2][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch2][$x]."\")' /></td>
-                                                <td><a href='#' onclick='eliminarlista2($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+												<td class='centrartext'>
+													<input class='inpnovisibles' type='hidden' name='lestado2[]' value='".$_POST[lestado2][$x]."' style='width:100%;' readonly>
+													<input type='range' name='lswitch2[]' value='".$_POST[lswitch2][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch2][$x]."\")' />
+												</td>
+                                                <td class='centrartext'><a onclick='eliminarlista2($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
                                             </tr>";  
 										$aux=$iter;
 										$iter=$iter2;
@@ -809,13 +914,13 @@
                     </div>
                 </div>
                 <div class="tab"> 
-                    <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+                    <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> <?php echo $_POST[bloqueo3];?>>
                     <label for="tab-3">Cargos Alta Direcci&oacute;n</label>
                     <div class="content" style="overflow:hidden;">
                     	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Cargos Alta Direcci&oacute;n</td>
-                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -833,11 +938,11 @@
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
                             <table class="inicio">
-                                <tr>
+                                <tr class="centrartext">
                                     <td class="titulos" style="width:4%;">N&deg;</td>
                                     <td class="titulos" style="width:20%;">Nombre</td>
                                     <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                    <td class="titulos" style="width:5%;">Estado</td>
                                      <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
                                 </tr>
                                 <?php
@@ -847,17 +952,19 @@
                                     for($x=0;$x<$tam;$x++)
                                     {
 										if($_POST[lestado3][$x]=='S') 
-										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										{$coloracti="#0F0";}
 										else 
-										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+										{$coloracti="#C00";}
                                         echo "
                                             <tr class='$iter'>
-                                                <td>".($x+1)."</td>
+                                                <td class='centrartext'>".($x+1)."</td>
                                                 <td><input class='inpnovisibles' type='text' name='lnombre3[]' value='".$_POST[lnombre3][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles' type='text' name='ldescripcion3[]' value='".$_POST[ldescripcion3][$x]."' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles' type='hidden' name='lestado3[]' value='".$_POST[lestado3][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch3[]' value='".$_POST[lswitch3][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch3][$x]."\")' /></td>
-                                                <td><a href='#' onclick='eliminarlista3($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+												<td class='centrartext'>
+													<input class='inpnovisibles' type='hidden' name='lestado3[]' value='".$_POST[lestado3][$x]."' style='width:100%;' readonly>
+													<input type='range' name='lswitch3[]' value='".$_POST[lswitch3][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch3][$x]."\")' />
+												</td>
+                                                <td class='centrartext'><a onclick='eliminarlista3($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
                                             </tr>";  
 										$aux=$iter;
 										$iter=$iter2;
@@ -869,13 +976,13 @@
                     </div>
                 </div>
                 <div class="tab">
-                    <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
+                    <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> <?php echo $_POST[bloqueo4];?>>
                     <label for="tab-4">Cargos Equipo Meci</label>
                     <div class="content" style="overflow:hidden;">
                     	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Cargos Equipo Meci</td>
-                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -893,11 +1000,11 @@
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
                             <table class="inicio">
-                                <tr>
+                                <tr class="centrartext">
                                     <td class="titulos" style="width:4%;">N&deg;</td>
                                     <td class="titulos" style="width:20%;">Nombre</td>
                                     <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                    <td class="titulos" style="width:5%;">Estado</td>
                                      <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
                                 </tr>
                                 <?php
@@ -907,17 +1014,19 @@
                                     for($x=0;$x<$tam;$x++)
                                     {
 										if($_POST[lestado4][$x]=='S') 
-										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										{$coloracti="#0F0";}
 										else 
-										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+										{$coloracti="#C00";}
                                         echo "
                                             <tr class='$iter'>
-                                                <td>".($x+1)."</td>
+                                                <td class='centrartext'>".($x+1)."</td>
                                                 <td><input class='inpnovisibles' type='text' name='lnombre4[]' value='".$_POST[lnombre4][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles' type='text' name='ldescripcion4[]' value='".$_POST[ldescripcion4][$x]."' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles' type='hidden' name='lestado4[]' value='".$_POST[lestado4][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch4[]' value='".$_POST[lswitch4][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch4][$x]."\")' /></td>
-                                                <td><a href='#' onclick='eliminarlista4($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+												<td class='centrartext'>
+													<input class='inpnovisibles' type='hidden' name='lestado4[]' value='".$_POST[lestado4][$x]."' style='width:100%;' readonly>
+													<input type='range' name='lswitch4[]' value='".$_POST[lswitch4][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch4][$x]."\")' />
+												</td>
+                                                <td class='centrartext'><a onclick='eliminarlista4($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
                                             </tr>";  
 										$aux=$iter;
 										$iter=$iter2;
@@ -929,13 +1038,13 @@
                     </div>
                 </div>
                 <div class="tab">
-                    <input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
+                    <input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?><?php echo $_POST[bloqueo5];?> >
                     <label for="tab-5">Clases Protocolos Eticos</label>
                     <div class="content" style="overflow:hidden;">
                     	<table class="inicio ancho">
                         	<tr>
                            		<td class="titulos" colspan="8" style="width:93%">Clases Protocolos Eticos</td>
-                                <td class="cerrar" style="width:7%" onclick="location.href='meci-principal.php'">Cerrar</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:8%">Nombre:</td>
@@ -953,11 +1062,11 @@
                         </table>  
                         <div class="subpantallac5" style="overflow:hidden-x;">
                             <table class="inicio">
-                                <tr>
+                                <tr class="centrartext">
                                     <td class="titulos" style="width:4%;">N&deg;</td>
                                     <td class="titulos" style="width:20%;">Nombre</td>
                                     <td class="titulos" style="width:40%;">Descripci&oacute;n</td>
-                                    <td class="titulos" style="width:5%;" colspan="2">Estado</td>
+                                    <td class="titulos" style="width:5%;">Estado</td>
                                      <td class="titulos" style="width:4%;"><img src='imagenes/del.png'></td>
                                 </tr>
                                 <?php
@@ -967,17 +1076,19 @@
                                     for($x=0;$x<$tam;$x++)
                                     {
 										if($_POST[lestado5][$x]=='S') 
-										{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";}
+										{$coloracti="#0F0";}
 										else 
-										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";}
+										{$coloracti="#C00";}
                                         echo "
                                             <tr class='$iter'>
-                                                <td>".($x+1)."</td>
+                                                <td class='centrartext'>".($x+1)."</td>
                                                 <td><input class='inpnovisibles' type='text' name='lnombre5[]' value='".$_POST[lnombre5][$x]."' style='width:100%;' readonly></td>
 												<td><input class='inpnovisibles' type='text' name='ldescripcion5[]' value='".$_POST[ldescripcion5][$x]."' style='width:100%;' readonly></td>
-												<td><input class='inpnovisibles' type='hidden' name='lestado5[]' value='".$_POST[lestado5][$x]."' style='width:100%;' readonly><img $imgsem style='width:20px'/></td>
-												<td><input type='range' name='lswitch5[]' value='".$_POST[lswitch5][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch5][$x]."\")' /></td>
-                                                <td><a href='#' onclick='eliminarlista5($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
+												<td class='centrartext'>
+													<input class='inpnovisibles' type='hidden' name='lestado5[]' value='".$_POST[lestado5][$x]."' style='width:100%;' readonly>
+													<input type='range' name='lswitch5[]' value='".$_POST[lswitch5][$x]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch($x,\"".$_POST[lswitch5][$x]."\")' />
+												</td>
+                                                <td class='centrartext'><a onclick='eliminarlista5($x)'><img src='imagenes/del.png' title='Eliminar'></a></td>
                                             </tr>";  
 										$aux=$iter;
 										$iter=$iter2;
@@ -989,7 +1100,7 @@
                     </div>
                 </div>
             </div>  
-            <?php  
+			<?php  
 			 //********guardar
                 if($_POST[oculto]=="1")
                 {
@@ -1059,7 +1170,7 @@
 							}
 							break;
 					}
-					echo"<script>despliegamodalm('visible','3','$conmensaje');</script>";
+					echo"<script>despliegamodalm('visible','1','$conmensaje');</script>";
 					$_POST[oculto]="0";
 				}
 			

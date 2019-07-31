@@ -11,14 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<?php require "head.php"; ?>
 		<title>:: Spid - Calidad</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="botones.js"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro){
 				var scrtop=$('#divdet').scrollTop();
@@ -32,8 +26,6 @@
 				numpag++;
 				location.href="meci-documentosedita.php?idproceso="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-		</script>
-		<script>
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
@@ -80,7 +72,6 @@
 				document.form2.submit();
 			}
 		</script>
-		<?php titlepag();?>
         <?php
 		$scrtop=$_GET['scrtop'];
 		if($scrtop=="") $scrtop=0;
@@ -101,7 +92,13 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>
         	<tr>
- 				<td colspan="3" class="cinta"><a href="meci-documentos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+ 				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-documentos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png" /></a>
+					<a onClick="document.form2.submit()" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+				</td>
 			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -159,13 +156,13 @@
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 			?>
-            <table  class="inicio" align="center" >
+            <table  class="inicio ancho" align="center" >
                 <tr >
-                    <td class="titulos" colspan="2">:: Buscar Documentos </td>
-                    <td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+                    <td class="titulos" colspan="2" width="100%">:: Buscar Documentos </td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
               	<tr>
-                	<td style="width:3.5cm" class="saludo1">:. C�digo o Nombre:</td>
+                	<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
                 	<td style="width:80%">
                     	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
                     	<input name="oculto" id="oculto" type="hidden" value="1"> 
@@ -215,7 +212,7 @@
 					echo "
 					<table class='inicio' align='center' width='80%'>
 						<tr>
-							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
@@ -227,16 +224,13 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='6'>Encontrados: $_POST[numtop]</td></tr>
+						<tr><td colspan='5'>Encontrados: $_POST[numtop]</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
 							<td class='titulos2' style='width:10%'>Prefijo</td>
-							<td class='titulos2' colspan='2' style='width:6%'>Estado</td>
-							<td class='titulos2' style='width:5%'>Editar</td>
+							<td class='titulos2' style='width:6%'>Estado</td>
 						</tr>";	
-					$iter='saludo1a';
-					$iter2='saludo2';
 					$filas=1;
  					while ($row =mysql_fetch_row($resp)) 
  					{
@@ -256,23 +250,13 @@
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro="'".$_POST[nombre]."'";
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-	 						<td>$row[0]</td>
-							<td>$row[1]</td>
-							<td>$row[2] </td>
-							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>";
-								echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-									</a>
-								</td>
+						echo"<tr class='saludo2' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+								<td class='centrartext icoop'>$row[0]</td>
+								<td class='icoop'>$row[1]</td>
+								<td class='centrartext icoop'>$row[2] </td>
+								<td class='centrartext'><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
 							</tr>";
 	 					$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
 						$filas++;
  					}
 					echo"

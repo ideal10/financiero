@@ -1,4 +1,9 @@
 <?php
+
+$host= $_SERVER["HTTP_HOST"];
+$url= $_SERVER["REQUEST_URI"];
+$url2 =$_SERVER["PHP_SELF"];
+
 //include "comun.inc";
 //****** BLOQUEOS USUARIO Y PERIODOS
 function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){

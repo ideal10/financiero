@@ -7,11 +7,8 @@ $linkbd=conectar_bd();
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SieS</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/calendario.js"></script>
+	 	<?php require "head.php"; ?>
+		<title>:: Spid</title>
 		<script> 
 			function ponprefijo(pref,opc,objeto,nobjeto)
 			{ 
@@ -28,16 +25,16 @@ $linkbd=conectar_bd();
 			<?php
 				if($_POST[oculto]==""){$_POST[tobjeto]=$_GET[objeto];$_POST[tnobjeto]=$_GET[nobjeto];}
 			?>
-			<table  class="inicio" align="center" >
+			<table  class="inicio ancho" align="center" >
 				<tr >
-					<td class="titulos" colspan="4">:: Buscar Tercero</td>
-					<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');" href="#" >&nbsp;Cerrar</a></td>
+					<td class="titulos" colspan="4" width='100%'>:: Buscar Tercero</td>
+					<td class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="saludo1" style='width:4cm;'>Nombre o apellidos:</td>
 					<td style='width:30%;'><input name="nombre" type="text" value="" style='width:100%;'/> </td>
 					<td class="saludo1" style='width:3cm;'>Documento:</td>
-					<td><input name="documento" type="text" id="documento" value=""  style='width:60%;'/>&nbsp;<input type="submit" name="Submit" value="Buscar" ></td>
+					<td><input name="documento" type="text" id="documento" value=""  style='width:60%;'/>&nbsp;<em type="submit" class="botonflecha" name="Submit" value="" >Buscar</em></td>
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto"  value="1">

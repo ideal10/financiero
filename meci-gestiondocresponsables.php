@@ -11,11 +11,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
   	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-       <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
+    	<?php require "head.php"; ?>
 		<script> 
 			function ponprefijo(pref,opc)
 			{ 
@@ -24,21 +20,25 @@
 				parent.despliegamodal2("hidden");
 			} 
         </script> 
-        <?php titlepag();?>
 	</head>
 	<body>
   		<form action="" method="post" enctype="multipart/form-data" name="form1">
         	<?php  if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
-			<table  class="inicio" align="center" >
+			<table  class="inicio ancho" align="center" >
      			<tr>
-                	<td class="titulos" colspan="4">:: Buscar Responsable</td>
-                    <td class="cerrar"><a onClick="parent.despliegamodal2('hidden');" href="#" >&nbsp;Cerrar</a></td>
+                	<td class="titulos" colspan="5" width="100%">:: Buscar Responsable</td>
+                    <td class="boton02" onClick="parent.despliegamodal2('hidden');" >Cerrar</td>
                 </tr>
       			<tr>
         			<td class="saludo1" style="width:2cm;">Nombre o apellidos:</td>
         			<td style="width:35%;"><input type="text" name="nombre" id="nombre" style="width:100%;" value="<?php echo $_POST[nombre];?>"/></td>
         			<td class="saludo1" style="width:2cm;">Documento:</td>
-        			<td><input type="text" name="documento" id="documento" value="<?php echo $_POST[documento];?>"><input type="submit" name="Submit" value="Buscar" /></td>
+					<td>
+						<input type="text" name="documento" id="documento" value="<?php echo $_POST[documento];?>">
+					</td>
+					<td>
+						<em class="botonflecha" type="submit" name="Submit" >Buscar</em>
+					</td>
        			</tr>                       
     		</table> 
             <input type="hidden" name="oculto" id="oculto" value="1">

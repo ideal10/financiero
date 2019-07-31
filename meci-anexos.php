@@ -11,12 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
   	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<?php require "head.php"; ?>
 		<title>:: Spid - Calidad</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function guardar()
 			{
@@ -65,7 +61,13 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>     
 			<tr>
-  				<td colspan="3" class="cinta"><a href="meci-anexos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="meci-buscaanexos.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-anexos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+					<a onclick="location.href='meci-buscaanexos.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+				</td>
 			</tr>
    		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -76,10 +78,10 @@
         </div>
  		<form name="form2" method="post"> 
  			<?php if($_POST[oculto]==""){$_POST[codigo]=selconsecutivo('calanexos','id');}?>
-   			<table class="inicio" >
+   			<table class="inicio ancho" >
    				<tr>
-     				<td class="titulos" colspan="6">Crear Anexos</td>
-                    <td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+     				<td class="titulos" colspan="6" width='100%'>Crear Anexos</td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
              	</tr>
    				<tr>
                 	<td class="saludo1" style="width:2cm;">Codigo:</td>

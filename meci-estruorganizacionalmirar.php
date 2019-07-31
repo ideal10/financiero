@@ -10,8 +10,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<?php require "head.php"; ?>
 		<title>:: Spid - Calidad</title>
 		<script>
 		
@@ -39,10 +38,6 @@
                 location.href="meci-estruorganizacionalbusca.php";
             }
 		</script>
-		<script type="text/javascript" src="css/programas.js"></script>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<?php 
 			titlepag();
 			function eliminarDir()
@@ -64,7 +59,14 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("meci");?></tr>
           	<tr>
-          		<td colspan="3" class="cinta"><a href="meci-estruorganizacional.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a><a href="meci-estruorganizacionalbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+          		<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-estruorganizacional.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png"/><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-estruorganizacionalbusca.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<a onClick="iratras()" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">Atrás</span></a>
+				</td>
         	</tr>
 		</table>
          <div id="bgventanamodalm" class="bgventanamodalm">
@@ -232,8 +234,8 @@
                     <div class="content" style="overflow:hidden;">
                         <table class="inicio" >
                             <tr>
-                                <td class="titulos" colspan="6" style="width:93%">Visi&oacute;n</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="titulos" colspan="6" style="width:100%">Visi&oacute;n</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                                 <td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
@@ -260,8 +262,8 @@
                     <div class="content" style="overflow:hidden;">
                         <table class="inicio" >
                        		<tr>
-                                <td class="titulos" colspan="5" style="width:93%">Misi&oacute;n</td>
-                                <td class="cerrar" style="width:7%"><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="titulos" colspan="5" style="width:100%">Misi&oacute;n</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                                 <td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
@@ -288,8 +290,8 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio" >
 							<tr>
-								<td class="titulos" colspan="5" style="width:93%">Politica de Calidad</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+								<td class="titulos" colspan="5" style="width:100%">Politica de Calidad</td>
+								<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
@@ -314,10 +316,10 @@
                     <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> <?php echo $bloqueo3;?>>
                     <label for="tab-3">Objetivos</label>
                     <div class="content" style="overflow:hidden;">
-                        <table class="inicio">
+                        <table class="inicio ancho">
                             <tr>
-                                <td class="titulos" colspan="5">Objetivos</td>
-                                <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="titulos" colspan="5" width="100%">Objetivos</td>
+                                <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                                 <td class="saludo1" style="width:12%;">Objetivo General:</td>
@@ -330,14 +332,12 @@
                                 </td>
                                 <td class="saludo1" style="width:5%;">Fecha:</td>
                                 <td><input type="date" name="fecobj" id="fecobj" value="<?php echo $_POST[fecobj]?>" readonly></td>
-                                <td></td>
        						</tr>
                             <tr>
                                 <td class="saludo1">Objetivos Espec&iacute;ficos:</td>
-                                <td colspan="3" style="width:72%">
+                                <td colspan="3">
                                  	<input type="text" name="objesp" id="objesp" value="<?php echo $_POST[objesp];?>" style="width:100%" readonly>
                                 </td>
-                                <td style="width:5%"></td>
                             </tr>
                         </table>
                         <div class="subpantallac5" style="overflow:hidden-x;">
@@ -373,8 +373,8 @@
                     <div class="content" style="overflow:hidden;">
                         <table class="inicio" >
                             <tr>
-                                <td class="titulos" colspan="6">Marco Legal</td>
-                                 <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
+                                <td class="titulos" colspan="6" width="100%">Marco Legal</td>
+                                 <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                             </tr>
                             <tr>
                             	<td class="saludo1" style="width:10%;">Clase Normativa:</td>

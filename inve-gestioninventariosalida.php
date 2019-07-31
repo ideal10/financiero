@@ -10,13 +10,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+	 	<?php require "head.php"; ?>
 		<title>:: SPID - Almacen</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			//************* FUNCIONES ************
 			function despliegamodal2(_valor,_pag)
@@ -325,13 +320,10 @@
 					if( !(validacion04.trim()!='' && validacion05!='-1' && check.checked)){
 						noCompleto = true;
 					}
-
 					if(validacion06 == 0 && check.checked){
 						existeSalidaCero = true;
 					}
-					
 				}
-
 				var validacion01=document.getElementById('tipomov').value;
 				var validacion02=document.getElementById('tipoentra').value;
 				var validacion03=document.getElementById('docum').value;
@@ -341,8 +333,6 @@
 						document.form2.agregadet.value=1;
 						document.form2.submit();
 					}else {despliegamodalm('visible','2','La cantidad de productos en salida deben ser mayor a cero');}
-
-					
 				}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
@@ -389,8 +379,6 @@
 						}else{
 							despliegamodalm('visible','2','El valor unitario no puede ser cero');
 						}
-						
-						
 					}
 					else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 				}else{
@@ -545,9 +533,14 @@
 			{
 				var validacion01=document.getElementById('tipomov').value;
 				var validacion02=document.getElementById('tipoentra').value;
-				var validacion03=document.getElementById('docum').value;
 				var validacion04=document.getElementById('nombre').value;
-				if(validacion01!='-1' && validacion02!='-1' && validacion03.trim()!='' && validacion04.trim()!='')
+				var id='';
+				if(document.getElementById("codunsd")){
+					id= document.getElementById('codunsd').value;
+				}
+				console.log(id);
+				//if(validacion01!='-1' && validacion02!='-1' && validacion03.trim()!='' && validacion04.trim()!='')
+				if(validacion01!='-1' && validacion02!='-1' && validacion04.trim()!=''&& id != '' )
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1','0');}
 				else
 				{
@@ -640,11 +633,19 @@
     		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("inve");?></tr>
    			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventariosalida.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar"  onClick="visualizar()" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-menuinventario.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
-  	<?php
-	if($_POST[numero]!="")
-  		echo'<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>';
-	?></td>
+  				<td colspan="3" class="cinta">
+					<a class="tooltip bottom mgbt" onClick="location.href='inve-gestioninventariosalida.php'"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a class="tooltip bottom mgbt" onClick="guardar()"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a class="tooltip bottom mgbt" onClick="visualizar()"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" /><span class="tiptext">Nueva ventana</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()"><img src="imagenes/agenda1.png"/><span class="tiptext">Agenda</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<?php
+						if($_POST[numero]!="")
+							echo'<a onClick="pdf()" class="tooltip bottom mgbt"><img src="imagenes/print.png"/><span class="tiptext">Imprimir</span></a>';
+					?>
+					<a class="tooltip bottom mgbt" onClick="location.href='inve-menuinventario.php'"><img src="imagenes/iratras.png" /><span class="tiptext">Atrás</span></a>
+				</td>
 			</tr>
       	</table>
 		<?php
@@ -689,10 +690,10 @@
 					$_POST[numero]=$codinv;
 				}
 			?>
-			<table class="inicio" align="center" >
+			<table class="inicio ancho" align="center" >
     			<tr >
-        			<td class="titulos" colspan="8">.: Gesti&oacute;n de Inventarios </td>
-	        		<td width="7%" class="cerrar" ><a href="inve-principal.php">Cerrar</a></td>
+        			<td class="titulos" colspan="8" width="100%">.: Gesti&oacute;n de Inventarios </td>
+	        		<td class="boton02" onclick="location.href='inve-principal.php'">Cerrar</td>
     			</tr>
       			<tr>
 					<td class="saludo1" width="5%" style="font-weight: bold">Consecutivo:</td>
@@ -727,7 +728,7 @@
 			if($_POST[tipomov]==2 || $_POST[tipomov]=="" || $_POST[tipomov]==-1)
 			{
 				echo"
-					<table class='inicio'>
+					<table class='inicio ancho'>
 						<tr><td colspan='12' class='titulos2'>Gesti&oacute;n Inventario - Salida</td></tr>
 						<tr>
 							<td class='saludo1' style='width:8%;'>Tipo Salida</td>
@@ -1022,13 +1023,13 @@
 					{
 						echo"
 								<td class='saludo1' style='width:6%;'>No Reserva</td>
-								<td style='width:12%;'>
-									<input type='text' name='docum' id='docum' value='$_POST[docum]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur=\"guiabuscar('2');reiniciar();\" style='width:80%'/>&nbsp;
+								<td style='width:10%;'>
+									<input type='text' name='docum' id='docum' value='$_POST[docum]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur=\"guiabuscar('2');reiniciar();\" style='width:60%'/>&nbsp;
 									<img src='imagenes/find02.png' onClick=\"despliegamodal2('visible','2');reiniciar();\" class='icobut' title='Lista de Reservas'/>
 								</td>
 								<td width='50%'>
-									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:80%; text-transform:uppercase' readonly/>
-									<input type='button' value='Agregar Productos' onClick='agregardetreserva()' style='float:rigth;'/>
+									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:70%; text-transform:uppercase' readonly/>
+									<em type='button' class='botonflecha' onClick='agregardetreserva()' style='float:rigth;'>Agregar Productos</em>
 								</td>
 							</tr>
 						</table>
@@ -1376,7 +1377,7 @@
                	<input id="numcan" name="numcan" type="hidden" value="<?php echo $_POST[numcan]?>">
                	<input id="valunitp" name="valunitp" type="hidden" value="<?php echo $_POST[valunitp]?>">
                	<input id="vtotal" name="vtotal" type="hidden" value="<?php echo $_POST[vtotal]?>">
-               	<input type="text" name="docum" id="docum" value="<?php echo $_POST[docum]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('3');" style="width:80%"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/buscarep.png"/></a>
+               	<input type="text" name="docum" id="docum" value="<?php echo $_POST[docum]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('3');" style="width:80%"/>&nbsp;<a onClick="despliegamodal2('visible','3');"><img src="imagenes/buscarep.png"/></a>
             </td>
             <td width="50%">
             	<input type="text" name="ndocum" id="ndocum" value="<?php echo $_POST[ndocum]?>" style="width:100%;text-transform:uppercase" readonly/>
@@ -2131,7 +2132,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											if($_POST[salbod]!="-1"){
 												$visible="'visible'";
 												$numpag="'5'";
-												echo'<a href="#" onClick="despliegamodal2('.$visible.','.$numpag.');"><img src="imagenes/buscarep.png"/></a>';
+												echo'<a onClick="despliegamodal2('.$visible.','.$numpag.');"><img src="imagenes/buscarep.png"/></a>';
 											}
 											?>
 										</td>
@@ -2635,21 +2636,20 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 									<img src='imagenes/find02.png' onClick=\"despliegamodal2('visible','8');reiniciar();\" class='icobut' title='Lista de Reservas'/>
 								</td>
 								<td width='50%'>
-									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:80%; text-transform:uppercase' readonly/>
-									<input type='button' value='Agregar Articulo' onClick='agregararticulo()' style='float:rigth;'/>
+									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:70%; text-transform:uppercase' readonly/>
+									<em class='botonflecha' onClick='agregararticulo()' style='float:rigth;'>Agregar Articulo</em>
 								</td>
 							</tr>
 						</table>
 						<div class='subpantalla' style='height:62%; width:99.8%; overflow-x:hidden;'>
-							<div class='subpantallac' style='height:15%; overflow:hidden;'>";
+							<div class='subpantallac' style='height:18%; overflow:hidden;'>";
 								//BUSQUEDA
 						
 							if(!isset($_POST[cbodegasalida])){
 								$_POST[cbodegasalida] = 0;
 							}
 							?>
-							<table class="inicio" align="center" >
-	
+							<table class="inicio ancho" align="center" >
 							<tr>
 								<td class="saludo1" style="width:3.6cm;">.: C&oacute;digo Articulo:</td>
 								<td style="width:9%;"><input type="text" name="codigoarticulo" id="codigoarticulo" value="<?php echo $_POST[codigoarticulo]?>" style="width:100%;" readonly/></td>
@@ -2750,7 +2750,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								<tr>
 									<td class="titulos" colspan="13">Detalle Gesti&oacute;n Inventario - Salida</td>
 								</tr>
-								<tr>
+								<tr class="centrartext">
 									<td class="titulos2">Codigo UNSPSC</td>
 									<td class="titulos2">Codigo Articulo</td>
 									<td class="titulos2">Nombre Articulo</td>
@@ -2761,6 +2761,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td class="titulos2">c.c</td>
 									<td class="titulos2">U.M</td>
 									<td class="titulos2">Bodega</td>
+									<td class="titulos2">Valor Unitario</td>
+									<td class="titulos2">Valor Total</td>
 									<td class="titulos2"><img src="imagenes/del.png" >
 										<input type="hidden" name="elimina" id="elimina">
 										<input name="contad" id="contad" value="<?php $_POST[contad] ?>" type="hidden" style="width:100%" readonly>
@@ -2875,6 +2877,17 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											echo"<script>
 												document.getElementById('agregadet').value='0';
 												document.getElementById('contad').value=".count($_POST[codinard]).";
+												document.getElementById('cbodegasalida').value='0';
+												document.getElementById('bodega').value='-1';
+												document.getElementById('cuenta').value='';
+												document.getElementById('docum').value='';
+												document.getElementById('ndocum').value='';
+												document.getElementById('cbodega').value='';
+												document.getElementById('codigounspsc').value='';
+												document.getElementById('narticulo').value='';
+												document.getElementById('unidadmedidabodega').value='';
+												document.getElementById('unidadmedidaart').value='';
+												document.getElementById('codigoarticulo').value='';
 											</script>";
 										}
 										else{
@@ -2894,11 +2907,39 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								
 								$iter='saludo1';
 								$iter2='saludo2';
+								$valtotf=0;
+								$totalcab=0;
 								for ($x=0;$x< count($_POST[codinard]);$x++){
+									$valtotf=str_replace('.','',$_POST[cantidadd][$x]);
+									$totalcab+=$valtotf;
+									//CACULAR VALOR DE SALIDA KARDEX PROMEDIO PONDERADO
+									if($valtotf>0){
+										$sqlpp = "SELECT T2.valorunit,T2.cantidad_entrada,T2.cantidad_salida,T2.unidad FROM almginventario T1 INNER JOIN almginventario_det T2 ON CONCAT(T1.consec,T1.tipomov)=CONCAT(T2.codigo,T2.tipomov) WHERE T2.codart='".$_POST[codinard][$x]."'";
+										//echo $sqlpp;
+										$data = view($sqlpp);
+										$valtotal = 0;
+										$canttotal = 0;
+										foreach ($data as $key => $val) {
+											$f1 = almconsulta_factorarticulo($_POST[codinard][$x],$val[unidad]);
+											$rec = 1/$f1;
+											$rec_val = $val[valorunit];
+											$f2 = almconsulta_factorarticulo($_POST[codinard][$x],$_POST[undadd][$x]);
+											$res = 1/$f2;
+											$res_val = ($rec_val*$res)/$rec;
+											$cantidad_entrada = ($val[cantidad_entrada]*$rec)/$res;
+											$cantidad_salida = ($val[cantidad_salida]*$rec)/$res;
+											$valtotal += ($res_val*$cantidad_entrada)-($res_val*$cantidad_salida);
+											$canttotal += $cantidad_entrada-$cantidad_salida;
+										}
+										$valor_unit = $valtotal/$canttotal;
+									}else{
+										$valor_unit = 0;
+									}
+									$valtotall = $valtotf*$valor_unit;
 									echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td style='width:10%'>
-											<input class='inpnovisibles' name='codunsd[]' value='".$_POST[codunsd][$x]."' type='text' style='width:100%' readonly>
+											<input class='inpnovisibles' name='codunsd[]' id='codunsd' value='".$_POST[codunsd][$x]."' type='text' style='width:100%' readonly>
 										";
 										echo"</td> 
 										<td  style='width:10%'>
@@ -2908,27 +2949,33 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											<input class='inpnovisibles' name='nomartd[]' value='".$_POST[nomartd][$x]."' type='text' style='width:100%' readonly>
 										</td>
 										<td style='width:5%'>
-											<input class='inpnovisibles' name='reservad[]' value='".$_POST[reservad][$x]."' type='text'  style='width:100%' readonly>
+											<input class='inpnovisibles centrartext' name='reservad[]' value='".$_POST[reservad][$x]."' type='text'  style='width:100%' readonly>
 										</td>
 										<td style='width:5%'>
-											<input class='inpnovisibles' value='".round($_POST[cantidadd][$x], 2)."' type='text' style='width:100%; text-align:right;' readonly>
+											<input class='inpnovisibles centrartext' value='".round($_POST[cantidadd][$x], 2)."' type='text' style='width:100%; text-align:right;' readonly>
 											<input name='cantidadd[]' value='".$_POST[cantidadd][$x]."' type='hidden'>
 										</td>
-										<td style='width:15%'>
-											<input class='inpnovisibles' name='agcuen[]' value='".$_POST[agcuen][$x]."' type='text'  style='width:100%' readonly>
+										<td style='width:5%'>
+											<input class='inpnovisibles centrartext' name='agcuen[]' value='".$_POST[agcuen][$x]."' type='text'  style='width:100%' readonly>
 										</td>
-										<td style='width:15%'>
+										<td style='width:10%'>
 											<input class='inpnovisibles' name='agncue[]' value='".$_POST[agncue][$x]."' type='text'  style='width:100%' readonly>
 										</td>
 										<td style='width:5%'>
-											<input class='inpnovisibles' name='ccd[]' value='".$_POST[ccd][$x]."' type='text'  style='width:100%' readonly>
+											<input class='inpnovisibles centrartext' name='ccd[]' value='".$_POST[ccd][$x]."' type='text'  style='width:100%' readonly>
 										</td>
 										<td style='width:5%'>
-											<input class='inpnovisibles' name='undadd[]' value='".$_POST[undadd][$x]."' type='text'  style='width:100%' readonly>
+											<input class='inpnovisibles centrartext' name='undadd[]' value='".$_POST[undadd][$x]."' type='text'  style='width:100%' readonly>
+										</td>
+										<td style='width:12%'>
+											<input class='inpnovisibles' name='bodegad[]' value='".$_POST[bodegad][$x]."' type='text' style='width:100%;' readonly>
+											<input name='codbodd[]' value='".$_POST[codbodd][$x]."' type='hidden'>
 										</td>
 										<td style='width:10%'>
-											<input class='inpnovisibles' name='bodegad[]' value='".$_POST[bodegad][$x]."' type='text' style='width:100%; text-align:right;' readonly>
-											<input name='codbodd[]' value='".$_POST[codbodd][$x]."' type='hidden'>
+											<input class='inpnovisibles' name='' value='$".number_format($valor_unit,2,',','.')."' type='text'  style='width:100%; text-align:right' readonly>
+										</td>
+										<td style='width:10%'>
+											<input class='inpnovisibles' name='' value='$".number_format($valtotall,2,',','.')."' type='text'  style='width:100%; text-align:right' readonly>
 										</td>
 										<td style='width:5%'>
 											<a href='#' onclick='eliminares($x)'><img src='imagenes/del.png'></a>

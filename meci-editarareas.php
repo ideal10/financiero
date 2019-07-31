@@ -16,12 +16,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
   	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Meci Calidad</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+		<?php require "head.php";?>
 		<script>
 			function guardar()
 			{
@@ -44,17 +40,18 @@
 					}
 				}
 			}
-			function funcionmensaje(){}
+			function funcionmensaje(){document.location.href = "meci-buscaareas.php";}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
 				{
-					case "1":	document.getElementById('oculto').value="2";
-								document.form2.submit();break;
+					case "1":	
+						document.getElementById('oculto').value="2";
+						document.form2.submit();
+					break;
 				}
 			}
-		</script>
-		<script>
+
 			function adelante(scrtop, numpag, limreg, filtro, next){
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('idcomp').value;
@@ -85,8 +82,8 @@
 				var idcta=document.getElementById('idcomp').value;
 				location.href="meci-buscaareas.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
+			
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -100,8 +97,14 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="meci-areas.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="meci-buscaareas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-areas.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar();" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-buscaareas.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">Atr&aacute;s</span></a>
+				</td>
 			</tr>
    		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -159,17 +162,29 @@
 			$row=mysql_fetch_row($resp);
 			$prev="'".$row[0]."'";
             ?>
-    		<table class="inicio" align="center" >
+    		<table class="inicio ancho" align="center" >
                 <tr>
-                    <td class="titulos" colspan="6">.: Editar areas</td>
-                    <td class="cerrar" style='width:7%'><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+                    <td class="titulos" colspan="6" width="100%">.: Editar areas</td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
       			<tr>
 	    			<td class="saludo1" style="width:2cm;">Codigo:</td>
         			<td style="width:10%;">
-	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" size="2" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
-	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+                    	<input type="text" class="centrartext" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" size="2" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<script>
+							document.addEventListener("keydown", function(event) {
+								//console.log(event);
+								if (event.keyCode==37) {
+									atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>);
+								}
+								else if(event.keyCode==39)
+								{
+									adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>);
+								}
+							});
+						</script>
 						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
 						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">

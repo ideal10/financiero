@@ -11,16 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<?php require "head.php"; ?>
 		<title>:: Spid - Almacen</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script src="JQuery/jquery-2.1.4.min.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
-		<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 		<script>
 			function despliegamodal2(_valor,_pag,cod01,cod02)
 			{
@@ -169,7 +161,15 @@
     		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("inve");?></tr>
     		<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-ajusteentrada.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='inve-ajusteentradabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("inve");?>" class="mgbt"><img src="imagenes/printd.png" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="location.href='inve-menuactos.php'" class="mgbt"></td>
+  				<td colspan="3" class="cinta">
+					<a onClick="location.href='inve-ajusteentrada.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar();" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a onClick="location.href='inve-ajusteentradabuscar.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a onClick="<?php echo paginasnuevas("inve");?>" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<a onClick="location.href='inve-menuactos.php'" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">Atrás</span></a>
+					<!-- <a><img src="imagenes/printd.png" class="mgbt"/></a> -->
+				</td>
 			</tr>
          </table>
          <div id="bgventanamodalm" class="bgventanamodalm">
@@ -216,10 +216,10 @@
 			<input type="hidden" id="contadorParticipantes" name="contadorParticipantes" value="<?php echo $_POST[contadorParticipantes]; ?>"/>
 			<input type="hidden" id="contadorArticulos" name="contadorArticulos" value="0"/>
 			<input type="hidden" id="valortotal" name="valortotal" value="<?php echo $_POST[valortotal]; ?>"/>
-			<table class="inicio" align="center" >
+			<table class="inicio ancho" align="center" >
 				<tr>
-					<td class="titulos" colspan="7">.: Acto Administrativo </td>
-					<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
+					<td class="titulos" colspan="7" width='100%'>.: Acto Administrativo </td>
+					<td class="boton02" onClick="location.href='inve-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class='saludo1' style='width:7%'>Tipo Entrada</td>
@@ -272,7 +272,7 @@
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
 					<label for="tab-1">Participantes</label>
 					<div class="content" style="overflow:hidden">
-						<table class='inicio' align='center' width='99%' >
+						<table class='inicio ancho' align='center' width='99%' >
 							<tr>
 								<td class="saludo1" style="width:10%;"  >.: Terceros:</td>
 								<td style="width:12%;"><input type="text" id="tercerop" name="tercerop"  style="width:80%; text-align:center;" value="<?php echo $_POST[tercerop] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater('02')"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2','tercerop','ntercerop'); " class="icobut" title="Lista de Terceros"/></td>
@@ -284,7 +284,7 @@
                                 <td colspan="2"><input type="text" id="cargop" name="cargop" style="width:100%;" value="<?php echo $_POST[cargop] ?>"/></td>
                             </tr>
 						</table>
-						<div class="subpantalla" style="height:79%; width:99.5%;overflow-x:hidden;">
+						<div class="subpantalla" style="height:66%; width:99.5%;overflow-x:hidden;">
 							<table class='inicio' align='center' width='99%' >
 								<tr><td class="titulos" colspan="5">Participantes Inscritos</td></tr>
 								<tr>
@@ -349,7 +349,7 @@
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
 					<label for="tab-2">Articulos</label>
 					<div class="content" style="overflow:hidden">
-						<table class='inicio' align='center' width='99%'>
+						<table class='inicio ancho' align='center' width='99%'>
 							<tr>
 								<td class="saludo1" style="width:8%;">
 								Articulo:
@@ -372,8 +372,8 @@
 							</tr>
 							<tr>
 								<td class="saludo1">.: Cantidad:</td>
-								<td style="width:10%;"><input type="text" id="cantidad" name="cantidad" style="width:100%;" value="<?php echo $_POST[cantidad];?>" onKeyPress="javascript:return solonumeros(event)"/></td>
-								<td class="saludo1" style="width:7%;">.: Valor:</td>
+								<td style="width:10%;"><input type="text" id="cantidad" name="cantidad" style="width:100%;" value="<?php echo $_POST[cantidad];?>" onKeyPress="javascript:return solonumerossinpuntos(event)"/></td>
+								<td class="saludo1" style="width:8%;">.: Valor Unitario:</td>
 								<td ><input type="text" id="valor" name="valor" style="width:100%;" value="<?php echo $_POST[valor];?>" onKeyPress="javascript:return solonumeros(event)"/></td>
 								<td class="saludo1">.: Estado:</td>
 								<td>
@@ -385,7 +385,7 @@
 								</td>
 							</tr>
 						</table>
-						<div class="subpantalla" style="height:79%; width:99.5%;overflow-x:hidden;">
+						<div class="subpantalla" style="height:66%; width:99.5%;overflow-x:hidden;">
 							<table class='inicio' align='center' width='99%' >
 								<tr><td class="titulos" colspan="9">Articulos Contenidos en el Acta</td></tr>
 								<tr>

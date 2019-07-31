@@ -17,13 +17,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <link rel="shortcut icon" href="favicon.ico"/>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type='text/javascript' src='funcioneshf.js'></script>
-        <script type='text/javascript' src='css/programas.js'></script>
+	 	<?php require "head.php"; ?>
         <script>
 			function guardar()
 			{
@@ -72,38 +66,36 @@
 				}
 			}
 			function buscater(e){if (document.formmodificar.tercero.value!=""){document.formmodificar.bt.value='1';document.formmodificar.submit();}}
-		</script>
-		<script>
-			function adelante(scrtop, numpag, limreg, filtro, next){
+
+			function adelante(scrtop, numpag, limreg, filtro, next,cd){
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('oculid').value;
-				if(parseFloat(maximo)>parseFloat(actual)){
+				if(parseFloat(maximo)!=parseFloat(actual)){
 					document.getElementById('oculto').value='1';
 					document.getElementById('oculid').value=next;
-					var idcta=document.getElementById('oculid').value;
+					var idcta=document.getElementById('codrec').value;
 					document.formmodificar.action="adm-asignacioncargosmodificar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 					document.formmodificar.submit();
 				}
 			}
 		
-			function atrasc(scrtop, numpag, limreg, filtro, prev){
+			function atrasc(scrtop, numpag, limreg, filtro, prev,cd){
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('oculid').value;
-				if(parseFloat(minimo)<parseFloat(actual)){
+				if(parseFloat(minimo)!=parseFloat(actual)){
 					document.getElementById('oculto').value='1';
 					document.getElementById('oculid').value=prev;
-					var idcta=document.getElementById('oculid').value;
+					var idcta=document.getElementById('codrec').value;
 					document.formmodificar.action="adm-asignacioncargosmodificar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 					document.formmodificar.submit();
 				}
 			}
 		
 			function iratras(scrtop, numpag, limreg, filtro){
-				var idcta=document.getElementById('oculid').value;
+				var idcta=document.getElementById('codrec').value;
 				location.href="adm-asignacioncargosbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
     	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -117,7 +109,14 @@
         	<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
     		<tr>
-  				<td colspan="3" class="cinta"><a href="adm-asignacioncargosguardar.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="adm-asignacioncargosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='adm-asignacioncargosguardar.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='adm-asignacioncargosbuscar.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png" title="s"><span class="tiptext">Atrá</span></a>
+				</td>
 			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -149,42 +148,58 @@
 				}
 				$res=mysql_query($sqlr,$linkbd);
 				$row=mysql_fetch_row($res);
-			   	$_POST[oculid]=$row[28];
-			}
+				$_POST[oculid]=$row[12];
+			}	
 
-				if ($_POST[oculto]!="2")
-				{
-					$sqlr="SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.codestter = '$_POST[oculid]'";
-					$res=mysql_query($sqlr,$linkbd);
-					$rowEmp = mysql_fetch_assoc($res);
-					$nombreemp=$rowEmp['nombre1']." ".$rowEmp['nombre2']." ".$rowEmp['apellido1']." ".$rowEmp['apellido2']; ;
-					$_POST[tercero]=$rowEmp[cedulanit];
-					$_POST[ntercero]=$nombreemp;
-					$_POST[nombrecargo]=$rowEmp[codcargo];
-				}
+			if ($_POST[oculto]!="2")
+			{
+				$sqlr="SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.cedulanit = '$_POST[oculid]'";
+				//echo $sqlr;
+				$res=mysql_query($sqlr,$linkbd);
+				$rowEmp = mysql_fetch_assoc($res);
+				$nombreemp=$rowEmp['nombre1']." ".$rowEmp['nombre2']." ".$rowEmp['apellido1']." ".$rowEmp['apellido2']; ;
+				$_POST[tercero]=$rowEmp[cedulanit];
+				$_POST[ntercero]=$nombreemp;
+				$_POST[nombrecargo]=$rowEmp[codcargo];
+				$_POST[codrec]=$rowEmp[codestter];
+			}
 
 			//NEXT
 			$sqln="SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.cedulanit > '$_POST[tercero]' ORDER BY pt.cedulanit ASC LIMIT 1";
 			$resn=mysql_query($sqln,$linkbd);
 			$row=mysql_fetch_row($resn);
-			$next="'".$row[28]."'";
+			$next="'".$row[12]."'";
+
 			//PREV
 			$sqlp="SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.cedulanit < '$_POST[tercero]' ORDER BY pt.cedulanit DESC LIMIT 1";
 			$resp=mysql_query($sqlp,$linkbd);
 			$row=mysql_fetch_row($resp);
-			$prev="'".$row[28]."'";
+			$prev="'".$row[12]."'";
 			?>
-           <table class="inicio" >
+           <table class="inicio ancho" >
                 <tr>
-            		<td class="titulos" colspan="5">:: Asignar Cargo a Tercero</td>
-                  	<td width="7%" class="cerrar" ><a href="#" onClick="parent.cerrargeneral()">Cerrar</a></td>
+            		<td class="titulos" colspan="5" width="100%">:: Asignar Cargo a Tercero</td>
+                  	<td class="boton02" onClick="parent.cerrargeneral()">Cerrar</td>
                 </tr>
                 <tr>
                		<td style="width:2.5cm" class="saludo1" >:&middot; Tercero:</td>
                     <td style="width:20%">
-	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" id="tercero" name="tercero" style="width:50%" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>">&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png"></a>
-	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+                    	<input type="text" id="tercero" name="tercero" style="width:50%" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>">&nbsp;
+	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> <a onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png"></a>
+						<script>
+							document.addEventListener("keydown", function(event) {
+								//console.log(event);
+								if (event.keyCode==37) 
+								{
+									atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>);
+								}
+								else if(event.keyCode==39)
+								{
+									adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>);
+								}
+							});
+						</script>
 						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
 						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
@@ -194,7 +209,7 @@
                    	</td>
                         
                     <td class="saludo1" style="width:10%">:&middot; Cargo:</td>
-                    <td style="width:15%">
+                    <td style="width:25%">
                     	<select id="nombrecargo" name="nombrecargo" class="Listahorasmen" style="width:100%;text-transform:uppercase">
                         <option value="">Seleccione....</option>
                      		<?php
@@ -212,7 +227,8 @@
                 </tr>
                 	<input type="hidden" value="0" name="bt">
                     <input type="hidden" id="oculto" name="oculto" value="1">
-                    <input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST[oculid]?>">
+					<input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST[oculid]?>">
+					<input type="hidden" id="ocultoid" name="ocultoid" value="<?php echo $_POST[ocultoid]?>">					
             </table>
            	<?php
 				if($_POST[bt]=='1')//***** busca tercero
@@ -227,9 +243,15 @@
 				{			
 					$sqlr = "UPDATE planestructura_terceros SET  codcargo = '$_POST[nombrecargo]',cedulanit = '$_POST[tercero]' WHERE codestter =  '$_POST[oculid]'";
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno el ');</script>";}
-					else {echo"<script>despliegamodalm('visible','1','Se modifico la asignaci�n del cargo con exito');</script>";}
+					else {echo"<script>despliegamodalm('visible','1','Se modifico la asignaci�n del cargo con exito');</script>";}
 				}
 			?>
+			<div id="bgventanamodal2">
+				<div id="ventanamodal2">
+					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+					</IFRAME>
+				</div>
+			</div>
         </form>
 	</body>
 </html>
