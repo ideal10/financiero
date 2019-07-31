@@ -7,7 +7,7 @@ function cuenta_colocar_signo($cuenta)
 	 die("no se puede conectar");
 	 if(!mysql_select_db($datin[0]))
 	 die("no se puede seleccionar bd");
-	 $sqlr="Select naturaleza from cuentas where cuenta='$cuenta'";
+	 $sqlr="Select naturaleza from cuentasnicsp where cuenta='$cuenta'";
 	 $res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res))
 	{

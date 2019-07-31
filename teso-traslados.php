@@ -326,7 +326,7 @@ $_POST[tipotras]=1;
 	  <div class="subpantalla">
 	   <table class="inicio">
 	   <tr><td colspan="8" class="titulos">Detalle Traslados</td></tr>                  
-		<tr><td class="titulos2">Banco</td><td class="titulos2">N° Transaccion</td>
+		<tr><td class="titulos2">Banco</td><td class="titulos2">Nï¿½ Transaccion</td>
 		<td class="titulos2">CC-1</td>
 		<td class="titulos2">Cuenta Bancaria 1 </td>
 		<td class="titulos2">CC-2</td>
@@ -467,9 +467,9 @@ if($_POST[oculto]=='2')
     //echo $sqlr;	
 					if (!mysql_query($sqlr,$linkbd))
 						{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);
@@ -511,7 +511,36 @@ if($_POST[oculto]=='2')
 	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('10 $consec','".$_POST[cuentatraslado]."','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Traslado ".$_POST[dconsig][$x]." ".$_POST[dnbancos][$x]."','',$credito,$debito,'1','".$vigusu."')";
 	mysql_query($sqlr,$linkbd);
 	//echo $sqlr;
-	 }	
+	 }
+	 	
+//***************CREACION DE LA TABLA EN CTRASLADOS *********************
+for($x=0;$x<count($_POST[dbancos]);$x++)
+{
+$sqlr="insert into tesotraslados (id_trasladocab,fecha,ntransaccion,cco,ncuentaban1,tercero1,ccd,ncuentaban2,tercero2,valor,estado) values($idtraslados,'$fechaf','".$_POST[dconsig][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','".$_POST[dccs2][$x]."','".$_POST[dcbs2][$x]."','".$_POST[dcts2][$x]."',".$_POST[dvalores][$x].",'S')";	
+//echo $sqlr;	
+   if (!mysql_query($sqlr,$linkbd))
+	   {
+echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
+//	 $e =mysql_error($respquery);
+echo "Ocurriï¿½ el siguiente problema:<br>";
+//echo htmlentities($e['message']);
+echo "<pre>";
+///echo htmlentities($e['sqltext']);
+// printf("\n%".($e['offset']+1)."s", "^");
+echo "</pre></center></td></tr></table>";
+	   }
+		 else
+		  {
+echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado los Traslados con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+?>
+<script>
+document.form2.numero.value="";
+document.form2.valor.value=0;
+document.form2.oculto.value=1;
+</script>
+<?php
+		 }
+   }	 
 	}
   }
   else
