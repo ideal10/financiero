@@ -10,15 +10,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<?php require "head.php";?>
 		<title>:: Spid - Meci Calidad</title>
-		
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa)
 			{
@@ -45,11 +38,11 @@
 				switch(pesact)
 				{
 					case "1":
-						if(document.getElementById('vision').value=="Escribe aqu� la Descripci� de la Visi�n")
+						if(document.getElementById('vision').value=="Escribe aquí la Descripción de la Visión")
 						{document.getElementById('vision').value="";}
 						break;
 					case "2":
-						if(document.getElementById('mision').value=="Escribe aqu� la Descripci� de la Visi�n")
+						if(document.getElementById('mision').value=="Escribe aquí la Descripción de la Visión")
 						{document.getElementById('mision').value="";}
 						break;
 				}
@@ -62,11 +55,11 @@
 				switch(pesact)
 				{
 					case "1":
-						if((document.getElementById('vision').value!="Escribe aqu� la Descripci�n de la Visi�n") &&(document.getElementById('vision').value!="") && (document.getElementById('vervia').value!="") && (document.getElementById('vervib').value!="") && (document.getElementById('fecvis').value!=""))
+						if((document.getElementById('vision').value!="Escribe aquí la Descripción de la Visión") &&(document.getElementById('vision').value!="") && (document.getElementById('vervia').value!="") && (document.getElementById('vervib').value!="") && (document.getElementById('fecvis').value!=""))
 						{varver='S'; nomgua='la Visi\xf3n';}
 						break;
 					case "2":
-						if((document.getElementById('mision').value!="Escribe aqu� la Descripci�n de la Visi�n") &&(document.getElementById('mision').value!="") && (document.getElementById('vermia').value!="") && (document.getElementById('vermib').value!="") && (document.getElementById('fecmis').value!=""))
+						if((document.getElementById('mision').value!="Escribe aquí la Descripción de la Misión") &&(document.getElementById('mision').value!="") && (document.getElementById('vermia').value!="") && (document.getElementById('vermib').value!="") && (document.getElementById('fecmis').value!=""))
 						{varver='S'; nomgua='la Misi\xf3n';}
 						break;
 					case "3":
@@ -77,7 +70,7 @@
 						if(document.getElementById('banmlg').value!=0){varver='S'; nomgua='El Marco Legal'}
 						break;
 					case "5":
-						if((document.getElementById('policalidad').value!="Escribe aqu� la Descripci�n de la Politica de Calidad") &&(document.getElementById('policalidad').value!="") && (document.getElementById('verpca').value!="") && (document.getElementById('verpcb').value!="") && (document.getElementById('fecpcl').value!=""))
+						if((document.getElementById('policalidad').value!="Escribe aquí la Descripción de la Politica de Calidad") &&(document.getElementById('policalidad').value!="") && (document.getElementById('verpca').value!="") && (document.getElementById('verpcb').value!="") && (document.getElementById('fecpcl').value!=""))
 						{varver='S'; nomgua='la Politica de Calidad';}
 						break;
 				}
@@ -164,7 +157,13 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="nuevo();" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='meci-estruorganizacionalbusca.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"/></td>
+				<td colspan="3" class="cinta">
+					<a onClick="nuevo();" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a onClick="location.href='meci-estruorganizacionalbusca.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"/><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -347,10 +346,10 @@
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Visi&oacute;n</label>
 					<div class="content" style="overflow:hidden;">
-						<table class="inicio" >
+						<table class="inicio ancho" >
 							<tr>
-								<td class="titulos" colspan="6" style="width:93%">Visi&oacute;n</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+								<td class="titulos" colspan="6" style="width:100%">Visi&oacute;n</td>
+								<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
@@ -375,10 +374,10 @@
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 					<label for="tab-2">Misi&oacute;n</label>
 					<div class="content" style="overflow:hidden;">
-						<table class="inicio" >
+						<table class="inicio ancho" >
 							<tr>
-								<td class="titulos" colspan="5" style="width:93%">Misi&oacute;n</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+								<td class="titulos" colspan="5" style="width:100%">Misi&oacute;n</td>
+								<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
@@ -405,8 +404,8 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio" >
 							<tr>
-								<td class="titulos" colspan="5" style="width:93%">Politica de Calidad</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+								<td class="titulos" colspan="5" style="width:100%">Politica de Calidad</td>
+								<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" colspan="4" style="width:60%;">Descripci&oacute;n:</td>
@@ -431,10 +430,10 @@
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 					<label for="tab-3">Objetivos</label>
 					<div class="content" style="overflow:hidden;">
-						<table class="inicio">
+						<table class="inicio ancho">
 							<tr>
 								<td class="titulos" colspan="5">Objetivos</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+								<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" style="width:12%;">Objetivo General:</td>
@@ -491,10 +490,10 @@
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
 					<label for="tab-4">Marco Legal</label>
 					<div class="content" style="overflow:hidden;">
-						<table class="inicio" >
+						<table class="inicio ancho" >
 							<tr>
-								<td class="titulos" colspan="6">Marco Legal</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='meci-principal.php'">&nbsp;Cerrar</td>
+								<td class="titulos" colspan="6" width="100%">Marco Legal</td>
+								<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class="saludo1" style="width:10%;">Clase Normativa:</td>
@@ -540,7 +539,7 @@
 							</tr>
 							<tr>
 								<td class="saludo1">Descripci&oacute;n:</td>
-								<td colspan="5" style="width:72%">
+								<td colspan="5" >
 									<input type="text" name="desmar" id="desmar" value="<?php echo $_POST[desmar];?>" style="width:100%">
 								</td>
 							</tr>

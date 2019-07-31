@@ -11,14 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: SPID - Almacen</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-       	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="css/programas.js"></script>
+        <?php require "head.php"; ?>
 		<script>
 			//************* FUNCIONES ************
 			function despliegamodal2(_valor,_pag)
@@ -813,7 +807,14 @@
     		<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("inve");?></tr>
    			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='inve-gestioninventarioentrada.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="visualizar()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='inve-menuinventario.php'" class="mgbt"></td>
+  				<td colspan="3" class="cinta">
+					<a  class="tooltip bottom mgbt" onClick="location.href='inve-gestioninventarioentrada.php'"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a  class="tooltip bottom mgbt" onClick="guardar()"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a  class="tooltip bottom mgbt" onClick="visualizar()"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a  class="tooltip bottom mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"/><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<a  class="tooltip bottom mgbt" onClick="location.href='inve-menuinventario.php'"><img src="imagenes/iratras.png"><span class="tiptext">Atrás</span></a>
+				</td>
 			</tr>
       	</table>
 		<?php
@@ -876,10 +877,10 @@
 					$totalcc = 0;
 				}
 			?>
-			<table class="inicio" style='width:99.7%;'>
+			<table class="inicio ancho" style='width:99.7%;'>
     			<tr >
-        			<td class="titulos" colspan="8">.: Gesti&oacute;n de Inventarios </td>
-                    <td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
+        			<td class="titulos" colspan="8" width="100%">.: Gesti&oacute;n de Inventarios </td>
+                    <td class="boton02" onClick="location.href='inve-principal.php'">Cerrar</td>
     			</tr>
       			<tr>
 					<td class="saludo1" style="width:5%">Consecutivo:</td>
@@ -925,7 +926,7 @@
 				if($_POST[tipomov]==1 || $_POST[tipomov]=="" || $_POST[tipomov]==-1)
 				{
 					echo"
-            			<table class='inicio' style='width:99.7%;'>
+            			<table class='inicio ancho' style='width:99.7%;'>
                 			<tr><td colspan='12' class='titulos2'>Gesti&oacute;n Inventario - Entrada</td></tr>
                 			<tr>
                     			<td class='saludo1' style='width:7%'>Tipo Entrada</td>
@@ -1020,7 +1021,7 @@
 							$numreg=count($codigos);
 							echo "
 							<script>document.getElementById('totalreg').value='$numreg';</script>
-							<table class='inicio'>
+							<table class='inicio ancho'>
 								<tr class='titulos'><td colspan='13'><input type='button' name='todos' id='todos' value=' Registrar Todos ' onClick='agregartodo()' style='background-color:#36D000 !important;float:right'></td></tr>";
 							foreach ($codigos as $cod)
 							{
@@ -1055,7 +1056,7 @@
 				    					<input type='hidden' name='codinarnom[$pos]' value='".$_POST[codinarnom][$pos]."'/>
 									</td>
 									<td class='saludo1' style='width:6%'>Cantidad </td>
-        							<td style='width:10%'><input type='text' name='cantidad[$pos]' id='cantidad[$pos]' value='".number_format($cantidades[$pos],0,',','.')."' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' style='text-align:center; width:100%;'/></td>
+        							<td style='width:6%'><input type='text' name='cantidad[$pos]' id='cantidad[$pos]' value='".number_format($cantidades[$pos],0,',','.')."' onKeyPress='javascript:return solonumerossinpuntos(event)' onKeyUp='return tabular(event,this)' style='text-align:center; width:100%;'/></td>
 									<td class='saludo1' style='width:5%'>Vr.Unit: </td>
 									<td style='width:10%'><input type='text' name='valunit[$pos]' id='valunit[$pos]' value='".number_format($valunitp[$pos],0,',','.')."' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' style='text-align:right; width:100%'/></td> 
 									<td class='saludo1' style='width:5%'>Ingresa: </td>
@@ -1074,7 +1075,7 @@
 		 						echo "
 										</select>
 									</td>
-		  							<td class='saludo1' style='width:5%'><input name='registrar' id='registrar' type='button' value='Registrar' style='width:100%; height:22px' onClick=\"agregardetalle('$pos')\"/></td>
+		  							<td class='saludo1' style='width:5%'><em name='registrar' id='registrar' type='button' class='botonflecha' style='width:100%; height:22px' onClick=\"agregardetalle('$pos')\">Registrar</em></td>
 								</tr>";
 								$pos =$pos+1;
 							}
@@ -1325,7 +1326,7 @@
 		 				</select>
 					</td>
 			    	<td class="saludo1" width="10%">
-						<input name='regdona' id='regdona' type='button' value='Confirmar' style='width:100%; height:22px' onClick='agregardetdonacion()' > 
+						<em name='regdona' id='regdona' type='button' class="botonflecha" onClick='agregardetdonacion()' >Confirmar</em>
                     </td>
        			</tr>
            	</table>
@@ -1952,7 +1953,7 @@ echo"
 			</tr>
 		</table>";?>
 		<div class="subpantallac" style="height:18.5%; overflow-x:hidden;">
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos2" colspan="15">Art&iacute;culos</td>
 				</tr>
@@ -1989,19 +1990,19 @@ echo"
 					for($x=0; $x<count($_POST[articulo]);$x++ ){
 						
 						echo "<tr>
-					<td class='saludo1' style='width:5%;'>Art&iacute;culo</td>
-					<td style='width:5%;'>
+					<td class='saludo1' style='width:4%;'>Art&iacute;culo</td>
+					<td style='width:7%;'>
 						<input type='text' name='articulo[]' value='".$_POST[articulo][$x]."' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur='guiabuscar1(1);' style='width:95%' readonly/></td>
-					<td style='width:12%;'>
+					<td style='width:10%;'>
 						<input type='text' name='narticulo[]' value='".$_POST[narticulo][$x]."' style='width:100%;text-transform:uppercase' readonly/>
 					</td>
-					<td class='saludo1' style='width:5%;'>Saldo</td>
-					<td style='width:2%;'><input type='text' name='saldo[]' value='".$_POST[saldo][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)' readonly/> </td>
+					<td class='saludo1' style='width:3%;'>Saldo</td>
+					<td style='width:3%;'><input type='text' name='saldo[]' value='".$_POST[saldo][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)' readonly/> </td>
 					<td class='saludo1' style='width:5%;'>Cantidad</td>
-					<td style='width:2%;'><input type='text' name='numarti[]' value='".$_POST[numarti][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)'/> </td>
+					<td style='width:3%;'><input type='text' name='numarti[]' onKeyPress='javascript:return solonumerossinpuntos(event)' value='".$_POST[numarti][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)'/> </td>
 					<td class='saludo1' style='width:7%;'>Valor Unitario</td>
 					<td style='width:5%;'><input type='text' name='valorunitario[]' value='".$_POST[valorunitario][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)' readonly/></td>
-					<td class='saludo1' width='5%' style='font-weight: bold'>Bodega</td>
+					<td class='saludo1' width='4%' style='font-weight: bold'>Bodega</td>
 					<td style='width:12%;'>
 					<input type='hidden' name='nbodega[]' value='".$_POST[nbodega][$x]."' /> 
 					<select name='bodega[]' onChange='document.form2.controlaAjuste.value=0; validar();' style='width:100%'> 
@@ -2027,7 +2028,7 @@ echo"
 					</td>
 
 					<td class='saludo1' width='7%' style='font-weight: bold'>Centro Costo</td>
-					<td width='13%'>
+					<td width='10%'>
 						<select name='centrocosto[]' onKeyUp='return tabular(event,this)' style='width:100%;' onChange='validar();'>
 						<option value=''>Seleccione ...</option>";
 								$sqlr="select *from centrocosto where estado='S' order by id_cc	";
@@ -2042,10 +2043,10 @@ echo"
 				echo "
 					</select>
 					</td>
-					<td class='saludo1' width='4%' style='font-weight: bold'>U.M</td>
-					<td width='13%'>
+					<td class='saludo1' width='3%' style='font-weight: bold'>U.M</td>
+					<td width='17%'>
 						<input type='text' name='unimed[]' value='".$_POST[unimed][$x]."' style='width: 43%;' readonly/>
-						<input name='regajus' id='regajus' type='button' value='Agregar' style='width:40%; height:22px' onClick='agregardetajuste($x)' > 
+						<em name='regajus' id='regajus' type='button' class='botonflecha' style='width:40%; height:22px' onClick='agregardetajuste($x)' >Agregar</em>
 						
 					</td>
 				</tr>";
@@ -2316,7 +2317,7 @@ if($_POST[tipoentra]==5)//TRASLADO ENTRE BODEGAS
 	</table>
     <div class="subpantalla"  style="height:54%; width:99.8%; overflow:hidden;display:flex">
    		<div class="subpantallac" style="height:100%;width:100%; overflow-x:hidden">
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">Traslado entre bodegas</td>
 				</tr>
@@ -2351,9 +2352,12 @@ if($_POST[tipoentra]==5)//TRASLADO ENTRE BODEGAS
 					<td class="saludo1" style="font-weight: bold; width: 15%">Cantidad actual</td>
 					<td><input type="text" name="cantbodact" id="cantbodact" value="<?php echo $_POST[cantbodact]?>" style="width:95%" readonly/></td>
 					<td class="saludo1" style="font-weight: bold; width: 17%">Cantidad a trasladar</td>
-					<td style="width:8%"><input type="text" name="cantbodtras" id="cantbodtras" value="<?php echo $_POST[cantbodtras]?>" style="width:95%" /> </td>
-					<td class="saludo1" style="font-weight: bold; width: 10%">Saldo</td>
-					<td><input type="text" name="saldobod" id="saldobod" value="<?php echo $_POST[saldobod]?>" style="width:40%; margin-right:10%" readonly/><input name="regbodtraslado" id="regbodtraslado" type="button" value="Agregar" style="width:50%; height:22px" onClick="agregardettrasladobodegas('1')" > </td>
+					<td style="width:8%"><input type="text" name="cantbodtras" id="cantbodtras" onKeyPress="javascript:return solonumerossinpuntos(event)" value="<?php echo $_POST[cantbodtras]?>" style="width:95%" /> </td>
+					<td class="saludo1" style="font-weight: bold; width: 8%">Saldo</td>
+					<td width="25%">
+						<input type="text" name="saldobod" id="saldobod" value="<?php echo $_POST[saldobod]?>" style="width:40%; margin-right:10%" readonly/>
+						<em name="regbodtraslado" id="regbodtraslado" type="button" class="botonflecha" onClick="agregardettrasladobodegas('1')" >Agregar</em>
+					</td>
 				</tr>
 			</table>
 			<table class="inicio">
@@ -2802,13 +2806,13 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                 <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
                                 <label for="tab-1">Art&iacute;culos</label>
                                 <div class="content" style="overflow:hidden;">
-                                    <div class="subpantallac" style="height:18.5%; overflow:hidden;">
-                                        <table class="inicio">
+                                    <div class="subpantallac" style="height:24%; overflow:hidden;">
+                                        <table class="inicio ancho">
                                             <tr>
                                                 <td class="saludo1" style="width:8%;">.: Art&iacute;culos</td>
                                                 <td style="width:12%;">
                                                     <input type="text" name="articulo" id="articulo" value="<?php echo $_POST[articulo]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar1('1');" style="width:80%"/>&nbsp;<img class="icobut" src="imagenes/find02.png"  title="Lista de Articulos" onClick="despliegamodal2('visible','10');"/></td>
-                                                <td colspan="4">
+                                                <td colspan="5">
                                                     <input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo]?>" style="width:100%;text-transform:uppercase" readonly/>
                                                 </td>
                                                  <td class="saludo1" style="width:8%;">.: Cuenta Trans:</td>
@@ -2834,27 +2838,29 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                           	</tr>
                                            	<tr>
                                                 <td class="saludo1">.: Cantidad</td>
-                                                <td><input type="text" name="numarti" id="numarti" value="<?php echo $_POST[numarti]?>" style="width:100%; text-align:right;" /> </td>
+                                                <td><input type="text" name="numarti" id="numarti" onKeyPress="javascript:return solonumerossinpuntos(event)" value="<?php echo $_POST[numarti]?>" style="width:100%; text-align:right;" /> </td>
                                                 <td class="saludo1" style="width:10%;">.: Valor Unitario</td>
-                                                <td style="width:8%;"><input type="text" name="valoregre" id="valoregre" value="<?php echo $_POST[valoregre]?>" style="width:100%; text-align:right;" /></td>
+                                                <td style="width:10%;"><input type="text" name="valoregre" id="valoregre" value="<?php echo $_POST[valoregre]?>" style="width:100%; text-align:right;" /></td>
                                                 <td class="saludo1" width="5%" style="font-weight: bold">.: U.M</td>
-                                                <td width="25%">
+                                                <td width="20%">
                                                 	<?php
                                                         $sqlr="SELECT unidad FROM almarticulos_det WHERE articulo='$_POST[articulo]' ORDER BY principal DESC, id_det ASC LIMIT 1";
                                                         $resp = view($sqlr); 
                                                     ?>
-                                                	<input type="text" name="unimed" id="unimed" value="<?php echo  $resp[0][unidad]; ?>" style="width: 23%;" readonly/>
-                                                    <span class="saludo1" style="position: absolute;width: 5%;margin-left: 3px;margin-top: -4px;padding-top: 5px;">.: Bodega:</span>
-                                                    <input type="text" value="<?php echo $_POST[bodega].' - '.$_POST[nbode];?>" style="width: 52%;position: relative;float: right;text-transform:uppercase" readonly/>
+													<input type="text" name="unimed" id="unimed" value="<?php echo  $resp[0][unidad]; ?>" style="width: 80%;" readonly/>
+												</td>
+												<td class="saludo1" width="8%" style="font-weight: bold">..: Bodega:</td>
+												<td>
+                                                    <input type="text" value="<?php echo $_POST[bodega].' - '.$_POST[nbode];?>" style="text-transform:uppercase" readonly/>
                                                 </td>
                                                 <td class="saludo1" width="10%">
-                                                    <input name='regdona' id='regdona' type='button' value='Agregar' style='width:100%; height:22px' onClick='agregardetotrascompra()' > 
+                                                    <em name='regdona' id='regdona' type='button' class="botonflecha" onClick='agregardetotrascompra()' >Agregar</em>
                                                 </td>
                                             </tr>
                                         </table>
                     </div>
-                                    <div class="subpantallac" style="height:77%; overflow-x:hidden;">
-                                    <table class="inicio">
+                                    <div class="subpantallac" style="height:68%; overflow-x:hidden;">
+                                    <table class="inicio ancho">
                                         <tr>
                                             <td class="titulos" colspan="9">Detalle Gesti&oacute;n Inventario - Entrada por Compra</td>
                                         </tr>
@@ -3127,7 +3133,7 @@ case 7:  //ENTRADA POR DONACION
 			</tr>
 		</table>";?>
 		<div class="subpantallac" style="height:18.5%; overflow-x:hidden;">
-			<table class="inicio" >
+			<table class="inicio ancho" >
 				<tr>
 					<td class="titulos2" colspan="15">Art&iacute;culos</td>
 				</tr>
@@ -3165,16 +3171,16 @@ case 7:  //ENTRADA POR DONACION
 					for($x=0; $x<count($_POST[articulo]);$x++ ){
 						
 						echo "<tr>
-					<td class='saludo1' style='width:5%;'>Art&iacute;culo</td>
-					<td style='width:5%;'>
+					<td class='saludo1' style='width:4%;'>Art&iacute;culo</td>
+					<td style='width:7%;'>
 						<input type='text' name='articulo[]' value='".$_POST[articulo][$x]."' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur='guiabuscar1(1);' style='width:95%' readonly/></td>
-					<td style='width:12%;'>
+					<td style='width:10%;'>
 						<input type='text' name='narticulo[]' value='".$_POST[narticulo][$x]."' style='width:100%;text-transform:uppercase' readonly/>
 					</td>
-					<td class='saludo1' style='width:5%;'>Saldo</td>
-					<td style='width:2%;'><input type='text' name='saldo[]' value='".$_POST[saldo][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)' readonly/> </td>
+					<td class='saludo1' style='width:3%;'>Saldo</td>
+					<td style='width:3%;'><input type='text' name='saldo[]' value='".$_POST[saldo][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)' readonly/> </td>
 					<td class='saludo1' style='width:5%;'>Cantidad</td>
-					<td style='width:2%;'><input type='text' name='numarti[]' value='".$_POST[numarti][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)'/> </td>
+					<td style='width:3%;'><input type='text' name='numarti[]' value='".$_POST[numarti][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumerossinpuntos(event)'/> </td>
 					<td class='saludo1' style='width:7%;'>Valor Unitario</td>
 					<td style='width:5%;'><input type='text' name='valorunitario[]' value='".$_POST[valorunitario][$x]."' style='width:100%; text-align:right;' onKeyPress='javascript:return solonumeros(event)' readonly/></td>
 					<td class='saludo1' width='5%' style='font-weight: bold'>.: Bodega</td>
@@ -3202,8 +3208,8 @@ case 7:  //ENTRADA POR DONACION
 					</select>
 					</td>
 
-					<td class='saludo1' width='7%' style='font-weight: bold'>.: Centro Costo</td>
-					<td width='13%'>
+					<td class='saludo1' width='5%' style='font-weight: bold'>.: Centro Costo</td>
+					<td width='10%'>
 						<select name='centrocosto[]' onKeyUp='return tabular(event,this)' style='width:100%;' onChange='validar();'>
 						<option value=''>Seleccione ...</option>";
 								$sqlr="select *from centrocosto where estado='S' order by id_cc	";
@@ -3219,9 +3225,9 @@ case 7:  //ENTRADA POR DONACION
 					</select>
 					</td>
 					<td class='saludo1' width='4%' style='font-weight: bold'>.: U.M</td>
-					<td width='13%'>
+					<td width='17%'>
 						<input type='text' name='unimed[]' value='".$_POST[unimed][$x]."' style='width: 43%;' readonly/>
-						<input name='regajus' id='regajus' type='button' value='Agregar' style='width:40%; height:22px' onClick='agregardetajuste($x)' > 
+						<em class='botonflecha' name='regajus' id='regajus' type='button' style='width:40%; height:22px' onClick='agregardetajuste($x)' >Agregar</em>
 						
 					</td>
 				</tr>";
@@ -3234,7 +3240,7 @@ case 7:  //ENTRADA POR DONACION
 			</table>
 		</div>
 	<div class="subpantallac" style="height:34%; overflow-x:hidden;">
-		<table class="inicio">
+		<table class="inicio ancho">
 			<tr>
 				<td class="titulos" colspan="10">Detalle Gesti&oacute;n Inventario - Entrada por Ajuste</td>
 			</tr>
@@ -3635,7 +3641,7 @@ break;
 if($_POST[tipomov]>2)
 {
 ?> 
-	<table class="inicio">
+	<table class="inicio ancho">
 		<tr>
     		<td colspan="5" class="titulos2">Gesti&oacute;n Inventario - Reversiones</td>
        	</tr>
@@ -3705,7 +3711,7 @@ if($_POST[tipomov]>2)
 	
 		<div class="subpantallac" style="height:100%;width:50%; overflow-x:hidden">
 			
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="7">Reversion traslado entre bodegas</td>
 				</tr>

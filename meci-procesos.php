@@ -11,12 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<?php require "head.php"; ?>
 		<title>:: Spid - Calidad</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function guardar()
 			{
@@ -40,7 +36,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "meci-procesos.php";}
+			function funcionmensaje(){document.location.href = "meci-buscaprocesos.php";}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -59,7 +55,13 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>
         	<tr>
-  				<td colspan="3" class="cinta"><a href="meci-procesos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="meci-buscaprocesos.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-procesos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar();" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" /><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-buscaprocesos.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+				</td>
 			</tr>
       	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -70,13 +72,13 @@
         </div>
 		<form name="form2" method="post"> 
  			<?php if($_POST[oculto]==""){$_POST[codigo]=selconsecutivo('calprocesos','id');}?>
-            <table class="inicio" >
+            <table class="inicio ancho" >
                 <tr>
-                    <td class="titulos" colspan="6">Crear Procesos</td>
-                    <td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+                    <td class="titulos" colspan="6" width="100%">Crear Procesos</td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
-                    <td class="saludo1" style="width:2cm;">C&oacute;digo:</td>
+                    <td class="saludo1" style="width:2cm;">Código:</td>
                     <td style="width:10%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:100%;" readonly/></td>
                     <td class="saludo1" style="width:2cm;">Nombre:</td>
                     <td colspan="3"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:100%;"/></td>
@@ -84,7 +86,7 @@
                 <tr>
                 	<td class="saludo1" style="width:2cm;">Prefijo:</td>
                     <td><input type="text" name="prefijo" id="prefijo" value="<?php echo $_POST[prefijo]?>"  maxlength="3" style="width:100%;"/></td>
-                    <td class="saludo1" style="width:2cm;">Clasificaci&oacute;n:</td>
+                    <td class="saludo1" style="width:2cm;">Clasificación:</td>
                    	<td style="width:20%;">
                         <select name="clasificacion" id="clasificacion" style="width:100%;">
                             <option value="">Seleccione...</option>
@@ -102,7 +104,7 @@
                     
                     <td class="saludo1" style="width:2cm;">Estado:</td>
                     <td> 
-                        <select name="estado" id="estado" onKeyUp="return tabular(event,this)" style="width:30%;" >
+                        <select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
                             <option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
                             <option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
                         </select>

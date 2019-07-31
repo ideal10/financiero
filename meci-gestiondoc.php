@@ -11,12 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+	 	<?php require "head.php"; ?>
     	<title>:: Spid - Meci Calidad</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    	<script type="text/javascript" src="css/programas.js"></script>
     	<script>
 			function mostrarg(_valor){document.getElementById("ventanamensaje1").style.visibility=_valor;}
     		function guardar()
@@ -32,7 +28,7 @@
 							{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 							else
 							{
-								despliegamodalm('visible','2','La Versión debe ser mayor a la Versión Anterior');
+								despliegamodalm('visible','2','La VersiÃ³n debe ser mayor a la VersiÃ³n Anterior');
 								document.form2.versionb.focus();document.form2.versionb.select();
 							}
 						}
@@ -40,7 +36,7 @@
 						{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 						else
 						{
-							despliegamodalm('visible','2','La Versión debe ser mayor a la Versión Anterior');
+							despliegamodalm('visible','2','La VersiÃ³n debe ser mayor a la VersiÃ³n Anterior');
 							document.form2.versiona.focus();document.form2.versiona.select();
 						}
 					 
@@ -139,7 +135,13 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
         	<tr>
-  				<td colspan="3" class="cinta"><a href="meci-gestiondoc.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" border="0" /></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="meci-gestiondocbusca.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-gestiondoc.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png"  border="0" /><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" /><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-gestiondocbusca.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" border="0" /><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaÃ±a</span></a>
+				</td>
 			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -237,10 +239,10 @@
 					$_POST[bres]="";
 				}
 			?>
-   			<table class="inicio" >
+   			<table class="inicio ancho" >
                 <tr>
-                    <td class="titulos" colspan="7">Crear Gesti&oacute;n Documental</td>
-                    <td class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
+                    <td class="titulos" colspan="7" width="100%">Crear Gesti&oacute;n Documental</td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
         		<tr>
         			<td class="saludo1" style="width:2cm;" >Proceso:</td>
@@ -309,11 +311,13 @@
                     <td><input type="text" id="codigoet" name="codigoet" style="width:100%" value="<?php echo $_POST[codigoet]?>"></td>
                 </tr>
       		</table>
-      		<table class="inicio"> 
+      		<table class="inicio ancho"> 
       			<tr><td class="titulos" colspan="9">Informaci&oacute;n Documento</td></tr> 
          		<tr>
                     <td class="saludo1">Fecha Aprobaci&oacute;n:</td>
-                    <td style="width:10%"><input type="date" name="fechapro" style="width:95%" value="<?php echo $_POST[fechapro]?>" ></td>
+					<td style="width:10%">
+						<input type="text" style="width:75%" name="fechapro" value="<?php echo $_POST[fechapro]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971541" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width: 25%;height: 30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971541');" title="Calendario" class="icobut"/>
+					</td>
                     <td class="saludo1" >Responsable:</td>
                     <td style="width:10%" ><input type="text" id="responsable" name="responsable" style="width:100%" onKeyPress="return solonumeros(event);" onKeyUp="return tabular(event,this)" onBlur="buscares(event)" value="<?php echo $_POST[responsable]?>" onClick="document.getElementById('responsable').focus(); document.getElementById('responsable').select();"></td>           
             		<td colspan="2"style="width:25%" >
@@ -393,7 +397,7 @@
 						fputs($ar,$_REQUEST['tcambios']);
 						fputs($ar,"\n");
 						fclose($ar);
-						echo"<script>despliegamodalm('visible','1','Se ha almacenado la Gestión de Documentos con Exito');</script>";
+						echo"<script>despliegamodalm('visible','1','Se ha almacenado la GestiÃ³n de Documentos con Exito');</script>";
 					}
 				}
 				if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) //archivos

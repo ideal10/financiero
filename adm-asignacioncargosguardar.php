@@ -12,13 +12,7 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <link rel="shortcut icon" href="favicon.ico"/>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type='text/javascript' src='funcioneshf.js'></script>
-        <script type='text/javascript' src='css/programas.js'></script>
+	 	<?php require "head.php"; ?>
         <script>
 			function guardar()
 			{
@@ -76,7 +70,13 @@
         	<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
     		<tr>
-  				<td colspan="3" class="cinta"><a onClick="location.href='adm-asignacioncargosguardar.php'" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a><a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a onClick="location.href='adm-asignacioncargosbuscar.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="<?php echo paginasnuevas("meci");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onClick="location.href='adm-asignacioncargosguardar.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png"/><span class="tiptext">Guardar</span></a>
+					<a onClick="location.href='adm-asignacioncargosbuscar.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
+					<a onClick="<?php echo paginasnuevas("meci");?>" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+				</td>
 			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -87,10 +87,10 @@
         </div>
 		<form name="form2" method="post" action="" >
         	<input type="hidden" name="valfocus" id="valfocus" value="0"/>
-            <table class="inicio" >
+            <table class="inicio ancho" >
       			<tr>
-       				<td class="titulos" colspan="5">:: Asignar Cargo a Funcionario</td>
-                  	<td class="cerrar" style='width:7%'><a onClick="location.href='meci-principal.php'">&nbsp;Cerrar</a></td>
+       				<td class="titulos" colspan="5" width="100%">:: Asignar Cargo a Funcionario</td>
+                  	<td class="boton02" onClick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
                		<td class="saludo1" >:&middot; Funcionario:</td>

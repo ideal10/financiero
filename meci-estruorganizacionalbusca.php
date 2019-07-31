@@ -8,12 +8,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html;" charset=ISO-8859-1 />
-        <meta http-equiv="X-UA-Compatible" content="IE=9"  />
+	 	<?php require "head.php"; ?>
         <title>:: Spid - Calidad</title>
-        <script type="text/javascript" src="css/programas.js"></script>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script>
 			function eliminar_arch(cod1,narch)
 			{
@@ -41,7 +37,13 @@
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("meci");?></tr>
           	<tr>
-          		<td colspan="3" class="cinta"><a href="meci-estruorganizacional.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+          		<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-estruorganizacional.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
+					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+					<a class="tooltip bottom mgbt" onClick="document.form2.submit();"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+				</td>
         	</tr>
 		</table>
 		<form name="form2" method="post" action="meci-estruorganizacionalbusca.php" enctype="multipart/form-data">
@@ -52,10 +54,10 @@
 				$_POST[oculto]="0";
 			}
 		?>
-        	<table class="inicio" >
+        	<table class="inicio ancho" >
 				<tr>
-                	<td class="titulos" colspan="4" style="width:95%">:: Buscar Estrucctura Organizacional </td>
-                	<td class="cerrar" style="width:5%"><a href="meci-principal.php">Cerrar</a></td>
+                	<td class="titulos" colspan="4" style="width:100%">:: Buscar Estrucctura Organizacional </td>
+                	<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
               	</tr>
               	<tr>
                 	<td style="width:9%" class="saludo1">Clase Proceso:</td>
@@ -70,7 +72,7 @@
         				</select>
                     </td>
                     <td class="saludo1" style="width:10%; <?php echo $_POST[ocublo];?>">Clase Normativa:</td>
-                    <td style="width:43%; <?php echo $_POST[ocublo];?>">
+                    <td style="<?php echo $_POST[ocublo];?>">
                         <select name="normativa" id="normativa" style="width:30%;" onChange="document.form2.submit();">
                         	<option value="" <?php if($_POST[normativa]=='') {echo "SELECTED";}?>>...</option>
                             <?php
@@ -229,7 +231,7 @@
 								if ($row[5]!="")
 								{
 									$bdescargar='<a href="informacion/marco_legal/'.$row[5].'" target="_blank" ><img src="imagenes/descargar.png" title="Descargar: '.$row[5].'" ></a><div class="upload" style="display:none"><input type="file" name="upload[]"/></div>';
-									$beliminar='<a href="#" onClick="eliminar_arch('.$row[0].',\''.$row[5].'\');"><img src="imagenes/cross.png" title="Eliminar Documento"></a>';
+									$beliminar='<a onClick="eliminar_arch('.$row[0].',\''.$row[5].'\');"><img src="imagenes/cross.png" title="Eliminar Documento"></a>';
 								}
 								else
 								{
