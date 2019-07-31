@@ -1,6 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <!--V 1.0 24/02/2015-->
 <?php
+	ini_set('max_execution_time',3600);
 	require"comun.inc";
 	require"funciones.inc";
 	require"validaciones.inc";
@@ -17,12 +18,12 @@
 		<title>:: Spid - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script>
-		$(window).load(function () {
-				$('#cargando').hide();
-			});
+		$(window).load(function () { $('#cargando').hide();});
 		function despliegamodal2(_valor,v,cuenta,saldo)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
@@ -82,6 +83,7 @@
 		<?php titlepag();?>
 	</head>
 	<body>
+		<div class="loading" id="divcarga"><span>Cargando...</span></div>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
@@ -101,6 +103,7 @@
          	</tr>
     	</table>
   		<form name="form2" action="cont-var_trimestral.php"  method="post" enctype="multipart/form-data" >
+		  	
  			<?php
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
  				if($_POST[reglas]==1){$chkchip=" checked";}
@@ -115,14 +118,13 @@
   					$_POST[nitentidad]=$row[0];
   					$_POST[entidad]=$row[1];
 					$_POST[codent]=$row[8];
- 				 }
+				}
+				if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 	 		?> 
             <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
             <input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST[pasos] ?>">
             <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo] ?>"> 
-			<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
-			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
-			</div>
+			
     		<table class="inicio" align="center"> 
       		<tr>
         		<td class="titulos" colspan="10">Variacion Trimestral</td>
@@ -301,7 +303,7 @@
 							</tr>";
     					$tam=$niveles[$_POST[nivel]-1];
 						$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
-						$sqlr2="select distinct cuenta,tipo from cuentas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
+						$sqlr2="select distinct cuenta,tipo from cuentasnicps where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
 						$rescta=mysql_query($sqlr2,$linkbd);
 						$i=0;
 						//echo $sqlr2;
@@ -328,20 +330,52 @@ $sqlr3="SELECT DISTINCT
           AND comprobante_cab.estado = 1
           AND (   comprobante_det.valdebito > 0
                OR comprobante_det.valcredito > 0)         
-          AND comprobante_det.tipo_comp = 7 
+          AND comprobante_det.tipo_comp = 102 
           AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
 		  		  AND comprobante_det.centrocosto like '%$_POST[cc]%'
 		  GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
    ORDER BY comprobante_det.cuenta";
    $res=mysql_query($sqlr3,$linkbd);
-  // echo $sqlr3;
 while ($row =mysql_fetch_row($res)) 
  {
   $pctasb["$row[0]"][0]=$row[0];
    $pctasb["$row[0]"][1]=$row[1];
  }
 //*******MOVIMIENTOS PREVIOS PERIODO
-$sqlr3="SELECT DISTINCT
+if($fechafa2>='2018-01-01')
+	{
+		$fecini='2018-01-01';
+		$sqlr3="SELECT DISTINCT
+		SUBSTR(comprobante_det.cuenta,1,$tam),
+		sum(comprobante_det.valdebito)-
+		sum(comprobante_det.valcredito)
+		FROM comprobante_det, comprobante_cab
+		WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+		AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+		AND comprobante_cab.estado = 1
+		AND (comprobante_det.valdebito > 0
+		OR comprobante_det.valcredito > 0)
+		AND comprobante_det.tipo_comp <> 100
+		AND comprobante_det.tipo_comp <> 101
+		AND comprobante_det.tipo_comp <> 103
+		AND comprobante_det.tipo_comp <> 102
+		AND comprobante_det.tipo_comp <> 104
+		AND comprobante_det.cuenta!=''
+		AND comprobante_det.tipo_comp <> 7  $critcons $critcons2
+		AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
+		AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
+		AND comprobante_det.centrocosto like '%$_POST[cc]%'
+		GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+		ORDER BY comprobante_det.cuenta";
+		$res=mysql_query($sqlr3,$linkbd);
+		//  sort($pctasb[]);
+		while ($row =mysql_fetch_row($res)) 
+		{
+			$pctasb["$row[0]"][0]=$row[0];
+			$pctasb["$row[0]"][1]+=$row[1]; 
+		} 
+	}
+/*$sqlr3="SELECT DISTINCT
           SUBSTR(comprobante_det.cuenta,1,$tam),
           sum(comprobante_det.valdebito)-
           sum(comprobante_det.valcredito)
@@ -351,7 +385,7 @@ $sqlr3="SELECT DISTINCT
           AND comprobante_cab.estado = 1
           AND (   comprobante_det.valdebito > 0
                OR comprobante_det.valcredito > 0)
-          AND comprobante_det.tipo_comp <> 7 
+          AND comprobante_det.tipo_comp <> 7  
 		   AND comprobante_cab.fecha BETWEEN '' AND '$fechafa2'
           AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
 		  AND comprobante_det.centrocosto like '%$_POST[cc]%'
@@ -364,7 +398,7 @@ while ($row =mysql_fetch_row($res))
  {
   $pctasb["$row[0]"][0]=$row[0];
   $pctasb["$row[0]"][1]+=$row[1]; 
- } 
+ } */
  
  //**** SALDO INICIAL ***
 $sqlr3="SELECT DISTINCT
@@ -446,7 +480,7 @@ while ($row =mysql_fetch_row($res))
 	if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0))
  	{
 	//echo "hola ".$pctasb[$k][2];
-	 $nomc=existecuenta($pctasb[$k][0]);	 
+	 $nomc=existecuentanicsp($pctasb[$k][0]);	 
 	 $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].")";
 	// $sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'".$pctasb[$k][0]."','".$nomc."',".$viva.",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.")";
 	 mysql_query($sqlr,$linkbd);
@@ -567,7 +601,9 @@ if ($_POST[vchip]==1)
 ?>
 	</div>
  <?php
-     }
+	
+	 }
+	 echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 	 if($_POST[gbalance]==1 && $_POST[gchip]!='1' )
 	  {
 		    $fechab=date('Y-m-d');
