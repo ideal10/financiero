@@ -10,11 +10,7 @@
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
+	 	<?php require "head.php"; ?>
 		<script>
 			function validar(){document.form2.submit();}
 			function buscaref(){document.form2.oculto.value=2;document.form2.submit();}
@@ -31,7 +27,6 @@
 				parent.despliegamodal2('hidden');
 			} 
 		</script> 
-		<?php titlepag();?>
 	</head>
 	<body>
 		<form name="form2" method="post">
@@ -43,18 +38,18 @@
 					$_POST[nummul]=0;
 				}
 			?>
- 			<table  class="inicio" style="width:99.4%;" >
+ 			<table  class="inicio ancho" style="width:99.4%;" >
       			<tr>
-              		<td class="titulos" colspan="4">:: Buscar Articulos</td>
-                    <td class="cerrar" style="width:10%;"><a onClick="parent.despliegamodal2('hidden');" href="#" >&nbsp;Cerrar</a></td>
+              		<td class="titulos" colspan="4" width="100%">:: Buscar Articulos</td>
+                    <td class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
                 </tr>
      			<tr>
                 	<td class="saludo1" style="width:2cm;">:: C&oacute;digo:</td>
-                    <td style="width:20%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo];?>" style="width:100%;"/></td>
+                    <td style="width:15%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo];?>" style="width:100%;"/></td>
         			<td class="saludo1" style="width:2cm;">:: Nombre:</td>
         			<td>
-                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:70%"/>&nbsp;
-                        <input type="button" name="Submit" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" onClick="document.form2.submit();"/>
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:65%"/>&nbsp;
+                        <em class="botonflecha" name="Submit" onClick="document.form2.submit();">Buscar</em>
                     </td>
  				</tr>
  			</table>

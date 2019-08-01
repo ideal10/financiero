@@ -11,13 +11,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
   	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<?php require "head.php"; ?>
 		<title>:: Spid - Calidad</title>
-       <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro){
 				var scrtop=$('#divdet').scrollTop();
@@ -101,7 +96,13 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>       
 			<tr>
-  				<td colspan="3" class="cinta"><a href="meci-anexos.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-anexos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
+					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png"/></a>
+					<a onClick="document.form2.submit()" class="tooltip bottom mgbt"><img src="imagenes/busca.png" border="0" /><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+				</td>
 			</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -156,14 +157,14 @@
 					$_POST[nocambioestado]="";
 				}
 			?>
-			<table  class="inicio" align="center">
+			<table  class="inicio ancho" align="center">
                 <tr>
                     <td class="titulos" colspan="2">:: Buscar Anexos </td>
-                    <td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
                 <tr><td colspan="2" class="titulos2" >:&middot; Por Descripci&oacute;n </td></tr>
               	<tr>
-                	<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
+                	<td style="width:3.5cm" class="saludo1">:. CÃ³digo o Nombre:</td>
                 	<td style="width:80%">
                     	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
                     	<input name="oculto" id="oculto" type="hidden" value="1"> 
@@ -214,9 +215,9 @@
 					echo "
 					<table class='inicio' align='center' width='80%'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='2' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
-                                <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+                                <select name='renumres' id='renumres' onChange='cambionum();'>
                                     <option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
                                     <option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
                                     <option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
@@ -226,12 +227,11 @@
                                 </select>
                             </td>
 						</tr>
-						<tr><td colspan='5'>Encontrados: $_POST[numtop]</td></tr>
-						<tr>
+						<tr><td colspan='4'>Encontrados: $_POST[numtop]</td></tr>
+						<tr class='centrartext'>
 							<td class='titulos2' style='width:5%;'>Codigo</td>
-							<td class='titulos2'>Nombre</td>
-							<td class='titulos2' colspan='2' style='width:6%;'>Estado</td>
-							<td class='titulos2' style='width:5%;'>Editar</td>
+							<td class='titulos2' width='90%'>Nombre</td>
+							<td class='titulos2'>Estado</td>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -239,9 +239,9 @@
  					while ($row =mysql_fetch_row($resp)) 
  					{
 						if($row[2]=='S')
-							{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
+							{$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
 						else
-							{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[0]]=1;}
+							{$coloracti="#C00";$_POST[lswitch1][$row[0]]=1;}
 						if($gidcta!=""){
 							if($gidcta==$row[0]){
 								$estilo='background-color:#FF9';
@@ -256,17 +256,10 @@
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro="'".$_POST[nombre]."'";
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-	 						<td>$row[0]</td>
-							<td>$row[1]</td>
-							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>";
-								echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>
-									</a>
-								</td>
+						echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+	 						<td class='centrartext icoop'>$row[0]</td>
+							<td class='icoop'>$row[1]</td>
+							<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:90%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
 							</tr>";
 						$con+=1;
 						$aux=$iter;

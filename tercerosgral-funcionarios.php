@@ -10,13 +10,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SieS</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/calendario.js"></script>
-        <script type="text/javascript" src="css/programas.js"></script>
+		 <title>:: Meci - Calidad</title>
+		 <?php require "head.php"; ?>
 		<script>
         function ponprefijo(pref,opc,objeto,nobjeto,nfoco)
 		{   
@@ -26,7 +21,6 @@
 			parent.despliegamodal2("hidden");
         } 
         </script> 
-		<?php titlepag();?>
 	</head>
 	<body>
 		<form name="form2" method="post">
@@ -34,16 +28,16 @@
 				if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}
           		$_POST[tobjeto]=$_GET[objeto];$_POST[tnobjeto]=$_GET[nobjeto];$_POST[tnfoco]=$_GET[nfoco];
          	 ?>
-			<table  class="inicio" style="width:99.4%;" >
+			<table  class="inicio ancho" style="width:99.4%;" >
       			<tr>
-                	<td class="titulos" colspan="2">:: Buscar Funcionario</td>
-                	<td class="cerrar" style="width:7%;"><a onClick="parent.despliegamodal2('hidden');">Cerrar</a></td>
+                	<td class="titulos" colspan="2" width='100%'>:: Buscar Funcionario</td>
+                	<td class="boton02" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
                 </tr>
       			<tr>
                 	<td class="saludo1" style="width:3.5cm;">Documento o Nombre:</td>
        				<td>
-                    	<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:50%;"/>
-                        <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:50%;"/>
+                        <em class="botonflecha" name="bboton" onClick="limbusquedas();" >Buscar</em>
                 	</td>
        			</tr>                       
     		</table> 

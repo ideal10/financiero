@@ -16,12 +16,8 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+	 	<?php require "head.php"; ?>
 		<title>:: Spid - Calidad</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function guardar()
 			{
@@ -44,12 +40,12 @@
 					document.getElementById('oculto').value='7';
 					document.form2.submit();
 				}
-			 	else {despliegamodalm('visible','2','Falta información para poder Agregar Detalle de la Variable del Plan de Acción');}
+			 	else {despliegamodalm('visible','2','Falta informaciÃ³n para poder Agregar Detalle de la Variable del Plan de AcciÃ³n');}
 			}
 			function eliminar(variable)
 			{
 				document.getElementById('elimina').value=variable;
-				despliegamodalm('visible','4','Esta Seguro de Eliminar el Detalle de la Variable del Plan de Acción','2');
+				despliegamodalm('visible','4','Esta Seguro de Eliminar el Detalle de la Variable del Plan de AcciÃ³n','2');
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -70,7 +66,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "meci-editavaraccion.php?idproceso="+document.getElementById('codigo').value;}
+			function funcionmensaje(){document.location.href = "meci-buscavaraccion.php?idproceso="+document.getElementById('codigo').value;}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -85,11 +81,9 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar este Detalle de la Variable del Plan de Acción','3');}
-				else{despliegamodalm('visible','4','Desea Desactivar este Detalle de la Variable del Plan de Acción','4');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar este Detalle de la Variable del Plan de AcciÃ³n','3');}
+				else{despliegamodalm('visible','4','Desea Desactivar este Detalle de la Variable del Plan de AcciÃ³n','4');}
 			}
-		</script>
-		<script>
 			function adelante(scrtop, numpag, limreg, filtro, next){
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('codigo').value;
@@ -119,7 +113,6 @@
 				location.href="meci-buscavaraccion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -133,7 +126,14 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>
         	<tr>
-  				<td colspan="3" class="cinta"><a href="meci-varaccion.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="meci-buscavaraccion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-varaccion.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" /><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-buscavaraccion.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png"><span class="tiptext">AtrÃ¡s</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaÃ±a</span></a>
+				</td>
 			</tr>
       	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -226,17 +226,29 @@
 			$row=mysql_fetch_row($resp);
 			$prev="'".$row[0]."'";
 			?>
- 			<table class="inicio" >
+ 			<table class="inicio ancho" >
    				<tr>
-     				  <td class="titulos" colspan="6">Editar Variable Plan Acci&oacute;n</td>
-                    <td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+     				  <td class="titulos" colspan="6" width="100%">Editar Variable Plan AcciÃ³n</td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
              	</tr>
    				 <tr>
-                    <td class="saludo1" style="width:1.5cm">C&oacute;digo:</td>
+                    <td class="saludo1" style="width:1.5cm">CÃ³digo:</td>
                     <td style="width:7%;">
-	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:35%" readonly/>
-	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+                    	<input type="text" class="centrartext" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:35%" readonly/>
+	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<script>
+							document.addEventListener("keydown", function(event) {
+								console.log(event);
+								if (event.keyCode==37) {
+									atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>);
+								}
+								else if(event.keyCode==39)
+								{
+									adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>);
+								}
+							});
+						</script>
 						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
 						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
@@ -252,8 +264,8 @@
                     </td>
                 </tr>
    			</table>
-			<table class="inicio" >
- 				<tr><td class="titulos" colspan="6">Agregar Detalles Variable Plan Acci&oacute;n</td></tr>
+			<table class="inicio ancho" >
+ 				<tr><td class="titulos" colspan="6">Agregar Detalles Variable Plan AcciÃ³n</td></tr>
  				 <tr>
                     <td class="saludo1" style="width:1.5cm">Id:</td>
                     <td style="width:7%;"><input type="text" name="iddet" id="iddet" value="<?php echo $_POST[iddet];?>" style="width:60%"></td>
@@ -265,7 +277,7 @@
                             <option value="N" <?php if($_POST[adjuntodet]=='N') echo "SELECTED"; ?>>NO</option>
                             <option value="S" <?php if($_POST[adjuntodet]=='S') echo "SELECTED"; ?>>SI</option>
                         </select>&nbsp; 
-                        <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
+                        <em class="botonflecha" name="agregar" id="agregar" onClick="agregardetalle()" >Agregar</em>
                  	</td>
                 </tr>
  			</table>     
@@ -275,12 +287,12 @@
             <input type='hidden' name='elimina' id='elimina' value="<?php echo $_POST[elimina];?>">
             <div class="subpantalla" style="height:59.5%; width:99.6%; overflow-x:hidden;">
  				<table class="inicio" >
-   					<tr><td class="titulos" colspan="5">Detalle Variables Plan de Acci&oacute;n</td></tr>
-					<tr>
+   					<tr><td class="titulos" colspan="5">Detalle Variables Plan de AcciÃ³n</td></tr>
+					<tr class="centrartext">
 						<td class="titulos2">No</td>
                         <td class="titulos2">Nombre Variable</td>
                         <td class="titulos2">Archivo Adjunto Obligatorio</td>
-                        <td class='titulos2' colspan='2' style="width:5%;">ESTADO</td>
+                        <td class='titulos2' style="width:7%;">ESTADO</td>
    					</tr>    
    					<?php 
 						if ($_POST[oculto]=='3')
@@ -322,14 +334,14 @@
 							echo "
 							<input type='hidden' class='inpnovisibles' name='estadosub[]' value='".$_POST[estadosub][$x]."'>
 							<tr class='$iter'>
-								<td style='width:5%;'><input class='inpnovisibles' type='text' name='dids[]' value='".$_POST[dids][$x]."'  style='width:100%;text-transform:uppercase' readonly></td>
+								<td style='width:5%;'><input class='inpnovisibles centrartext' type='text' name='dids[]' value='".$_POST[dids][$x]."'  style='width:100%;text-transform:uppercase' readonly></td>
 								<td><input class='inpnovisibles' type='text' name='dnvars[]' value='".$_POST[dnvars][$x]."' style='width:100%;text-transform:uppercase' readonly></td>
-								<td style='width:5%;'><input class='inpnovisibles' type='text' name='dadjs[]' value='".$_POST[dadjs][$x]."' style='width:100%;text-transform:uppercase' readonly></td>";
+								<td style='width:14%;'><input class='inpnovisibles centrartext' type='text' name='dadjs[]' value='".$_POST[dadjs][$x]."' style='width:100%;text-transform:uppercase' readonly></td>";
 							if ($_POST[estadosub][$x]!="T")
                             {
-                                if($_POST[estadosub][$x]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$_POST[dids][$x]]=0;}
-                                else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$_POST[dids][$x]]=1;}
-                                echo"<td style='text-align:center;'><img $imgsem style='width:20px'/></td><td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$_POST[dids][$x]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$_POST[dids][$x]."\",\"".$_POST[lswitch1][$_POST[dids][$x]]."\")' $abilitado /></td></tr>";
+                                if($_POST[estadosub][$x]=='S'){$coloracti="#0F0";$_POST[lswitch1][$_POST[dids][$x]]=0;}
+                                else{$coloracti="#C00";$_POST[lswitch1][$_POST[dids][$x]]=1;}
+                                echo"<td class='centrartext'><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$_POST[dids][$x]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$_POST[dids][$x]."\",\"".$_POST[lswitch1][$_POST[dids][$x]]."\")' $abilitado /></td></tr>";
                             }
                             else {echo"<td colspan='2' style='text-align:center;'><a href='#' onclick='eliminar($x);'><img src='imagenes/del.png'></a></td></tr>";}
 							$aux=$iter;
@@ -357,7 +369,7 @@
 						}
 						echo"
 						<script>
-							despliegamodalm('visible','3','Se Modifico la Variable del Plan de Acción con Exito');
+							despliegamodalm('visible','3','Se Modifico la Variable del Plan de Acciï¿½n con Exito');
 						</script>";
 		  			}
 				}

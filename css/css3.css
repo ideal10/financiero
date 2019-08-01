@@ -224,7 +224,7 @@ div.upload input
 	height:25px;
  	opacity: 0.8;
  	border: 1px solid #eee;
-	transition: all 0.5s ease;
+	/* transition: all 0.5s ease; */
  	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
 }
 .mgbt:hover 
@@ -271,7 +271,7 @@ div.upload input
 .icoop
 {
 	height:20px;
-	width:20px;
+	/* width:20px; */
 	cursor:pointer;
 	opacity: 0.8;
 	transition: all 0.5s ease;
@@ -3618,10 +3618,11 @@ input[type='date'][readonly]
 }
 /* CENTRAR TEXTO */
 .centrartext {
-	text-align:center;
+	text-align:center !important;
 }
 
 .botonflecha {
+	top: -3px;
 	background-color:#3bb3e0;
 	font-family: 'Open Sans', sans-serif;
 	font-size:12px;

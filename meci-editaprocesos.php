@@ -16,18 +16,14 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    	<?php require "head.php";?>
 		<title>:: Spid - Calidad</title>
-       <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
 				var validacion02=document.getElementById('prefijo').value;
-				if (document.getElementById('codigo').value !='' && validacion01.trim()!='' && validacion02.trim()!='' && document.getElementById('clasificacion').value !="") {despliegamodalm('visible','4','Esta Seguro de Guardar la Modificaci�n','1');}
+				if (document.getElementById('codigo').value !='' && validacion01.trim()!='' && validacion02.trim()!='' && document.getElementById('clasificacion').value !="") {despliegamodalm('visible','4','Esta Seguro de Guardar la Modificación','1');}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
  			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -41,7 +37,7 @@
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -98,7 +94,14 @@
     		<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("meci");?></tr>
         	<tr>
-  				<td colspan="3" class="cinta"><a href="meci-procesos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="meci-buscaprocesos.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+  				<td colspan="3" class="cinta">
+					<a onclick="location.href='meci-procesos.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" title=""/><span class="tiptext">Nuevo</span></a>
+					<a onClick="guardar()" class="tooltip bottom mgbt"><img src="imagenes/guarda.png" title="" /><span class="tiptext">Guardar</span></a>
+					<a onclick="location.href='meci-buscaprocesos.php'" class="tooltip bottom mgbt"><img src="imagenes/busca.png" title=""/><span class="tiptext">Buscar</span></a>
+					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png" title=""><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="tooltip bottom mgbt"><img src="imagenes/iratras.png" title=""><span class="tiptext">Atrás</span></a>
+				</td>
 			</tr>
     	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -156,17 +159,31 @@
 			$row=mysql_fetch_row($resp);
 			$prev="'".$row[0]."'";
  		?>
-   		<table class="inicio" >
+   		<table class="inicio ancho" >
    			<tr>
-                    <td class="titulos" colspan="6">Editar Procesos</td>
-                    <td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
+                    <td class="titulos" colspan="6" width="100%">Editar Procesos</td>
+                    <td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
-                    <td class="saludo1" style="width:2cm;">C&oacute;digo:</td>
+                    <td class="saludo1" style="width:2cm;">Código:</td>
                     <td style="width:10%;">
-	        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:35%;" readonly/>
-	    	            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+                    	<input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" style="width:35%;" class="centrartext" readonly/>
+	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<script>
+							document.addEventListener("keydown", function(event) 
+							{
+								//console.log(event);
+								if (event.keyCode==37) 
+								{
+									atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>);
+								}
+								else if(event.keyCode==39)
+								{
+									adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>);
+								}
+							});
+						</script>
 						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
 						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
@@ -195,7 +212,7 @@
                     
                     <td class="saludo1" style="width:2cm;">Estado:</td>
                     <td> 
-                        <select name="estado" id="estado" onKeyUp="return tabular(event,this)" style="width:30%;" >
+                        <select name="estado" id="estado" onKeyUp="return tabular(event,this)" >
                             <option value="S" <?php if($_POST[estado]=='S') echo "SELECTED"; ?>>Activo</option>
                             <option value="N" <?php if($_POST[estado]=='N') echo "SELECTED"; ?>>Inactivo</option>
                         </select>

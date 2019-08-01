@@ -11,38 +11,33 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-    	<title>:: Spid - Meci Calidad</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
-    	<script>
+	 	<?php require "head.php"; ?>
+		<title>:: Spid - Calidad</title>
+		<script>
+			function verUltimaPos(idcta, filas, filtro){
+				var scrtop=$('#divdet').scrollTop();
+				var altura=$('#divdet').height();
+				var numpag=$('#nummul').val();
+				var limreg=$('#numres').val();
+				if((numpag<=0)||(numpag==""))
+					numpag=0;
+				if((limreg==0)||(limreg==""))
+					limreg=10;
+				numpag++;
+				location.href="meci-gestiondocedita.php?idproceso="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+			}
 			function eliminar_arch(cod1,narch,nombredel)
 			{
-				if (confirm("Esta Seguro de Eliminar la plantilla de la Clase de Contrato "+nombredel.toUpperCase()))
-				{
-					document.getElementById('idclase').value=cod1;
-					document.getElementById('archdel').value=narch;
-					document.getElementById('nomdel').value=nombredel;
-					document.getElementById('ocudelplan').value="1";
-					document.form2.submit();
-				}
-			}
-			function guardar()
-			{
-				if (document.form2.documento.value!='')
-				{
-					if (confirm("Esta Seguro de Guardar")){document.form2.oculto.value=2;document.form2.submit();}
-				}
-				else{alert('Faltan datos para completar el registro');}
+				despliegamodalm('visible','4','Esta Seguro de Eliminar la plantilla de la Clase de Contrato '+nombredel.toUpperCase(),'3');
+				document.getElementById('idclase').value=cod1;
+				document.getElementById('archdel').value=narch;
+				document.getElementById('nomdel').value=nombredel;
 			}
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea Desactivar este Tipo de Documento','1');}
-				else{despliegamodalm('visible','4','Desea Activar este Tipo de Documento','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea Activar este Tipo de Documento','1');}
+				else{despliegamodalm('visible','4','Desea Desactivar este Tipo de Documento','2');}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -71,6 +66,7 @@
 					{
 						case "1":	document.form2.cambioestado.value="1";break;
 						case "2":	document.form2.cambioestado.value="0";break;
+						case "3":	document.getElementById('ocudelplan').value="1";break;
 					}
 				}
 				else
@@ -79,38 +75,70 @@
 					{
 						case "1":	document.form2.nocambioestado.value="1";break;
 						case "2":	document.form2.nocambioestado.value="0";break;
+						case "3":   document.getElementById('ocudelplan').value="2";break;
 					}
 				}
 				document.form2.submit();
 			}
-    	</script>
-    	<?php titlepag();?>
+		</script>
+		<?php
+		$scrtop=$_GET['scrtop'];
+		if($scrtop=="") $scrtop=0;
+		echo"<script>
+			window.onload=function(){
+				$('#divdet').scrollTop(".$scrtop.")
+			}
+		</script>";
+		$gidcta="'".$_GET['idcta']."'";
+		if(isset($_GET['filtro']))
+			$_POST[nombre]=$_GET['filtro'];
+		?>
 	</head>
 	<body>
-    	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-    	<span id="todastablas2"></span>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
 		<table>
 			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
-        	<tr>
-  				<td colspan="3" class="cinta"><a href="meci-gestiondoc.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a><a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a><a href="#" class="mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+			<tr>
+  				<td colspan="3" class="cinta">
+					<a href="meci-gestiondoc.php" class="tooltip bottom mgbt"><img src="imagenes/add.png"/><span class="tiptext">Nuevo</span></a>
+					<a class="tooltip bottom mgbt"><img src="imagenes/guarda.png"  /></a>
+					<a onClick="document.form2.submit()" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
+					<a class="tooltip bottom mgbt" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+				</td>
 			</tr>
 		</table>	
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
+		<?php
+		if($_GET[numpag]!=""){
+			$oculto=$_POST[oculto];
+			if($oculto!=2){
+				$_POST[numres]=$_GET[limreg];
+				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
+				$_POST[nummul]=$_GET[numpag]-1;
+			}
+		}
+		else{
+			if($_POST[nummul]==""){
+				$_POST[numres]=10;
+				$_POST[numpos]=0;
+				$_POST[nummul]=0;
+			}
+		}
+		?>
  		<form name="form2" method="post" action="meci-gestiondocbusca.php" enctype="multipart/form-data">
-        	<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>"/>
-          	<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
-            <?php
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>"/>
+		  	<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>"/>
+			<?php
 				if($_POST[oculto]=="")
 				{
-					$_POST[numpos]=0;
-					$_POST[numres]=10;
-					$_POST[nummul]=0;
 					$_POST[cambioestado]="";
 					$_POST[nocambioestado]="";
 				}
@@ -137,38 +165,35 @@
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 			?>
-			<table  class="inicio" align="center" >
-      			<tr>
-        			<td class="titulos" colspan="4">:: Buscar Gesti&oacute;n Documental </td>
-        			<td class="cerrar" style="width:7%;"><a href="meci-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr>
-        			<td class="saludo1" style="width:5%">Proceso:</td>
-       				<td style="width:30%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>"/></td>
-        			<td class="saludo1" style="width:13%">C&oacute;digo SPID:</td>
-        			<td><input type="text" name="documento" id="documento" value="<?php echo $_POST[documento];?>"  maxlength="16"/></td>
-       			</tr>                       
-    		</table>
-            <input name="oculto" id='oculto' type="hidden" value="1">
-            <input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel]?>">
-            <input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel]?>">
-            <input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel]?>">
-            <input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel]?>">
-            <input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>">
-            <input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan]?>">
-            <input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador]?>">
-            <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>"/>
-         	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+			<table  class="inicio ancho" align="center" >
+	  			<tr>
+					<td class="titulos" colspan="4" width='100%'>:: Buscar Gesti&oacute;n Documental </td>
+					<td class="boton02" onclick="location.href='meci-principal.php'">Cerrar</td>
+	  			</tr>
+	  			<tr>
+					<td class="saludo1" style="width:5%">Proceso:</td>
+	   				<td style="width:30%"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>"/></td>
+					<td class="saludo1" style="width:13%">C&oacute;digo SPID:</td>
+					<td><input type="text" name="documento" id="documento" value="<?php echo $_POST[documento];?>"  maxlength="16"/></td>
+	   			</tr>                       
+			</table>
+			<input name="oculto" id='oculto' type="hidden" value="1">
+			<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel]?>">
+			<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel]?>">
+			<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel]?>">
+			<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel]?>">
+			<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase]?>">
+			<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan]?>">
+			<input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador]?>">
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>"/>
+		 	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
+	   		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
+		 	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
    			<div class="subpantallac5" style="height:68%; width:99.6%; overflow-x:hidden;">
 				<?php
 					if($_POST['ocudelplan']=="1")//Eliminar Archivos
 					{
 						$sqlr="UPDATE callistadoc SET nomarchivo='' WHERE id='$_POST[idclase]'";
-						echo $sqlr;
-						//mysql_query($sqlr,$linkbd);
-						//unlink("informacion/calidad_documental/documentos/".$_POST[archdel]);
 						echo "<script>document.form2.ocudelplan.value='2';</script>";
 					}
 					if (is_uploaded_file($_FILES['upload']['tmp_name'][$_POST[contador]])) //Cargar Archivo
@@ -224,7 +249,7 @@
 					echo "
 						<table class='inicio' align='center' width='80%'>
 							<tr>
-								<td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
@@ -236,7 +261,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td colspan='7'>Encontrados: $_POST[numtop]</td>
+								<td colspan='5'>Encontrados: $_POST[numtop]</td>
 							</tr>
 							<tr>
 								<td class='titulos2' style='width:10%'>C&oacute;digo SPID</td>
@@ -246,11 +271,11 @@
 								<td class='titulos2' style='width:20%'>Titulo</td>
 								<td class='titulos2' style='width:5%;text-align:center;' colspan='4'>Plantilla</td>
 								<td class='titulos2' style='width:3%'>Versi&oacute;n</td>
-								<td class='titulos2' colspan='2' style='width:6%'>Estado</td>
-								<td class='titulos2' style='width:5%'>Editar</td>
+								<td class='titulos2' style='width:6%'>Estado</td>
 							</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$filas=1;
 					while ($row =mysql_fetch_row($resp)) 
 					{
 						$sqlr2="SELECT nombre FROM calprocesos WHERE id='$row[1]'";
@@ -265,8 +290,24 @@
 						$res2=mysql_query($sqlr2,$linkbd);
 						$row2 = mysql_fetch_row($res2);
 						$politicas=$row2[0];
-						if($row[8]=='S') {$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[4]]=0;}
-						else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[4]]=1;}
+
+						if($row[8]=='S') {$coloracti="#0F0";$_POST[lswitch1][$row[4]]=0;}
+						else {$coloracti="#C00";$_POST[lswitch1][$row[4]]=1;}
+
+						if($gidcta!="")
+						{
+							if($gidcta=="'".$row[4]."'"){
+								$estilo='background-color:#FF9';
+							}
+							else{
+								$estilo="";
+							}
+						}
+						else
+						{
+							$estilo="";
+						}
+
 						if ($row[15]!="")
 						{
 							$bdescargar="<a href='informacion/calidad_documental/documentos/$row[15]' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a>";
@@ -284,27 +325,31 @@
 						$contad++;
 						if($politicas==""){$nombredel="$procesos\\n$documentos";}
 						else{$nombredel="$procesos\\n$politicas";}
+
+						$idcta="'".$row[4]."'";
+						$numfil="'".$filas."'";
+						$filtro="'".$_POST[nombre]."'";
+						
 						echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>
 								
-								<td>$row[4]</td>
-								<td>$procesos</td>
-								<td>$documentos</td>
-								<td>$politicas</td>
-								<td>$row[6]</td>
+								<td class='icoop'>$row[4]</td>
+								<td class='icoop'>$procesos</td>
+								<td class='icoop'>$documentos</td>
+								<td class='icoop'>$politicas</td>
+								<td class='icoop'>$row[6]</td>
 								<td style='text-align:center;'>$bdescargar</td>
 								<td style='text-align:center;'>$bcargar</td>
 								<td style='text-align:center;'>$beliminar</td>
 								<td style='text-align:center;'>$enrepara</td>
 								<td style='text-align:center;'>$row[11]</td>
-								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-								<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[4]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[4]\",\"".$_POST[lswitch1][$row[4]]."\")' /></td>
-								<td style='text-align:center;'><a href='meci-gestiondocedita.php?idproceso=$row[4]'><img src='imagenes/b_edit.png'></a></td>
+								<td class='centrartext'><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[4]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[4]\",\"".$_POST[lswitch1][$row[4]]."\")' /></td>
 							</tr>";
 						 $con+=1;
 						 $aux=$iter;
 						 $iter=$iter2;
 						 $iter2=$aux;
+						 $filas++;
 					 }
 					echo"
 						</table>
@@ -329,7 +374,7 @@
 						</table>";
 				?>
 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
-        </form>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+		</form>
 	</body>
 </html>

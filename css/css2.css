@@ -561,7 +561,7 @@ padding-left:3px;
 }
 .titulos
 {
-	text-align:justify;
+	/* text-align:justify; */
 	background-color:#39C;
 	font-family:Verdana, Arial, Helvetica, sans-serif;
 	font-size:11px;

@@ -481,7 +481,7 @@ $cont=$cont+1;
 	  <div class="subpantallac">
 	   <table class="inicio">
 	   <tr><td colspan="8" class="titulos">Detalle Traslados</td></tr>                  
-		<tr><td class="titulos2">Banco</td><td class="titulos2">N° Transacci&oacute;n</td>
+		<tr><td class="titulos2">Banco</td><td class="titulos2">Nï¿½ Transacci&oacute;n</td>
 		<td class="titulos2">CC-1</td>
 		<td class="titulos2">Cuenta Bancaria 1 </td>
 		<td class="titulos2">CC-2</td>
@@ -641,10 +641,8 @@ $totalpagar= $_POST[totalc];
 	    //**** consignacion  BANCARIA*****
 	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('10 $_POST[idcomp]','".$_POST[dbancos][$x]."','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Traslado ".$_POST[dconsig][$x]." ".$_POST[dnbancos][$x]."','',$debito,$credito,'$estadoc','".$vigusu."')";
 	mysql_query($sqlr,$linkbd);
-	echo $sqlr;
 	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('10 $_POST[idcomp]','".$_POST[cuentatraslado]."','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Traslado ".$_POST[dconsig][$x]." ".$_POST[dnbancos][$x]."','',$credito,$debito,'$estadoc','".$vigusu."')";
 	mysql_query($sqlr,$linkbd);
-	echo $sqlr;
 	 }	
 	}
 	//************ insercion de cabecera TRASLADOS ************
@@ -668,9 +666,9 @@ $totalpagar= $_POST[totalc];
 
 	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);
