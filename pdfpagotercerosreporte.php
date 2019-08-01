@@ -58,7 +58,7 @@
 			$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
 			$this->SetY(35);
 			$this->Cell(162);
-			$this->Cell(35,5,'VIGENCIA: '.$_POST[vigencia],0,0,'L');
+			$this->Cell(35,5,'VIGENCIA: '.$_POST[vigencias],0,0,'L');
 			$this->SetY(27);
 			$this->Cell(50.2);
 			$this->MultiCell(105.7,4,'',0,'L');		
