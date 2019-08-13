@@ -563,7 +563,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
     	  	</tr>
     	  	<?php if ($_POST[modorec]!='banco'){echo"<tr style='height:20;'><tr>";}?>
 		</table>
-    	<div class="subpantallac7" style="height:45%">
+    	<div class="subpantallac7" style="height:40%">
 	    	<?php 
 		 	if($_POST[encontro]=='1'){
 		 	//echo "trr".$_POST[tiporec];
@@ -1835,7 +1835,7 @@ if($_POST[oculto]=='2')
 								else {$_POST[descuenbombe]=$row[3]*($row[13]/100);}
 							}
 							else{$_POST[descuenbombe]=0;}
-							$industria=round($row[1]-$_POST[descuenindus]-$row[4],-3);
+							$industria=round($row[1]-$_POST[descuenindus]-$row[4]-$row[18],-3);
 							$avisos=round($row[2]-$_POST[descuenaviso],-3);
 							$bomberil=round($row[3]-$_POST[descuenbombe],-3);
 							$retenciones=$row[4];
