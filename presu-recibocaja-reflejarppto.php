@@ -264,7 +264,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					while($row = mysql_fetch_row($res)){
 						$vigencias.=($row[0]."-");
 					}
-					$vigencias=("Años liquidados: ".substr($vigencias,0,-1));
+					$vigencias=("Aï¿½os liquidados: ".substr($vigencias,0,-1));
 					$sql="select * from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[idrecaudo] and estado<>'N' ";
 					//OBTENER CUOTA ACTUAL
 					$sqlr = "SELECT FIND_IN_SET($_POST[idcomp],recibo) as cuota FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
@@ -563,7 +563,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
     	  	</tr>
     	  	<?php if ($_POST[modorec]!='banco'){echo"<tr style='height:20;'><tr>";}?>
 		</table>
-    	<div class="subpantallac7">
+    	<div class="subpantallac7" style="height:45%">
 	    	<?php 
 		 	if($_POST[encontro]=='1'){
 		 	//echo "trr".$_POST[tiporec];
@@ -1748,9 +1748,9 @@ if($_POST[oculto]=='2')
 		   
 					if (!mysql_query($sqlr,$linkbd))	
 					{
-	 					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 						//	 $e =mysql_error($respquery);
-	 					echo "Ocurrió el siguiente problema:<br>";
+	 					echo "Ocurriï¿½ el siguiente problema:<br>";
   	 					//echo htmlentities($e['message']);
   	 					echo "<pre>";
      					///echo htmlentities($e['sqltext']);
@@ -1835,7 +1835,7 @@ if($_POST[oculto]=='2')
 								else {$_POST[descuenbombe]=$row[3]*($row[13]/100);}
 							}
 							else{$_POST[descuenbombe]=0;}
-							$industria=round($row[1]-$_POST[descuenindus],-3);
+							$industria=round($row[1]-$_POST[descuenindus]-$row[4],-3);
 							$avisos=round($row[2]-$_POST[descuenaviso],-3);
 							$bomberil=round($row[3]-$_POST[descuenbombe],-3);
 							$retenciones=$row[4];
@@ -1905,6 +1905,7 @@ if($_POST[oculto]=='2')
 										$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$avisos WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 										mysql_query($sqlr,$linkbd);
 										$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc,$avisos,'".$vigusu."')";
+										//echo "<br> avisos: ".$sqlr;
 										mysql_query($sqlr,$linkbd);	
 										if($row[6]!="")
 										{
@@ -1934,6 +1935,7 @@ if($_POST[oculto]=='2')
 													$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$bomberil WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 													mysql_query($sqlr,$linkbd);
 													$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]','$concecc', '$bomberil','$vigusu')";
+													//echo "<br> bomberil: ".$sqlr;
 													mysql_query($sqlr,$linkbd);	
 													if($row[6]!="")
 													{
@@ -1968,6 +1970,7 @@ if($_POST[oculto]=='2')
 														$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$bominteres WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 														mysql_query($sqlr,$linkbd);
 														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]', '$concecc','$bominteres','$vigusu')";
+														//echo "<br> intereses bomberil: ".$sqlr;
 														mysql_query($sqlr,$linkbd);	
 														if($row[6]!="")
 														{
@@ -1996,13 +1999,13 @@ if($_POST[oculto]=='2')
 													{				 
 														$valordeb=0;
 														$valorcred=$antivigact;					
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','ANTICIPO VIGENCIA ACTUAL $_POST[ageliquida]', '',0,$valorcred,'1','$_POST[vigencia]')";
-														mysql_query($sqlr,$linkbd);	 
+														//$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','ANTICIPO VIGENCIA ACTUAL $_POST[ageliquida]', '',0,$valorcred,'1','$_POST[vigencia]')";
+														//mysql_query($sqlr,$linkbd);	 
 														//********** CAJA O BANCO
 														$valordeb=$antivigact;
 														$valorcred=0;
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','ANTICIPO VIGENCIA ACTUAL $_POST[modorec]','', '$valordeb',0,'1','$_POST[vigencia]')";
-														mysql_query($sqlr,$linkbd);											
+														//$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','ANTICIPO VIGENCIA ACTUAL $_POST[modorec]','', '$valordeb',0,'1','$_POST[vigencia]')";
+														//mysql_query($sqlr,$linkbd);											
 													}
 												}						
 											}
@@ -2025,8 +2028,8 @@ if($_POST[oculto]=='2')
 													{				 
 														$valorcred=0;
 														$valordeb=$antivigant;					
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','ANTICIPO VIGENCIA ANTERIOR $_POST[ageliquida]', '',$valordeb,$valorcred,'1','$_POST[vigencia]')";
-														mysql_query($sqlr,$linkbd);	 
+														//$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','ANTICIPO VIGENCIA ANTERIOR $_POST[ageliquida]', '',$valordeb,$valorcred,'1','$_POST[vigencia]')";
+														//mysql_query($sqlr,$linkbd);	 
 														//********** CAJA O BANCO									
 													}
 												}						
