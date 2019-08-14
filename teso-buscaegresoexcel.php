@@ -55,7 +55,7 @@ while ($row =mysql_fetch_row($resp))
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[3]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[4]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[7]);
+    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[7]));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[10]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[2]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$est);
