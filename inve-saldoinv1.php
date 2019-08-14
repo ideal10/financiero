@@ -46,7 +46,14 @@
 					}
 				}
 			}
-
+            function crearexcel()
+			{
+				document.form2.action="inve-saldoinvexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 			function respuestaconsulta(pregunta){
 				switch(pregunta){
 					case "1"://Eliminar Archivo Adjunto de la lista
@@ -75,7 +82,7 @@
 		    <tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>	 
 		    <tr><?php menu_desplegable("inve");?></tr>
           	<tr>
-          		<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt" /><img src="imagenes/buscad.png" title="Buscar" class="mgbt" /><a href="#" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" href="	" target="_blank"><img src="imagenes/print.png"></a><a class="mgbt"><img src="imagenes/excel.png"></a></td>
+          		<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt" /><img src="imagenes/buscad.png" title="Buscar" class="mgbt" /><a href="#" class="mgbt" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" target="_blank"><img src="imagenes/print.png"></a><a class="mgbt"><img src="imagenes/excel.png" title="Excell" onclick="crearexcel()" class="mgbt"></a></td>
         	</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -185,7 +192,14 @@
 											<td>$unprinart</td>
 											<td>ALMACEN GENERAL</td>
 											<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
-										</tr>";
+                                        </tr>";
+                                        echo "<tr>
+                                                <td><input class='inpnovisibles' name='codUNSPSC[]' value='".$codUNSPSC."' type='hidden'  style='width:100%' readonly></td>
+                                                <td><input class='inpnovisibles' name='codart[]' value='".$codart."' type='hidden'  style='width:100%' readonly></td>      
+                                                <td><input class='inpnovisibles' name='nombreArt[]' value='".$row[1]."' type='hidden'  style='width:100%' readonly></td>      
+                                                <td><input class='inpnovisibles' name='unprinart[]' value='".$unprinart."' type='hidden'  style='width:100%' readonly></td>      
+                                                <td><input class='inpnovisibles' name='disponible[]' value='".$disponible."' type='hidden'  style='width:100%' readonly></td>           
+                                        </tr>";
 										$aux=$co;
 										$co=$co2;
 										$co2=$aux;
