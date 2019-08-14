@@ -1,4 +1,3 @@
-<!--V 1.0 24/02/2015-->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -29,10 +28,7 @@ function mostrar()
 {	
 	if (document.getElementById("cuerpo1").style.visibility == 'visible'){document.getElementById("cuerpo1").style.visibility= 'hidden';}
 	else{document.getElementById("cuerpo1").style.visibility= 'visible';}  
- 	// style="visibility:visible"
-  	//alert('mostrar');
-}	//----------------------------------------------------------------------
-//************* genera reporte ************
+}
 function guardar()
 {
 	if(document.form2.periodo.value!='')
@@ -119,7 +115,7 @@ function buscaract()
 			<a href="acti-reporteactivos.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 			<a href="#" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-			<a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST[clasificacion]."&tipo=".$_POST[tipo]."&grupo=".$_POST[grupo]; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a>
+			<a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST[clasificacion]."&tipo=".$_POST[tipo]."&grupo=".$_POST[grupo]."&fecha1=".$_POST[fecha1]."&fecha2=".$_POST[fecha2]; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a>
 		</td>
 	</tr>
 </table>
@@ -166,11 +162,17 @@ if(!$_POST[oculto])
 			  }
 			 }
 			 ?>
-    <table class="inicio" align="center"  >
+	<table class="inicio" align="center"  >
       <tr >
         <td class="titulos" colspan="10">.: Reporte de Activos</td>
         <td  class="cerrar" ><a href="acti-principal.php">Cerrar</a></td>
       </tr>
+		<tr>
+			<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
+       		<td style="width:9%;"><input type="text" name="fecha1" value="<?php echo $_POST[fecha1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       		<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
+       		<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+		</tr>
       <tr>    
         <td class="saludo1" style="width:5%;">.: Clase:</td>
                     <td style="width:20%">
@@ -248,22 +250,33 @@ if(!$_POST[oculto])
    <?php
    if($_POST[listar]=='2')
     {
-		if($_POST[clasificacion]!='')
-		 {
-		  $criterio=" and clasificacion='$_POST[clasificacion]'";
-		 }
-		 if($_POST[tipo]!='')
-		 {
-		  $criterio2=" and tipo='$_POST[tipo]'";
-		 }
-		 if($_POST[grupo]!='')
-		 {
-		  $criterio3=" and grupo='$_POST[grupo]'";
-		 }
-
+	   	if($_POST[clasificacion]!=''){$criterio=" and clasificacion='$_POST[clasificacion]'";}
+	   	if($_POST[tipo]!='') {$criterio2=" and tipo='$_POST[tipo]'";}
+	   	if($_POST[grupo]!='') {$criterio3=" and grupo='$_POST[grupo]'";}
+	   	if($_POST[fecha1]!='') 
+		{
+			$fech1=split("/",$_POST[fecha1]);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			if($_POST[fecha2]!='')
+			{
+				$fech2=split("/",$_POST[fecha2]);
+				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+				$criterio4=" AND fechacom between '$f1' AND '$f2'";
+			}
+			else{$criterio4=" AND fechacom >= '$f1'";}
+		}
+	   	else if($_POST[fecha2]!='') 
+		{
+			$fech2=split("/",$_POST[fecha2]);
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			$criterio4=" AND fechacom <= '$f2'";
+		}
+		else{$criterio4="";}
+		
+	   	
 		$fechadep=$_POST[vigdep].'-'.$_POST[periodo].'-01';
 	 	$linkbd=conectar_bd();
-		$sqlr="select *from acticrearact_det where estado='S'  ".$criterio." ".$criterio3." ".$criterio2." order by placa";
+		$sqlr="SELECT * FROM acticrearact_det WHERE estado='S'  $criterio $criterio3 $criterio2 $criterio4 	ORDER BY placa";
 		$row = view($sqlr);
 		$resp = mysql_query($sqlr,$linkbd);
 		$tama=count($row);

@@ -102,24 +102,34 @@
 
 	if ($_GET[clasificacion]!='N'){
 
-		if($_GET[clasificacion]!='')
+		if($_GET[clasificacion]!=''){$criterio=" and clasificacion='$_GET[clasificacion]'";}
+		if($_GET[tipo]!=''){$criterio2=" and tipo='$_GET[tipo]'";}
+		if($_GET[grupo]!=''){$criterio3=" and grupo='$_GET[grupo]'";}
+		if($_GET[fecha1]!='') 
 		{
-			$criterio=" and clasificacion='$_GET[clasificacion]'";
+			$fech1=split("/",$_GET[fecha1]);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			if($_GET[fecha2]!='')
+			{
+				$fech2=split("/",$_GET[fecha2]);
+				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+				$criterio4=" AND fechacom between '$f1' AND '$f2'";
+			}
+			else{$criterio4=" AND fechacom >= '$f1'";}
 		}
-		if($_GET[tipo]!='')
+	   	else if($_GET[fecha2]!='') 
 		{
-			$criterio2=" and tipo='$_GET[tipo]'";
+			$fech2=split("/",$_GET[fecha2]);
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			$criterio4=" AND fechacom <= '$f2'";
 		}
-		if($_GET[grupo]!='')
-		{
-			$criterio3=" and grupo='$_GET[grupo]'";
-		}
+		else{$criterio4="";}
 
-		$sqlr="select *from acticrearact_det where estado='S'  ".$criterio." ".$criterio2." ".$criterio3." order by placa";
+		$sqlr="select *from acticrearact_det where estado='S' $criterio $criterio2 $criterio3 $criterio4 order by placa";
 		$resp = mysql_query($sqlr,$linkbd);
 
 		$linkbd=conectar_bd();
-		$sqlr="select *from acticrearact_det where estado='S'  ".$criterio." ".$criterio3." ".$criterio2." order by placa";
+		$sqlr="select *from acticrearact_det where estado='S' $criterio $criterio2 $criterio3 $criterio4  order by placa";
 		$row = view($sqlr);
 		$resp = mysql_query($sqlr,$linkbd);
 		$tama=count($row);
