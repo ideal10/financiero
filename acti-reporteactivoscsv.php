@@ -186,10 +186,9 @@
 				$valordep=$row[$con-1]['valdepact'];
 			}
 			$valxdep=round($valoract-$valordep,2);
-			$objWorksheet->fromArray(array(($i-3),$row[$con-1]['placa'],date('d-m-Y',strtotime($row[$con-1]['fechacom'])),date('d-m-Y',strtotime($row[$con-1]['fechacom'])),$row[$con-1]['nombre'],$cla[0],$gru[0],$tip[0],$row[$con-1]['referencia'],$row[$con-1]['modelo'],$row[$con-1]['serial'],$vector_origen['0'.$row[$con-1]['origen']],number_format($valoract,2,',','.'),number_format($valordep,2,',','.'),number_format($valorcorrec,2,',','.'),number_format($valxdep,2,',','.'),number_format($valdepmen,2,',','.'),date('d-m-Y',strtotime($fechadep)),$ubi[0]." - ".$ubi[1]),NULL,'A'.$i);
+			$objWorksheet->fromArray(array(($i-3),$row[$con-1]['placa'],date('d-m-Y',strtotime($row[$con-1]['fechacom'])),date('d-m-Y',strtotime($row[$con-1]['fechacom'])),$row[$con-1]['nombre'],$cla[0],$gru[0],$tip[0],$row[$con-1]['referencia'],$row[$con-1]['modelo'],$row[$con-1]['serial'],$vector_origen['0'.$row[$con-1]['origen']],$valoract,$valordep,$valorcorrec,$valxdep,$valdepmen,date('d-m-Y',strtotime($fechadep)),$ubi[0]." - ".$ubi[1]),NULL,'A'.$i);
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:S$i")->applyFromArray($borders);
-			$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()
-			->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
+			$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 			
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel-> getActiveSheet()-> getStyle ("A3:S3")-> getFont ()-> setBold ( true );
