@@ -36,7 +36,7 @@
 			}
 			function guardar()
 			{
-				if (document.form2.fecha.value!='' && document.form2.tercero.value!='' && document.form2.banco.value!='')
+				if (document.form2.fecha.value!='' && document.form2.tercero.value!='')
   				{
 					despliegamodalm('visible','4','Esta Seguro de Guardar','2');
 				}
@@ -564,14 +564,17 @@
 		 					$posi=$_POST[eliminad];
 		 					unset($_POST[ddescuentos][$posi]);
 							unset($_POST[dndescuentos][$posi]);
+							unset($_POST[dmes][$posi]);
 		 					$_POST[ddescuentos]= array_values($_POST[ddescuentos]); 
-		 					$_POST[dndescuentos]= array_values($_POST[dndescuentos]); 
+							$_POST[dndescuentos]= array_values($_POST[dndescuentos]);
+							$_POST[dmes]= array_values($_POST[dmes]); 
 		 				}	 
 		 				if ($_POST[agregadetdes]=='1')
 		 				{
-							if (!in_array($_POST[retencion], $_POST[ddescuentos])) 
+							if (!(in_array($_POST[retencion], $_POST[ddescuentos]) && in_array($_POST[mes], $_POST[dmes]))) 
 							{
 								$_POST[ddescuentos][]=$_POST[retencion];
+								$_POST[dmes][]=$_POST[mes];
 								$_POST[dndescuentos][]=$_POST[nretencion];
 								$_POST[agregadetdes]='0';
 							}
@@ -598,6 +601,7 @@
 		 					echo "
 							<input type='hidden' name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."'/>
 							<input type='hidden' name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."'/>
+							<input type='hidden' name='dmes[]' value='".$_POST[dmes][$x]."'/>
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>".$_POST[dndescuentos][$x]."</td>
 								<td style='text-align:center;'><a onclick='eliminard($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
@@ -682,10 +686,13 @@
 									$_POST[mdndescuentos][]=buscaretencion(34);
 									$totalpagar+=$rowrete[0]*($vpor/100);
 								}
-								if($opcion=='10')
+								$query="SELECT conta_pago FROM tesoparametros";
+								$resultado=mysql_query($query,$linkbd);
+								$arreglo=mysql_fetch_row($resultado);
+								$opcion=$arreglo[0];
+								if($opcion=='1')
 								{
-									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden from tesoordenpago, tesoordenpago_retenciones where MONTH(tesoordenpago.fecha)='$_POST[mes]' AND YEAR(tesoordenpago.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201' order BY tesoordenpago.id_orden"; 	
-									//echo $sqlr;
+									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor),tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden from tesoordenpago, tesoordenpago_retenciones where MONTH(tesoordenpago.fecha)='".$_POST[dmes][$x]."' AND YEAR(tesoordenpago.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201' order BY tesoordenpago.id_orden";
 									$res=mysql_query($sqlr,$linkbd);		 
 									while ($row =mysql_fetch_row($res)) 
 									{
@@ -694,6 +701,8 @@
 										$res2=mysql_query($sqlr,$linkbd);	
 										while($row2 =mysql_fetch_row($res2))
 										{
+											if($row2[7]=='9')
+												continue;
 											$rest=substr($row2[6],-2);
 											$sq="select fechainicial from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
 											$re=mysql_query($sq,$linkbd);
@@ -705,7 +714,7 @@
 											$rst=mysql_query($sqlr,$linkbd);
 											$row1=mysql_fetch_assoc($rst);
 											if(substr($row1['cuenta'],0,1)==2)
-											{ 
+											{
 												$vpor=$row2[7];
 												$_POST[mtdescuentos][]='R';
 												$_POST[mddesvalores][]=$row[1]*($vpor/100);
