@@ -332,7 +332,7 @@ if(!$_POST[oculto])
 			echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td>$con</td>
 			<td>".$row[$con-1]['placa']."</td>
-			<td>".$row[$con-1]['fechact']."</td>
+			<td>".$row[$con-1]['fechacom']."</td>
 			<td>".$row[$con-1]['fechacom']."</td>
 			<td>".$row[$con-1]['nombre']."</td>
 			<td>".$cla[0]."</td>
