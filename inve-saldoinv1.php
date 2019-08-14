@@ -140,70 +140,58 @@
 							$crit1="";
 							$crit2="";
 							$co='saludo1a';
-                            $co2='saludo2';
-                            $sqlrAlmg = "SELECT consec,tipomov FROM almginventario WHERE fecha<='2018-12-31'";
-                            $respAlmg=mysql_query($sqlrAlmg,$linkbd);
-							while($rowAlmg=mysql_fetch_row($respAlmg))
+ 							$co2='saludo2';
+							if($_POST[grupoinv]!="-1")
+								$crit1=" AND grupoinven = '$_POST[grupoinv]' ";
+							if($_POST[bodega]!="-1")
+								$crit2="almarticulos_exis.bodega = '$_POST[bodega]' AND";
+							$sqlr="SELECT * FROM almarticulos WHERE estado='S' $crit1  ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
+							$resp=mysql_query($sqlr,$linkbd);
+							while($row=mysql_fetch_row($resp))
   							{
-                                $sqlrAlmgDet = "SELECT * FROM almginventario_det WHERE codigo='$rowAlmg[0]' AND tipomov='$rowAlmg[1]'";
-                                $respAlmgDet=mysql_query($sqlrAlmgDet,$linkbd);
-                                while($rowAlmgDet=mysql_fetch_assoc($respAlmgDet))
-                                {
-                                    $codigo = substr($rowAlmgDet['codart'],4,5);
-                                    $grupoInventario = substr($rowAlmgDet['codart'],0,4);
-                                    if($_POST[grupoinv]!="-1")
-                                        $crit1=" AND grupoinven = '$_POST[grupoinv]' ";
-                                    if($_POST[bodega]!="-1")
-                                        $crit2="almarticulos_exis.bodega = '$_POST[bodega]' AND";
-                                    $sqlr="SELECT * FROM almarticulos WHERE codigo='$codigo' AND grupoinven='$grupoInventario' AND estado='S' $crit1  ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
-                                    $resp=mysql_query($sqlr,$linkbd);
-                                    while($row=mysql_fetch_row($resp))
-                                    {
-                                        $sqlr1="SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
-                                        $row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
-                                        $codUNSPSC="$row[2] - $row1[0]";
-                                        $sqlr2="SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-                                        $row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
-                                        $grupinv="$row2[0]";
-                                        $codart="$row[3]$row[0]";
-                                        $unprinart=almconculta_um_principal($codart);
-                                        $disponible=totalinventariofecha($codart,'2018-12-31');
-                                        if(!empty($_POST[todos]))
-                                        {
-                                            echo"
-                                            <tr class='$co' style='text-transform:uppercase'>
-                                                <td>$codUNSPSC</td>
-                                                <td>$codart</td>
-                                                <td>$row[1]</td>
-                                                <td>$unprinart</td>
-                                                <td>ALMACEN GENERAL</td>
-                                                <td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
-                                            </tr>";
-                                            $aux=$co;
-                                            $co=$co2;
-                                            $co2=$aux;
-                                        }
-                                        else
-                                        {
-                                            if($disponible>0)
-                                            {
-                                                echo"
-                                                <tr class='$co' style='text-transform:uppercase'>
-                                                    <td>$codUNSPSC</td>
-                                                    <td>$codart</td>
-                                                    <td>$row[1]</td>
-                                                    <td>$unprinart</td>
-                                                    <td>ALMACEN GENERAL</td>
-                                                    <td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
-                                                </tr>";
-                                                $aux=$co;
-                                                $co=$co2;
-                                                $co2=$aux;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+								$sqlr1="SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
+								$row1 =mysql_fetch_row(mysql_query($sqlr1,$linkbd));
+								$codUNSPSC="$row[2] - $row1[0]";
+								$sqlr2="SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
+								$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
+								$grupinv="$row2[0]";
+								$codart="$row[3]$row[0]";
+								$unprinart=almconculta_um_principal($codart);
+								$disponible=totalinventario2($codart,'2018-12-31');
+								if(!empty($_POST[todos]))
+								{
+									echo"
+									<tr class='$co' style='text-transform:uppercase'>
+										<td>$codUNSPSC</td>
+										<td>$codart</td>
+										<td>$row[1]</td>
+										<td>$unprinart</td>
+										<td>ALMACEN GENERAL</td>
+										<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
+									</tr>";
+									$aux=$co;
+									$co=$co2;
+									$co2=$aux;
+								}
+								else
+								{
+									if($disponible>0)
+									{
+										echo"
+										<tr class='$co' style='text-transform:uppercase'>
+											<td>$codUNSPSC</td>
+											<td>$codart</td>
+											<td>$row[1]</td>
+											<td>$unprinart</td>
+											<td>ALMACEN GENERAL</td>
+											<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
+										</tr>";
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
+									}
+								}
+							}
 							?>
 	   				</table>
 				</div>
