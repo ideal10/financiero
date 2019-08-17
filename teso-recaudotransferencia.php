@@ -790,7 +790,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 							}
 						}
 					}
-					/*echo "<table  class='inicio'>
+					echo "<table  class='inicio'>
 						<tr>
 							<td class='saludo1'>
 								<center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center>
@@ -798,7 +798,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 						</tr>
 					</table>
 					<script>respuestamensaje();</script>
-					";*/
+					";
 					?>
 					<script>
 						document.form2.numero.value="";

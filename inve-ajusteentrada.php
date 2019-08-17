@@ -519,6 +519,7 @@
 						{
 							$consa=selconsecutivo('almactoajusteentarticu','id');
 							$sqlr="INSERT INTO almactoajusteentarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estadou,estado,saldo,tipo_mov) VALUES ('$consa','$consec','".$_POST[agcodigo][$x]."','".$_POST[agdescripcion][$x]."','".$_POST[agunimedida][$x]."','".$_POST[agcantidad][$x]."','".$_POST[agvalor][$x]."','".$_POST[agestado][$x]."','S','".$_POST[agcantidad][$x]."','$_POST[tipoentra]')";
+							echo $sqlr;
 							if (!mysql_query($sqlr,$linkbd)){$cont2=$cont2+1;}
 						}
 						
