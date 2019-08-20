@@ -342,7 +342,7 @@
 						$_POST[dgastos]=array();
 						$_POST[dfuentes]=array();	
 						$_POST[dcfuentes]=array();			 			 			 			 			 		   
-						$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201'  order by CUENTA";
+						$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 		 				$resp = mysql_query($sqlr,$linkbd);
 						while ($row =mysql_fetch_row($resp)) 
 						{

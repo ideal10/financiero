@@ -5,6 +5,7 @@
 	require"funciones.inc";
 	session_start();
 	global $hola;
+	$desplaza = 0;
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -74,17 +75,19 @@
 			$this->Cell(18,5,'OBJETO: ',0,'L');		
 			$this->SetFont('helvetica','',10);
 			$this->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,19,'T',false);	
-			$desplaza=0;
+			//$desplaza=0;
 			if(isset($_POST[detaller]))
 			{
 				if(!empty($_POST[detaller]))
 				{
 					$desplaza=6;
-					$this->SetY(56);  //Nuevo
+					$posy=$this->GetY();
+					$this->SetY($posy);  //Nuevo
 					$this->SetFont('helvetica','B',10);  //Nuevo
 					$this->Cell(40,5,'DETALLE REVERSION:',0,0,'L');	 //Nuevo
 					$this->SetFont('helvetica','',10); //Nuevo
-					$this->Cell(171,5,''.$_POST[detaller],0,0,'L'); //Nuevo
+					//$this->MultiCell(171,5,''.$_POST[detaller],0,0,'L'); //Nuevo
+					$this->MultiCell(160,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);	
 				}
 			}
 			$posy=$this->GetY()+$desplaza;	
@@ -102,6 +105,7 @@
 			$this->Cell(69,5,'RUBRO',0,0,'C');
 			$this->Cell(63,5,'RECURSO',0,0,'C');
 			$this->Cell(35,5,'INGRESOS',0,1,'C');
+			$_POST[desplaza]=$desplaza;
 		}
 		function Footer()
 		{
@@ -138,6 +142,7 @@ EOD;
 	$linkbd=conectar_bd();
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='7' and vigencia='".$_POST[vigencia]."'";
 	$res=mysql_query($sqlr,$linkbd);
+	
 	while($row=mysql_fetch_assoc($res))
 	{
 		if($row["id_cargo"]=='0')
@@ -176,7 +181,8 @@ EOD;
 	$pdf->SetX(300);
 	$pdf->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,19,'T',false);	
 	$pdf->SetFont('helvetica','I',9);
-	$posy=$pdf->GetY();
+	$_POST[desplaza]+=8;
+	$posy=$pdf->GetY()+$_POST[desplaza];
 	$pdf->SetY(5+$posy);   
 	$con=0;
 	while ($con<count($_POST[dcuentas]))
