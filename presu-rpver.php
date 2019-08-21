@@ -341,8 +341,11 @@
 						$_POST[dncuentas]=array();
 						$_POST[dgastos]=array();
 						$_POST[dfuentes]=array();	
-						$_POST[dcfuentes]=array();			 			 			 			 			 		   
-						$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
+						$_POST[dcfuentes]=array();
+						if($_POST[movimiento]!='') 			 			 			 			 		   
+							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
+						else
+							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp]  order by CUENTA";
 		 				$resp = mysql_query($sqlr,$linkbd);
 						while ($row =mysql_fetch_row($resp)) 
 						{
