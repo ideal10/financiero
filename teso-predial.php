@@ -666,7 +666,7 @@
 						$result=mysql_query($sq,$linkbd);
 						$rw=mysql_fetch_row($result);
 						$interespredial=$rw[0];
-						$sq="SELECT idacuerdo FROM tesoacuerdopredial WHERE codcatastral='$_POST[codcat]'";
+						$sq="SELECT idacuerdo FROM tesoacuerdopredial WHERE codcatastral='$_POST[codcat]' and estado='S'";
 						$rs=mysql_query($sq,$linkbd);
 						$idacuerdopre=mysql_fetch_row($rs);
 						if($idacuerdopre[0]!='')
@@ -676,7 +676,7 @@
 						while($r=mysql_fetch_row($res))
 						{
 							$totalintereses=0;
-							$sql="SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo='$idacuerdopre[0]' and vigencia='$r[0]'";
+							$sql="SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo='$idacuerdopre[0]' and vigencia='$r[0]' and estado='S'";
 							$rst=mysql_query($sql,$linkbd);
 							if(!mysql_fetch_row($rst))
 							{
@@ -1067,11 +1067,11 @@
 						$vigcal=$r[0];
 							for($j=0;$j<=$vig;$j++)
 							{
-								
 								$sqlintereses = "SELECT inmopri,inmoseg,inmoter,inmocua,inmoquin,inmosex,inmosep,inmooct,inmonov,inmodec,inmoonc,inmodoc from tesotasainteres WHERE vigencia = '".$vigcal."'";
 								$resinteres = mysql_query($sqlintereses, $linkbd);
 								$rowinteres = mysql_fetch_row($resinteres);
 								$x1=3;
+								//echo $y1."<br>";
 								for($i = 1; $i <= $y1 ; $i++)
 								{
 									if($interespredial!='inicioanio')
@@ -1089,6 +1089,7 @@
 										$fechainiciocobro=$fecha[2];
 										$vigenciacobro=$fecha[3];
 										$diascobro=$fecha[1];
+										//echo $diascobro."<br>";
 										$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
 										$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 										$difecha=$fechafin-$fechaini;
@@ -1096,6 +1097,21 @@
 										{
 											$rowinteres[$i-1]=0;
 										}
+									}
+									if($interespredial!='inicioanio')
+									{
+										$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+										$resfd=mysql_query($sqlrfd,$linkbd);
+										$rowfd=mysql_fetch_assoc($resfd);
+										if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
+										elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
+										elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
+										elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
+										elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
+										else {$ulfedes01=$rowfd['fechafin1'];}
+										$mesesIntereses = explode('-',$ulfedes01);
+										if($i <= $mesesIntereses[1])
+											continue;
 									}
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
@@ -1128,7 +1144,7 @@
 									else{
 											$totdiastri = $numdias;
 											$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-											//echo $rowinteres[$i-1]."<br>";
+											//echo $totdiastri." -- ".$vigcal."<br>";
 									}
 									
 								}
