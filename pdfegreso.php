@@ -1,202 +1,189 @@
 <?php
-require('fpdf.php');
-require('comun.inc');
-require('funciones.inc');
-session_start();
-   date_default_timezone_set("America/Bogota");
-$val = 0;
-//*****las variables con los contenidos***********
-//**********pdf*******
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
-{
-
-//Cabecera de página
-function Header()
-{	
-if ($_POST[estadoc]=='ANULADO'){
-		    $this->Image('imagenes/anulado.jpg',30,15,150,80);
-	}
-if ($_POST[estado]=='N'){
-		    $this->Image('imagenes/anulado.jpg',60,75,100,100);
-	}
-$linkbd=conectar_bd();
-$sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res))
- {
-  $nit=$row[0];
-  $rs=$row[1];
-  $nalca=$row[6];
- }
- // $rs="Municipio de Cubarral";
- //$nit="892000812-0";
- //$nalca="RIVERA RINCON JAIRO ";
-     //Parte Izquierda
-    $this->Image('imagenes/eng.jpg',23,10,25,25);
-	$this->SetFont('Arial','B',8);
-	$this->SetY(10);
-	$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
-	$this->Cell(0.1);
-    $this->Cell(50,31,'','R',0,'L'); 
-	$this->SetY(31);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$rs,0,0,'C'); 
-	$this->SetFont('Arial','B',8);
-	$this->SetY(35);
-    $this->Cell(0.1);
-    $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
-
-	
-    //*****************************************************************************************************************************
-	$this->SetFont('Arial','B',14);
-	$this->SetY(10);
-    $this->Cell(50.1);
-    $this->Cell(149,31,'',0,1,'C'); 
-
-
-	$this->SetY(8);
-    $this->Cell(50.1);
-    $this->Cell(149,20,'COMPROBANTE EGRESO',0,0,'C'); 
-	//************************************
-    $this->SetFont('Arial','I',7);
-	
-	$this->SetY(27);
-	$this->Cell(50.2);
-	$concepto = ($val==0) ? utf8_decode($_POST[concepto]) : iconv('UTF-8', 'windows-1252', $_POST[concepto]);
-	$this->multiCell(110.7,3,''.strtoupper($concepto),'T','L');
-	    $this->SetFont('Arial','B',10);
-	$this->SetY(27);
-    $this->Cell(161.1);
-	$this->Cell(37.8,14,'','TL',0,'L');
-	
-	$this->SetY(27);
-    $this->Cell(162);
-	$this->Cell(35,5,'NUMERO : '.$_POST[egreso],0,0,'L');
-	$this->SetY(31);
-    $this->Cell(162);
-	$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
-	$this->SetY(35);
-    $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA: '.$_POST[vigencia],0,0,'L');
-
-	$this->SetY(27);
-	$this->Cell(50.2);
-
-	$this->MultiCell(105.7,4,'',0,'L');		
-	
-
-	
-//********************************************************************************************************************************
-//	$this->line(10.1,42,209,42);
-//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
-	$this->SetFont('times','B',10);
-				$this->ln(12);
+	require_once("tcpdf/tcpdf_include.php");
+	require('comun.inc');
+	require('funciones.inc');
+	session_start();
+	date_default_timezone_set("America/Bogota");
+	$val = 0;
+	class MYPDF extends TCPDF 
+	{
+		public function Header() 
+		{
+			$linkbd=conectar_bd();
+			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
+			$resp=mysql_query($sqlr,$linkbd);
+			while($row=mysql_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->SetFont('helvetica','B',8);
+			$this->SetY(10);
+			$this->RoundedRect(10, 10, 199, 31, 2.5,''); //Borde del encabezado
+			$this->Cell(48,31,'','R',0,'L'); //Linea que separa el encabazado verticalmente
+			$this->SetY(10);
+			$this->SetX(58);
+			$this->SetFont('helvetica','B',12);
+			$this->Cell(142,15,"$rs",0,0,'C'); 
+			$this->SetY(16);
+			$this->SetX(58);
+			$this->SetFont('helvetica','B',11);
+			$this->Cell(142,10,"$nit",0,0,'C');
+			$this->SetY(27);
+			$this->SetX(58);
+			$this->Cell(104,14,"COMPROBANTE EGRESO",1,0,'C'); 
+			$this->SetFont('helvetica','I',10);
+			$this->SetY(27);
+			$this->SetX(62);
+			$mov='';
+			if(isset($_POST['movimiento']))
+			{
+				if($_POST['movimiento']=='401' || $_POST['movimiento']=='402'){$mov="DOCUMENTO DE REVERSION";}
+			}
+			$this->SetFont('helvetica','B',10);
+			$this->Cell(100,7,$mov,'T',0,'C',false,0,1); 
+			$this->SetFont('helvetica','B',9);
+			$this->SetY(27);
+			$this->SetX(162.5);
+			$this->Cell(46,5," NUMERO: ".$_POST[egreso],"T",0,'L');
+			$this->SetY(31);
+			$this->SetX(162.5);
+			$this->Cell(35,6," FECHA: ".$_POST[fecha],0,0,'L');
+			$this->SetY(36);
+			$this->SetX(162.5);
+			$this->Cell(35,5," VIGENCIA: ".$_POST[vigencia],0,0,'L');
 			
-//************************	***********************************************************************************************************
-}
-//Pie de página
-function Footer()
-{
-    $this->SetY(-15);
-	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 	
-}
-}
+			}
+		public function Footer() 
+		{
+			$linkbd=conectar_bd();
+			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
+			$resp=mysql_query($sqlr,$linkbd);
+			while($row=mysql_fetch_row($resp))
+			{
+				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
+				$telefonos=$row[1];
+				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
+				$coemail=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[2]));
+			}
+			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
+			else {$vardirec="";}
+			if($telefonos!=''){$vartelef="Telefonos: $telefonos";}
+			else{$vartelef="";}
+			if($dirweb!=''){$varemail="Email: $dirweb, ";}
+			else {$varemail="";}
+			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
+			else{$varpagiw="";}
+			//$this->SetY(-16);
+			$this->SetFont('helvetica', 'I', 8);
+			$txt = <<<EOD
+$vardirec $vartelef
+$varemail $varpagiw
+EOD;
+			$this->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
+			//$this->SetY(-13);
+			$this->Cell(0, 10, 'Page '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			
+		}
+	}
+	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
+	$pdf->SetDocInfoUnicode (true); 
+	// set document information
+	$pdf->SetCreator(PDF_CREATOR);
+	$pdf->SetAuthor('G&CSAS');
+	$pdf->SetTitle('Certificados');
+	$pdf->SetSubject('Certificado de Disponibilidad');
+	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
+	$pdf->SetMargins(10, 101, 10);// set margins
+	$pdf->SetHeaderMargin(101);// set margins
+	$pdf->SetFooterMargin(20);// set margins
+	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
+	// set some language-dependent strings (optional)
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	{
+		require_once(dirname(__FILE__).'/lang/spa.php');
+		$pdf->setLanguageArray($l);
+	}
+	// ---------------------------------------------------------
+	$pdf->AddPage();
+	$pdf->SetFont('helvetica','B',12);
+	$pdf->SetY(46);   
+	$pdf->cell(125);
+	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
+	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
+	$pdf->cell(45,8,'$'.number_format($_POST[valorpagar],2),0,'C');
 
-//Creación del objeto de la clase heredada
-//$pdf=new PDF('P','mm',array(210,140));
-$pdf=new PDF('P','mm','Letter'); 
-$pdf->AliasNbPages();
-$pdf->AddPage();
-$pdf->SetFont('Times','',10);
-$pdf->SetAutoPageBreak(true,20);
+	$pdf->ln(10);
 
-$pdf->SetFont('Arial','B',12);
-//$pdf->SetFillColor(255,255,153);				
-$pdf->SetY(46);   
-$pdf->cell(125);
-$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
-$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-$pdf->cell(45,8,'$'.number_format($_POST[valorpagar],2),0,'C');
-
-$pdf->ln(10);
-
-$pdf->SetFillColor(255,255,255);
-$pdf->cell(0.2);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(35,5,'Beneficiario: ',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$ntercero = ($val==0) ? utf8_decode($_POST[ntercero]) : iconv('UTF-8', 'windows-1252', $_POST[ntercero]);
-$pdf->cell(165,5,''.substr(ucwords(strtolower($ntercero)),0,100),0,1,'L',0);
-
-$pdf->cell(0.2);  
-$pdf->SetFillColor(245,245,245);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(35,5,'C.C. o NIT: ',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-//$pdf->cell(163,5,''.$_POST[tercero],0,1,'L',1);
-//$pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,''.$_POST[tercero],0,0,'L',1);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(35,5,'Cta Beneficiario: ',0,0,'L',1);
-$pdf->SetFont('Arial','',9);
-$pdf->cell(88,5,$_POST[tercerocta],0,1,'L',1);
-
-$pdf->SetFillColor(255,255,255);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(0.2);
-$pdf->cell(35,5,'No CxP::',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,''.$_POST[orden],0,0,'L',1);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(35,5,'FORMA PAGO:',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,''.strtoupper($_POST[tipop]),0,1,'L',1);
-
-$pdf->SetFillColor(245,245,245);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(35,5,'BANCO: ',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(91,5,''.substr(strtoupper($_POST[nbanco]),0,80),0,0,'L',1);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(15,5,'N Cta.:',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,''.$_POST[tcta].' '.$_POST[cb],0,1,'L',1);
-$pdf->SetFillColor(255,255,255);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(37,5,'CHEQUE/TRANSF.:',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,''.$_POST[ntransfe].$_POST[ncheque],0,1,'L',1);
-
-
-$pdf->SetFillColor(245,245,245);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(0.2);
-$pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,'$'.number_format($_POST[valororden],2),0,0,'L',1);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,'$'.number_format($_POST[retenciones],2),0,0,'L',1);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(25,5,'Iva: ',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,'$'.number_format($_POST[iva],2),0,1,'L',1);
-$pdf->SetFillColor(255,255,255);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
-$pdf->SetFont('Arial','',10);
-$pdf->cell(38,5,'$'.number_format($_POST[valorpagar],2),0,1,'L',1);
-$pdf->SetFillColor(245,245,245);
-$pdf->SetFont('Arial','B',10);
-$pdf->cell(35,5,'Son: ',0,0,'L',1);
-$pdf->SetFont('Arial','',8);
-$pdf->cell(121,5,''.strtoupper($_POST[letras]),0,0,'L',1);
-$pdf->RoundedRect(10, 56 ,199 , 40, 2,'' );
+	$pdf->SetFillColor(255,255,255);
+	$pdf->cell(0.2);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(35,5,'Beneficiario: ','LT',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$ntercero = ($val==0) ? utf8_decode($_POST[ntercero]) : iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT", $_POST[ntercero]);
+	$pdf->cell(164,5,''.substr(ucwords(strtolower($ntercero)),0,100),'TR',1,'L',0);
+	$pdf->cell(0.2);  
+	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(35,5,'C.C. o NIT: ','L',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(40,5,''.$_POST[tercero],0,0,'L',1);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(35,5,'Cta Beneficiario: ',0,0,'L',1);
+	$pdf->SetFont('helvetica','',9);
+	$pdf->cell(89,5,$_POST[tercerocta],'R',1,'L',1);
+	$pdf->cell(0.2);
+	$pdf->MultiCell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[concepto]),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
+	$pdf->SetFillColor(255,255,255);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(0.2);
+	$pdf->cell(35,5,'No CxP::','L',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(40,5,''.$_POST[orden],0,0,'L',1);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(35,5,'FORMA PAGO:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(89,5,''.strtoupper($_POST[tipop]),'R',1,'L',1);
+	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(0.2);
+	$pdf->cell(35,5,'BANCO: ','L',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(91,5,''.substr(strtoupper($_POST[nbanco]),0,80),0,0,'L',1);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(15,5,'N Cta.:',0,0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(58,5,''.$_POST[tcta].' '.$_POST[cb],'R',1,'L',1);
+	$pdf->SetFillColor(255,255,255);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(0.2);
+	$pdf->cell(37,5,'CHEQUE/TRANSF.:','L',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(162,5,''.$_POST[ntransfe].$_POST[ncheque],'R',1,'L',1);
+	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(0.2);
+	$pdf->cell(35,5,'Valor Pago:','L',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(40,5,'$'.number_format($_POST[valororden],2),0,0,'L',1);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(35,5,'$'.number_format($_POST[retenciones],2),0,0,'L',1);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(25,5,'Iva: ',0,0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(39,5,'$'.number_format($_POST[iva],2),'R',1,'L',1);
+	$pdf->SetFillColor(255,255,255);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(0.2);
+	$pdf->cell(25,5,'Neto a Pagar:','L',0,'L',1);
+	$pdf->SetFont('helvetica','',10);
+	$pdf->cell(174,5,'$'.number_format($_POST[valorpagar],2),'R',1,'L',1);
+	$pdf->SetFillColor(245,245,245);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->cell(0.2);
+	$pdf->cell(35,5,'Son: ','LB',0,'L',1);
+	$pdf->SetFont('helvetica','',8);
+	$pdf->cell(164,5,''.strtoupper($_POST[letras]),'BR',0,'L',1);
+	
 
 
 $pdf->ln(8);
@@ -204,14 +191,14 @@ $pdf->ln(8);
 $y=$pdf->GetY();	
 	$pdf->SetY($y);
 $pdf->SetFillColor(222,222,222);
-$pdf->SetFont('Arial','B',10);
+$pdf->SetFont('helvetica','B',10);
     $pdf->Cell(0.1);
     $pdf->Cell(199,5,'RETENCIONES',0,0,'C',1); 
  $pdf->ln(6); 
 
 	 $y=$pdf->GetY();	
 	$pdf->SetFillColor(222,222,222);
-	$pdf->SetFont('Arial','B',10);
+	$pdf->SetFont('helvetica','B',10);
 	$pdf->SetY($y);
     $pdf->Cell(0.1);
     $pdf->Cell(22,5,'Codigo ',0,0,'C',1); 
@@ -225,7 +212,7 @@ $pdf->SetFont('Arial','B',10);
        	$pdf->Cell(155);
 		$pdf->Cell(44,5,'Valor',0,0,'C',1);
 
-$pdf->SetFont('Arial','',8);
+$pdf->SetFont('helvetica','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
  for($x=0;$x<count($_POST[ddescuentos]);$x++)
@@ -248,7 +235,7 @@ $pdf->SetFont('Arial','',8);
 
 		$pdf->ln(5);
 		$pdf->SetFillColor(222,222,222);
-		$pdf->SetFont('Arial','B',10);
+		$pdf->SetFont('helvetica','B',10);
 	    $pdf->Cell(0.1);
 	    $pdf->Cell(199,5,utf8_decode('AFECTACIÓN PRESUPUESTAL'),0,0,'C',1); 
 	    $pdf->ln(6); 
