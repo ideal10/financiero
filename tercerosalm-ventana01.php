@@ -34,7 +34,7 @@ $linkbd=conectar_bd();
 					<td class="saludo1" style='width:4cm;'>Nombre o apellidos:</td>
 					<td style='width:30%;'><input name="nombre" type="text" value="" style='width:100%;'/> </td>
 					<td class="saludo1" style='width:3cm;'>Documento:</td>
-					<td><input name="documento" type="text" id="documento" value=""  style='width:60%;'/>&nbsp;<em type="submit" class="botonflecha" name="Submit" value="" >Buscar</em></td>
+					<td><input name="documento" type="text" id="documento" value=""  style='width:60%;'/>&nbsp;<em type="submit" class="botonflecha" name="Submit" value="" onClick="document.form2.submit();" >Buscar</em></td>
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto"  value="1">
@@ -48,7 +48,7 @@ $linkbd=conectar_bd();
 					if ($_POST[nombre]!="")
 					{$crit1="AND (nombre1 like '%".$_POST[nombre]."%' OR nombre2 LIKE '%".$_POST[nombre]."%' OR apellido1 LIKE '%".$_POST[nombre]."%' OR apellido2 LIKE '%".$_POST[nombre]."%' OR razonsocial LIKE '%".$_POST[nombre]."%') ";}
 					if ($_POST[documento]!=""){$crit2="AND cedulanit LIKE '%$_POST[documento]%' ";}
-					$sqlr="SELECT * FROM terceros WHERE estado='S' AND empleado='1' $crit1 $crit2 ORDER BY apellido1,apellido2,nombre1,nombre2";
+					$sqlr="SELECT * FROM terceros WHERE estado='S' $crit1 $crit2 ORDER BY apellido1,apellido2,nombre1,nombre2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
 					$con=1;
