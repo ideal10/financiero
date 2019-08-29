@@ -183,7 +183,7 @@ function generaSaldoCXP($id_compro,$vigencia){
  	if(!mysql_select_db($datin[0]))
  	die("no se puede seleccionar bd");
 
- 	$query1="SELECT T.id_orden,SUM(TD.valor),T.estado FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY T.id_orden";
+ 	$query1="SELECT T.id_orden,SUM(TD.valor),T.estado FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY T.id_orden";
  	$result=mysql_query($query1, $linkbd);	
  	//echo $query1;		
 	$row=mysql_fetch_array($result);
@@ -193,10 +193,10 @@ function generaSaldoCXP($id_compro,$vigencia){
 		$entsig=$row[1];
 	}
 
- 	$query2="SELECT 1 FROM tesoegresos TE,tesoordenpago_det TD where TE.id_orden=$id_compro AND TE.vigencia=$vigencia AND (TE.tipo_mov='401' OR TE.tipo_mov='402')  AND TE.id_orden=TD.id_orden AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2'";	$result=mysql_result($query2, $linkbd);
+ 	$query2="SELECT 1 FROM tesoegresos TE,tesoordenpago_det TD where TE.id_orden=$id_compro AND (TE.tipo_mov='401' OR TE.tipo_mov='402')  AND TE.id_orden=TD.id_orden AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2'";	$result=mysql_result($query2, $linkbd);
 	$numRegistros=mysql_num_rows($result);
 
-	$querySaldo="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.vigencia=$vigencia AND T.tipo_mov='401' AND TD.id_orden=T.id_orden AND TD.tipo_mov='401' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$querySaldo="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND T.tipo_mov='401' AND TD.id_orden=T.id_orden AND TD.tipo_mov='401' AND NOT(T.estado='N') AND TD.valor>0 AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysql_result($querySaldo, $linkbd);
 	$valorReversado=mysql_fetch_array($result);
 
