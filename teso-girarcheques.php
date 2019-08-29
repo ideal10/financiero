@@ -198,14 +198,13 @@
         <form name="form2" method="post" action=""> 
 
 			<?php
-                $_POST[vigenciaop]=vigencia_usuarios($_SESSION[cedulausu]); 
+                $vigencia=vigencia_usuarios($_SESSION[cedulausu]); 
                 $sesion=$_SESSION[cedulausu];
  				$sqlr="Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 				$resp = mysql_query($sqlr,$linkbd);
 				$fechaBloqueo=mysql_fetch_row($resp);
 				echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
                 $vigencia=$_POST[vigenciaop];
-                $_POST[saldocxp]=generaSaldoCXP($_POST[orden],$_POST[vigenciaop]);
                 $sqlr="select *from cuentapagar where estado='S' ";
                 $res=mysql_query($sqlr,$linkbd);
                 while ($row =mysql_fetch_row($res)){$_POST[cuentapagar]=$row[1];}
@@ -281,7 +280,8 @@
 					  	$_POST[ntercero]="";
 					  	$_POST[bop]="";
 			  		}
-				}	  		 
+				}
+				$_POST[saldocxp]=generaSaldoCXP($_POST[orden],$_POST[vigenciaop]);	 
         	?>
 			<table class="inicio">
 				<tr>
