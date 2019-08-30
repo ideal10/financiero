@@ -122,7 +122,7 @@
 					$sqlr="SELECT * FROM tesorecaudotransferencia WHERE 1 ORDER BY id_recaudo DESC";	
 					$res=mysql_query($sqlr,$linkbd);
 					$row =mysql_fetch_row($res);
-					$_GET[consecutivo]=$row[0]; 
+					$_GET[idcomp]=$row[0]; 
 				}
 				
 				//$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
@@ -155,7 +155,7 @@
 						$total=0;
 					}
 					while ($row =mysql_fetch_row($res)) 
-					{	
+					{
 						$p1=substr($row[2],0,4);
 						$p2=substr($row[2],5,2);
 						$p3=substr($row[2],8,2);
@@ -201,6 +201,17 @@
 					if($_GET[idrecaudo]!='')
 					{
 						$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_GET[idrecaudo]";
+						$res=mysql_query($sqlr,$linkbd);
+						while ($row =mysql_fetch_row($res)) 
+						{	
+							$_POST[banco]=$row[18];		 
+							$_POST[dnbanco]=buscatercero($row[4]);		 
+						}	
+					}
+
+					if($_POST[idcomp]!='')
+					{
+						$sqlr="select distinct *from tesorecaudotransferencia, tesorecaudotransferencia_det,tesobancosctas   where	 tesobancosctas.ncuentaban= tesorecaudotransferencia.ncuentaban  and tesorecaudotransferencia.id_recaudo=$_POST[idcomp]  AND tesorecaudotransferencia.ID_recaudo=tesorecaudotransferencia_det.ID_recaudo and tesorecaudotransferencia_det.id_recaudo=$_POST[idcomp]";
 						$res=mysql_query($sqlr,$linkbd);
 						while ($row =mysql_fetch_row($res)) 
 						{	
