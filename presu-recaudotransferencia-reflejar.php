@@ -262,18 +262,18 @@ if(!$_POST[oculto]){
 		$p3=substr($row[2],8,2);
 		$_POST[fecha]=$p3."/".$p2."/".$p1;	
 		$_POST[cc]=$row[8];
-		$_POST[dcoding][$cont]=$row[14];			 
-		$_POST[banco]=$row[17];		 
+		$_POST[dcoding][$cont]=$row[15];			 
+		$_POST[banco]=$row[18];		 
 		$_POST[dnbanco]=buscatercero($row[4]);		 
-		$_POST[dncoding][$cont]=buscaingreso($row[14]);
+		$_POST[dncoding][$cont]=buscaingreso($row[15]);
 		$_POST[tercero]=$row[7];
 		$_POST[ntercero]=buscatercero($row[7]);
 		$_POST[concepto]=$row[6];
-		$total=$total+$row[16]; 
+		$total=$total+$row[17]; 
 		$_POST[totalc]=$total;
 		$_POST[vigencia]=$row[3];
 		
-		$_POST[dvalores][$cont]=$row[15];
+		$_POST[dvalores][$cont]=$row[16];
  		if($row[10]=='N'){
 			$_POST[estado]="ANULADO";
 		   	$_POST[estadoc]='0';
@@ -298,7 +298,7 @@ if(!$_POST[oculto]){
 		$_POST[fecha]=$p3."/".$p2."/".$p1;	
 		$_POST[cc]=$row[8];
 		$_POST[dcoding][$cont]=$row[13];			 */
-		$_POST[banco]=$row[17];		 
+		$_POST[banco]=$row[18];		 
 		$_POST[dnbanco]=buscatercero($row[4]);		 
 /*		$_POST[dncoding][$cont]=buscaingreso($row[13]);
 		$_POST[tercero]=$row[7];
