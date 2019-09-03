@@ -431,7 +431,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					$rowegre=mysql_fetch_array($resultegre);
 
 				$totalCxPEnt+=$row[2];
-				//$totalEgresoEnt+=$row[2];
+				$totalEgresoEnt+=$row[2];
 				//echo $totalCxPEnt."<br>";
 				}
 			}
@@ -489,7 +489,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 
 				for($i=0;$i<sizeof($arregloEgresosNom);$i++){
 					$valor=$arregloEgresosNom[$i]['valor'];
-					$totalEgresoEnt+=$valor;
+					//$totalEgresoEnt+=$valor;
 				}
 	$ejecucionxcuenta[9]=$totalEgresoEnt;
 	$ejecucionxcuenta[10]=$presuDefinitivo-$totalCDPEnt;
@@ -782,7 +782,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 			$banderapre++;
 			$otros=0; 
 			$sqlr2="select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' " ;
-		
+			//echo $sqlr2."<br>";
 			$res2=mysql_query($sqlr2,$linkbd);
 			$row2=mysql_fetch_row($res2);
 			$base=$r[2];
@@ -792,16 +792,18 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 			$tasav=$row2[0];
 			//$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
 			$predial=round($base*($row2[0]/1000),2);
-			//**validacion normatividad predial *****
+			//echo "$base $row2[0] <br>";
+			//**validacion normatividad predial ****
 			if($_POST[aplicapredial]=='S')
 			{
-				$sqlrp="select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$_POST[codcat]' and vigencia=".($r[0]-1)." ";		
+				$sqlrp="select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$r[1]' and vigencia=".($r[0]-1)." ";	
 				$respr=mysql_query($sqlrp,$linkbd);
 				$rowpr=mysql_fetch_row($respr);
 				$baseant=0;		
 				$estant=$rowpr[3];
 				$baseant=$rowpr[2]+0;
 				$predialant=$baseant*($rowpr[10]/1000);
+				//echo "$baseant - $rowpr[10] <br>";
 				$areaanterior=$rowpr[9];
 				if($estant=='S')
 				{	
@@ -842,7 +844,6 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 				}
 				$npredialant=$predial;
 			}
-			
 			
 			//echo "NP:".$npredialant;
 			//*******
@@ -1205,7 +1206,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 					if($vigcal<'2017')
 					{
 						if($i % 3 == 0){
-							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+							$ipredial += round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 							$totdiastri = 0;
 							$x1+=2;
 						}
@@ -1229,6 +1230,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 					else{
 							$totdiastri = $numdias;
 							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
+							//echo "$predial * $totdiastri <br>";
 							//echo $rowinteres[$i-1]."<br>";
 					}
 					
@@ -1244,6 +1246,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 				$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
 			}
 			$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
+			//echo "hola".$predial;
 			$totalpagar=round($totalpredial- round($tdescuentos,0),0);
 		
 			$sqlrat="SELECT TB1.idpredial FROM tesoliquidapredial_det TB1, tesoliquidapredial TB2 WHERE TB1.idpredial=TB2.idpredial AND TB2.codigocatastral='$r[1]' AND TB1.vigliquidada='$r[0]' AND TB2.estado='S'";
@@ -1268,7 +1271,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 				}
 				else{$varcol=$co;$clihis=""; $titvig="";}
 			}
-			
+			//echo $valoringreso[1]."<br>";
 			if($r[3]=="N")
 			{
 				$tipopredio=$_POST[tipop];
