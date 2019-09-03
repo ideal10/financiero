@@ -518,7 +518,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-function generaReporteSinPagos($codcatastral,$vigusu)
+function generaReporteSinPagos($codcatastral,$vigusu1)
 {
 	global $linkbd,$Descriptor1;
 	$_POST[var1]=0;
@@ -541,7 +541,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 		$_POST[porcdescint]=$row[1];
 		$_POST[aplicadescint]=$row[2];
 	}
-
+	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 	$fec=date("d/m/Y");
 	$_POST[fecha]=$fec; 		 		  			 
 	$_POST[fechaav]=$_POST[fecha];
@@ -971,11 +971,11 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 				$diascobro1=$diascobro;
 			}
 			$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
-
+			//echo $sqlr2."hola";
 			$res3=mysql_query($sqlr2,$linkbd);
 			while($r3=mysql_fetch_row($res3))
 			{
-
+				
 				if($r3[5]>0 && $r3[5]<100)
 				{
 					if($r3[2]=='03')
@@ -1034,7 +1034,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 									}
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
-									if($i==$fechainiciocobro)
+									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 										$numdias=$diascobro1;
 									if($vigcal>'2006' && $vigcal<'2017')
 									{
@@ -1068,7 +1068,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 								}
 								$vigcal+=1;
 							}
-						$totalintereses+=$intereses[0];						
+						$totalintereses+=$intereses[0];					
 					}
 					if($r3[2]=='02')
 					{
@@ -1122,7 +1122,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 									}
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
-									if($i==$fechainiciocobro)
+									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 										$numdias=$diascobro1;
 									if($vigcal<'2017')
 									{
@@ -1191,6 +1191,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 						$fechainiciocobro=$fecha[2];
 						$vigenciacobro=$fecha[3];
 						$diascobro=$fecha[1];
+						//echo $diascobro."<br>";
 						$fechaini=mktime(0,0,0,$fechafd[2],$fechafd[1],$fechafd[3]);
 						$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 						$difecha=$fechafin-$fechaini;
@@ -1199,14 +1200,29 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 							$rowinteres[$i-1]=0;
 						}
 					}
+					if($interespredial!='inicioanio')
+					{
+						$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+						$resfd=mysql_query($sqlrfd,$linkbd);
+						$rowfd=mysql_fetch_assoc($resfd);
+						if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
+						elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
+						elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
+						elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
+						elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
+						else {$ulfedes01=$rowfd['fechafin1'];}
+						$mesesIntereses = explode('-',$ulfedes01);
+						if($i <= $mesesIntereses[1])
+							continue;
+					}
 					$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 					$totdiastri += $numdias;
-					if($i==$fechainiciocobro)
+					if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 						$numdias=$diascobro1;
 					if($vigcal<'2017')
 					{
 						if($i % 3 == 0){
-							$ipredial += round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 							$totdiastri = 0;
 							$x1+=2;
 						}
@@ -1216,7 +1232,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 						if($i <= 7)
 						{
 							if($i % 3 == 0){
-								$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+								$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 								$totdiastri = 0;
 								$x1+=2;
 							}
@@ -1230,8 +1246,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 					else{
 							$totdiastri = $numdias;
 							$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-							//echo "$predial * $totdiastri <br>";
-							//echo $rowinteres[$i-1]."<br>";
+							//echo $totdiastri." -- ".$vigcal."<br>";
 					}
 					
 				}
@@ -1271,7 +1286,7 @@ function generaReporteSinPagos($codcatastral,$vigusu)
 				}
 				else{$varcol=$co;$clihis=""; $titvig="";}
 			}
-			//echo $valoringreso[1]."<br>";
+			//echo $intereses[1]."<br>";
 			if($r[3]=="N")
 			{
 				$tipopredio=$_POST[tipop];
