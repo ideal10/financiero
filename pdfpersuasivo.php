@@ -163,8 +163,8 @@ $fecha="";
 		$i++;
 	}
 	$totalPredial = 0;
-	$difPredios = $vigMax - $vigMin;
-	$totPredios = generaReporteSinPagos($dcodcatas[0],2013);
+	//$difPredios = $vigMax - $vigMin;
+	$totPredios = generaReporteSinPagos($dcodcatas[0],$vigMin);
 	//$arregloSerilizado = serialize($totPredios);
 	//echo "<input type='hidden' name='serializados[]' value='".$arregloSerilizado."' /> ";
 	foreach($totPredios as $key => $value){
