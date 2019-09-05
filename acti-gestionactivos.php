@@ -35,7 +35,7 @@ date_default_timezone_set("America/Bogota");
 				var validacion02=document.getElementById('origen').value;
 				var validacion04=document.getElementById('orden').value;
 				var filas = $('#tabact >tbody >tr').length;
-				if((validacion01.trim()!='')&&(validacion02.trim()!='')&&(validacion03.trim()!='')&&(validacion04.trim()!='')&&(filas>=1)){
+				if((validacion02.trim()!='')&&(validacion03.trim()!='')&&(validacion04.trim()!='')&&(filas>=1)){
 					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 				}
 				else {
@@ -158,15 +158,15 @@ date_default_timezone_set("America/Bogota");
 		{
 			if(document.form2.origen.value!="" && document.form2.clasificacion.value!="" && document.form2.grupo.value!="" && document.form2.tipo.value!="" && document.form2.fechact.value!="")
 			{
-				if(parseFloat(document.form2.valor.value)<=parseFloat(document.form2.saldo.value))
-				{
+				//if(parseFloat(document.form2.valor.value)<=parseFloat(document.form2.saldo.value))
+				//{
 					document.form2.agregadet.value=1;
 					document.form2.submit();
-				}
-				else
-				{
-					despliegamodalm('visible','2','El valor supera el saldo disponible');
-				}
+				//}
+				//else
+				//{
+				//	despliegamodalm('visible','2','El valor supera el saldo disponible');
+				//}
 			}
 			else {
 				despliegamodalm('visible','2','Falta informacion para poder Agregar');
