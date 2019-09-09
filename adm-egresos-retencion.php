@@ -1,6 +1,7 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	ini_set('max_execution_time',3600);
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -16,10 +17,12 @@
         <title>:: Spid - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script>
+			$(window).load(function () { $('#cargando').hide();});
 			function crearexcel(){
 				
 			}
@@ -52,11 +55,13 @@
 				<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a><a href="presu-estadocomprobantes.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
          	</tr>	
 		</table>
- 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+ 		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>"> 
+		 	<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>" >
  			
 				
                 <?php
+					if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 					$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
                     // $sqlr="select count(*) from tesoegresos T, comprobante_cab C where T.id_egreso=C.numerotipo and C.tipo_comp=6 order by T.id_egreso ";
 					// $r=mysql_query($sqlr,$linkbd);
@@ -84,88 +89,6 @@
 					$r=mysql_query($sqlr,$linkbd);
                     $row =mysql_fetch_row($r);
                     $eec=$row[0];
-					//CODIGO PARA INSERTAR VALOR DEL EGRESO EN LA TABLA PPTOCOMPROBNTE_CAB
-					//------------------------------------------------------------------------------------------
-					/*
-					$sqlr="select count(*) from tesoordenpago C";
-					$r=mysql_query($sqlr,$linkbd);
-                    $row =mysql_fetch_row($r);
-                    $eec=$row[0];
-
-                        echo utf8_decode ("
-                            <table class='inicio' align='center'>
-                                <tr>
-                                    <td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
-                                </tr>
-                                <tr>
-                                    <td colspan='6'>Egresos Encontrados: Tesoreria: $eet - Presupuesto: $eec</td>
-                                </tr>");	
-                        
-						
-						echo "<tr class='titulos ' style='text-align:center;'>
-								<td></td>
-								<td></td>
-								<td >Tesoreria</td>
-								<td colspan='2' >Presupuesto</td>
-							</tr>
-							<tr class='titulos' style='text-align:center;'>
-								<td style='width:7%;'>Id Egreso</td>
-								<td style='width:68%;'>Concepto</td>
-								<td style='width:6.8%;'>Valor Total</td>
-								<td style='width:7%;'>Total Debito</td>
-								<td style='width:7%;'>Total Credito</td>
-							</tr>
-						</table>";
-						$iter='saludo1b';
-                        $iter2='saludo2b';
-						$filas=1;
-					?>
-			<div class="subpantallac5" style="height:40%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
-				<table class='inicio' align='center'>
-					<?php
-						$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
-						$resp=mysql_query($sqlr,$linkbd);
-                        while ($row =mysql_fetch_row($resp)) 
-                        {
-							$stilo="";
-							if(($row[2]!=$row[3])){
-								$stilo="background-color:#FF9";
-							}
-							$stado="";
-							if($row[5]=='N'){
-								$stado="color:red";
-							}
-                            echo"<tr class='$iter' style='$stilo; $stado;' >
-	                                <td style='width:7%;'>$row[0]</td>
-	                                <td>$row[1]</td>
-									<td style='width:7%;' style='text-align:right;'>".number_format($row[2])."</td>
-									<td style='width:7%;' style='text-align:right;'>".number_format($row[3])."</td>
-									<td style='width:7%;' style='text-align:right;'>".number_format($row[4])."</td>
-								
-								</tr>";
-								
-							$sqlr2="UPDATE pptocomprobante_cab SET total_debito='$row[3]' WHERE numerotipo='$row[0]' and tipo_comp='11'";
-							mysql_query($sqlr2,$linkbd);
-									
-                            $con+=1;
-                            $aux=$iter;
-                            $iter=$iter2;
-                            $iter2=$aux;
-							$filas++;
-                        } 
-						echo "</table>";
-						
-						
-						
-                ?>
-				
-            </div>
-			<?php
-			//-----------------------------------------------------------------------------
-			//FIN CODIGO PARA INSERTAR EL VALOR DE EGRESO EN LA TABLA PPTOCOMPROBNTE_CAB
-			**/
-			
-			//INICIO CODIGO PARA COMPARAR EL VALOR DEL EGRESO DE TESORERIA Y PRESUPUESTO
 			           
 						$iter='saludo1b';
                         $iter2='saludo2b';
@@ -182,8 +105,8 @@
                     <td  class="saludo1" >Fecha Inicial: </td>
                     <td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD"  value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                     <td  class="saludo1" >Fecha Final: </td>
-                    <td ><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
-                    <td><input type="button" name="bboton" onClick="validar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+                    <td ><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td> 
+					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="validar()">Buscar</em></td>
                 </tr>
 			</table>
 					
@@ -224,7 +147,7 @@ if($_POST['oculto']==3){
 			
 				<tbody>
 					<?php
-						echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden;'' id='divdet'>
+						echo "<div class='subpantallac5' style='height:50%; width:99.6%; margin-top:0px; overflow-x:hidden;'' id='divdet'>
 				<table class='inicio' align='center' id='valores' >";
 					
 						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
@@ -237,18 +160,40 @@ if($_POST['oculto']==3){
 								$queryDate="WHERE T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 							}
 						}
-						$sqlr="select T.id_egreso, T.concepto, T.valortotal, T.estado, T.valorpago, T.retenciones from tesoegresos T  $queryDate group by T.id_egreso";	
+						function calcularRetenciones($numCxp)
+						{
+							$linkbd=conectar_bd();	
+							$totalRetenciones = 0;
+							$sqlrRetenciones = "SELECT id_retencion, valor FROM tesoordenpago_retenciones WHERE id_orden='$numCxp'";
+							//echo $sqlrRetenciones."<br>";
+							//$resRetenciones = mysql_query($sqlrRetenciones,$linkbd);
+							$resRetenciones=mysql_query($sqlrRetenciones,$linkbd);
+
+							while ($rowRetenciones = mysql_fetch_row($resRetenciones))
+							{
+								$sqlrPorcentaje = "SELECT porcentaje FROM tesoretenciones_det WHERE codigo='$rowRetenciones[0]' AND conceptocausa!='-1'";
+								$resPorcentaje = mysql_query($sqlrPorcentaje,$linkbd);
+								$rowPorcentaje = mysql_fetch_row($resPorcentaje);
+								$totalRetenciones += (($rowPorcentaje[0]/100) * $rowRetenciones[1]);
+							}
+							return $totalRetenciones;
+						}
+						$sqlr="select T.id_egreso, T.concepto, T.valortotal, T.estado, T.valorpago, T.id_orden from tesoegresos T  $queryDate group by T.id_egreso";	
 						$resp=mysql_query($sqlr,$linkbd);
 						$arreglo=Array();
                         $resp=mysql_query($sqlr,$linkbd);
                         while ($row =mysql_fetch_row($resp)) 
                         {
-                        	$resultadoSuma=0.0;
+							$retencion = 0;
+							$resultadoSuma=0.0;
+							$diff = 0;
                         	$consulta="select sum(valor) from pptoretencionpago where tipo='egreso' and idrecibo=$row[0]";
                         	$respPresu=mysql_query($consulta,$linkbd);
                         	while ( $rowj=mysql_fetch_row($respPresu)) {
                         		$resultadoSuma+=$rowj[0];
-                        	}
+							}
+							
+
 							$stilo="";
 							$stado="";
 							if($row[3]=='N' || $row[3]=='R'){
@@ -264,8 +209,9 @@ if($_POST['oculto']==3){
 							}else if($row[3]=='C'){
 								$colEstado="Completado";
 							}
-							$dif_retencion=$row[5];
-							if(($dif_retencion==0 && $resultadoSuma!=0.0) || ($dif_retencion!=0 && $resultadoSuma==0.0) && $row[3]!='R'){
+							$dif_retencion = calcularRetenciones($row[5]);
+							$diff = round($dif_retencion - $resultadoSuma);
+							if((($dif_retencion==0 && $resultadoSuma!=0.0) || ($dif_retencion!=0 && $resultadoSuma==0.0) && $row[3]!='R') ||  $diff!=0){
 								$stado="background: yellow !important;";
 							}
                             echo"<tr class='$iter' style='$stilo; $stado;' data-rel=''>
@@ -289,7 +235,7 @@ if($_POST['oculto']==3){
 							$resultadoSuma=0.0;
                         } 
 						echo "</table></tbody>
-            </div>";
+            </div><script>document.getElementById('divcarga').style.display='none';</script>";
 						
               }
 						
@@ -297,12 +243,6 @@ if($_POST['oculto']==3){
 					
                 ?>
 				
-			
-			
-			
-			
-	
-		
         </form> 
         <script type="text/javascript">
         	jQuery(function($){

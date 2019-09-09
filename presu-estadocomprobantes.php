@@ -47,21 +47,9 @@
 				<ol id="lista2">
 					<table>
 						<tr>
-							<td style="width:45%;">
-								<li onClick="location.href='presu-compdescuadrados.php'" style="cursor:pointer;">:. Comprobantes Descuadrados</li>
-								<li onClick="location.href='presu-compsvacios.php'" style="cursor:pointer;">:. Comprobantes Vacios</li>
-								<li onClick="location.href='presu-compsincuenta.php'" style="cursor:pointer;">:. Comprobantes Sin Cuenta Presupuestal</li>
-								<li onClick="location.href='presu-compsinutilizar.php'" style="cursor:pointer;">:. Consecutivo Sin Utilizar</li>
-								<li onClick="location.href='presu-companulados.php'" style="cursor:pointer;">:. Comprobante Anulados</li>
-								<li onClick="location.href='presu-compincompleto.php'" style="cursor:pointer;">:. Comprobante Incompleto</li>
-								<li onClick="location.href='presu-compcompleto.php'" style="cursor:pointer;">:. Comprobantes Completos</li>
-								<li onClick="location.href='presu-cdprplibres.php'" style="cursor:pointer;">:. Comprobantes Libres</li>
-							</td>
 							<td style="width:40%;">
-								<li onClick="location.href='adm-presu-egreso.php'" style="cursor:pointer;">Comprobante de Egresos</li>
 								<li onClick="location.href='adm-notasbancarias-retencion.php'" style="cursor:pointer;">Notas Bancarias</li>
 								<li onClick="location.href='adm-recatransfer-retencion.php'" style="cursor:pointer;">Recaudo Transferencias</li>
-								<li onClick="location.href='presu-cdpcompara.php'" style="cursor:pointer;">Compara Cabecera-detalle CDP</li>
 								<li onClick="location.href='adm-egresos-retencion.php'" style="cursor:pointer;">Egreso Retencion</li>
 								<li onClick="location.href='adm-orden-retenciones.php'" style="cursor:pointer;">Cuentas por Pagar Retencion</li>
 								<li onClick="location.href='adm-reciboscaja.php'" style="cursor:pointer;">Recibos de Caja</li>
