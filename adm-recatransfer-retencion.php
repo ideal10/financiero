@@ -17,10 +17,12 @@
         <title>:: Spid - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script>
+			$(window).load(function () { $('#cargando').hide();});
 			function crearexcel(){
 				
 			}
@@ -49,6 +51,7 @@
          	</tr>	
 		</table>
  		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+		 	<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>" >
  			
 				
@@ -56,6 +59,7 @@
 						$iter='saludo1b';
                         $iter2='saludo2b';
 						$filas=1;
+						if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 					?>
 			<table width="100%" align="center"  class="inicio" >
                 <tr>
@@ -69,7 +73,7 @@
                     <td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD"  value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                     <td  class="saludo1" >Fecha Final: </td>
                     <td ><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
-                    <td><input type="button" name="bboton" onClick="validar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="validar()">Buscar</em></td>
                 </tr>
 			</table>
 					
@@ -99,7 +103,7 @@
 			
 			
 					<?php
-					echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
+					echo "<div class='subpantallac5' style='height:50%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
 						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
@@ -112,25 +116,25 @@
 								$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 							}
 						}
-						$sqlr="select T.id_recaudo, T.concepto, T.valortotal, T.estado, C.idrecibo,sum(C.valor),C.cuenta from tesorecaudotransferencia T, pptoingtranppto C  where T.id_recaudo=C.idrecibo $queryDate group by T.id_recaudo";
+						$sqlr="select T.id_recaudo, T.concepto, T.valortotal, T.estado from tesorecaudotransferencia T, pptoingtranppto C  where T.estado!='N' $queryDate group by T.id_recaudo";
+
 						$resp=mysql_query($sqlr,$linkbd);
 						$arreglo=Array();
                         while ($row =mysql_fetch_row($resp)) 
                         {
-							$sq="select TD.ingreso,T.codigo,T.terceros from tesorecaudotransferencia_det TD,tesoingresos T where id_recaudo='$row[0]' and TD.ingreso=T.codigo";
-							$re=mysql_query($sq,$linkbd);
-							$ro=mysql_fetch_row($re);
+							$sql="select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0]";
+							//echo $sql."<br>";
+							$rs=mysql_query($sql,$linkbd);
+							$rw=mysql_fetch_row($rs);
+
 								$estilo="";
 								$stado="";
-								$dif=$row[2]-$row[5];
+								$dif=0;
+								$dif=round($row[2]-$rw[1]);
 								if($row[3]=='N'){
 									$stado="color:red";
 								}
-								if ($dif<0)
-								{
-									$estilo='background-color:yellow';
-								}
-								if ($row[6]==0 && $ro[2]!='R')
+								if ($dif!=0)
 								{
 									$estilo='background-color:yellow';
 								}
@@ -139,7 +143,7 @@
 										<td style='width:32%;' id='2'>$row[1]</td>
 										<td style='text-align:right;width:3%;' id='3'>$".number_format($row[2],2,',','.')."</td>
 										
-										<td  style='text-align:right;width:4.5%;' id='6'>$".number_format($row[5],2,',','.')."</td>
+										<td  style='text-align:right;width:4.5%;' id='6'>$".number_format($rw[1],2,',','.')."</td>
 										<td  style='text-align:right;width:4.5%;' id='7'>$".number_format($dif,2,',','.')."</td>
 									
 									</tr>";
@@ -154,7 +158,7 @@
 							
                         } 
 						echo "</table></tbody>
-            </div>";
+            </div><script>document.getElementById('divcarga').style.display='none';</script>";
 						
 }
 						

@@ -1,7 +1,8 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	ini_set('max_execution_time',3600);
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -17,10 +18,12 @@
         <title>:: Spid - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script>
+			$(window).load(function () { $('#cargando').hide();});
 			function crearexcel(){
 				
 			}
@@ -54,10 +57,12 @@
          	</tr>	
 		</table>
  		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>" >
  			
 				
                 <?php
+					if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 					$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
                     // $sqlr="select count(*) from tesoegresos T, comprobante_cab C where T.id_egreso=C.numerotipo and C.tipo_comp=6 order by T.id_egreso ";
 					// $r=mysql_query($sqlr,$linkbd);
@@ -105,7 +110,7 @@
                     <td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD"  value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                     <td  class="saludo1" >Fecha Final: </td>
                     <td ><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
-                    <td><input type="button" name="bboton" onClick="validar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+                    <td style=" padding-bottom: 0em"><em class="botonflecha" onClick="validar()">Buscar</em></td>
                 </tr>
 			</table>
 					
@@ -117,11 +122,7 @@ if($_POST['oculto']==3){
 					 
 <tr>
                                     <td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
-                                </tr>
-                                <tr>
-                                    <td colspan='11'>Ordenes Encontradas: Tesoreria: $eet - Presupuesto: $eec</td>
-                                </tr>
-						
+                                </tr>						
 						 <tr class='titulos ' style='text-align:center;'>
 								<td ></td>
 								<td ></td>
@@ -131,17 +132,12 @@ if($_POST['oculto']==3){
 								
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
-								<td id='col1'>Id Egreso</td>
+								<td id='col1'>Id CXP</td>
 								<td id='col11'>Estado</td>
 								<td id='col2'>Concepto</td>
 								<td id='col4'>Valor a Pagar</td>
 								<td id='col5'>Retenciones</td>
 								<td id='col10'>Retenciones</td>
-								
-
-
-								
-
 							</tr></table>
 </div>";
 
@@ -150,7 +146,7 @@ if($_POST['oculto']==3){
 			
 				<tbody>
 					<?php
-						echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden;'' id='divdet'>
+						echo "<div class='subpantallac5' style='height:52%; width:99.6%; margin-top:0px; overflow-x:hidden;'' id='divdet'>
 				<table class='inicio' align='center' id='valores' >";
 					
 						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
@@ -162,6 +158,24 @@ if($_POST['oculto']==3){
 								$fechaFinal=date('Y-m-d',strtotime($_POST['fechafin']));
 								$queryDate="WHERE T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 							}
+						}
+						function calcularRetenciones($numCxp)
+						{
+							$linkbd=conectar_bd();	
+							$totalRetenciones = 0;
+							$sqlrRetenciones = "SELECT id_retencion, valor FROM tesoordenpago_retenciones WHERE id_orden='$numCxp'";
+							//echo $sqlrRetenciones."<br>";
+							//$resRetenciones = mysql_query($sqlrRetenciones,$linkbd);
+							$resRetenciones=mysql_query($sqlrRetenciones,$linkbd);
+
+							while ($rowRetenciones = mysql_fetch_row($resRetenciones))
+							{
+								$sqlrPorcentaje = "SELECT porcentaje FROM tesoretenciones_det WHERE codigo='$rowRetenciones[0]' AND conceptocausa!='-1'";
+								$resPorcentaje = mysql_query($sqlrPorcentaje,$linkbd);
+								$rowPorcentaje = mysql_fetch_row($resPorcentaje);
+								$totalRetenciones += (($rowPorcentaje[0]/100) * $rowRetenciones[1]);
+							}
+							return $totalRetenciones;
 						}
 						$sqlr="select T.id_orden, T.conceptorden, T.valorretenciones , T.estado,T.valorpagar from tesoordenpago T  $queryDate group by T.id_orden";	
 						$resp=mysql_query($sqlr,$linkbd);
@@ -199,8 +213,11 @@ if($_POST['oculto']==3){
 							}else if($row[3]=='P'){
 								$colEstado="Pago";
 							}
-							$dif_retencion=$row[2]-$resultadoSuma;
-							if($dif_retencion<0){
+							$dif_retenciones=0;
+							$dif_retenciones = calcularRetenciones($row[0]);
+
+							$dif_retencion=round($dif_retenciones-$resultadoSuma);
+							if($dif_retencion!=0){
 								$stado="background: yellow !important;";
 							}
 							elseif($municipal=='1' && $resultadoSuma=='0')
@@ -213,7 +230,7 @@ if($_POST['oculto']==3){
 	                                <td  style='width:4%;' id='11'>".$colEstado."</td>
 	                                <td style='width:32%;' id='2'>$row[1]</td>
 									<td style='text-align:right;width:3%;' id='4'>$".number_format($row[4],2,',','.')."</td>
-									<td  style='text-align:right;width:3%;' id='5'>$".number_format($row[2],2,',','.')."</td>
+									<td  style='text-align:right;width:3%;' id='5'>$".number_format($dif_retenciones,2,',','.')."</td>
 									<td  style='text-align:right;width:5%;' id='10'>$".number_format($resultadoSuma,2,',','.')."</td>
 									
 								
@@ -228,7 +245,7 @@ if($_POST['oculto']==3){
 							$resultadoSuma=0.0;
                         } 
 						echo "</table></tbody>
-            </div>";
+            </div><script>document.getElementById('divcarga').style.display='none';</script>";
 						
               }
 						

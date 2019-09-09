@@ -16,13 +16,12 @@
         <title>:: Spid - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script>
-			$(window).load(function () {
-				$('#cargando').hide();
-			});
+			$(window).load(function () { $('#cargando').hide();});
 			function crearexcel(){
 				
 			}
@@ -36,9 +35,7 @@
 		 
 	</head>
 	<body>
-		<div id="cargando" style=" position:absolute;left: 40%; bottom: 45%">
-			<img src="imagenes/cargando.gif" style=" width: 250px; height: 20px"/>
-		</div>
+		<div class="loading" id="divcarga"><span>Cargando...</span></div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
@@ -61,6 +58,7 @@
 						$iter='zebra1';
                         $iter2='zebra2';
 						$filas=1;
+						if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 					?>
 			<table width="100%" align="center"  class="inicio" >
                 <tr>
@@ -83,7 +81,7 @@
 							<option value="3" <?php if($_POST[tiporec]=='3') echo "SELECTED"; ?>>Otros Recaudos</option>
 						</select>
 					</td>
-                    <td><input type="button" name="bboton" onClick="validar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+                    <td style=" padding-bottom: 0em"><em class="botonflecha" onClick="validar()">Buscar</em></td>
                 </tr>
 			</table>
 					
@@ -113,7 +111,7 @@
 			
 			
 					<?php
-					echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
+					echo "<div class='subpantallac5' style='height:50%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
 						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
@@ -176,7 +174,7 @@
 							
                         } 
 						echo "</table></tbody>
-            </div>";
+            </div><script>document.getElementById('divcarga').style.display='none';</script>";
 						
 }
 						

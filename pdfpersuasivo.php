@@ -151,16 +151,27 @@ $fecha="";
 	$sql="select codcatastral,fecha,sum(valortotal),MIN(vigencia),MAX(vigencia) from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 group by codcatastral";
 	$result = mysql_query($sql,$linkbd);
 	$i=0;
+	$vigMin = 0;
+	$vigMax = 0;
 	while($row=mysql_fetch_array($result)){
 		$dcodcatas[$i]=$row[0];
 		$fecha=$row[1];
 		$total=$row[2];
 		$vigegravables="$row[3] - $row[4]";
+		$vigMin = $row[3];
+		$vigMax = $row[4];
 		$i++;
 	}
-
-//$pdf->AddPage();
-//$disc=0;
+	$totalPredial = 0;
+	//$difPredios = $vigMax - $vigMin;
+	$totPredios = generaReporteSinPagos($dcodcatas[0],$vigMin);
+	//echo "$dcodcatas[0] - $vigMin";
+	//$arregloSerilizado = serialize($totPredios);
+	//echo "<input type='hidden' name='serializados[]' value='".$arregloSerilizado."' /> ";
+	foreach($totPredios as $key => $value){
+		$totalPredial+=$value["total"];
+	}
+	//echo $totalPredial."hol <br>  ";
 
 $linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
@@ -220,10 +231,11 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(1);
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',14);
-		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Expediente No: ".$_POST[expediente]." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la resolución de liquidación de Impuesto predial, número ".$_POST[numresolucion]." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format($total,2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
+		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Factura No: ".$_POST[expediente]." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la factura de liquidación de Impuesto predial, número ".$_POST[numresolucion]." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format($total,2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
 		
-		
-		En consecuencia, solicito a usted que dentro de los diez (10) días siguientes a la fecha del recibido de la presente comunicación, se acerque a esta oficina con el fin de aclarar la situación y si es del caso, realizar el pago efectivo de la deuda, evitando así el inicio del Proceso Administrativo Coactivo, así mismo podrá aprovechar el descuento del 40 % intereses sobre las vigencias 2014 hacia atrás, establecido mediante acuerdo 002 del 2017. 
+		\n Su deuda a la fecha es de $ ".number_format($totalPredial,2).".
+
+		En consecuencia, solicito a usted que dentro de los diez (10) días siguientes a la fecha del recibido de la presente comunicación, se acerque a esta oficina con el fin de aclarar la situación y si es del caso, realizar el pago efectivo de la deuda, evitando así el inicio del Proceso Administrativo Coactivo. 
  
 		\n \n Cordialmente, "),0,'J');			
 		$sqlr="select *from  tesoparametros where estado='S'";

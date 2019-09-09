@@ -17,10 +17,12 @@
         <title>:: Spid - Administracion</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <script>
+			$(window).load(function () { $('#cargando').hide();});
 			function crearexcel(){
 				
 			}
@@ -55,10 +57,12 @@
          	</tr>	
 		</table>
  		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+		 	<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST[nn] ?>" >
  			
 				
                 <?php
+					if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 					//$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
                     // $sqlr="select count(*) from tesoegresos T, comprobante_cab C where T.id_egreso=C.numerotipo and C.tipo_comp=6 order by T.id_egreso ";
 					// $r=mysql_query($sqlr,$linkbd);
@@ -174,8 +178,8 @@
                     <td  class="saludo1" >Fecha Inicial: </td>
                     <td><input type="search" name="fechaini" id="fc_1198971545" title="YYYY/MM/DD"  value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
                     <td  class="saludo1" >Fecha Final: </td>
-                    <td ><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
-                    <td><input type="button" name="bboton" onClick="validar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+                    <td ><input type="search" name="fechafin" id="fc_1198971546" title="YYYY/MM/DD"  value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td> 
+					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="validar()">Buscar</em></td>
                 </tr>
 			</table>
 					
@@ -186,9 +190,6 @@
 			<table class='inicio' align='center'>
 						<tr>
                            <td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
-                                </tr>
-                                <tr>
-                                    <td colspan='10'>Notas Bancarias Encontrados: Tesoreria: $eet - Presupuesto: $eec</td>
                                 </tr>
 						
 						 <tr class='titulos ' style='text-align:center;'>
@@ -210,7 +211,7 @@
 
 				
 					<?php
-					echo "			<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
+					echo "			<div class='subpantallac5' style='height:50%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' ><tbody>";
 						//$sqlr="select T.id_egreso, T.concepto, T.valortotal, C.valorpagar, T.estado, C.id_orden from tesoegresos T, tesoordenpago C where T.id_orden=C.id_orden  order by T.id_egreso";	
 						$queryDate="";
@@ -255,7 +256,7 @@
 							$resultadoSuma=0.0;
                         } 
 						echo "</table></tbody>
-            </div>";
+            </div> <script>document.getElementById('divcarga').style.display='none';</script>";
 						
 }
 						
