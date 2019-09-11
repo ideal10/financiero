@@ -139,6 +139,7 @@
 				if($_POST[oculto]==3){
 					//Variables ocultas para información de tablas
 					unset($_POST[recaudocc]);
+					unset($_POST[recaudocc1]);
 					unset($_POST[conceptocc]);
 					unset($_POST[valtotaltescc]);
 					unset($_POST[valtotalcontcc]);
@@ -146,6 +147,7 @@
 					unset($_POST[vigenciaComp]);
 					
 					$_POST[recaudocc]= array_values($_POST[recaudocc]); 
+					$_POST[recaudocc1]= array_values($_POST[recaudocc1]);
 					$_POST[conceptocc]= array_values($_POST[conceptocc]); 
 					$_POST[valtotaltescc]= array_values($_POST[valtotaltescc]); 
 					$_POST[valtotalcontcc]= array_values($_POST[valtotalcontcc]); 		 		 
