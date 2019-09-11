@@ -296,7 +296,10 @@
 
 				$recibos = "";
 				$recibosfallidos = "";
-				
+				$query="SELECT conta_pago FROM tesoparametros";
+				$resultado=mysql_query($query,$linkbd);
+				$arreglo=mysql_fetch_row($resultado);
+				$opcion=$arreglo[0];
 				if($opcion=="2")
 				{
 					for($n=0; $n<count($_POST[recaudocc1]); $n++)
@@ -307,10 +310,12 @@
 						//$reten=str_replace(",","",$reten);
 
 						$sqlrRetencion = "SELECT * FROM tesoordenpago_retenciones WHERE id_orden='".$_POST[recaudocc1][$n]."'";
+						//echo $sqlrRetencion."<br>";
 						$resRetencion=mysql_query($sqlrRetencion,$linkbd);
 						while ($rowRetencion = mysql_fetch_row($resRetencion))
 						{
 							$sqlr="select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='".$rowRetencion[0]."'";
+							//echo $sqlr."<br>";
 							$resdes=mysql_query($sqlr);	
 							$valordes=0;
 							while($rowdes=mysql_fetch_assoc($resdes))
@@ -325,7 +330,8 @@
 								}
 								if($rowdes['cuentapres']!="")
 								{
-									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."','".$_POST[recaudocc1][$n]."',$valordes,''".$_POST[vigenciaComp][$n]."'','egreso')";
+									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."','".$_POST[recaudocc][$n]."',$valordes,'".$_POST[vigenciaComp][$n]."','egreso')";
+									//echo $sql."<br>";
 									mysql_query($sql,$linkbd); 	
 								}
 							}

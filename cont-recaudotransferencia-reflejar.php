@@ -117,14 +117,14 @@
 		</table>
 		<form name="form2" method="post" action=""> 
 			<?php
-				if($_GET[consecutivo]=='' && $_GET[idrecaudo]=='')
+				if($_GET[consecutivo]=='' && $_POST[idcomp]=='')
 				{
 					$sqlr="SELECT * FROM tesorecaudotransferencia WHERE 1 ORDER BY id_recaudo DESC";	
 					$res=mysql_query($sqlr,$linkbd);
 					$row =mysql_fetch_row($res);
-					$_GET[idcomp]=$row[0]; 
+					$_POST[idcomp]=$row[0]; 
 				}
-				
+				//echo  "hola";
 				//$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 				//$vigencia=$vigusu;
 				//$_POST[vigencia]=$vigencia;
