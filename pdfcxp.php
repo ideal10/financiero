@@ -215,7 +215,7 @@ EOD;
 	$pdf->Cell(44,5,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	//$pdf->ln(5); 
+	$pdf->ln(5); 
 	for($x=0;$x<count($_POST[dcuentas]);$x++)
 	{	
 		if($_POST[dvalores][$x]>0)
@@ -337,7 +337,7 @@ EOD;
 		if($v>=251)
 		{ 
 			$pdf->AddPage();
-			$pdf->ln(20);
+			//$pdf->ln(20);
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',8);
