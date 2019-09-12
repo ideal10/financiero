@@ -334,12 +334,12 @@ EOD;
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();
-	/*	if($v>=251)
+		if($v>=251)
 		{ 
 			$pdf->AddPage();
 			$pdf->ln(20);
 			$v=$pdf->gety();
-		}*/
+		}
 		$pdf->setFont('times','B',8);
 		if (($x%2)==0) 
 		{
