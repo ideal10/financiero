@@ -220,6 +220,14 @@ EOD;
 	{	
 		if($_POST[dvalores][$x]>0)
 		{
+			$v=$pdf->gety();
+			echo $v."<br>";
+			if($v>=251)
+			{ 
+				$pdf->AddPage();
+				//$pdf->ln(20);
+				//$v=$pdf->gety();
+			}
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 			else {$pdf->SetFillColor(245,245,245);}
 			$dncuentas =iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$x]);
