@@ -221,7 +221,7 @@ EOD;
 		if($_POST[dvalores][$x]>0)
 		{
 			$v=$pdf->gety();
-			echo $v."<br>";
+			//echo $v."<br>";
 			if($v>=251)
 			{ 
 				$pdf->AddPage();
