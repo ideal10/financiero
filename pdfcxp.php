@@ -220,6 +220,13 @@ EOD;
 	{	
 		if($_POST[dvalores][$x]>0)
 		{
+			
+			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
+			else {$pdf->SetFillColor(245,245,245);}
+			$dncuentas =iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$x]);
+			$drecursos =iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[drecursos][$x]);
+			$lineas1 = $pdf->getNumLines($dncuentas, 70);
+			$lineas2 = $pdf->getNumLines($drecursos, 51);
 			$v=$pdf->gety();
 			//echo $v."<br>";
 			if($v>=251)
@@ -227,15 +234,14 @@ EOD;
 				$pdf->AddPage();
 				//$pdf->ln(20);
 				//$v=$pdf->gety();
+				if($lineas1>$lineas2){$altura=($lineas1);}
+				else {$altura=($lineas2);}
 			}
-			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
-			else {$pdf->SetFillColor(245,245,245);}
-			$dncuentas =iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$x]);
-			$drecursos =iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[drecursos][$x]);
-			$lineas1 = $pdf->getNumLines($dncuentas, 70);
-			$lineas2 = $pdf->getNumLines($drecursos, 51);
-			if($lineas1>$lineas2){$altura=(4*$lineas1);}
-			else {$altura=(4*$lineas2);}
+			else
+			{
+				if($lineas1>$lineas2){$altura=(4*$lineas1);}
+				else {$altura=(4*$lineas2);}
+			}
 			$pdf->Cell(34,$altura,''.$_POST[dcuentas][$x],'',0,'C',1);
 			$pdf->MultiCell(70,$altura,$dncuentas,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(51,$altura,$drecursos,0,'L',true,0,'','',true,0,false,true,0,'L',false);
