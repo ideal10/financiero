@@ -332,7 +332,7 @@ EOD;
 	}
 	for($x=0;$x<count($_POST[ppto]);$x++)
 	{
-		$pdf->ln(14);
+		//$pdf->ln(14);
 		$v=$pdf->gety();
 		if($v>=251)
 		{ 
