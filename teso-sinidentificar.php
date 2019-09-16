@@ -15,7 +15,12 @@
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 	<title>:: SPID - Tesoreria</title>
-
+	<link href="css/css2.css" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/calendario.js"></script>
 	<script>
 		//************* ver reporte ************
 		//***************************************
@@ -45,7 +50,8 @@
 	<script language="JavaScript1.2">
 		function validar()
 		{
-				document.form2.submit();
+			document.form2.oculto.value='3';
+			document.form2.submit();
 		}
 	
 		function buscater(e)
@@ -87,47 +93,71 @@
 		//***************************************
 		function guardar()
 		{
-			var vg="<?php  
-						$sqlr="select id_recaudo from tesosinidentificar where id_recaudo=$_POST[idcomp]";
-						$res=mysql_query($sqlr,$linkbd);
-						$r=mysql_fetch_row($res);
-						if($r[0]==""){
-							echo "S";
-						}else{
-							echo "N";
-						}
-					?>";
-			if(vg=="S"){
-				ingresos2=document.getElementsByName('dcoding[]');
-				if (document.form2.fecha.value!='' && ingresos2.length>0 && document.form2.banco.value!='' && document.form2.concepto.value!='')
-				{
-					if (confirm("Esta Seguro de Guardar"))
-				  	{
-						document.form2.oculto.value=2;
-						document.form2.submit();
-						document.form2.vguardar.value="1";
-				  	}
-					//location.href="teso-editasinidentificar.php?idrecaudo="+document.form2.idcomp.value;
-				}
-				else{
-				  	alert('Faltan datos para completar el registro');
-				  	document.form2.fecha.focus();
-				  	document.form2.fecha.select();
-				}
+			var fechabloqueo=document.form2.fechabloq.value;
+			var fechadocumento=document.form2.fecha.value;
+			var nuevaFecha=fechadocumento.split("/");
+			var fechaCompara=nuevaFecha[2]+"-"+nuevaFecha[1]+"-"+nuevaFecha[0];
+			
+			if((Date.parse(fechabloqueo)) > (Date.parse(fechaCompara))){
+				despliegamodalm('visible','2','Fecha de documento menor que fecha de bloqueo');
 			}else{
-
-				var id="<?php 
-							$sqlr="select id_recaudo from tesosinidentificar order by id_recaudo desc";
-							$res=mysql_query($sqlr,$linkbd);
-							$r=mysql_fetch_row($res); 
-							$_POST[idcomp]=$r[0]+1;
-							echo $r[0];
-						?>"
-				document.form2.idcomp.value=id;
+				if(document.form2.tipomovimiento.value=='201'){
+					var validacion01=document.form2.idcomp.value;
+					if(validacion01.trim()!='' && document.form2.fecha.value!='')
+					{
+						if (document.getElementById('nbanco').value!='')
+						{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+						else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+						
+					}
+					else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+						
+				}else{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
 			}
-
 		}
-	
+		function despliegamodalm(_valor,_tip,mensa,pregunta)
+		{
+			document.getElementById("bgventanamodalm").style.visibility=_valor;
+			if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+			else
+			{
+				switch(_tip)
+				{
+					case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+					case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+					case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+					case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+				}
+			}
+		}
+		function respuestaconsulta(pregunta)
+		{
+			switch(pregunta)
+			{
+				case "1":	document.getElementById('oculto').value="2";
+							document.form2.submit();break;
+				case "2":	document.getElementById('tipoelimina').value="1";
+							document.form2.submit();break;
+				case "3":	document.getElementById('tipoelimina').value="2";
+							document.form2.submit();break;
+			}
+		}
+		function funcionmensaje()
+		{
+			if(document.form2.tipomovimiento.value=='201')
+			{
+				var codig=document.form2.idcomp.value;
+				document.location.href = "teso-editasinidentificar.php?idrecaudo="+codig;
+			}
+			else
+			{
+				var codig=document.form2.numIngreso.value;
+				document.location.href = "teso-editasinidentificar.php?idrecaudo="+codig;
+			}
+				
+		}
 		function pdf()
 		{
 			document.form2.action="teso-pdfsinidentificar.php";
@@ -154,18 +184,24 @@
 			 	document.form2.submit();
 			}
 		}
-		function despliegamodal2(_valor)
+		function despliegamodal2(_valor,_num)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+			else 
 			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";}
+				switch(_num)
+				{
+					case '1':	document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+					break;
+					case '2':	document.getElementById('ventana2').src="reversar-ingreso.php";
+					break;
+				}
+				
 			}
+		}
 	</script>
-	<script src="css/programas.js"></script>
-	<script src="css/calendario.js"></script>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+	
 	<?php titlepag();?>
 </head>
 <body>
@@ -202,10 +238,30 @@
 						}
 					?>	
 					<?php
-						  //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
+						if($_POST[oculto]=='3')
+						{
+							unset($_POST[dcoding]);	
+							unset($_POST[dncoding]);			 
+							unset($_POST[dvalores]);
+							unset($_POST[concepto]);
+							unset($_POST[totalc]);
+							$sqlr="select max(id_recaudo) from tesosinidentificar";
+							$res=mysql_query($sqlr,$linkbd);
+							$consec=0;
+							while($r=mysql_fetch_row($res))
+							{
+								$consec=$r[0];	  
+							}
+							$consec+=1;
+							$_POST[idcomp]=$consec;	
+						 	$fec=date("d/m/Y");
+							$_POST[fecha]=$fec; 		 		  			 
+							$_POST[valor]=0;		 
+						}
 						if(!$_POST[oculto])
 						{
 							$check1="checked";
+							$_POST[tipomovimiento]='201';
 							$fec=date("d/m/Y");
 							$_POST[vigencia]=$vigencia;
 
@@ -242,8 +298,19 @@
 								$check3='checked';
 						}
 					?>
+					<div id="bgventanamodalm" class="bgventanamodalm">
+						<div id="ventanamodalm" class="ventanamodalm">
+							<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+							</IFRAME>
+						</div>
+					</div>
 	 				<form name="form2" method="post" action=""> 
+						
 						<?php
+							$sqlr="Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
+							$resp = mysql_query($sqlr,$linkbd);
+							$fechaBloqueo=mysql_fetch_row($resp);
+							echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
 						 	//***** busca tercero
 							if($_POST[bt]=='1')
 							{
@@ -254,7 +321,17 @@
 						  		}
 								else
 								{
-									$_POST[ntercero]="";
+									//$_POST[ntercero]="";
+									$_POST[bt]="";
+									?>
+									<script>
+										//alert("Tercero Incorrecto o no Existe"); 
+										despliegamodalm('visible','2','Tercero Incorrecto o no Existe');
+										document.form2.tercero.focus();	
+										document.getElementById('tercero').focus()
+									</script>
+
+									<?php
 								}
 							}
 							//******** busca ingreso *****
@@ -273,8 +350,49 @@
 							}
 									 
 						?>
-	 
-
+	 					<table class="inicio">
+							<tr>
+								<td class="titulos" style="width:100%;">.: Tipo de Movimiento
+									<input type="hidden" value="1" name="oculto" id="oculto">
+									<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;" >
+										<?php 
+											$user=$_SESSION[cedulausu];
+											$sql="SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
+											$res=mysql_query($sql,$linkbd);
+											$num=mysql_num_rows($res);
+											if($num==1){
+												$sqlr="select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='2' OR id='4')";
+												$resp = mysql_query($sqlr,$linkbd);
+												while ($row =mysql_fetch_row($resp)) 
+												{
+													if($_POST[tipomovimiento]==$row[0].$row[1]){
+														echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
+													}else{
+														echo "<option value='$row[0]$row[1]'>$row[0]$row[1]-$row[2]</option>";
+													}
+												}
+											}else{
+												$sql="SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='4' AND transaccion='TPB' ";
+												$res=mysql_query($sql,$linkbd);
+												while($row = mysql_fetch_row($res)){
+													if($_POST[tipomovimiento]==$row[0]){
+														echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+													}else{
+														echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+													}
+													
+												}
+											}
+											
+										?>
+									</select>
+								</td>
+								<td style="width:80%;">
+								</td>
+							</tr>
+						</table>
+						
+						<?php if ($_POST[tipomovimiento]=='201') {?>
 					    <table class="inicio" align="center" >
 						     	<tr>
 						     		<input type="hidden" name="vguardar" id="vguardar" value="">
@@ -339,7 +457,7 @@
 														<td class='saludo1'>Cuenta :</td>
 														<td>
 															<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:74%;'/>&nbsp;
-															<a onClick=\"despliegamodal2('visible');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'><img src='imagenes/find02.png' style='width:20px;'/>
+															<a onClick=\"despliegamodal2('visible','1');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'><img src='imagenes/find02.png' style='width:20px;'/>
 															</a>
 														</td>
 														<td colspan='4'>
@@ -368,7 +486,6 @@
 										  			<input type="hidden" value="0" name="bt">
 										  			<input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" >
 										  			<input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct]?>" >
-										  			<input type="hidden" value="1" name="oculto" id="oculto">
 										  		</td>
 										  		<td class="saludo1">Ingreso:</td>
 										  		<td style="width:50%;">
@@ -381,7 +498,7 @@
 										  	<tr>
 										  		<td class="saludo1">Centro Costo:</td>
 										  		<td>
-													<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
+													<select name="cc" onKeyUp="return tabular(event,this)">
 													<?php
 														$linkbd=conectar_bd();
 														$sqlr="select *from centrocosto where estado='S'";
@@ -415,28 +532,6 @@
 						      	</tr>
 						</table>
 					    <?php
-					        //***** busca tercero
-							if($_POST[bt]=='1')
-							{
-								$nresul=buscatercero($_POST[tercero]);
-								if($nresul!='')
-								{
-									$_POST[ntercero]=$nresul;
-					  	?>
-						<script>document.getElementById('codingreso').focus();document.getElementById('codingreso').select();</script>
-						<?php
-								}
-								else
-								{
-								  	$_POST[ntercero]="";
-						?>
-						<script>
-							alert("Tercero Incorrecto o no Existe")				   		  	
-							document.form2.tercero.focus();	
-						</script>
-						<?php
-								}
-							}
 							//*** ingreso
 							if($_POST[bin]=='1')
 							{
@@ -456,9 +551,58 @@
 						<?php
 								}
 							}
+						}
+						else
+						{
+							?>
+							<table class="inicio" aling="center">
+								<tr>
+									<td style="width:95%" class="titulos">Reversion de ingresos por identificar</td>
+									<td style="5%" class="cerrar">
+										<a href="teso-principal.php">Cerrar</a>
+									</td>
+								</tr>
+							</table>
+							<table class="inicio" aling="center">
+								<tr>
+									<td class="saludo1" style="width:10%">N&uacute;mero Ingreso:<td>
+									<td style="width:10%">
+										<input type="text" name="numIngreso" id="numIngreso" value="<?php echo $_POST[numIngreso] ?>" style="width:80%" readonly>
+										<a href="#" onClick="despliegamodal2('visible','2');" title="Buscar Ingreso"><img src="imagenes/find02.png" style="width:20px;"></a>
+									</td>
+									<td class="saludo1" style="width:10%;">Fecha:</td>
+									<td style="width:10%;">
+										<input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
+									</td>
+									<td class="saludo1" style="width:10%;">Descripcion: </td>
+									<td style="width:60%;">
+										<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" style="width:80%;">
+									</td>
+								</tr>
+								<tr>
+									<td class="saludo1" >Concepto:<td>
+									<td colspan="3">	
+										<input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>" style="width:100%;" readonly>
+									</td>
+									<td class="saludo1">Valor: </td>
+									<td>
+										<input type="text" name="valorIngreso" id="valorIngreso" value="<?php echo $_POST[valorIngreso] ?>" readonly>
+									</td>
+								</tr>
+							</table>
+							<?php
+							$sqlr = "SELECT ingreso, valor FROM tesosinidentificar_det WHERE id_recaudo='$_POST[numIngreso]'";
+							$res=mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($res)) 
+							{
+								$_POST[dcoding][]=$row[0];
+								$_POST[dncoding][]=buscaingreso($row[0]);			 		
+								$_POST[dvalores][]=$row[1];
+							}
+						}
 						?>
-	      
-	     				<div class="subpantalla">
+	      				
+	     				<div class="subpantalla" style="height:42%">
 			   				<table class="inicio">
 			   	   				<tr>
 		   	     					<td colspan="4" class="titulos">Detalle Ingresos Sin Identificar</td>
@@ -541,47 +685,152 @@
 			   				</table>
 		   				</div>
 					  	<?php
+						  	//echo $_POST[oculto]."hola";
 							if($_POST[oculto]=='2')
 							{
-								$sqlr="select count(*) from tesosinidentificar where id_recaudo=$_POST[idcomp]";
-								$res=mysql_query($sqlr,$linkbd);
-								//echo $sqlr;
-								while($r=mysql_fetch_row($res))
-						 		{
-									$numerorecaudos=$r[0];
-						 		}
-					  			if($numerorecaudos==0)
-					   			{ 	
+								
+								if($_POST[tipomovimiento]=='201')
+								{
+									$sqlr="select count(*) from tesosinidentificar where id_recaudo=$_POST[idcomp]";
+									$res=mysql_query($sqlr,$linkbd);
+									//echo $sqlr;
+									while($r=mysql_fetch_row($res))
+									{
+										$numerorecaudos=$r[0];
+									}
+									if($numerorecaudos==0)
+									{
+										ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+										$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+										//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
+										//***busca el consecutivo del comprobante contable
+										$consec=0;
+										//$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='27' ";
+										//echo $sqlr;
+										/*$res=mysql_query($sqlr,$linkbd);
+										while($r=mysql_fetch_row($res))
+										{
+											$consec=$r[0];	  
+										}*/
+										$consec=$_POST[idcomp];
+										//***cabecera comprobante
+										$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,27,'$fechaf','".strtoupper($_POST[concepto])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
+										mysql_query($sqlr,$linkbd);
+										//$idcomp=$_POST[idcomp];
+										$idcomp=$consec;
+										//***ppto		
+										echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+										//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+										for($x=0;$x<count($_POST[dcoding]);$x++)
+										{
+											//***** BUSQUEDA INGRESO ********
+											$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."'  and vigencia=$vigusu";
+											$resi=mysql_query($sqlri,$linkbd);
+											//	echo "$sqlri <br>";	    
+											while($rowi=mysql_fetch_row($resi))
+											{
+												//**** busqueda concepto contable*****
+												$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+												$re=mysql_query($sq,$linkbd);
+												while($ro=mysql_fetch_assoc($re))
+												{
+													$_POST[fechacausa]=$ro["fechainicial"];
+												}
+												$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+												$resc=mysql_query($sqlrc,$linkbd);	  
+												//		echo "con: $sqlrc <br>";	      
+												while($rowc=mysql_fetch_row($resc))
+												{
+													$porce=$rowi[5];
+													if($_POST[cc]==$rowc[5])
+													{
+														if($rowc[6]=='N')
+														{				 
+															$valorcred=$_POST[dvalores][$x]*($porce/100);
+															$valordeb=0;
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."','27','$consec')";
+															mysql_query($sqlr,$linkbd);
+						//									echo "<br>".$sqlr;
+															$valordeb=$_POST[dvalores][$x]*($porce/100);
+															$valorcred=0;				   
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."','27','$consec')";
+															mysql_query($sqlr,$linkbd);
+												//			echo "<br>".$sqlr;
+															$vi=$_POST[dvalores][$x]*($porce/100);			  
+														}			   
+													}
+													//echo "Conc: $sqlr <br>";
+												}
+											}
+										}	
+										//************ insercion de cabecera recaudos ************
+
+										$sqlr="insert into tesosinidentificar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov) values($idcomp,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[tipomovimiento]')";	  
+										mysql_query($sqlr,$linkbd);
+										$idrec=mysql_insert_id();
+										//$idrec=$_POST[idcomp];
+										//************** insercion de consignaciones **************
+										for($x=0;$x<count($_POST[dcoding]);$x++)
+										{
+											$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S','$_POST[tipomovimiento]')";
+											if (!mysql_query($sqlr,$linkbd))
+											{
+												echo "<table >
+														<tr>
+															<td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><	font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+												//$e =mysql_error($respquery);
+												echo "Ocurrió el siguiente problema:<br>";
+												//echo htmlentities($e['message']);
+												echo "<pre>";
+												///echo htmlentities($e['sqltext']);
+												// printf("\n%".($e['offset']+1)."s", "^");
+												echo "</pre></center></td></tr></table>";
+											}
+											else
+											{
+												$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
+												$resi=mysql_query($sqlri,$linkbd);
+												//	echo "$sqlri <br>";	    
+												while($rowi=mysql_fetch_row($resi))
+												{
+													$porce=$rowi[5];
+													$vi=$_POST[dvalores][$x]*($porce/100);			 
+												}
+																
+												echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+											?>	
+											<script>
+												document.form2.numero.value="";
+												document.form2.valor.value=0;
+											</script>
+											<?php
+											}
+										}
+									}
+									else
+									{
+										echo "<table class='inicio'><tr><td class='saludo1'><center>Ya Existe un Recibo con este numero <img src='imagenes/alert.png'></center></td></tr></table>";
+									}
+									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Ingreso por identificar con Exito');</script>";
+								}
+								else
+								{
 									ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 									$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-									//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-									//***busca el consecutivo del comprobante contable
-									$consec=0;
-									$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='27' ";
-									//echo $sqlr;
-									$res=mysql_query($sqlr,$linkbd);
-									while($r=mysql_fetch_row($res))
-					 				{
-					  					$consec=$r[0];	  
-					 				}
-					 				$consec+=1;
-									//***cabecera comprobante
-					 				$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,27,'$fechaf','".strtoupper($_POST[concepto])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
+									$vigenciaReversion = $fecha[3];
+									$consec = $_POST[numIngreso];
+									$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,27,'$fechaf','".strtoupper($_POST[descripcion])."',0,$_POST[totalc],$_POST[totalc],0,'2')";
 									mysql_query($sqlr,$linkbd);
-									//$idcomp=$_POST[idcomp];
-									$idcomp=mysql_insert_id();
-									//***ppto		
-									echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-									//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+
 									for($x=0;$x<count($_POST[dcoding]);$x++)
-					 				{
-						 				//***** BUSQUEDA INGRESO ********
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."'  and vigencia=$vigusu";
-									 	$resi=mysql_query($sqlri,$linkbd);
+									{
+										//***** BUSQUEDA INGRESO ********
+										$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."'  and vigencia=$vigenciaReversion";
+										$resi=mysql_query($sqlri,$linkbd);
 										//	echo "$sqlri <br>";	    
 										while($rowi=mysql_fetch_row($resi))
 										{
-										    //**** busqueda concepto contable*****
+											//**** busqueda concepto contable*****
 											$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 											$re=mysql_query($sq,$linkbd);
 											while($ro=mysql_fetch_assoc($re))
@@ -589,91 +838,74 @@
 												$_POST[fechacausa]=$ro["fechainicial"];
 											}
 											$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-										 	$resc=mysql_query($sqlrc,$linkbd);	  
+											$resc=mysql_query($sqlrc,$linkbd);	  
 											//		echo "con: $sqlrc <br>";	      
 											while($rowc=mysql_fetch_row($resc))
-						 					{
-								  				$porce=$rowi[5];
-								 				if($_POST[cc]==$rowc[5])
-							 					{
+											{
+												$porce=$rowi[5];
+												if($_POST[cc]==$rowc[5])
+												{
 													if($rowc[6]=='N')
 													{				 
 														$valorcred=$_POST[dvalores][$x]*($porce/100);
 														$valordeb=0;
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."','27','$consec')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Reversion de Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",".$valordeb.",'1','".$_POST[vigencia]."','27','$consec')";
 														mysql_query($sqlr,$linkbd);
 					//									echo "<br>".$sqlr;
-								  						$valordeb=$_POST[dvalores][$x]*($porce/100);
+														$valordeb=$_POST[dvalores][$x]*($porce/100);
 														$valorcred=0;				   
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."','27','$consec')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','Reversion de Ingreso por Identificar ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",".$valordeb.",'1','".$_POST[vigencia]."','27','$consec')";
 														mysql_query($sqlr,$linkbd);
 											//			echo "<br>".$sqlr;
 														$vi=$_POST[dvalores][$x]*($porce/100);			  
-							  						}			   
-							 					}
+													}			   
+												}
 												//echo "Conc: $sqlr <br>";
-						 					}
-						 				}
-									}	
-									//************ insercion de cabecera recaudos ************
-
-									$sqlr="insert into tesosinidentificar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado) values($idcomp,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S')";	  
+											}
+										}
+									}
+									$sqlr = "UPDATE tesosinidentificar SET estado='R' WHERE idcomp='$consec'";
+									mysql_query($sqlr,$linkbd);
+									$sqlr="insert into tesosinidentificar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov) values($consec,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','R','$_POST[tipomovimiento]')";	  
 									mysql_query($sqlr,$linkbd);
 									$idrec=mysql_insert_id();
-									//$idrec=$_POST[idcomp];
-									//echo "Conc: $sqlr <br>";
+
 									//************** insercion de consignaciones **************
 									for($x=0;$x<count($_POST[dcoding]);$x++)
-					 				{
-										$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S')";	  
+									{
+										$sqlr = "UPDATE tesosinidentificar_det SET estado='R' WHERE id_recaudo='$consec'";
+										mysql_query($sqlr,$linkbd);
+										$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'R','$_POST[tipomovimiento]')";	  
 										if (!mysql_query($sqlr,$linkbd))
 										{
-										 	echo "<table >
-										 			<tr>
-										 				<td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><	font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-									//	 	$e =mysql_error($respquery);
-										 	echo "Ocurrió el siguiente problema:<br>";
-									  	 	//echo htmlentities($e['message']);
-									  	 	echo "<pre>";
-									     	///echo htmlentities($e['sqltext']);
-									    	// printf("\n%".($e['offset']+1)."s", "^");
-									     	echo "</pre></center></td></tr></table>";
+											echo "<table >
+													<tr>
+														<td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><	font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+											echo "Ocurrió el siguiente problema:<br>";
+											echo "<pre>";
+											echo "</pre></center></td></tr></table>";
 										}
-				  						else
-				  		 				{
+										else
+										{
 											$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
-					 						$resi=mysql_query($sqlri,$linkbd);
-											//	echo "$sqlri <br>";	    
+											$resi=mysql_query($sqlri,$linkbd);
 											while($rowi=mysql_fetch_row($resi))
 											{
 												$porce=$rowi[5];
 												$vi=$_POST[dvalores][$x]*($porce/100);			 
 											}
-												 			 
-						  					echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-						  				?>	
+															
+											echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+										?>	
 										<script>
 											document.form2.numero.value="";
-										  	document.form2.valor.value=0;
+											document.form2.valor.value=0;
 										</script>
-						  				<?php
-						  				}
-									}	 
-									?>
-									<script >		
-										pdf();		
-									</script>
-								<?php 
-					   			}
-							   	else
-							   	{
-								   	echo "<table class='inicio'><tr><td class='saludo1'><center>Ya Existe un Recibo con este numero <img src='imagenes/alert.png'></center></td></tr></table>";
+										<?php
+										}
+									}
+									echo "<script>despliegamodalm('visible','1','Se ha reversado el Ingreso por identificar con Exito');</script>";
 								}
-							?>
-							<script>
-								location.href="teso-editasinidentificar.php?idrecaudo="+document.form2.idcomp.value;
-							</script>
-							<?php
 							}
 						?>	
 						<div id="bgventanamodal2">
