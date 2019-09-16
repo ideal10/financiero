@@ -110,7 +110,7 @@ document.form2.submit();
 function guardar()
 {
     if(document.form2.tipomovimiento.value=='201'){
-        var validacion01=document.form2.idcomp.value;
+        var validacion01=document.form2.concepto.value;
         if(validacion01.trim()!='' && document.form2.fecha.value!='')
         {
             if (document.getElementById('nbanco').value!='')
@@ -333,7 +333,7 @@ function respuestamensaje(){
         $total=0;
         while ($row =mysql_fetch_row($res)) 
         {
-	        $_POST[concepto]=$row[6];			
+	        //$_POST[concepto]=$row[6];			
 	        $_POST[tercero]=$row[7];				 
 	        $_POST[ntercero]=buscatercero($row[7]);				 	 
 	        $_POST[cc]=$row[8];
@@ -475,19 +475,16 @@ function respuestamensaje(){
                             </td>
                         </tr>
                         <tr>
-                                <td style="width:6%;" class="saludo1">Concepto:</td>
-                            <td colspan="3">
+                            <td style="width:6%;" class="saludo1">Concepto:</td>
+                            <td colspan="7">
                                 <input name="concepto" type="text" value="<?php echo $_POST[concepto]?>" style="width:100%;" onKeyUp="return tabular(event,this)">
                             </td>
-                            <td style="width:3%;" class="saludo1">Vigencia:</td>
-                            <td style="width:5%;">
-                                <input type="text" id="vigencia" name="vigencia" style="width:100%;" onKeyPress="javas cript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
-                            </td> 
+                            
                         </tr>
                         <tr>
                         <td style="width:10%;" class="saludo1">Recaudado:</td>
                         <td colspan="3"> 
-                            <select id="banco" name="banco" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)">
+                            <select id="banco" name="banco" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)" disabled>
                                 <option value="">Seleccione....</option>
                                 <?php
                                     $linkbd=conectar_bd();
@@ -521,12 +518,15 @@ function respuestamensaje(){
                             <td style="width:10%;">
                                 <input name="tercero" type="text" value="<?php echo $_POST[tercero]?>" style="width:100%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" readonly>
                             </td>
-                            <td colspan="6">
+                            <td colspan="5">
                                 <input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%;" onKeyUp="return tabular(event,this) "  readonly>
                                 <input type="hidden" value="0" name="bt">
                                 <input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" >
                                 <input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct]?>" >
                             </td>
+                            <td style="width:5%;">
+                                <input type="hidden" id="vigencia" name="vigencia" style="width:100%;" onKeyPress="javas cript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
+                            </td> 
                         </tr>
                         <tr>
                     
@@ -621,7 +621,7 @@ function respuestamensaje(){
             <tr>
                 <td style="width:10%;" class="saludo1">Recaudado:</td>
                 <td colspan="3"> 
-                    <select id="banco" name="banco" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)">
+                    <select id="banco" name="banco" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)" disabled>
                         <option value="">Seleccione....</option>
                         <?php
                             $linkbd=conectar_bd();
