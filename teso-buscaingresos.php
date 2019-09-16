@@ -314,7 +314,7 @@
 								$filtro="'".$_POST[nombre]."'";
 								$change="<img src='imagenes/candado.png' style='width: 20px; 20px' />";
 								$fondo="";
-								if(!($row[0]=='01' || $row[0]=='02' || $row[0]=='03' || $row[0]=='P07')){
+								if(!($row[0]=='01' || $row[0]=='02' || $row[0]=='03' || $row[0]=='P07' || $row[0]=='P64')){
 									$change="<input type='range' name='lswitch1[]' value='".$_POST[lswitch1]."' min ='0' max='1' step ='1' style='background:$coloracti; width:70%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1]."\")' />";
 								}else{
 								//$fondo="background-color: red !important; color:white; font-weight: bold";
