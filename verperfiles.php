@@ -1,7 +1,7 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+  ini_set('max_execution_time',3600);
+	require "comun.inc";
+	require "funciones.inc";
 	sesion();
 	$_SESSION["usuario"] ;
 	$_SESSION["perfil"] ;
@@ -19,10 +19,13 @@
         <title>:: SPID - Administracion</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
+        <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script>
         //************* ver reporte ************
         //***************************************
+        $(window).load(function () { $('#cargando').hide();});
         function verep(idfac)
         {
           document.form1.oculto.value=idfac;
@@ -93,6 +96,7 @@ if ($_POST[oculto]=="")
 {
 ?>
 <form name="form2" method="post" action="">
+<div class="loading" id="divcarga"><span>Cargando...</span></div> 
   <table width="60%" class="inicio" align="center" >
     <tr >
       <td class="titulos" colspan="2">:: Informacion Perfil</td>
@@ -116,7 +120,7 @@ echo "</td></tr>";
 echo "<tr >";
 echo "<td class='titulos2' width='10'><center>Item</center></td>";
 echo "<td class='titulos2' width='30'><center>Modulo</center></td>";
-echo "<td class='titulos2' width='30'><center>Menú</center></td>";
+echo "<td class='titulos2' width='30'><center>Menï¿½</center></td>";
 echo "<td class='titulos2' width=''><center>Nombre</center></td>";
 echo "<td class='titulos2' width='10' height='25'><center> Sel </center></td></tr>";
 $linkbd=conectar_bd();
@@ -175,7 +179,7 @@ $i+=1;
   $iter=$iter2;
   $iter2=$aux; 
  }
-echo "</table>";
+echo "</table><script>document.getElementById('divcarga').style.display='none';</script>";
 	?>
 	</div>
 </form>

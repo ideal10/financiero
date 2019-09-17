@@ -634,11 +634,11 @@
 	 						$row2=mysql_fetch_row($res2);
 							$base=$r[2];
 
-							//$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
-							$valorperiodo=$base*($row2[0]/1000);
+							$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
+							//$valorperiodo=$base*($row2[0]/1000);
 							$tasav=$row2[0];
-							//$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
-							$predial=round($base*($row2[0]/1000),2);
+							$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
+							//$predial=round($base*($row2[0]/1000),2);
 							//**validacion normatividad predial *****
 							if($_POST[aplicapredial]=='S')
 							{
@@ -830,10 +830,10 @@
 										if( $_POST[basepredial]==1)	
 										{
 				
-											//$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringreso[0]=round($base*($r3[5]/1000),0);
-											//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringresos+=round($base*($r3[5]/1000),0);	
+											$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+											//$valoringreso[0]=round($base*($r3[5]/1000),0);
+											$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+											//$valoringresos+=round($base*($r3[5]/1000),0);	
 										}
 										if( $_POST[basepredial]==2)
 										{	
@@ -921,10 +921,10 @@
 										if( $_POST[basepredialamb]==1)	
 										{
 							
-											//$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringreso[1]=round($base*($r3[5]/1000),0);
-											//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
-											$valoringresos+=round($base*($r3[5]/1000),0);
+											$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+											//$valoringreso[1]=round($base*($r3[5]/1000),0);
+											$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
+											//$valoringresos+=round($base*($r3[5]/1000),0);
 										}	
 										if( $_POST[basepredialamb]==2)
 										{	
@@ -1046,9 +1046,25 @@
 											$rowinteres[$i-1]=0;
 										}
 									}
+
+									if($interespredial!='inicioanio')
+									{
+										$sqlrfd="SELECT * FROM tesodescuentoincentivo WHERE vigencia='$r[0]' AND estado='S'";
+										$resfd=mysql_query($sqlrfd,$linkbd);
+										$rowfd=mysql_fetch_assoc($resfd);
+										if($rowfd['fechafin4']!="0000-00-00"){$ulfedes01=$rowfd['fechafin4'];}
+										elseif($rowfd['fechafin5']!="0000-00-00"){$ulfedes01=$rowfd['fechafin5'];}
+										elseif($rowfd['fechafin6']!="0000-00-00"){$ulfedes01=$rowfd['fechafin6'];}
+										elseif($rowfd['fechafin3']!="0000-00-00"){$ulfedes01=$rowfd['fechafin3'];}
+										elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
+										else {$ulfedes01=$rowfd['fechafin1'];}
+										$mesesIntereses = explode('-',$ulfedes01);
+										if($i <= $mesesIntereses[1])
+											continue;
+									}
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
-									if($i==$fechainiciocobro)
+									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
 										$numdias=$diascobro1;
 									if($vigcal<'2017')
 									{
@@ -1063,7 +1079,7 @@
 										if($i <= 7)
 										{
 											if($i % 3 == 0){
-												$iipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+												$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
 												$totdiastri = 0;
 												$x1+=2;
 											}
@@ -1077,7 +1093,7 @@
 									else{
 											$totdiastri = $numdias;
 											$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-1]/100))/365,0);
-											//echo $rowinteres[$i-1]."<br>";
+											//echo $totdiastri." -- ".$vigcal."<br>";
 									}
 									
 								}

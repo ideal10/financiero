@@ -1141,11 +1141,11 @@ if($_POST[buscav]=='1')
 	 						$row2=mysql_fetch_row($res2);
 							$base=$r[2];
 
-							//$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
-							$valorperiodo=$base*($row2[0]/1000);
+							$valorperiodo=$base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100);
+							//$valorperiodo=$base*($row2[0]/1000);
 							$tasav=$row2[0];
-							//$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
-							$predial=round($base*($row2[0]/1000),2);
+							$predial=round($base*($row2[0]/1000)-$base*($row2[0]/1000)*($_POST[deduccion]/100),2);
+							//$predial=round($base*($row2[0]/1000),2);
 							//**validacion normatividad predial *****
 							if($_POST[aplicapredial]=='S')
 							{
@@ -1337,10 +1337,10 @@ if($_POST[buscav]=='1')
 										if( $_POST[basepredial]==1)	
 										{
 				
-											//$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringreso[0]=round($base*($r3[5]/1000),0);
-											//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringresos+=round($base*($r3[5]/1000),0);	
+											$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+											//$valoringreso[0]=round($base*($r3[5]/1000),0);
+											$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+											//$valoringresos+=round($base*($r3[5]/1000),0);	
 										}
 										if( $_POST[basepredial]==2)
 										{	
@@ -1428,10 +1428,10 @@ if($_POST[buscav]=='1')
 										if( $_POST[basepredialamb]==1)	
 										{
 							
-											//$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
-											$valoringreso[1]=round($base*($r3[5]/1000),0);
-											//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
-											$valoringresos+=round($base*($r3[5]/1000),0);
+											$valoringreso[1]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
+											//$valoringreso[1]=round($base*($r3[5]/1000),0);
+											$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));	
+											//$valoringresos+=round($base*($r3[5]/1000),0);
 										}	
 										if( $_POST[basepredialamb]==2)
 										{	

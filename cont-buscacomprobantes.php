@@ -1,6 +1,7 @@
 <!--V 1.0 24/02/2015-->
 <?php
 	//header("Content-Type: text/html; charset=utf-8");
+	ini_set('max_execution_time',3600);
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
@@ -8,7 +9,7 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	
+
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -83,6 +84,18 @@
 				document.form2.action="cont-buscacomprobantes.php";
 				document.form2.submit();
 				alert();
+			}
+			function validarMovimiento()
+			{
+				var x = document.getElementById("tipomov").value;
+				document.form2.movimiento.value=x;
+				document.form2.oculto.value=2;
+			    document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+				document.form2.catcompro.value=document.form2.categoria.value;
+				document.form2.agregadet.value='';
+				document.form2.elimina.value='';
+				document.form2.action="cont-buscacomprobantes.php";
+				document.form2.submit();
 			}
 			function validar()
 			{
@@ -419,6 +432,11 @@
 							$_POST[estadoc]='ANULADO'; 
 							$color=" style='background-color:#aa0000 ; color:#fff'";
 						}	
+						if($r[9]=='2')
+						{ 
+							$_POST[estadoc]='REVERSADO'; 
+							$color=" style='background-color:#aa0000 ; color:#fff'";
+						}
 					}
 	  			}
  	 			$idet=$_POST[tipocomprobante]." ".$_POST[ncomp];
@@ -485,7 +503,7 @@
           			<td class="saludo1" >Fecha: </td>
           			<td  style="width:20%;"><input type="text" name="fecha" id="fecha"   title="YYYY-MM-DD" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)"  style="width:50%;" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2" >&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a></td>
 					<td>
-					<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
+					<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validarMovimiento()" style="float:right">
 					<?php
 					
 					$codMovimiento='1';
@@ -580,6 +598,14 @@
 					</script>";
 				}
 				if($_POST[estadoc]=='ANULADO')
+				{
+					echo"
+						<script>
+							document.getElementById('estadoc').style.backgroundColor='red';
+							document.getElementById('estadoc').style.color='#fff';
+						</script>";
+				}
+				if($_POST[estadoc]=='REVERSADO')
 				{
 					echo"
 						<script>

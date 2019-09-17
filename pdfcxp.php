@@ -120,7 +120,7 @@ EOD;
 	$pdf->SetTitle('Certificados');
 	$pdf->SetSubject('Certificado de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 101, 10);// set margins
+	$pdf->SetMargins(10, 50, 10);// set margins
 	$pdf->SetHeaderMargin(101);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
@@ -228,6 +228,7 @@ EOD;
 			$lineas2 = $pdf->getNumLines($drecursos, 51);
 			if($lineas1>$lineas2){$altura=(4*$lineas1);}
 			else {$altura=(4*$lineas2);}
+			//echo $altura."<br>";
 			$pdf->Cell(34,$altura,''.$_POST[dcuentas][$x],'',0,'C',1);
 			$pdf->MultiCell(70,$altura,$dncuentas,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(51,$altura,$drecursos,0,'L',true,0,'','',true,0,false,true,0,'L',false);
@@ -260,9 +261,9 @@ EOD;
 	$pdf->Cell(44,5,'Valor',0,0,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	$pdf->ln(5); 
 	for($x=0;$x<count($_POST[ddescuentos]);$x++)
 	{	
+		$pdf->ln(5); 
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(22,4,''.$_POST[ddescuentos][$x],'',0,'C',1);
@@ -332,7 +333,7 @@ EOD;
 	}
 	for($x=0;$x<count($_POST[ppto]);$x++)
 	{
-		$pdf->ln(14);
+		$pdf->ln(20);
 		$v=$pdf->gety();
 	/*	if($v>=251)
 		{ 

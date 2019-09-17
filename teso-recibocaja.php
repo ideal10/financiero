@@ -33,7 +33,24 @@
 					?>";
 				if(vg=="S")
 				{
-					if (document.form2.fecha.value!='' && document.form2.modorec.value!='' && document.form2.tiporec.value!='' )
+					if(!document.form2.modorec)
+					{
+						var banco = '';
+					}
+					else
+					{
+						var banco = document.form2.modorec.value;
+					}
+					
+					if(!document.form2.cuentaPuente)
+					{
+						var CPuente = '';
+					}
+					else
+					{
+						var CPuente = document.form2.cuentaPuente.value;
+					}
+					if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && document.form2.tiporec.value!='' )
 	  				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 	 				else
 					{
@@ -359,14 +376,40 @@
 					?>
 					<td class="saludo1"><?php if($_POST[tipo]=='1') {echo 'No. Acuerdo:'; }else{echo 'No Liquidaci&oacute;n:'; } ?></td>
 					<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST[idrecaudo]?>"  onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;"></td>
-	 				<td class="saludo1">Recaudado en:</td>
-					<td> 
-						<select name="modorec" id="modorec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;">
-							<option value="">Seleccione ...</option>
-							<option value="banco" <?php if($_POST[modorec]=='banco') echo "SELECTED"; ?>>Banco</option>
-							<option value="caja" <?php if($_POST[modorec]=='caja') echo "SELECTED"; ?>>Caja</option>         
-						</select>
-					</td>
+					<?php
+						if($_POST[tipo]=='2')
+						{
+							$sqlrAbono = "SELECT * FROM tesoabono WHERE cierre='$_POST[idrecaudo]'";
+							$rowAbono = view($sqlrAbono);
+						}
+						if($rowAbono==NULL)
+						{
+					?>
+							<td class="saludo1">Recaudado en:</td>
+							<td> 
+								<select name="modorec" id="modorec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;">
+									<option value="">Seleccione ...</option>
+									<option value="banco" <?php if($_POST[modorec]=='banco') echo "SELECTED"; ?>>Banco</option>
+									<option value="caja" <?php if($_POST[modorec]=='caja') echo "SELECTED"; ?>>Caja</option>         
+								</select>
+							</td>
+						<?php
+						}
+						else
+						{
+							if($_POST[idrecaudo]!='')
+							{
+								$sqCuentaPuente = "select cuentapuente from tesoparametros";
+								$rowCuentaPuente = view($sqCuentaPuente);
+								?>
+								<td class="saludo1">Cuenta Puente:</td>
+									<td> 
+										<input type="text" name="cuentaPuente" id="cuentaPuente" value="<?php echo $rowCuentaPuente[0][cuentapuente] ?>" readonly>
+									</td>
+								<?php
+							}
+						}
+						?>
 				</tr>
 				<?php
 					if ($_POST[modorec]=='banco')
@@ -640,6 +683,12 @@
 										$cuentacb=$_POST[banco];
 										$cajas="";
 										$cbancos=$_POST[banco];
+									}
+									if($_POST[cuentaPuente]!='')
+									{
+										$cuentacb=$_POST[cuentaPuente];
+										$cajas="";
+										$cbancos=$_POST[bacuentaPuentenco];
 									}
 									$user=$_SESSION['nickusu'];
 									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('0','$fechaf','$vigusu','$_POST[idrecaudo]','$_POST[modorec]','$cajas','$cbancos', '$_POST[totalc]','S','$_POST[tiporec]','$_POST[concepto]','$user')";	  

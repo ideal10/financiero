@@ -1165,8 +1165,9 @@
 						while($x<$cant){
 						
 								if($_POST[dselvigencias][$x]==$_POST[dvigencias][$x]){
-									$sql="INSERT INTO tesoacuerdopredial_det(idacuerdo,predial,intpredial,descuenint,bomberil,intbomberil,ambiente,intambiente,descuento,valtotal,diasmora,tasa,vigencia,estado) VALUES ('$_POST[numacuerdo]',".$_POST[dpredial][$x].",".$_POST[dipredial][$x].",0,".$_POST[dimpuesto1][$x].",".$_POST[dinteres1][$x].",".$_POST[dimpuesto2][$x].",".$_POST[dinteres2][$x].",0,".$_POST[dhavaluos][$x].",".$_POST[dias][$x].",".$_POST[dtasavig][$x].",".$_POST[dvigencias][$x].",'S') ";
+									$sql="INSERT INTO tesoacuerdopredial_det(idacuerdo,predial,intpredial,descuenint,bomberil,intbomberil,ambiente,intambiente,descuento,valtotal,diasmora,tasa,vigencia,estado) VALUES ('$_POST[numacuerdo]','".$_POST[dpredial][$x]."','".$_POST[dipredial][$x]."',0,'".$_POST[dimpuesto1][$x]."','".$_POST[dinteres1][$x]."','".$_POST[dimpuesto2][$x]."','".$_POST[dinteres2][$x]."',0,'".$_POST[dhavaluos][$x]."','".$_POST[dias][$x]."','".$_POST[dtasavig][$x]."','".$_POST[dvigencias][$x]."','S') ";
 									mysql_query($sql,$linkbd);
+									//echo $sql."<br>";
 								}
 								
 							$x++;

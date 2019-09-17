@@ -240,30 +240,30 @@
 									$p3=substr($row[2],8,2);
 									$_POST[fecha]=$p3."/".$p2."/".$p1;	
 									$_POST[cc]=$row[8];
-									$_POST[dcoding][$cont]=$row[13];			 
-									$_POST[banco]=$row[16];	
+									$_POST[dcoding][$cont]=$row[14];			 
+									$_POST[banco]=$row[18];	
 									$_POST[dnbanco]=buscatercero($row[4]);		 
-									$_POST[dncoding][$cont]=buscaingreso($row[13]);
+									$_POST[dncoding][$cont]=buscaingreso($row[14]);
 									$_POST[tercero]=$row[7];
 									$_POST[ntercero]=buscatercero($row[7]);
 									$_POST[concepto]=$row[6];
 									$total=$total+$row[15]; 
 									$_POST[totalc]=$total;
-									$_POST[dvalores][$cont]=$row[14];
+									$_POST[dvalores][$cont]=$row[15];
 									$cont=$cont+1;		
 								}
 
 								$sqlr="SELECT estado FROM `tesosinidentificar` WHERE id_recaudo=$_GET[idrecaudo]";
 								$res=mysql_query($sqlr,$linkbd);		
 								$row =mysql_fetch_row($res);
-								if($row[0]=="S")
+								if($row[0]!="R")
 								{
 									$_POST[estado]="ACTIVO";
 									$_POST[estadoc]="#0CD02A";
 								}
 								else
 								{
-									$_POST[estado]="ANULADO";
+									$_POST[estado]="REVERSADO";
 									$_POST[estadoc]="#FF0000";
 								}
 								
@@ -281,7 +281,7 @@
 									$_POST[fecha]=$p3."/".$p2."/".$p1;	
 									$_POST[cc]=$row[8];
 									$_POST[dcoding][$cont]=$row[13];			 */
-									$_POST[banco]=$row[16];	
+									$_POST[banco]=$row[18];	
 									$_POST[dnbanco]=buscatercero($row[4]);	
 							/*		$_POST[dncoding][$cont]=buscaingreso($row[13]);
 									$_POST[tercero]=$row[7];
@@ -358,16 +358,44 @@
 								        		<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:60%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly>
 								        		         
 								        	</td>
-								         	<td style="width:11%;" class="saludo1">Vigencia:</td>
-										 	<td>
-										 		<input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" 
-										  		onKeyUp="return tabular(event,this)" style="width:20%;" value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly>   
+								         	<td style="width:10%;" class="saludo1">Vigencia:</td>
+										 	<td style="width:10%;">
+										 		<input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)"
+										  		onKeyUp="return tabular(event,this)" style="width:40%;" value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" readonly>   
 										  	</td>   
 										  	<td class="saludo1">Estado:</td>
 										  	<td style="width:50%" >
-								            	<input type="text" name="estado" value="<?php echo $_POST[estado] ?>" style="width:100%; background-color:<?php echo $_POST[estadoc] ?>; color:white; text-align:center;"  readonly>  
-								                <input type="hidden" name="estadoc" value="<?php echo $_POST[estadoc] ?>">      
-           									</td> 
+								            	<input type="text" name="estado" value="<?php echo $_POST[estado] ?>" style="width:40%; background-color:<?php echo $_POST[estadoc] ?>; color:white; text-align:center;"  readonly>  
+								                <input type="hidden" name="estadoc" value="<?php echo $_POST[estadoc] ?>">
+												<select name="tipomov" id="tipomov" style="width:50%;" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
+												<?php
+													$codMovimiento='201';
+													if(isset($_POST['movimiento']))
+													{
+														if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
+													}
+													$sql="SELECT tipo_mov FROM tesosinidentificar where id_recaudo=$_POST[idcomp]  ORDER BY tipo_mov";
+													$resultMov=mysql_query($sql,$linkbd);
+													$movimientos=Array();
+													$movimientos["201"]["nombre"]="201-Documento de Creacion";
+													$movimientos["201"]["estado"]="";
+													$movimientos["401"]["nombre"]="401-Reversion Total";
+													$movimientos["401"]["estado"]="";
+													$movimientos["402"]["nombre"]="402-Reversion Parcial";
+													$movimientos["402"]["estado"]="";
+													while($row = mysql_fetch_row($resultMov))
+													{
+														$mov=$movimientos[$row[0]]["nombre"];
+														$movimientos[$codMovimiento]["estado"]="selected";
+														$state=$movimientos[$row[0]]["estado"];
+														echo "<option value='$row[0]' $state>$mov</option>";
+													}
+													$movimientos[$codMovimiento]["estado"]="";
+													echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
+												?>        
+												</select>
+												<input name="estado" type="hidden" id="estado" value="<?php echo $_POST[estado] ?>" >
+											</td>
 								        </tr>
 								        <tr>
 								         	<td class="saludo1">Recaudado:</td>
@@ -430,7 +458,7 @@
 											    <input name="ningreso" type="text" id="ningreso" value="<?php echo $_POST[ningreso]?>" style="width:85%;" readonly>
 									    	</td>
 									    	<td class="saludo1">Centro Costo:</td>
-									  		<td>
+									  		<td colspan="4">
 												<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
 												<?php
 													$linkbd=conectar_bd();
@@ -664,9 +692,9 @@
 									$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado) values($consec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S')";	  
 									if (!mysql_query($sqlr,$linkbd))
 									{
-									 	echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+									 	echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 								//	 	$e =mysql_error($respquery);
-									 	echo "Ocurrió el siguiente problema:<br>";
+									 	echo "Ocurriï¿½ el siguiente problema:<br>";
 								  	 	//echo htmlentities($e['message']);
 								  	 	echo "<pre>";
 								     	///echo htmlentities($e['sqltext']);
