@@ -231,8 +231,24 @@
 			   							</select>
 			            				<input type="hidden" id="ngastobancario" name="ngastobancario" value="<?php echo $_POST[ngastobancario]?>" >
 				 					</td>	 
-			   					</tr>
-			    				<tr>
+			   				</tr>
+			    			<tr>
+								<td style="width:11%;" class="saludo1">Registro:</td>
+									<td style="width:15%;">
+										<input name="rp" type="text" style="width:80%;" value="<?php echo $_POST[rp]?>"  onKeyUp="return tabular(event,this)" onBlur="buscarp(event)" >
+										<input type="hidden" value="0" name="brp">
+										<a href="#" onClick="mypop=window.open('registro-ventana.php?vigencia=<?php echo $_POST[vigencia]?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">
+										<img src="imagenes/buscarep.png" align="absmiddle" border="0">
+										</a>
+									</td>
+									<td style="width:11%;" class="saludo1">Valor RP:</td>
+	  									<td style="width:15%;">
+	  										<input type="text" id="valorrp" name="valorrp" style="width:90%;" value="<?php echo $_POST[valorrp]?>" onKeyUp="return tabular(event,this)" readonly>
+	  									</td>
+									</td>	  										        
+								</td>							
+							</tr>
+								<tr>
 				   					<td style="width:12%;" class="saludo1">Valor:</td>
 				   					<td style="width:20%;">
 			        					<input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>"  onKeyUp="return tabular(event,this)"> 
@@ -389,8 +405,6 @@
 	 						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,9,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
 							mysql_query($sqlr,$linkbd);
 							$idcomp=mysql_insert_id();
-							$sqlr="insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($consec,20,'$fechaf','NOTAS BANCARIAS',$_POST[vigencia],0,0,0,'1')";
-							mysql_query($sqlr,$linkbd);
 							echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 							for($x=0;$x<count($_POST[dbancos]);$x++)
@@ -425,9 +439,6 @@
 			  									{
 													$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."')";				
 													mysql_query($sqlr,$linkbd);
-													$sqlr="insert into             (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS',".$_POST[dvalores][$x].",0,1,'$_POST[vigencia]',20,'$consec','201','1','','$fechaf')";
-													//$sqlr="UPDATE  pptocuentaspptoinicial SET pagos=pagos+".$_POST[dvalores][$x]." where vigencia=".$vigusu." and cuenta='$r[5]'";				
-													mysql_query($sqlr,$linkbd);
 													// echo $sqlr."<br>";
 			 									}
 		   									}
@@ -450,10 +461,6 @@
 			  									{
 													$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."')";				
 													mysql_query($sqlr,$linkbd);
-													//$sqlr="UPDATE  pptocuentaspptoinicial SET pagos=pagos+".$_POST[dvalores][$x]." where vigencia=".$vigusu." and cuenta='$r[5]'";				
-													//mysql_query($sqlr,$linkbd);
-													$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS','".$_POST[dvalores][$x]."',0,1,'$_POST[vigencia]',20,'$consec','201','1','','$fechaf')";
-	  												mysql_query($sqlr,$linkbd); 	
 													// echo $sqlr."<br>";
 			  									}
 		   									}

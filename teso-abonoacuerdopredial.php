@@ -53,7 +53,7 @@
 				{
 					ingresos2=document.getElementsByName('dselvigencias[]');
 					var validacion00=document.form2.concepto.value;
-					if (document.form2.fecha.value!='' && ingresos2.length>0 && validacion00.trim()!='' && document.form2.ntercero.value!='')
+					if (document.form2.fecha.value!='' && ingresos2.length>0 && validacion00.trim()!='' && document.form2.ntercero.value!='' && document.form2.modorec.value!='')
 					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 					else
 					{
@@ -638,11 +638,25 @@
 				{
  					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+					$vigAcuerdo = $fecha[3];
 					$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
 					if($bloq>=1)
 					{
 						if($_POST[tipomovimiento]=='201')
 						{
+							$sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','34','$fechaf','$_POST[concepto]','0','".round($_POST[valor])."','".round($_POST[valor])."','0','1')";
+							view($sql);
+							//COMPROBANTE DEBITO
+							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $_POST[idcomp]','".$_POST[banco]."','".$_POST[tercero]."','01','$_POST[concepto]','".$_POST[valor]."',0,1,'$vigAcuerdo','34','$_POST[idcomp]')";
+							view($sql);
+							
+							$sq = "select cuentapuente from tesoparametros";
+							$row = view($sq);
+							//COMPROBANTE CREDITO
+							$sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $_POST[idcomp]','".$row[0][cuentapuente]."','".$_POST[tercero]."','01','$_POST[concepto]',0,'".$_POST[valor]."',1,'$vigAcuerdo','34','$_POST[idcomp]')";
+							view($sql);
+
+
 							for ($y=0;$y<count($_POST[dselvigencias]);$y++)
 							{
 								for($x=0;$x<count($_POST[dvigencias]);$x++)
@@ -689,6 +703,7 @@
 								$idp=$_POST[numpredial]; 
 								echo "<input name='idpredial' value='$idp' type='hidden' >";
 								$idcomp=mysql_insert_id();
+								$generaLiquidacion=0;
 								for ($y=0;$y<count($_POST[dselvigencias]);$y++)
 								{
 									for($x=0;$x<count($_POST[dvigencias]);$x++)
@@ -702,10 +717,14 @@
 
 											$sqlr="insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','".$_POST[dvigencias][$x]."','".$_POST[davaluos][$x]."','".$_POST[dtasa][$x]."','".$_POST[dpredial][$x]."','".$_POST[dintpredial][$x]."','".$_POST[dbomberil][$x]."','".$_POST[dintbomberil][$x]."','".$_POST[dambiente][$x]."','".$_POST[dintambiente][$x]."','".$_POST[ddescuentos][$x]."','".$_POST[dvaltotal][$x]."','S')";
 											mysql_query($sqlr,$linkbd);
+											$generaLiquidacion = 1;
 										}
 									}		 
 								}
-								echo "<script>despliegamodalm('visible','1','Se ha almacenado el abono con Exito');</script>";
+								if($generaLiquidacion==1)
+									echo "<script>despliegamodalm('visible','1','Se ha almacenado el abono con Exito, Liquidacion que genero es $idp');</script>";
+								else
+									echo "<script>despliegamodalm('visible','1','Se ha almacenado el abono con Exito');</script>";
 							} 
 						}
 						elseif($_POST[tipomovimiento]=='401')
