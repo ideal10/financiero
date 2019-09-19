@@ -175,7 +175,7 @@ $pdf->Cell(30,4,'Total',0,0,'C');
 $pdf->Cell(26,4,''.number_format($total),0,1,'C');
 $pdf->ln(3);
 
-if($_POST[tipomov]==1)
+if($_POST[tipomov]==101)
 {
     $v=$pdf->gety();
     if($v>=160){
