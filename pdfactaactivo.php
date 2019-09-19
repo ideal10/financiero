@@ -133,7 +133,7 @@ $cant=0;
 $cont=1;
 for($x=0; $x<count($_POST[dplaca]); $x++)
 {
-    $sql = "SELECT nombre, valor  FROM acticrearact_det WHERE placa='".$_POST[dplaca][$x]."'";
+    $sql = "SELECT nombre, valor  FROM acticrearact_det WHERE placa='".$_POST[dplaca][$x]."' AND codigo='$_POST[orden]'";
     $res=mysql_query($sql, $linkbd);
     $row=mysql_fetch_array($res);
 
