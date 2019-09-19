@@ -306,6 +306,14 @@
 				document.form2.foto.value=''
 				document.form2.ficha.value=''
 			}
+			function acta()
+			{
+				document.form2.action="pdfactaactivo.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -817,7 +825,18 @@
 						<td valign="middle" >
 							<input name="saldo" type="text" id="saldo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]; ?>" readonly />
 							<input name="placa" type="hidden" id="placa" value="<?php echo $_POST[placa]; ?>" />
-						</td>   
+						</td>
+					</tr>
+					<tr>
+						<td class="saludo1">Saldo:</td>
+						<td valign="middle" >
+							<input name="saldo" type="text" id="saldo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]; ?>" readonly />
+							<input name="placa" type="hidden" id="placa" value="<?php echo $_POST[placa]; ?>" />
+						</td>
+						<td></td>
+						<td>
+							<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:80%; height:22px" onClick="acta()" >
+						</td>
 					</tr>
 				</table>    
 			</div>
