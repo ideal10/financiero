@@ -39,30 +39,33 @@
         	</tr>
         </table>
  		<form name="form2" method="post" action="">
-    		<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="2">.: Gesti&oacute;n Predial </td>
-        			<td class="cerrar" style="width:7%;" ><a href="teso-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
-					<td style="background-repeat:no-repeat; background-position:center;" class="saludo1">
-						<ol id="lista2">
-							<li onClick="location.href='teso-saldobancos.php'" style="cursor:pointer;">Saldos bancos</li>
-                            <li onClick="location.href='teso-reporingresos.php'" style="cursor:pointer;">Comprobante de ingresos</li>
-							<li onClick="location.href='teso-reporegresos.php'" style="cursor:pointer;">Comprobante de egresos</li>
-							<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Reporte cheques </li>
-							<li onClick="location.href='teso-reporegresosnomina.php'" style="cursor:pointer;">Egreso n&oacute;mina</li>
-							<li onClick="location.href='teso-estadocuenta.php'" style="cursor:pointer;">Estado cuenta</li>
-							<li onClick="location.href='teso-reporcontribuyente.php'" style="cursor:pointer;">Reporte pago terceros</li>
-							<li onClick="location.href='teso-reportenotasbancarias.php'" style="cursor:pointer;">Reporte Notas Bancarias</li>
-							<li onClick="location.href='teso-reportecodigoingreso.php'" style="cursor:pointer;">Reporte de Codigos Ingresos</li>
-							<li onClick="location.href='teso-reporteliquidacionpredial.php'" style="cursor:pointer;">Reporte liquidacion predial</li>
-							<li onClick="location.href='teso-reporteliquidacionpredial1.php'" style="cursor:pointer;">Reporte liquidacion predial 1.0 </li>
-							<li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
-                        </ol>
-					</td> 
-					
-				</tr>							
-    		</table>
+			<div style="overflow-y: scroll; height: 78%">
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="2">.: Gesti&oacute;n Predial </td>
+						<td class="cerrar" style="width:7%;" ><a href="teso-principal.php">&nbsp;Cerrar</a></td>
+					</tr>
+						<td style="background-repeat:no-repeat; background-position:center;" class="saludo1">
+							<ol id="lista2">
+								<li onClick="location.href='teso-saldobancos.php'" style="cursor:pointer;">Saldos bancos</li>
+								<li onClick="location.href='teso-reporingresos.php'" style="cursor:pointer;">Comprobante de ingresos</li>
+								<li onClick="location.href='teso-reporegresos.php'" style="cursor:pointer;">Comprobante de egresos</li>
+								<li onClick="location.href='ayuda.html'" style="cursor:pointer;">Reporte cheques </li>
+								<li onClick="location.href='teso-reporegresosnomina.php'" style="cursor:pointer;">Egreso n&oacute;mina</li>
+								<li onClick="location.href='teso-estadocuenta.php'" style="cursor:pointer;">Estado cuenta</li>
+								<li onClick="location.href='teso-reporcontribuyente.php'" style="cursor:pointer;">Reporte pago terceros</li>
+								<li onClick="location.href='teso-reportenotasbancarias.php'" style="cursor:pointer;">Reporte Notas Bancarias</li>
+								<li onClick="location.href='teso-reportecodigoingreso.php'" style="cursor:pointer;">Reporte de Codigos Ingresos</li>
+								<li onClick="location.href='teso-reporteliquidacionpredial.php'" style="cursor:pointer;">Reporte liquidacion predial</li>
+								<li onClick="location.href='teso-reporteliquidacionpredial1.php'" style="cursor:pointer;">Reporte liquidacion predial 1.0 </li>
+								<li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
+								<li onClick="location.href='teso-reporteidentificados.php'" style="cursor:pointer;">Reporte de recaudos por clasificacion</li>
+							</ol>
+						</td> 
+						
+					</tr>							
+				</table>
+			</div>
 		</form>
 	</body>
 </html>
