@@ -704,6 +704,8 @@
 						<?php
 							if($_POST[oculto]=='3')
 							{
+								$sqlrU = "UPDATE tesosinidentificar SET estado='I' WHERE id_recaudo='$_POST[idcomp]'";
+								view($sqlrU);
 								$sqlrCompr = "SELECT * FROM tesoidentidicadoscont WHERE id_identificado='$_POST[idcomp]'";
 								$rowCompr = view($sqlrCompr);
 								//var_dump($sqlrCompr);
@@ -719,9 +721,6 @@
 									view($sqlrG);
 									echo "<script>despliegamodalm('visible','1','Se ha Almacendao el Comprobante Manual por identificar con Exito');</script>";
 								}
-								$sqlrU = "UPDATE tesosinidentificar SET estado='I' WHERE id_recaudo='$_POST[idcomp]'";
-								view($sqlrU);
-								
 							}
 							if($_POST[oculto]=='2')
 							{
