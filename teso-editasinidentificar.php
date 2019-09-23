@@ -719,6 +719,8 @@
 									view($sqlrG);
 									echo "<script>despliegamodalm('visible','1','Se ha Almacendao el Comprobante Manual por identificar con Exito');</script>";
 								}
+								$sqlrU = "UPDATE tesosinidentificar SET estado='I' WHERE id_recaudo='$_POST[idcomp]'";
+								view($sqlrU);
 								
 							}
 							if($_POST[oculto]=='2')
