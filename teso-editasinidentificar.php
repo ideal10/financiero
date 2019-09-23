@@ -100,7 +100,39 @@
 				  	document.form2.fecha.select();
 				}
 			}
-		
+
+			function guardar1()
+			{
+				despliegamodalm('visible','4','Esta Seguro de Guardar Comprobante Manual','1');
+			}
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
+			{
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				else
+				{
+					switch(_tip)
+					{
+						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+					}
+				}
+			}
+			function respuestaconsulta(pregunta)
+			{
+				switch(pregunta)
+				{
+					case "1":	document.getElementById('oculto').value="3";
+								document.form2.submit();break;
+				}
+			}
+			function funcionmensaje()
+			{
+				var codig=document.form2.idcomp.value;
+				document.location.href = "teso-editasinidentificar.php?idrecaudo="+codig;
+			}
 			function pdf()
 			{
 				document.form2.action="teso-pdfsinidentificar.php";
@@ -250,6 +282,7 @@
 									$total=$total+$row[15]; 
 									$_POST[totalc]=$total;
 									$_POST[dvalores][$cont]=$row[15];
+									$_POST[estadoI] = $row[10];
 									$cont=$cont+1;		
 								}
 
@@ -305,7 +338,33 @@
 							case 3:
 								$check3='checked';
 						}
+						if(!$_POST[oculto])
+						{
+							$sqlrCompt = "SELECT * FROM tesoidentidicadoscont WHERE id_identificado = '$_POST[idcomp]'";
+							$rowComp = view($sqlrCompt);
+							if($rowComp[0]['comprobante'])
+							{
+								$_POST[identificar] = 'identificado';
+								$_POST[compManual] = $rowComp[0]['comprobante'];
+							}
+							elseif($_POST[estadoI]=='I' && !$rowComp[0]['comprobante'])
+							{
+								//$_POST[identificar] = 'identificado';
+								$_POST[compManual] = 'Con comprobante';
+							}
+							else
+							{
+								$_POST[identificar] = 'porIdentificar';
+							}
+						}
+						
 					?>
+					<div id="bgventanamodalm" class="bgventanamodalm">
+						<div id="ventanamodalm" class="ventanamodalm">
+							<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+							</IFRAME>
+						</div>
+					</div>
 					<form name="form2" id="form2" method="post" action=""> 
 					 	<?php
 					 	//***** busca tercero
@@ -446,7 +505,7 @@
 									  			<input type="hidden" value="0" name="bt">
 									  			<input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" >
 									  			<input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct]?>" >
-									  			<input type="hidden" value="1" name="oculto">
+									  			<input type="hidden" value="1" name="oculto" id="oculto">
 									  		</td>
 									  		
 									 	</tr>
@@ -481,6 +540,38 @@
 											
 											
 								        </tr>
+										<tr>
+											<td class="saludo1" style="width:10%">Identificar Manual:</td>
+            								<td width="21%"> 
+												<select name="identificar" id="identificar" style="width: 95%" onChange='validar()'>
+													<option value='identificado' <?php if($_POST[identificar]=='identificado') {echo "SELECTED";} ?>>Identificar Manual</option>
+													<option value='porIdentificar' <?php if($_POST[identificar]=='porIdentificar') {echo "SELECTED";} ?>>Por Identificar</option>
+												</select>
+											</td>
+											<?php
+												//echo  $_POST[identificar];
+												if($_POST[identificar]=='porIdentificar' || $_POST[compManual]=='Con comprobante')
+												{
+													$readIdentificado = 'readonly';
+												}
+												else
+												{
+													$readIdentificado = '';
+												}
+											?>
+											<td class="saludo1" style="width:10%">No comprobante:</td>
+											<td>
+												<input name="compManual" type="text" id="compManual" value="<?php echo $_POST[compManual]?>" style="width:85%;" <?php echo $readIdentificado ?>>
+											</td>
+											<?php
+												if($readIdentificado=='')
+												{
+													?>
+													<td colspan="3"><em class="botonflecha" onClick="guardar1()">Guardar indentificacion manual</em></td>
+													<?php 
+												}
+											?>
+										</tr>
 					      			</table>
 					      		</td>
 					      		<td  colspan="2" style="width:20%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td> 
@@ -611,6 +702,25 @@
 						   	</table>
 						</div>
 						<?php
+							if($_POST[oculto]=='3')
+							{
+								$sqlrCompr = "SELECT * FROM tesoidentidicadoscont WHERE id_identificado='$_POST[idcomp]'";
+								$rowCompr = view($sqlrCompr);
+								//var_dump($sqlrCompr);
+								if($rowCompr[0]['id_identificado'])
+								{
+									$sqlrG = "UPDATE tesoidentidicadoscont SET comprobante='$_POST[compManual]' WHERE id_identificado='$_POST[idcomp]'";
+									view($sqlrG);
+									echo "<script>despliegamodalm('visible','1','Se ha Actualizado el Comprobante Manual por identificar con Exito');</script>";
+								}
+								else
+								{
+									$sqlrG = "INSERT INTO tesoidentidicadoscont(id_identificado,comprobante) VALUES ('$_POST[idcomp]','$_POST[compManual]')";
+									view($sqlrG);
+									echo "<script>despliegamodalm('visible','1','Se ha Almacendao el Comprobante Manual por identificar con Exito');</script>";
+								}
+								
+							}
 							if($_POST[oculto]=='2')
 							{
 								$linkbd=conectar_bd();
