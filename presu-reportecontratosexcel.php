@@ -15,7 +15,7 @@
         ->setKeywords("Presupuesto")
         ->setCategory("Presupuesto");
 	//----Cuerpo de Documento----
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'CONTRATOS');
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
@@ -29,7 +29,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:G2")	
+		-> getStyle ("A2:I2")	
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -48,35 +48,42 @@
         )
       ),
     );
-	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A2', 'CONTRATO')
 	->setCellValue('B2', 'RP')
 	->setCellValue('C2', 'CONCEPTO')
 	->setCellValue('D2', 'FUENTE')
-	->setCellValue('E2', 'FECHA')
-	->setCellValue('F2', 'VALOR')
-	->setCellValue('G2', 'ESTADO');
+	->setCellValue('E2', 'TERCERO')
+	->setCellValue('F2', 'NOMBRE TERCERO')
+	->setCellValue('G2', 'FECHA')
+	->setCellValue('H2', 'VALOR')
+	->setCellValue('I2', 'ESTADO');
 	
     $i=3;
     for($xx=0; $xx<count($_POST[contrato]); $xx++)
     {
-        $estadoContrato='';
+		$estadoContrato='';
+		$terceroB = '';
+		$fuenteRp ='';
         if($_POST[estado][$xx]=='N' || $_POST[estado][$xx]=='R')
             $estadoContrato = 'REVERSADO';
         else
             $estadoContrato = 'ACTIVO';
-        $fuenteRp = buscafuenteppto($_POST[cuenta][$xx],$_POST[vigencia][$xx]);
+		$fuenteRp = buscafuenteppto($_POST[cuenta][$xx],$_POST[vigencia][$xx]);
+		$terceroB = buscatercero($_POST[terceroT][$xx]);
         //echo $fuenteRp." <br>";
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST[contrato][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST[consvigencia][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detalle][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$fuenteRp), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", $estadoContrato, PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+		->setCellValueExplicit ("E$i", $_POST[terceroT][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$terceroB), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", $estadoContrato, PHPExcel_Cell_DataType :: TYPE_STRING);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 		$i++;
     }
 		
@@ -86,8 +93,10 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth('60');
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth('60');
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setWidth('60');
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('DESCUENTOS');
 	$objPHPExcel->setActiveSheetIndex(0);
 

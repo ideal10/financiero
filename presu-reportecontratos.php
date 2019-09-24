@@ -58,7 +58,20 @@ function buscaract()
 	document.form2.listar.value=2;
 	document.form2.submit();
 }
-
+function buscater(e)
+{
+    if (document.form2.tercero.value!="")
+    {
+        document.form2.bt.value='1';
+        document.form2.oculto.value='0'; 
+        document.form2.submit();
+    }
+    else
+    {
+        document.form2.ntercero.value='';
+        document.form2.submit();
+    }
+}
 function excell()
 {
     document.form2.action="presu-reportecontratosexcel.php";
@@ -66,6 +79,24 @@ function excell()
     document.form2.submit(); 
     document.form2.action="";
     document.form2.target="";
+}
+function despliegamodal2(_valor,v)
+{
+    document.getElementById("bgventanamodal2").style.visibility=_valor;
+    if(_valor=="hidden"){
+        document.getElementById('ventana2').src="";
+        document.form2.submit();
+    }
+    else {
+        if(v==1){
+            document.getElementById('ventana2').src="registro-ventana02.php?vigencia="+document.form2.vigencia.value;
+        }else if(v==2){
+            document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=solicita";
+        }else if(v==3){
+            document.getElementById('ventana2').src="registro-ventana03.php?vigencia="+document.form2.vigencia.value;
+        }
+        
+    }
 }
 </script>
 
@@ -112,7 +143,13 @@ function excell()
 			{
 			    $_POST[ncuenta]="";
 			}
-		}
+        }
+        if($_POST[bt]=='1')
+			{
+				$nresul=buscatercero($_POST[tercero]);
+			  	if($nresul!=''){$_POST[ntercero]=$nresul;}
+			 	else{$_POST[ntercero]="";}
+			}
 		//**** busca centro costo
         if($_POST[bcc]=='1')
         {
@@ -129,20 +166,20 @@ function excell()
 		?>
 	    <table class="inicio" align="center"  >
             <tr>
-                <td class="titulos" colspan="8">.: Reporte de Contratos</td>
+                <td class="titulos" colspan="10">.: Reporte de Contratos</td>
                 <td  class="cerrar"  style="width:5%;"><a href="presu-principal.php">Cerrar</a></td>
             </tr>
 		    <tr>
-                <td class="saludo1" style="width:10%;">Fecha Inicial:</td>
-                <td style="width:10%;">
+                <td class="saludo1" style="width:6%;">Fecha Inicial:</td>
+                <td style="width:8%;">
                     <input type="text" name="fecha1" value="<?php echo $_POST[fecha1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
                 </td>
-                <td class="saludo1" style="width:10%;">Fecha Final:</td>
-                <td style="width:10%;">
+                <td class="saludo1" style="width:6%;">Fecha Final:</td>
+                <td style="width:8%;">
                     <input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
                 </td>
                 <td class="saludo1" style="width:5%;">.: Fuentes:</td>
-                <td style="width:30%">
+                <td style="width:20%">
                     <select name="ffunc" id="ffunc" style="width: 100%">
                         <option value="">Seleccione ....</option>
                         <?php
@@ -153,6 +190,13 @@ function excell()
                     </select>
                 </td>
                 <input name="oculto" type="hidden" value="1">
+                <td class="saludo1" style="width:5%;">.: Tercero:</td>
+                <td style="width:10%;">
+                    <input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style="width:80%">&nbsp;<a onClick="despliegamodal2('visible',2);" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a> 
+                        <input type="hidden" value="0" name="bt">
+                </td>
+                <td style="width:20%;">
+                    <input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly >
                 </td>
                 <td style=" padding-bottom: 0em"><input type="hidden" name="listar" id="listar" value="<?php echo $_POST[listar] ?>" /><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
 		    </tr>
@@ -162,12 +206,13 @@ function excell()
     </table>    
     <div class="subpantalla" style="height:66.5%; width:99.6%;">
         <table class="inicio">
-            <tr><td class="titulos" colspan="7">Listado de Contratos</td></tr>
+            <tr><td class="titulos" colspan="8">Listado de Contratos</td></tr>
             <tr>
                 <td class="titulos2">No Contrato</td>
                 <td class="titulos2">RP</td>
                 <td class="titulos2">Concepto</td>
                 <td class="titulos2">Fuente</td>
+                <td class="titulos2">Tercero</td>
                 <td class="titulos2">Fecha</td>
                 <td class="titulos2">Valor</td>
                 <td class="titulos2">Estado</td>
@@ -201,11 +246,14 @@ function excell()
                     $criterio="";
                     $vigenciaRp = date(Y);
                 }
-
+                $criterio2 = '';
+                $criterio3 = '';
                 if($_POST[ffunc]!='') {$criterio2=" and fuente='$_POST[ffunc]'";}
-	   	
+                
+                if($_POST[tercero]!=''){$criterio3=" and tercero='$_POST[tercero]'";}
+
                 $linkbd=conectar_bd();
-                $sqlr="SELECT * FROM pptorp WHERE estado!='N' $criterio	AND vigencia='$vigenciaRp' ORDER BY consvigencia DESC";
+                $sqlr="SELECT * FROM pptorp WHERE estado!='N' $criterio $criterio3 AND vigencia='$vigenciaRp' ORDER BY consvigencia DESC";
                 //echo $sqlr."<br>";
                 $row = view($sqlr);
                 $tama=count($row);
@@ -230,8 +278,9 @@ function excell()
                             <td style='width:4%'>".$row[$con]['consvigencia']."</td>
                             <td>".$row[$con]['detalle']."</td>
                             <td>".$fuenteRp."</td>
+                            <td style='width:20%'>".$row[$con]['tercero'] ." - ".buscatercero($row[$con]['tercero'])."</td>
                             <td style='width:8%'>".$row[$con]['fecha']."</td>
-                            <td style='width:10%'>".$row[$con]['valor']."</td>
+                            <td style='width:10%'>".number_format($rowDet[$xx]['valor'],2)."</td>
                             <td>".$row[$con]['estado']."</td></tr>";
                             echo "
                                 <input type='hidden' name='contrato[]' id='contrato[]' value='".$row[$con]['contrato']."'>
@@ -240,8 +289,9 @@ function excell()
                                 <input type='hidden' name='cuenta[]' id='cuenta[]' value='".$rowDet[$xx]['cuenta']."'>
                                 <input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowDet[$xx]['vigencia']."'>
                                 <input type='hidden' name='fecha[]' id='fecha[]' value='".$row[$con]['fecha']."'>
-                                <input type='hidden' name='valor[]' id='valor[]' value='".$row[$con]['valor']."'>
+                                <input type='hidden' name='valor[]' id='valor[]' value='".$rowDet[$xx]['valor']."'>
                                 <input type='hidden' name='estado[]' id='estado[]' value='".$row[$con]['estado']."'>
+                                <input type='hidden' name='terceroT[]' id='terceroT[]' value='".$row[$con]['tercero']."'>
                                 ";
                             $aux=$co;
                             $co=$co2;
@@ -254,7 +304,12 @@ function excell()
             ?><script>document.getElementById('divcarga').style.display='none';</script>
         </table>
     </div>
-    
+    <div id="bgventanamodal2">
+        <div id="ventanamodal2">
+            <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+            </IFRAME>
+        </div>
+    </div>
 </form>
 </body>
 </html>
