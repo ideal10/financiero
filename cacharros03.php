@@ -96,6 +96,7 @@
 						<select name="selecob" id="selecob" style='text-transform:uppercase; width:100%; height:22px;'>
 							<option value="">....</option>
 							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular las cuentas presupuestales de nomina (ingresar No Nomina)</option>
+							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular los aportes Parafiscales (ingresar No Nomina)</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -111,6 +112,7 @@
 						{
 							if($_POST['varini']!='')
 							{
+								$pfcp=array();
 								$sqlrg="SELECT * FROM humnomina WHERE id_nom='".$_POST['varini']."'";
 								$respg=mysqli_query($linkbd,$sqlrg);
 								$rowg=mysqli_fetch_row($respg);
@@ -158,7 +160,7 @@
 										}
 										else
 										{
-											$_POST[saldocuentas]="1";
+											@$_POST['saldocuentas']="1";
 											$saldo="SIN SALDO";
 											$color=" style='text-align:center;background-color :#901; color:#fff' ";
 										}
@@ -187,7 +189,7 @@
 										</tr>
 									</tabla>
 								</div>";
-								if('SI'=='SI')
+								if(@$_POST['varfin']=='SI')
 								{
 									$sql="SELECT cdp,rp FROM hum_nom_cdp_rp WHERE nomina='".$_POST['varini']."'";
 									$res=mysqli_query($linkbd,$sql);
@@ -229,12 +231,241 @@
 							}
 							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
 						}break;
+						case '2':	//Recalcular los aportes Parafiscales
+						{
+							if($_POST['varini']!='')
+							{
+								$pf[]=array();
+								if(@$_POST['varfin']=='SI')
+								{
+									//******Borrar tabla salud y pesion
+									$sqld="DELETE FROM humnomina_saludpension WHERE id_nom='".$_POST['varini']."'";
+									$resd=mysqli_query($linkbd,$sqld);
+									//******Borrar tabla parafiscales
+									$sqld="DELETE FROM humnomina_parafiscales WHERE id_nom='".$_POST['varini']."'";
+									$resd=mysqli_query($linkbd,$sqld);
+								}
+								$sqlrg="SELECT * FROM humnomina WHERE id_nom='".$_POST['varini']."'";
+								$respg=mysqli_query($linkbd,$sqlrg);
+								$rowg=mysqli_fetch_row($respg);
+								$fecha=$rowg[1];
+								$vigencia=$rowg[7];
+								$cont=0;
+								$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='".$_POST['varini']."'";
+								$respt = mysqli_query($linkbd,$sqlrt);
+								$sumaarl = $sumaccf = $sumasena = $sumaicbf = $sumaintec = $sumaesap = $sumasaludfu = $sumasaludem = $sumapensionfu = $sumapensionem = $sumafondosol = 0;
+								while ($rowt =mysqli_fetch_row($respt)) 
+								{
+									$cont++;
+									@$pf['06'][$rowt[34]]+=$rowt[30];//arl
+									@$pf['01'][$rowt[34]]+=$rowt[22];//ccf
+									@$pf['03'][$rowt[34]]+=$rowt[23];//sena
+									@$pf['02'][$rowt[34]]+=$rowt[24];//icbf
+									@$pf['04'][$rowt[34]]+=$rowt[25];//institec
+									@$pf['05'][$rowt[34]]+=$rowt[26];//esap
+									$sumaarl+=$rowt[30];
+									$sumaccf+=$rowt[22];
+									$sumasena+=$rowt[23];
+									$sumaicbf+=$rowt[24];
+									$sumaintec+=$rowt[25];
+									$sumaesap+=$rowt[26];
+									$sumasaludfu+=$rowt[10];
+									$sumasaludem+=$rowt[11];
+									$sumapensionfu+=$rowt[12];
+									$sumapensionem+=$rowt[13];
+									$sumafondosol+=$rowt[14];
+									if(@$_POST['varfin']=='SI')
+									{
+										if($rowt[10]>0)//********SALUD EMPLEADO *****
+										{
+											$idsalud=selconsecutivo('humnomina_saludpension','id');
+											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMEPS' AND codfun='$rowt[38]' AND estado='S'";
+											$resi = mysqli_query($linkbd,$sqli);
+											$rowi =mysqli_fetch_row($resi);
+											$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','SE','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[10]','S','','$idsalud')";
+											mysqli_query($linkbd,$sqlrins);
+										}
+										if($rowt[12]>0)//********PENSION EMPLEADO *****NUMAFP
+										{
+											$idsalud=selconsecutivo('humnomina_saludpension','id');
+											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
+											$resi = mysqli_query($linkbd,$sqli);
+											$rowi =mysqli_fetch_row($resi);
+											$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','PE','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[12]','S','PR','$idsalud')";
+											mysqli_query($linkbd,$sqlrins);
+										}
+										if($rowt[14]>0)//********FONDO SOLIDARIDAD EMPLEADO *****
+										{
+											$idsalud=selconsecutivo('humnomina_saludpension','id');
+											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
+											$resi = mysqli_query($linkbd,$sqli);
+											$rowi =mysqli_fetch_row($resi);
+											$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','FS','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[14]','S','PR','$idsalud')";
+											mysqli_query($linkbd,$sqlrins);
+										}
+										if($rowt[11]>0)//******** SALUD EMPLEADOR *******
+										{
+											$idsalud=selconsecutivo('humnomina_saludpension','id');
+											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMEPS' AND codfun='$rowt[38]' AND estado='S'";
+											$resi = mysqli_query($linkbd,$sqli);
+											$rowi =mysqli_fetch_row($resi);
+											$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','SR','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[11]','S','','$idsalud')";
+											mysqli_query($linkbd,$sqlrins);
+										}
+										if($rowt[13]>0)//******** PENSIONES EMPLEADOR *******
+										{
+											$idsalud=selconsecutivo('humnomina_saludpension','id');
+											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
+											$resi = mysqli_query($linkbd,$sqli);
+											$rowi =mysqli_fetch_row($resi);
+											$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','PR','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[13]','S','PR','$idsalud')";
+											mysqli_query($linkbd,$sqlrins);
+										}
+										
+									}
+								}
+								if(@$_POST['varfin']=='SI')
+								{
+									$sqlr="SELECT * FROM centrocosto WHERE estado='S'";
+									$rescc=mysqli_query($linkbd,$sqlr);
+									while ($rowcc =mysqli_fetch_row($rescc)) 
+									{
+										if(@$pf['01'][$rowcc[0]]>0)//CAJAS DE COMPENSACION
+										{
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('".$_POST['varini']."','01','4.00000','".@$pf['01'][$rowcc[0]]."','$rowcc[0]','S')";
+											mysqli_query($linkbd,$sqlr);
+											
+										}
+										if(@$pf['02'][$rowcc[0]]>0)//ICBF
+										{
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc,estado) VALUES ('".$_POST['varini']."','02','3.00000','".@$pf['02'][$rowcc[0]]."','$rowcc[0]','S')";
+											mysqli_query($linkbd,$sqlr);
+										}
+										if(@$pf['03'][$rowcc[0]]>0)//SENA
+										{
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado) VALUES ('".$_POST['varini']."','03','0.50000','".$pf['03'][$rowcc[0]]."','$rowcc[0]', 'S')";
+											mysqli_query($linkbd,$sqlr);
+										}
+										if(@$pf['04'][$rowcc[0]]>0)//ITI
+										{
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado) VALUES ('".$_POST['varini']."','04','1.00000','".$pf['04'][$rowcc[0]]."','$rowcc[0]', 'S')";
+											mysqli_query($linkbd,$sqlr);
+										}
+										if(@$pf['05'][$rowcc[0]]>0)//ESAP
+										{
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('".$_POST['varini']."','05','0.50000','".$pf['05'][$rowcc[0]]."','$rowcc[0]','S')";
+											mysqli_query($linkbd,$sqlr);
+										}
+										if(@$pf['06'][$rowcc[0]]>0)//ARL
+										{
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('".$_POST['varini']."','06','0.52220','".$pf['06'][$rowcc[0]]."','$rowcc[0]','S')";
+											mysqli_query($linkbd,$sqlr);
+										}
+									}
+								}
+								$sumatotal = $sumaarl + $sumaccf + $sumasena + $sumaicbf + $sumaintec + $sumaesap + $sumasaludfu + $sumasaludem + $sumapensionfu + $sumapensionem + $sumafondosol;
+								echo"
+								<div class='content' style='overflow-x:hidden'>
+										<table class='inicio'>
+											<tr class='titulos'>
+												<td>C&oacute;digo</td>
+												<td>Aportes Parafiscales</td>
+												<td style='width:10%'>Porcentaje</td>
+												<td style='width:10%'>Valor</td>
+												<td>descripci&oacute;n</td>
+											</tr>
+											<tr class='zebra1'>
+												<td>01</td>
+												<td>CAJAS DE COMPENSACION FAMILIAR</td>
+												<td>4.00000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumaccf,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra2'>
+												<td>02</td>
+												<td>ICBF</td>
+												<td>3.00000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumaicbf,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra1'>
+												<td>03</td>
+												<td>SENA</td>
+												<td>0.50000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumasena,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra2'>
+												<td>04</td>
+												<td>INSTITUTOS TECNICOS</td>
+												<td>1.00000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumaintec,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra1'>
+												<td>05</td>
+												<td>ESAP</td>
+												<td>0.50000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumaesap,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra2'>
+												<td>06</td>
+												<td>ARL</td>
+												<td>Ind/Fun</td>
+												<td style='text-align:right;'>$ ".number_format($sumaarl,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra1'>
+												<td>07</td>
+												<td>SALUD EMPLEADOR</td>
+												<td>8.50000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumasaludem,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra2'>
+												<td>08</td>
+												<td>SALUD EMPLEADO</td>
+												<td>4.00000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumasaludfu,0)."&nbsp;</td>
+												<td>APORTES EMPLEADO</td>
+											</tr>
+											<tr class='zebra1'>
+												<td>09</td>
+												<td>PENSION EMPLEADOR</td>
+												<td>12.00000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumapensionem,0)."&nbsp;</td>
+												<td>APORTES EMPRESA</td>
+											</tr>
+											<tr class='zebra2'>
+												<td>10</td>
+												<td>PENSION EMPLEADO</td>
+												<td>4.00000 %</td>
+												<td style='text-align:right;'>$ ".number_format($sumapensionfu,0)."&nbsp;</td>
+												<td>APORTES EMPLEADO</td>
+											</tr>
+											<tr class='zebra1'>
+												<td>10</td>
+												<td>FONDO SOLIDARIDAD</td>
+												<td>Ind/Fu</td>
+												<td style='text-align:right;'>$ ".number_format($sumafondosol,0)."&nbsp;</td>
+												<td>APORTES EMPLEADO</td>
+											</tr>
+											<tr class='titulos'>
+												<td colspan='3' style='text-align:right;'>TOTAL :</td>
+												<td style='text-align:right;'>$ ".number_format($sumatotal,0)."&nbsp;</td>
+												<td></td>
+											</tr>";
+								
+							}
+							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
+						}break;
 					}
 					//if($_POST['varini']!='' && $_POST['varfin']!=''){}
 					//else{echo "error contenido inicial";}
 					
 				}
-			?>
+			?> 
 		</form>
 	</body>
 </html>

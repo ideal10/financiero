@@ -3981,14 +3981,10 @@ function buscararticulos($codigo)
 }
 function selconsecutivo($base,$campo)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$conexion=conectar_v7();
 	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $base";
-    $resp = mysql_query($sqlr,$conexion);
-    while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
+	$resp = mysqli_query($conexion,$sqlr);
+	while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 	$mx=$mx+1;
 	return $mx;
 }
@@ -4125,7 +4121,6 @@ function ajustar_menu($menu,$nomb = '',$id = 1){
 			$ancho=$valor.'px';
 		}
 	}
-
 	return array($ancho, $estilo);
 }
 function paginasnuevas($modulo)
