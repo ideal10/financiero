@@ -223,106 +223,86 @@ function generaSaldoCXP($id_compro,$vigencia){
 	return $saldo;
 }
 
-function generaSaldo($numCuenta,$vigenciai,$vigenciaf){
+function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
+{
 	$ejecucionxcuenta=Array();
 	$fechaf=$vigenciai."-01-01";
- 	$fechaf2=$vigenciaf."-12-31";
-
-	$datin=datosiniciales();
-	if(!($linkbd=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar func");
- 	if(!mysql_select_db($datin[0]))
- 	die("no se puede seleccionar bd");
-
+	$fechaf2=$vigenciaf."-12-31";
+	$linkbd=conectar_v7();
 	$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND (vigencia=$vigenciai OR vigencia=$vigenciaf)";
-			$result=mysql_query($queryPresupuesto, $linkbd);
-			
-						while($row=mysql_fetch_array($result)){
-							
-							$presuDefinitivo+=$row[0];
-						 }
-
-						$ejecucionxcuenta[0]=$presuDefinitivo;
-
-						$querySalidaCDP="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND D.vigencia = C.vigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND NOT(C.estado='N') AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
-						$valCDP=0.0;
-						$result=mysql_query($querySalidaCDP, $linkbd);
-						if(mysql_num_rows($result)!=0){
-							while($row=mysql_fetch_array($result)){
-						$valCDP=$row[0];
-						    }
-						}
-
-					$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
-						
-						$valCDPRevers=0.0;
-						$result=mysql_query($querySalidaPresuDefi, $linkbd);
-						if(mysql_num_rows($result)!=0){
-							while($row=mysql_fetch_array($result)){
-						$valCDPRevers=$row[0];
-						    }
-						}
-
-					$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND (pad.vigencia=$vigenciai OR pad.vigencia=$vigenciaf) AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
-					//echo $queryAdiciones;
-					$result=mysql_query($queryAdiciones, $linkbd);
-					$totentAdicion=0.0;
-					$totsalAdicion=0.0;
-						if(mysql_num_rows($result)!=0){
-						
-							while($row=mysql_fetch_array($result)){
-							$presuDefinitivo+=$row[0];
-							$totentAdicion+=$row[0];
-							$totsalAdicion+=0.0;
-						}
-					}
-			$ejecucionxcuenta[1]=$totentAdicion;
-			
-
-						$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND (pr.vigencia=$vigenciai OR pr.vigencia=$vigenciaf) AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
-						//echo $queryReducciones;
-						$result=mysql_query($queryReducciones, $linkbd);
-						$totentReduccion=0.0;
-						$totsalReduccion=0.0;
-						if(mysql_num_rows($result)!=0){
-							while($row=mysql_fetch_array($result)){
-							$presuDefinitivo-=$row[0];
-							$totentReduccion-=$row[0];
-							$totsalReduccion-=0.0;
-						}
-						}
-
-			$ejecucionxcuenta[2]=$totentReduccion;
-			
-
-						$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,pt.valor,pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND (pt.vigencia=$vigenciai OR pt.vigencia=$vigenciaf) AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2'";
-						$presuSalida=0.0;
-						$totentTraslado=0.0;
-						$totsalTraslado=0.0;
-						$result=mysql_query($queryTraslados, $linkbd);
-						if(mysql_num_rows($result)!=0){
-							while($row=mysql_fetch_array($result)){
-							
-							if($row[1]=='R'){
-							$presuSalida+=$row[2];
-							$totsalTraslado+=$row[2];
-							$presuDefinitivo-=$row[2];
-							}
-							else{
-
-							$presuDefinitivo+=$row[2];
-							$totentTraslado+=$row[2];
-							}
-						
-						}
-						}
-			$ejecucionxcuenta[3]=$totentTraslado;
-			$ejecucionxcuenta[4]=$totsalTraslado;
-
-			$presuDefinitivoSalida=$valCDP+$presuSalida;
-			$ejecucionxcuenta[5]=$presuDefinitivo;
-			//echo "SALDO $presuDefinitivo-$valCDP+$valCDPRevers";
-			return ($presuDefinitivo-$valCDP+$valCDPRevers);
+	$result=mysqli_query($linkbd,$queryPresupuesto);
+	while($row=mysqli_fetch_array($result)){@$presuDefinitivo+=$row[0];}
+	$ejecucionxcuenta[0]=$presuDefinitivo;
+	$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' AND D.estado='S' GROUP BY D.cuenta";
+	$valCDP=0.0;
+	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysqli_fetch_array($result)){$valCDP=$row[0];}
+	}
+	$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+	$valCDPRevers=0.0;
+	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysql_fetch_array($result)){$valCDPRevers=$row[0];}
+	}
+	$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigenciai AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
+	$result=mysqli_query($linkbd,$queryAdiciones);
+	$totentAdicion=0.0;
+	$totsalAdicion=0.0;
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysqli_fetch_array($result))
+		{
+			$presuDefinitivo+=$row[0];
+			$totentAdicion+=$row[0];
+			$totsalAdicion+=0.0;
+		}
+	}
+	$ejecucionxcuenta[1]=$totentAdicion;
+	$queryReducciones="SELECT SUM(pr.valor),pr.id_reduccion,pa.fecha FROM pptoreducciones pr,pptoacuerdos pa WHERE pr.cuenta='$numCuenta' AND pr.vigencia=$vigenciai AND pr.id_acuerdo=pa.id_acuerdo AND pr.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pr.cuenta";
+	//echo $queryReducciones;
+	$result=mysqli_query($linkbd,$queryReducciones);
+	$totentReduccion=0.0;
+	$totsalReduccion=0.0;
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysqli_fetch_array($result))
+		{
+			$presuDefinitivo-=$row[0];
+			$totentReduccion-=$row[0];
+			$totsalReduccion-=0.0;
+		}
+	}
+	$ejecucionxcuenta[2]=$totentReduccion;
+	$queryTraslados="SELECT pt.id_acuerdo,pt.tipo,pt.valor,pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigenciai AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$presuSalida=0.0;
+	$totentTraslado=0.0;
+	$totsalTraslado=0.0;
+	$result=mysqli_query($linkbd,$queryTraslados);
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysqli_fetch_array($result))
+		{
+			if($row[1]=='R')
+			{
+				$presuSalida+=$row[2];
+				$totsalTraslado+=$row[2];
+				$presuDefinitivo-=$row[2];
+			}
+			else
+			{
+				$presuDefinitivo+=$row[2];
+				$totentTraslado+=$row[2];
+			}
+		}
+	}
+	$ejecucionxcuenta[3]=$totentTraslado;
+	$ejecucionxcuenta[4]=$totsalTraslado;
+	$presuDefinitivoSalida=$valCDP+$presuSalida;
+	$ejecucionxcuenta[5]=$presuDefinitivo;
+	return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
 //***consulta saldo
