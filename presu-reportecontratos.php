@@ -206,13 +206,15 @@ function despliegamodal2(_valor,v)
     </table>    
     <div class="subpantalla" style="height:66.5%; width:99.6%;">
         <table class="inicio">
-            <tr><td class="titulos" colspan="8">Listado de Contratos</td></tr>
+            <tr><td class="titulos" colspan="10">Listado de Contratos</td></tr>
             <tr>
                 <td class="titulos2">No Contrato</td>
                 <td class="titulos2">RP</td>
+                <td class="titulos2">CDP</td>
                 <td class="titulos2">Concepto</td>
                 <td class="titulos2">Fuente</td>
                 <td class="titulos2">Tercero</td>
+                <td class="titulos2">Rubro</td>
                 <td class="titulos2">Fecha</td>
                 <td class="titulos2">Valor</td>
                 <td class="titulos2">Estado</td>
@@ -276,15 +278,18 @@ function despliegamodal2(_valor,v)
                             echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                             <td style='width:6%'>".$row[$con]['contrato']."</td>
                             <td style='width:4%'>".$row[$con]['consvigencia']."</td>
+                            <td style='width:4%'>".$row[$con]['idcdp']."</td>
                             <td>".$row[$con]['detalle']."</td>
                             <td>".$fuenteRp."</td>
                             <td style='width:20%'>".$row[$con]['tercero'] ." - ".buscatercero($row[$con]['tercero'])."</td>
+                            <td style='width:20%'>".$rowDet[$xx]['cuenta'] ." - ".buscacuentapres($rowDet[$xx]['cuenta'])."</td>
                             <td style='width:8%'>".$row[$con]['fecha']."</td>
                             <td style='width:10%'>".number_format($rowDet[$xx]['valor'],2)."</td>
                             <td>".$row[$con]['estado']."</td></tr>";
                             echo "
                                 <input type='hidden' name='contrato[]' id='contrato[]' value='".$row[$con]['contrato']."'>
                                 <input type='hidden' name='consvigencia[]' id='consvigencia[]' value='".$row[$con]['consvigencia']."'>
+                                <input type='hidden' name='idcdp[]' id='idcdp[]' value='".$row[$con]['idcdp']."'>
                                 <input type='hidden' name='detalle[]' id='detalle[]' value='".$row[$con]['detalle']."'>
                                 <input type='hidden' name='cuenta[]' id='cuenta[]' value='".$rowDet[$xx]['cuenta']."'>
                                 <input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowDet[$xx]['vigencia']."'>
