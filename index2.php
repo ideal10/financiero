@@ -16,32 +16,33 @@
 		<link href="css/cssimagenes.css" rel="stylesheet" type="text/css" />
 		<style>
 			body
-			{ 
+			{
 				background:url(imagenes/aguacolor03.jpg);
 				background-size:cover !important;
 				margin: 0 !important;
+			}
+			.example1
+			{
+				font-size:12;
+				color:black;
+				position: absolute;
+				width: 80%;
+				height: 100%;
+				margin: 0;
+				text-align: center;
+				transform:translateX(100%);/* Starting position */
+				animation: example1 15s linear infinite;/* Apply animation to this element */
+			}
+			@keyframes example1 /* Move it (define the animation) */
+			{
+				0% {transform: translateX(100%);}
+				100% {transform: translateX(-100%);}
 			}
 		</style>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script type="text/javascript" src="JQuery/jquery.ripples.js"></script>
 		<script>$(document).ready(function(){$('body').ripples({resolution: 512,dropRadius: 10,perturbance: 0.04});});</script>
 		<script>
-			/** javascript slide-show **/
-			var cons = 0;
-			function slide_show()
-			{
-				var elemento = document.getElementById('galeria').getElementsByTagName('li');	
-				for(var n=cons; n <= elemento.length; n++)
-				{		
- 					elemento[n].className = 'selected';
- 					for(var i = 0; i<elemento.length; i++){if(i!=cons){elemento[i].className = 'noselected';}}
-  					cons++;							
-  					break;
- 				}	
- 				if(cons >= elemento.length){cons = 0;}
-				return false;
-			}
-			window.onload = function(){setInterval(slide_show, 3500);}
 			function despliegamodalm(_valor,mensa)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -77,7 +78,7 @@
 		<?php titlepag();?>
 	</head>
 	<body>
-    	<form name="form1" method="post" action="index2.php"> 
+		<form name="form1" method="post" action="index2.php"> 
 			<?php 
 				if($_POST[oculto]=="")
 				{
@@ -88,43 +89,31 @@
 					$_POST[basesfun]=$nombase[1];
 				}
 			?>
-        <div style="margin-top:7%;">	
-		<div  style="float:left; width:33%;padding-left:2%;padding-right:2.3%;">
-        	<div style="margin-top:-4;height:30%;width:100%;background:url(imagenes/siglas.png);background-repeat:no-repeat; background-size: 100% 100%"></div>
-            <div style="margin-top:4%;height:26%;width:100%">
-				<table class="inicio"  style="margin: 0 0 0 1em; padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
+			<div  style="margin: 40px auto; padding: 10px; width:33%; list-style: outside none none; border-color: white;border-radius: 7px 7px 9px 9px; border-style: none none solid; box-shadow: 0 0px 5px 5px white inset;background-color: hsla(120,25%,65%,0.86)" >
+				<div><br><br><img src="imagenes/FONDO-2.png" align="absmiddle" style="width:100%"><br><br></div>
+				<table class="inicio"  style=" padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
-                    	<td style="border-bottom:#222 thin dotted; background-color:rgba(44,231,47,1.00); color:#FFFFFF; width:100%" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
-                    </tr>
+						<td style="border-bottom:#222 thin dotted; background-color:rgba(44,231,47,1.00); color:#FFFFFF; width:100%" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
+					</tr>
 					<tr>
 						<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/usuario_on.png' style=" height:20%; width:60%;"></td>
-                        <td style="border-bottom:#222 thin dotted; background-color: #eeeeee;"> Usuario :.</td> 
-                        <td style="border-bottom:#222 thin dotted; text-align:center"><input type="text" name="user" id="user" value="<?php echo $_POST[user];?>" style="width:65%; height:90%"/></td>
-                                           	</tr>
+						<td style="border-bottom:#222 thin dotted; background-color: #eeeeee;"> Usuario :.</td> 
+						<td style="border-bottom:#222 thin dotted; text-align:center"><input type="text" name="user" id="user" value="<?php echo $_POST[user];?>" style="width:65%; height:90%"/></td>
+											</tr>
 					<tr>
-                    	<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/candado.png' style=" height:16%; width:50%;"></td> <td style="border-bottom:#222 thin dotted; background-color: #CCCCCC " colspan="1" >Contrase&ntilde;a :.</td>
+						<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/candado.png' style=" height:16%; width:50%;"></td> <td style="border-bottom:#222 thin dotted; background-color: #CCCCCC " colspan="1" >Contrase&ntilde;a :.</td>
 						<td style=" text-align:center;border-bottom:#222 thin dotted;"><input type="password" name="pass" id="pass" value="<?php echo $_POST[pass];?>"  style="width:65%; height:90%" /></td>
 					</tr>
 					<tr>
 						<td colspan="3" style="padding-bottom:5px; text-align: center;" ><em class="botonflecha" onClick="document.form1.submit();">Aceptar</em></td>
-
 					</tr>
 				</table>
-             </div>
-		</div>
-		<div >
-			<ul id="galeria" style="width:60%; height:60%;">
-                <li><img src="imagenes/photo_5.jpg" style="width:100%; height:100%; border:0;"/></li>
-                <li><img src="imagenes/photo_4.jpg" style="width:100%; height:100%; border:0;"/></li>
-                <li><img src="imagenes/photo_3.jpg" style="width:100%; height:100%; border:0;"/></li>
-                <li><img src="imagenes/photo_2.jpg" style="width:100%; height:100%; border:0;"/></li>
-                <li><img src="imagenes/photo_1.jpg" style="width:100%; height:100%; border:0;"/></li>
-                <li><img src="imagenes/photo_0.jpg" style="width:100%; height:100%; "/></li>
-			</ul>
-		</div>
-        <div style=" width:95.4%; margin-top:1%; padding-left:2%">
-			<div class="inicio"  style="float:left; width:100%; "><img src="imagenes/soluciones.png" alt="soluciones estrategicas integrales" style="width:32%;"><img src="imagenes/gyc2.png" alt="G&C Tecnoinversiones SAS" style=" height:5%; float:right"></div>
-        </div>
+				<br><br>
+			</div>
+			<div class="inicio" style="position: fixed;bottom: 0;left: 0px;margin: 0px; width:100%; height: 3%; text-align: right"><h3 class='example1'>Este Software es de Propiedad de IDEAL 10 SAS, su uso debe ser autorizado</h3></div>
+			<div style="margin-top:7%;">
+				
+			
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
                 <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;" > 
