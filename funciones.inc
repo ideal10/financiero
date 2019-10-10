@@ -1456,35 +1456,31 @@ function decodifica($cadena,$cadena2)
 }
 function software()
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
-  	$sqlr="select * from admcon where  id=1 ";
-	$res=mysql_query($sqlr,$conexion);
+	$conexion=conectar_v7();
+	$sqlr="select * from admcon where  id=1 ";
+	$res=mysqli_query($conexion,$sqlr);
 	$fec=date("d/m/Y");
-	while ($row =mysql_fetch_row($res)){$f1=$row[1];$f2=$row[2];$cadena2=$row[3];$estado=$row[4];}
+	while ($row =mysqli_fetch_row($res)){$f1=$row[1];$f2=$row[2];$cadena2=$row[3];$estado=$row[4];}
 	if($estado=='N')
 	{
 		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");
 	}
 	if($estado=='A')
 	{
-	 	$decfin=decodifica($f2,$cadena2);
-	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec,$fecha);
-	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
-	 	$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
-	 	$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-	 	if(($fechafin-$fechactual)<0)
-	  	{
-	   		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");
-	   		$sqlr='UPDATE  admcon SET estado="N", where  id=1 ';
+		$decfin=decodifica($f2,$cadena2);
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec,$fecha);
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
+		$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
+		$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+		if(($fechafin-$fechactual)<0)
+		{
+			die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; EL SISTEMA ESTA DESACTIVADO !!!. COMUNIQUESE CON LA EMPRESA DISTRIBUIDORA DEL SOFTWARE  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'></h4></div>");
+			$sqlr='UPDATE admcon SET estado="N", WHERE id=1 ';
 			mysql_query($sqlr,$conexion);
-	   	}
+		}
 		$resultado=codifica($cadena,$cadena2);
 	}
- }
+}
 //**** busca centro costo
 function buscacentro($cuenta)
 {
@@ -1501,26 +1497,25 @@ function buscacentro($cuenta)
 	else {$nombre="";}
 	return $nombre;
 }
-
-function buscaNombreCuenta($cuenta,$vigencia){
-$datin=datosiniciales();
+function buscaNombreCuenta($cuenta,$vigencia)
+{
+	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	$co=0;
-  	 $criterio=" and (vigencia=$vigencia or vigenciaf=$vigencia)";
-   $sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
-// echo $sqlr." fff";
-$res=mysql_query($sqlr,$conexion);
+	$criterio=" and (vigencia=$vigencia or vigenciaf=$vigencia)";
+	$sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
+	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res))
 	{
-	 $valor=$r[0];
-	 $valor2=$r[1];
-	 $co+=1;
+		$valor=$r[0];
+		$valor2=$r[1];
+		$co+=1;
 	}
-  $nombre=$valor2;
-  return $nombre;
+	$nombre=$valor2;
+	return $nombre;
 }
 //***** busca cuentas presupuestales
 function buscacuentapres($cuenta,$tipo)
