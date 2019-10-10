@@ -22,12 +22,28 @@
 			function validar(){document.form2.submit();}
 			function agregardetalled()
 			{
-				if(document.form2.retencion.value!="")
-				{ 
-					document.form2.agregadetdes.value=1;
-					document.form2.submit();
- 				}
- 				else {despliegamodalm('visible','2','Falta informacion para poder Agregar');}
+				if(document.form2.retencion.value!="" )
+				{
+					var tipoRetencion = document.form2.tipoRetencion.value;
+					if(tipoRetencion == 'C')
+					{
+						var tipoRete = document.form2.tiporet.value;
+						if(tipoRete != '')
+						{
+							document.form2.agregadetdes.value=1;
+							//document.form2.chacuerdo.value=2;
+							document.form2.submit();
+						}
+						else {despliegamodalm('visible','2','Falta Seleccionar el tipo de retencion');}
+					}
+					else
+					{
+						document.form2.agregadetdes.value=1;
+						//document.form2.chacuerdo.value=2;
+						document.form2.submit();
+					}
+				}
+				else {despliegamodalm('visible','2','Falta informacion para poder Agregar');}
 			}
 			function eliminard(variable)
 			{
@@ -476,7 +492,7 @@
 			      			<tr>
 			                	<td style="width:15%;" class="saludo1">Retenciones e Ingresos:</td>
 								<td colspan="3">
-									<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)" style="width:80%;">
+									<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)" style="width:60%;">
 										<option value="">Seleccione ...</option>
 										<?php
 											//PARA LA PARTE CONTABLE SE TOMA DEL DETALLE DE LA PARAMETRIZACION LAS CUENTAS QUE INICIAN EN 2********************	
@@ -539,6 +555,22 @@
 			   						</select>&nbsp;&nbsp;
 			                    	<input type="hidden" value="<?php echo $_POST[nretencion]?>" name="nretencion">
 			                        <input type="hidden" value="1" name="oculto" id="oculto">
+									<?php
+									$tipoRetencion ='';
+									$tipoRetencion = buscaTipoDeRetencion(substr($_POST[retencion],-2));
+									if($tipoRetencion == 'C')
+									{
+										?>
+										<select name="tiporet" id="tiporet">
+											<option value="" >Seleccione...</option>        
+											<option value="N" <?php if($_POST[tiporet]=='N') echo "SELECTED"?>>Nacional</option>
+											<option value="D" <?php if($_POST[tiporet]=='D') echo "SELECTED"?>>Departamental</option>
+											<option value="M" <?php if($_POST[tiporet]=='M') echo "SELECTED"?>>Municipal</option>            
+										</select>
+										<?php
+									}
+									?>
+									<input type='hidden' name='tipoRetencion' id='tipoRetencion' value='<?php echo $tipoRetencion ?>'>
 									<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
 			                        <input type="hidden" value="0" name="agregadetdes"></td>
 			        			<td style="width:10%;" class="saludo1">Ajuste Miles:&nbsp;
@@ -565,9 +597,13 @@
 		 					unset($_POST[ddescuentos][$posi]);
 							unset($_POST[dndescuentos][$posi]);
 							unset($_POST[dmes][$posi]);
+							unset($_POST[dntipoRetencion][$posi]);
+							unset($_POST[dntipoRet][$posi]);
 		 					$_POST[ddescuentos]= array_values($_POST[ddescuentos]); 
 							$_POST[dndescuentos]= array_values($_POST[dndescuentos]);
-							$_POST[dmes]= array_values($_POST[dmes]); 
+							$_POST[dmes]= array_values($_POST[dmes]);
+							$_POST[dntipoRetencion]= array_values($_POST[dntipoRetencion]);
+							$_POST[dntipoRet]= array_values($_POST[dntipoRet]);
 		 				}	 
 		 				if ($_POST[agregadetdes]=='1')
 		 				{
@@ -576,6 +612,8 @@
 								$_POST[ddescuentos][]=$_POST[retencion];
 								$_POST[dmes][]=$_POST[mes];
 								$_POST[dndescuentos][]=$_POST[nretencion];
+								$_POST[dntipoRetencion][]=$_POST[tiporet];
+								$_POST[dntipoRet][]=$_POST[tipoRetencion];
 								$_POST[agregadetdes]='0';
 							}
 							else {echo"<script>despliegamodalm('visible','2','La Retenci�n o Ingreso ya esta en la Lista');</script>";}
@@ -583,7 +621,9 @@
 							<script>
 								document.form2.porcentaje.value=0;
 								//document.form2.vporcentaje.value=0;	
-								document.form2.retencion.value='';	
+								document.form2.retencion.value='';
+								document.form2.tiporet.value='';
+								document.form2.tipoRetencion.value='';
 							</script>";
 		 				}
 		  			?>
@@ -602,6 +642,8 @@
 							<input type='hidden' name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."'/>
 							<input type='hidden' name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."'/>
 							<input type='hidden' name='dmes[]' value='".$_POST[dmes][$x]."'/>
+							<input name='dntipoRetencion[]' value='".$_POST[dntipoRetencion][$x]."' type='hidden'>
+							<input name='dntipoRet[]' value='".$_POST[dntipoRet][$x]."' type='hidden'>
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>".$_POST[dndescuentos][$x]."</td>
 								<td style='text-align:center;'><a onclick='eliminard($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
@@ -696,7 +738,49 @@
 									$res=mysql_query($sqlr,$linkbd);		 
 									while ($row =mysql_fetch_row($res)) 
 									{
-										$sqlr="select *from tesoretenciones_det where codigo='$row[0]'";
+										$crit ='';
+										if($_POST[dntipoRet][$x] == 'C')
+										{
+											$crit = "AND destino='".$_POST[dntipoRetencion][$x]."' AND conceptoingreso!= '-1'";
+										}
+										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+										$rowRete = view($sqlr);
+										//var_dump(count($rowRete));
+										for($xx = 0; $xx<count($rowRete); $xx++)
+										{
+											$rest = substr($rowRete[$xx]['tipoconce'],-2);
+											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$re=mysql_query($sq,$linkbd);
+											while($ro=mysql_fetch_assoc($re))
+											{
+												$_POST[fechacausa]=$ro["fechainicial"];
+											}
+											$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
+											$rst=mysql_query($sqlr,$linkbd);
+											$row1=mysql_fetch_assoc($rst);
+											if($_POST[dntipoRet][$x] == 'C')
+											{
+												$_POST[mtdescuentos][]='R';
+												$_POST[mddesvalores][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
+												$_POST[mddesvalores2][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
+												$_POST[mddescuentos][]=$row[0];
+												$_POST[mdctas][]=$row1['cuenta'];
+												$_POST[mdndescuentos][]=buscaretencion($row[0]);
+												$totalpagar+=$row[1]*($rowRete[$xx]['porcentaje']/100);
+											}
+											else
+											{
+												$_POST[mtdescuentos][]='R';
+												$_POST[mddesvalores][]=$row[1];
+												$_POST[mddesvalores2][]=$row[1];
+												$_POST[mddescuentos][]=$row[0];
+												$_POST[mdctas][]=$row1['cuenta'];
+												$_POST[mdndescuentos][]=buscaretencion($row[0]);
+												$totalpagar+=$row[1];
+											}
+										}
+
+										/*$sqlr="select *from tesoretenciones_det where codigo='$row[0]'";
 										//echo $sqlr;
 										$res2=mysql_query($sqlr,$linkbd);	
 										while($row2 =mysql_fetch_row($res2))
@@ -724,16 +808,61 @@
 												$_POST[mdndescuentos][]=buscaretencion($row[0]);
 												$totalpagar+=$row[1]*($vpor/100);
 											}
-										}
+										}*/
 									}
 								}
 								else
 								{
 									$sqlr="select tesoordenpago_retenciones.id_retencion, sum(tesoordenpago_retenciones.valor) from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden  and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' and YEAR(tesoegresos.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.tipo_mov='201' group by tesoordenpago_retenciones.id_retencion";
 									//echo $sqlr;
-									$res=mysql_query($sqlr,$linkbd);		 
-									while ($row =mysql_fetch_row($res)) 
+									$res=mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($res))
 									{
+										$crit ='';
+										if($_POST[dntipoRet][$x] == 'C')
+										{
+											$crit = "AND destino='".$_POST[dntipoRetencion][$x]."' AND conceptoingreso!= '-1'";
+										}
+										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+										$rowRete = view($sqlr);
+										//var_dump(count($rowRete));
+										for($xx = 0; $xx<count($rowRete); $xx++)
+										{
+											$rest = substr($rowRete[$xx]['tipoconce'],-2);
+											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$re=mysql_query($sq,$linkbd);
+											while($ro=mysql_fetch_assoc($re))
+											{
+												$_POST[fechacausa]=$ro["fechainicial"];
+											}
+											$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
+											$rst=mysql_query($sqlr,$linkbd);
+											$row1=mysql_fetch_assoc($rst);
+											if($_POST[dntipoRet][$x] == 'C')
+											{
+												$_POST[mtdescuentos][]='R';
+												$_POST[mddesvalores][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
+												$_POST[mddesvalores2][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
+												$_POST[mddescuentos][]=$row[0];
+												$_POST[mdctas][]=$row1['cuenta'];
+												$_POST[mdndescuentos][]=buscaretencion($row[0]);
+												$totalpagar+=$row[1]*($rowRete[$xx]['porcentaje']/100);
+											}
+											else
+											{
+												$_POST[mtdescuentos][]='R';
+												$_POST[mddesvalores][]=$row[1];
+												$_POST[mddesvalores2][]=$row[1];
+												$_POST[mddescuentos][]=$row[0];
+												$_POST[mdctas][]=$row1['cuenta'];
+												$_POST[mdndescuentos][]=buscaretencion($row[0]);
+												$totalpagar+=$row[1];
+											}
+										}
+									}
+									/*while ($row =mysql_fetch_row($res))
+									{
+
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]'";
 										//echo $sqlr;
 										$res2=mysql_query($sqlr,$linkbd);	
@@ -761,7 +890,7 @@
 												$totalpagar+=$row[1]*($vpor/100);
 											}
 										}
-									}
+									}*/
 								}
 							}
 							//****** INGRESOS *******
