@@ -873,7 +873,7 @@ if($_POST[oculto]=='2')
 					mysql_query($sqlr,$linkbd);
 					$sqlr="delete from tesoretenciones_det_presu where tesoretenciones_det_presu.codigo='$_POST[ids]' and vigencia='$vigusu'";
 					mysql_query($sqlr,$linkbd);
-					$sqlr="INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr)VALUES ('$_POST[ids]','$rw[0]','".$_POST[conceptocausa]."','".$_POST[conceptoingreso]."','4','RE-RI','100','S','".$_POST[conceptosgr]."',)";
+					$sqlr="INSERT INTO tesoretenciones_det (codigo,cod_presu,conceptocausa,conceptoingreso,modulo,tipoconce,porcentaje,estado,conceptosgr)VALUES ('$_POST[ids]','$rw[0]','".$_POST[conceptocausa]."','".$_POST[conceptoingreso]."','4','RE-RI','100','S','".$_POST[conceptosgr]."')";
 					if (!mysql_query($sqlr,$linkbd))
 					{
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
