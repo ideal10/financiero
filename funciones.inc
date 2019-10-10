@@ -4667,4 +4667,11 @@ function nombrefuncionario($codigo)
 			$row[0]=$row[0]+60170;
 		return $row[0];
 	}
+
+	function buscaTipoDeRetencion($retencion)
+	{
+		$sqlrTipoDeRrte = "SELECT tipo FROM tesoretenciones WHERE id='$retencion'";
+		$rowTipoDeRete = view($sqlrTipoDeRrte);
+		return $rowTipoDeRete[0]["tipo"];
+	}
 ?>
