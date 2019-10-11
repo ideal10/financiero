@@ -301,7 +301,7 @@
                     while ($row =mysql_fetch_row($res)){$saldoperant=$row[1];}
 
 				//	echo $saldoperant;
-                    $_POST[saldoini]=round($compinicial+$saldoperant,2);
+                    $_POST[saldoini]=round($compinicial,2);
                     $_POST[saldofin]=$_POST[saldoini];	
                     //******* calcular el saldo final ******************
                     //$sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between 	'$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_det.vigencia='".$_SESSION[vigencia]."' and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' order by comprobante_cab.fecha,comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
