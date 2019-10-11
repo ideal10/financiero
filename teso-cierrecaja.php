@@ -400,6 +400,7 @@ $iter2='saludo2';
 		$cd+=1;		
 	 }
 	$totalr+=$vrec;
+	$vrec=0;
 	//echo $totalr;
 	$sqlr="select tesoabono.id_abono, tesoabono.fecha, tesoabono.idacuerdo,tesoabono.valortotal,tesoabono.valortotal, tesoabono.concepto from tesoabono where tesoabono.fecha = '".$fechab."' order by tesoabono.id_abono";
 	$resp = mysql_query($sqlr,$linkbd);
