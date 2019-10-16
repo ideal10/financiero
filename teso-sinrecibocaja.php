@@ -449,7 +449,8 @@
 			   case 3: ///*****************otros recaudos *******************
 				  $_POST[trec]='OTROS RECAUDOS';	 
 				  // echo $_POST[tcobrorecibo];
-				  $_POST[dcoding]= array(); 		 
+				  $_POST[dcoding]= array();
+				  $_POST[dncc]= array(); 		 
 				  $_POST[dncoding]= array(); 		 
 				  $_POST[dvalores]= array(); 
 				  $sqlr="select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo] and estado ='S'  and 3=$_POST[tiporec]";
@@ -458,6 +459,7 @@
 				  while ($row =mysql_fetch_row($res)) 
 				  {
 					$_POST[dcoding][]=$row[2];
+					$_POST[dncc][]=$row[5];
 					$sqlr2="select nombre from tesoingresos where codigo='".$row[2]."'";
 					$res2=mysql_query($sqlr2,$linkbd);
 					$row2 =mysql_fetch_row($res2); 
@@ -514,7 +516,8 @@
 		 			<input name='dcoding[]' value='".$_POST[dcoding][$x]."' style='width:100%;' type='text'>
 		 		</td>
 		 		<td tyle='width:65%' class='saludo1'>
-		 			<input name='dncoding[]' value='".$_POST[dncoding][$x]."' style='width:100%;' type='text' >
+					 <input name='dncoding[]' value='".$_POST[dncoding][$x]."' style='width:100%;' type='text' >
+					 <input name='dncc[]' value='".$_POST[dncc][$x]."' style='width:100%;' type='hidden' >
 		 		</td>
 		 		<td tyle='width:15%' class='saludo1'>
 		 			<input name='dvalores[]' value='".$_POST[dvalores][$x]."' style='width:100%;' type='text'>
@@ -2049,13 +2052,13 @@ if($_POST[oculto]=='2')
 	  mysql_query($sqlr,$linkbd); 	
 			//echo "$sqlr <br>";	  
 			//busqueda concepto contable
-			$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+			$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C'  and cc='".$_POST[dncc][$x]."' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 			$re=mysql_query($sq,$linkbd);
 			while($ro=mysql_fetch_assoc($re))
 			{
 				$_POST[fechacausa]=$ro["fechainicial"];
 			}
-			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+			$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='".$rowi[2]."' and tipo='C'  and cc='".$_POST[dncc][$x]."' and fechainicial='".$_POST[fechacausa]."'";
 	 	 $resc=mysql_query($sqlrc,$linkbd);	  
 		// 		echo "concc: $sqlrc - $_POST[cobrorecibo]<br>";	      
 		while($rowc=mysql_fetch_row($resc))
@@ -2136,7 +2139,7 @@ if($_POST[oculto]=='2')
 	{
 	 echo "
 									<script>
-										despliegamodalm('visible','2','No se pudo ejecutar la petición');
+										despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');
 										document.getElementById('valfocus').value='2';
 									</script>";
 	}
