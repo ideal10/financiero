@@ -421,11 +421,13 @@ $check3='checked';
 	   	$linkbd=conectar_bd();
    		$sqlr="select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idcomp] ";
 		$_POST[dcoding]= array(); 		 
-		$_POST[dncoding]= array(); 		 
+		$_POST[dncoding]= array();
+		$_POST[dncc]= array(); 		 
 		$_POST[dvalores]= array(); 		 
   		$res=mysql_query($sqlr,$linkbd);
 		while ($row =mysql_fetch_row($res)){
 			$_POST[dcoding][]=$row[2];
+			$_POST[dncc][]=$row[5];
 			$_POST[dncoding][]=buscaingreso($row[2]);			 		
     		$_POST[dvalores][]=$row[3];	
 		}
@@ -450,6 +452,7 @@ $check3='checked';
 					</td>
 					<td style='width:70%'>
 						<input name='dncoding[]' value='".$_POST[dncoding][$x]."' type='hidden'>".$_POST[dncoding][$x]."
+						<input name='dncc[]' value='".$_POST[dncc][$x]."' type='hidden'>
 					</td>
 					<td align='right'>
 						<input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>".number_format($_POST[dvalores][$x],2,',','.')."
@@ -550,13 +553,13 @@ if($_POST[oculto]=='2')
 						while($rowi=mysql_fetch_row($resi))
 						{
 							//**** busqueda concepto contable*****
-							$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cc='$_POST[cc]' and	cuenta!='' order by fechainicial asc";
+							$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cc=".$_POST[dncc][$x]." and	cuenta!='' order by fechainicial asc";
 							$re=mysql_query($sq,$linkbd);
 							while($ro=mysql_fetch_assoc($re))
 							{
 								$_POST[fechacausa]=$ro["fechainicial"];
 							}
-							$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and cc='$_POST[cc]' and fechainicial='".$_POST[fechacausa]."'";
+							$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and cc=".$_POST[dncc][$x]." and fechainicial='".$_POST[fechacausa]."'";
 							$resc=mysql_query($sqlrc,$linkbd);	  
 							//	echo "con: $sqlrc <br>";	      
 							while($rowc=mysql_fetch_row($resc))

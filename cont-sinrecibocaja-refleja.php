@@ -375,12 +375,14 @@
 	  		 					$_POST[trec]='OTROS RECAUDOS';	 
   								$sqlr="select * from tesosinrecaudos_det where id_recaudo=$_POST[idrecaudo] and 3=$_POST[tiporec]";
 								$_POST[dcoding]= array(); 		 
-		 						$_POST[dncoding]= array(); 		 
+								$_POST[dncoding]= array();
+								$_POST[dncc]= array();
 		 						$_POST[dvalores]= array(); 				 
   								$res=mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($res)) 
 								{	
 									$_POST[dcoding][]=$row[2];
+									$_POST[dncc][]=$row[5];
 									$sqlr2="select nombre from tesoingresos where codigo='".$row[2]."'";
 									$res2=mysql_query($sqlr2,$linkbd);
 									$row2 =mysql_fetch_row($res2); 
@@ -406,7 +408,8 @@
 					{		 
 						echo "
 						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-							<td style='width:10%;><input type='hidden' name='dcoding[]' value='".$_POST[dcoding][$x]."'>".$_POST[dcoding][$x]."</td>
+							<td style='width:10%;>
+								<input type='hidden' name='dcoding[]' value='".$_POST[dcoding][$x]."'><input type='hidden' name='dncc[]' value='".$_POST[dncc][$x]."'>".$_POST[dcoding][$x]."</td>
 							<td><input type='hidden' name='dncoding[]' value='".$_POST[dncoding][$x]."'>".$_POST[dncoding][$x]."</td>
 							<td style='width:20%;text-align:right;'><input type='hidden' name='dvalores[]' value='".$_POST[dvalores][$x]."'>$ ".number_format($_POST[dvalores][$x],2,',','.')."</td>
 						</tr>";
@@ -499,13 +502,13 @@
 									{
 										//**** busqueda cuenta presupuestal*****
 										//busqueda concepto contable
-										$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and cc=".$_POST[cc]." and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+										$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and cc=".$_POST[dncc][$x]." and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 										$re=mysql_query($sq,$linkbd);
 										while($ro=mysql_fetch_assoc($re))
 										{
 											$_POST[fechacausa]=$ro["fechainicial"];
 										}
-										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and cc=".$_POST[dncc][$x]." and fechainicial='".$_POST[fechacausa]."'";
 										$resc=mysql_query($sqlrc,$linkbd);	  
 										//echo "concc: $sqlrc <br>";	      
 										while($rowc=mysql_fetch_row($resc))

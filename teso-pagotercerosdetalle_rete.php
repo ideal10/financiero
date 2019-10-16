@@ -432,113 +432,115 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							</td>  
 						</tr>	
       				</table>
-       				<table class="inicio" style="overflow:scroll">
-       					<?php 	
-						if ($_POST[eliminad]!='')
-		 				{ 
-							//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
-							$posi=$_POST[eliminad];
-							unset($_POST[ddescuentos][$posi]);
-							unset($_POST[dndescuentos][$posi]);
-							unset($_POST[dntipoRetencion][$posi]);
-							unset($_POST[dntipoRet][$posi]);
-							$_POST[ddescuentos]= array_values($_POST[ddescuentos]); 
-							$_POST[dndescuentos]= array_values($_POST[dndescuentos]); 
-							$_POST[dntipoRetencion]= array_values($_POST[dntipoRetencion]);
-							$_POST[dntipoRet]= array_values($_POST[dntipoRet]); 
-		 				}
-		 				if ($_POST[agregadetdes]=='1')
-		 				{
-							if($_POST[retencion]=='t')
+					<div class="subpantallac3" style="height:22.5%; width:99.4%; overflow-x:hidden;">
+						<table class="inicio" style="overflow:scroll">
+							<?php 	
+							if ($_POST[eliminad]!='')
+							{ 
+								//echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
+								$posi=$_POST[eliminad];
+								unset($_POST[ddescuentos][$posi]);
+								unset($_POST[dndescuentos][$posi]);
+								unset($_POST[dntipoRetencion][$posi]);
+								unset($_POST[dntipoRet][$posi]);
+								$_POST[ddescuentos]= array_values($_POST[ddescuentos]); 
+								$_POST[dndescuentos]= array_values($_POST[dndescuentos]); 
+								$_POST[dntipoRetencion]= array_values($_POST[dntipoRetencion]);
+								$_POST[dntipoRet]= array_values($_POST[dntipoRet]); 
+							}
+							if ($_POST[agregadetdes]=='1')
 							{
-								//echo "DDDDD".count($_POST[retencion]);
-								for($x=0;$x<count($reten);$x++)
+								if($_POST[retencion]=='t')
 								{
-									// echo "f:".$k;
-									$_POST[ddescuentos][]=$reten[$x];
-									$_POST[dndescuentos][]=$nreten[$x];		 
+									//echo "DDDDD".count($_POST[retencion]);
+									for($x=0;$x<count($reten);$x++)
+									{
+										// echo "f:".$k;
+										$_POST[ddescuentos][]=$reten[$x];
+										$_POST[dndescuentos][]=$nreten[$x];		 
+									}
+									$_POST[agregadetdes]='0';
 								}
-								$_POST[agregadetdes]='0';
+								else
+								{
+									$_POST[ddescuentos][]=$_POST[retencion];
+									$_POST[dndescuentos][]=$_POST[nretencion];
+									$_POST[dntipoRetencion][]=$_POST[tiporet];
+									$_POST[dntipoRet][]=$_POST[tipoRetencion];
+									$_POST[agregadetdes]='0';
+									?>
+									<script>
+										document.form2.porcentaje.value=0;
+										document.form2.vporcentaje.value=0;	
+										document.form2.retencion.value='';
+										document.form2.tiporet.value='';
+										document.form2.tipoRetencion.value='';
+									</script>
+									<?php
+								}
+							}
+							?>
+							<tr>
+								<td class="titulos">Retenciones e Ingresos</td>
+								<td class="titulos2">
+									<img src="imagenes/del.png" >
+									<input type='hidden' name='eliminad' id='eliminad'>
+								</td>
+							</tr>
+							<?php
+							$totaldes=0;
+							//echo "v:".$_POST[valor];
+							for ($x=0;$x<count($_POST[ddescuentos]);$x++)
+							{	 
+								echo "<tr>
+											<td class='saludo2'>
+												<input name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."' type='text' size='100' readonly>
+												<input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'>
+												<input name='dntipoRetencion[]' value='".$_POST[dntipoRetencion][$x]."' type='hidden'>
+										<input name='dntipoRet[]' value='".$_POST[dntipoRet][$x]."' type='hidden'>
+											</td>";		
+								echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";	
+							}
+							$_POST[valorretencion]=$totaldes;
+
+							?>
+							<script>
+								document.form2.totaldes.value=<?php echo $totaldes;?>;		
+								//	calcularpago();
+								document.form2.valorretencion.value=<?php echo $totaldes;?>;
+							</script>
+							<?php
+								$_POST[valorcheque]=$_POST[valoregreso]-$_POST[valorretencion];
+							?>
+						</table>
+						<?php
+						//***** busca tercero
+						if($_POST[bt]=='1')
+						{
+							$nresul=buscatercero($_POST[tercero]);
+							if($nresul!='')
+							{
+								$_POST[ntercero]=$nresul;
+								?>
+								<script>
+									document.getElementById('retencion').focus();document.getElementById('retencion').select();
+								</script>
+								<?php
 							}
 							else
 							{
-		 						$_POST[ddescuentos][]=$_POST[retencion];
-								$_POST[dndescuentos][]=$_POST[nretencion];
-								$_POST[dntipoRetencion][]=$_POST[tiporet];
-								$_POST[dntipoRet][]=$_POST[tipoRetencion];
-		 						$_POST[agregadetdes]='0';
-		 						?>
-		 						<script>
-									document.form2.porcentaje.value=0;
-									document.form2.vporcentaje.value=0;	
-									document.form2.retencion.value='';
-									document.form2.tiporet.value='';
-									document.form2.tipoRetencion.value='';
-        						</script>
+								$_POST[ntercero]="";
+								?>
+								<script>
+									alert("Tercero Incorrecto o no Existe")				   		  	
+									document.form2.tercero.focus();	
+								</script>
 								<?php
-		 					}
-		 				}
-		  				?>
-        				<tr>
-							<td class="titulos">Retenciones e Ingresos</td>
-							<td class="titulos2">
-								<img src="imagenes/del.png" >
-								<input type='hidden' name='eliminad' id='eliminad'>
-							</td>
-						</tr>
-      					<?php
-						$totaldes=0;
-						//echo "v:".$_POST[valor];
-						for ($x=0;$x<count($_POST[ddescuentos]);$x++)
-		 				{	 
-							 echo "<tr>
-										<td class='saludo2'>
-											<input name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."' type='text' size='100' readonly>
-											<input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'>
-											<input name='dntipoRetencion[]' value='".$_POST[dntipoRetencion][$x]."' type='hidden'>
-									<input name='dntipoRet[]' value='".$_POST[dntipoRet][$x]."' type='hidden'>
-										</td>";		
-		 					echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";	
-		 				}
-						$_POST[valorretencion]=$totaldes;
-
+							}
+						}
 						?>
-        				<script>
-       	 					document.form2.totaldes.value=<?php echo $totaldes;?>;		
-							//	calcularpago();
-       						document.form2.valorretencion.value=<?php echo $totaldes;?>;
-        				</script>
-        				<?php
-							$_POST[valorcheque]=$_POST[valoregreso]-$_POST[valorretencion];
-						?>
-        			</table>
-        			<?php
-           			//***** busca tercero
-			 		if($_POST[bt]=='1')
-			 		{
-			  			$nresul=buscatercero($_POST[tercero]);
-			  			if($nresul!='')
-			   			{
-			  				$_POST[ntercero]=$nresul;
-  							?>
-			  				<script>
-			  					document.getElementById('retencion').focus();document.getElementById('retencion').select();
-							</script>
-			  				<?php
-			  			}
-			 			else
-			 			{
-			  				$_POST[ntercero]="";
-			  				?>
-			  				<script>
-								alert("Tercero Incorrecto o no Existe")				   		  	
-								document.form2.tercero.focus();	
-			  				</script>
-			  				<?php
-			  			}
-			 		}
-			 		?>        
-	  				<div class="subpantallac4">
+					</div>
+	  				<div class="subpantallac" style="height:200px; width:99.4%; overflow-x:hidden;">
        					<table class="inicio" >
         					<tr>
 								<td class="titulos">Retenciones / Ingresos</td>
@@ -546,7 +548,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								<td class="titulos">Tipo Documento</td>
 								<td class="titulos">Base</td>
 								<td class="titulos">Valor</td>
-							</tr>        
+							</tr>
       						<?php
 							$linkbd=conectar_bd();
 							$_POST[mddescuentos]=array();
