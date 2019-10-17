@@ -225,6 +225,7 @@ echo "<table class='inicio' align='center' >
 		</tr>
 		<tr>
 			<td class='titulos2' style='width:8%'>Codigo</td>
+			<td class='titulos2' style='width:8%'>Liquidacion</td>
 			<td class='titulos2'>Nombre</td>
 			<td class='titulos2' style='width:8%'>Fecha</td>
 			<td class='titulos2'>Contribuyente</td>
@@ -250,6 +251,7 @@ $iter2='zebra2';
 	 
 	echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
 			<td>$row[0]</td>
+			<td>$row[1]</td>
 			<td>$row[6]</td>
 			<td>$row[2]</td>
 			<td>$nter</td>

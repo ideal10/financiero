@@ -429,9 +429,9 @@
 												<select name="tipomov" id="tipomov" style="width:50%;" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
 												<?php
 													$codMovimiento='201';
-													if(isset($_POST['movimiento']))
+													if(isset($_POST['tipomov']))
 													{
-														if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
+														if(!empty($_POST['tipomov'])){$codMovimiento=$_POST['tipomov'];}
 													}
 													$sql="SELECT tipo_mov FROM tesosinidentificar where id_recaudo=$_POST[idcomp]  ORDER BY tipo_mov";
 													$resultMov=mysql_query($sql,$linkbd);
@@ -450,7 +450,7 @@
 														echo "<option value='$row[0]' $state>$mov</option>";
 													}
 													$movimientos[$codMovimiento]["estado"]="";
-													echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
+													echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[tipomov]' />";
 												?>        
 												</select>
 												<input name="estado" type="hidden" id="estado" value="<?php echo $_POST[estado] ?>" >
@@ -665,6 +665,17 @@
 					         		<?php
 							  		}
 									$_POST[totalc]=0;
+									unset($_POST[dcoding]);
+									unset($_POST[dncoding]);
+									unset($_POST[dvalores]);
+									$sqlr = "SELECT ingreso, valor FROM tesosinidentificar_det WHERE id_recaudo='$_POST[idcomp]' AND tipo_mov='$_POST[movimiento]'";
+									$res=mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($res)) 
+									{
+										$_POST[dcoding][]=$row[0];
+										$_POST[dncoding][]=buscaingreso($row[0]);			 		
+										$_POST[dvalores][]=$row[1];
+									}
 									for ($x=0;$x<count($_POST[dcoding]);$x++)
 									{		 
 									 	echo "<tr>

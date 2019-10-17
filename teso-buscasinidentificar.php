@@ -91,7 +91,7 @@
 					if ($_POST[nombre]!="")
 					$crit2=" and tesosinidentificar.concepto like '%".$_POST[nombre]."%'  ";
 
-					$sqlr="select *from tesosinidentificar where tesosinidentificar.id_RECAUDO>-1 ".$crit1.$crit2." order by tesosinidentificar.id_RECAUDO desc";
+					$sqlr="select *from tesosinidentificar where tesosinidentificar.id_RECAUDO>-1 AND tipo_mov='201' ".$crit1.$crit2." order by tesosinidentificar.id_RECAUDO desc";
 
 					// echo "<div><div>sqlr:".$sqlr."</div></div>";
 					$resp = mysql_query($sqlr,$linkbd);
