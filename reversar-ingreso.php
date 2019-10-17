@@ -1,6 +1,7 @@
 <?php
 
 require "comun.inc";
+require "funciones.inc";
 $linkbd = conectar_bd();
 
 ?>
@@ -16,11 +17,13 @@ $linkbd = conectar_bd();
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
         <script> 
-			function ponprefijo(ingreso,concepto,valor)
+			function ponprefijo(ingreso,concepto,valor,tercero,banco)
 			{
 				parent.document.form2.numIngreso.value =ingreso;
 				parent.document.form2.concepto.value = concepto;
 				parent.document.form2.valorIngreso.value=valor;
+				parent.document.form2.tercero.value=tercero;
+				parent.document.form2.banco.value=banco;
 				parent.document.form2.numIngreso.focus();	
 				parent.document.form2.numIngreso.select();
 				parent.document.form2.concepto.focus();
@@ -69,7 +72,7 @@ $linkbd = conectar_bd();
                 if ($_POST[numres]!="-1"){ 
                     $cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
                 }	
-                $sqlr="SELECT tesosinidentificar.id_recaudo, tesosinidentificar.concepto, tesosinidentificar.tercero, tesosinidentificar.fecha, tesosinidentificar.estado, tesosinidentificar.valortotal FROM tesosinidentificar WHERE tesosinidentificar.estado='S' AND tesosinidentificar.tipo_mov='201' $crit1 $crit2 order by tesosinidentificar.id_recaudo desc $cond2 ";
+                $sqlr="SELECT tesosinidentificar.id_recaudo, tesosinidentificar.concepto, tesosinidentificar.tercero, tesosinidentificar.fecha, tesosinidentificar.estado, tesosinidentificar.valortotal, tesosinidentificar.banco, tesosinidentificar.ncuentaban FROM tesosinidentificar WHERE tesosinidentificar.estado='S' AND tesosinidentificar.tipo_mov='201' $crit1 $crit2 order by tesosinidentificar.id_recaudo desc $cond2 ";
                 //echo $sqlr;
                 $resp = mysql_query($sqlr,$linkbd);
                 $con=1;
@@ -120,10 +123,12 @@ $linkbd = conectar_bd();
                 $iter2='saludo2';
                 while ($row =mysql_fetch_row($resp)) 
                 {
+                    $banco = '';
                     $detalle=$row[2];
                     $con2=$con+ $_POST[numpos];
+                    $banco = buscabancocn($row[7],$row[6]);
                     echo"
-                    <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],'$row[1]',$row[5])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+                    <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],'$row[1]',$row[5],$row[6],$banco)\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                         <td>$row[0]</td>
                         <td>$row[1]</td>
                         <td>$row[3]</td>

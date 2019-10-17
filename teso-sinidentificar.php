@@ -568,6 +568,8 @@
 									<td class="saludo1" style="width:10%">N&uacute;mero Ingreso:<td>
 									<td style="width:10%">
 										<input type="text" name="numIngreso" id="numIngreso" value="<?php echo $_POST[numIngreso] ?>" style="width:80%" readonly>
+										<input type='hidden' name='banco' id='banco' value="<?php echo $_POST[banco]; ?>"/>
+										<input type='hidden' name='tercero' id='tercero' value="<?php echo $_POST[tercero]; ?>"/>
 										<a href="#" onClick="despliegamodal2('visible','2');" title="Buscar Ingreso"><img src="imagenes/find02.png" style="width:20px;"></a>
 									</td>
 									<td class="saludo1" style="width:10%;">Fecha:</td>
@@ -591,6 +593,9 @@
 								</tr>
 							</table>
 							<?php
+							unset($_POST[dcoding]);
+							unset($_POST[dncoding]);
+							unset($_POST[dvalores]);
 							$sqlr = "SELECT ingreso, valor FROM tesosinidentificar_det WHERE id_recaudo='$_POST[numIngreso]'";
 							$res=mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($res)) 
@@ -765,14 +770,13 @@
 										}	
 										//************ insercion de cabecera recaudos ************
 
-										$sqlr="insert into tesosinidentificar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov) values($idcomp,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[tipomovimiento]')";	  
+										$sqlr="insert into tesosinidentificar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov) values($idcomp,'','$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[tipomovimiento]')";	  
 										mysql_query($sqlr,$linkbd);
-										$idrec=mysql_insert_id();
 										//$idrec=$_POST[idcomp];
 										//************** insercion de consignaciones **************
 										for($x=0;$x<count($_POST[dcoding]);$x++)
 										{
-											$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S','$_POST[tipomovimiento]')";
+											$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($idcomp,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S','$_POST[tipomovimiento]')";
 											if (!mysql_query($sqlr,$linkbd))
 											{
 												echo "<table >
@@ -843,8 +847,6 @@
 											while($rowc=mysql_fetch_row($resc))
 											{
 												$porce=$rowi[5];
-												if($_POST[cc]==$rowc[5])
-												{
 													if($rowc[6]=='N')
 													{				 
 														$valorcred=$_POST[dvalores][$x]*($porce/100);
@@ -859,23 +861,23 @@
 											//			echo "<br>".$sqlr;
 														$vi=$_POST[dvalores][$x]*($porce/100);			  
 													}			   
-												}
+												
 												//echo "Conc: $sqlr <br>";
 											}
 										}
 									}
-									$sqlr = "UPDATE tesosinidentificar SET estado='R' WHERE idcomp='$consec'";
+									$sqlr = "UPDATE tesosinidentificar SET estado='R' WHERE id_recaudo='$consec'";
 									mysql_query($sqlr,$linkbd);
-									$sqlr="insert into tesosinidentificar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov) values($consec,'$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','R','$_POST[tipomovimiento]')";	  
+									$sqlr="insert into tesosinidentificar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,tipo_mov) values($consec,'','$fechaf','".$_POST["vigencia"]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[descripcion])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','R','$_POST[tipomovimiento]')";	  
 									mysql_query($sqlr,$linkbd);
-									$idrec=mysql_insert_id();
 
 									//************** insercion de consignaciones **************
 									for($x=0;$x<count($_POST[dcoding]);$x++)
 									{
 										$sqlr = "UPDATE tesosinidentificar_det SET estado='R' WHERE id_recaudo='$consec'";
 										mysql_query($sqlr,$linkbd);
-										$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($idrec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'R','$_POST[tipomovimiento]')";	  
+										$sqlr="insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($consec,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'R','$_POST[tipomovimiento]')";
+										//echo $sqlr."<br>";	  
 										if (!mysql_query($sqlr,$linkbd))
 										{
 											echo "<table >
