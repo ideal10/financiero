@@ -25,7 +25,7 @@
 			{
 				var validacion01=document.getElementById('periodo').value;
 				if((validacion01.trim()!='')){despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Seleccione un MES para realizar la Depreciación');}
+				else {despliegamodalm('visible','2','Seleccione un MES para realizar la Depreciaciï¿½n');}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
 			{
@@ -89,7 +89,7 @@
 					document.form2.submit();
 				}
 				else{
-					despliegamodalm('visible','2','No Hay Activos para Calcular la Depreciación');
+					despliegamodalm('visible','2','No Hay Activos para Calcular la Depreciaciï¿½n');
 				}
 			}
 			function iratras(){location.href="acti-gestiondelosactivos.php";}
@@ -103,7 +103,7 @@
 			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-depreciaractivos.php'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='acti-depreciaractivosvisualizar.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atrás" onclick="iratras()" class="mgbt">
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-depreciaractivos.php'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='acti-depreciaractivosvisualizar.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atrï¿½s" onclick="iratras()" class="mgbt">
 				</td>
 			</tr>
 		</table>
@@ -630,7 +630,6 @@
 					{
 						$sql="update acticrearact_det set fechact='$ultdiadep' where placa = '".$_POST[dplaca][$x]."'";
 						mysql_query($sql,$linkbd);
-						
 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalmen][$x]."','0','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalmen][$x]."','1','$_POST[vigdep]','78','$consec','".$_POST[dplaca][$x]."')";

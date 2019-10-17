@@ -1,8 +1,6 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -70,14 +68,14 @@
 				var idcodigo = parseFloat(document.form2.codigo.value);
 				var nmin = idcodigo - 1;
 				if(nmin>=parseFloat(document.form2.valmin.value)){document.location.href="acti-depreciaractivosvisualizar.php?iddepre="+nmin;}
-				else {despliegamodalm('visible','2','No hay listados de activos de depreciación con código menor a '+idcodigo);}
+				else {despliegamodalm('visible','2','No hay listados de activos de depreciaciï¿½n con cï¿½digo menor a '+idcodigo);}
 			}
 			function adelante()
 			{
 				var idcodigo = parseFloat(document.form2.codigo.value);
 				var nmax = idcodigo + 1;
 				if(nmax<=parseFloat(document.form2.valmax.value)){document.location.href="acti-depreciaractivosvisualizar.php?iddepre="+nmax;}
-				else {despliegamodalm('visible','2','No hay listados de activos de depreciación con código mayor a '+idcodigo);}
+				else {despliegamodalm('visible','2','No hay listados de activos de depreciaciï¿½n con cï¿½digo mayor a '+idcodigo);}
 			}
 			function cambiocodigo()
 			{
@@ -86,7 +84,7 @@
 				if(idcodigo<=nmax){document.location.href="acti-depreciaractivosvisualizar.php?iddepre="+idcodigo;}
 				else 
 				{
-					despliegamodalm('visible','2','No existe un listados de activos de depreciación con código '+idcodigo);
+					despliegamodalm('visible','2','No existe un listados de activos de depreciaciï¿½n con cï¿½digo '+idcodigo);
 					document.form2.codigo.value=document.form2.codaux.value;
 				}
 			}
@@ -108,7 +106,7 @@
 			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-depreciaractivos.php'" class="mgbt"/><img src="imagenes/guardad.png"  title="Guardar" class="mgbt1"/><img src="imagenes/busca.png"  title="Buscar" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src="imagenes/iratras.png" title="Atrás" onclick="iratras()" class="mgbt">
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-depreciaractivos.php'" class="mgbt"/><img src="imagenes/guardad.png"  title="Guardar" class="mgbt1"/><img src="imagenes/busca.png"  title="Buscar" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src="imagenes/iratras.png" title="Atrï¿½s" onclick="iratras()" class="mgbt">
 				</td>
 			</tr>
 		</table>
