@@ -18,10 +18,12 @@
 		<title>:: Spid - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			//************* ver reporte ************
+			$(window).load(function () { $('#cargando').hide();});
 			function buscarconciliar()
 			{
 				if(document.getElementById('cuenta').value!="-1")
@@ -215,6 +217,7 @@
             </div>
         </div>
  		<form name="form2" method="post" action="">
+		 	<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
 				ini_set('max_execution_time', 7200);
                 $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
@@ -227,6 +230,7 @@
 					$_POST[bconc]='1';
 				}
 			}		
+				if($_POST[oculto]==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
 				$sqlr1="select cuentant from tesobancosctas where cuenta='$_POST[cuenta]'";
 				$res1=mysql_query($sqlr1,$linkbd);
 				$row1=mysql_fetch_row($res1);
@@ -294,8 +298,15 @@
                     //*****buscar periodo anterior al de consulta ******
                     //$sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.id_comp=CONCAT(comprobante_cab.tipo_comp,' ',comprobante_cab.numerotipo) and  comprobante_det.vigencia='".$_SESSION[vigencia]."' and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
                     //***** CONSULTA ANTERIOR A LA ACTUALIZACIONES SISTEMA VIGENCIA
-                    //$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
-                    $sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' or comprobante_det.cuenta='$cuenav') and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' AND comprobante_cab.tipo_comp<>'102' AND comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha";
+					//$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+					if($fechaf=='2018-01-01')
+					{
+						$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' or comprobante_det.cuenta='$cuenav') and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' AND comprobante_cab.tipo_comp<>'102' AND comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha";
+					}
+					else
+					{
+						$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where (comprobante_det.cuenta='$_POST[cuenta]' or comprobante_det.cuenta='$cuenav') and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' AND comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha";
+					}
                     $res=mysql_query($sqlr,$linkbd);
                     $saldoperant=0;	
                     while ($row =mysql_fetch_row($res)){$saldoperant=$row[1];}
@@ -596,7 +607,7 @@
 							}
   			 			}
  					//}
- 					echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$".number_format($sumad,2)."<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$".number_format($sumac,2)."<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
+ 					echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$".number_format($sumad,2)."<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$".number_format($sumac,2)."<input type='hidden' name='tcredito' value='$sumac'></td></tr><script>document.getElementById('divcarga').style.display='none';</script>";
 					echo"</table>";
  					echo"<script> sumarconc();</script>";
 				}
