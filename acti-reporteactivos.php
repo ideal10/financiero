@@ -1,6 +1,6 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -33,7 +33,7 @@ function guardar()
 {
 	if(document.form2.periodo.value!='')
 		{if (confirm("Esta Seguro de Guardar")){document.form2.oculto.value=2;document.form2.listar.value=2;document.form2.submit();}}
-	else{alert('Seleccione un MES para realizar la Depreciación');}
+	else{alert('Seleccione un MES para realizar la Depreciaciï¿½n');}
  }
 
 function clasifica(formulario)
@@ -168,9 +168,9 @@ if(!$_POST[oculto])
         <td  class="cerrar" ><a href="acti-principal.php">Cerrar</a></td>
       </tr>
 		<tr>
-			<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
+			<td class="saludo1" style="width:8%;">Fecha Inicial:</td>
        		<td style="width:9%;"><input type="text" name="fecha1" value="<?php echo $_POST[fecha1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-       		<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
+       		<td class="saludo1" style="width:8%;">Fecha Final:</td>
        		<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 		</tr>
       <tr>    
@@ -243,10 +243,28 @@ if(!$_POST[oculto])
           <input name="oculto" type="hidden" value="1"><input name="listar" type="hidden" value="1"></td><td><input type="button" name="buscar" value="Buscar" onClick="buscaract()"></td>
 		 </tr>          
     </table>    
-   <div class="subpantalla" style="height:66.5%; width:99.6%;">
-   <table class="inicio">
-   <tr><td class="titulos" colspan="19">Listado de Activos</td></tr>
-   <tr><td class="titulos2">No</td><td class="titulos2">Placa</td><td class="titulos2">Fecha Activacion</td><td class="titulos2">Fecha Compra</td><td class="titulos2">Nombre</td><td class="titulos2">Clasificacion</td><td class="titulos2">Grupo</td><td class="titulos2">Tipo</td><td class="titulos2">Ref.</td><td class="titulos2">Mod.</td><td class="titulos2">Serial</td><td class="titulos2">Origen</td><td class="titulos2">Valor</td><td class="titulos2">Valor Depreciado</td><td class="titulos2">Valor de Correccion</td><td class="titulos2">Valor por Depreciar</td><td class="titulos2">Valor Depreciacion Mensual</td><td class="titulos2">Fecha Ultima Depre</td></tr>   
+   	<div class="subpantalla" style="height:62%; width:99.6%;">
+   	<table class="inicio">
+   		<tr><td class="titulos" colspan="18">Listado de Activos</td></tr>
+   		<tr>
+		   <td class="titulos2">No</td>
+		   <td class="titulos2">Placa</td>
+		   <td class="titulos2">Fecha Activacion</td>
+		   <td class="titulos2">Fecha Compra</td>
+		   <td class="titulos2">Nombre</td>
+		   <td class="titulos2">Clasificacion</td>
+		   <td class="titulos2">Grupo</td>
+		   <td class="titulos2">Tipo</td>
+		   <td class="titulos2">Ref.</td>
+		   <td class="titulos2">Mod.</td>
+		   <td class="titulos2">Serial</td>
+		   <td class="titulos2">Origen</td>
+		   <td class="titulos2">Valor</td>
+		   <td class="titulos2">Valor Depreciado</td>
+		   <td class="titulos2">Valor de Correccion</td>
+		   <td class="titulos2">Valor por Depreciar</td>
+		   <td class="titulos2">Fecha Ultima Depre</td>
+		</tr>   
    <?php
    if($_POST[listar]=='2')
     {
@@ -290,8 +308,8 @@ if(!$_POST[oculto])
 		$sumavalordepmen=0;
 		$vector_origen = consultar_origen();
 
-		while($con<=$tama) 
-		{	
+		while($con<=$tama)
+		{
 			$cuentas[$row[$con-1]['clasificacion']][0]=$row[$con-1]['clasificacion'];
 			$cuentas[$row[$con-1]['clasificacion']][1]+=$row[$con-1]['valdepmen'];	
 			$cuentas[$row[$con-1]['clasificacion']][2]=$row[$con-1]['cc'];
@@ -313,6 +331,10 @@ if(!$_POST[oculto])
 			$fechareg=$row[$con-1]['fechact'];			
 			$meses=diferenciamesesfechas($fechareg,$fechacorte);
 			$valordep=0;
+			$sqlrDep = "SELECT SUM(valdep) FROM actidepactivo_det WHERE placa='".$row[$con-1][placa]."'";
+			$rowDep = view($sqlrDep);
+			//var_dump($rowDep);
+			$valordep = $rowDep[0]["SUM(valdep)"];
 			$valorcorrec=$row[$con-1]['valorcorrec'];
 			$valoract=$row[$con-1]['valor'];
 			$valdepmen=$row[$con-1]['valdepmen'];
@@ -320,13 +342,13 @@ if(!$_POST[oculto])
 			{
 				$mesesdep=$row[$con-1]['mesesdepacum'];
 				$fechadep=sumamesesfecha($row[$con-1]['fechact'],$mesesdep);	
-				$valordep=$row[$con-1]['valdepact'];
+				//$valordep=$row[$con-1]['valdepact'];
 			}
 			else
 			{
 				$mesesdep=$row[$con-1]['mesesdepacum']	;  
 				$fechadep=sumamesesfecha($row[$con-1]['fechact'],$mesesdep);
-				$valordep=$row[$con-1]['valdepact'];
+				//$valordep=$row[$con-1]['valdepact'];
 			}
 			$valxdep=round($valoract-$valordep,2);
 			echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -346,7 +368,6 @@ if(!$_POST[oculto])
 			<td style='text-align:right;'>".number_format($valordep,2,',','.')."</td>
 			<td style='text-align:right;'>".number_format($valorcorrec,2,',','.')."</td>
 			<td style='text-align:right;'>".number_format($valxdep,2,',','.')."</td>
-			<td style='text-align:right;'>".number_format($valdepmen,2,',','.')."</td>
 			<td>$fechadep</td></tr>";	
 
 			$con+=1;

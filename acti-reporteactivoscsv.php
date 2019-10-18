@@ -15,8 +15,8 @@
 	   ->setKeywords("Activos")
 	   ->setCategory("Reportes");
 	$objPHPExcel->setActiveSheetIndex(0)
-		->mergeCells('A1:S1')
-		->mergeCells('A2:S2')
+		->mergeCells('A1:R1')
+		->mergeCells('A2:R2')
   		->setCellValue('A1', 'ACTIVOS')
      	->setCellValue('A2', 'INFORMACION GENERAL');
 	$objPHPExcel-> getActiveSheet ()
@@ -38,7 +38,7 @@
 		-> getAlignment ()
 		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
 	$objPHPExcel-> getActiveSheet ()	
-		-> getStyle ('A3:S3')
+		-> getStyle ('A3:R3')
 		-> getAlignment ()
 		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
@@ -48,7 +48,7 @@
         -> getStartColor ()
         -> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A3:S3")
+		-> getStyle ("A3:R3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -61,9 +61,9 @@
         )
       ),
     );
-	$objPHPExcel->getActiveSheet()->getStyle('A1:S1')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:S2')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A3:S3')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:R1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:R2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:R3')->applyFromArray($borders);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(7); 
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(11);
 	$objPHPExcel-> getActiveSheet ()	
@@ -85,10 +85,9 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('O')->setWidth(19);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('P')->setWidth(19);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('Q')->setWidth(15);
-	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(15);
-	$objPHPExcel-> getActiveSheet()->getColumnDimension('S')->setWidth(40);
+	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(40);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode('No'),utf8_encode('Placa'),utf8_encode('Fecha Activacion'),utf8_encode('Fecha Compra'),utf8_encode('Nombre'),utf8_encode('Clasificacion'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Ref.'),utf8_encode('Mod.'),utf8_encode('Serial'),utf8_encode('Origen'),'Valor','Valor Depreciado','Valor de Correccion','Valor por Depreciar','Valor Depreciacion Mensual',utf8_encode('Fecha Ultima Depreciacion'),utf8_encode('Ubicacion')),NULL,'A3');
+	$objWorksheet->fromArray(array(utf8_encode('No'),utf8_encode('Placa'),utf8_encode('Fecha Activacion'),utf8_encode('Fecha Compra'),utf8_encode('Nombre'),utf8_encode('Clasificacion'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Ref.'),utf8_encode('Mod.'),utf8_encode('Serial'),utf8_encode('Origen'),'Valor','Valor Depreciado','Valor de Correccion','Valor por Depreciar',utf8_encode('Fecha Ultima Depreciacion'),utf8_encode('Ubicacion')),NULL,'A3');
 
 
 	$vigencia=date(Y);
@@ -170,6 +169,10 @@
 			$fechareg=$row[$con-1]['fechact'];			
 			$meses=diferenciamesesfechas($fechareg,$fechacorte);
 			$valordep=0;
+			$sqlrDep = "SELECT SUM(valdep) FROM actidepactivo_det WHERE placa='".$row[$con-1][placa]."'";
+			$rowDep = view($sqlrDep);
+			//var_dump($rowDep);
+			$valordep = $rowDep[0]["SUM(valdep)"];
 			$valorcorrec=$row[$con-1]['valorcorrec'];
 			$valoract=$row[$con-1]['valor'];
 			$valdepmen=$row[$con-1]['valdepmen'];
@@ -177,21 +180,21 @@
 			{
 				$mesesdep=$row[$con-1]['mesesdepacum'];
 				$fechadep=sumamesesfecha($row[$con-1]['fechact'],$mesesdep);	
-				$valordep=$row[$con-1]['valdepact'];
+				//$valordep=$row[$con-1]['valdepact'];
 			}
 			else
 			{
 				$mesesdep=$row[$con-1]['mesesdepacum']	;  
 				$fechadep=sumamesesfecha($row[$con-1]['fechact'],$mesesdep);
-				$valordep=$row[$con-1]['valdepact'];
+				//$valordep=$row[$con-1]['valdepact'];
 			}
 			$valxdep=round($valoract-$valordep,2);
-			$objWorksheet->fromArray(array(($i-3),$row[$con-1]['placa'],date('d-m-Y',strtotime($row[$con-1]['fechacom'])),date('d-m-Y',strtotime($row[$con-1]['fechacom'])),$row[$con-1]['nombre'],$cla[0],$gru[0],$tip[0],$row[$con-1]['referencia'],$row[$con-1]['modelo'],$row[$con-1]['serial'],$vector_origen['0'.$row[$con-1]['origen']],$valoract,$valordep,$valorcorrec,$valxdep,$valdepmen,date('d-m-Y',strtotime($fechadep)),$ubi[0]." - ".$ubi[1]),NULL,'A'.$i);
-			$objPHPExcel->getActiveSheet()->getStyle("A$i:S$i")->applyFromArray($borders);
+			$objWorksheet->fromArray(array(($i-3),$row[$con-1]['placa'],date('d-m-Y',strtotime($row[$con-1]['fechacom'])),date('d-m-Y',strtotime($row[$con-1]['fechacom'])),$row[$con-1]['nombre'],$cla[0],$gru[0],$tip[0],$row[$con-1]['referencia'],$row[$con-1]['modelo'],$row[$con-1]['serial'],$vector_origen['0'.$row[$con-1]['origen']],$valoract,$valordep,$valorcorrec,$valxdep,date('d-m-Y',strtotime($fechadep)),$ubi[0]." - ".$ubi[1]),NULL,'A'.$i);
+			$objPHPExcel->getActiveSheet()->getStyle("A$i:R$i")->applyFromArray($borders);
 			$objPHPExcel->getActiveSheet()->getStyle("M$i:P$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
 			
 			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel-> getActiveSheet()-> getStyle ("A3:S3")-> getFont ()-> setBold ( true );
+			$objPHPExcel-> getActiveSheet()-> getStyle ("A3:R3")-> getFont ()-> setBold ( true );
 			
 			$i++;
 			$con++;
@@ -206,8 +209,7 @@
 		->setCellValue('M'.$i, number_format($sumavalor,2,',','.'))
 		->setCellValue('N'.$i, number_format($sumavalordep,2,',','.'))
 		->setCellValue('O'.$i, number_format($sumavalorcorrec,2,',','.'))
-		->setCellValue('P'.$i, number_format($sumaxvalordep,2,',','.'))
-		->setCellValue('Q'.$i, number_format($sumavalordepmen,2,',','.'));
+		->setCellValue('P'.$i, number_format($sumaxvalordep,2,',','.'));
 		$objPHPExcel->getActiveSheet()->getStyle("L$i:P$i")->applyFromArray($borders);
 		$objPHPExcel-> getActiveSheet ()
 			-> getStyle ("L$i")
