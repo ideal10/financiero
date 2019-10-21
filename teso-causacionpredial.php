@@ -324,7 +324,7 @@
 							$row2=mysql_fetch_row($rs3);
 							if($row2[0]=='')
 							{
-									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
+									/*$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysql_query($sq,$linkbd);
 									while($ro=mysql_fetch_assoc($re))
 									{
@@ -347,7 +347,7 @@
 												mysql_query($sqlr,$linkbd);
 											}				
 										}
-									}
+									}*/
 									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysql_query($sq,$linkbd);
 									while($ro=mysql_fetch_assoc($re))
