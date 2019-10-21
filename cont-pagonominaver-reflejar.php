@@ -421,7 +421,7 @@
 						echo"<script>despliegamodalm('visible','2','No se puede almacenar, ya existe un egreso para esta orden');</script>";
 					}
 					}
-				else {echo"<script>despliegamodalm('visible','2','No se puede reflejar por Cierre de Año');</script>";}
+				else {echo"<script>despliegamodalm('visible','2','No se puede reflejar por Cierre de Aï¿½o');</script>";}
 			}//************ FIN DE IF OCULTO************
 				//*********** cuenta origen va al credito y la destino al debito
 				if($_GET[idegre]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idegre];</script>";}
@@ -602,7 +602,7 @@
 								<td class='saludo1'>Cuenta Bancaria:</td>
 								<td colspan='5'>
 									<select id='banco' name='banco' onChange='validar()' onKeyUp='return tabular(event,this)'>";
-							$sqlr="SELECT T1.estado,T1.cuenta,T1.ncuentaban,T1.tipo,T2.razonsocial,T1.tercero FROM tesobancosctas AS T1,terceros AS T2 WHERE T21.tercero=T2.cedulanit AND T1.estado='S' AND T1.tipo='Corriente'";
+							$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S'  and tesobancosctas.tipo='Corriente'";
 							$res=mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($res)) 
 							{

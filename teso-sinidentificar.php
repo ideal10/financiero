@@ -823,6 +823,8 @@
 									$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 									$vigenciaReversion = $fecha[3];
 									$consec = $_POST[numIngreso];
+									$sqlr = "UPDATE comrpobante_cab SET estado=0 WHERE numerotipo='$consec' AND tipo_comp='27'";
+									mysql_query($sqlr,$linkbd);
 									$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,27,'$fechaf','".strtoupper($_POST[descripcion])."',0,$_POST[totalc],$_POST[totalc],0,'2')";
 									mysql_query($sqlr,$linkbd);
 
