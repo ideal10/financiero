@@ -334,7 +334,7 @@
             ?>
     		<table  align="center" class="inicio">
             	<tr>
-        			<td class="titulos" colspan="10">Conciliacion Bancaria</td>
+        			<td class="titulos" colspan="10">Conciliacion Bancaria NICSP</td>
         			<td class="cerrar" style="width:7%;"><a onClick="location.href='cont-principal.php'">&nbsp;Cerrar</a></td>
       			</tr>
                 <tr>
