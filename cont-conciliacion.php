@@ -595,8 +595,8 @@
    								else 
 								{ 
 								$concant=0;
-	   								$concant=buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2);
-									$feconc=buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2);					
+	   								$concant=buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
+									$feconc=buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);					
 									if($concant>=1)
 		 							{
 										echo "<input type='hidden' name='conciliadoanterior[]'  value='$row[5]'>";
