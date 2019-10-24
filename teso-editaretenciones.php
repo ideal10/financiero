@@ -841,12 +841,37 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 $oculto=$_POST['oculto'];
 if($_POST[oculto]=='2')
 {
-	$suma=0;
+	$sumaTotal = 0;
+	$evaluar = 0;
 	for ($x=0;$x< count($_POST[dconceptocausa]);$x++)
 	{
-		$suma=$suma+$_POST[dvalores][$x];
-	}	
-	if ($suma=='0' or $suma=='100' )
+		$sumaCausa = 0;
+		$sumaSgr = 0;
+		$valorRete = $_POST[dvalores][$x];
+		if($_POST[dconceptocausa][$x]!='-1')
+		{
+			$sumaCausa += $valorRete;
+			$valorRete=0;
+		}
+		if($_POST[dconceptosgr][$x]!='-1')
+		{
+			$sumaSgr += $valorRete;
+			$valorRete=0;
+			$evaluar=1;
+		}
+		$sumaTotal += $sumaCausa + $valorRete;
+		$sumaTotalSgr += $sumaSgr + $valorRete;
+	}
+	$sumaT = 0;
+	if($evaluar==1)
+	{
+		$sumaT = $sumaTotalSgr;
+	}
+	else
+	{
+		$sumaT = 100;
+	}
+	if ($sumaTotal=='100' and $sumaT=='100')
 	{
 		$linkbd=conectar_bd();
 		if ($_POST[nombre]!="")
@@ -964,11 +989,7 @@ if($_POST[oculto]=='2')
 	}
 	else
 	{
-		?>
-		<script>
-		alert("No cumple con la divisi�n de la retenci�n");		
-		</script>
-		<?php	
+		echo "<script>despliegamodalm('visible','2','No cumple con la division de la retencion','1');</script>";
 	}
 }
 ?> </td></tr>

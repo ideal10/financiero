@@ -1592,10 +1592,33 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 														if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 														{
 															$codigoRetencion = $rowdes['conceptosgr'];
-															if($codigoRetencion == '')
+															$codigoCausa = $rowdes['conceptocausa'];
+															if($codigoCausa == '-1' )
+															{
+																if($codigoRetencion == "-1")
+																{
+																	$rest=substr($rowdes['tipoconce'],-2);
+																	$codigoRetencion = $rowdes['conceptoingreso'];
+																	$val2=$rowdes['porcentaje'];
+																	//echo "$rest - $val2 <br>";
+																}
+																else
+																{
+																	$rest='SR';
+																	$codigoRetencion = $rowdes['conceptosgr'];
+																	$val2=$rowdes['porcentaje'];
+																}
+															}
+															elseif($rowdes['tipo'] == 'S')
+															{
+																$codigoRetencion = $rowdes['conceptoingreso'];
+																$rest=substr($rowdes['tipoconce'],-2);
+																$val2=$rowdes['porcentaje'];
+															}
+															else
+															{
 																continue;
-															$rest='SR';
-															$val2=100;
+															}
 														}
 														else
 														{
@@ -1603,7 +1626,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 															$rest=substr($rowdes['tipoconce'],-2);
 															$val2=$rowdes['porcentaje'];
 														}
-														if($_POST[iva]>0 && $rowdes[15]==1)
+														$valordes=0;
+														if($_POST[iva]>0 && $rowdes['terceros']==1)
 														{
 															$val1=$_POST[dvalores][$j];
 															$val3=$_POST[ddesvalores][$x];

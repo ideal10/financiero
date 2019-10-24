@@ -586,21 +586,44 @@
 									$valordes=0;
 									while($rowdes=mysql_fetch_assoc($resdes))
 									{
-										if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
+										$codigoRetencion = $rowdes['conceptosgr'];
+										$codigoCausa = $rowdes['conceptocausa'];
+										if($codigoCausa == '-1' )
 										{
-											$codigoRetencion = $rowdes['conceptosgr'];
-											if($codigoRetencion == '')
-												continue;
-											$rest='SR';
-											$val2=100;
+											if($codigoRetencion == "-1")
+											{
+												$rest=substr($rowdes['tipoconce'],-2);
+												$codigoRetencion = $rowdes['conceptoingreso'];
+												$val2=$rowdes['porcentaje'];
+												//echo "$rest - $val2 <br>";
+											}
+											else
+											{
+												$rest='SR';
+												$codigoRetencion = $rowdes['conceptosgr'];
+												$val2=$rowdes['porcentaje'];
+											}
 										}
-										else
+										elseif($rowdes['tipo'] == 'S')
 										{
 											$codigoRetencion = $rowdes['conceptoingreso'];
 											$rest=substr($rowdes['tipoconce'],-2);
 											$val2=$rowdes['porcentaje'];
 										}
-										if($_POST[iva]>0 && $rowdes[15]==1)
+										else
+										{
+											continue;
+										}
+									}
+									else
+									{
+										$codigoRetencion = $rowdes['conceptoingreso'];
+										$rest=substr($rowdes['tipoconce'],-2);
+										$val2=$rowdes['porcentaje'];
+									}
+									$valordes=0;
+										
+										if($_POST[iva]>0 && $rowdes['terceros']==1)
 										{
 											$val1=$_POST[dvalores][$j];
 											$val3=$_POST[ddesvalores][$x];
