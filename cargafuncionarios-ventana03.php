@@ -113,7 +113,7 @@
 					while ($row =mysqli_fetch_row($resp)) 
 					{
 						$datos = explode('<->',$row[1]);
-						if($datos[4]=="S")
+						if(@$datos[4]=="S")
 						{
 							echo "
 							<tr class='$iter' onClick=\"javascript:fagregar('$datos[1]','$row[0]')\">
