@@ -569,7 +569,7 @@ if($_POST[oculto]=='2')
                     view($sql);
 
                     //COMPROBANTE CREDITO
-                    $sql="SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='".$_POST[ccd][$x]."' AND T3.fechainicial<'".$fechaf."' AND T2.codigo='00' ORDER BY T3.fechainicial DESC LIMIT 1";
+                    $sql="SELECT T1.cuenta,T1.codigo FROM conceptoscontables_det T1 WHERE T1.estado='S' AND T1.modulo='5' AND T1.tipo='AT' AND T1.cc='".$row[0][cc]."' AND T1.fechainicial=(SELECT MAX(T2.fechainicial) FROM conceptoscontables_det T2 WHERE T2.codigo=T1.codigo AND T2.estado='S' AND T2.modulo='5' AND T2.tipo='AT' AND T2.cc='".$row[0][cc]."' AND fechainicial<='$fechaf')";
 					$row = view($sql);
                     $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('54 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','0','".$_POST[valtotal][$x]."',1,'$_POST[anioact]','54','$_POST[idcomp]')";
                     view($sql);
