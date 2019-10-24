@@ -871,6 +871,11 @@ if($_POST[oculto]=='2')
 	{
 		$sumaT = 100;
 	}
+	if($_POST[tipo]=='S') //**** simple
+	{
+		$sumaTotal='100';
+		$sumaT='100';
+	}
 	if ($sumaTotal=='100' and $sumaT=='100')
 	{
 		$linkbd=conectar_bd();
