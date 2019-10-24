@@ -2461,6 +2461,7 @@ function buscatercero_cta($tercero)
 function menu_desplegable($modulo)
 {
 	$conexion = conectar_v7();
+	$datin=datosiniciales();					 
 	$sqlr="SELECT valor_inicial FROM dominios WHERE nombre_dominio='FECHA_BACKUP' ";
 	$rowbk=mysqli_fetch_row(mysqli_query($conexion,$sqlr));
 	if($rowbk[0]!=NULL){$fechabackup=$rowbk[0];}
@@ -4059,7 +4060,9 @@ function validar_li($datos){
 	$res = ($cont<4) ? true : false ;
 	return array($res, count($datos));
 }
-function ajustar_menu($menu,$nomb = '',$id = 1){
+function ajustar_menu($menu,$nomb = '',$id = 1)
+{
+	$ancho=$estilo=0;			  
 	$arrmenu=explode('<li>',$menu);
 	$valid = validar_li(explode('<li',$menu));
 	if ($valid[0]) {
