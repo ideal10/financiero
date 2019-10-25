@@ -890,10 +890,33 @@
 												if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 												{
 													$codigoRetencion = $rowdes['conceptosgr'];
-													if($codigoRetencion == '')
+													$codigoCausa = $rowdes['conceptocausa'];
+													if($codigoCausa == '-1' )
+													{
+														if($codigoRetencion == "-1")
+														{
+															$rest=substr($rowdes['tipoconce'],-2);
+															$codigoRetencion = $rowdes['conceptoingreso'];
+															$val2=$rowdes['porcentaje'];
+															//echo "$rest - $val2 <br>";
+														}
+														else
+														{
+															$rest='SR';
+															$codigoRetencion = $rowdes['conceptosgr'];
+															$val2=$rowdes['porcentaje'];
+														}
+													}
+													elseif($rowdes['tipo'] == 'S')
+													{
+														$codigoRetencion = $rowdes['conceptoingreso'];
+														$rest=substr($rowdes['tipoconce'],-2);
+														$val2=$rowdes['porcentaje'];
+													}
+													else
+													{
 														continue;
-													$rest='SR';
-													$val2=100;
+													}
 												}
 												else
 												{
@@ -901,6 +924,7 @@
 													$rest=substr($rowdes['tipoconce'],-2);
 													$val2=$rowdes['porcentaje'];
 												}
+												$valordes=0;
 												if($_POST[iva]>0 && $rowdes['terceros']==1)
 												{
 													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);

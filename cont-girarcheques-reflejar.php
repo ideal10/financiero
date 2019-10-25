@@ -861,17 +861,16 @@ if($_POST[oculto]=='2')
 									for($x=0;$x<count($_POST[ddesvalores]);$x++)
 									{
 										$sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$_POST[codigos][$x]."'";
-										//echo $sqlr."<br>";
 										$resdes=mysql_query($sqlr);
 										while($rowdes=mysql_fetch_assoc($resdes))
 										{
 											if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 											{
 												$codigoRetencion = $rowdes['conceptosgr'];
-												$codigoIngresoW = $rowdes['conceptocausa'];
-												if($codigoIngresoW == '-1' )
+												$codigoCausa = $rowdes['conceptocausa'];
+												if($codigoCausa == '-1' )
 												{
-													if($codigoRetencion == "")
+													if($codigoRetencion == "-1")
 													{
 														$rest=substr($rowdes['tipoconce'],-2);
 														$codigoRetencion = $rowdes['conceptoingreso'];
@@ -881,7 +880,8 @@ if($_POST[oculto]=='2')
 													else
 													{
 														$rest='SR';
-														$val2=100-$val2;
+														$codigoRetencion = $rowdes['conceptosgr'];
+														$val2=$rowdes['porcentaje'];
 													}
 												}
 												elseif($rowdes['tipo'] == 'S')
@@ -911,8 +911,7 @@ if($_POST[oculto]=='2')
 											{
 												$valordes=round(($row2[4]/$_POST[valororden])*($val2/100)*$_POST[ddesvalores][$x],0);	
 											}	
-											$valopb-= $valordes; 
-											
+											$valopb-= $valordes;
 											//concepto contable //********************************************* */
 											$sq="select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and cc='$cc' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 											$re=mysql_query($sq,$linkbd);
@@ -998,8 +997,7 @@ if($_POST[oculto]=='2')
 								{
 									if($row2[4]>0)
 									{
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$_POST[banco]."','".$_POST[tercero]."' ,'".$row2[3]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$valopb.",'1' ,'".$_POST[vigencia2]."')";	
-																				
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$_POST[banco]."','".$_POST[tercero]."' ,'".$row2[3]."' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$valopb.",'1' ,'".$_POST[vigencia2]."')";					
 										mysql_query($sqlr,$linkbd);
 									}
 								}

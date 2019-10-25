@@ -296,7 +296,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 	$ejecucionxcuenta[4]=$totsalTraslado;
 
 	$presuDefinitivoSalida=round($valCDP,2)+round($presuSalida,2);
-	$ejecucionxcuenta[5]=$presuDefinitivo;
+	$ejecucionxcuenta[5]=round($presuDefinitivo,2);
 
 	$totalCDPEnt=0;
 	$totalCDPSal=0;
@@ -2063,7 +2063,7 @@ function buscaperfil($idrol)
 	return $valor;
 }
 //****BUSCA CONCILIACION ***
-function buscaconciliacion($idconc,$numerocom,$fechaini,$fechafin)
+function buscaconciliacion($idconc,$numerocom,$fechaini,$fechafin,$cuenta)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
@@ -2072,12 +2072,12 @@ function buscaconciliacion($idconc,$numerocom,$fechaini,$fechafin)
 	die("no se puede seleccionar bd");
 	$co=0;
 //	$valor=0;
-	$sqlr="select COUNT(*) from  CONCILIACION where id_comp='$idconc $numerocom' and periodo2 not between '$fechaini' and '$fechafin' ";
+	$sqlr="select COUNT(*) from  CONCILIACION where id_comp='$idconc $numerocom' and cuenta='$cuenta' and periodo2 not between '$fechaini' and '$fechafin' ";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];	}
 	return $valor;
 }
-function buscaconciliacion_fecha($idconc,$numerocom,$fechaini,$fechafin)
+function buscaconciliacion_fecha($idconc,$numerocom,$fechaini,$fechafin,$cuenta)
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
@@ -2085,7 +2085,7 @@ function buscaconciliacion_fecha($idconc,$numerocom,$fechaini,$fechafin)
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	$co=0;
-	$sqlr="select periodo2 from  CONCILIACION where id_comp='$idconc $numerocom' and periodo2 not between '$fechaini' and '$fechafin'";
+	$sqlr="select periodo2 from  CONCILIACION where id_comp='$idconc $numerocom' and cuenta='$cuenta' and periodo2 not between '$fechaini' and '$fechafin'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
@@ -2461,6 +2461,7 @@ function buscatercero_cta($tercero)
 function menu_desplegable($modulo)
 {
 	$conexion = conectar_v7();
+	$datin=datosiniciales();					 
 	$sqlr="SELECT valor_inicial FROM dominios WHERE nombre_dominio='FECHA_BACKUP' ";
 	$rowbk=mysqli_fetch_row(mysqli_query($conexion,$sqlr));
 	if($rowbk[0]!=NULL){$fechabackup=$rowbk[0];}
@@ -4059,7 +4060,9 @@ function validar_li($datos){
 	$res = ($cont<4) ? true : false ;
 	return array($res, count($datos));
 }
-function ajustar_menu($menu,$nomb = '',$id = 1){
+function ajustar_menu($menu,$nomb = '',$id = 1)
+{
+	$ancho=$estilo=0;			  
 	$arrmenu=explode('<li>',$menu);
 	$valid = validar_li(explode('<li',$menu));
 	if ($valid[0]) {

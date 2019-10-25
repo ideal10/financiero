@@ -72,7 +72,7 @@
 					      $crit1.="AND codigo NOT IN (01,02,03)";
 					  }
 					if(isset($_GET['medioDePago'])){
-						$crit1.=" AND terceros IN ('educacion','salud') ";
+						$crit1.=" AND terceros IN ('educacion','salud','SGR') ";
 					}
 					if ($_POST[nombre]!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";}
 					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1";

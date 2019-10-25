@@ -749,7 +749,7 @@
 										for($xx = 0; $xx<count($rowRete); $xx++)
 										{
 											$rest = substr($rowRete[$xx]['tipoconce'],-2);
-											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
 											$re=mysql_query($sq,$linkbd);
 											while($ro=mysql_fetch_assoc($re))
 											{
@@ -829,7 +829,7 @@
 										for($xx = 0; $xx<count($rowRete); $xx++)
 										{
 											$rest = substr($rowRete[$xx]['tipoconce'],-2);
-											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
 											$re=mysql_query($sq,$linkbd);
 											while($ro=mysql_fetch_assoc($re))
 											{
