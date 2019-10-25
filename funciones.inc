@@ -4638,10 +4638,10 @@ function nombrefuncionario($codigo)
 	}
 	function cargofuncionario($codigo)
 	{
-		global $linkbd;
+		$linkbd=conectar_v7();
 		$sql="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NOMCARGO') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.codfun='$codigo' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='NOMCARGO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
-		$res=mysql_query($sql,$linkbd);
-		$row = mysql_fetch_row($res);
+		$res=mysqli_query($linkbd,$sql);
+		$row = mysqli_fetch_row($res);
 		return iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[0]);
 	}
 	function cargofuncionarioid($codigo)
