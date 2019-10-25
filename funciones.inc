@@ -296,7 +296,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 	$ejecucionxcuenta[4]=$totsalTraslado;
 
 	$presuDefinitivoSalida=round($valCDP,2)+round($presuSalida,2);
-	$ejecucionxcuenta[5]=$presuDefinitivo;
+	$ejecucionxcuenta[5]=round($presuDefinitivo,2);
 
 	$totalCDPEnt=0;
 	$totalCDPSal=0;
