@@ -897,9 +897,13 @@ if($_POST[oculto]=='2')
 											}
 											else
 											{
-												$codigoRetencion = $rowdes['conceptoingreso'];
-												$rest=substr($rowdes['tipoconce'],-2);
-												$val2=$rowdes['porcentaje'];
+												$codigoIngreso = $rowdes['conceptoingreso'];
+												if($codigoIngreso != "-1")
+												{
+													$codigoRetencion = $rowdes['conceptoingreso'];
+													$rest=substr($rowdes['tipoconce'],-2);
+													$val2=$rowdes['porcentaje'];
+												}
 											}
 											$valordes=0;
 											if($_POST[iva]>0 && $rowdes['terceros']==1)

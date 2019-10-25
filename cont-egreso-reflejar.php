@@ -586,6 +586,7 @@
 									$valordes=0;
 									while($rowdes=mysql_fetch_assoc($resdes))
 									{
+										$val2=0;
 										if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 										{
 											$codigoRetencion = $rowdes['conceptosgr'];
@@ -619,9 +620,13 @@
 										}
 										else
 										{
-											$codigoRetencion = $rowdes['conceptoingreso'];
-											$rest=substr($rowdes['tipoconce'],-2);
-											$val2=$rowdes['porcentaje'];
+											$codigoIngreso = $rowdes['conceptoingreso'];
+											if($codigoIngreso != "-1")
+											{
+												$codigoRetencion = $rowdes['conceptoingreso'];
+												$rest=substr($rowdes['tipoconce'],-2);
+												$val2=$rowdes['porcentaje'];
+											}
 										}
 										$valordes=0;
 										
@@ -637,7 +642,7 @@
 											$val3=$_POST[ddesvalores][$x];
 											$valordes=round(($val1/$_POST[valor])*($val2/100)*$val3,0);
 										}	
-										//echo "<br>".$arreglocuenta[$_POST[dcuentas][$j]];
+										//echo $arreglocuenta[$_POST[dcuentas][$j]]."--".$valordes."<br>";
 										$arreglocuenta[$_POST[dcuentas][$j]]+=$valordes;
 										$nomDescuento=$_POST[dndescuentos][$x];
 										$cc=$_POST[cc];
