@@ -864,6 +864,10 @@ if($_POST[oculto]=='2')
 										$resdes=mysql_query($sqlr);
 										while($rowdes=mysql_fetch_assoc($resdes))
 										{
+											$codigoRetencion=0;
+											$rest=0;
+											$val2=0;
+											$codigoCausa=0;
 											if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 											{
 												$codigoRetencion = $rowdes['conceptosgr'];
