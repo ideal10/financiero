@@ -586,42 +586,44 @@
 									$valordes=0;
 									while($rowdes=mysql_fetch_assoc($resdes))
 									{
-										$codigoRetencion = $rowdes['conceptosgr'];
-										$codigoCausa = $rowdes['conceptocausa'];
-										if($codigoCausa == '-1' )
+										if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
 										{
-											if($codigoRetencion == "-1")
+											$codigoRetencion = $rowdes['conceptosgr'];
+											$codigoCausa = $rowdes['conceptocausa'];
+											if($codigoCausa == '-1' )
 											{
-												$rest=substr($rowdes['tipoconce'],-2);
+												if($codigoRetencion == "-1")
+												{
+													$rest=substr($rowdes['tipoconce'],-2);
+													$codigoRetencion = $rowdes['conceptoingreso'];
+													$val2=$rowdes['porcentaje'];
+													//echo "$rest - $val2 <br>";
+												}
+												else
+												{
+													$rest='SR';
+													$codigoRetencion = $rowdes['conceptosgr'];
+													$val2=$rowdes['porcentaje'];
+												}
+											}
+											elseif($rowdes['tipo'] == 'S')
+											{
 												$codigoRetencion = $rowdes['conceptoingreso'];
+												$rest=substr($rowdes['tipoconce'],-2);
 												$val2=$rowdes['porcentaje'];
-												//echo "$rest - $val2 <br>";
 											}
 											else
 											{
-												$rest='SR';
-												$codigoRetencion = $rowdes['conceptosgr'];
-												$val2=$rowdes['porcentaje'];
+												continue;
 											}
 										}
-										elseif($rowdes['tipo'] == 'S')
+										else
 										{
 											$codigoRetencion = $rowdes['conceptoingreso'];
 											$rest=substr($rowdes['tipoconce'],-2);
 											$val2=$rowdes['porcentaje'];
 										}
-										else
-										{
-											continue;
-										}
-									}
-									else
-									{
-										$codigoRetencion = $rowdes['conceptoingreso'];
-										$rest=substr($rowdes['tipoconce'],-2);
-										$val2=$rowdes['porcentaje'];
-									}
-									$valordes=0;
+										$valordes=0;
 										
 										if($_POST[iva]>0 && $rowdes['terceros']==1)
 										{
