@@ -260,29 +260,33 @@
 									$res3=mysql_query($sqlr2,$linkbd);
 									$r3=mysql_fetch_row($res3);
 									$ambiental=ceil($predial*($r3[5]/100));
-									echo "<tr class='saludo3'>
-													<td>$row[0]</td>
-													<td>$row[2]</td>
-													<td>$row[3]</td>
-													<td>$nter</td>
-													<td>$row[4]</td>
-													<td>$row[1]</td>
-													<td>$predial</td>
-													<td>$bomberil</td>
-													<td>$ambiental</td>
-												";
-									echo "
-									<td>
-										<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
-										<input type='hidden' name='tercero[]' value='".$row[3]."'>
-										<input type='hidden' name='predial[]' value='".$predial."'>
-										<input type='hidden' name='bomberil[]' value='".$bomberil."'>
-										<input type='hidden' name='ambiental[]' value='".$ambiental."'>
-									</td>
-									</tr>";
-									$tpredial+=$predial;
-									$tbomberil+=$bomberil;
-									$tambiental+=$ambiental;										
+									if($predial>0 && $bomberil>0 && $ambiental>0)
+									{
+										echo "<tr class='saludo3'>
+														<td>$row[0]</td>
+														<td>$row[2]</td>
+														<td>$row[3]</td>
+														<td>$nter</td>
+														<td>$row[4]</td>
+														<td>$row[1]</td>
+														<td>$predial</td>
+														<td>$bomberil</td>
+														<td>$ambiental</td>
+													";
+										echo "
+										<td>
+											<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
+											<input type='hidden' name='tercero[]' value='".$row[3]."'>
+											<input type='hidden' name='predial[]' value='".$predial."'>
+											<input type='hidden' name='bomberil[]' value='".$bomberil."'>
+											<input type='hidden' name='ambiental[]' value='".$ambiental."'>
+										</td>
+										</tr>";
+										$tpredial+=$predial;
+										$tbomberil+=$bomberil;
+										$tambiental+=$ambiental;										
+										
+									}
 									$np+=1;
 							}
 							echo "<tr class='saludo3'><td colspan='6'></td><td>".number_format($tpredial,2)."</td><td>".number_format($tbomberil,2)."</td><td>".number_format($tambiental,2)."</td></tr>";
