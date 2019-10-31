@@ -66,7 +66,7 @@
 		<table  class="inicio" style="width:99.4%;">
   			<tr >
     			<td class="titulos" colspan="2">:. Notas Contabilidad</td>
-				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden'); parent.form2.submit();" style="cursor:pointer;">Cerrar</a></td>
+				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden');" style="cursor:pointer;">Cerrar</a></td>
 			</tr>
       	</table> 
 		<div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
