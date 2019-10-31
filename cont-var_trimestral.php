@@ -500,6 +500,7 @@ $Descriptor1 = fopen($namearch,"w+");
 fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;SALDO FINAL\r\n");
 	 $co='saludo1a';
 	 $co2='saludo2';
+	 $totalrelativo = 0;
   while($row=mysql_fetch_assoc($res))
   {	  //echo "hola ".$row["saldofinal"];
 	  if(strlen($row["cuenta"])==6)
@@ -523,15 +524,16 @@ fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;SALDO FINAL\r\n");
 		 //$_POST[tdebito]+=$row[4];
 		 //$_POST[tcredito]+=$row[5];
 		 }
+		 $totalrelativo=$row["saldofinal"]-$row["saldoinicial"];
 	 if($niveles[$_POST[nivel]-1]==strlen($row["cuenta"]))
 		  {
-			  $notas="<a onClick=\"despliegamodal2('visible',2,'".$row['cuenta']."','".$row['saldofinal']."');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
+			  $notas="<a onClick=\"despliegamodal2('visible',2,'".$row['cuenta']."','".abs($totalrelativo)."');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
 			  $sq="SELECT cuenta FROM conta_notas WHERE vigencia='$vigusu' AND cuenta='".$row['cuenta']."' AND periodo='$_POST[periodo]'";
 			  $re=mysql_query($sq,$linkbd);
 			  $ro=mysql_fetch_row($re);
 			  if($ro[0]=='')
 			  {
-				  $notas="<a onClick=\"despliegamodal2('visible',2,'".$row['cuenta']."','".$row['saldofinal']."');\" title='Notas'><img src='imagenes/notaf.png' style='width:20px; cursor:pointer'></a>";
+				  $notas="<a onClick=\"despliegamodal2('visible',2,'".$row['cuenta']."','".abs($totalrelativo)."');\" title='Notas'><img src='imagenes/notaf.png' style='width:20px; cursor:pointer'></a>";
 			  }
 			   
 			$negrilla=" ";  
@@ -544,7 +546,7 @@ fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;SALDO FINAL\r\n");
 		  {
 			  $estilo='background-color:yellow;';
 		  }
-		  $totalrelativo=$row["saldofinal"]-$row["saldoinicial"];
+		  
 		  
 	echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
