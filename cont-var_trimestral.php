@@ -97,7 +97,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
+					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<a><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="generar()"/></a>
 				</td>
@@ -652,9 +652,9 @@ if ($_POST[vchip]==1)
 		<?php 
 		if($_POST[gchip]=='1')
 		 {
-		 $namearch="archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv";
+		 $namearch="archivos/".$_SESSION[usuario]."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv";
 		 $Descriptor1 = fopen($namearch,"w+"); 
-		 fputs($Descriptor1,"S;".$_POST[codent].";".$_POST[periodo].";".$_POST[vigencias].";CGN2016_01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");
+		 fputs($Descriptor1,"S;".$_POST[codent].";".$_POST[periodo].";".$_POST[vigencias].";CGN2016C01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS\r\n");
 		 $sqlr="SELECT cuenta,notas,saldofinal FROM conta_notas WHERE vigencia='".$_POST[vigencias]."' AND periodo='".$_POST[periodo]."'";
 		 $res=mysql_query($sqlr,$linkbd);
 		 while($row=mysql_fetch_row($res))
@@ -664,7 +664,7 @@ if ($_POST[vchip]==1)
 
 		 }
 		?> 
-	<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>
+	<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/".$_SESSION[usuario]."VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>
 	  <?php
 		 }
   ?>
