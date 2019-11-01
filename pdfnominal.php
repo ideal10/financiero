@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();	
+	session_start();
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
@@ -100,7 +100,7 @@ EOD;
 	$nresul=buscatercero($_POST[pdftercero]);
 	$nresul=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$nresul);
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf->SetDocInfoUnicode (true);
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetMargins(10, 43, 10);// set margins
 	$pdf->SetHeaderMargin(43);// set margins
@@ -136,9 +136,9 @@ EOD;
 	$pdf->cell(35,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT","Días Laborales").': ','B',0,'L',1);
 	$pdf->SetFont('helvetica','',10);
 	$pdf->cell(40,5,''.$_POST[pdfdiaslab],'BR',1,'L',1);
-	$pdf->ln(5);	
+	$pdf->ln(5);
 	$pdf->SetFont('helvetica','B',10);
-	$pdf->Cell(119,5,'DETALLES',1,0,'C',0); 
+	$pdf->Cell(119,5,'DETALLES',1,0,'C',0);
 	$pdf->Cell(40,5,'PAGOS',1,0,'C',0);
 	$pdf->Cell(40,5,'DESCUENTOS',1,1,'C',0);
 	$x=$tsalud=$tpension=$tfondosol=$suming=$sumegr=$auxalim=$auxtran=$retefte=0;
@@ -157,7 +157,7 @@ EOD;
 		if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->SetFont('helvetica','',10);
-		$pdf->Cell(119,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$tipopago),'L',0,'L',1); 
+		$pdf->Cell(119,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$tipopago),'L',0,'L',1);
 		$pdf->Cell(40,5,'$'.number_format($row[1],2),0,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
 	}
@@ -174,7 +174,7 @@ EOD;
 	{
 		if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
-		$pdf->Cell(119,5,'Auxilio de Transporte','L',0,'L',1); 
+		$pdf->Cell(119,5,'Auxilio de Transporte','L',0,'L',1);
 		$pdf->Cell(40,5,'$'.number_format($auxtran,2),0,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
 		$suming=$suming+$auxtran;

@@ -21,9 +21,8 @@
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			//************* FUNCIONES ************
 			function despliegamodal2(_valor,_pag)
-			{	
+			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 				else 
@@ -131,7 +130,7 @@
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
 				</IFRAME>
 			</div>
-		</div>		  
+		</div>
 		<form name="form2" method="post" action="">
 			<?php
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
