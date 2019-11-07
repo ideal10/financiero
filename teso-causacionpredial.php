@@ -1,5 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+	ini_set('max_execution_time', 3600);
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
@@ -8,7 +9,7 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	ini_set('max_execution_time', 7200);
+	
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -259,29 +260,33 @@
 									$res3=mysql_query($sqlr2,$linkbd);
 									$r3=mysql_fetch_row($res3);
 									$ambiental=ceil($predial*($r3[5]/100));
-									echo "<tr class='saludo3'>
-													<td>$row[0]</td>
-													<td>$row[2]</td>
-													<td>$row[3]</td>
-													<td>$nter</td>
-													<td>$row[4]</td>
-													<td>$row[1]</td>
-													<td>$predial</td>
-													<td>$bomberil</td>
-													<td>$ambiental</td>
-												";
-									echo "
-									<td>
-										<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
-										<input type='hidden' name='tercero[]' value='".$row[3]."'>
-										<input type='hidden' name='predial[]' value='".$predial."'>
-										<input type='hidden' name='bomberil[]' value='".$bomberil."'>
-										<input type='hidden' name='ambiental[]' value='".$ambiental."'>
-									</td>
-									</tr>";
-									$tpredial+=$predial;
-									$tbomberil+=$bomberil;
-									$tambiental+=$ambiental;										
+									if($predial>0 && $bomberil>0 && $ambiental>0)
+									{
+										echo "<tr class='saludo3'>
+														<td>$row[0]</td>
+														<td>$row[2]</td>
+														<td>$row[3]</td>
+														<td>$nter</td>
+														<td>$row[4]</td>
+														<td>$row[1]</td>
+														<td>$predial</td>
+														<td>$bomberil</td>
+														<td>$ambiental</td>
+													";
+										echo "
+										<td>
+											<input type='hidden' name='codcatastral[]' value='".$row[0]."'>
+											<input type='hidden' name='tercero[]' value='".$row[3]."'>
+											<input type='hidden' name='predial[]' value='".$predial."'>
+											<input type='hidden' name='bomberil[]' value='".$bomberil."'>
+											<input type='hidden' name='ambiental[]' value='".$ambiental."'>
+										</td>
+										</tr>";
+										$tpredial+=$predial;
+										$tbomberil+=$bomberil;
+										$tambiental+=$ambiental;										
+										
+									}
 									$np+=1;
 							}
 							echo "<tr class='saludo3'><td colspan='6'></td><td>".number_format($tpredial,2)."</td><td>".number_format($tbomberil,2)."</td><td>".number_format($tambiental,2)."</td></tr>";
@@ -297,7 +302,7 @@
 				$linkbd=conectar_bd();
 				$maximo=0;
 				$numecomp=round(count($_POST[codcatastral])/40,0);
-				//echo $numecomp." - ".$np;
+				echo $numecomp." - ".$np."<br>";
 				$numecomp=$numecomp+1;
 				$np1=0;
 				for($x=0;$x<$numecomp;$x++)
@@ -316,7 +321,7 @@
 					{
 						$lim=$x*40;
 						$limite=40+$lim;
-						//echo $limite."<br>";
+						echo $limite." -- ".$lim."<br>";
 						for($xy=$lim; $xy<$limite; $xy++)
 						{
 							$sqlre = "SELECT * FROM comprobante_det WHERE detalle LIKE '%$_POST[codcatastral][$xy]%' AND tipo_comp='1' AND vigencia='$_POST[vigencias]'";
@@ -324,7 +329,7 @@
 							$row2=mysql_fetch_row($rs3);
 							if($row2[0]=='')
 							{
-									/*$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
+									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysql_query($sq,$linkbd);
 									while($ro=mysql_fetch_assoc($re))
 									{
@@ -347,7 +352,7 @@
 												mysql_query($sqlr,$linkbd);
 											}				
 										}
-									}*/
+									}
 									$sq="select fechainicial from conceptoscontables_det where codigo='P09' and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 									$re=mysql_query($sq,$linkbd);
 									while($ro=mysql_fetch_assoc($re))

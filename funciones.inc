@@ -4062,18 +4062,21 @@ function validar_li($datos){
 }
 function ajustar_menu($menu,$nomb = '',$id = 1)
 {
-	$ancho=$estilo=0;			  
+	$ancho=$estilo=0;
 	$arrmenu=explode('<li>',$menu);
 	$valid = validar_li(explode('<li',$menu));
-	if ($valid[0]) {
+	if ($valid[0]) 
+	{
 		$filas=count($arrmenu);
 		$cols=ceil($filas/11);
-		if($cols<=1){
+		if($cols<=1)
+		{
 			$ancho='240px';
 			$estilo='style="margin-left:-30px;
 			padding-left:0px;"';
 		}
-		else{
+		else
+		{
 			$valor=$cols*275;
 			$ancho=$valor.'px';
 			$top = 406;
@@ -4087,18 +4090,17 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 			margin-top: -333px;
 			border-left:#ccc 1px solid;
 			padding-right: 287px;"';
-
 			$j = 0;
-			for ($i=0; $i < $filas; $i++) { 
-				if (($i>10)&&($j<1)) {
-					$j++;
-				}
+			for ($i=0; $i < $filas; $i++) 
+			{ 
+				if (($i>10)&&($j<1)) {$j++;}
 				$menus[$j][] = $arrmenu[$i];
 			}
 			$menus[0] = implode('<li>', $menus[0]);
 			$menus[0] = str_replace('<li>','<li '.$estilo.'>',$menus[0]);
 
-			foreach ($menus[1] as $key => $val) {
+			foreach ($menus[1] as $key => $val) 
+			{
 				$top = $top-37;
 				$temp = str_replace('333',$top,$style);
 				$menus[1][$key] = ' '.$temp.'>'.$val;
@@ -4108,13 +4110,17 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 			$_SESSION['linkset'.$nomb][$id] = $menus[0].'<li'.$menus[1];
 			$estilo = '';
 		}
-	}else{
+	}
+	else
+	{
 		$cols=ceil($valid[1]/11);
 		if($cols<=1){
 			$ancho='240px';
 			$estilo='style="margin-left:-30px;
 			padding-left:0px;"';
-		}else{
+		}
+		else
+		{
 			$valor=$cols*275;
 			$ancho=$valor.'px';
 		}
