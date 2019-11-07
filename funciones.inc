@@ -767,7 +767,7 @@ function generaReporteSinPagos($codcatastral,$vigusu1)
 		FROM tesoprediosavaluos TB1
 		WHERE TB1.codigocatastral = '$codcatastral'
 		AND TB1.estado = 'S'
-		AND (TB1.pago = 'N' OR TB1.pago = 'P' OR TB1.pago = 'S') AND TB1.vigencia>'2013'
+		AND (TB1.pago = 'N' OR TB1.pago = 'P' OR TB1.pago = 'S')
 		ORDER BY TB1.vigencia ASC ";	
 		//echo $sqlr;
 		$res=mysql_query($sqlr,$linkbd);
