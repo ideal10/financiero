@@ -697,13 +697,13 @@ function generaReporteSinPagos($codcatastral,$vigusu1)
 	if($codcatastral!='')
 	{
 
-		$sqlr="SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$codcatastral'";
+		$sqlr="SELECT ord,tot FROM tesoprediosavaluos WHERE codigocatastral='$codcatastral' AND vigencia='$vigusu1'";
 		//echo $sqlr;
 		$rowot=mysql_fetch_row(mysql_query($sqlr,$linkbd));
 		$ord=$rowot[0];
 		$tot=$rowot[1];
 
-	$sqlr="select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";		
+	$sqlr="select * from tesopredios where cedulacatastral='$codcatastral' and ord='$ord'  and tot='$tot' ";	
 	$res=mysql_query($sqlr,$linkbd);
 	while($row=mysql_fetch_row($res))
 	{
