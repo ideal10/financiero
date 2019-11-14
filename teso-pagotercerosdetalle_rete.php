@@ -570,6 +570,20 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								//********** RETENCIONES *********
 								if(substr($_POST[ddescuentos][$x],0,1)=='R')
 		  						{
+									if(substr($_POST[ddescuentos][$x],2,$tm-2)=='34')
+									{
+										$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE tiporetencion='34' AND vigencia='$_POST[vigencias]' AND mes='$_POST[mes]' AND estadopago='N'";
+										$resrete = mysql_query($sqlrete,$linkbd);
+										$rowrete =mysql_fetch_row($resrete);
+										$vpor=100;
+										$_POST[mtdescuentos][]='R';
+										$_POST[mddesvalores][]=$rowrete[0]*($vpor/100);
+										$_POST[mddesvalores2][]=$rowrete[0]*($vpor/100);
+										$_POST[mddescuentos][]=35;
+										$_POST[mdctas][]=0;
+										$_POST[mdndescuentos][]=buscaretencion(34);
+										$totalpagar+=$rowrete[0]*($vpor/100);
+									}
 									$query="SELECT conta_pago FROM tesoparametros";
 									$resultado=mysql_query($query,$linkbd);
 									$arreglo=mysql_fetch_row($resultado);
@@ -605,7 +619,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 													$_POST[mddesvalores][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
 													$_POST[mddesvalores2][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
 													$_POST[mddescuentos][]=$row[0];
-													$_POST[mdctas][]=$row1['cuenta'];
+													$_POST[mdctas][]=$row[2];
 													$_POST[mnbancos][]=$row[4];
 													$_POST[mctanbancos][]="CXP";
 													$_POST[mdndescuentos][]=buscaretencion($row[0]);
@@ -617,7 +631,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 													$_POST[mddesvalores][]=$row[1];
 													$_POST[mddesvalores2][]=$row[1];
 													$_POST[mddescuentos][]=$row[0];
-													$_POST[mdctas][]=$row1['cuenta'];
+													$_POST[mdctas][]=$row[2];
 													$_POST[mnbancos][]=$row[4];
 													$_POST[mctanbancos][]="CXP";
 													$_POST[mdndescuentos][]=buscaretencion($row[0]);
