@@ -209,7 +209,7 @@ $vact=$_SESSION[vigencia];
 					$numceros=$codcasarr[1];
 					
 					if($total>0){
-						$sqlvig="SELECT CONCAT(MIN(vigencia),'-',MAX(vigencia)) FROM tesoprediosavaluos WHERE codigocatastral='$row[0]' AND vigencia>'2013' AND pago='N'";
+						$sqlvig="SELECT CONCAT(MIN(vigencia),'-',MAX(vigencia)) FROM tesoprediosavaluos WHERE codigocatastral='$row[0]' AND pago='N'";
 						$resvig=mysql_query($sqlvig,$linkbd);
 						$rangovigencia=mysql_fetch_row($resvig);
 						echo "<tr class='saludo3'>
