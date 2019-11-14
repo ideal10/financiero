@@ -16,6 +16,8 @@ session_start();
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
+<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+<script type="text/javascript" src="css/funciones.js"></script>
 <title>:: SPID - Tesoreria</title>
 <script>
 //************* ver reporte ************
@@ -175,6 +177,7 @@ function validar2()
 //   alert("Balance Descuadrado");
 document.form2.oculto.value=1;
 document.form2.ncomp.value=document.form2.idcomp.value;
+
 //document.form2.agregadet.value='';
 //document.form2.elimina.value='';
 document.form2.action="teso-editanotasbancarias.php";
@@ -253,7 +256,10 @@ if(($_POST[oculto]!=2 && ($_POST[oculto]==1 || $_POST[oculto]=="")) && ($_POST[e
 	  $_POST[dnbancos]=array();
   	  $_POST[dcbs]=array();
 	  $_POST[dvalores]=array();
-$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
+	  $_POST[drps]=array();
+	  $_POST[drubros]=array();
+$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp] and tesonotasbancarias_cab.tipo_mov='".$_POST["tipomovimientov"]."'";
+//echo $sqlr;
  $cont=0;
  	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp))
@@ -264,19 +270,21 @@ $sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  
 		  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
 	$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	 $_POST[fecha]=$fechaf;
-		 $_POST[dccs][]=$row[10];
-		 $_POST[ddocban][]=$row[9];
-		 $_POST[dcts][]=$row[12];
- $ctaconban=buscabancocn($row[11],$row[12]);
+		 $_POST[dccs][]=$row[12];
+		 $_POST[ddocban][]=$row[11];
+		 $_POST[dcts][]=$row[14];
+ $ctaconban=buscabancocn($row[13],$row[14]);
 		 $_POST[dbancos][]=$ctaconban;
-		  $_POST[dgbancarios][]=$row[13];
-		    $_POST[dngbancarios][]=$row[13]." - ".buscagastoban($row[13]);
-		  $_POST[dnbancos][]=buscatercero($row[12]);
-		 $_POST[dcbs][]=$row[11];		 
-		 $_POST[dvalores][]=$row[15];		
-         $_POST[cuenta]=$row[9];
-		 $_POST[ncuenta]=buscacuentapres($row[9],2);
+		  $_POST[dgbancarios][]=$row[15];
+		    $_POST[dngbancarios][]=$row[15]." - ".buscagastoban($row[15]);
+		  $_POST[dnbancos][]=buscatercero($row[14]);
+		 $_POST[dcbs][]=$row[13];		 
+		 $_POST[dvalores][]=$row[17];		
+         $_POST[cuenta]=$row[11];
+		 $_POST[ncuenta]=buscacuentapres($row[11],2);
 		 $_POST[vigencia]=$row[3];
+		 $_POST[drps][]=$row[19];		 
+		 $_POST[drubros][]=$row[20];
 		 $cont=$cont+1;
 	} 
 }	
@@ -303,6 +311,7 @@ $_POST[ids]=$_GET[is];
         <td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
       </tr>
       <tr>
+	  
       	<td style="width:80%;">
       		<table>
       			<tr  >    
@@ -316,12 +325,61 @@ $_POST[ids]=$_GET[is];
 					  <input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
 					  <input type="hidden" value="<?php echo $_POST[totregs]?>" name="totregs">
 					  <input name="vigencia" style="width:30%"  type="text" value="<?php echo $_POST[vigencia] ?>" readonly>
+					  <select name="tipomovimientov" id="tipomovimientov" onKeyUp="return tabular(event,this)" onChange="validar2()" style="width:20%;" >
+							<?php 
+								$user=$_SESSION[cedulausu];
+								$sql="SELECT tesonotasbancarias_cab.tipo_mov from tesonotasbancarias_cab  where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
+								$res=mysql_query($sql,$linkbd);								
+							
+									while ($row =mysql_fetch_row($res)) 
+									{
+										if($_POST[tipomovimientov]==$row[0]){
+											echo "<option value='$row[0]' SELECTED >$row[0]</option>";
+										}else{
+											echo "<option value='$row[0]'>$row[0]</option>";
+										}
+									}
+								
+								
+							?>
+						</select>
 					</td>
+					
 			        <td style="width:2.5cm" class="saludo1">Fecha:</td>
 			        <td style="width:32%">
 					  <input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" style="width:34%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 					</td>    
-			        <td style="width:20%"></td>
+			        <td class="saludo1"  >.: Reversar Documento </td>
+					<td>
+						
+							<?php 
+								$user=$_SESSION[cedulausu];
+								$sql="SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
+								$res=mysql_query($sql,$linkbd);
+								$num=mysql_num_rows($res);
+								$tipomovimientos=""; 	
+								if($num==1){
+									$sqlr="select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='4')";
+									$resp = mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($resp)) 
+									{
+										$tipomovimientos=$row[0].$row[1];
+										
+									}
+
+								}
+								if($_POST[tipomovimientov]=="401")
+								$hab="disabled='disabled'";
+								else
+								$hab="false";
+								if($tipomovimientos=="401")
+								{
+							?>
+					<input type="checkbox" id="tipomovimiento" name="tipomovimiento"  value="<?php echo $tipomovimientos ?>" <?php echo $hab; ?>'>
+					<?php
+					}
+					?>
+					</td>
 			   	</tr>
 			    <tr>
 			        <td class="saludo1">Concepto Nota:</td>
@@ -359,7 +417,7 @@ $_POST[ids]=$_GET[is];
 								$valuees="ACTIVO";
 								$stylest="width:40%; background-color:#0CD02A; color:white; text-align:center;";
 							}else if($_POST[estadoc]=="N"){
-								$valuees="ANULADO";
+								$valuees="REVERSADO";
 								$stylest="width:40%; background-color:#FF0000; color:white; text-align:center;";
 							}else if($_POST[estadoc]=="P"){
 								$valuees="PAGO";
@@ -426,20 +484,44 @@ $_POST[ids]=$_GET[is];
 			   </select><input type="hidden" id="ngastobancario" name="ngastobancario" value="<?php echo $_POST[ngastobancario]?>" >
 				 </td>	 
 			   	</tr>
+				   <tr>
+								<td style="width:11%;" class="saludo1">Registro:</td>
+									<td style="width:15%;">
+										<input id="rp" name="rp" type="text" style="width:80%;" value="<?php echo $_POST[rp]?>"  onKeyUp="return tabular(event,this)" onBlur="cargarubroGB()" >
+										<input type="hidden" value="0" name="brp">
+										<a href="#" onClick="mypop=window.open('registro-ventana.php?vigencia=<?php echo $_POST[vigencia]?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">
+										<img src="imagenes/buscarep.png" align="absmiddle" border="0">
+										</a>
+									</td>
+									<td style="width:11%;" class="saludo1">Valor RP:</td>
+	  									<td style="width:15%;">
+	  										<input type="text" id="valorrp" name="valorrp" style="width:90%;" value="<?php echo $_POST[valorrp]?>" onKeyUp="return tabular(event,this)" readonly>
+	  									</td>
+									</td>	  										        
+								</td>							
+							</tr>
+							<tr>
+							<td style="width:11%;" class="saludo1">Rubro:</td>
+							<td>
+							<select id="rubros" name="rubros">
+							</select>
+							</td>
+							</tr>
 			    <tr>
 				   	<td class="saludo1">Valor:</td>
 				   <td ><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="20" onKeyUp="return tabular(event,this)"> <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet"><input type="hidden" value="<?php echo $_POST[cuentacaja] ?>" name="cuentacaja">	</td>
 				  </tr> 
       		</table>
       	</td>
-      	<td colspan="1" style="width:20%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>  
+		 
+      	
       </tr>
 	  </table>
 	  
 <div class="subpantallac4" style="height:48.5%; width:99.6%; overflow-x:hidden;">
 	   <table class="inicio">
-	   	   <tr><td colspan="7" class="titulos">Detalle Gastos Bancarios</td></tr>                  
-		<tr><td class="titulos2">CC</td><td class="titulos2">Doc Bancario</td><td class="titulos2">Cuenta Bancaria</td><td class="titulos2">Banco</td><td class="titulos2">Gasto Bancario</td><td class="titulos2">Valor</td><td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='elimina' id='elimina'><input type="hidden" id="comp" name="comp" value="<?php echo $_POST[comp]?>" ><input name="oculto" type="hidden" id="oculto" value="1" ></td></tr>
+	   	   <tr><td colspan="9" class="titulos">Detalle Gastos Bancarios</td></tr>                  
+		<tr><td class="titulos2">CC</td><td class="titulos2">Doc Bancario</td><td class="titulos2">Cuenta Bancaria</td><td class="titulos2">Banco</td><td class="titulos2">Gasto Bancario</td><td class="titulos2">Valor</td><td class="titulos2">RP/Compromiso</td><td class="titulos2">Rubro</td><td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='elimina' id='elimina'><input type="hidden" id="comp" name="comp" value="<?php echo $_POST[comp]?>" ><input name="oculto" type="hidden" id="oculto" value="1" ></td></tr>
 		<?php 		
 		if ($_POST[elimina]!='')
 		 { 
@@ -453,7 +535,9 @@ $_POST[ids]=$_GET[is];
 		 unset($_POST[dngbancarios][$posi]);		 
  		 unset($_POST[dcbs][$posi]);	
  		 unset($_POST[dcts][$posi]);			 
-		 unset($_POST[dvalores][$posi]);			  
+		 unset($_POST[dvalores][$posi]);	
+		 unset($_POST[drps][$posi]);			 
+		 unset($_POST[drubros][$posi]);		  
 		 $_POST[dccs]= array_values($_POST[dccs]); 
 		 $_POST[ddocban]= array_values($_POST[ddocban]);  
 		 $_POST[dbancos]= array_values($_POST[dbancos]); 
@@ -462,7 +546,9 @@ $_POST[ids]=$_GET[is];
 		 $_POST[dngbancarios]= array_values($_POST[dngbancarios]); 		 
 		 $_POST[dcbs]= array_values($_POST[dcbs]); 		 
 		 $_POST[dcts]= array_values($_POST[dcts]); 		 		 
-		 $_POST[dvalores]= array_values($_POST[dvalores]); 		 		 		 		 		 
+		 $_POST[dvalores]= array_values($_POST[dvalores]); 		 	
+		 $_POST[drps]= array_values($_POST[drps]); 		 
+		 $_POST[drubros]= array_values($_POST[drubros]); 	 		 		 		 
 		 }	 
 		 if ($_POST[agregadet]=='1')
 		 {
@@ -475,6 +561,8 @@ $_POST[ids]=$_GET[is];
 		 $_POST[dcbs][]=$_POST[cb];
 		 $_POST[dcts][]=$_POST[ct];
 		  $_POST[dvalores][]=$_POST[valor];
+		  $_POST[drps][]=$_POST[rp];
+		  $_POST[drubros][]=$_POST[rubros];
 		 $_POST[agregadet]=0;
 		  ?>
 		 <script>
@@ -516,6 +604,12 @@ $_POST[ids]=$_GET[is];
 					<input name='dgbancarios[]' value='".$_POST[dgbancarios][$x]."' type='hidden' >
 				</td>
 				<td>".number_format($_POST[dvalores][$x],2,".",",")."</td>
+				<td>
+					<input name='drps[]' value='".$_POST[drps][$x]."' type='text' readonly class='inpnovisibles'>
+				</td>
+				<td>
+					<input name='drubros[]' value='".$_POST[drubros][$x]."' type='text' readonly class='inpnovisibles'>
+				</td>
 				<td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 			</tr>";
 		 	$_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
@@ -537,7 +631,7 @@ $_POST[ids]=$_GET[is];
 		</tr>
 		<tr class='titulos2'>
 			<td>Son:</td>
-			<td colspan='6'>
+			<td colspan='8'>
 				<input name='letras' type='hidden' value='$_POST[letras]' size='90'>
 				$_POST[letras]
 			</td>
@@ -561,9 +655,10 @@ if($_POST[oculto]=='2')
 //***busca el consecutivo del comprobante contable
 	$consec=0;
 //***cabecera comprobante
-if ($_POST[estadoc]=='S')
+//echo $_POST[tipomovimientov]." - ".$_POST[tipomovimiento];
+if ($_POST[tipomovimientov]=='201' and $_POST[tipomovimiento]=="")
 $esta=1;
-else
+if ($_POST[tipomovimientov]=='201' and $_POST[tipomovimiento]=="401")
 $esta=0;
  $sqlr="delete from comprobante_cab where tipo_comp=9 and numerotipo=$_POST[idcomp] ";
 	 mysql_query($sqlr,$linkbd);
@@ -644,11 +739,15 @@ $esta=0;
 	}
 	}	
 	//************ insercion de cabecera consignaciones ************
-	$sqlr="update tesonotasbancarias_cab set fecha='$fechaf',estado='$_POST[estadoc]',concepto='".$_POST[concepto]."' where id_notaban=$_POST[idcomp] ";	  
+	if($_POST[tipomovimientov]=='201'and $_POST[tipomovimiento]=="" )
+	$sqlr="update tesonotasbancarias_cab set fecha='$fechaf',estado='$_POST[estadoc]',concepto='".$_POST[concepto]."' where id_notaban=$_POST[idcomp] ";	
+	if($_POST[tipomovimientov]=='201'and $_POST[tipomovimiento]=="401" )
+	$sqlr="insert into tesonotasbancarias_cab (id_notaban,id_comp,fecha,vigencia,estado,concepto,tipo_mov,user) values($_POST[idcomp],0,'$fechaf',".$_POST[vigencia].",'S','".$_POST[concepto]."','401','".$_SESSION['nickusu']."')";	
+//echo $sqlr;
 	mysql_query($sqlr,$linkbd);
 	//$idconsig=mysql_insert_id();
 	//************** insercion de consignaciones **************
-	$sqlr="select *from tesonotasbancarias_cab where id_notaban=$_POST[idcomp]";
+	$sqlr="select *from tesonotasbancarias_cab where id_notaban=$_POST[idcomp] and tipo_mov='201'";
 	$resp=mysql_query($sqlr,$linkbd);
 	$row=mysql_fetch_row($resp);
 	$idconsig=$_POST[idcomp];
@@ -658,13 +757,13 @@ $esta=0;
 	//echo "$sqlr <br>";
 	for($x=0;$x<count($_POST[dbancos]);$x++)
 	 {
-	$sqlr="insert into tesonotasbancarias_det(id_notabancab,fecha,docban,cc,ncuentaban,tercero,gastoban,cheque,valor,estado) values($_POST[idcomp],'$fechaf','".$_POST[ddocban][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','".$_POST[dgbancarios][$x]."','',".$_POST[dvalores][$x].",'S')";	  
+	$sqlr="insert into tesonotasbancarias_det(id_notabancab,fecha,docban,cc,ncuentaban,tercero,gastoban,cheque,valor,estado,rp,rubro) values($_POST[idcomp],'$fechaf','".$_POST[ddocban][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','".$_POST[dgbancarios][$x]."','',".$_POST[dvalores][$x].",'S','".$_POST[drps][$x]."','".$_POST[drubros][$x]."')";	  
 //echo "$sqlr <br>";
 	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

@@ -237,10 +237,21 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					$_POST[precio]=$row[0];
 				}
 				
-				$sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				//$sqlr="select  distinct *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]'  group by tesoingresos_det.id_det ORDER BY  tesoingresos_det.id_det desc";
+				 $sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				//echo $sqlr;
 				$cont=0;
 				//echo "v:".count($_POST[dcuentas]);
 				$resp = mysql_query($sqlr,$linkbd);
+				if(mysql_affected_rows()<=0)
+				{
+				 $sqlri="insert into tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  select distinct codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' from tesoingresos_det where tesoingresos_det.codigo='$_POST[codigo]' and vigencia=$vigusu-1 order by vigencia desc ";
+				//  echo $sqlri;
+				 mysql_query($sqlri,$linkbd);
+				 $sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				 $resp = mysql_query($sqlr,$linkbd);
+				}
+
 				while ($row =mysql_fetch_row($resp)){	
 					/* $_POST[codigo]=$row[0];
 					$_POST[nombre]=$row[1]; 	
@@ -271,6 +282,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					}
 				$cont=$cont+1; 
 				}
+				
+
 			}
 			//NEXT
 			$sqln="select *from tesoingresos WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";

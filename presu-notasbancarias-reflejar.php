@@ -222,7 +222,8 @@ $vigencia=$vigusu;
 		$_POST[dcbs]= array(); 
 		$_POST[dcts]= array(); 
 		$_POST[dvalores]= array(); 
-
+		$_POST[drps]= array(); 
+		$_POST[drubros]= array(); 
 		$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
  		$cont=0;
  		$resp = mysql_query($sqlr,$linkbd);
@@ -234,19 +235,21 @@ $vigencia=$vigusu;
 		  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
 			$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	 		$_POST[fecha]=$fechaf;
-		 	$_POST[dccs][]=$row[10];
-		 	$_POST[ddocban][]=$row[9];
-		 	$_POST[dcts][]=$row[12];
-		 	$ctaconban=buscabancocn($row[11],$row[12]);
-		 	$_POST[dbancos][]=$ctaconban;
-		  	$_POST[dgbancarios][]=$row[13];
-		    $_POST[dngbancarios][]=$row[13]." - ".buscagastoban($row[13]);
-		  	$_POST[dnbancos][]=buscatercero($row[12]);
-		 	$_POST[dcbs][]=$row[11];		 
-			$_POST[dvalores][]=$row[15];		
-         	$_POST[cuenta]=$row[9];
-		 	$_POST[ncuenta]=buscacuentapres($row[9],2);
-		 	$_POST[vigencia]=$row[3];
+			 $_POST[dccs][]=$row[12];
+			 $_POST[ddocban][]=$row[11];
+			 $_POST[dcts][]=$row[14];
+	 $ctaconban=buscabancocn($row[13],$row[14]);
+			 $_POST[dbancos][]=$ctaconban;
+			  $_POST[dgbancarios][]=$row[15];
+				$_POST[dngbancarios][]=$row[15]." - ".buscagastoban($row[15]);
+			  $_POST[dnbancos][]=buscatercero($row[14]);
+			 $_POST[dcbs][]=$row[13];		 
+			 $_POST[dvalores][]=$row[17];		
+			 $_POST[cuenta]=$row[11];
+			 $_POST[ncuenta]=buscacuentapres($row[11],2);
+			 $_POST[vigencia]=$row[3];
+			 $_POST[drps][]=$row[19];		 
+			 $_POST[drubros][]=$row[20];
 		 	$cont=$cont+1;
 		} 
 	 	$sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
@@ -303,7 +306,7 @@ $vigencia=$vigusu;
 	  	<div class="subpantalla">
 		   	<table class="inicio">
 	   	   		<tr>
-                	<td colspan="7" class="titulos">Detalle Gastos Bancarios</td>
+                	<td colspan="9" class="titulos">Detalle Gastos Bancarios</td>
               	</tr>                  
 				<tr>
                 	<td class="titulos2">CC</td>
@@ -316,6 +319,8 @@ $vigencia=$vigusu;
                         <input type="hidden" id="comp" name="comp" value="<?php echo $_POST[comp]?>" >
                         <input name="oculto" type="hidden" id="oculto" value="1" >
                    	</td>
+					   <td class="titulos2">RP</td>
+					   <td class="titulos2">Rubro</td>
              	</tr>
 				<?php 		
 				if($_POST[elimina]!=''){ 
@@ -390,6 +395,12 @@ $vigencia=$vigusu;
 						<td align='right'>
 							<input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>".number_format($_POST[dvalores][$x],2,',','.')."
 						</td>
+						<td>
+							<input name='dnbancos[]' value='".$_POST[drps][$x]."' type='hidden'>".$_POST[drps][$x]."
+						</td>
+						<td>
+							<input name='dnbancos[]' value='".$_POST[drubros][$x]."' type='hidden'>".$_POST[drubros][$x]."
+						</td>
 					</tr>";
 		 			$_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
 		 			$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
@@ -406,10 +417,11 @@ $vigencia=$vigusu;
 						<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
 						<input name='totalc' type='hidden' value='$_POST[totalc]'>".number_format($_POST[totalc],2,',','.')."
 					</td>
+					<td></td><td></td>
 				</tr>
 				<tr class='titulos2'>
 					<td>Son:</td>
-					<td colspan='5'>
+					<td colspan='7'>
 						<input name='letras' type='hidden' value='$_POST[letras]'>".$_POST[letras]."
 					</td>
 				</tr>";
@@ -457,7 +469,7 @@ $consec=$_POST[idcomp];
 	 {	 
 	 //** Busca  Gastos Bancarios ****
 	$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
-	echo "$sqlr";
+	//echo "$sqlr";
 	$res=mysql_query($sqlr,$linkbd);
 	while($r=mysql_fetch_row($res))
 	 {
@@ -468,7 +480,7 @@ $consec=$_POST[idcomp];
 	      //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
 			  {
-				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."')";				
+				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('".$_POST[drubros][$x]."',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
 				mysql_query($sqlr,$linkbd);
 				 $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS',".$_POST[dvalores][$x].",0,$esta,'$_POST[vigencia]',20,'$consec',1,'','','$fechaf')";
 	  mysql_query($sqlr,$linkbd); 	
@@ -480,10 +492,10 @@ $consec=$_POST[idcomp];
 		  //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
 			  {
-				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."')";				
+				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
 				mysql_query($sqlr,$linkbd);
 				 $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS',".$_POST[dvalores][$x].",0,$esta,'$_POST[vigencia]',20,'$consec',1,'','','$fechaf')";
-	  mysql_query($sqlr,$linkbd); 	
+	 			 mysql_query($sqlr,$linkbd); 	
 			  }
 		}//*****FIN INGRESO	  
 	 }

@@ -233,3 +233,27 @@ function verChat(){
 		$('#divchat').css('display','none');
 	}
 }
+//*** carga rubros gastos bancarios */
+function cargarubroGB()
+{
+	// alert("entro");
+ var numerorp=$("#rp").val();
+ var vigenciarp=$("#vigencia").val();
+ var parametros = {
+	"numerorp": numerorp,        
+	"vigenciarp": vigenciarp,        
+};
+// alert("rp:"+numerorp+"vigencia"+vigenciarp);
+$.ajax({
+	data: parametros,
+	type: 'POST',
+	url: 'Controllers/cargarubros.php',
+	beforeSend: function () {        
+	},        
+	success: function (response) {
+	$('#rubros').html(response);
+	}
+});
+}
+//***fin */
+

@@ -459,19 +459,20 @@
 		 					//***** BUSQUEDA INGRESO ********
 							$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";
 	 						$resi=mysql_query($sqlri,$linkbd);
-							//	echo "$sqlri <br>";	    
+								// echo "$sqlri <br>";	    
 							while($rowi=mysql_fetch_row($resi))
 		 					{
 	    						//**** busqueda concepto contable*****
 								$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 								$re=mysql_query($sq,$linkbd);
+								// echo "con: $sq <br>";
 								while($ro=mysql_fetch_assoc($re))
 								{
 									$_POST[fechacausa]=$ro["fechainicial"];
 								}
 		 						$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
 	 	 						$resc=mysql_query($sqlrc,$linkbd);	  
-		 						//	echo "con: $sqlrc <br>";	      
+		 							// echo "con: $sqlrc <br>";	      
 								while($rowc=mysql_fetch_row($resc))
 		 						{
 			  						$porce=$rowi[5];
