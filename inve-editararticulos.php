@@ -289,7 +289,7 @@
       			<tr>
        				<td class="saludo1" style="width:11%;">.: Grupo Inventario:</td>
             		<td style="width:15%;">
-             			<select name="grupoinv" id="grupoinv" onChange="codi()" style="width:100%;text-transform:uppercase">
+             			<select name="grupoinv" id="grupoinv" onChange="codi()" style="width:100%;text-transform:uppercase" disabled>
 				 			<option value="">Seleccione ....</option>
 							<?php
 					 			$sqlr="SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo";

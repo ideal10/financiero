@@ -45,7 +45,7 @@
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
-				if (validacion01.trim()!='' && document.getElementById('codigo').value !='' && document.getElementById('concent').value !='')
+				if (validacion01.trim()!='' && document.getElementById('codigo').value !='' && document.getElementById('concent').value !='' && document.getElementById('concentran').value !='')
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
