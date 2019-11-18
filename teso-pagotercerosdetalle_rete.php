@@ -369,7 +369,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							<td colspan="1">
 								<?php
 								$reten=array();
-								$nreten=array();		
+								$nreten=array();
+								$rdestino=array();		
 								?>
 								<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)">
 									<option value="">Seleccione ...</option>
@@ -392,6 +393,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										echo ">R - ".$row[1]." - ".$row[2]."</option>";	
 										$reten[]= 'R-'.$row[0]; 
 										$nreten[]= 'R - '.$row[1]." - ".$row[2];
+										$rdestino[]=$row[8];
 									}	 	
 									$sqlr="select *from tesoingresos where estado='S' and terceros='1' order by codigo";
 									$res=mysql_query($sqlr,$linkbd);
@@ -456,8 +458,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 									for($x=0;$x<count($reten);$x++)
 									{
 										// echo "f:".$k;
-										$_POST[ddescuentos][]=$reten[$x];
-										$_POST[dndescuentos][]=$nreten[$x];		 
+										if($rdestino[$x]=='N')
+										{
+											$_POST[ddescuentos][]=$reten[$x];
+											$_POST[dndescuentos][]=$nreten[$x];		
+										}
 									}
 									$_POST[agregadetdes]='0';
 								}
