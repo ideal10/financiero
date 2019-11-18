@@ -1,8 +1,8 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
 error_reporting(0);
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -199,7 +199,6 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				$row=mysql_fetch_row($res);
 			   	$_POST[codigo]=$row[0];
 			}
-		
  			if(($_POST[oculto]!="2")&&($_POST[oculto]!="6")&&($_POST[oculto]!="7")){	
  		 		$linkbd=conectar_bd();
 				$sqlr="select *from tesoingresos where tesoingresos.codigo='$_POST[codigo]' ";
@@ -210,7 +209,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				 	$_POST[nombre]=$row[1]; 	
 				 	$_POST[tipo]=$row[2];
 					$_POST[terceros]=$row[4];
-					if($_POST[terceros] != '1')
+					if($_POST[terceros] != '1' && $_POST[terceros] != 'N' && $_POST[terceros] != 'D' && $_POST[terceros] != 'M')
 						$_POST[regalias] = $row[4];
 				}	 
 			}
@@ -360,31 +359,41 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 			        <td width="" class="saludo1">Terceros:        </td>
 					<td> 
 						<div class="c1">
-							<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST[terceros]=="1"){echo "checked"; } ?> />	
+							<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST[terceros]!=""){echo "checked"; } ?> />	
 								<label for="terceros" id="t1" ></label
 						</div>
 					</td>
-			        <td  style="width:10%;" class="saludo1">Tipo Ingreso:</td>
-					<td>
-						<?php 
-							if($_POST[terceros]=="1")
-							{
-								$habilitado = "disabled";
-							}
-							else
-							{
-								$habilitado = "";
-							}
+					<?php
+					if($_POST[terceros]=="")
+					{
 						?>
-			        	<select name="regalias" id="regalias" onChange="validar()" <?php echo $habilitado ?>>
-							<option value="normal" <?php if($_POST[regalias]=='normal') echo "SELECTED"?>>Normal</option>
-				  			<option value="sgr" <?php if($_POST[regalias]=='sgr') echo "SELECTED"?>>SGR</option>
-							<option value="sgp" <?php if($_POST[regalias]=='sgp') echo "SELECTED"?>>SGP</option>
-							<option value="salud" <?php if($_POST[regalias]=='salud') echo "SELECTED"?>>Salud ssf</option>
-							<option value="educacion" <?php if($_POST[regalias]=='educacion') echo "SELECTED"?>>Educacion ssf</option>
-						</select>
-					</td>
-					
+						<td  style="width:10%;" class="saludo1">Tipo Ingreso:</td>
+						<td>
+							<select name="regalias" id="regalias" onChange="validar()">
+								<option value="normal" <?php if($_POST[regalias]=='normal') echo "SELECTED"?>>Normal</option>
+								<option value="sgr" <?php if($_POST[regalias]=='sgr') echo "SELECTED"?>>SGR</option>
+								<option value="sgp" <?php if($_POST[regalias]=='sgp') echo "SELECTED"?>>SGP</option>
+								<option value="salud" <?php if($_POST[regalias]=='salud') echo "SELECTED"?>>Salud ssf</option>
+								<option value="educacion" <?php if($_POST[regalias]=='educacion') echo "SELECTED"?>>Educacion ssf</option>
+							</select>
+						</td>
+						<?php 
+					}
+					else
+					{
+						?>
+						<td  style="width:10%;" class="saludo1">Destino:</td>
+						<td>
+							<select name="destinoIng" id="destinoIng" onChange="validar()">
+								<option value="" >Seleccione...</option>        
+								<option value="N" <?php if($_POST[destinoIng]=='N') echo "SELECTED"?>>Nacional</option>
+								<option value="D" <?php if($_POST[destinoIng]=='D') echo "SELECTED"?>>Departamental</option>
+								<option value="M" <?php if($_POST[destinoIng]=='M') echo "SELECTED"?>>Municipal</option>            
+							</select>
+						</td>	
+						<?php
+					}
+					?>
 			    </tr> 
 			</table>
 	   	<?php
@@ -654,15 +663,19 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					$linkbd=conectar_bd();
 					if ($_POST[nombre]!="")
 					{
-					 	$nr="1";
+						 $nr="1";
+						if($_POST[destinoIng]!='')
+							$dest = $_POST[destinoIng];
+						else
+							$dest=1;
 						if($_POST[terceros]!=''){
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='1' where codigo = '$_POST[codigo]'";
+							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$dest' where codigo = '$_POST[codigo]'";
 						}
 						else
 						{
 							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='' where codigo = '$_POST[codigo]'";
 						}
-						if($_POST[regalias]!='normal')
+						if($_POST[regalias]!='normal' && $_POST[terceros]=='')
 						{
 							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$_POST[regalias]' where codigo = '$_POST[codigo]'";
 						}
