@@ -213,39 +213,27 @@ option{
 	}
 option.uno {background-color: #CCC}
 option.dos {background-color: #666}
-SELECT:focus{
+SELECT:focus
+{
 	font-size:11px;
-    font-family: Arial, helvetica;
+	font-family: Arial, helvetica;
 	font-weight:bold;
-    outline:none;
-    transition: all 0.75s ease-in-out;
-    -webkit-transition: all 0.75s ease-in-out;
-    -moz-transition: all 0.75s ease-in-out;
-    border-radius:3px;
-    -webkit-border-radius:3px;
-    -moz-border-radius:3px;
-    border:1px solid rgba(0,0,0, 0.2);
-    color:222;
-    background-color:#9CF;
-    padding: 3px;
-	height:20px;
+	outline:none;
+	border-radius:3px;
+	border:1px solid rgba(0,0,0, 0.2);
+	color:222;
+	background-color:#9CF;
 }
-SELECT{
+SELECT
+{
 	font-size:11px;
-    font-family: Arial, helvetica;
+	font-family: Arial, helvetica;
 	font-weight:bold;
-    outline:none;
-    transition: all 0.75s ease-in-out;
-    -webkit-transition: all 0.75s ease-in-out;
-    -moz-transition: all 0.75s ease-in-out;
-    border-radius:3px;
-    -webkit-border-radius:3px;
-    -moz-border-radius:3px;
-    border:1px solid rgba(0,0,0, 0.2);
-    color:222;
-    background-color:#B2BFD9;
-    padding: 3px;
-	height:20px;
+	outline:none;
+	border-radius:3px;
+	border:1px solid rgba(0,0,0, 0.2);
+	color:222;
+	background-color:#B2BFD9;
 }
 .ejemplo {margin-left:5px;width: 99%; background-color:#CC0; color:#003; font-weight:bold; font-size:9px;}
 .opaco {filter: alpha(opacity=50); opacity: .5}
