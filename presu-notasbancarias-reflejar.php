@@ -451,6 +451,13 @@ $esta=1;
 else
 $esta=0;
 $consec=$_POST[idcomp];
+$nrev=0;
+$sql="SELECT tesonotasbancarias_cab.tipo_mov from tesonotasbancarias_cab  where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
+$res=mysql_query($sql,$linkbd);								
+	while ($row =mysql_fetch_row($res)) 
+	{
+	 $nrev+=1;									
+	}
  $sqlr="delete from pptocomprobante_cab where tipo_comp=20 and numerotipo=$_POST[idcomp] ";
 	 mysql_query($sqlr,$linkbd);
 	//echo $sqlr;
@@ -480,10 +487,17 @@ $consec=$_POST[idcomp];
 	      //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
 			  {
+				  if($nrev<2)
+				  {
 				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('".$_POST[drubros][$x]."',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
 				mysql_query($sqlr,$linkbd);
 				 $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS',".$_POST[dvalores][$x].",0,$esta,'$_POST[vigencia]',20,'$consec',1,'','','$fechaf')";
-	  mysql_query($sqlr,$linkbd); 	
+				  mysql_query($sqlr,$linkbd); 
+				  }	
+				  else{
+					$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('".$_POST[drubros][$x]."',$consec,0,'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
+					mysql_query($sqlr,$linkbd);
+				  }
 			  }
 		 }//*****FIN GASTO
 		//*****SI ES DE INGRESO *****
@@ -492,10 +506,19 @@ $consec=$_POST[idcomp];
 		  //**** NOTA  BANCARIA DETALLE CONTABLE*****
 			if($r[5]!='')
 			  {
+				if($nrev<2)
+				  {
 				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
 				mysql_query($sqlr,$linkbd);
+				
 				 $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS',".$_POST[dvalores][$x].",0,$esta,'$_POST[vigencia]',20,'$consec',1,'','','$fechaf')";
-	 			 mysql_query($sqlr,$linkbd); 	
+				  mysql_query($sqlr,$linkbd); 	
+				  }
+				  else
+				  {
+					$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('$r[5]',$consec,0,'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
+					mysql_query($sqlr,$linkbd);
+				  }
 			  }
 		}//*****FIN INGRESO	  
 	 }

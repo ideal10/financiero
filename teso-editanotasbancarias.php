@@ -18,6 +18,7 @@ session_start();
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
 <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 <script type="text/javascript" src="css/funciones.js"></script>
+
 <title>:: SPID - Tesoreria</title>
 <script>
 //************* ver reporte ************
@@ -124,49 +125,41 @@ document.form2.target="";
 }
 </script>
 <script language="JavaScript1.2">
-function adelante(scrtop, numpag, limreg, totreg, filtro)
+function adelante()
 {
-
+  // alert("adelante"+document.form2.ncomp.value+" max:"+document.form2.maximo.value);
 //document.form2.oculto.value=2;
 if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
  {
 document.form2.oculto.value=1;
-//alert("dfdf");
 //document.form2.agregadet.value='';
 //document.form2.elimina.value='';
 document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
-var idcta=document.getElementById('idcomp').value;
-totreg--;
-document.form2.action="teso-editanotasbancarias.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
+document.form2.action="teso-editanotasbancarias.php";
 document.form2.submit();
 }
-else
-{
-//alert("rtrrr");
-	  // alert("Balance Descuadrado"+parseFloat(document.form2.maximo.value));
-	}
-	
 }
 </script>
 <script language="JavaScript1.2">
-function atrasc(scrtop, numpag, limreg, totreg, filtro)
+function atrasc()
 {
+	   //alert("atras"+document.form2.ncomp.value);
 //document.form2.oculto.value=2;
 if(document.form2.ncomp.value>1)
  {
-
 document.form2.oculto.value=1;
 //document.form2.agregadet.value='';
 //document.form2.elimina.value='';
 document.form2.ncomp.value=document.form2.ncomp.value-1;
 document.form2.idcomp.value=document.form2.idcomp.value-1;
-var idcta=document.getElementById('idcomp').value;
-totreg++;
-document.form2.action="teso-editanotasbancarias.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
+document.form2.action="teso-editanotasbancarias.php";
 document.form2.submit();
  }
 }
+</script>
+<script language="JavaScript1.2">
+
 
 	function iratras(scrtop, numpag, limreg, filtro){
 		var idcta=document.getElementById('idcomp').value;
@@ -188,6 +181,7 @@ document.form2.submit();
 <script src="css/programas.js"></script><script src="css/calendario.js"></script>
 <link href="css/css2.css" rel="stylesheet" type="text/css" />
 <link href="css/css3.css" rel="stylesheet" type="text/css" />
+
 <?php titlepag();?>
 </head>
 <body>
@@ -226,7 +220,7 @@ $vigencia=$vigusu;
 $_POST[totregs]=$totreg;
 if($_POST[oculto]=="")
 {
- 	
+	//$_POST["tipomovimientov"]="201";
 	$sqlr="select max(id_notaban) from tesonotasbancarias_cab";
  $cont=0;
  	$resp = mysql_query($sqlr,$linkbd);
@@ -305,25 +299,64 @@ $_POST[ids]=$_GET[is];
    }
 }*/
 ?>
+ <div >
+            <div  class="inicio" style="padding: .35em .625em .75em; margin: 0 2px; border: 1px solid #c0c0c0;">
+				<label for="tipomovimiento"  style="padding: .4em .8em .9em; margin: 0 .5px; color:#0C4B7D;" >Tipo Documento:</label> 
+				<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;" >
+							<?php 
+								$user=$_SESSION[cedulausu];
+								$sql="SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
+								$res=mysql_query($sql,$linkbd);
+								$num=mysql_num_rows($res);
+								if($num==1){
+									$sqlr="select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='2' OR id='4')";
+									$resp = mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($resp)) 
+									{
+										if($_POST[tipomovimiento]==$row[0].$row[1]){
+											echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
+										}else{
+											echo "<option value='$row[0]$row[1]'>$row[0]$row[1]-$row[2]</option>";
+										}
+									}
+								}else{
+									$sql="SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='4' AND transaccion='TPB' ";
+									$res=mysql_query($sql,$linkbd);
+									while($row = mysql_fetch_row($res)){
+										if($_POST[tipomovimiento]==$row[0]){
+											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+										}else{
+											echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
+										}
+										
+									}
+								}
+								
+							?>
+						</select>
+            </div>
+        </div>
+
   <table class="inicio" align="center" >
       <tr >
-        <td class="titulos" colspan="2"> Nota Bancaria </td>
+        <td class="titulos" colspan="5"> Nota Bancaria </td>
         <td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
       </tr>
       <tr>
 	  
-      	<td style="width:80%;">
-      		<table>
+      	<td style="width:10%;">
+      	
       			<tr  >    
 			        <td style="width:2.5cm" class="saludo1" >Numero Comp:</td>
 			        <td style="width:25%" >
-					  <a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $totreg; ?>, <?php echo $filtro; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
+					  <a href="#" onClick="atrasc()"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a>
 					  <input name="idcomp" id="idcomp" type="text" style="width:30%"  value="<?php echo $_POST[idcomp]?>" onBlur='validar2()'>
 					  <input name="ncomp" type="hidden" value="<?php echo $_POST[ncomp]?>">
-					  <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $totreg; ?>, <?php echo $filtro; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					  <input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente" >
-					  <input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
-					  <input type="hidden" value="<?php echo $_POST[totregs]?>" name="totregs">
+					  <a href="#" onClick="adelante()"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
+					  <input type="hidden" value="a" name="atras" >
+                    <input type="hidden" value="s" name="siguiente" >
+                    <input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
+                    <input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
 					  <input name="vigencia" style="width:30%"  type="text" value="<?php echo $_POST[vigencia] ?>" readonly>
 					  <select name="tipomovimientov" id="tipomovimientov" onKeyUp="return tabular(event,this)" onChange="validar2()" style="width:20%;" >
 							<?php 
@@ -349,37 +382,7 @@ $_POST[ids]=$_GET[is];
 			        <td style="width:32%">
 					  <input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" style="width:34%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 					</td>    
-			        <td class="saludo1"  >.: Reversar Documento </td>
-					<td>
-						
-							<?php 
-								$user=$_SESSION[cedulausu];
-								$sql="SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
-								$res=mysql_query($sql,$linkbd);
-								$num=mysql_num_rows($res);
-								$tipomovimientos=""; 	
-								if($num==1){
-									$sqlr="select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='4')";
-									$resp = mysql_query($sqlr,$linkbd);
-									while ($row =mysql_fetch_row($resp)) 
-									{
-										$tipomovimientos=$row[0].$row[1];
-										
-									}
-
-								}
-								if($_POST[tipomovimientov]=="401")
-								$hab="disabled='disabled'";
-								else
-								$hab="false";
-								if($tipomovimientos=="401")
-								{
-							?>
-					<input type="checkbox" id="tipomovimiento" name="tipomovimiento"  value="<?php echo $tipomovimientos ?>" <?php echo $hab; ?>'>
-					<?php
-					}
-					?>
-					</td>
+			       
 			   	</tr>
 			    <tr>
 			        <td class="saludo1">Concepto Nota:</td>
@@ -387,135 +390,8 @@ $_POST[ids]=$_GET[is];
 					  <input name="concepto" type="text" value="<?php echo $_POST[concepto]?>" style="width:100%" onKeyUp="return tabular(event,this)">
 					</td>
 			  </tr>
-			  <tr>
-			    	<td class="saludo1">Centro Costo:</td>
-			        <td>
-						<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%">
-						  <?php
-						  $linkbd=conectar_bd();
-						  $sqlr="select *from centrocosto where estado='S'";
-						  $res=mysql_query($sqlr,$linkbd);
-						  while ($row =mysql_fetch_row($res)) 
-										  {
-										  echo "<option value=$row[0] ";
-										  $i=$row[0];
-							  
-										   if($i==$_POST[cc])
-											  {
-											   echo "SELECTED";
-											   }
-											echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-										  }	 	
-						  ?>
-					</select>
-				 </td>	 
-					<td  class="saludo1">Estado:</td>
-					<td >
-					  <input name="estadoc" type="hidden" value="<?php echo $_POST[estadoc] ?>" onKeyUp="return tabular(event,this) " readonly>
-					<?php 
-							if($_POST[estadoc]=="S"){
-								$valuees="ACTIVO";
-								$stylest="width:40%; background-color:#0CD02A; color:white; text-align:center;";
-							}else if($_POST[estadoc]=="N"){
-								$valuees="REVERSADO";
-								$stylest="width:40%; background-color:#FF0000; color:white; text-align:center;";
-							}else if($_POST[estadoc]=="P"){
-								$valuees="PAGO";
-								$stylest="width:50%; background-color:#0404B4; color:white; text-align:center;";
-							}
-							echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
-					?>
-					</td>
-			</tr>
-			    <tr>
-				  	<td class="saludo1">Cuenta Bancaria:</td>
-				  <td >
-				    <select id="banco" name="banco"  onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%">
-				      <option value="">Seleccione....</option>
-					  <?php
-				$linkbd=conectar_bd();
-				$sqlr="select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
-							    {
-								echo "<option value=$row[1] ";
-								$i=$row[1];
-								 if($i==$_POST[banco])
-						 			{
-									 echo "SELECTED";
-									 $_POST[nbanco]=$row[4];
-									 $_POST[cb]=$row[2];
-									 $_POST[ct]=$row[5];
-									 }
-								  echo ">".$row[2]." - Cuenta ".$row[3]."</option>";	 	 
-								}	 	
-				?>
-			            </select>
-				    <input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" ><input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct]?>" ></td>
-
-			       <td colspan="2">
-					  <input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST[nbanco]?>" style="width:100%" readonly>
-				  </td>
-				</tr> 
-				  <tr>
-				    <td  class="saludo1">Doc. Banco:        </td>
-			        <td ><input name="numero" type="text" value="<?php echo $_POST[numero]?>" style="width:100%" onKeyUp="return tabular(event,this)">        </td>
-					<td class="saludo1">Gasto Bancario:</td>
-					<td>
-				<select name="gastobancario"  onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%">
-				<option value="">Seleccione ....</option>
-				<?php
-				$linkbd=conectar_bd();
-				$sqlr="select *from tesogastosbancarios where estado='S'";
-				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
-							    {
-								echo "<option value=$row[0] ";
-								$i=$row[0];
-					
-								 if($i==$_POST[gastobancario])
-						 			{
-									 echo "SELECTED";
-									 $_POST[ngastobancario]=$row[0]." - ".$row[2]." - ".$row[1];
-									 }
-								  echo ">".$row[0]." - ".$row[2]." - ".$row[1]."</option>";	 	 
-								}	 	
-				?>
-			   </select><input type="hidden" id="ngastobancario" name="ngastobancario" value="<?php echo $_POST[ngastobancario]?>" >
-				 </td>	 
-			   	</tr>
-				   <tr>
-								<td style="width:11%;" class="saludo1">Registro:</td>
-									<td style="width:15%;">
-										<input id="rp" name="rp" type="text" style="width:80%;" value="<?php echo $_POST[rp]?>"  onKeyUp="return tabular(event,this)" onBlur="cargarubroGB()" >
-										<input type="hidden" value="0" name="brp">
-										<a href="#" onClick="mypop=window.open('registro-ventana.php?vigencia=<?php echo $_POST[vigencia]?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">
-										<img src="imagenes/buscarep.png" align="absmiddle" border="0">
-										</a>
-									</td>
-									<td style="width:11%;" class="saludo1">Valor RP:</td>
-	  									<td style="width:15%;">
-	  										<input type="text" id="valorrp" name="valorrp" style="width:90%;" value="<?php echo $_POST[valorrp]?>" onKeyUp="return tabular(event,this)" readonly>
-	  									</td>
-									</td>	  										        
-								</td>							
-							</tr>
-							<tr>
-							<td style="width:11%;" class="saludo1">Rubro:</td>
-							<td>
-							<select id="rubros" name="rubros">
-							</select>
-							</td>
-							</tr>
-			    <tr>
-				   	<td class="saludo1">Valor:</td>
-				   <td ><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="20" onKeyUp="return tabular(event,this)"> <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet"><input type="hidden" value="<?php echo $_POST[cuentacaja] ?>" name="cuentacaja">	</td>
-				  </tr> 
-      		</table>
-      	</td>
-		 
-      	
-      </tr>
+		
+      
 	  </table>
 	  
 <div class="subpantallac4" style="height:48.5%; width:99.6%; overflow-x:hidden;">
@@ -686,13 +562,13 @@ $esta=0;
 	while($r=mysql_fetch_row($res))
 	 {
 	//******Busca el concepto contable de los gastos bancarios
-	$sq="select fechainicial from conceptoscontables_det where codigo=".$r[2]." and modulo='4' and tipo='GB' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+	$sq="select fechainicial from conceptoscontables_det where codigo='".$r[2]."' and modulo='4' and tipo='GB' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 	$re=mysql_query($sq,$linkbd);
 	while($ro=mysql_fetch_assoc($re))
 	{
 		$_POST[fechacausa]=$ro["fechainicial"];
 	}
-	$sqlr="select * from conceptoscontables_det where conceptoscontables_det.codigo=".$r[2]." and conceptoscontables_det.tipo='GB' and conceptoscontables_det.modulo='4' and conceptoscontables_det.cc=".$_POST[dccs][$x]." and conceptoscontables_det.estado='S' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
+	$sqlr="select * from conceptoscontables_det where conceptoscontables_det.codigo='".$r[2]."' and conceptoscontables_det.tipo='GB' and conceptoscontables_det.modulo='4' and conceptoscontables_det.cc='".$_POST[dccs][$x]."' and conceptoscontables_det.estado='S' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
 	//echo $sqlr;
 	$res2=mysql_query($sqlr,$linkbd);
 	while($r2=mysql_fetch_row($res2))
@@ -742,9 +618,12 @@ $esta=0;
 	if($_POST[tipomovimientov]=='201'and $_POST[tipomovimiento]=="" )
 	$sqlr="update tesonotasbancarias_cab set fecha='$fechaf',estado='$_POST[estadoc]',concepto='".$_POST[concepto]."' where id_notaban=$_POST[idcomp] ";	
 	if($_POST[tipomovimientov]=='201'and $_POST[tipomovimiento]=="401" )
-	$sqlr="insert into tesonotasbancarias_cab (id_notaban,id_comp,fecha,vigencia,estado,concepto,tipo_mov,user) values($_POST[idcomp],0,'$fechaf',".$_POST[vigencia].",'S','".$_POST[concepto]."','401','".$_SESSION['nickusu']."')";	
-//echo $sqlr;
+	{
+	$sqlr="insert into tesonotasbancarias_cab (id_notaban,id_comp,fecha,vigencia,estado,concepto,tipo_mov,user) values($_POST[idcomp],0,'$fechaf',".$_POST[vigencia].",'N','".$_POST[concepto]."','401','".$_SESSION['nickusu']."')";	
 	mysql_query($sqlr,$linkbd);
+	$sqlr="update tesonotasbancarias_cab set estado='N' where id_notaban=$_POST[idcomp] and tipo_mov='201'";	
+	mysql_query($sqlr,$linkbd);
+	}
 	//$idconsig=mysql_insert_id();
 	//************** insercion de consignaciones **************
 	$sqlr="select *from tesonotasbancarias_cab where id_notaban=$_POST[idcomp] and tipo_mov='201'";
