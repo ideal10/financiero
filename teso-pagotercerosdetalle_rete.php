@@ -369,7 +369,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							<td colspan="1">
 								<?php
 								$reten=array();
-								$nreten=array();		
+								$nreten=array();
+								$rdestino=array();		
 								?>
 								<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)">
 									<option value="">Seleccione ...</option>
@@ -392,8 +393,9 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										echo ">R - ".$row[1]." - ".$row[2]."</option>";	
 										$reten[]= 'R-'.$row[0]; 
 										$nreten[]= 'R - '.$row[1]." - ".$row[2];
+										$rdestino[]=$row[8];
 									}	 	
-									$sqlr="select *from tesoingresos where estado='S' and terceros='1' order by codigo";
+									$sqlr="select *from tesoingresos where estado='S' and (terceros='1' or terceros='N' or terceros='D' or terceros='M') order by codigo";
 									$res=mysql_query($sqlr,$linkbd);
 									while ($row =mysql_fetch_row($res)) 
 									{
@@ -408,23 +410,38 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										echo ">I - $row[0] - ".$row[1]." - ".$row[2]."</option>";	 	
 										$reten[]= 'I-'.$row[0]; 
 										$nreten[]= 'I - '.$row[1]." - ".$row[2]; 
+										$rdestino[]=$row[4];
 									}	 	
 									?>
 								</select>
 								<input type="hidden" value="<?php echo $_POST[nretencion]?>" name="nretencion"><input type="hidden" value="<?php echo $_POST[oculto]?>" name="oculto">
 								<?php
-								$tipoRetencion ='';
-								$tipoRetencion = buscaTipoDeRetencion(substr($_POST[retencion],-2));
-								if($tipoRetencion == 'C')
+								if($_POST[retencion]=='t')
 								{
 									?>
-									<select name="tiporet" id="tiporet">
+									<select name="tipoDestino" id="tipoDestino">
 										<option value="" >Seleccione...</option>        
-										<option value="N" <?php if($_POST[tiporet]=='N') echo "SELECTED"?>>Nacional</option>
-										<option value="D" <?php if($_POST[tiporet]=='D') echo "SELECTED"?>>Departamental</option>
-										<option value="M" <?php if($_POST[tiporet]=='M') echo "SELECTED"?>>Municipal</option>            
+										<option value="N" <?php if($_POST[tipoDestino]=='N') echo "SELECTED"?>>Nacional</option>
+										<option value="D" <?php if($_POST[tipoDestino]=='D') echo "SELECTED"?>>Departamental</option>
+										<option value="M" <?php if($_POST[tipoDestino]=='M') echo "SELECTED"?>>Municipal</option>            
 									</select>
 									<?php
+								}
+								else
+								{
+									$tipoRetencion ='';
+									$tipoRetencion = buscaTipoDeRetencion(substr($_POST[retencion],-2));
+									if($tipoRetencion == 'C')
+									{
+										?>
+										<select name="tiporet" id="tiporet">
+											<option value="" >Seleccione...</option>        
+											<option value="N" <?php if($_POST[tiporet]=='N') echo "SELECTED"?>>Nacional</option>
+											<option value="D" <?php if($_POST[tiporet]=='D') echo "SELECTED"?>>Departamental</option>
+											<option value="M" <?php if($_POST[tiporet]=='M') echo "SELECTED"?>>Municipal</option>            
+										</select>
+										<?php
+									}
 								}
 								?>
 								<input type='hidden' name='tipoRetencion' id='tipoRetencion' value='<?php echo $tipoRetencion ?>'>
@@ -456,8 +473,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 									for($x=0;$x<count($reten);$x++)
 									{
 										// echo "f:".$k;
-										$_POST[ddescuentos][]=$reten[$x];
-										$_POST[dndescuentos][]=$nreten[$x];		 
+										if($rdestino[$x]==$_POST[tipoDestino])
+										{
+											$_POST[ddescuentos][]=$reten[$x];
+											$_POST[dndescuentos][]=$nreten[$x];		
+										}
 									}
 									$_POST[agregadetdes]='0';
 								}

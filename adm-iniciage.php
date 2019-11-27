@@ -105,7 +105,25 @@
   				}
   				else
   				{
-	  				echo "<table class='inicio'><tr><td class='saludo1'>Se ha Actualizado con Exito: Vigencia $_POST[ages]  <img src='imagenes\confirm.png'></td></tr></table>";
+					  echo "<table class='inicio'><tr><td class='saludo1'>Se ha Actualizado con Exito: Vigencia $_POST[ages]  <img src='imagenes\confirm.png'></td></tr></table>";
+					  //**** parametriza los ingresos en la nueva vigencia */
+					  $sqlrin="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and vigencia='$_POST[ages]' ORDER BY  tesoingresos_det.cuentapres";
+					//   echo $sqlrin;
+					  $cont=0;
+					  //echo "v:".count($_POST[dcuentas]);
+					  $resp = mysql_query($sqlrin,$linkbd);
+					  if(mysql_affected_rows()<=0)
+					  {
+					   $sqlri="insert into tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  select distinct codigo,concepto,modulo,tipoconce,porcentaje,estado,'$_POST[ages]' from tesoingresos_det where   vigencia='$_POST[vigenciaact]' order by vigencia desc ";
+					    // echo $sqlri;
+					   mysql_query($sqlri,$linkbd);
+					//    $sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+					//    $resp = mysql_query($sqlr,$linkbd);
+					  }
+					  //****** fin parametrizacion */
+
+
+
   				}
 			}
 		?>
