@@ -177,7 +177,7 @@
 {display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
 .swboton10-inner 
 {display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-.swboton10-inner:before, .swboton9-inner:after 
+.swboton10-inner:before, .swboton10-inner:after 
 {display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
 .swboton10-inner:before 
 {content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
@@ -187,3 +187,22 @@
 {display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
 .swboton10-checkbox:checked + .swboton10-label .swboton10-inner {margin-left: 0;}
 .swboton10-checkbox:checked + .swboton10-label .swboton10-switch {right: 0px;}
+
+/*boton11*/
+.swboton11
+{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
+.swboton11-checkbox {display: none;}
+.swboton11-label 
+{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
+.swboton11-inner 
+{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
+.swboton11-inner:before, .swboton11-inner:after 
+{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
+.swboton11-inner:before 
+{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
+.swboton11-inner:after 
+{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
+.swboton11-switch 
+{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
+.swboton11-checkbox:checked + .swboton11-label .swboton11-inner {margin-left: 0;}
+.swboton11-checkbox:checked + .swboton11-label .swboton11-switch {right: 0px;}
