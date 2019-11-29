@@ -1,5 +1,4 @@
 <?php
-//V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
@@ -15,11 +14,11 @@
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($res))
- 			{
-  				$nit=$row[0];
-  				$rs=$row[1];
- 			}
-    		$this->Image('imagenes/escudo.jpg',23,12,25,25);
+			{
+				$nit=$row[0];
+				$rs=$row[1];
+			}
+			$this->Image('imagenes/escudo.jpg',23,12,25,25);
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2.5,'' );
@@ -58,54 +57,14 @@
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(36);
 			$this->Cell(50.2);
-			$this->Cell(29.7,5,'CDP No: '.$_POST[numerocdp],0,0,'L');		
+			$this->Cell(29.7,5,'CDP No: '.$_POST[numerocdp],0,0,'L');
 			$this->SetY(36);
 			$this->Cell(80);
-			$this->Cell(82,5,'EXPEDIDO EL: '.$_POST[fechacdp],0,0,'L');		
+			$this->Cell(82,5,'EXPEDIDO EL: '.$_POST[fechacdp],0,0,'L');
 			$this->SetY(36);
 			$this->Cell(130);
-			$this->Cell(34.1,5,'Contrato: '.$_POST[ncontrato],'',0,'L');		
-			$this->SetY(44);
-			$this->SetFont('helvetica','B',10);
-			$this->Cell(28,5,'BENEFICIARIO:',0,0,'L');		
-			$this->SetFont('helvetica','',10);
-			$this->Cell(171,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ntercero]),0,0,'L');		
-			$this->SetFont('helvetica','B',10);
-			$this->SetY(50);
-			$this->Cell(18,5,'OBJETO: ',0,'L');		
-			$this->SetFont('helvetica','',10);
-			$this->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,19,'T',false);	
-			//$desplaza=0;
-			if(isset($_POST[detaller]))
-			{
-				if(!empty($_POST[detaller]))
-				{
-					$desplaza=6;
-					$posy=$this->GetY();
-					$this->SetY($posy);  //Nuevo
-					$this->SetFont('helvetica','B',10);  //Nuevo
-					$this->Cell(40,5,'DETALLE REVERSION:',0,0,'L');	 //Nuevo
-					$this->SetFont('helvetica','',10); //Nuevo
-					//$this->MultiCell(171,5,''.$_POST[detaller],0,0,'L'); //Nuevo
-					$this->MultiCell(160,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);	
-				}
-			}
-			$posy=$this->GetY()+$desplaza;	
-			$this->line(10,$posy+1,209,$posy+1);
-			$this->ln(2);	
-			$this->SetFont('helvetica','B',10);
-			$this->Cell(181,5,''.$_POST[beneficiario],0,0,'L');		
-			$posy=$this->GetY()+$desplaza;
-			$this->RoundedRect(10,$posy+1, 199, 5, 1.2,'' );	
-			$this->SetFont('helvetica','B',10);
-			$posy=$this->GetY()+$desplaza;
-			$this->SetY($posy+1);
-			$this->Cell(0.1);
-			$this->Cell(32,5,"CODIGO",0,0,'C'); 
-			$this->Cell(69,5,'RUBRO',0,0,'C');
-			$this->Cell(63,5,'RECURSO',0,0,'C');
-			$this->Cell(35,5,'INGRESOS',0,1,'C');
-			$_POST[desplaza]=$desplaza;
+			$this->Cell(34.1,5,'Contrato: '.$_POST[ncontrato],'',0,'L');
+			
 		}
 		function Footer()
 		{
@@ -166,8 +125,8 @@ EOD;
 	$pdf->SetTitle('Registro');
 	$pdf->SetSubject('Registro de Disponibilidad');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-	$pdf->SetMargins(10, 55, 10);// set margins
-	$pdf->SetHeaderMargin(55);// set margins
+	$pdf->SetMargins(10, 45, 10);// set margins
+	$pdf->SetHeaderMargin(45);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
@@ -177,13 +136,43 @@ EOD;
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
-	$pdf->SetFont('helvetica','',10,false);
-	$pdf->SetX(300);
-	$pdf->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,19,'T',false);	
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->Cell(28,5,'BENEFICIARIO:',0,0,'L');
+	$pdf->SetFont('helvetica','',10);
+	$pdf->Cell(171,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[ntercero]),0,1,'L');		
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->Cell(18,5,'OBJETO: ',0,'L');
+	$pdf->SetFont('helvetica','',10);
+	$pdf->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,19,'T',false);
+	if(isset($_POST[detaller]))
+	{
+		if(!empty($_POST[detaller]))
+		{
+			$pdf->SetFont('helvetica','B',10);  //Nuevo
+			$pdf->Cell(40,5,'DETALLE REVERSION:',0,0,'L');	 //Nuevo
+			$pdf->SetFont('helvetica','',10); //Nuevo
+			$pdf->MultiCell(160,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);	
+		}
+	}
+	$posy=$pdf->GetY();
+	$pdf->line(10,$posy+1,209,$posy+1);
+	$pdf->ln(2);
+	$pdf->SetFont('helvetica','B',10);
+	$pdf->Cell(181,5,''.$_POST[beneficiario],0,0,'L');
+	$posy=$pdf->GetY();
+	$pdf->RoundedRect(10,$posy+1, 199, 5, 1.2,'' );
+	$pdf->SetFont('helvetica','B',10);
+	$posy=$pdf->GetY();
+	$pdf->SetY($posy+1);
+	$pdf->Cell(0.1);
+	$pdf->Cell(32,5,"CODIGO",0,0,'C'); 
+	$pdf->Cell(69,5,'RUBRO',0,0,'C');
+	$pdf->Cell(63,5,'RECURSO',0,0,'C');
+	$pdf->Cell(35,5,'INGRESOS',0,1,'C');
 	$pdf->SetFont('helvetica','I',9);
-	$_POST[desplaza]+=8;
-	$posy=$pdf->GetY()+$_POST[desplaza];
-	$pdf->SetY(5+$posy);   
+	$pdf->ln(2);
+	//$posy=$pdf->GetY()+$_POST[desplaza];
+	//$pdf->SetY(5+$posy);   
 	$con=0;
 	while ($con<count($_POST[dcuentas]))
 	{	
@@ -202,7 +191,7 @@ EOD;
 		$con=$con+1;
 	}	
 	$pdf->SetFont('helvetica','B',10);
-	$pdf->ln(4);	
+	$pdf->ln(2);	
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(106.8,5,'','T',0,'R');
 	$pdf->cell(57,5,'Total','T',0,0,'R');
@@ -210,18 +199,18 @@ EOD;
 	$pdf->SetLineWidth(0.2);	
 	$pdf->ln(10);	
 	$v=$pdf->gety();
-	$pdf->RoundedRect(10, $v-1, 199, 10, 1.2,'' );
+	$pdf->RoundedRect(8, $v-1, 199, 8, 1.2,'' );
 	$pdf->MultiCell(199,4,'SON: '.$_POST[letras],0,'L');
 	for($x=0;$x<count($_POST[ppto]);$x++)
 	{
-		$pdf->ln(25);
+		$pdf->ln(16);
 		$v=$pdf->gety();
 		$pdf->setFont('times','B',10);
 		$pdf->Line(50,$v,160,$v);
-		$pdf->Cell(190,6,''.$_POST[ppto][$x],0,1,'C',false,0,0,false,'T','C');
-		$pdf->Cell(190,6,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(190,4,''.$_POST[ppto][$x],0,1,'C',false,0,0,false,'T','C');
+		$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
 		$pdf->SetFont('helvetica','',7);
-	}	
+	}
 	
 $pdf->Output('reporterp.pdf', 'I');
 ?>
