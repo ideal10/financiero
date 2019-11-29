@@ -63,11 +63,11 @@
  					$co2='saludo2';
 					if ($_POST[codigo]!=""){$crit1="AND id_orden LIKE '%$_POST[codigo]%'";}
 					if ($_POST[nombre]!=""){$crit2="AND concepto LIKE '%$_POST[nombre]%'";}
-					$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen =  'S'";
+					$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen =  'S' and CONCAT(TB1.consvigencia,TB1.vigencia) IN (select distinct CONCAT(id_rp,vigencia) from PPTORP_ALMACEN where destino='02')";
 					$resp=mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-					$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen = 'S' ORDER BY TB1.consvigencia DESC";
+					$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen = 'S' and CONCAT(TB1.consvigencia,TB1.vigencia) IN (select CONCAT(id_rp,vigencia) from PPTORP_ALMACEN where destino='02') ORDER BY TB1.consvigencia DESC";
 					$resp=mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if($nuncilumnas==$numcontrol){

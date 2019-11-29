@@ -212,7 +212,7 @@ function copiarconcepto()
 {
 	var concepto=$("#concepto").val();		
 	$("#conceptoh").val(concepto);
-	alert("ff");
+	//alert("ff");
 }
 </script>
 <script>
@@ -371,7 +371,6 @@ $vigencia=$vigusu;
 <form name="form2" method="post" action=""> 
 <?php
 $_POST[totregs]=$totreg;
-
 ?>
  <div >
  

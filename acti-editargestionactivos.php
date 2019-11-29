@@ -25,6 +25,11 @@
 <script type="text/javascript" src="css/calendario.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+<script type="text/javascript" src="css/sweetalert.min.js"></script>
+<script type="text/javascript" src="css/funciones.js"></script>
+	
+	<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 		<script>
 			function guardar()
 			{
@@ -68,14 +73,19 @@
 			}
 			function despliegamodal2(_valor,v)
 			{
+				//alert("dd"+v);
 				if(v!='')
 				{
+					//alert("dd"+_valor);
 					document.getElementById("bgventanamodal2").style.visibility=_valor;
 					if(_valor=="hidden"){
+					//	alert("fe"+v);
 						document.getElementById('ventana2').src="";
 						document.form2.submit();
 					}
 					else {
+						//alert("dd"+v);
+						if(v=='T')	{document.getElementById('ventana2').src="terceros-ventana1.php";}
 						if(v=='01'){
 							document.getElementById('ventana2').src="activentana-compra-activos.php";
 						}
@@ -103,6 +113,7 @@
 						{
 							document.getElementById('ventana2').src="reservar-activo.php";
 						}
+						
 					}
 				}
 				else{
@@ -247,6 +258,7 @@
 					var val=document.getElementsByName('dvalor[]');
 					var fot=document.getElementsByName('dfoto[]');
 					var fic=document.getElementsByName('dficha[]');
+					var terc=document.getElementsByName('dterceros[]');
 					document.getElementsByName('tabgroup1').value=2;
 					document.form2.clasificacion.value=cla.item(posicion).value
 					document.form2.placa.value=pla.item(posicion).value
@@ -268,6 +280,8 @@
 					document.form2.valor.value=val.item(posicion).value
 					document.form2.foto.value=fot.item(posicion).value
 					document.form2.ficha.value=fic.item(posicion).value
+					document.form2.tercero.value=terc.item(posicion).value
+					bterceros('tercero','ntercero');
 					document.form2.valdep.value=ani2.item(posicion).value
 					document.form2.agedep.value=ani.item(posicion).value
 					if(ani2.item(posicion).value=='1'){$('#chkdep').attr('checked',true);}
@@ -305,9 +319,14 @@
 				document.form2.valor.value=''
 				document.form2.foto.value=''
 				document.form2.ficha.value=''
+				document.form2.tercero.value=''
+				//document.form2.ntercero.value=''
+				document.form2.placa.value=''
 			}
 			function acta()
 			{
+				
+
 				document.form2.action="pdfactaactivo.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
@@ -381,7 +400,10 @@
 				unset($_POST[dtipo]);
 				unset($_POST[dproto]);
 				unset($_POST[dficha]);
-				$sqlr="select * from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
+				unset($_POST[dterceros]);
+				
+				//$sqlr="select * from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
+				$sqlr="select acticrearact_det.* , (select tercero from acticrearact_det_responsable where acticrearact_det.placa=acticrearact_det_responsable.placa and acticrearact_det_responsable.estado='S') as responsable from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
 				$i=0;
 				$res=mysql_query($sqlr,$linkbd);
 				while($row=mysql_fetch_assoc($res))
@@ -408,6 +430,7 @@
 					$_POST[dtipo][$i]=$row["tipo"];		 
 					$_POST[dproto][$i]=$row["prototipo"];
 					$_POST[dficha][$i]=$row["ficha"];
+					$_POST[dterceros][$i]=$row["responsable"];
 					$i++;
 				}
 			}
@@ -824,18 +847,23 @@
 						<td class="saludo1">Saldo:</td>
 						<td valign="middle" >
 							<input name="saldo" type="text" id="saldo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]; ?>" readonly />
-							<input name="placa" type="hidden" id="placa" value="<?php echo $_POST[placa]; ?>" />
+							
 						</td>
 					</tr>
 					<tr>
-						<td class="saludo1">Saldo:</td>
+						<td class="saludo1">Placa:</td>
 						<td valign="middle" >
-							<input name="saldo" type="text" id="saldo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]; ?>" readonly />
-							<input name="placa" type="hidden" id="placa" value="<?php echo $_POST[placa]; ?>" />
+						
+							<input name="placa" type="text" id="placa" value="<?php echo $_POST[placa]; ?>" readonly />
 						</td>
-						<td></td>
+						<td></td><td class="saludo1" style="width:8%;">Responsable:</td>
+          					<td style="width:12%;" colspan='2'><input type="text" id="tercero" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="bterceros('tercero','ntercero')" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')"><input type="hidden" value="0" name="bt" id="bt">
+           					 <a onClick="despliegamodal2('visible','T');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a></td>
+          					<td colspan='2'><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/></td>
+							
 						<td>
-							<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:80%; height:22px" onClick="acta()" >
+							<input name="actuaresponsable" id="actuaresponsable" type="button" value="Actualizar Responsable" style="width:30%; height:22px" onClick="actualizaresponsable('placa','tercero')" >
+							<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:30%; height:22px" onClick="acta()" >
 						</td>
 					</tr>
 				</table>    
@@ -871,6 +899,7 @@
 			<td class="titulos2" style="width:5%">Valor</td>
 			<td class="titulos2" style="width:5%">Foto</td>
 			<td class="titulos2" style="width:5%">Ficha</td>
+			<td class="titulos2" style="width:5%">Responsable</td>
 			<td class="titulos2" style="width:5%"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 		</tr>
 	<?php	
@@ -901,6 +930,7 @@
 		unset($_POST[destado][$posi]);
 		unset($_POST[dfoto][$posi]);
 		unset($_POST[dficha][$posi]);
+		unset($_POST[dterceros][$posi]);
 		$_POST[dplaca]= array_values($_POST[dplaca]); 	
 		$_POST[dclase]= array_values($_POST[dclase]); 
 		$_POST[dgrupo]= array_values($_POST[dgrupo]); 	
@@ -923,6 +953,7 @@
 		$_POST[destado]= array_values($_POST[destado]); 
 		$_POST[dfoto]= array_values($_POST[dfoto]); 
 		$_POST[dficha]= array_values($_POST[dficha]); 
+		$_POST[dterceros]= array_values($_POST[dterceros]); 
 	}
 	
 	if ($_POST[agregadet]=='1')
@@ -949,6 +980,7 @@
 		$_POST[destado][]=$_POST[estadoact];		 		 
 		$_POST[dfoto][]=$_POST[foto];	
 		$_POST[dficha][]=$_POST[ficha];
+		$_POST[dterceros][]=$_POST[tercero];
 		$_POST[agregadet]=0;
 		echo"<script>
 			$('#placa').val('');
@@ -1026,6 +1058,7 @@
 				<td style='width:5%'><input name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
 				<td style='width:5%'><input name='dfoto[]' value='".$_POST[dfoto][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly><a href='$rutaarchivo' target='$target1' ><img src='$imagen'  title='(Descargar)' ></td>
 				<td style='width:5%'><input name='dficha[]' value='".$_POST[dficha][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly><a href='$rutaarchivoficha' target='$target12' ><img src='$imagenf'  title='(Descargar)' ></td>
+				<td style='width:5%'><input name='dterceros[]' value='".$_POST[dterceros][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 				<td style='text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 				$aux=$iter;
 				$iter=$iter2;
@@ -1066,5 +1099,12 @@
 	?>	
 </td></tr>     
 </table>
+<div id="bgventanamodal2">
+            <div id="ventanamodal2">
+                <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                </IFRAME>
+            </div>
+   	 	</div>
+
 </body>
 </html>
