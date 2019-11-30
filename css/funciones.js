@@ -256,4 +256,67 @@ $.ajax({
 });
 }
 //***fin */
-
+//****busca tercero */
+function bterceros(documento,ndocumento)
+{
+ var tercero=$('#'+documento).val();
+ if(tercero!="")
+ {
+ var nombreproceso='BUSCARTERCERO';
+ var parametros = {
+	"NOMBRE_PROCESO": nombreproceso,        
+	"tercero": tercero,        
+		};
+$.ajax({
+	data: parametros,
+	type: 'POST',
+	url: 'css/cargasfunciones.php',
+	beforeSend: function () {        
+	},        
+	success: function (response) {
+	if(response=="")
+	{
+		swal("SPID","Tercero No existe","warning");
+	}
+	else
+	{
+	$('#'+ndocumento).val(response);
+	}
+  }
+ });
+}
+}
+/** fin buscatercero */
+function actualizaresponsable(placa,tercero)
+{
+	//alert("i");
+	var activoplaca=$("#"+placa).val();
+	var responsable=$("#"+tercero).val();
+	if(tercero!="")
+	{
+	var nombreproceso='ACTUALIZARESPONSABLEACTIVO';
+	var parametros = {
+	   "NOMBRE_PROCESO": nombreproceso,        
+	   "tercero": responsable,
+	   "placa":activoplaca,        
+		   };
+   $.ajax({
+	   data: parametros,
+	   type: 'POST',
+	   url: 'css/cargasfunciones.php',
+	   beforeSend: function () {        
+	   },        
+	   success: function (response) {
+		//alert(response);
+	   if(response=="1")
+	   {
+		   swal("SPID","Responsable del Activo Actualizado","success");
+	   }
+	   if(response=="error")
+	   {
+	    swal("SPID","El Responsable del Activo no se ha Actualizado","error");
+	   }
+	 }
+	});
+   }
+}
