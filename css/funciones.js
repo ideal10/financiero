@@ -320,3 +320,66 @@ function actualizaresponsable(placa,tercero)
 	});
    }
 }
+/**grupo activos */
+function grupo_activos()
+{
+ var clase=$("#clasificacion").val();	
+ 
+	var parametros = {      
+	   "clase": clase,        
+		   };
+   $.ajax({
+	   data: parametros,
+	   type: 'POST',
+	   url: 'Controllers/grupos_activos.php',
+	   beforeSend: function () {        
+	   },        
+	   success: function (response) {
+		$("#grupo").html(response);	
+	 }
+	});
+}
+function tipos_activos()
+{
+ var clase=$("#clasificacion").val();	
+ var grupo=$("#grupo").val();	
+	var parametros = {      
+	   "clase": clase,  
+	   "grupo": grupo,        
+		   };
+   $.ajax({
+	   data: parametros,
+	   type: 'POST',
+	   url: 'Controllers/tipos_activos.php',
+	   beforeSend: function () {        
+	   },        
+	   success: function (response) {
+		$("#tipo").html(response);	
+	 }
+	});
+}
+
+function agregardetalle_JQ()
+{
+	var clase=$("#clasificacion").val();	
+ 	var grupo=$("#grupo").val();	
+	var nfila = $("#tabla-activo-det tbody tr").length;
+	var idfila = nfila;
+	var htmlTags = '<tr id="' + idfila + '">' +
+			'<td id="">' + nfila + '</td>' +
+			'<td id="Clase">' + clase + '</td>' +
+			'<td id="Grupo">' + grupo + '</td>' +
+			'<td id="Tipo">' + clase + '</td>' +
+			'<td id="Disposicion">' + grupo + '</td>' +
+			'<td id="Secretaria">' + clase + '</td>' +
+			'<td id="Supervisor">' + grupo + '</td>' +
+			'<td>' + '<input type="button" class="btn btn-danger " value="Eliminar" onclick="eliminarfilaOC(' + idfila + ')">' + '</td>' +
+			'</tr>';
+	$('#tabla-activo-det tbody').append(htmlTags);
+}
+//**** ELIMINAR FILA ORDEN COMPRA */
+function eliminarfilaOC(codigofila) {
+	//alert('st:'+codigofila);        
+	$('#tabla-activo-det tr#' + codigofila).remove();
+}
+//******   */
