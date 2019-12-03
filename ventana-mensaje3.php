@@ -1,14 +1,18 @@
 <?php 
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require"funciones.inc";
-	// header("Cache-control: private"); // Arregla IE 6
-	// header("Content-Type: text/html;charset=iso-8859-1");
-	// date_default_timezone_set("America/Bogota");
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<?php require "head.php"; ?>
+		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<title>:: Spid</title>
 		<script>
 			function continuar(){parent.despliegamodalm("hidden");}

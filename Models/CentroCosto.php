@@ -5,5 +5,6 @@
 	class CentroCosto extends Model
 	{
 		protected $table = 'centrocosto';
+		protected $primaryKey = 'id';
 		public $timestamps = false;
 	}
