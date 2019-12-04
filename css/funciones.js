@@ -383,3 +383,37 @@ function eliminarfilaOC(codigofila) {
 	$('#tabla-activo-det tr#' + codigofila).remove();
 }
 //******   */
+
+// forma de pago
+$(document).ready(function() 
+{
+	$('#formaDePago').change(function() 
+	{
+		if ($(this).val() == '2') {
+			$('#formaDePagoLabel').html('Cheque:');
+		} else if($(this).val() == '1') {
+			$('#formaDePagoLabel').html('Transferencia:');
+		}
+		else
+		{
+			$('#formaDePagoLabel').html('');
+		}
+	});
+});
+
+//ventanas mensajes
+function despliegamodalm(_valor,_tip,mensa,pregunta)
+{
+	document.getElementById("bgventanamodalm").style.visibility=_valor;
+	if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+	else
+	{
+		switch(_tip)
+		{
+			case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+			case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+			case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+			case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+		}
+	}
+}
