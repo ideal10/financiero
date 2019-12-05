@@ -6,6 +6,7 @@
 		public $allHumvariablesdetalles;
 		public $maxHumvariabledetalles;
 		public $minHumvariabledetalles;
+		public $savevariablesdetalles;
 		public function generarAllHumVariablesDetalles($valorbusqueda='',$nombrecampo='',$campoorden='',$sentido='')
 		{
 			if(is_array($campoorden))//VERIFICA SI TRAE CAMPOS PARA ORDENAR Y EL NUMERO DE ELLOS
@@ -56,6 +57,48 @@
 		public function generarMinHumVariablesDetalles()
 		{
 			$this->minHumvariabledetalles=Humvariablesdetalles::min('id_det');
+		}
+		public function guardarHumVariablesDetalles()
+		{
+			$totalf=0;
+			$totalvar=count($_POST['dcuentasp']);
+			for($x=0;$x<$totalvar;$x++)
+			{
+				if($_POST['diddet'][$x]=='')
+				{
+					echo"<script>alert('".$_POST['diddet'][$x]."');</script>";
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'][$x],$fecha);
+					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+					$nuevoid=Humvariablesdetalles::max('id_det');
+					$nuevoid+=1;
+					$almHumVariablesDetalles = new Humvariablesdetalles();
+					$almHumVariablesDetalles -> id_det = $nuevoid;
+					$almHumVariablesDetalles -> codigo = $_POST['codigo'];
+					$almHumVariablesDetalles -> concepto = $_POST['dconceptos'][$x];
+					$almHumVariablesDetalles -> modulo = '2';
+					$almHumVariablesDetalles -> tipoconce = 'C';
+					$almHumVariablesDetalles -> cc = $_POST['dccs'][$x];
+					$almHumVariablesDetalles -> cuentacon = '';
+					$almHumVariablesDetalles -> cuentapres = $_POST['dcuentasp'][$x];
+					$almHumVariablesDetalles -> estado = 'S';
+					$almHumVariablesDetalles -> vigencia = $_POST['vigencia'];
+					$almHumVariablesDetalles -> fecha = $fechaf;
+					$sipasa = $almretencionesnomina -> save();
+					if(!$sipasa){$totalf++;}
+				}
+				$this-> savevariablesdetalles = $totalf;
+			}
+		}
+		public function borrarHumVariablesDetalles()
+		{
+			$eliminar = explode('<->', @$_POST['iddel']);
+			$totaldel=count($eliminar);
+			for($x=0;$x<$totaldel;$x++)
+			{
+				$delhumvariablesdetalles = Humvariablesdetalles::find($eliminar[$x]);
+				$delhumvariablesdetalles -> delete();
+			}
+			
 		}
 	}
 ?>
