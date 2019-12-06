@@ -383,6 +383,7 @@ function eliminarfilaOC(codigofila) {
 	$('#tabla-activo-det tr#' + codigofila).remove();
 }
 //******   */
+
 <<<<<<< HEAD
 //**** guardar activo en construccion *******/
 function activocontruc_guardar()
