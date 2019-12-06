@@ -236,7 +236,7 @@ function verChat(){
 //*** carga rubros gastos bancarios */
 function cargarubroGB()
 {
-	// alert("entro");
+// alert("entro");
  var numerorp=$("#rp").val();
  var vigenciarp=$("#vigencia").val();
  var parametros = {
@@ -383,3 +383,53 @@ function eliminarfilaOC(codigofila) {
 	$('#tabla-activo-det tr#' + codigofila).remove();
 }
 //******   */
+//**** guardar activo en construccion *******/
+function activocontruc_guardar()
+{
+	//alert("entra");
+	var fecha=$("#fc_1198971545").val();	
+	var descripcion=$("#descripcab").val();
+	var nombreproceso="CONSTRUCCIONCURSO_GUARDAR";
+	//alert("f"+fecha);
+	var parametros = {      
+		"NOMBRE_PROCESO": nombreproceso, 
+		"fecha": fecha,  
+		"descripcion": descripcion,        
+			};
+	swal({ title: "¿Estas Seguro de Guardar?",
+    text: "Se creara un activo en construccion!",
+    type: "warning",
+    showCancelButton: true,
+	confirmButtonColor: '#59B7E4',
+	cancelButtonColor: '#D64423',
+    confirmButtonText: 'Si, Estoy Seguro!',
+    cancelButtonText: "No, Cancelar!",
+    closeOnConfirm: false,
+    closeOnCancel: false },
+	function(isConfirm){
+			if (isConfirm){
+	$.ajax({
+		data: parametros,
+		type: 'POST',
+		url: 'css/funciones_guardado.php',
+		beforeSend: function () {        
+		},        
+		success: function (response) {
+			//alert("v"+response);
+			if(response!="ERROR")
+			{
+				swal("SPID","Se ha Creado el Activo en Construccion No "+response,"success","mUY BIEN");
+			}
+			if(response=="ERROR")
+			{
+			 swal("SPID","No Se ha Creado el Activo en Construccion", "error","ffff");
+			}
+	  }
+	 }); 
+	}
+	else {
+        swal("Cancelado", "Continua modificando la informacion del activo en construccion :)", "success");
+      }
+	});
+}
+//**** fin de guardar *****/

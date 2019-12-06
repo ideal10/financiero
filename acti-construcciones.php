@@ -22,6 +22,9 @@
         <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
 		<link href="../font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+		<script type="text/javascript" src="css/sweetalert.min.js"></script>
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
         <?php titlepag();?>
 		<script>
         	function guardar()
@@ -166,7 +169,8 @@
 			<tr>
   				<td colspan="3" class="cinta">
 	  				<a onClick="location.href='acti-construcciones.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-	  				<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+	  				<!--- <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a> -->
+					<a onClick="activocontruc_guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 	  				<a onClick="location.href='acti-buscaconstrucciones.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 	  				<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
@@ -218,96 +222,6 @@
             </table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="valfocus" id="valfocus" value="<?php echo $_POST[valfocus]; ?>"/>
-
-	<table class="inicio" style='margin-top: 5px;'>
-		<tr><td colspan="5" class="titulos2">Crear Detalle Orden</td></tr>	
-		<tr>
-			<td class="saludo1" style="width:10%">Descripci&oacute;n Activo:</td>
-			<td style="width:90%;" colspan="6">
-				<textarea name="descrip" id="descrip" style="width:95%;" rows="5" placeholder="Descripcion Activo*"><?php echo $_POST[descrip]; ?></textarea>
-			</td>    
-		</tr>
-		<tr>
-			<td class="saludo1" style="width:10%">Clase:</td>
-			<td style="width:40%">
-				<select id="clasificacion" name="clasificacion" onChange="grupo_activos()" style="width:90%">
-					<?php
-					include "Controllers/clasifica_activos.php";
-					?>
-				</select>
-				<input type="hidden" name="nclasificacion" id="nclasificacion" value="<?php echo $_POST[nclasificacion] ?>">
-			</td>    
-			<td class="saludo1">Grupo:</td>
-			<td>
-				<select id="grupo" name="grupo" onChange="tipos_activos()" style="width:90%">					
-				</select>
-
-			</td>
-		</tr>
-		<tr>
-			<td class="saludo1" style="width:10%">Tipo:</td>
-			<td style="width:40%">
-				<select id="tipo" name="tipo" onChange="" style="width:90%">					
-				</select>
-			</td> 
-			<td class="saludo1" style="width:10%">Disposici&oacute;n de los Activos:</td>
-			<td style="width:40%">
-				<select id="dispactivos" name="dispactivos" onKeyUp="return tabular(event,this)" style="width: 90%;">
-				<?php
-					include "Controllers/disposicion_activos.php";
-					?>
-	   			</select>
-			</td>
-		</tr>
-		<tr>
-			<td class="saludo1" style='width:10%'>Secretar&iacute;a Responsable:</td>
-        	<td style='width:40%'>
-				<select name="ubicacion" onChange="" style="width:90%">
-				<?php
-					include "Controllers/secretaria_activos.php";
-				?>	
-				</select>
-      		</td>
-        	<td class="saludo1" style='width:10%'>Supervisor:</td>
-        
-			   <td style="width:12%;" colspan='2'><input type="text" id="tercero" name="tercero" style="width:20%;" onKeyUp="return tabular(event,this)" onBlur="bterceros('tercero','ntercero')" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')" placeholder="Documento*"><a onClick="despliegamodal2('visible','T');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a>
-			   <input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:50%" readonly/>
-
-				<input type="button" name="agregar" id="agregar" value=" Agregar " onClick="agregardetalle_JQ()">
-				<input type="hidden" name="agregadet" id="agregradet" value="0"> 
-          	</td>
-			<td>
-					
-			</td>
-		</tr>		
-	</table>
-
-	<div class="subpantallac" style="height:49.5%; width:99.6%;">
-		<table class="inicio" id="tabla-activo-det" name="tabla-activo-det">
-			<tr>
-				<td class="titulos" colspan="15">Detalle de los Activos</td>
-			</tr>
-			<tr>
-				<td class="titulos2">Id</td>
-				<td class="titulos2">Clase</td>
-				<td class="titulos2">Grupo</td>
-				<td class="titulos2">Tipo</td>
-				<td class="titulos2">Disposicion de los Activos</td>
-				<td class="titulos2">Secretaria Responsable</td>
-				<td class="titulos2">Supervisor</td>
-				<td class="titulos2">Eliminar</td>
-			</tr>
-			<?php
-				if($_POST[agregadet])
-				{
-					$chk=esta_en_array();
-					if($chk!='1')
-					{
-						$_POST[dclase][]=$_POST[clase];
-					}
-				}
-			?>
-		</table>
 	</div>
 	<?php
 	if($_POST[oculto]=="2")

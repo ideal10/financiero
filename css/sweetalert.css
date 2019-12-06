@@ -17,7 +17,8 @@ body.stop-scrolling {
   z-index: 10000; }
 
 .sweet-alert {
-  background-color: white;
+  /* background-color: white; */
+  background-color: rgba(255,255,255,1);
   font-family: 'Open Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   width: 478px;
   padding: 17px;
@@ -174,13 +175,18 @@ body.stop-scrolling {
       outline: none;
       box-shadow: 0 0 2px rgba(128, 179, 235, 0.5), inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
     .sweet-alert button:hover {
-      background-color: #a1d9f2; }
+      background-color: #279bd1; }
     .sweet-alert button:active {
       background-color: #81ccee; }
     .sweet-alert button.cancel {
-      background-color: #D0D0D0; }
+      /* background-color: #D0D0D0;  */
+      background-color: #c8c8c8;
+      
+    }
       .sweet-alert button.cancel:hover {
-        background-color: #c8c8c8; }
+        /* background-color: #c8c8c8;  */
+        background-color: #F8D486; 
+      }
       .sweet-alert button.cancel:active {
         background-color: #b6b6b6; }
       .sweet-alert button.cancel:focus {
