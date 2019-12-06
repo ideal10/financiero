@@ -384,7 +384,6 @@ function eliminarfilaOC(codigofila) {
 }
 //******   */
 
-<<<<<<< HEAD
 //**** guardar activo en construccion *******/
 function activocontruc_guardar()
 {
@@ -435,7 +434,6 @@ function activocontruc_guardar()
 	});
 }
 //**** fin de guardar *****/
-=======
 
 // forma de pago
 $(document).ready(function() 
@@ -470,4 +468,3 @@ function despliegamodalm(_valor,_tip,mensa,pregunta)
 		}
 	}
 }
->>>>>>> 53e299c36b02cc06ed7d3368b951dc512dc92cb3
