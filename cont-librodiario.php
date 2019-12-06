@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -94,35 +94,62 @@ function excell()
 	 }
  ?>
     <table  align="center" class="inicio" >
-      <tr >
-        <td class="titulos" colspan="10">.:Libro diario</td><td width="70" class="cerrar"><a href="cont-principal.php"> Cerrar</a></td>
-      </tr>
-      <tr  >
-        <td class="saludo1" >Mes:</td>
-        <td><select name="periodo1" id="periodo1" onChange=""  >
-				  <option value="-1">Seleccione ....</option>
+      	<tr>
+        	<td class="titulos" colspan="10">.:Libro diario</td><td width="70" class="cerrar"><a href="cont-principal.php"> Cerrar</a></td>
+      	</tr>
+      	<tr>
+			<td class="saludo1" >Mes:</td>
+			<td>
+				<select name="periodo1" id="periodo1" onChange=""  >
+				  	<option value="-1">Seleccione ....</option>
 					<?php
-					 $sqlr="Select * from meses where estado='S' ";
-		 		$resp = mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($resp)) 
-				{
-				$i=$row[0];
-				echo "<option value=$row[0] ";
-				if($i==$_POST[periodo1])
-			 	{
-				 echo "SELECTED";
-				 $diasmes=ultimoDia($vigusu,$row[0]);
-				 $_POST[periodonom1]=$row[1];
-				 $_POST[periodo2]=$_POST[periodo1];
-				 //$_POST[periodonom1]=$row[2];
-				 }
-				echo " >".$row[1]."</option>";	  
-			     }   
-				?>
-		  </select><input name="fecha" type="hidden" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST[periodonom1]?>" > 
-          <input name="fecha2" type="hidden" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST[periodo2]?>" >
-          <input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST[periodonom2]?>" > <input id="vigencia" name="vigencia" type="hidden" value="<?php echo $_POST[vigencia]?>" >        </td>
-          <td class="saludo1" >Ordenar:</td> 
+					$sqlr="Select * from meses where estado='S' ";
+					$resp = mysql_query($sqlr,$linkbd);
+					while ($row =mysql_fetch_row($resp)) 
+					{
+						$i=$row[0];
+						echo "<option value=$row[0] ";
+						if($i==$_POST[periodo1])
+			 			{
+							echo "SELECTED";
+							$diasmes=ultimoDia($vigusu,$row[0]);
+							$_POST[periodonom1]=$row[1];
+							$_POST[periodo2]=$_POST[periodo1];
+							//$_POST[periodonom1]=$row[2];
+				 		}
+						echo " >".$row[1]."</option>";	  
+			    	 }   
+					?>
+		  		</select>
+				
+				<input name="fecha" type="hidden" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  
+				<input id="periodonom1" name="periodonom1" type="hidden" value="<?php echo $_POST[periodonom1]?>" > 
+          		<input name="fecha2" type="hidden" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">  <input id="periodo2" name="periodo2" type="hidden" value="<?php echo $_POST[periodo2]?>" >
+         		<input id="periodonom2" name="periodonom2" type="hidden" value="<?php echo $_POST[periodonom2]?>" > <input id="vigencia" name="vigencia" type="hidden" value="<?php echo $_POST[vigencia]?>" >        
+			</td>
+			<td class="saludo1" >Año:</td>
+			<td>
+				<select name="anio" id="anio">
+					<option value="-1">Seleccione...</option>
+					<?php
+					$sqlrAnio =  "SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
+					$respAnio = mysql_query($sqlrAnio,$linkbd);
+					while ($rowAnio =mysql_fetch_row($respAnio)) 
+					{
+						$i=$rowAnio[0];
+						echo "<option value=$rowAnio[0]";
+						if($i==$_POST[anio])
+						{
+							echo "SELECTED";
+							$_POST[anioV] = $i;
+						}
+						echo " >".$rowAnio[0]."</option>";
+					}
+					?>
+				</select>
+				<input type="hidden" name="anioV" id="anioV" value="<?php echo $_POST[anioV];?>">
+			</td>
+          	<td class="saludo1" >Ordenar:</td> 
         <td>
         <select name="orden" id="orden" onChange=""  >				
                   <?php
@@ -153,9 +180,9 @@ $oculto=$_POST['oculto'];
 if($_POST[oculto]==2)
 {
 $linkbd=conectar_bd();
-$uldia=ultimodia($vigusu,$_POST[periodo1]);
-	$fechaf=$vigusu."-".$_POST[periodo1]."-01";	
-	$fechaf2=$vigusu."-".$_POST[periodo1]."-".$uldia;		
+$uldia=ultimodia($_POST[anio],$_POST[periodo1]);
+	$fechaf=$_POST[anio]."-".$_POST[periodo1]."-01";	
+	$fechaf2=$_POST[anio]."-".$_POST[periodo1]."-".$uldia;		
 switch ($_POST[orden])
  {
   case 1: //fecha	
