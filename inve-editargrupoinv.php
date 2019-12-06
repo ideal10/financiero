@@ -49,7 +49,7 @@
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
-				if (validacion01.trim()!='' && document.getElementById('codigo').value !='' && document.getElementById('concent').value !='')
+				if (validacion01.trim()!='' && document.getElementById('codigo').value !='' && document.getElementById('concent').value !='' && document.getElementById('concentran').value !='')
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
@@ -219,7 +219,7 @@
 		  	<?php
 				if($_POST[oculto]=="2")
 				{
-					$sqlr="update almgrupoinv SET nombre='$_POST[nombre]',estado='$_POST[estado]',concepent='$_POST[concent]',conceptran='$_POST[concentran]' WHERE codigo='$_POST[codigo]'";
+					$sqlr="update almgrupoinv SET nombre='$_POST[nombre]',estado='$_POST[estado]',concepent='$_POST[concent]',conceptran='$_POST[concentran]' WHERE codigo='$_POST[codigo]'";echo $sqlr;
 					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";}	
 					else {echo"<script>despliegamodalm('visible','3','Se ha Actualizado el Articulo con Exito');</script>";}
 				}

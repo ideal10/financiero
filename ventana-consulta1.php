@@ -1,12 +1,15 @@
-<?php //V 1000 12/12/16 ?> 
 <?php 
-require "comun.inc";
-require"funciones.inc";
-//require "encrip.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require 'comun.inc';
+	require 'funciones.inc';
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<?php require "head.php"; ?>
+		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 	</head>
 	<body style="overflow:hidden"></br></br>
 		<table id='ventanamensaje1' class='inicio'>

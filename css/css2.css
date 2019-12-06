@@ -28,7 +28,7 @@ body {
 	background:linear-gradient(#99bbcc, #B6CEDA);
 	/* height:99% ;*/
 	background-repeat:no-repeat;
-   	font-family: Verdana, Geneva, Arial, Helvetica, sans-serif;
+   	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
    	scrollbar-arrow-color: white;
 	scrollbar-base-color: white;
 	scrollbar-dark-shadow-color: #000080;
@@ -188,7 +188,7 @@ border: 1px solid #000; /*border color*/
 padding: .5em 2ex;
 }
 table{
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:13px;
 background-color:transparent;
 width:100%;
@@ -205,7 +205,11 @@ padding-left:1px;
     -webkit-border-radius: 5px;
 	border-radius: 5px;*/
  }
-option {font-family: verdana; font-size: 10px; color: 333;
+option 
+{
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; 
+	font-size: 10px; 
+	color: 333;
 }
 option{
 	background-color:#eee;
@@ -213,39 +217,27 @@ option{
 	}
 option.uno {background-color: #CCC}
 option.dos {background-color: #666}
-SELECT:focus{
+SELECT:focus
+{
 	font-size:11px;
-    font-family: Arial, helvetica;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
-    outline:none;
-    transition: all 0.75s ease-in-out;
-    -webkit-transition: all 0.75s ease-in-out;
-    -moz-transition: all 0.75s ease-in-out;
-    border-radius:3px;
-    -webkit-border-radius:3px;
-    -moz-border-radius:3px;
-    border:1px solid rgba(0,0,0, 0.2);
-    color:222;
-    background-color:#9CF;
-    padding: 3px;
-	height:20px;
+	outline:none;
+	border-radius:3px;
+	border:1px solid rgba(0,0,0, 0.2);
+	color:222;
+	background-color:#9CF;
 }
-SELECT{
+SELECT
+{
 	font-size:11px;
-    font-family: Arial, helvetica;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
-    outline:none;
-    transition: all 0.75s ease-in-out;
-    -webkit-transition: all 0.75s ease-in-out;
-    -moz-transition: all 0.75s ease-in-out;
-    border-radius:3px;
-    -webkit-border-radius:3px;
-    -moz-border-radius:3px;
-    border:1px solid rgba(0,0,0, 0.2);
-    color:222;
-    background-color:#B2BFD9;
-    padding: 3px;
-	height:20px;
+	outline:none;
+	border-radius:3px;
+	border:1px solid rgba(0,0,0, 0.2);
+	color:222;
+	background-color:#B2BFD9;
 }
 .ejemplo {margin-left:5px;width: 99%; background-color:#CC0; color:#003; font-weight:bold; font-size:9px;}
 .opaco {filter: alpha(opacity=50); opacity: .5}
@@ -257,7 +249,7 @@ SELECT{
 /*h1 {position: relative} y h1 span {position absolute}*/
 
 h1 {
-	font-family: "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   position: relative;
   color: #CCC;
 }
@@ -277,7 +269,7 @@ filter: progid:DXImageTransform.Microsoft.AlphaImageLoader(src=’../imagenes/bl
 }
 /*****/
 .saludo1{
-font-family:tahoma;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:11px;
 background-color: #efF;
 font-weight:bold;
@@ -293,7 +285,7 @@ height:23.5px;
 border-radius: 1px;
 }
 .saludo2{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#eee;
 font-weight:normal;
@@ -309,7 +301,7 @@ border-radius: 2px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .saludo3{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:10px;
 background-color:#ffffff;
 font-weight:normal;
@@ -325,7 +317,7 @@ border-radius: 2px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .saludot{
-font-family:tahoma;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#FFF;
 font-weight:bold;
@@ -354,7 +346,7 @@ height:23.5px;
 border-radius: 1px;
 }
 .saludo1a{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color: #efF;
 font-weight:normal;
@@ -387,7 +379,7 @@ border-radius: 2px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .saludo12{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#fff111;
 font-weight:normal;
@@ -403,7 +395,7 @@ border-radius: 2px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .zebra1{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#ffffff;
 font-weight:normal;
@@ -419,7 +411,7 @@ border-radius: 2px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .zebra1s{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color: #eee;
 font-weight:normal;
@@ -432,7 +424,7 @@ height:23.5px;
 border-radius: 1px;
 }
 .zebra2{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#eee;
 font-weight:normal;
@@ -448,7 +440,7 @@ border-radius: 1px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .zebra2s{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#fff;
 font-weight:normal;
@@ -464,7 +456,7 @@ border-radius: 2px;
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .zebra11{
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:9px;
 	background-color:#ffffff;
 	font-weight:normal;
@@ -480,7 +472,7 @@ background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .zebra22{
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:9px;
 	background-color:#E0E0E0 ;
 	font-weight:normal;
@@ -496,7 +488,7 @@ background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
 }
 .tablaprin{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:14px;
 background-color:transparent;
 width:30%;
@@ -511,7 +503,7 @@ padding-left:18px;
 .celactiva
 {
 	background-color:#39FFA5;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	color:#222;
 	height:30px;
@@ -531,7 +523,7 @@ padding-left:18px;
 .titulos3
 {
 	background-color:#9DF;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	color:#222;
 	height:30px;
@@ -551,7 +543,7 @@ padding-left:18px;
 
 .titulos2{
 background-color:#9DF;
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-weight:bold;
 color:#222;
 height:20px;
@@ -561,14 +553,13 @@ padding-left:3px;
 }
 .titulos
 {
-	/* text-align:justify; */
 	background-color:#39C;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
-	font-size:11px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:16px;
 	font-weight:bold;
-	color:#fff;
+	color: white;
 	height:24px;
-	padding-left:2px;
+	padding: 2px 0px 2px 10px;
 }
 .menuskin{
 position:absolute;
@@ -604,18 +595,18 @@ color:#FFF;
 }
 #fila1{background-color:#eee;
 color:222;
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 }
 
 #fila2{background-color:#fff;
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 color:222;
 }
 input{
 	font-size:12px;
-	font-family: Arial, helvetica;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	outline:none;
 	transition: all 0.75s ease-in-out;
 	-webkit-transition: all 0.75s ease-in-out;
@@ -674,7 +665,7 @@ input[type='date']  {
 }
 
 input[type="submit" ]{
-	font-family: Tahoma, Verdana, Arial;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	font-size: 13px;
 	background-color:#003366;
@@ -694,7 +685,7 @@ input[type="submit" ]{
 	height:30px;
 }
 input:active[type="submit" ]{
-	font-family: Tahoma, Verdana, Arial;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	font-size: 13px;
 	background-color:#003366;
@@ -715,7 +706,7 @@ input:active[type="submit" ]{
 }
 input[type="button"]{
 	cursor:hand;
-	font-family: Tahoma, Verdana, Arial;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	font-size: 13px;
 	background-color:#003366;
@@ -747,7 +738,7 @@ input:hover[type="button"]{
 }
 input:active[type="button"]{
 	cursor:hand;
-	font-family: Tahoma, Verdana, Arial;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	font-size: 13px;
 	background-color:#003366;
@@ -803,7 +794,7 @@ input[type=range]:focus::-ms-fill-upper {
 
 .tablaprin2{
 	width:90%;
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:14px;
 background-color:transparent;
 /*width:30%;*/
@@ -911,7 +902,7 @@ background-image: linear-gradient( #ccc,#fff);*/
 	   border:#eeeeee 2px outset;
 }
 .inicio{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color:#fff;
 width:99.8%;
@@ -937,7 +928,7 @@ padding-right:1px;
 }
 
 .iniciop{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:11px;
 background-color:#eee;
 width:35%;
@@ -966,7 +957,7 @@ padding-right:1px;
 	border: 1px solid #558254;
 	box-shadow: 5px 10px 7px rgba(0,0,0,0.5);
 	border-radius: 20px;
-	font-family: Verdana;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size: 10px;
 	z-index:30;
 }
@@ -990,7 +981,7 @@ padding-right:1px;
 	text-align: center;
 }
 .fc_wk {
-	font-family: Verdana;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size: 10px;
 	text-align: center;
 	font-weight: bold;
@@ -1014,7 +1005,7 @@ padding-right:1px;
 	background: linear-gradient(#00CCFF, #00B0ED 70%, #00CCFF);
 	/*background: radial-gradient(#00B0ED 10%,#00CCFF 70%);*/
 	background-repeat:no-repeat;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
 	font-weight:bold;
 	color:#FFFFFF;
@@ -1029,7 +1020,7 @@ padding-right:1px;
 	text-align:center;
 	background: radial-gradient(#02CB44 10%,#53FFC1 70%);
 	background-repeat:no-repeat;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
 	font-weight:bold;
 	color:#000000;
@@ -1044,7 +1035,7 @@ padding-right:1px;
 	text-align:center;
 	background: linear-gradient(#00E56F, #00C529 70%, #00E56F);
 	background-repeat:no-repeat;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
 	font-weight:bold;
 	color:#FFFFFF;
@@ -1059,7 +1050,7 @@ padding-right:1px;
 	text-align:center;
 	background: radial-gradient(#02CB44 10%,#53FFC1 70%);
 	background-repeat:no-repeat;
-	font-family:Verdana, Arial, Helvetica, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
 	font-weight:bold;
 	color:#000000;
@@ -1311,7 +1302,7 @@ box-shadow: 0 0 5px #aaa;
     border-right: 1px solid #aaa;
     color: #fff;
     display: block;
-    font-family:Verdana, Geneva, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 12px;
     font-weight:normal;
     line-height: 20px;
@@ -1410,7 +1401,7 @@ ul.ws_css_cb_menum li a:hover {
 /*fin submenu prubeas*/
 
   .cinta{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 /*background-color:transparent;*/
 background-color:#eee;
@@ -1633,7 +1624,7 @@ img.valign {
 }
 
 .cssdeta{
-font-family:Verdana, Arial, Helvetica, sans-serif;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 font-size:12px;
 background-color: #2EFEC8;
 color:#000000;
@@ -1797,7 +1788,7 @@ height:10px;
 	-webkit-transition:0.1s;
 	background-color:#26ABD7;
 	border:1px solid #0099CC;
-	font-family:Verdana, Geneva, sans-serif;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	color:#FFF;
 	display:block;

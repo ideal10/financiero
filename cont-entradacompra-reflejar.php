@@ -526,8 +526,7 @@ if($_POST[oculto]=='2')
 		$p3=substr($_POST[fecha],6,4);
 		$fechaf=$p3."-".$p2."-".$p1;	*/
 		$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
-		if($bloq>=1)
-		{
+		
 			//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 			//***busca el consecutivo del comprobante contable
 			if ($_POST[estadoc]=='ANULADO')
@@ -565,13 +564,13 @@ if($_POST[oculto]=='2')
                     $ginv = substr($_POST[codart][$x], 0, 4);
                     $sql="SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='".$ginv."' AND T2.fechainicial<'".$fechaf."' ORDER BY T2.fechainicial DESC LIMIT 1";
                     $row = view($sql);
-                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('54 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','".$_POST[valtotal][$x]."','0',1,'$_POST[anioact]','54','$_POST[idcomp]')";
+                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('54 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','".$_POST[valtotal][$x]."','0',1,'$_POST[anioact]','54','$_POST[idcomp]','".$_POST[codart][$x]."','".$_POST[cantidad][$x]."')";
                     view($sql);
 
                     //COMPROBANTE CREDITO
                     $sql="SELECT T1.cuenta,T1.codigo FROM conceptoscontables_det T1 WHERE T1.estado='S' AND T1.modulo='5' AND T1.tipo='AT' AND T1.cc='".$row[0][cc]."' AND T1.fechainicial=(SELECT MAX(T2.fechainicial) FROM conceptoscontables_det T2 WHERE T2.codigo=T1.codigo AND T2.estado='S' AND T2.modulo='5' AND T2.tipo='AT' AND T2.cc='".$row[0][cc]."' AND fechainicial<='$fechaf')";
 					$row = view($sql);
-                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('54 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','0','".$_POST[valtotal][$x]."',1,'$_POST[anioact]','54','$_POST[idcomp]')";
+                    $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('54 $_POST[idcomp]','".$row[0][cuenta]."','".$_POST[tercero]."','".$row[0][cc]."','$_POST[concepto]','0','".$_POST[valtotal][$x]."',1,'$_POST[anioact]','54','$_POST[idcomp]','".$_POST[codart][$x]."','".$_POST[cantidad][$x]."')";
                     view($sql);
 							
                     
@@ -587,7 +586,7 @@ if($_POST[oculto]=='2')
 				</script>
 				<?php 
 			}	  
-		} 
+		
 	}
 	else
 	{
