@@ -45,7 +45,7 @@ while($row=mysql_fetch_row($res))
     $this->SetFont('Arial','B',10);
 	$this->SetY(25);
     $this->Cell(54);
-	$this->Cell(200,5,'PERIODO: '.$_POST[periodonom1].'   VIGENCIA:'.$_SESSION[vigencia],0,0,'C');
+	$this->Cell(200,5,'PERIODO: '.$_POST[periodonom1].'   Vigencia:'.$_POST[anioV],0,0,'C');
 	$this->SetY(31);
     $this->Cell(54);
 	$this->Cell(200,5,'ORDENADO POR: '.$_POST[orden],0,0,'C');
@@ -127,10 +127,10 @@ switch($_POST[orden])
 	{$pdf->SetFillColor(245,245,245);
 	}	
    // $pdf->Cell(15,4,''.$_POST[fechas][$con],0,0,'L',1);//descrip
-    $pdf->Cell(55,4,substr(''.$_POST[tipocomps][$con].'-'.$_POST[ncomps][$con],0,50),0,0,'L',1);//descrip
-	$pdf->Cell(70,4,$_POST[terceros][$con].' '.$_POST[nterceros][$con],0,0,'L',1);//descrip
+    $pdf->Cell(65,4,substr(''.$_POST[tipocomps][$con].'-'.$_POST[ncomps][$con],0,50),0,0,'L',1);//descrip
+	$pdf->Cell(65,4,$_POST[terceros][$con].' '.$_POST[nterceros][$con],0,0,'L',1);//descrip
 	$pdf->Cell(8,4,''.$_POST[ccs][$con],0,0,'R',1);//descrip
-    $pdf->Cell(50,4,$_POST[cuentas][$con].' '.$_POST[ncuentas][$con],0,0,'L',1);//descrip
+    $pdf->Cell(45,4,$_POST[cuentas][$con].' '.$_POST[ncuentas][$con],0,0,'L',1);//descrip
     $pdf->Cell(35,4,''.substr($_POST[detalles][$con],0,40),0,0,'L',1);//descrip
     $pdf->Cell(20,4,''.number_format($_POST[debitos][$con],2),0,0,'R',1);//descrip
   $pdf->Cell(20,4,''.number_format($_POST[creditos][$con],2),0,0,'R',1);
