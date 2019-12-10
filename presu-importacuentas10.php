@@ -1,10 +1,17 @@
 <?php
+	/**
+	 * Vista Presupuesto para importación de cuentas
+	 * Se importa librerias con funciones estandares
+	 */
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
 	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
 
+	/**
+	 * Condicional para cargue de información del EXCEL a la variable $_POST
+	 */
 	if(@$_POST['import']==1){
 		$_POST['cuenta']=array();
 		$_POST['nombre']=array();
@@ -20,10 +27,7 @@
 			$archivo = @$_FILES['archivotexto']['name'];
 			$archivoF = "$archivo";
 			if(move_uploaded_file($_FILES['archivotexto']['tmp_name'],$archivoF))
-			{
-				//echo "El archivo se subio correctamente ";
 				$subio=1;
-			}
 		}
 
 		require_once 'PHPExcel/Classes/PHPExcel.php';
@@ -147,9 +151,9 @@
                         <label class="etiqueta-gb py-1">Entidad:</label>
                     </div>
                     <div class="col-md-1 col-sm-1 col-1 px-1">
-                        <select class="form-control" name="entidades" id="entidades" onchange="cambioentidad(this)">
-                            <option value="1" <?php if($_POST["entidades"]=="1"){echo "selected"; }?>>Interna</option>
-                            <option value="2" <?php if($_POST["entidades"]=="2"){echo "selected"; }?>>Externa</option>
+                        <select class="form-control" name="entidades" id="entidades">
+                            <option value="1" <?php if($_POST['entidades']=="1"){echo "selected"; }?>>Interna</option>
+                            <option value="2" <?php if($_POST['entidades']=="2"){echo "selected"; }?>>Externa</option>
                         </select>
                     </div>
                     <div class="col-md-1 col-sm-1 col-1 mx-0 px-1">
@@ -158,12 +162,13 @@
                         </label>
                     </div>
                     <div class="col-md-3 col-sm-3 col-3 px-1">
-                        <input class="pb-4" type="file" name="archivotexto" id="archivotexto" style="width:100%;">
+                        <input class="pb-4" type="file" name="archivotexto" id="archivotexto" style="width:100%;"
+                            accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
                     </div>
                     <div class="col-md-1 col sm-1 col-1 px-1">
                         <label class="etiqueta-gb py-1">Fecha:</label>
                     </div>
-                    <div class="col-md-3 col-sm-3 col-3 px-0">
+                    <div class="col-md-3 col-sm-3 col-2 px-0">
                         <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>"
                             class="form-control imput--fecha" aria-describedby="basic-addon1"
                             onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
@@ -179,9 +184,9 @@
                             Cargar
                         </button>
                         <button type="button" class="btn btn-primary" onClick="protocoloimport()" data-toggle="tooltip"
-                            data-placement="bottom" title="Formato de Importacion">
+                            data-placement="bottom" title="Descarga Formato de Importacion">
                             <i class="fas fa-download"></i>
-                            Descargar
+                            Formato
                         </button>
                         <input type="hidden" name="import" id="import" value="<?php echo $_POST['import'] ?>">
                     </div>
@@ -205,6 +210,9 @@
                     </thead>
                     <tbody>
                         <?php
+							/**
+							 * Condicional para cargar de la información en inputs y en la tabla de visualización
+							 */
 							if(@$_POST['import']==1){
 								echo "
 								<script>
@@ -250,6 +258,11 @@
 </body>
 
 <script>
+/**@abstract
+ * Funciones de carga automatica
+ * Declaración del tooltip
+ * Evento de escucha al cambio asignado [id = #archivotexto]
+ */
 $(function() {
     $('[data-toggle="tooltip"]').tooltip();
     $('#archivotexto').change(function(e) {
@@ -258,6 +271,9 @@ $(function() {
     });
 });
 
+/**@abstract
+ * Despliega ventana emergente heredada
+ */
 function despliegamodalm(_valor, _tip, mensa, pregunta) {
     document.getElementById("bgventanamodalm").style.visibility = _valor;
 
@@ -283,6 +299,9 @@ function despliegamodalm(_valor, _tip, mensa, pregunta) {
     }
 }
 
+/**@abstract
+ * Función para descargar formato de importación de cuentas
+ */
 function protocoloimport() {
     document.form2.action = "presu-cuentas-import10.php";
     document.form2.target = "_BLANK";
@@ -291,14 +310,11 @@ function protocoloimport() {
     document.form2.target = "";
 }
 
+/**@abstract
+ * Función para carga de formato de importación de cuentas
+ */
 function cargar() {
     document.form2.import.value = 1;
-    document.form2.submit();
-}
-
-function cambioentidad(element) {
-    var valor = element.value;
-    document.form2.entidades.value = valor;
     document.form2.submit();
 }
 </script>

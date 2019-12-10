@@ -1,3 +1,10 @@
+/**
+ * Función para guardar los datos desde archivo excel y cargados en la tabla.
+ * Se realiza validación si existe la fecha.
+ * Se realiza validación si existe información en el parámetro cuentas.
+ * Se utiliza librería SweetAlert de confirmación.
+ * Se envía información a través de Ajax método post a la función PHP y este a su vez al controlador.
+ */
 function guardar() {
     if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == undefined)
         swal("IDEAL 10", "Falta seleccionar fecha", "error", "ffff");
@@ -6,26 +13,24 @@ function guardar() {
     else {
 		var arrayData = {};
 		arrayData['proceso'] = 'PPTOCUENTAS_GUARDAR';
-        arrayData['entidades'] = $('#entidades').val();
+        arrayData['entidad'] = ($('#entidades').val() == 1)? 'interna':($('#entidades').val() == 2)?'externa': '';
         arrayData['fecha'] = $('#fc_1198971545').val();
         arrayData['cuenta'] = inputsValues($('input[name="cuenta[]"]'));
         arrayData['nombre'] = inputsValues($('input[name="nombre[]"]'));
-        arrayData['tipo'] = inputsValues($('input[name="tipo[]"]'));
+		arrayData['tipo'] = inputsValues($('input[name="tipo[]"]'));
+		arrayData['regalias'] = inputsValues($('input[name="regalias[]"]'));
         arrayData['clasificacion'] = inputsValues($('input[name="clasificacion[]"]'));
         arrayData['causacion'] = inputsValues($('input[name="causacion[]"]'));
         arrayData['fuente'] = inputsValues($('input[name="fuente[]"]'));
-        arrayData['posicion'] = inputsValues($('input[name="posicion[]"]'));
+		arrayData['posicion'] = inputsValues($('input[name="posicion[]"]'));
 
 		swal({ title: "¿Estas Seguro de Guardar?",
     		text: "Se importara un nuevo plan de cuentas!",
     		type: "warning",
     		showCancelButton: true,
-			confirmButtonColor: '#59B7E4',
-			cancelButtonColor: '#D64423',
 			confirmButtonText: 'Si, Estoy Seguro!',
 			cancelButtonText: "No, Cancelar!",
-			closeOnConfirm: false,
-			closeOnCancel: false },
+			closeOnCancel: true },
 			function(isConfirm){
 				if (isConfirm)
 				$.ajax({
@@ -33,21 +38,27 @@ function guardar() {
 					type: 'POST',
 					url: 'FunctionsAux/presu-funciones10.php',
 					success: function (response) {
-						console.log(response)
-						/*if(response=="ERROR")
-							swal("SPID","No Se ha Creado el Activo en Construccion", "error","ffff");
-						else
-							swal("SPID","Se ha Creado el Activo en Construccion No "+response,"success","mUY BIEN");
-							*/
+						if(response == 0)
+							swal("IDEAL10","Transacción exitosa, importación de cuentas completada.","success","Excelente");
+						else if( response == 1)
+							swal("IDEAL10","Transacción exitosa, se encontraron cuentas ya importadas.","warning","Excelente");
+						else{
+							console.log(response);
+							swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
+						}
 					}
 				});
-				else
-					swal("Cancelado", "Continua modificando la informacion del activo en construccion :)", "success");
 			}
 		);
 	}
 }
 
+/**
+ * Función para obtener la propiedad value de un elemento Input HTML.
+ * Retorna un array con los valores
+ * @param {HTMLInputElement} elements
+ * @return {Array}
+ */
 function inputsValues(elements) {
     var data = [];
     for (let i = 0; i < elements.length; i++)
@@ -55,10 +66,19 @@ function inputsValues(elements) {
     return data;
 }
 
+/**
+ * Función para validar la existencia de valores en los elementos Input HTML.
+ * Retorna un boolean falso si existe un valor no valido.
+ * @param {HTMLInputElement} elements
+ * @return {boolean}
+ */
+
 function validateValues(elements) {
+	if(elements.length == 0 || elements ==  null || elements == undefined) return false;
     var filtered = elements.filter(function(i) {
-        var reg = /\s/;
-        return reg.test(elements[i].value) ? null : elements[i];
-    });
+		var reg = /\s/;
+		return !reg.test(elements[i].value) && elements[i].value != null &&
+		elements[i].value != undefined && elements[i].value != "" ? elements[i] : null;
+	});
     return elements.length == filtered.length ? true : false;
 }
