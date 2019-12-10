@@ -415,6 +415,17 @@ $ejecucionxcuenta[2]=$totentReduccion;
 
 				}
 				}
+		$queryEgresoCAjaMenor = "SELECT EC.id, SUM(ECD.valor) FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id = ECD.id_egreso AND EC.vigencia=$vigencia AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' 	AND EC.estado='S' GROUP BY EC.id";
+		$result=mysql_query($queryEgresoCAjaMenor, $linkbd);
+		if(mysql_num_rows($result)!=0)
+		{
+			$salida=0.0;
+			while($row=mysql_fetch_array($result))
+			{
+				$totalCxPEnt+=$row[1];
+				$totalEgresoEnt+=$row[1];
+			}
+		}
 
 		for ($i=0; $i <sizeof($arregloRP); $i++) {
 				$queryTraslados="SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
