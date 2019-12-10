@@ -210,23 +210,7 @@
 								 
 								$totsaldo=generaSaldoRPxcuenta($_POST[rp],$_POST[rubros],$_POST[vigencia]);
 								//echo "saldo".$totsaldo;
-								if($totsaldo>=$_POST[valor])
-								{
-		 						$_POST[dccs][]=$_POST[cc];
-								$_POST[ddocban][]=$_POST[numero];			 
-								$_POST[dbancos][]=$_POST[banco];		 
-								$_POST[dnbancos][]=$_POST[nbanco];	
-								$_POST[dgbancarios][]=$_POST[gastobancario];		
-								$_POST[dngbancarios][]=$_POST[ngastobancario];				  
-								$_POST[dcbs][]=$_POST[cb];
-								$_POST[dcts][]=$_POST[ct];
-								$_POST[dvalores][]=$_POST[valor];
-								$_POST[drps][]=$_POST[rp];
-								$_POST[drubros][]=$_POST[rubros];
-								$_POST[agregadet]=0;
-		 						
-								}
-								else
+								if($_POST[rp]!='' && $totsaldo<=$_POST[valor])
 								{
 									?>
 									<script>
@@ -234,6 +218,21 @@
 									swal('SPID','El valor del rubro excede el saldo disponiblle','error');
 									</script>
 									<?php
+								}
+								else
+								{
+									$_POST[dccs][]=$_POST[cc];
+									$_POST[ddocban][]=$_POST[numero];			 
+									$_POST[dbancos][]=$_POST[banco];		 
+									$_POST[dnbancos][]=$_POST[nbanco];	
+									$_POST[dgbancarios][]=$_POST[gastobancario];		
+									$_POST[dngbancarios][]=$_POST[ngastobancario];				  
+									$_POST[dcbs][]=$_POST[cb];
+									$_POST[dcts][]=$_POST[ct];
+									$_POST[dvalores][]=$_POST[valor];
+									$_POST[drps][]=$_POST[rp];
+									$_POST[drubros][]=$_POST[rubros];
+									$_POST[agregadet]=0;
 								}
 		  					}
 		  					$_POST[totalc]=0;
