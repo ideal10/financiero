@@ -62,14 +62,14 @@ $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('G2', 'Fuente');
 
 //----Datos para validación----
-$arrayType=Array("ingresos,gastos,deuda");
-$arrayClassification=Array("Mayor,Auxiliar");
+$arrayType=Array("Mayor,Auxiliar");
+$arrayClassification=Array("ingresos,funcionamiento,inversion,deuda");
 $arrayRoyalties=Array("S,N");
 $arrayCausation=Array("S,N");
 $row=2;
-//$objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
-for ($i=0; $i < 100; $i++) {
-	//$objPHPExcel->getActiveSheet()->getStyle("'A".($row+1).":G".($row+1)."'")->applyFromArray($borders);
+
+//----Asignación de validación----
+for ($i=0; $i < 600; $i++) {
 	$objValidationType = $objPHPExcel->getActiveSheet()->getCell('C'.($row+1))->getDataValidation();
 	$objValidationType->setType( PHPExcel_Cell_DataValidation::TYPE_LIST);
 	$objValidationType->setErrorStyle( PHPExcel_Cell_DataValidation::STYLE_INFORMATION);

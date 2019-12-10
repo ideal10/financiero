@@ -181,11 +181,11 @@ body.stop-scrolling {
     .sweet-alert button.cancel {
       /* background-color: #D0D0D0;  */
       background-color: #c8c8c8;
-      
+
     }
       .sweet-alert button.cancel:hover {
         /* background-color: #c8c8c8;  */
-        background-color: #F8D486; 
+        background-color: #F8D486;
       }
       .sweet-alert button.cancel:active {
         background-color: #b6b6b6; }
@@ -196,7 +196,9 @@ body.stop-scrolling {
   .sweet-alert[data-has-cancel-button=false] button {
     box-shadow: none !important; }
   .sweet-alert[data-has-confirm-button=false][data-has-cancel-button=false] {
-    padding-bottom: 40px; }
+	padding-bottom: 40px; }
+  .sweet-alert .sa-button-container{
+	display: inline-flex; }
   .sweet-alert .sa-icon {
     width: 80px;
     height: 80px;
@@ -349,7 +351,7 @@ body.stop-scrolling {
       border-radius: 0;
       border: none;
       background-position: center center;
-      background-repeat: no-repeat; }
+	  background-repeat: no-repeat; }
 
 /*
  * Animations
