@@ -815,7 +815,7 @@
 					$cuentaGuion = strpos($cuenta,'-');
 					if($cuenta=="01-A.1"){$cuenta=$cuenta.".";}
 					if($cuenta=="01-A.1.1"){$cuenta=$cuenta.".";}
-					if($cuenta=="4.1"){$cuenta=$cuenta.".";}
+					//if($cuenta=="4.1"){$cuenta=$cuenta.".";}
 					if(($numcuenta==1 || $numcuenta==2) && cantidadCuentas($cuenta)>0)
 					{
 						$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '%-$cuenta.%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
@@ -824,7 +824,7 @@
 					{
 						if($cuentaPunto==1 && $cuentaGuion==false)
 						{
-							$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta.%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
+							$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta.%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";echo $sql."<br>";
 						}
 						else
 						{
