@@ -1359,12 +1359,8 @@ function buscacuentacont($cuenta)
 }
 function buscacuenta($cuenta)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
 	$co=0;
+	$conexion=conectar_v7();
 	$sqlr="select * from cuentas where cuenta='$cuenta' and tipo='Auxiliar'";
 	$res=mysql_query($sqlr,$conexion);
 	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
@@ -1531,13 +1527,9 @@ function buscaNombreCuenta($cuenta,$vigencia)
 //***** busca cuentas presupuestales
 function buscacuentapres($cuenta,$tipo)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
 	$co=0;
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+	$conexion=conectar_v7();
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
   	 $criterio=" and (vigencia=$vigusu or vigenciaf=$vigusu)";
    $sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
 // echo $sqlr." fff";
@@ -1620,8 +1612,8 @@ function existecuentain($cuenta)
 }
 function existecuentain2($cuenta,$vigusu)
 {
-	$conexion = conectar_v7();
 	$co=0;
+	$conexion = conectar_v7();
 	$sqlr="select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
 	$res=mysqli_query($conexion,$sqlr);
 	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
