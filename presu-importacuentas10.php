@@ -107,7 +107,7 @@
                     <a href="presu-importacuentas10.php" class="mgbt">
                         <img src="imagenes/add.png" title="Nuevo" />
                     </a>
-                    <a href="#" onClick="guardar()" class="mgbt">
+                    <a href="#" onClick="guardarImportaCuentas()" class="mgbt">
                         <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
                     <a class="mgbt">

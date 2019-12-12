@@ -5,7 +5,7 @@
  * Se utiliza librería SweetAlert de confirmación.
  * Se envía información a través de Ajax método post a la función PHP y este a su vez al controlador.
  */
-function guardar() {
+function guardarImportaCuentas() {
     if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == undefined)
         swal("IDEAL 10", "Falta seleccionar fecha", "error", "ffff");
     else if (!validateValues($('input[name="cuenta[]"]')))
@@ -81,4 +81,77 @@ function validateValues(elements) {
 		elements[i].value != undefined && elements[i].value != "" ? elements[i] : null;
 	});
     return elements.length == filtered.length ? true : false;
+}
+
+function buscarAcuerdos(numeroAcuerdo, tipoActo){
+	if (numeroAcuerdo != '' && numeroAcuerdo != null) {
+		var arrayData = {};
+		arrayData['proceso'] = 'PPTOACUERDOS_BUSCAR';
+		arrayData['numero'] = numeroAcuerdo;
+		arrayData['tipo_acto_adm'] = tipoActo;
+		arrayData['vigencia'] = new Date().getFullYear();
+		$.ajax({
+			data: arrayData,
+			type: 'POST',
+			url: 'FunctionsAux/presu-funciones10.php',
+			success: function (response) {
+				arrayResult = JSON.parse(response);
+				if (arrayResult.length > 0)
+					swal("IDEAL10","Acto administrativo ya existente.","warning","Excelente");
+			}
+		});
+	}
+}
+
+function guardarAcuerdos() {
+	if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == null)
+		swal("IDEAL 10", "Falta seleccionar fecha.", "error", "ffff");
+	else if ($('#numero').val() == "" || $('#numero').val() == null || $('#acuerdo').val() == "" || $('#acuerdo').val() == null)
+		swal("IDEAL 10", "Falta información del acuerdo.", "error", "ffff");
+	else {
+		var arrayData = {};
+		arrayData['proceso'] = 'PPTOACUERDOS_GUARDAR';
+		arrayData['tipo_acto_adm'] = $('#tipo_acto_adm').val();
+		arrayData['consecutivo'] = $('#numero').val();
+		arrayData['acuerdo'] = $('#acuerdo').val();
+		arrayData['fecha'] = $('#fc_1198971545').val();
+		arrayData['estado'] = 'S';
+		arrayData['tipo'] = $('#tipo_acuerdo').val();
+
+		if ($('#tipo_acuerdo').val() == 'I') {
+			arrayData['valor_inicial'] = $('#valor_inicial').val();
+			arrayData['valor_adicion'] = 0;
+			arrayData['valor_reduccion'] = 0;
+			arrayData['valor_traslado'] = 0;
+		} else {
+			arrayData['valor_inicial'] = 0;
+			arrayData['valor_adicion'] = $('#valor_adicion').val();
+			arrayData['valor_reduccion'] = $('#valor_reduccion').val();
+			arrayData['valor_traslado'] = $('#valor_traslado').val();
+		}
+
+		swal({ title: "¿Estas Seguro de Guardar?",
+    		text: "Se importara un nuevo plan de cuentas!",
+    		type: "warning",
+    		showCancelButton: true,
+			confirmButtonText: 'Si, Estoy Seguro!',
+			cancelButtonText: "No, Cancelar!",
+			closeOnCancel: true },
+			function (isConfirm) {
+				if (isConfirm)
+				$.ajax({
+					data: arrayData,
+					type: 'POST',
+					url: 'FunctionsAux/presu-funciones10.php',
+					success: function (response) {
+						console.log(response)
+						if(response == 0)
+							swal("IDEAL10","Transacción exitosa, importación de cuentas completada.","success","Excelente");
+						else
+							swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
+					}
+				});
+			}
+		);
+	}
 }
