@@ -16,6 +16,7 @@
 		<title>:: Spid - Tesoreria</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
@@ -75,12 +76,14 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="teso-buscarecaudos.php">
+			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
 				if(@$_POST['oculto']=="")
 				{
 					$_POST['numres']=10;
 					$_POST['numpos']=0;
 					$_POST['nummul']=0;
+					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
 			?>
 			<table  class="inicio" style="width:99.7%">
@@ -196,6 +199,7 @@
 							$iter2=$aux;
 						}
 						fclose($Descriptor1);
+						echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
 				?>
 			</div>
