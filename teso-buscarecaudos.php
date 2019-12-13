@@ -66,7 +66,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><a onClick="location.href='teso-recaudos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>  <a class="mgbt1"><img src="imagenes/guardad.png"/></a>  <a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>  <a class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>  <a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a></</td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-recaudos.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="document.form2.submit();"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/><img src="imagenes/excel.png" title="Excel"  onclick="crearexcel()" class="mgbt"/></td>
 			</tr>
 		</table>	
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -92,15 +92,15 @@
 					<td style="width:7%"><label class="boton02" onClick="location.href='teso-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:3.6cm;">Numero Liquidaci&oacute;n:</td>
+					<td class="tamano01" style="width:3.6cm;">Numero Liquidaci&oacute;n:</td>
 					<td style="width:10%;"><input type="search" name="numero" id="numero" value="<?php echo @$_POST['numero'];?>" style="width:100%;"/></td>
-					<td class="saludo1" style="width:3.6cm;">Concepto Liquidaci&oacute;n:</td>
+					<td class="tamano01" style="width:3.6cm;">Concepto Liquidaci&oacute;n:</td>
 					<td colspan="2"><input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style="width:60%;"/></td>
 				</tr>
 				<tr>
-					<td class="saludo1">Fecha Inicial: </td>
+					<td class="tamano01">Fecha Inicial: </td>
 					<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo @$_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
-                    <td  class="saludo1" >Fecha Final: </td>
+                    <td  class="tamano01" >Fecha Final: </td>
                     <td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo @$_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
 					<td style="padding-bottom:1px"><em class="botonflecha" onClick="generabusqueda();limbusquedas()">Buscar</em></td>
 				</tr>
