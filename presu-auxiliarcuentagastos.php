@@ -683,6 +683,34 @@
 									"saldo" =>  $row[1] ); 
 						}
 					}
+				$queryEgresoCajaMenor = "SELECT EC.id, SUM(ECD.valor),EC.fecha FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id=ECD.id_egreso AND (EC.vigencia=$vigencia OR EC.vigencia=$_POST[valor2])AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' AND EC.estado='S' GROUP BY EC.id";
+				$result=mysql_query($queryEgresoCajaMenor, $linkbd);
+				if(mysql_num_rows($result)!=0)
+				{
+					$salida=0.0;
+					while($row=mysql_fetch_array($result))
+					{
+						echo "<tr class='$iter'>";
+						echo "<td>Egreso Caja Menor</td>";
+						echo "<td>$row[0]</td>";
+						echo "<td>$row[2]</td>";
+						echo "<td>Egreso Caja Menor</td>";
+						echo "<td>201</td>";
+						echo "<td style='text-align:right'>$".number_format($row[1],2,',','.')."</td>";
+						echo "<td style='text-align:right'>$".number_format(0,2,',','.')."</td>";
+						echo "<td style='text-align:right'>$".number_format($row[1],2,',','.')."</td>";
+						$totalCxPEnt+=$row[1];
+						$arregloFinal[]=@Array("tipocompro" => "Egreso Caja Menor",
+						"numcompro" => "$row[0]",
+						"fecha" =>  "$row[2]",
+						"detalle" => "Egreso Caja Menor",
+						"tipomov" => "201",
+						"entrada" => $row[1],
+						"salida" => "0",
+						"saldo" =>  $row[1] ); 
+					}
+				}
+
 				for ($i=0; $i <sizeof($arregloRP); $i++) { 
 							$queryTraslados="SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND (HNR.vigencia=$vigencia OR HNR.vigencia=$_POST[valor2]) AND NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
 							//echo $queryTraslados;
@@ -830,7 +858,34 @@
 							$totalEgresoEnt+=$row[1];
 						}
 					}
-			
+					
+					$queryEgresoCajaMenor = "SELECT EC.id, SUM(ECD.valor),EC.fecha FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id=ECD.id_egreso AND (EC.vigencia=$vigencia OR EC.vigencia=$_POST[valor2])AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' AND EC.estado='S' GROUP BY EC.id";
+					$result=mysql_query($queryEgresoCajaMenor, $linkbd);
+					if(mysql_num_rows($result)!=0)
+					{
+						$salida=0.0;
+						while($row=mysql_fetch_array($result))
+						{
+							echo "<tr class='$iter'>";
+							echo "<td>Egreso Caja Menor</td>";
+							echo "<td>$row[0]</td>";
+							echo "<td>$row[2]</td>";
+							echo "<td>Egreso Caja Menor</td>";
+							echo "<td>201</td>";
+							echo "<td style='text-align:right'>$".number_format($row[1],2,',','.')."</td>";
+							echo "<td style='text-align:right'>$".number_format(0,2,',','.')."</td>";
+							echo "<td style='text-align:right'>$".number_format($row[1],2,',','.')."</td>";
+							$totalCxPEnt+=$row[1];
+							$arregloFinal[]=@Array("tipocompro" => "Egreso Caja Menor",
+							"numcompro" => "$row[0]",
+							"fecha" =>  "$row[2]",
+							"detalle" => "Egreso Caja Menor",
+							"tipomov" => "201",
+							"entrada" => $row[1],
+							"salida" => "0",
+							"saldo" =>  $row[1] ); 
+						}
+					}
 						echo "<tr class='saludo1'>";
 				echo "<td colspan='3'></td><td><b>Subtotal Cuentas Pagos</b></td><td></td><td style='text-align:right'>$".number_format($totalEgresoEnt,2,',','.')."</td><td style='text-align:right'>$".number_format($totalEgresoSal,2,',','.')."</td><td style='text-align:right'>$".number_format($totalEgresoEnt-$totalEgresoSal,2,',','.')."</td>";
               echo "</tr>";
