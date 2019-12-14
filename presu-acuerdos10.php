@@ -1,4 +1,4 @@
-<?php
+<?php //IDEAL10 10/12/19 DD
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
@@ -6,14 +6,14 @@
 	date_default_timezone_set("America/Bogota");
 
 
-if(!$_POST['oculto'])
+if(!@$_POST['oculto'])
 {
 	$_POST['fecha']=date("d/m/Y");
-	$_POST['vigencia']=$vigencia;
-	$_POST['valoradicion']=0;
-	$_POST['valorreduccion']=0;
-	$_POST['valortraslados']=0;
-	$_POST['valor']=0;
+	$_POST['vigencia']=@$vigencia;
+	$_POST['valor_adicion']=0;
+	$_POST['valor_reduccion']=0;
+	$_POST['valor_traslados']=0;
+	$_POST['valor_inicial']=0;
 }
 ?>
 
@@ -37,12 +37,9 @@ if(!$_POST['oculto'])
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
     <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-    <script type="text/javascript" src="javaScript/funciones.js"></script>
-    <script type="text/javascript" src="css/funciones.js"></script>
     <script type="text/javascript" src="ajax/funcionesPresupuesto.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
-    <script type="text/javascript" src="bootstrap/js/bootstrap.bundle.min.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
     <?php titlepag();?>
@@ -65,7 +62,7 @@ if(!$_POST['oculto'])
                     <a href="#" onClick="guardarAcuerdos()" class="mgbt">
                         <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
-                    <a href="presu-buscaracuerdos.php" class="mgbt">
+                    <a href="presu-buscaracuerdos10.php" class="mgbt">
                         <img src="imagenes/busca.png" title="Buscar" />
                     </a>
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
@@ -100,7 +97,7 @@ if(!$_POST['oculto'])
                         </a>
                     </div>
                 </div>
-                <form class="mb-1" method="post" name="form2" onsubmit="return false;">
+                <form class="mb-1" method="post" onsubmit="return false;">
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Fecha:</label>
@@ -119,9 +116,9 @@ if(!$_POST['oculto'])
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <select class="form-control w-100" id="tipo_acto_adm">
-                                <option value="1" <?php if($_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
+                                <option value="1" <?php if(@$_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
                                     acuerdo</option>
-                                <option value="2" <?php if($_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
+                                <option value="2" <?php if(@$_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
                                     resolución</option>
                             </select>
                         </div>
@@ -130,7 +127,7 @@ if(!$_POST['oculto'])
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <input class="form-control w-100" type="text" id="numero"
-                                value="<?php echo $_POST['numero']?>">
+                                value="<?php echo @$_POST['numero']?>">
                         </div>
                     </div>
                     <div class="form-inline mb-1">
@@ -139,16 +136,16 @@ if(!$_POST['oculto'])
                         </div>
                         <div class="col-md-6 col-sm-6 col-6 px-0">
                             <input class="form-control w-100" type="text" id="acuerdo"
-                                value="<?php echo $_POST['acuerdo']?>">
+                                value="<?php echo @$_POST['acuerdo']?>">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Tipo acuerdo:</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <select class="form-control w-100" id="tipo_acuerdo">
-                                <option value="I" <?php if($_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>Inicial
+                                <option value="I" <?php if(@$_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>Inicial
                                 </option>
-                                <option value="M" <?php if($_POST['tipo_acuerdo']=="M"){echo "selected"; }?>>
+                                <option value="M" <?php if(@$_POST['tipo_acuerdo']=="M"){echo "selected"; }?>>
                                     Modificación</option>
                             </select>
                         </div>

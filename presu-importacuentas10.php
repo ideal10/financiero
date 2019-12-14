@@ -1,4 +1,4 @@
-<?php
+<?php //IDEAL10 06/12/19 DD
 	/**
 	 * Vista Presupuesto para importación de cuentas
 	 * Se importa librerias con funciones estandares

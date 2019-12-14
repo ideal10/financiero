@@ -30,7 +30,6 @@ class PptoAcuerdosController{
 		$almPptoAcuerdos -> valoradicion = $datos['valor_adicion'];
 		$almPptoAcuerdos -> valorreduccion = $datos['valor_reduccion'];
 		$almPptoAcuerdos -> valortraslado = $datos['valor_traslado'];
-		//var_dump($almPptoAcuerdos);
 		$verifPptoAcuerdos = $almPptoAcuerdos -> save();
 		if($verifPptoAcuerdos == 1)
 			return 0;

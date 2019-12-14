@@ -38,10 +38,22 @@ function guardarImportaCuentas() {
 					type: 'POST',
 					url: 'FunctionsAux/presu-funciones10.php',
 					success: function (response) {
-						if(response == 0)
-							swal("IDEAL10","Transacción exitosa, importación de cuentas completada.","success","Excelente");
-						else if( response == 1)
-							swal("IDEAL10","Transacción exitosa, se encontraron cuentas ya importadas.","warning","Excelente");
+						if (response == 0)
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, importación de cuentas completada.",
+								type: "success"
+							}, function (isConfirm) {
+									location.reload();
+							});
+						else if (response == 1)
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, se encontraron cuentas ya importadas.",
+								type: "warning"
+							}, function (isConfirm) {
+									location.reload();
+							});
 						else{
 							console.log(response);
 							swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
@@ -144,9 +156,14 @@ function guardarAcuerdos() {
 					type: 'POST',
 					url: 'FunctionsAux/presu-funciones10.php',
 					success: function (response) {
-						console.log(response)
 						if(response == 0)
-							swal("IDEAL10","Transacción exitosa, importación de cuentas completada.","success","Excelente");
+						swal({
+							title: "IDEAL10",
+							text: "Transacción exitosa, importación de cuentas completada.",
+							type: "success"
+						}, function (isConfirm) {
+								location.reload();
+						});
 						else
 							swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
 					}
