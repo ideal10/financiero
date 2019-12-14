@@ -152,8 +152,8 @@
                     </div>
                     <div class="col-md-1 col-sm-1 col-1 px-1">
                         <select class="form-control" name="entidades" id="entidades">
-                            <option value="1" <?php if($_POST['entidades']=="1"){echo "selected"; }?>>Interna</option>
-                            <option value="2" <?php if($_POST['entidades']=="2"){echo "selected"; }?>>Externa</option>
+                            <option value="1" <?php if(@$_POST['entidades']=="1"){echo "selected"; }?>>Interna</option>
+                            <option value="2" <?php if(@$_POST['entidades']=="2"){echo "selected"; }?>>Externa</option>
                         </select>
                     </div>
                     <div class="col-md-1 col-sm-1 col-1 mx-0 px-1">
@@ -168,7 +168,7 @@
                     <div class="col-md-1 col sm-1 col-1 px-1">
                         <label class="etiqueta-gb py-1">Fecha:</label>
                     </div>
-                    <div class="col-md-3 col-sm-3 col-2 px-0">
+                    <div class="col-md-3 col-sm-3 col-3 px-0 ">
                         <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>"
                             class="form-control imput--fecha" aria-describedby="basic-addon1"
                             onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
@@ -177,7 +177,7 @@
                         <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img
                                 src="imagenes/calendario04.png" style="width:20px;" /></a>
                     </div>
-                    <div class="col-md-2 col sm-2 col-2 px-0">
+                    <div class="col-md-2 col sm-2 col-2 px-0 d-inline-flex">
                         <button type="button" class="btn btn-primary" name="generar" id="btnCargar" onClick="cargar()"
                             disabled>
                             <i class="fas fa-upload"></i>
