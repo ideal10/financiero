@@ -2,6 +2,7 @@
 <?php
 	require"comun.inc";
 	require"funciones.inc";
+	ini_set('max_execution_time', 7200);
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -16,10 +17,12 @@
 		<title>:: Spid - Activos Fijos</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script>
+			$(window).load(function () { $('#cargando').hide();});
 			function guardar()
 			{
 				despliegamodalm('visible','4','Esta Seguro de Guardar','1');
@@ -76,9 +79,17 @@
 
 			function buscaract()
 			{
-				document.form2.listar.value=2;
-				document.form2.oculto.value=1;
-				document.form2.submit();
+				var validacion01=document.getElementById('fc_1198971546').value;
+				if(validacion01.trim()!='')
+				{
+					document.form2.listar.value=2;
+					document.form2.oculto.value=1;
+					document.form2.submit();
+				}
+				else
+				{
+					despliegamodalm('visible','2','Seleccione hasta que fecha va a depreciar.');
+				}
 			}
 
 			function iratras(){
@@ -111,7 +122,7 @@
 	{
 		$fec=date("d/m/Y");
 		$_POST[fecha]=$fec; 	
-		$_POST[fecha2]='2017-12-31';
+		//$_POST[fecha2]='2017-12-31';
  	 	$_POST[vigencia]=$vigencia;
 		$_POST[vigdep]=$vigencia;	
 		$sqlr="SELECT MAX(codigo) FROM acti_deprecia_inicial";
@@ -129,6 +140,7 @@
 		</div>
 	</div>
 	<form name="form2" method="post" action=""> 
+		
 		<table class="inicio" align="center"  >
 			<tr>
 				<td class="titulos" colspan="11">.: Gestion de Activos - Depreciaci&oacute;n Inicial</td>
@@ -145,11 +157,11 @@
 					</td>
 				<td class="saludo1">Depreciar hasta: </td>
 				<td>
-					<input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" readonly>
+					<input type="hidden" value="<?php echo $ $vigusu ?>" name="vigencias"><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 				</td>  
-				<td class="saludo1" colspan="1">Vigencia:</td>
+				
 				<td>
-					<input name="vigdep" type="text" id="vigdep" value="<?php echo $_POST[vigdep]?>" size="4" maxlength="4" readonly>
+					<input name="vigdep" type="hidden" id="vigdep" value="<?php echo $_POST[vigdep]?>" size="4" maxlength="4" readonly>
 					<input name="oculto" type="hidden" value="1">
 					<input name="listar" type="hidden" value="1">
 				</td>
@@ -170,14 +182,15 @@
 					<td class="titulos2"><center>Valor</center></td>
 					<td class="titulos2"><center>Meses de depreciacion total</center></td>
 					<td class="titulos2"><center>Valor de depreciacion mes</center></td>
-					<td class="titulos2"><center>Meses de depreciacion a diciembre 2017</center></td>
-					<td class="titulos2"><center>Valor depreciacion a 31 de diciembre 2017</center></td>
+					<td class="titulos2"><center>Meses de depreciacion a la fecha indicada</center></td>
+					<td class="titulos2"><center>Valor depreciacion a la fecha indicada</center></td>
 					<td class="titulos2"><center>Saldo</center></td>
 				</tr> 
 			</thead>
 			<?php
 			if($_POST[listar]=='2')
 			{
+				echo"<div class='loading' id='divcarga'><span>Cargando...</span></div>";
 				$sqlr="SELECT * FROM acticrearact_det WHERE acticrearact_det.estado='S' ORDER BY acticrearact_det.placa";
 				$resp = mysql_query($sqlr,$linkbd);
 				$con=1;
@@ -185,6 +198,7 @@
 				$co2='zebra2';
 				//$cuentas[]=array();
 				$x=0;
+				$result=0;
 				while ($row =mysql_fetch_assoc($resp)) 
 				{
 					$nivel1='';
@@ -193,7 +207,9 @@
 					/*$cuentas[$row[9]][0]=$row[9];
 					$cuentas[$row[9]][1]+=$row[21];	
 					$cuentas[$row[9]][2]=$row[14];*/
-					$mesesdic=diferenciamesesfechas($row["fechact"],$_POST[fecha2]);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST[fecha2],$fecha);
+					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+					$mesesdic=diferenciamesesfechas($row["fechact"],$fechaf);
 					$valoract=$row["valor"];
 					$codplaca=substr($row["placa"],0,1);
 					$nivel1=substr($row["placa"],1,2);
@@ -217,54 +233,70 @@
 						$saldo=0;
 					}
 					//arreglo
-					$_POST[dplaca][$x]=$row["placa"];
-					$_POST[dfecact][$x]=$row["fechact"];
-					$_POST[dnombre][$x]=$row["nombre"];		 
-					$_POST[dvalact][$x]=$valoract;       		//valor activo
-					$_POST[dmesesdept][$x]=$mesesdeptot;		//Meses de depreciacion total 
-					$_POST[dvalordepm][$x]=$valordepm;         	//Valor de depreciacion mes
-					$_POST[dmesesdic][$x]=$mesesdic;	 		//Meses de depreciacion a diciembre 2017
-					$_POST[dvalordic][$x]=$valordic;		 	//Valor depreciacion a 31 de diciembre 2017 
-					$_POST[dsaldo][$x]=$saldo;		 			//Saldo	 		 
-					//fin arreglo
-					echo "<tbody> <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
-						<td style='width:3%'>$con</td>
-						<td style='width:4%'>
-							<input name='dplaca[]' value='".$_POST[dplaca][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:5%'>
-							<input name='dfecact[]' value='".cambiar_fecha($_POST[dfecact][$x])."' type='text' style='width:100%' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:18%'>
-							<input name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:6%'>
-							<input name='dvalact[]' value='".number_format($_POST[dvalact][$x],2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:4%'>
-							<input name='dmesesdept[]' value='".$_POST[dmesesdept][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:4%'>
-							<input name='dvalordepm[]' value='".number_format($_POST[dvalordepm][$x],2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:4%'>
-							<input name='dmesesdic[]' value='".$_POST[dmesesdic][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:3%'>
-							<input name='dvalordic[]' value='".number_format($_POST[dvalordic][$x],2,',','.')."' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
-						</td>
-						<td style='width:6%'>
-							<input name='dsaldo[]' value='".number_format($_POST[dsaldo][$x],2,',','.')."' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
-							<input name='dcc[]' type='hidden' value='".$row['cc']."'>
-							<input name='dnumacti[]' type='hidden' value='".$row['codigo']."'>
-						</td>
-					</tr></tbody>";	
-					$con+=1;
-					$aux=$co;
-					$co=$co2;
-					$co2=$aux;		 
-					$x++;
-				}						 	
+					$sqlrConsultar = "SELECT numerotipo FROM comprobante_det WHERE numacti='".$row['placa']."' AND tipo_comp='22'";
+					$resConsultar = mysql_query($sqlrConsultar,$linkbd);
+					$rowConsultar=mysql_fetch_assoc($resConsultar);
+					if($rowConsultar['numerotipo']!='')
+					{
+						$result+=1;
+					}
+					else
+					{
+						$_POST[dplaca][$x]=$row["placa"];
+						$_POST[dfecact][$x]=$row["fechact"];
+						$_POST[dnombre][$x]=$row["nombre"];		 
+						$_POST[dvalact][$x]=$valoract;       		//valor activo
+						$_POST[dmesesdept][$x]=$mesesdeptot;		//Meses de depreciacion total 
+						$_POST[dvalordepm][$x]=$valordepm;         	//Valor de depreciacion mes
+						$_POST[dmesesdic][$x]=$mesesdic;	 		//Meses de depreciacion a diciembre 2017
+						$_POST[dvalordic][$x]=$valordic;		 	//Valor depreciacion a 31 de diciembre 2017 
+						$_POST[dsaldo][$x]=$saldo;		 			//Saldo	 		 
+						//fin arreglo
+						echo "<tbody> <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+							<td style='width:3%'>$con</td>
+							<td style='width:4%'>
+								<input name='dplaca[]' value='".$_POST[dplaca][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:5%'>
+								<input name='dfecact[]' value='".cambiar_fecha($_POST[dfecact][$x])."' type='text' style='width:100%' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:18%'>
+								<input name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:6%'>
+								<input name='dvalact[]' value='".number_format($_POST[dvalact][$x],2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:4%'>
+								<input name='dmesesdept[]' value='".$_POST[dmesesdept][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:4%'>
+								<input name='dvalordepm[]' value='".number_format($_POST[dvalordepm][$x],2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:4%'>
+								<input name='dmesesdic[]' value='".$_POST[dmesesdic][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:3%'>
+								<input name='dvalordic[]' value='".number_format($_POST[dvalordic][$x],2,',','.')."' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
+							</td>
+							<td style='width:6%'>
+								<input name='dsaldo[]' value='".number_format($_POST[dsaldo][$x],2,',','.')."' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
+								<input name='dcc[]' type='hidden' value='".$row['cc']."'>
+								<input name='dnumacti[]' type='hidden' value='".$row['codigo']."'>
+							</td>
+						</tr></tbody>";	
+						$con+=1;
+						$aux=$co;
+						$co=$co2;
+						$co2=$aux;		 
+						$x++;
+					}
+				}
+				echo "<script>document.getElementById('divcarga').style.display='none';</script>";
+				if($result>0)
+				{
+					echo "<script>despliegamodalm('visible','2','Hay activos que ya estan depreciados, no se incluiran en esta depreciacion inicial.');</script>";
+				}
+						 	
 			}
 			?>
 			</table>
@@ -277,16 +309,19 @@
 				$rs=mysql_query($srl,$linkbd);
 				$ro=mysql_fetch_row($rs);
 				$tercero=substr($ro[0],0,9);
-				$srl="SELECT max(numerotipo) FROM comprobante_cab WHERE tipo_comp='100'";
+				/*$srl="SELECT max(numerotipo) FROM comprobante_cab WHERE tipo_comp='100'";
 				$rs=mysql_query($srl,$linkbd);
-				$ro=mysql_fetch_row($rs);
-				$cod=$ro[0]+1;
-				$sqlr="INSERT INTO acti_deprecia_inicial (codigo,fecha,nombre,vigencia,estado) VALUES ('".$_POST[codigo]."', '".cambiar_fecha($_POST[fecha])."', 'DEPRECIACION INICIAL A DICIEMBRE DEL 2017', '".$_POST[vigdep]."', 'S')";
+				$ro=mysql_fetch_row($rs);*/
+				$cod=$_POST[codigo];
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
+				$fechaG="$fecha[3]-$fecha[2]-$fecha[1]";
+				$vigenciaG = $fecha[3];
+				$sqlr="INSERT INTO acti_deprecia_inicial (codigo,fecha,nombre,vigencia,estado) VALUES ('".$_POST[codigo]."', '$fechaG', 'DEPRECIACION INICIAL', '".$vigenciaG."', 'S')";
 				//echo $sqlr;
 				mysql_query($sqlr,$linkbd);
-				$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$cod','100','2018-01-01','DEPRECICION INICIAL ',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$cod',tipo_comp='100'";
+				$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$cod','22','$fechaG','DEPRECICION INICIAL ',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$cod',tipo_comp='100'";
 				mysql_query($sqlrt,$linkbd);
-				$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='100' AND numerotipo='$cod'";
+				$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='22' AND numerotipo='$cod'";
 				mysql_query($sqlrdl,$linkbd);
 				for($x=0;$x<count($_POST[dplaca]);$x++)
 				{
@@ -298,9 +333,9 @@
 					{
 						$sqlr3="INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('".$_POST[codigo]."', '".$_POST[dplaca][$x]."','".$_POST[dnombre][$x]."', '".cambiar_fecha($_POST[dfecact][$x])."', '".$_POST[dvalact][$x]."','".$_POST[dmesesdept][$x]."', '".$_POST[dvalordepm][$x]."', '".$_POST[dmesesdic][$x]."', ".$_POST[dvalordic][$x].",".$_POST[dsaldo][$x].",'S')";
 						mysql_query($sqlr3,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('100 $cod','31050401','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$_POST[vigdep]','100','$cod','".$_POST[dplaca][$x]."')";
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('100 $cod','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalordic][$x]."','1','$_POST[vigdep]','100','$cod','".$_POST[dplaca][$x]."')";
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalordic][$x]."','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
 					}
 					else
