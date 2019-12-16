@@ -18,6 +18,7 @@
 		<title>:: SPID - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function procesos($tip)
@@ -39,7 +40,7 @@
 						}
 						else {
 							if(v==1){
-								document.getElementById('ventana2').src="cuentas-ventana1.php?fecha='01/01/2018'";
+								document.getElementById('ventana2').src="cuentas-ventana1.php?fecha=01/01/2018";
 							}
 							else if(v==2)
 							{
@@ -114,25 +115,33 @@
                     <td class="cerrar" style='width:7%'><a onClick="location.href='cont-principal.php'">&nbsp;Cerrar</a></td>
                 </tr>
                 <tr>
-					<td class="salud1" style='width:8%'>Cuenta Credito</td>
+					<td class="salud1" style='width:8%'>Cuenta Credito:</td>
 					<td style='width:8%'>
 						<input name="cuentact" id="cuentact" type="text"  value="<?php echo $_POST[cuentact]?>" onKeyUp="return tabular(event,this) " style="width:60%;" onBlur="validar2()">
 						<input name="cuentact_" type="hidden" value="<?php echo $_POST[cuentact_]?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
-						<input type="hidden" name="ncuentact">
+						
 					</td>
+					<td><input type="text" name="ncuentact" style="width:100%;" value="<?php echo $_POST[ncuentact]?>" readonly></td>
 					<td class="saludo1">Tercero:</td>
 					<td>
 						<input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style="width:60%">&nbsp;<a onClick="despliegamodal2('visible',2);" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a> 
 						<input type="hidden" value="0" name="bt">
 					</td>
+				
 					<td >
 						<input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly >
 					</td>
-                	<td class="saludo1" style="width:3cm;">No Activo Ini:</td>
+				</tr>
+				<tr>
+                	<td class="saludo1" style="width:2cm;">No Activo Ini:</td>
                     <td style="width:5%"><input type="text" name="facini" id="facini" value="<?php echo $_POST[facini];?>"/></td>
-                    <td class="saludo1" style="width:3cm;">No Activo Fin:</td>
+                    <td class="saludo1" style="width:2cm;">No Activo Fin:</td>
                     <td style="width:5%"><input type="text" name="facfin" id="facfin" value="<?php echo $_POST[facfin];?>"/></td>
-                    <td><input type="button" name="buscapredios"  value=" Generar " onClick="procesos(1)"/></td>
+					<td  class="saludo1" style="width:1cm;">Fecha:</td>
+                    <td >
+                        <input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:15px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/>	  
+                   </td>
+                    <td><input type="button" name="buscapredios"  value=" Contabilizar " onClick="procesos(1)"/></td>
                     <td>
 						<div id='titulog1' style='display:none; float:left'></div>
 						<div id='progreso' class='ProgressBar' style='display:none; float:left'>
@@ -143,7 +152,7 @@
                 </tr>
 			</table>
             <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto];?>"/>
-            <div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+            <div class="subpantalla" style="height:30.5%; width:99.6%; overflow-x:hidden;">
       		<?php
 				if($_POST[oculto]==3)
 	   			{	
@@ -153,6 +162,9 @@
 					ini_set('max_execution_time', 7200);
 					$sqlrn="SELECT * FROM acticrearact WHERE codigo BETWEEN $_POST[facini] AND $_POST[facfin] ORDER BY codigo";
 					$respn=mysql_query($sqlrn,$linkbd);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
+					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+					$vigencia = $fecha[3];
 					$totalcli=mysql_affected_rows ($linkbd);
 					while ($rown=mysql_fetch_row($respn)) 
 					{
@@ -173,13 +185,15 @@
 							$actual=$rown[0];
 							$centrocosto=$row["cc"];
 							if($nuevo!=$actual )
-							{									
-								$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$rown[0]','101','$fecha','".$row['nombre']."',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$rown[0]',tipo_comp='101'";
+							{
+								$sqlrdl ="DELETE FROM comprobante_cab WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
+								mysql_query($sqlrdl,$linkbd);			
+								$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$rown[0]','70','$fechaf','".$row['nombre']."',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$rown[0]',tipo_comp='70'";
 								mysql_query($sqlrt,$linkbd);
 								$nuevo=$actual;		
 							}
 							$valor=$row['valor']+$row['valorcorrec'];
-							$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='101' AND numerotipo='$rown[0]' AND centrocosto='".$row['cc']."'";
+							$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
 							mysql_query($sqlrdl,$linkbd);
 							$placar=SUBSTR($row['placa'],0,6);
 							$sqlr1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo='$placar' and disposicion_activos='".$row['dispoact']."'";
@@ -187,9 +201,9 @@
 							$row1=mysql_fetch_row($res1);	
 							if($row1[0]!='')
 							{
-								$sqlrj="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('101 $rown[0]','$row1[0]','$_POST[tercero]','$centrocosto' , '".$row['placa']."','','".$valor."', '0','1' ,'$_POST[vigencias]','101','$rown[0]','".$row['placa']."')";
+								$sqlrj="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('70 $rown[0]','$row1[0]','$_POST[tercero]','$centrocosto' , '".$row['placa']."','','".$valor."', '0','1' ,'$vigencia','70','$rown[0]','".$row['placa']."')";
 								mysql_query($sqlrj,$linkbd);			
-								$sqlrj="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('101 $rown[0]','$_POST[cuentact]','$_POST[tercero]','$centrocosto' , '".$row['placa']."','','0', '".$valor."','1' ,'$_POST[vigencias]','101','$rown[0]','".$row['placa']."')";
+								$sqlrj="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('70 $rown[0]','$_POST[cuentact]','$_POST[tercero]','$centrocosto' , '".$row['placa']."','','0', '".$valor."','1' ,'$vigencia','70','$rown[0]','".$row['placa']."')";
 								mysql_query($sqlrj,$linkbd);
 							}
 							else 
