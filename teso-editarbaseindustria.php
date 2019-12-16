@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
 	require "funciones.inc";
@@ -19,17 +18,22 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Tesoreria</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
 		<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
-        <script>
+		<style>
+			input[type='text']{height:30px;}
+			input[type='search']{height:30px;}
+			select{height:30px;}
+		</style>
+		<script>
 			function despliegamodal2(_valor,_num)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
@@ -130,7 +134,7 @@
 			{
 				if ((document.form2.fechain.value!='' && existeFecha(document.form2.fechain.value)) && document.form2.tercero.value!='' && document.form2.ntercero.value!='')
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-  				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
+				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function agregadet()
 			{
@@ -201,8 +205,8 @@
 				document.getElementById('eliminaciiu').value=variable;
 				despliegamodalm('visible','4','Esta Seguro de Eliminar','3');
 			}
-
-			function adelante(scrtop, numpag, limreg, filtro, next){
+			function adelante(scrtop, numpag, limreg, filtro, next)
+			{
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('id').value;
 				if(parseFloat(maximo)>parseFloat(actual)){
@@ -213,9 +217,8 @@
 					document.form2.submit();
 				}
 			}
-		
-			
-			function atrasc(scrtop, numpag, limreg, filtro, prev){
+			function atrasc(scrtop, numpag, limreg, filtro, prev)
+			{
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('id').value;
 				if(parseFloat(minimo)<parseFloat(actual)){
@@ -231,10 +234,17 @@
 				var idcta=document.getElementById('id').value;
 				location.href="teso-buscabaseindustria.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-
 			function pdfcertificado()
 			{
 				document.form2.action="pdfcertificacionica.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+			function excell()
+			{
+				document.form2.action="teso-listadobaseindustria.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -248,48 +258,51 @@
 		<span id="todastablas2"></span>
 		<?php $numpag=$_GET[numpag];$limreg=$_GET[limreg];$scrtop=22*$totreg;?>
 		<table>
-    		<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("teso");?></tr>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-baseindustria.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscabaseindustria.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src='imagenes/iratras.png' title='Busca base industria' onClick="iratras(<?php echo "$scrtop,$numpag,$limreg,$filtro"; ?>)" class='mgbt'></td>
-        	</tr>
-     	</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
- 		<form name="form2" method="post" action="">
-        	<?php
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-baseindustria.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscabaseindustria.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Busca base industria' onClick="iratras(<?php echo "$scrtop,$numpag,$limreg,$filtro"; ?>)" class='mgbt'></td>
+			</tr>
+		</table>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" action="">
+			<?php
 				$sqlr="select MIN(CONVERT(id, SIGNED INTEGER)), MAX(CONVERT(id, SIGNED INTEGER)) from tesorepresentantelegal ORDER BY CONVERT(id, SIGNED INTEGER)";
 				$res=mysql_query($sqlr,$linkbd);
 				$r=mysql_fetch_row($res);
-				$_POST[minimo]=$r[0];
-				$_POST[maximo]=$r[1];
-				if(!$_POST[oculto])
+				$_POST['minimo']=$r[0];
+				$_POST['maximo']=$r[1];
+				if(!$_POST['oculto'])
 				{
 					$check1="checked";
 				}
-				switch($_POST[tabgroup1])
+				switch($_POST['tabgroup1'])
 				{
 					case 1:	$check1='checked';break;
 					case 2: $check2='checked';break;
 					case 3: $check3='checked';break;
 					case 4: $check4='checked';break;
+					case 5: $check5='checked';break;
 				}
-				if($_GET[idegre]!='')
+				if($_GET['idegre']!='')
 				{
-					$sqlr = "SELECT id,fecha,cedulanit FROM tesorepresentantelegal WHERE id='$_GET[idegre]'";
+					$sqlr = "SELECT id,fecha,cedulanit,estado FROM tesorepresentantelegal WHERE id='".$_GET['idegre']."'";
 					$res = mysql_query($sqlr,$linkbd);
 					$row = mysql_fetch_row($res);
-					$_POST[id] = $row[0];
-					$_POST[fechain] = $row[1];
-					$_POST[tercero]= $row[2];
+					$_POST['id'] = $row[0];
+					$_POST['fechain'] = $row[1];
+					$_POST['tercero']= $row[2];
+					if($row[3]=='S'){$_POST['estmatricula']='Matricula Activa';}
+					else {$_POST['estmatricula']='Matricula Cancelada';}
 				}
 				if ($_POST[id]!="")
 				{
-					$sqlr="SELECT nombre1,nombre2,apellido1,apellido2,direccion,telefono,celular,email,id_tercero,razonsocial FROM terceros where cedulanit='$_POST[tercero]' AND estado='S'";
+					$sqlr="SELECT nombre1,nombre2,apellido1,apellido2,direccion,telefono,celular,email,id_tercero,razonsocial FROM terceros where cedulanit='".$_POST['tercero']."' AND estado='S'";
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
 					{
@@ -360,7 +373,6 @@
 							$_POST[idciiuDet][]=$rowciiu[3];
 						}
 					}
-					
 				}
 				//NEXT
 				$sqln="select *from tesorepresentantelegal WHERE id > '$_POST[id]' ORDER BY id ASC LIMIT 1";
@@ -374,9 +386,10 @@
 				$prev="'".$row[0]."'";
 			?>
 			<div class="tabs" style="height:20%; width:99.7%">
-   				<div class="tab" >
-       				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-	   				<label for="tab-1">Representante Legal</label>
+				<!--Represantante Legal-->
+				<div class="tab" >
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+					<label for="tab-1">Representante Legal</label>
 					<div class="content" style="overflow-x:hidden;" >
 						<table class="inicio">
 							<tr>
@@ -384,8 +397,8 @@
 								<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
-								<td class="saludo1" style="width:3cm;">.: Consecutivo:</td>
-								<td style="width:3%;">
+								<td class="tamano01" style="width:3cm;">.: Consecutivo:</td>
+								<td style="width:10%;">
 									<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)">
 										<img src="imagenes/back.png" alt="anterior" align="absmiddle">
 									</a> 
@@ -396,18 +409,18 @@
 									<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
 									<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 								</td>
-								<td class="saludo1" style="width:3cm;">.: Fecha Registro:</td>
-								<td><input type="text" name="fechain" id="fechain" value="<?php echo $_POST[fechain]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:15%;" readonly/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fechain');" class="icobut" title="Calendario"/></td>
-								<td></td>
-								<td colspan="2"></td>
+								<td class="tamano01" style="width:2cm;">.: Fecha Registro:</td>
+								<td style="width:10%;"><input type="text" name="fechain" id="fechain" value="<?php echo $_POST[fechain]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:75%;" readonly/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fechain');" class="icobut" title="Calendario"/></td>
+								<td class="tamano01" style="width:3cm;">.: Estado:</td>
+								<td style="width:10%;"><input type="text" name="estmatricula" id="estmatricula" value="<?php echo @$_POST['estmatricula']?>" style="width:100%" readonly/></td>
 								<td></td>
 								<td rowspan="11"></td>
 							</tr>
 							<input type="hidden" name="idcargoad" id="idcargoad" value="<?php echo $_POST[idcargoad]?>"/>
 							<tr>
-								<td class="saludo1">.: Tercero:</td>
-								<td style="width:15%;"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscar('1')" value="<?php echo $_POST[tercero]?>" style="width:80%" readonly></td>
-								<td style="width:50%;" colspan="3"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly></td>
+								<td class="tamano01">.: Tercero:</td>
+								<td><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscar('1')" value="<?php echo $_POST[tercero]?>" style="width:80%" readonly></td>
+								<td  colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly></td>
 								<?php
 									if($_POST[ntercero]==""){$editer=" class='icobut1' src='imagenes/usereditd.png'";}
 									else{$editer=" class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('teso-editaterceros.php?idter=$_POST[idterc]','','');mypop.focus();\"";}
@@ -415,25 +428,26 @@
 								<td style="width:1.5cm;">&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
 							</tr>
 							<tr>
-								<td class="saludo1">.: Direcci&oacute;n:</td>
+								<td class="tamano01">.: Direcci&oacute;n:</td>
 								<td colspan="5"><input type="text" name="direccion" id="direccion" value="<?php echo $_POST[direccion]?>" style="width:100%;" readonly/></td>
 							</tr>
 							<tr>
-								<td class="saludo1">.: Telefono:</td>
+								<td class="tamano01">.: Telefono:</td>
 								<td><input type="text" name="telefono" id="telefono" value="<?php echo $_POST[telefono]?>" style="width:100%;" readonly/></td>
-								<td class="saludo1" style="width:10%;">.: Celular:</td>
+								<td class="tamano01" style="width:10%;">.: Celular:</td>
 								<td colspan="3"><input type="text" name="celular" id="celular" value="<?php echo $_POST[celular]?>" style="width:100%;" readonly/></td>
 							</tr>
 							<tr>
-								<td class="saludo1">.: E-mail:</td>
+								<td class="tamano01">.: E-mail:</td>
 								<td colspan="5"><input type="text" name="email" id="email" value="<?php echo $_POST[email]?>" style="width:100%;" readonly/></td>
 							</tr>
 						</table>
 					</div>
 				</div>
+				<!--Establecimientos-->
 				<div class="tab">
-       				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-	   				<label for="tab-2">Establecimientos</label>
+					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
+					<label for="tab-2">Establecimientos</label>
 					<div class="content" style="overflow-x:hidden;">
 						<table class="inicio">
 							<tr>
@@ -470,105 +484,105 @@
 							<tr>
 								<td class="saludo1">.: Local</td>
 								<td colspan="2">
-									<input type="Texto" name="local" id="local" value="<?php echo $_POST[local] ?>" style="width:100%;">
+									<input type="text" name="local" id="local" value="<?php echo $_POST[local] ?>" style="width:100%;">
 								</td>
-								<td style=" padding-bottom:5px"><em class="botonflecha" onClick="agregadet();">Agregar</em></td>
+								<td><em class="botonflecha" onClick="agregadet();">Agregar</em></td>
 							</tr>
 						</table>
 					</div>
 				</div>
 				<?php
-				if($_POST[oculto]=='3')
-				{
-					$posi=$_POST[elimina];
-					unset($_POST[numMatriculaDet][$posi]);
-					unset($_POST[fechaMatriculaDet][$posi]);
-					unset($_POST[razonSocialDet][$posi]);		 		 		 		 		 
-					unset($_POST[direccionEstablecimientoDet][$posi]);		 		 
-					unset($_POST[fechaInicioDet][$posi]);		 
-					unset($_POST[valorActivoDet][$posi]);	
-					unset($_POST[localDet][$posi]);
-					$_POST[numMatriculaDet]= array_values($_POST[numMatriculaDet]); 
-					$_POST[fechaMatriculaDet]= array_values($_POST[fechaMatriculaDet]); 
-					$_POST[razonSocialDet]= array_values($_POST[razonSocialDet]); 
-					$_POST[direccionEstablecimientoDet]= array_values($_POST[direccionEstablecimientoDet]);
-					$_POST[fechaInicioDet]= array_values($_POST[fechaInicioDet]);
-					$_POST[valorActivoDet]= array_values($_POST[valorActivoDet]); 
-					$_POST[localDet]= array_values($_POST[localDet]);
-					echo"
-						<script>
-							if(document.form2.numMatricula.value>1)
-								{
-									document.form2.numMatricula.value=document.form2.numMatricula.value-1;
-								}	
-						</script>";
-					$_POST[elimina]='';
-				}
-				if($_POST[oculto]=='7')
-				{
-					$posi=$_POST[anula];
-					$sqlr = "UPDATE tesoestablecimiento SET estado='N' WHERE id='$posi'";
-					mysql_query($sqlr,$linkbd);
-					$_POST[anula]='';
-					echo "
-						<script>
-							document.form2.submit();
-						</script>
-					";
-				}
-				if($_POST[oculto]=='8')
-				{
-					$posi=$_POST[anula];
-					$sqlr = "UPDATE tesoestablecimiento SET estado='S' WHERE id='$posi'";
-					mysql_query($sqlr,$linkbd);
-					$_POST[anula]='';
-					echo "
-						<script>
-							document.form2.submit();
-						</script>
-					";
-				}
-				if($_POST[oculto]=='4')
-				{
-					$_POST[numMatriculaDet][]=$_POST[id];
-					$_POST[fechaMatriculaDet][]=$_POST[fechaMatricula];
-					$_POST[razonSocialDet][]=$_POST[razonSocial];
-					$_POST[direccionEstablecimientoDet][]=$_POST[direccionEstablecimiento];
-					$_POST[fechaInicioDet][]=$_POST[fechaInicio];
-					$_POST[valorActivoDet][]=$_POST[valorActivo];
-					$_POST[localDet][]=$_POST[local];
-					echo"
-						<script>
-							document.form2.numMatricula.value=parseInt(document.form2.numMatricula.value) + 1;
-							document.form2.fechaMatricula.value='';
-							document.form2.razonSocial.value='';							
-							document.form2.direccionEstablecimiento.value='';
-							document.form2.fechaInicio.value='';
-							document.form2.valorActivo.value='';
-							document.form2.local.value='';
-							document.form2.razonSocial.focus();	
-						</script>";
-						//echo "hola";
-				}
-				for($x=0;$x<count($_POST[numMatriculaDet]);$x++)
-				{
-					echo "
-						<input type='hidden' name='numMatriculaDet[]' value='".$_POST[numMatriculaDet][$x]."'/>
-						<input type='hidden' name='fechaMatriculaDet[]' value='".$_POST[fechaMatriculaDet][$x]."'/>
-						<input type='hidden' name='razonSocialDet[]' value='".$_POST[razonSocialDet][$x]."'/>
-						<input type='hidden' name='direccionEstablecimientoDet[]' value='".$_POST[direccionEstablecimientoDet][$x]."'/>
-						<input type='hidden' name='fechaInicioDet[]' value='".$_POST[fechaInicioDet][$x]."'/>
-						<input type='hidden' name='valorActivoDet[]' value='".$_POST[valorActivoDet][$x]."'/>
-						<input type='hidden' name='localDet[]' value='".$_POST[localDet][$x]."'/>
-						<input type='hidden' name='estadoDet[]' value='".$_POST[estadoDet][$x]."'/>
-						<input type='hidden' name='idDet[]' value='".$_POST[idDet][$x]."'/>
-					";
-				}
-				
+					if($_POST[oculto]=='3')
+					{
+						$posi=$_POST[elimina];
+						unset($_POST[numMatriculaDet][$posi]);
+						unset($_POST[fechaMatriculaDet][$posi]);
+						unset($_POST[razonSocialDet][$posi]);
+						unset($_POST[direccionEstablecimientoDet][$posi]);
+						unset($_POST[fechaInicioDet][$posi]);
+						unset($_POST[valorActivoDet][$posi]);
+						unset($_POST[localDet][$posi]);
+						$_POST[numMatriculaDet]= array_values($_POST[numMatriculaDet]); 
+						$_POST[fechaMatriculaDet]= array_values($_POST[fechaMatriculaDet]); 
+						$_POST[razonSocialDet]= array_values($_POST[razonSocialDet]); 
+						$_POST[direccionEstablecimientoDet]= array_values($_POST[direccionEstablecimientoDet]);
+						$_POST[fechaInicioDet]= array_values($_POST[fechaInicioDet]);
+						$_POST[valorActivoDet]= array_values($_POST[valorActivoDet]); 
+						$_POST[localDet]= array_values($_POST[localDet]);
+						echo"
+							<script>
+								if(document.form2.numMatricula.value>1)
+									{
+										document.form2.numMatricula.value=document.form2.numMatricula.value-1;
+									}	
+							</script>";
+						$_POST[elimina]='';
+					}
+					if($_POST[oculto]=='7')
+					{
+						$posi=$_POST[anula];
+						$sqlr = "UPDATE tesoestablecimiento SET estado='N' WHERE id='$posi'";
+						mysql_query($sqlr,$linkbd);
+						$_POST[anula]='';
+						echo "
+							<script>
+								document.form2.submit();
+							</script>
+						";
+					}
+					if($_POST[oculto]=='8')
+					{
+						$posi=$_POST[anula];
+						$sqlr = "UPDATE tesoestablecimiento SET estado='S' WHERE id='$posi'";
+						mysql_query($sqlr,$linkbd);
+						$_POST[anula]='';
+						echo "
+							<script>
+								document.form2.submit();
+							</script>
+						";
+					}
+					if($_POST[oculto]=='4')
+					{
+						$_POST[numMatriculaDet][]=$_POST[id];
+						$_POST[fechaMatriculaDet][]=$_POST[fechaMatricula];
+						$_POST[razonSocialDet][]=$_POST[razonSocial];
+						$_POST[direccionEstablecimientoDet][]=$_POST[direccionEstablecimiento];
+						$_POST[fechaInicioDet][]=$_POST[fechaInicio];
+						$_POST[valorActivoDet][]=$_POST[valorActivo];
+						$_POST[localDet][]=$_POST[local];
+						echo"
+							<script>
+								document.form2.numMatricula.value=parseInt(document.form2.numMatricula.value) + 1;
+								document.form2.fechaMatricula.value='';
+								document.form2.razonSocial.value='';							
+								document.form2.direccionEstablecimiento.value='';
+								document.form2.fechaInicio.value='';
+								document.form2.valorActivo.value='';
+								document.form2.local.value='';
+								document.form2.razonSocial.focus();	
+							</script>";
+							//echo "hola";
+					}
+					for($x=0;$x<count($_POST[numMatriculaDet]);$x++)
+					{
+						echo "
+							<input type='hidden' name='numMatriculaDet[]' value='".$_POST[numMatriculaDet][$x]."'/>
+							<input type='hidden' name='fechaMatriculaDet[]' value='".$_POST[fechaMatriculaDet][$x]."'/>
+							<input type='hidden' name='razonSocialDet[]' value='".$_POST[razonSocialDet][$x]."'/>
+							<input type='hidden' name='direccionEstablecimientoDet[]' value='".$_POST[direccionEstablecimientoDet][$x]."'/>
+							<input type='hidden' name='fechaInicioDet[]' value='".$_POST[fechaInicioDet][$x]."'/>
+							<input type='hidden' name='valorActivoDet[]' value='".$_POST[valorActivoDet][$x]."'/>
+							<input type='hidden' name='localDet[]' value='".$_POST[localDet][$x]."'/>
+							<input type='hidden' name='estadoDet[]' value='".$_POST[estadoDet][$x]."'/>
+							<input type='hidden' name='idDet[]' value='".$_POST[idDet][$x]."'/>
+						";
+					}
 				?>
+				<!--Codigos CIIU-->
 				<div class="tab">
-       				<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
-	   				<label for="tab-3">Codigos CIIU</label>
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+					<label for="tab-3">Codigos CIIU</label>
 					<div class="content" style="overflow-x:hidden;">
 						<table class="inicio">
 							<tr>
@@ -589,36 +603,34 @@
 									<select name="nuMatriculaCiiu"  id="nuMatriculaCiiu" style="width:80%;">
 										<option value="-1">Seleccione ....</option>
 										<?php
-										for($y = 0; $y < count($_POST[numMatriculaDet]); $y++)
+										for($y = 0; $y < count($_POST['numMatriculaDet']); $y++)
 										{
-											echo "<option value=".$_POST[numMatriculaDet][$y];
-											if($_POST[numMatriculaDet][$y]==$_POST[nuMatriculaCiiu])
+											if($_POST['numMatriculaDet'][$y]==$_POST['nuMatriculaCiiu'])
 											{
-												echo "SELECTED";
+												echo "<option value='".$_POST['numMatriculaDet'][$y]."' SELECTED>".$_POST['numMatriculaDet'][$y]." - ".$_POST['razonSocialDet'][$y]."</option>";
 											}
-											echo " >".$_POST[numMatriculaDet][$y]." - ".$_POST[razonSocialDet][$y]."</option>";	
+											echo "<option value='".$_POST['numMatriculaDet'][$y]."'>".$_POST['numMatriculaDet'][$y]." - ".$_POST['razonSocialDet'][$y]."</option>";
 										}
 										?> 
 									</select>
 								</td>
-								<td style=" padding-bottom:5px"><em class="botonflecha" onClick="agregadetciiu();">Agregar</em></td>
+								<td><em class="botonflecha" onClick="agregadetciiu();">Agregar</em></td>
 							</tr>
 						</table>
 						<table class="inicio">
-							<td class="titulos2" style="width:14%">Codigo CIIU</td>
+							<td class="titulos2" style="width:14%">C&oacute;digo CIIU</td>
 							<td class="titulos2" style="width:60%">nombre</td>
-							<td class="titulos2" style="width:20%">Numero de matricula</td>
+							<td class="titulos2" style="width:20%">N&uacute;mero de matr&iacute;cula</td>
 							<td class="titulos2" style="width:6%">Eliminar</td>
-
 							<?php
 								for ($x=0;$x<count($_POST[ciiuDet]);$x++)
 								{
 									//echo $_POST[estadoCiiuDet][$x]."<br>";
 									echo "
-										<input type='hidden' name='ciiuDet[]' value='".$_POST[ciiuDet][$x]."'/>
-										<input type='hidden' name='nciiuDet[]' value='".$_POST[nciiuDet][$x]."'/>
-										<input type='hidden' name='estadoCiiuDet[]' value='".$_POST[estadoCiiuDet][$x]."'/>
-										<input type='hidden' name='nuMatriculaCiiuDet[]' value='".$_POST[nuMatriculaCiiuDet][$x]."'/>
+										<input type='hidden' name='ciiuDet[]' value='".$_POST['ciiuDet'][$x]."'/>
+										<input type='hidden' name='nciiuDet[]' value='".$_POST['nciiuDet'][$x]."'/>
+										<input type='hidden' name='estadoCiiuDet[]' value='".$_POST['estadoCiiuDet'][$x]."'/>
+										<input type='hidden' name='nuMatriculaCiiuDet[]' value='".$_POST['nuMatriculaCiiuDet'][$x]."'/>
 									";
 								}
 								if($_POST[oculto]=='6')
@@ -626,13 +638,13 @@
 									$posi=$_POST[eliminaciiu];
 									unset($_POST[ciiuDet][$posi]);
 									unset($_POST[nciiuDet][$posi]);
-									unset($_POST[nuMatriculaCiiuDet][$posi]);		 		 		 		 		 
-									unset($_POST[direccionEstablecimientoDet][$posi]);		 		 
-									unset($_POST[fechaInicioDet][$posi]);		 
-									unset($_POST[valorActivoDet][$posi]);	
+									unset($_POST[nuMatriculaCiiuDet][$posi]);
+									unset($_POST[direccionEstablecimientoDet][$posi]);
+									unset($_POST[fechaInicioDet][$posi]);
+									unset($_POST[valorActivoDet][$posi]);
 									unset($_POST[localDet][$posi]);
-									$_POST[ciiuDet]= array_values($_POST[ciiuDet]); 
-									$_POST[nciiuDet]= array_values($_POST[nciiuDet]); 
+									$_POST[ciiuDet]= array_values($_POST[ciiuDet]);
+									$_POST[nciiuDet]= array_values($_POST[nciiuDet]);
 									$_POST[nuMatriculaCiiuDet]= array_values($_POST[nuMatriculaCiiuDet]); 
 									$_POST[eliminaciiu]='';
 								}
@@ -708,15 +720,16 @@
 						</table>
 					</div>
 				</div>
+				<!--Generar pdf de Certificación-->
 				<div class="tab">
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
-	   				<label for="tab-4">Generar pdf de Certificacion</label> 
+					<label for="tab-4">Generar pdf de Certificaci&oacute;n</label> 
 					<div class="content" style="overflow:hidden">
 						<table class="inicio" align="center">
 							<tr>
-                                <td class="titulos" colspan="8">.: GENERAR EL CERTIFICADO DE INDUSTRIA Y COMERCIO </td>
+								<td class="titulos" colspan="8">.: GENERAR EL CERTIFICADO DE INDUSTRIA Y COMERCIO </td>
 								<td class="cerrar" style="width:6%"><a href="#" onClick="cerrarventanas()"> Cerrar</a></td>
-                            </tr>
+							</tr>
 							<tr>
 								<td class="saludo1">Certificado de industria y comercio:</td>
 								<td>
@@ -726,29 +739,60 @@
 						</table>
 					</div>
 				</div>
+				<!--Novedades-->
+				<div class="tab">
+					<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
+					<label for="tab-5">Novedades</label>
+					<div class="content" style="overflow:hidden">
+						<table class="inicio" align="center">
+							<tr>
+								<td class="titulos" colspan="6">.: NOVEDADES EN LA MATRICULA</td>
+								<td class="cerrar" style="width:6%"><a href="#" onClick="cerrarventanas()"> Cerrar</a></td>
+							</tr>
+							<tr>
+								<td class="tamano01" style="width:3cm;">N&uacute;mero:</td>
+								<td style="width:10%"><input type="text" name="numnovedad" id="numnovedad" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numnovedad']?>" style="width:100%" readonly></td>
+								<td class="tamano01" style="width:3cm;">.: Fecha Novedad:</td>
+								<td style="width:10%"><input type="text" name="fechanov" id="fechanov" value="<?php echo $_POST['fechanov']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;" readonly/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fechanov');" class="icobut" title="Calendario"/></td>
+								<td class="tamano01" style="width:3cm;">Tipo Novedad:</td>
+								<td>
+									<select name='tiponov' id='tiponov' onChange='cambionum();' style='width:100%'>
+										<option value='' <?php if (@$_POST['tiponov']==''){echo 'selected';}?>>.......</option>
+										<option value='1' <?php if (@$_POST['tiponov']=='1'){echo 'selected';}?>>Cancelar La Matricula</option>
+										<option value='2' <?php if (@$_POST['tiponov']=='2'){echo 'selected';}?>>Cambio de Propietario</option>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td class="tamano01" >Detalles:</td>
+								<td colspan="5"><input type="text" name="detnovedad" id="detnovedad" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['detnovedad']?>" style="width:100%"/></td>
+							</tr>
+						</table>
+					</div>
+				</div>
 			</div>
-            <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="vbuscar" id="vbuscar" value="0"/>
-            <input type="hidden" name="idterc" id="idterc" value="<?php echo $_POST[idterc];?>"/>
-            <input type="hidden" name="idfunc" id="idfunc" value="<?php echo $_POST[idfunc];?>"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="vbuscar" id="vbuscar" value="0"/>
+			<input type="hidden" name="idterc" id="idterc" value="<?php echo $_POST[idterc];?>"/>
+			<input type="hidden" name="idfunc" id="idfunc" value="<?php echo $_POST[idfunc];?>"/>
 			<div class="subpantalla" style="height:38.5%; width:99%;overflow-x:hidden" >
 				<table class="inicio" width="99%">
 					<tr>
 						<td class="titulos" colspan="9">Detalles Del Establecimiento</td>
 					</tr>
 					<tr>
-                    	<td class="titulos2" style="width:8%">No Matricula</td>
-                        <td class="titulos2" style="width:10%">Fecha de Matricula</td>
-                        <td class="titulos2" style="width:30%">Razon social</td>
-                        <td class="titulos2" style="width:15%">Direccion</td>
-                        <td class="titulos2">Fecha Inicio</td>
-                        <td class="titulos2">Local</td>
-                        <td class="titulos2">Valor Activos</td>
+						<td class="titulos2" style="width:8%">No Matricula</td>
+						<td class="titulos2" style="width:10%">Fecha de Matricula</td>
+						<td class="titulos2" style="width:30%">Razon social</td>
+						<td class="titulos2" style="width:15%">Direccion</td>
+						<td class="titulos2">Fecha Inicio</td>
+						<td class="titulos2">Local</td>
+						<td class="titulos2">Valor Activos</td>
 						<td class="titulos2" style="width:5%;">Estado</td>
-                	</tr>
+					</tr>
 					<?php
 					$co="saludo1a";
-		  			$co2="saludo2";
+					$co2="saludo2";
 					for ($x=0;$x<count($_POST[numMatriculaDet]);$x++)
 					{
 						/*if($_POST[estadoDet][$x]=='S')
@@ -787,14 +831,14 @@
 						";
 						$aux=$co;
 						$co=$co2;
-		 				$co2=$aux;
+						$co2=$aux;
 					}
 					?>
 					<input type='hidden' name='elimina' id='elimina'/>
 					<input type='hidden' name='anula' id='anula'/>
 				</table>
 			</div>
-            <?php
+			<?php
 				if($_POST[oculto]==2)
 				{
 					/*

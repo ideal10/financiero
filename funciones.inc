@@ -1359,22 +1359,18 @@ function buscacuentacont($cuenta)
 }
 function buscacuenta($cuenta)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
 	$co=0;
+	$conexion=conectar_v7();
 	$sqlr="select * from cuentas where cuenta='$cuenta' and tipo='Auxiliar'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
+	$res=mysqli_query($conexion,$sqlr);
+	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
 	if ($co>0){$nombre=$valor2;}
 	else {$nombre="";}
 	if($nombre=='')
 	{
 		$sqlr="select * from cuentasnicsp where cuenta='$cuenta' and tipo='Auxiliar'";
-		$res=mysql_query($sqlr,$conexion);
-		while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
+		$res=mysqli_query($conexion,$sqlr);
+		while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
 		if ($co>0){$nombre=$valor2;}
 		else {$nombre="";}
 	}
@@ -1416,8 +1412,8 @@ function buscarpcxpactiva($rp,$vigencia)
 //**** busca tercero
 function buscatercero($cuenta)
 {
-	$conexion=conectar_v7();
 	$co=0;
+	$conexion=conectar_v7();
 	$sqlr="select * from terceros where cedulanit='$cuenta' and estado='S'";
 	$res=mysqli_query($conexion,$sqlr);
 	while($r=mysqli_fetch_row($res))
@@ -1531,66 +1527,49 @@ function buscaNombreCuenta($cuenta,$vigencia)
 //***** busca cuentas presupuestales
 function buscacuentapres($cuenta,$tipo)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
 	$co=0;
-	$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-  	 $criterio=" and (vigencia=$vigusu or vigenciaf=$vigusu)";
-   $sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
-// echo $sqlr." fff";
-$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
+	$conexion=conectar_v7();
+	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+	$criterio=" and (vigencia=$vigusu or vigenciaf=$vigusu)";
+	$sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
+	$res=mysqli_query($conexion,$sqlr);
+	while($r=mysqli_fetch_row($res))
 	{
-	 $valor=$r[0];
-	 $valor2=$r[1];
-	 $co+=1;
+		$valor=$r[0];
+		$valor2=$r[1];
+		$co+=1;
 	}
-  $nombre=$valor2;
-return $nombre;
+	$nombre=@$valor2;
+	return $nombre;
 }
-//***** busca cuentas presupuestales
-function buscacuentaprescxp($cuenta,$vigencia)
+function buscacuentaprescxp($cuenta,$vigencia)//***** busca cuentas presupuestales
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
 	$co=0;
-  	 $criterio=" and (vigencia=$vigencia or vigenciaf=$vigencia)";
-   $sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
-// echo $sqlr." fff";
-$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
+	$conexion=conectar_v7();
+	$criterio=" and (vigencia=$vigencia or vigenciaf=$vigencia)";
+	$sqlr="select * from pptocuentas where cuenta='$cuenta'  ".$criterio;
+	$res=mysqli_query($conexion,$sqlr);
+	while($r=mysqli_fetch_row($res))
 	{
-	 $valor=$r[0];
-	 $valor2=$r[1];
-	 $co+=1;
+		$valor=$r[0];
+		$valor2=$r[1];
+		$co+=1;
 	}
-  $nombre=$valor2;
-return $nombre;
+	$nombre=@$valor2;
+	return $nombre;
 }
-// busca si existe una cuenta
-function existecuenta($cuenta)
+function existecuenta($cuenta)// busca si existe una cuenta
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
 	$co=0;
+	$conexion=conectar_v7();
 	$sqlr="select * from cuentas where cuenta='$cuenta'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
-	if ($co>0){$nombre=$valor2;}
+	$res=mysqli_query($conexion,$sqlr);
+	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
+	if ($co>0){$nombre=@$valor2;}
 	else {$nombre="";}
 	return $nombre;
 }
-// busca si existe una cuenta nicsp
-function existecuentanicsp($cuenta)
+function existecuentanicsp($cuenta)// busca si existe una cuenta nicsp
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
@@ -1620,8 +1599,8 @@ function existecuentain($cuenta)
 }
 function existecuentain2($cuenta,$vigusu)
 {
-	$conexion = conectar_v7();
 	$co=0;
+	$conexion = conectar_v7();
 	$sqlr="select * from pptocuentas where cuenta='$cuenta' and (vigencia='".$vigusu."' or  vigenciaf='".$vigusu."')";
 	$res=mysqli_query($conexion,$sqlr);
 	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
