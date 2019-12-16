@@ -17,9 +17,14 @@
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/funciones.js"></script>
         <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
         <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
+		<link href="../font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+		<script type="text/javascript" src="css/sweetalert.min.js"></script>
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
         <?php titlepag();?>
 		<script>
         	function guardar()
@@ -131,6 +136,27 @@
 			else
 			despliegamodalm('visible','2','Falata informacion para poder agregar');
 		}
+
+
+		function despliegamodal2(_valor,v)
+		{
+			if(v!='')
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+					document.form2.submit();
+				}
+				else {
+					if(v=='T'){	document.getElementById('ventana2').src="terceros-ventana1.php";}
+					
+				}
+			}
+			else{
+				despliegamodalm('visible','2','Seleccione el Origen del Activo');
+			}
+		}
+
 		</script>
 
 	</head>
@@ -143,7 +169,8 @@
 			<tr>
   				<td colspan="3" class="cinta">
 	  				<a onClick="location.href='acti-construcciones.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-	  				<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+	  				<!--- <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a> -->
+					<a onClick="activocontruc_guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 	  				<a onClick="location.href='acti-buscaconstrucciones.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 	  				<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
@@ -189,165 +216,12 @@
 						<input type="hidden" name="chacuerdo" value="1">
 					</td>
                 </tr>  
+				<tr><td colspan="1" class="saludo1">Descripcion Orden</td><td style="width:90%;" colspan="6">
+				<textarea name="descripcab" id="descripcab" style="width:50%;" rows="5" placeholder="Descripcion Orden*"><?php echo $_POST[descripcab]; ?></textarea>
+			</td> </tr>
             </table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="valfocus" id="valfocus" value="<?php echo $_POST[valfocus]; ?>"/>
-
-	<table class="inicio" style='margin-top: 5px;'>
-		<tr><td colspan="5" class="titulos2">Crear Detalle Orden</td></tr>	
-		<tr>
-			<td class="saludo1" style="width:10%">Descripci&oacute;n:</td>
-			<td style="width:90%;" colspan="6">
-				<textarea name="descrip" id="descrip" style="width:95%;" rows="5"><?php echo $_POST[descrip]; ?></textarea>
-			</td>    
-		</tr>
-		<tr>
-			<td class="saludo1" style="width:10%">Clase:</td>
-			<td style="width:40%">
-				<select id="clasificacion" name="clasificacion" onChange="document.form2.submit()" style="width:90%">
-					<option value="">...</option>
-					<?php
-					$link=conectar_bd();
-					$sqlr="SELECT * from actipo where niveluno='0' and estado='S'";
-					$resp = mysql_query($sqlr,$link);
-					while ($row =mysql_fetch_row($resp)) 
-					{
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-						if($i==$_POST[clasificacion])
-						{
-							echo "SELECTED";
-							$_POST[nclasificacion]=$row[0]. ' - '.strtoupoer($row[1]);
-						}
-						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
-					}
-					?>
-				</select>
-				<input type="hidden" name="nclasificacion" id="nclasificacion" value="<?php echo $_POST[nclasificacion] ?>">
-			</td>    
-			<td class="saludo1">Grupo:</td>
-			<td>
-				<select id="grupo" name="grupo" onChange="document.form2.submit()" style="width:90%">
-					<option value="">...</option>
-					<?php
-					$link=conectar_bd();
-					$sqlr="SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
-					$resp = mysql_query($sqlr,$link);
-					while ($row=mysql_fetch_row($resp)) 
-					{
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-						if($i==$_POST[grupo])
-						{
-							echo "SELECTED";
-							$_POST[grupo_1]=$row[0]. ' - '.strtoupoer($row[1]);
-						}
-						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
-					}
-					?>
-				</select>
-
-			</td>
-		</tr>
-		<tr>
-			<td class="saludo1" style="width:10%">Tipo:</td>
-			<td style="width:40%">
-				<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:90%">
-					<option value="">...</option>
-					<?php
-					$link=conectar_bd();
-					$sqlr="SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
-					$resp = mysql_query($sqlr,$link);
-					while ($row =mysql_fetch_row($resp)) 
-					{
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-						if($i==$_POST[tipo])
-						{
-							echo "SELECTED";
-						}
-						echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
-					}
-					?>
-				</select>
-			</td> 
-			<td class="saludo1" style="width:10%">Disposici&oacute;n de los Activos:</td>
-			<td style="width:40%">
-				<select id="dispactivos" name="dispactivos" onKeyUp="return tabular(event,this)" style="width: 90%;">
-				<?php
-					$sqlr="SELECT * from acti_disposicionactivos where estado='S' AND id='4'";
-					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-					 	if($i==$_POST[dispactivos]){
-							echo "SELECTED";
-						}
-						echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-					}	 	
-				?>
-	   			</select>
-			</td>
-		</tr>
-		<tr>
-			<td class="saludo1" style='width:10%'>Secretar&iacute;a Responsable:</td>
-        	<td style='width:40%'>
-				<select name="ubicacion" onChange="validar()" style="width:90%">
-					<option value="">...</option>
-					<?php
-					$link=conectar_bd();
-					$sqlr="Select * from actiubicacion where estado='S'";
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
-				    {
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-						if($i==$_POST[ubicacion])
-			 			{
-							echo "SELECTED";
-						}
-						echo ">".$row[0].' - '.$row[1]."</option>";	  
-					}
-					?>
-				</select>
-      		</td>
-        	<td class="saludo1" style='width:10%'>Supervisor:</td>
-           	<td style='width:40%'>
-				<input name="supervisor" id="supervisor" type="text"  value="<?php echo $_POST[supervisor]?>" onKeyUp="return tabular(event,this) " style="width:80%;" onBlur="validar2()">
-
-				<input type="button" name="agregar" id="agregar" value=" Agregar " onClick="agregardetalle()">
-				<input type="hidden" name="agregadet" id="agregradet" value="0"> 
-          	</td>
-			<td>
-					
-			</td>
-		</tr>		
-	</table>
-
-	<div class="subpantallac" style="height:49.5%; width:99.6%;">
-		<table class="inicio" id="tabla-activo-det" name="tabla-activo-det">
-			<tr>
-				<td class="titulos" colspan="15">Detalle de los Activos</td>
-			</tr>
-			<tr>
-				<td class="titulos2">Clase</td>
-				<td class="titulos2">Grupo</td>
-				<td class="titulos2">Tipo</td>
-				<td class="titulos2">Disposicion de los Activos</td>
-				<td class="titulos2">Secretaria Responsable</td>
-				<td class="titulos2">Supervisor</td>
-			</tr>
-			<?php
-				if($_POST[agregadet])
-				{
-					$chk=esta_en_array();
-					if($chk!='1')
-					{
-						$_POST[dclase][]=$_POST[clase];
-					}
-				}
-			?>
-		</table>
 	</div>
 	<?php
 	if($_POST[oculto]=="2")
@@ -363,6 +237,13 @@
 		}
 	}
 	?>
+
+<div id="bgventanamodal2">
+            <div id="ventanamodal2">
+                <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                </IFRAME>
+            </div>
+   	 	</div>
 		</form>
 	</body>
 </html>

@@ -236,7 +236,7 @@ function verChat(){
 //*** carga rubros gastos bancarios */
 function cargarubroGB()
 {
-	// alert("entro");
+// alert("entro");
  var numerorp=$("#rp").val();
  var vigenciarp=$("#vigencia").val();
  var parametros = {
@@ -256,4 +256,215 @@ $.ajax({
 });
 }
 //***fin */
+//****busca tercero */
+function bterceros(documento,ndocumento)
+{
+ var tercero=$('#'+documento).val();
+ if(tercero!="")
+ {
+ var nombreproceso='BUSCARTERCERO';
+ var parametros = {
+	"NOMBRE_PROCESO": nombreproceso,        
+	"tercero": tercero,        
+		};
+$.ajax({
+	data: parametros,
+	type: 'POST',
+	url: 'css/cargasfunciones.php',
+	beforeSend: function () {        
+	},        
+	success: function (response) {
+	if(response=="")
+	{
+		swal("SPID","Tercero No existe","warning");
+	}
+	else
+	{
+	$('#'+ndocumento).val(response);
+	}
+  }
+ });
+}
+}
+/** fin buscatercero */
+function actualizaresponsable(placa,tercero)
+{
+	//alert("i");
+	var activoplaca=$("#"+placa).val();
+	var responsable=$("#"+tercero).val();
+	if(tercero!="")
+	{
+	var nombreproceso='ACTUALIZARESPONSABLEACTIVO';
+	var parametros = {
+	   "NOMBRE_PROCESO": nombreproceso,        
+	   "tercero": responsable,
+	   "placa":activoplaca,        
+		   };
+   $.ajax({
+	   data: parametros,
+	   type: 'POST',
+	   url: 'css/cargasfunciones.php',
+	   beforeSend: function () {        
+	   },        
+	   success: function (response) {
+		//alert(response);
+	   if(response=="1")
+	   {
+		   swal("SPID","Responsable del Activo Actualizado","success");
+	   }
+	   if(response=="error")
+	   {
+	    swal("SPID","El Responsable del Activo no se ha Actualizado","error");
+	   }
+	 }
+	});
+   }
+}
+/**grupo activos */
+function grupo_activos()
+{
+ var clase=$("#clasificacion").val();	
+ 
+	var parametros = {      
+	   "clase": clase,        
+		   };
+   $.ajax({
+	   data: parametros,
+	   type: 'POST',
+	   url: 'Controllers/grupos_activos.php',
+	   beforeSend: function () {        
+	   },        
+	   success: function (response) {
+		$("#grupo").html(response);	
+	 }
+	});
+}
+function tipos_activos()
+{
+ var clase=$("#clasificacion").val();	
+ var grupo=$("#grupo").val();	
+	var parametros = {      
+	   "clase": clase,  
+	   "grupo": grupo,        
+		   };
+   $.ajax({
+	   data: parametros,
+	   type: 'POST',
+	   url: 'Controllers/tipos_activos.php',
+	   beforeSend: function () {        
+	   },        
+	   success: function (response) {
+		$("#tipo").html(response);	
+	 }
+	});
+}
 
+function agregardetalle_JQ()
+{
+	var clase=$("#clasificacion").val();	
+ 	var grupo=$("#grupo").val();	
+	var nfila = $("#tabla-activo-det tbody tr").length;
+	var idfila = nfila;
+	var htmlTags = '<tr id="' + idfila + '">' +
+			'<td id="">' + nfila + '</td>' +
+			'<td id="Clase">' + clase + '</td>' +
+			'<td id="Grupo">' + grupo + '</td>' +
+			'<td id="Tipo">' + clase + '</td>' +
+			'<td id="Disposicion">' + grupo + '</td>' +
+			'<td id="Secretaria">' + clase + '</td>' +
+			'<td id="Supervisor">' + grupo + '</td>' +
+			'<td>' + '<input type="button" class="btn btn-danger " value="Eliminar" onclick="eliminarfilaOC(' + idfila + ')">' + '</td>' +
+			'</tr>';
+	$('#tabla-activo-det tbody').append(htmlTags);
+}
+//**** ELIMINAR FILA ORDEN COMPRA */
+function eliminarfilaOC(codigofila) {
+	//alert('st:'+codigofila);        
+	$('#tabla-activo-det tr#' + codigofila).remove();
+}
+//******   */
+
+//**** guardar activo en construccion *******/
+function activocontruc_guardar()
+{
+	//alert("entra");
+	var fecha=$("#fc_1198971545").val();	
+	var descripcion=$("#descripcab").val();
+	var nombreproceso="CONSTRUCCIONCURSO_GUARDAR";
+	//alert("f"+fecha);
+	var parametros = {      
+		"NOMBRE_PROCESO": nombreproceso, 
+		"fecha": fecha,  
+		"descripcion": descripcion,        
+			};
+	swal({ title: "¿Estas Seguro de Guardar?",
+    text: "Se creara un activo en construccion!",
+    type: "warning",
+    showCancelButton: true,
+	confirmButtonColor: '#59B7E4',
+	cancelButtonColor: '#D64423',
+    confirmButtonText: 'Si, Estoy Seguro!',
+    cancelButtonText: "No, Cancelar!",
+    closeOnConfirm: false,
+    closeOnCancel: false },
+	function(isConfirm){
+			if (isConfirm){
+	$.ajax({
+		data: parametros,
+		type: 'POST',
+		url: 'css/funciones_guardado.php',
+		beforeSend: function () {        
+		},        
+		success: function (response) {
+			//alert("v"+response);
+			if(response!="ERROR")
+			{
+				swal("SPID","Se ha Creado el Activo en Construccion No "+response,"success","mUY BIEN");
+			}
+			if(response=="ERROR")
+			{
+			 swal("SPID","No Se ha Creado el Activo en Construccion", "error","ffff");
+			}
+	  }
+	 }); 
+	}
+	else {
+        swal("Cancelado", "Continua modificando la informacion del activo en construccion :)", "success");
+      }
+	});
+}
+//**** fin de guardar *****/
+
+// forma de pago
+$(document).ready(function() 
+{
+	$('#formaDePago').change(function() 
+	{
+		if ($(this).val() == '2') {
+			$('#formaDePagoLabel').html('Cheque:');
+		} else if($(this).val() == '1') {
+			$('#formaDePagoLabel').html('Transferencia:');
+		}
+		else
+		{
+			$('#formaDePagoLabel').html('');
+		}
+	});
+});
+
+//ventanas mensajes
+function despliegamodalm(_valor,_tip,mensa,pregunta)
+{
+	document.getElementById("bgventanamodalm").style.visibility=_valor;
+	if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+	else
+	{
+		switch(_tip)
+		{
+			case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+			case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+			case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+			case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+		}
+	}
+}

@@ -404,7 +404,7 @@
 							else
 							{
 								$correcto=0;
-								echo "<script>despliegamodalm('visible','1','La Vigencia para SGR se puede Consultar Maximo por 2 Años');</script>";
+								echo "<script>despliegamodalm('visible','1','La Vigencia para SGR se puede Consultar Maximo por 2 Aï¿½os');</script>";
 							}
 						}
 					}
@@ -811,16 +811,26 @@
 					global $cuentas,$linkbd,$vigencia,$f1,$f2,$cuentaPadre;
 					$arreglo=Array('0','1','2','3','4','5','6','7','8','9');
 					$numcuenta=strlen($cuenta);
+					$cuentaPunto = strpos($cuenta,'.');
+					$cuentaGuion = strpos($cuenta,'-');
 					if($cuenta=="01-A.1"){$cuenta=$cuenta.".";}
 					if($cuenta=="01-A.1.1"){$cuenta=$cuenta.".";}
-					if($cuenta=="4.1"){$cuenta=$cuenta.".";}
+					//if($cuenta=="4.1"){$cuenta=$cuenta.".";}
 					if(($numcuenta==1 || $numcuenta==2) && cantidadCuentas($cuenta)>0)
 					{
 						$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '%-$cuenta.%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
 					}
 					else
 					{
-						$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
+						if($cuentaPunto==1 && $cuentaGuion==false)
+						{
+							$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta.%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
+						}
+						else
+						{
+							$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
+						}
+						
 					}
 					$result=mysql_query($sql,$linkbd);
 					$acumpptoini=0.0;

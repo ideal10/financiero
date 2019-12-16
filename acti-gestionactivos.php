@@ -24,7 +24,11 @@ date_default_timezone_set("America/Bogota");
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
     <script type="text/javascript" src="css/calendario.js"></script>
     <script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/sweetalert.js"></script>
+<script type="text/javascript" src="css/sweetalert.min.js"></script>
+<script type="text/javascript" src="css/funciones.js"></script>
 	<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 	<script>
        	function guardar()
 		{
@@ -120,6 +124,7 @@ date_default_timezone_set("America/Bogota");
 					document.form2.submit();
 				}
 				else {
+					if(v=='T'){	document.getElementById('ventana2').src="terceros-ventana1.php";}
 					if(v=='01'){
 						document.getElementById('ventana2').src="activentana-compra-activos.php";
 					}
@@ -147,6 +152,7 @@ date_default_timezone_set("America/Bogota");
 					{
 						document.getElementById('ventana2').src="reservar-activo.php";
 					}
+					
 				}
 			}
 			else{
@@ -197,7 +203,17 @@ date_default_timezone_set("America/Bogota");
 			document.form2.submit();
 		}
 
-		function validar(){document.form2.submit();}
+		function validar(){			
+					if($("#tipomov").val()=='1')
+					{
+						$("#oculto").val("");
+					}
+					if($("#tipomov").val()=='3')
+					{
+						$("#oculto").val("0");
+					}	
+			document.form2.submit();
+			}
 		function validar_origen(){
 			$('#docgen').val('');
 			document.form2.submit();
@@ -635,6 +651,7 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST[destado][$posi]);
 						unset($_POST[dfoto][$posi]);
 						unset($_POST[dficha][$posi]);
+						unset($_POST[dterceros][$posi]);
 						$_POST[dplaca]= array_values($_POST[dplaca]); 	
 						$_POST[dclase]= array_values($_POST[dclase]); 
 						$_POST[dgrupo]= array_values($_POST[dgrupo]); 	
@@ -657,6 +674,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST[destado]= array_values($_POST[destado]); 
 						$_POST[dfoto]= array_values($_POST[dfoto]); 
 						$_POST[dficha]= array_values($_POST[dficha]); 
+						$_POST[dterceros]= array_values($_POST[dterceros]); 
 						$_POST[saldo]=$_POST[saldo]+str_replace(".","",$_POST[valor]);
 					}
 	
@@ -685,6 +703,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST[destado][]=$_POST[estadoact];		 		 
 						$_POST[dfoto][]=$_POST[foto];
 						$_POST[dficha][]=$_POST[ficha];	
+						$_POST[dterceros][]=$_POST[tercero];	
 						$_POST[agregadet]=0;
 						$_POST[valdep]=1;
 						$_POST[agedep1]=0;
@@ -712,7 +731,7 @@ date_default_timezone_set("America/Bogota");
 				<div class="content" style="overflow-x:hidden;">
 					<table class="inicio">
 						<tr>
-							<td colspan="10" class="titulos2">Informacion Activo Fijo</td>
+							<td colspan="13" class="titulos2">Informacion Activo Fijo</td>
 						</tr>
 						<tr>
 							<td style="width:10%" class="saludo1">Nombre:</td>
@@ -728,7 +747,7 @@ date_default_timezone_set("America/Bogota");
 							<td >
 								<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[modelo]?>">
 							</td>
-						</tr>
+							</tr>
 						<tr>
 							<td class="saludo1">Serial:</td>
 							<td style="width:10%">
@@ -819,31 +838,48 @@ date_default_timezone_set("America/Bogota");
 									$cla=$_POST[clasificacion];
 									$tip=$_POST[tipo];
 									$auxil=$cla.''.$gru.''.$tip;
-									$sqlpl="SELECT placa FROM acticrearact_det WHERE placa LIKE '$auxil%' AND tipo_mov='101' AND vigencia='2017' ORDER BY placa ASC";
+									$sqlpl="SELECT MAX(SUBSTR(placa,7,4)*1) FROM acticrearact_det WHERE SUBSTR(placa,1,6) LIKE '$auxil%' AND tipo_mov='101'  ORDER BY placa ASC";
 									$respl=mysql_query($sqlpl,$linkbd);
-									$rpn=mysql_num_rows($respl);
-									$rpl=mysql_fetch_row($respl);
-									if(($auxil.'0001'==$rpl[$rpn-1]) && (count($_POST[dplaca])==0)){
-										$auxil=$auxil.''.substr("$rpl[0]",-4)+1;
-									}else{	
-										$conta=count($_POST[dplaca]);
-										if((count($_POST[dplaca])!=0)&&($auxil==substr($_POST[dplaca][$conta-1],0,-4))){
-											$auxil=$auxil.''.substr($_POST[dplaca][$conta-1],-4)+1;
-										}else{
-											if($auxil.'0001'==$rpl[$rpn-1]){
-												$auxil=$auxil.''.substr("$rpl[0]",-4)+1;
-											}else{
-												$auxil=$auxil.'0001';
-											}
-										}
-									}
-									$_POST[placa]=$auxil;
+									$rpn=mysql_num_rows($respl);									
+										$rpl=mysql_fetch_row($respl);
+										$nconsec=$rpl[0]+1;
+										$contadorcons=$nconsec;
+										$precon=$auxil.substr("000".$contadorcons,-4);
+										while(1==esta_en_array($_POST[dplaca],$precon))
+										{
+										$contadorcons+=1;
+										$precon=$auxil.substr("000".$contadorcons,-4);
+										}										
+										$nconsec=substr("000".$contadorcons,-4);								
+									/**** codigo anterior */
+									// $rpl=mysql_fetch_row($respl);
+									// if(($auxil.'0001'==$rpl[$rpn-1]) && (count($_POST[dplaca])==0)){
+									// 	$auxil=$auxil.''.substr("$rpl[0]",-4)+1;
+									// }else{	
+									// 	$conta=count($_POST[dplaca]);
+									// 	if((count($_POST[dplaca])!=0)&&($auxil==substr($_POST[dplaca][$conta-1],0,-4))){
+									// 		$auxil=$auxil.''.substr($_POST[dplaca][$conta-1],-4)+1;
+									// 	}else{
+									// 		if($auxil.'0001'==$rpl[$rpn-1]){
+									// 			$auxil=$auxil.''.substr("$rpl[0]",-4)+1;
+									// 		}else{
+									// 			$auxil=$auxil.'0001';
+									// 		}
+									// 	}
+									// }
+									/***fin codigo anterior */
+									$_POST[placa]=$auxil.$nconsec;
 								?>
-								<input name="placa" type="text" id="placa" value="<?php echo $_POST[placa]; ?>" readonly>
+								<input name="placa" type="text" id="placa" value="<?php echo $_POST[placa]; ?>" readonly></td>
+						</tr>
+						<tr><td class="saludo1" style="width:8%;">Responsable:</td>
+          					<td style="width:12%;" colspan='2'><input type="text" id="tercero" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="bterceros('tercero','ntercero')" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')"><input type="hidden" value="0" name="bt" id="bt">
+           					 <a onClick="despliegamodal2('visible','T');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a></td>
+          					<td colspan='3'><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/></td>
+							<td>
 								<input type="button" name="agrega" value="  Agregar Activo " onClick="agregardetalle()">
 								<input type="hidden" value="0" name="agregadet"> 
-							</td>
-						</tr>
+							</td></tr>
 					</table>
 				</div>
 			</div>
@@ -955,7 +991,30 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						if(($_POST[oculto]!="2")&&($_POST[oculto]!="7"))
 						{
-							$sqlr="select * from acticrearact_det where codigo='$_POST[orden]'";
+								$_POST[dplaca]=array();		 
+								$_POST[dnombre]=array();			 
+								$_POST[dref]=array();			 
+								$_POST[dmodelo]=array();			 
+								$_POST[dserial]=array();		 
+								$_POST[dumed]=array();			 
+								$_POST[dfecom]=array();			 
+								$_POST[dfecact]=array();			 
+								$_POST[dclase]=array();			 
+								$_POST[darea]=array();		 
+								$_POST[dubi]=array();		 
+								$_POST[dgrupo]=array();		 
+								$_POST[dccs]=array();			 
+								$_POST[ddispo]=array();		 
+								$_POST[dvalor]=array();		 
+								$_POST[destado]=array();	 
+								$_POST[dfoto]=array();		 
+								$_POST[dbloq]=array();			 
+								$_POST[danio]=array();			 
+								$_POST[dtipo]=array();			 
+								$_POST[dproto]=array();	
+								$_POST[dficha]=array();	
+								$_POST[dterceros]=array();	
+							$sqlr="select acticrearact_det.* , (select tercero from acticrearact_det_responsable where acticrearact_det.placa=acticrearact_det_responsable.placa and acticrearact_det_responsable.estado='S') as responsable from acticrearact_det where codigo='$_POST[orden]'";
 							$i=0;
 							$res=mysql_query($sqlr,$linkbd);
 							while($row=mysql_fetch_assoc($res))
@@ -982,6 +1041,8 @@ date_default_timezone_set("America/Bogota");
 								$_POST[dtipo][$i]=$row["tipo"];		 
 								$_POST[dproto][$i]=$row["prototipo"];
 								$_POST[dficha][$i]=$row["ficha"];
+								//****tercero responsable */
+								$_POST[dterceros][$i]=$row["responsable"];
 								$i++;
 							}
 						}
@@ -991,10 +1052,10 @@ date_default_timezone_set("America/Bogota");
 					<div class="subpantallac" style="height:30%; width:99.6%;">
 						<table class="inicio" id="tabact">
 							<tr>
-								<td class="titulos" colspan="24">Detalles</td>
+								<td class="titulos" colspan="25">Detalles</td>
 							</tr>
 							<tr>
-								<td class="titulos2" style="width:10%">Placa</td>
+								<td class="titulos2" style="width:7%">Placa</td>
 								<td class="titulos2" style="width:5%">Clase</td>
 								<td class="titulos2" style="width:5%">Grupo</td>
 								<td class="titulos2" style="width:5%">Tipo</td>
@@ -1013,9 +1074,10 @@ date_default_timezone_set("America/Bogota");
 								<td class="titulos2" style="width:5%">Depreciacion</td>
 								<td class="titulos2" style="width:5%">Dep Bloque</td>
 								<td class="titulos2" style="width:5%">Estado</td>
-								<td class="titulos2" style="width:5%">Valor</td>
+								<td class="titulos2" style="width:10%">Valor</td>
 								<td class="titulos2" style="width:5%">Foto</td>
 								<td class="titulos2" style="width:5%">Ficha</td>
+								<td class="titulos2" style="width:5%">Responsable</td>
 								<td class="titulos2" style="width:5%"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 							</tr>
 							<?php	
@@ -1040,30 +1102,31 @@ date_default_timezone_set("America/Bogota");
 							{
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 									onMouseOut=\"this.style.backgroundColor=anterior\" >
-								 <td style='width:10%'>
+								 <td style='width:7%'>
 									<input name='dplaca[]' value='".$_POST[dplaca][$x]."' type='text' class='inpnovisibles' style='width:100%' readonly>
 								</td>
-								 <td style='width:2%'><input name='dclase[]' value='".$_POST[dclase][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:2%'><input name='dgrupo[]' value='".$_POST[dgrupo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:2%'><input name='dtipo[]' value='".$_POST[dtipo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:2%'><input name='dproto[]' value='".$_POST[dproto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='darea[]' value='".$_POST[darea][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dubi[]' value='".$_POST[dubi][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dccs[]' value='".$_POST[dccs][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='ddispo[]' value='".$_POST[ddispo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dfecact[]' value='".$_POST[dfecact][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dref[]' value='".$_POST[dref][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dmodelo[]' value='".$_POST[dmodelo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dserial[]' value='".$_POST[dserial][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dumed[]' value='".$_POST[dumed][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dfecom[]' value='".$_POST[dfecom][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='danio[]' value='".$_POST[danio][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dbloq[]' value='".$_POST[dbloq][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='destado[]' value='".$_POST[destado][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dfoto[]' value='".$_POST[dfoto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input name='dficha[]' value='".$_POST[dficha][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:2%'><input id='dclase[]' name='dclase[]' value='".$_POST[dclase][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:2%'><input id='dgrupo[]' name='dgrupo[]' value='".$_POST[dgrupo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:2%'><input id='dtipo[]' name='dtipo[]' value='".$_POST[dtipo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:2%'><input id='dproto[]' name='dproto[]' value='".$_POST[dproto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='darea[]' name='darea[]' value='".$_POST[darea][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dubi[]' name='dubi[]' value='".$_POST[dubi][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dccs[]' name='dccs[]' value='".$_POST[dccs][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='ddispo[]' name='ddispo[]' value='".$_POST[ddispo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dfecact[]' name='dfecact[]' value='".$_POST[dfecact][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dnombre[]' name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dref[]' value='".$_POST[dref][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dmodelo[]' value='".$_POST[dmodelo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dserial[]' value='".$_POST[dserial][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dumed[]' value='".$_POST[dumed][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dfecom[]' value='".$_POST[dfecom][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='danio[]' value='".$_POST[danio][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dbloq[]' value='".$_POST[dbloq][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='destado[]' value='".$_POST[destado][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:10%'><input id='dref[]' name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dfoto[]' value='".$_POST[dfoto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='dficha[]' value='".$_POST[dficha][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dterceros[]' name='dterceros[]' value='".$_POST[dterceros][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								 <td style='text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 								 $aux=$iter;
 								 $iter=$iter2;
@@ -1087,8 +1150,7 @@ date_default_timezone_set("America/Bogota");
 	//********** GUARDAR EL COMPROBANTE ***********
 	if($_POST[oculto]=='2')
 	{
-		?>
-		<?php
+		
 		
 		//rutina de guardado cabecera
 		$linkbd=conectar_bd();
@@ -1104,20 +1166,24 @@ date_default_timezone_set("America/Bogota");
 		{
 			$tipomovimiento='101';
 			$testado='S';
+			$estadc=1;
 		}
 		elseif($_POST[tipomov]='3')
 		{
+			$estadc=0;
 			$tipomovimiento='301';
 			$testado='R';
 			$sqlr1="UPDATE acticrearact set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
 			mysql_query($sqlr1,$linkbd);
 			$sqlr1="UPDATE acticrearact_det set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
 			mysql_query($sqlr1,$linkbd);
+			$_POST[valor]=$_POST[valoracti];
 		}
 		$_POST[valor]=str_replace(".","",$_POST[valor]);
 		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$sqlr="insert into acticrearact(codigo, fechareg, origen, documento, valor, estado,tipo_mov) values ('$_POST[orden]', '$fechaf', '$_POST[origen]','$_POST[docgen]','$_POST[valdoc]', '$testado','$tipomovimiento')";
+		//echo $sqlr;
 		if(!mysql_query($sqlr,$linkbd)) 
 		{
 			echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
@@ -1139,13 +1205,26 @@ date_default_timezone_set("America/Bogota");
 				$sqlr="insert into acticrearact_det (codigo, placa, nombre, referencia, modelo, serial, unidadmed, fechacom, fechact, clasificacion, origen, area, ubicacion, grupo, cc, valor, mesesdepacum, saldomesesdep,valdepact, saldodepact, valdepmen, estadoactivo, foto, estado, fechaultdep, bloque, tipo, prototipo,ficha,dispoact,tipo_mov,vigencia) values ('$_POST[orden]','".$_POST[dplaca][$x]."', '".$_POST[dnombre][$x]."', '".$_POST[dref][$x]."','".$_POST[dmodelo][$x]."','".$_POST[dserial][$x]."', '".$_POST[dumed][$x]."','$fechafcom', '$fechafact','".$_POST[dclase][$x]."', '$_POST[origen]','".$_POST[darea][$x]."','".$_POST[dubi][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dccs][$x]."',$valact,0,$nmesesdep,0,$valact,'$vmendep','".$_POST[destado][$x]."','".$_POST[dfoto][$x]."','$testado','','".$_POST[dbloq][$x]."','".$_POST[dtipo][$x]."','".$_POST[dproto][$x]."','".$_POST[dficha][$x]."','".$_POST[ddispo][$x]."','$tipomovimiento','".$vigusu."')";
 				//echo $sqlr;
 				mysql_query($sqlr,$linkbd);
+				/*** crear responsable */
+				$sqlr="insert into acticrearact_det_responsable (tercero,placa,estado) value ('".$_POST[dterceros][$x]."','".$_POST[dplaca][$x]."','S')";
+				mysql_query($sqlr,$linkbd);
+				/** */
 			}
-			echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-		 	$consec=$_POST[orden];
-		  	$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,50,'$fechaf','CREACION ACTIVO FIJO $_POST[placa]',0,$_POST[valor],$_POST[valor],0,'1')";
+			//echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+			 $consec=$_POST[orden];
+			 if($_POST[tipomov]=='1')
+				{
+			  $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,70,'$fechaf','CREACION ACTIVO FIJO $_POST[placa]',0,$_POST[valor],$_POST[valor],0,'1')";
+			  
+				}
+				if($_POST[tipomov]=='3')
+				{
+				$sqlr="update comprobante_cab set estado='0' where numerotipo=$consec and tipo_comp=70";
+				}
+				//echo $sqlr;
 			if(!mysql_query($sqlr,$linkbd)) 
 			{
-				echo "<table class='inicio'><tr><td class='saludo1'><center>No se ha creado el comprobante contable, <img src='imagenes\alert.png'> Error:".mysql_error()."</center></td></tr></table>";
+				echo "<table class='inicio'><tr><td class='saludo1'><center>No se ha creado el comprobante contable, <img src='imagenes\alert.png'> Error:".mysql_error().$sqlr."</center></td></tr></table>";
 			}
 			else
 			{
@@ -1156,21 +1235,25 @@ date_default_timezone_set("America/Bogota");
 				{
 					if($_POST[origen]=='07')
 					{
-						$sqlr="Select * from almdestinocompra_det where codigo='$origen' AND CC='$_POST[cc]'";
+						$sqlr="Select * from actiorigenes_det where tipo='$_POST[origen]' AND cc='$_POST[cc]'";
 						$resp = mysql_query($sqlr,$link);
+						//echo $sqlr;
 						while ($row =mysql_fetch_row($resp))
 						{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('20 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'1','".$vigusu."')";
+							/**** concepto contable */
+							
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
 							//	echo "$sqlr <br>";
-							mysql_query($sqlr,$linkbd);  
-						}
-						
-						$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST[ddispo][$x]."' AND CC='$_POST[cc]'";
+							mysql_query($sqlr,$linkbd); 
+							
+						}						
+						$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST[ddispo][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST[dplaca][$x],0,6)."'";
 						$resp = mysql_query($sqlr,$link);
+						//echo $sqlr;
 						while ($row =mysql_fetch_row($resp)) 
 						{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('50 $consec','".$row[4]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$_POST[valor].",0,'1','".$vigusu."')";
-							echo "$sqlr <br>";
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$_POST[valor].",0,'$estadc','".$vigusu."')";
+							//echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd);  				
 						}
 					}

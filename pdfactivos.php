@@ -236,12 +236,12 @@ for ($x=0;$x< count($_POST[dclase]);$x++)
 	$v=$pdf->gety();
 	$pdf->Line(70,$v,150,$v);
 
-	$pdf->Cell(128,4,'',0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(105,4,''.$_POST[ntercero],0,1,'C',false,0,0,false,'T','C');
 	$pdf->Cell(200,4,'RESPONSABLE',0,1,'C',false,0,0,false,'T','C');
 
 	$pdf->SetFont('times','',10);
 	$pdf->cell(25);
-	$pdf->Cell(55,4,'',0,1,'L'); 
+	$pdf->Cell(55,4,'',0,1,'C'); 
 }
 $pdf->Output();
 ?> 

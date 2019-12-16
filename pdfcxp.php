@@ -330,17 +330,17 @@ EOD;
 			$_POST[ppto][]=buscar_empleado($row1[0]);
 			$_POST[nomcargo][]=$row1[1];
 		}
-	}
+	};
 	for($x=0;$x<count($_POST[ppto]);$x++)
 	{
-		$pdf->ln(20);
+		$pdf->ln(15);
 		$v=$pdf->gety();
-	/*	if($v>=251)
+		if($v>=251)
 		{ 
 			$pdf->AddPage();
-			$pdf->ln(20);
+			$pdf->ln(15);
 			$v=$pdf->gety();
-		}*/
+		}
 		$pdf->setFont('times','B',8);
 		if (($x%2)==0) 
 		{
