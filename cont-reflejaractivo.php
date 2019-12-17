@@ -212,7 +212,7 @@
 						while ($row =mysql_fetch_assoc($resp)) 
 						{	
 							//***datos	
-							$sqlrCon = "SELECT numerotipo FROM comprobante_det WHERE numacti='".$row['placa']."' AND (tipo_comp='100' OR tipo_comp='70')";
+							$sqlrCon = "SELECT numerotipo FROM comprobante_det WHERE numacti='".$row['placa']."' AND tipo_comp='70'";
 							$resCon = mysql_query($sqlrCon,$linkbd);
 							$rowCon=mysql_fetch_assoc($resCon);
 							if($rowCon['numerotipo']!='')
