@@ -2214,11 +2214,12 @@ function buscacodssfnom($codigo)
 //***activos ****
 function diferenciamesesfechas($fechainicial,$fechafinal)
 {
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechainicial,$fecha);
+	
+	preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $fechainicial,$fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechafinal,$fecha);
+	preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $fechafinal,$fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -4494,28 +4495,27 @@ function totalinventario2($codpro)
 //funcion para inventario a determinada fecha
 function totalinventariofecha($codpro,$fecha)
 {
-	global $linkbd;
+	$linkbd=conectar_v7();
 	$sqlkar="SELECT DISTINCT T2.cantarticulo,T2.valcredito,T1.tipomov,T1.tiporeg,T4.fecha,T1.codigo,T1.unidad,T1.valorunit FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$codpro' AND T4.fecha<'$fecha' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) ORDER BY T4.fecha,T1.codigo";
-	$res=mysql_query($sqlkar,$linkbd);
-	while ($row =mysql_fetch_row($res))
+	$res=mysqli_query($linkbd,$sqlkar);
+	while ($row =mysqli_fetch_row($res))
     {
 	    $factor=almconsulta_factorarticulo($codpro,$row[6]);
 		$canti=$row[0]/$factor;
-		if($row[2]==1)
-			$sumentradas+=$canti;
-		elseif($row[2]==2)
-			$sumentradas-=$canti;
+		if($row[2]==1){$sumentradas+=$canti;}
+		elseif($row[2]==2){$sumentradas-=$canti;}
 	}
 	return $sumentradas;
 }
 //***** FUNCIONES BY GECO
 
 
-function consultar_origen(){
-	global $linkbd;
+function consultar_origen()
+{
+	$linkbd=conectar_v7();
 	$sqlr="SELECT * from actiorigenes where estado='S'";
-	$resp = mysql_query($sqlr,$linkbd);
-    while ($row =mysql_fetch_row($resp))
+	$resp = mysqli_query($linkbd,$sqlr);
+    while ($row =mysqli_fetch_row($resp))
     {
 	    $vector_origen[$row[0]] = $row[1];
 	}
@@ -4523,18 +4523,18 @@ function consultar_origen(){
 }
 function almconculta_um_principal($articulo)
 {
-	global $linkbd;
+	$linkbd=conectar_v7();
 	$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo='$articulo' AND principal='1'";
-	$resp = mysql_query($sqlr,$linkbd);
-	$row =mysql_fetch_row($resp);
+	$resp = mysqli_query($linkbd,$sqlr);
+	$row =mysqli_fetch_row($resp);
 	return $row[0];
 }
 function almconsulta_factorarticulo($articulo,$unidad)
 {
-	global $linkbd;
+	$linkbd=conectar_v7();
 	$sqlr="SELECT factor FROM almarticulos_det WHERE articulo='$articulo' AND unidad='$unidad'";
-	$resp = mysql_query($sqlr,$linkbd);
-	$row =mysql_fetch_row($resp);
+	$resp = mysqli_query($linkbd,$sqlr);
+	$row =mysqli_fetch_row($resp);
 	return $row[0];
 }
 function parse_number($number, $dec_point=null) {
