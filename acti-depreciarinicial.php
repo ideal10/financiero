@@ -27,7 +27,31 @@
 			{
 				despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 			}
-
+			function despliegamodal2(_valor,v)
+			{
+					document.getElementById("bgventanamodal2").style.visibility=_valor;
+					if(_valor=="hidden"){
+						document.getElementById('ventana2').src="";
+						document.form2.submit();
+					}
+					else {
+						if(v==1){
+							document.getElementById('ventana2').src="cuentas-ventana1.php?fecha=01/01/2018";
+						}
+						else if(v==2)
+						{
+							document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=solicita";
+						}
+						else if(v==3)
+						{
+							document.getElementById('ventana2').src="cuentas-ventana3.php?fecha="+document.form2.fecha1.value;
+						}
+						else if(v==4)
+						{
+							document.getElementById('ventana2').src="cuentas-ventana4.php?fecha="+document.form2.fecha1.value;
+						}
+					}
+			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -151,6 +175,13 @@
 				<td valign="middle" >
 					<input name="codigo" type="text" id="codigo" size="10" value="<?php echo $_POST[codigo]; ?>" onKeyUp="return tabular(event,this)" readonly />         
 				</td>
+				<td class="salud1" style='width:8%'>Cuenta Debito:</td>
+				<td style='width:8%'>
+					<input name="cuentact" id="cuentact" type="text"  value="<?php echo $_POST[cuentact]?>" onKeyUp="return tabular(event,this) " style="width:60%;" onBlur="validar2()">
+					<input name="cuentact_" type="hidden" value="<?php echo $_POST[cuentact_]?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
+					
+				</td>
+				<td><input type="text" name="ncuentact" style="width:100%;" value="<?php echo $_POST[ncuentact]?>" readonly></td>
 				<td  class="saludo1">Fecha:</td>
 					<td>
 						<input type="hidden" value="<?php echo $ $vigusu ?>" name="vigencias"><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"><a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
@@ -333,7 +364,7 @@
 					{
 						$sqlr3="INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('".$_POST[codigo]."', '".$_POST[dplaca][$x]."','".$_POST[dnombre][$x]."', '".cambiar_fecha($_POST[dfecact][$x])."', '".$_POST[dvalact][$x]."','".$_POST[dmesesdept][$x]."', '".$_POST[dvalordepm][$x]."', '".$_POST[dmesesdic][$x]."', ".$_POST[dvalordic][$x].",".$_POST[dsaldo][$x].",'S')";
 						mysql_query($sqlr3,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_debito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$_POST[cuentact]."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x].$_POST[dnombre][$x]."','','".$_POST[dvalordic][$x]."','0','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('22 $cod','".$row['cuenta_credito']."','$tercero','".$_POST[dcc][$x]."' , '".$_POST[dplaca][$x]."-".$_POST[dnombre][$x]."','','0','".$_POST[dvalordic][$x]."','1','$vigenciaG','22','$cod','".$_POST[dplaca][$x]."')";
 						mysql_query($sqlr,$linkbd);
@@ -363,6 +394,12 @@
 				echo "<div class='saludo1'>Se almaceno con exito, pero tiene activos sin parametrizar</div>";  
 			}
 		?>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+				</IFRAME>
+			</div>
+		</div>
 	</form>
 </body>
 </html>
