@@ -2626,7 +2626,6 @@ function menu_desplegable($modulo)
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
 					<li><a style="cursor:pointer;">Archivos Maestros</a>');
-					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 						$estilos=ajustar_menu(@$_SESSION['linksette'][1],'te',1);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][1]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
