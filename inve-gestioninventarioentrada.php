@@ -738,7 +738,7 @@
 				var validacion02=document.getElementById('tipoentra').value;
 				var validacion03=document.getElementById('docum').value;
 				var validacion04=document.getElementById('nombre').value;
-				if(validacion01!='-1' && validacion02!='-1' && validacion03.trim()!='' && validacion04.trim()!='')
+				if(validacion01!='-1' && validacion02!='-1' && validacion03.trim()!='' )
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1','0');}
 				else
 				{
