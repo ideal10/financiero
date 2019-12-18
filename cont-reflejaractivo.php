@@ -228,14 +228,15 @@
 								if($nuevo!=$actual )
 								{
 									$sqlrdl ="DELETE FROM comprobante_cab WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
+									mysql_query($sqlrdl,$linkbd);
+									$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
 									mysql_query($sqlrdl,$linkbd);			
 									$sqlrt="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$rown[0]','70','$fechaf','".$row['nombre']."',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$rown[0]',tipo_comp='70'";
 									mysql_query($sqlrt,$linkbd);
 									$nuevo=$actual;		
 								}
 								$valor=$row['valor']+$row['valorcorrec'];
-								$sqlrdl ="DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
-								mysql_query($sqlrdl,$linkbd);
+								
 								$placar=SUBSTR($row['placa'],0,6);
 								$sqlr1="SELECT cuenta_activo FROM acti_activos_det WHERE tipo='$placar' and disposicion_activos='".$row['dispoact']."'";
 								$res1=mysql_query($sqlr1,$linkbd);
