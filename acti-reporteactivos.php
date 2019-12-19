@@ -114,10 +114,11 @@
 			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"/><a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST['clasificacion']."&tipo=".$_POST['tipo']."&grupo=".$_POST['grupo']."&fecha1=".$_POST['fecha1']."&fecha2=".$_POST['fecha2']; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"/><a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST['clasificacion']."&tipo=".$_POST['tipo']."&grupo=".$_POST['grupo']."&fecha1=".$_POST['fecha1']."&fecha2=".$_POST['fecha2']."&placa1=".$_POST['placaini']."&placa2=".$_POST['placafin']; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action=""> 
+			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
 				$vigencia=date('Y');
 				$vs=" ";
@@ -129,6 +130,7 @@
 					$_POST['vigdep']=$vigencia;
 					$_POST['valor']=0;
 					$vs=" style=visibility:visible";
+					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
 				if(@$_POST['bc']=='1')//**** busca cuenta
 				{
@@ -425,7 +427,8 @@
 							<td>".number_format($sumavalorcorrec,2,',','.')."</td>
 							<td>".number_format($sumaxvalordep,2,',','.')."</td>
 							<td>".number_format($sumavalordepmen,2,',','.')."</td>
-						</tr>";
+						</tr>
+						<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
 				?>
 			</table>
