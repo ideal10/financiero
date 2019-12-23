@@ -550,8 +550,8 @@
 									 $_POST[dcuentas][]=$row[3];
 									$nresul=buscacuentapres($row[3],2);			
 									$_POST[dncuentas][]=$nresul;				 
-									$_POST[dgastos][]=generaSaldoCDPxcuenta($row[2],$row[3],$_POST[vigencia]);
-									$_POST[dcdpgastos][]=generaSaldoCDPxcuenta($row[2],$row[3],$_POST[vigencia]);				 
+									$_POST[dgastos][]=round(generaSaldoCDPxcuenta($row[2],$row[3],$_POST[vigencia]),2);
+									$_POST[dcdpgastos][]=round(generaSaldoCDPxcuenta($row[2],$row[3],$_POST[vigencia]),2);				 
 									$nfuente=buscafuenteppto($row[3],$_POST[vigencia]);
 									$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 									$_POST[dcfuentes][]=$cdfuente;
