@@ -433,7 +433,7 @@
 										$resp = mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($resp)) 
 										{
-											if(generaSaldoCDP($row[2],$vigusu)>0){
+											if(round(generaSaldoCDP($row[2],$vigusu),2)>0){
 												if($row[2]==$_POST[numerocdp])
 												{
 													if ($_POST[oculto]==1)
