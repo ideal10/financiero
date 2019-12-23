@@ -240,7 +240,7 @@
 					$cuentas[$row[9]][2]=$row[14];*/
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST[fecha2],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					$mesesdic=diferenciamesesfechas($row["fechact"],$fechaf);
+					$mesesdic=diferenciamesesfechas($row["fechacom"],$fechaf);
 					$valoract=$row["valor"];
 					$codplaca=substr($row["placa"],0,1);
 					$nivel1=substr($row["placa"],1,2);
@@ -274,7 +274,7 @@
 					else
 					{
 						$_POST[dplaca][$x]=$row["placa"];
-						$_POST[dfecact][$x]=$row["fechact"];
+						$_POST[dfecact][$x]=$row["fechacom"];
 						$_POST[dnombre][$x]=$row["nombre"];		 
 						$_POST[dvalact][$x]=$valoract;       		//valor activo
 						$_POST[dmesesdept][$x]=$mesesdeptot;		//Meses de depreciacion total 

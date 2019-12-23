@@ -114,10 +114,11 @@
 			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"/><a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST['clasificacion']."&tipo=".$_POST['tipo']."&grupo=".$_POST['grupo']."&fecha1=".$_POST['fecha1']."&fecha2=".$_POST['fecha2']; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"/><a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST['clasificacion']."&tipo=".$_POST['tipo']."&grupo=".$_POST['grupo']."&fecha1=".$_POST['fecha1']."&fecha2=".$_POST['fecha2']."&placa1=".$_POST['placaini']."&placa2=".$_POST['placafin']; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action=""> 
+			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
 				$vigencia=date('Y');
 				$vs=" ";
@@ -129,6 +130,7 @@
 					$_POST['vigdep']=$vigencia;
 					$_POST['valor']=0;
 					$vs=" style=visibility:visible";
+					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 				}
 				if(@$_POST['bc']=='1')//**** busca cuenta
 				{
@@ -149,21 +151,20 @@
 					<td style="width:7%"><label class="boton02" onClick="location.href='acti-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:8%;">Fecha Inicial:</td>
-					<td style="width:9%;"><input type="text" name="fecha1" value="<?php echo @$_POST['fecha1']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-					<td class="saludo1" style="width:8%;">Fecha Final:</td>
-					<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo @$_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-				</tr>
-				<tr>
-					<td class="saludo1">Placa Inicial:</td>
-					<td><input type="search" name="placaini" id="placaini" value="<?php echo @$_POST['placaini'];?>" style="width:100%;"/></td>
-					<td class="saludo1">Placa Final:</td>
+					<td class="saludo1" style="width:2cm;">Fecha Inicial:</td>
+					<td style="width:15%;"><input type="text" name="fecha1" value="<?php echo @$_POST['fecha1']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+					<td class="saludo1" style="width:2cm;">Fecha Final:</td>
+					<td style="width:15%;"><input name="fecha2" type="text" value="<?php echo @$_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+				
+					<td class="saludo1" style="width:2cm;">Placa Inicial:</td>
+					<td ><input type="search" name="placaini" id="placaini" value="<?php echo @$_POST['placaini'];?>" style="width:100%;"/></td>
+					<td class="saludo1" style="width:2cm;">Placa Final:</td>
 					<td><input type="search" name="placafin" id="placafin" value="<?php echo @$_POST['placafin'];?>" style="width:100%;"/></td>
 					
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:5%;">.: Clase:</td>
-					<td style="width:20%">
+					<td class="saludo1" >.: Clase:</td>
+					<td >
 						<select id="clasificacion" name="clasificacion" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
@@ -181,8 +182,8 @@
 						</select>
 						<input type="hidden" name="clasificacion2" id="clasificacion2" value="<?php echo @$_POST['clasificacion']?>" onKeyUp="return tabular(event,this)"/>
 					</td>
-					<td class="saludo1" style="width:5%;">.: Grupo:</td>
-					<td style="width:20%">
+					<td class="saludo1" >.: Grupo:</td>
+					<td >
 						<select id="grupo" name="grupo" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
@@ -200,8 +201,8 @@
 						</select>
 						<input type="hidden" name="grupo2" id="grupo2" value="<?php echo @$_POST['grupo']?>" onKeyUp="return tabular(event,this)"/>
 					</td>
-					<td class="saludo1" style="width:5%;">.: Tipo:</td>
-					<td style="width:20%">
+					<td class="saludo1">.: Tipo:</td>
+					<td >
 						<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:100%">
 							<option value="">...</option>
 							<?php
@@ -225,27 +226,27 @@
 					<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscaract()">Buscar</em></td>
 				</tr>
 			</table>
-		<div class="subpantalla" style="height:56%; width:99.6%;">
+		<div class="subpantalla" style="height:60%; width:99.6%;">
 			<table class="inicio">
 				<tr><td class="titulos" colspan="18">Listado de Activos</td></tr>
-				<tr>
-					<td class="titulos2">No</td>
-					<td class="titulos2">Placa</td>
-					<td class="titulos2">Fecha Activacion</td>
-					<td class="titulos2">Fecha Compra</td>
-					<td class="titulos2">Nombre</td>
-					<td class="titulos2">Clasificacion</td>
-					<td class="titulos2">Grupo</td>
-					<td class="titulos2">Tipo</td>
-					<td class="titulos2">Ref.</td>
-					<td class="titulos2">Mod.</td>
-					<td class="titulos2">Serial</td>
-					<td class="titulos2">Origen</td>
-					<td class="titulos2">Valor</td>
-					<td class="titulos2">Valor Depreciado</td>
-					<td class="titulos2">Valor de Correccion</td>
-					<td class="titulos2">Valor por Depreciar</td>
-					<td class="titulos2">Fecha Ultima Depre</td>
+				<tr class="titulos2">
+					<td>No</td>
+					<td>Placa</td>
+					<td>Fecha Activacion</td>
+					<td>Fecha Compra</td>
+					<td>Nombre</td>
+					<td>Clasificacion</td>
+					<td>Grupo</td>
+					<td>Tipo</td>
+					<td>Ref.</td>
+					<td>Mod.</td>
+					<td>Serial</td>
+					<td>Origen</td>
+					<td>Valor</td>
+					<td>Valor Depreciado</td>
+					<td>Valor de Correccion</td>
+					<td>Valor por Depreciar</td>
+					<td>Fecha Ultima Depre</td>
 				</tr>
 				<?php
 					if(@$_POST['listar']=='2')
@@ -299,6 +300,11 @@
 						$sumaxvalordep=0;
 						$sumavalordepmen=0;
 						$vector_origen = consultar_origen();
+						$sumsubtotal1=0;
+						$sumsubtotal2=0;
+						$sumsubtotal3=0;
+						$sumsubtotal4=0;
+						$sumsubtotal5=0;
 						while($con<=$tama)
 						{
 							@$cuentas[$row[$con-1]['clasificacion']][0]=$row[$con-1]['clasificacion'];
@@ -342,7 +348,42 @@
 								//$valordep=$row[$con-1]['valdepact'];
 							}
 							$valxdep=round($valoract-$valordep,2);
-							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+							if($con==1)
+							{
+								$sumsubtotal1=1;
+								$sumsubtotal2=$valoract;
+								$sumsubtotal3=$valordep;
+								$sumsubtotal4=$valorcorrec;
+								$sumsubtotal5=$valxdep;
+								$codtipo=$tip[0];
+							}
+							else if($codtipo==$tip[0])
+							{
+								$sumsubtotal1++;
+								$sumsubtotal2+=$valoract;
+								$sumsubtotal3+=$valordep;
+								$sumsubtotal4+=$valorcorrec;
+								$sumsubtotal5+=$valxdep;
+							}
+							else
+							{
+								echo "
+								<tr class='titulos1' style='text-align:right;'>
+									<td colspan='12'>Totales: $sumsubtotal1</td>
+									<td>".number_format($sumsubtotal2,2,',','.')."</td>
+									<td>".number_format($sumsubtotal3,2,',','.')."</td>
+									<td>".number_format($sumsubtotal4,2,',','.')."</td>
+									<td>".number_format($sumsubtotal5,2,',','.')."</td>
+									<td></td>
+								</tr>";
+								$sumsubtotal1=1;
+								$sumsubtotal2=$valoract;
+								$sumsubtotal3=$valordep;
+								$sumsubtotal4=$valorcorrec;
+								$sumsubtotal5=$valxdep;
+								$codtipo=$tip[0];
+							}
+							echo "<tr class='$co'>
 							<td>$con</td>
 							<td>".$row[$con-1]['placa']."</td>
 							<td>".$row[$con-1]['fechacom']."</td>
@@ -370,7 +411,24 @@
 							$sumaxvalordep+=$valxdep;
 							@$sumavalordepmen+=$valdepmen;
 						}
-						echo "<tr class='$co' style='text-align:right;'><td colspan='12'>TOTALES:  ".($con-1)."</td><td>".number_format($sumavalor,2,',','.')."</td><td>".number_format($sumavalordep,2,',','.')."</td><td>".number_format($sumavalorcorrec,2,',','.')."</td><td>".number_format($sumaxvalordep,2,',','.')."</td><td>".number_format($sumavalordepmen,2,',','.')."</td><td></td></tr>";
+						echo "
+						<tr class='titulos1' style='text-align:right;'>
+							<td colspan='12'>Totales: $sumsubtotal1</td>
+							<td>".number_format($sumsubtotal2,2,',','.')."</td>
+							<td>".number_format($sumsubtotal3,2,',','.')."</td>
+							<td>".number_format($sumsubtotal4,2,',','.')."</td>
+							<td>".number_format($sumsubtotal5,2,',','.')."</td>
+							<td></td>
+						</tr>
+						<tr class='$co' style='text-align:right;'>
+							<td colspan='12'>TOTALES:  ".($con-1)."</td>
+							<td>".number_format($sumavalor,2,',','.')."</td>
+							<td>".number_format($sumavalordep,2,',','.')."</td>
+							<td>".number_format($sumavalorcorrec,2,',','.')."</td>
+							<td>".number_format($sumaxvalordep,2,',','.')."</td>
+							<td>".number_format($sumavalordepmen,2,',','.')."</td>
+						</tr>
+						<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
 				?>
 			</table>
