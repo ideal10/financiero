@@ -84,7 +84,6 @@ function inputsValues(elements) {
  * @param {HTMLInputElement} elements
  * @return {boolean}
  */
-
 function validateValues(elements) {
 	if(elements.length == 0 || elements ==  null || elements == undefined) return false;
     var filtered = elements.filter(function(i) {
@@ -95,34 +94,66 @@ function validateValues(elements) {
     return elements.length == filtered.length ? true : false;
 }
 
-function buscarAcuerdos(numeroAcuerdo, tipoActo){
-	if (numeroAcuerdo != '' && numeroAcuerdo != null) {
+function buscarAcuerdos(...args) {
+	var argument = args[0];
+	var callback = args[1];
+	if (argument['consecutivo'] != '' && argument['consecutivo'] != null) {
 		var arrayData = {};
 		arrayData['proceso'] = 'PPTOACUERDOS_BUSCAR';
-		arrayData['numero'] = numeroAcuerdo;
-		arrayData['tipo_acto_adm'] = tipoActo;
-		arrayData['vigencia'] = new Date().getFullYear();
+		if (argument['consecutivo'] != -1) { //busqueda solo si existe al crear
+			arrayData['consecutivo'] = parseInt(argument['consecutivo']);
+			arrayData['tipo_acto_adm'] = parseInt(argument['tipo_acto']);
+			arrayData['vigencia'] = argument['fecha'];
+		} else if (argument['sql']) { //busqueda todos los registros tabla busqueda
+			arrayData['consecutivo'] = parseInt(argument['consecutivo']);
+			arrayData['sql'] = argument['sql'];
+		} else if (argument['id_acuerdo']) { //busqueda para los exitentes al editar
+			arrayData['id_acuerdo'] = parseInt(argument['id_acuerdo']);
+			arrayData['tipo_acto_adm'] = parseInt(argument['tipo_acto']);
+			arrayData['vigencia'] = argument['fecha'];
+		}
+
 		$.ajax({
 			data: arrayData,
 			type: 'POST',
 			url: 'FunctionsAux/presu-funciones10.php',
 			success: function (response) {
-				arrayResult = JSON.parse(response);
-				if (arrayResult.length > 0)
-					swal("IDEAL10","Acto administrativo ya existente.","warning","Excelente");
+				try {
+					arrayResult = JSON.parse(response);
+					if (arrayResult.length == 1) {
+						if(arrayData['consecutivo'])
+							swal("IDEAL10", "Acto administrativo ya existente.", "warning", "Excelente");
+						if(typeof(callback) == 'function')
+							callback(arrayResult);
+					} else if (arrayResult.length > 1 && typeof(callback) == 'function') {
+						callback(arrayResult);
+					} else {
+						console.log(response);
+						swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+					}
+				} catch (e) {
+					console.log(e);
+					console.log(response);
+					swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+				}
 			}
 		});
 	}
 }
 
-function guardarAcuerdos() {
+function guardarAcuerdos() { //Evaluar tipo para saber Crear o Editar
 	if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == null)
 		swal("IDEAL 10", "Falta seleccionar fecha.", "error", "ffff");
-	else if ($('#numero').val() == "" || $('#numero').val() == null || $('#acuerdo').val() == "" || $('#acuerdo').val() == null)
+	else if ($('#numero').val() == "" || $('#numero').val() == null || $('#acuerdo').val() == "" || $('#acuerdo').val() == null || $('#tipo_acto_adm').val() == 0)
 		swal("IDEAL 10", "Falta información del acuerdo.", "error", "ffff");
 	else {
 		var arrayData = {};
-		arrayData['proceso'] = 'PPTOACUERDOS_GUARDAR';
+		if(type_get == 'edit')
+			arrayData['proceso'] = 'PPTOACUERDOS_EDITAR';
+		else
+			arrayData['proceso'] = 'PPTOACUERDOS_GUARDAR';
+
+		arrayData['id_acuerdo'] = type_get;
 		arrayData['tipo_acto_adm'] = $('#tipo_acto_adm').val();
 		arrayData['consecutivo'] = $('#numero').val();
 		arrayData['acuerdo'] = $('#acuerdo').val();
@@ -156,16 +187,19 @@ function guardarAcuerdos() {
 					type: 'POST',
 					url: 'FunctionsAux/presu-funciones10.php',
 					success: function (response) {
+						console.log(response);
 						if(response == 0)
-						swal({
-							title: "IDEAL10",
-							text: "Transacción exitosa, importación de cuentas completada.",
-							type: "success"
-						}, function (isConfirm) {
-								location.reload();
-						});
-						else
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, importación de cuentas completada.",
+								type: "success"
+							}, function (isConfirm) {
+									//location.reload();
+							});
+						else {
+							console.log(response);
 							swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
+						}
 					}
 				});
 			}
