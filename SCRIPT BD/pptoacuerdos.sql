@@ -30,7 +30,7 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `pptoacuerdos` (
   `id_acuerdo` smallint(6) NOT NULL,
-  `consecutivo` smallint(6) NOT NULL,
+  `consecutivo` varchar(20) NOT NULL,
   `numero_acuerdo` varchar(50) NOT NULL,
   `fecha` date NOT NULL,
   `vigencia` varchar(4) NOT NULL,

@@ -18,6 +18,7 @@ switch ($_POST['proceso']) {
 		echo $ResultPptoAcuerdos;
 		break;
 	case 'PPTOACUERDOS_GUARDAR';
+	case 'PPTOACUERDOS_EDITAR':
 		$PptoAcuerdos = new PptoAcuerdosController();
 		$ResultPptoAcuerdos = $PptoAcuerdos->guardarAcuerdos($_POST);
 		echo $ResultPptoAcuerdos;
