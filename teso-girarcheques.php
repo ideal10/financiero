@@ -339,7 +339,8 @@
        						<tr>
                             	<td class="saludo1" style="width:2.7cm;">N&deg; Egreso:</td>
                                 <td style="width:16%">
-                                	<input type="hidden" name="cuentapagar" value="<?php echo $_POST[cuentapagar]?>" > 
+                                	<input type="hidden" name="cuentapagar" value="<?php echo $_POST[cuentapagar]?>" >
+									<input type="hidden" name="medioDePago" value="<?php echo $_POST[medioDePago]?>" > 
                                     <input type="text" name="egreso" id="egreso" value="<?php echo $_POST[egreso]?>" onKeyUp="return tabular(event,this)" onBlur="buscarp(event)" style="width:56%" readonly >
                                     <input type="text" name="vigencia" value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" style="width:22%;" readonly>
                               	</td>
