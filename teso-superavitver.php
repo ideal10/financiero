@@ -223,7 +223,7 @@ $vigencia=$vigusu;
 				</td>
 			</tr>
 		</table>
-		<table class="inicio" width="99%" max-height="380px" style="overflow-x:scroll">
+		<table class="inicio" width="99%" max-height="380px" style="overflow-x:scroll !important">
 			<tr>
 				<td class="titulos" colspan="5">Detalle Superavit</td>
 			</tr>
