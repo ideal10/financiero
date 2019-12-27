@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="css/sweetalert.css">
+    <link rel="stylesheet" href="bootstrap/datatables/dataTables.bootstrap4.min.css">
 
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -56,6 +57,8 @@
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
+    <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
     <?php titlepag();?>
 </head>
 
@@ -143,6 +146,7 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <select class="form-control" id="tipo_acto_adm">
+                                <option value="">Seleccione ...</option>
                                 <option value="1" <?php if($_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
                                     acuerdo</option>
                                 <option value="2" <?php if($_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
@@ -186,43 +190,145 @@
                         </div>
                         <div class="col-md-6 col-sm-6 col-6 text-right">
                             <span class="">Acuerdos Administrativos Encontrados:</span>
-                            <span id="total_acuerdos">999999</span>
-                        </div>
-                        <div class="col-md-1 col-sm-1 col-1">
-                            <select name='renumres' id='renumres' onChange='cambionum()' style='width:100%'>
-                                <option value="10" <?php if($_POST['renumres']=="1"){echo "selected"; }?>>10</option>
-                                <option value="25" <?php if($_POST['renumres']=="1"){echo "selected"; }?>>25</option>
-                                <option value="50" <?php if($_POST['renumres']=="1"){echo "selected"; }?>>50</option>
-                                <option value="100" <?php if($_POST['renumres']=="1"){echo "selected"; }?>>100</option>
-                                <option value="-1" <?php if($_POST['renumres']=="1"){echo "selected"; }?>>Todos</option>
-                            </select>
+                            <span id="total_acuerdos"></span>
                         </div>
                     </div>
                 </div>
-                <div class="subpantalla" style="height:65%; width:99.6%; overflow-x:hidden;">
-                    <table class="table table-sm table-primary table-hover table-responsive">
-                        <thead>
-                            <tr>
-                                <td scope="col">Vigencia</td>
-                                <td scope="col">Numero</td>
-                                <td scope="col">Acto Administrativo</td>
-                                <td scope="col">Valor Inicial</td>
-                                <td scope="col">Adicion</td>
-                                <td scope="col">Reduccion</td>
-                                <td scope="col">Traslado</td>
-                                <td scope="col">Fecha</td>
-                                <td scope="col">Anular</td>
-                                <td scope="col">Editar</td>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover" id="dataTable" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Vigencia</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Acto administrativo</th>
+                                    <th scope="col">Valor inicial</th>
+                                    <th scope="col">Adición</th>
+                                    <th scope="col">Reducción</th>
+                                    <th scope="col">Traslado</th>
+                                    <th scope="col">Fecha acuerdo</th>
+                                    <th scope="col">Tipo acuerdo</th>
+                                    <th scope="col">Operaciones</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
                 </div>
+            </div>
         </section>
     </div>
 </body>
 
 <script>
+$(document).ready(function() {
+    buscarAcuerdos({
+        consecutivo: -1,
+        sql: {
+            limit: [0, 1000]
+        }
+    }, cargarDatosTabla);
+});
+
+var cargarDatosTabla = function(datos) {
+    $('#total_acuerdos').html(datos.length);
+    $('#dataTable').DataTable({
+        data: datos,
+        scrollY: '250px',
+        scrollCollapse: true,
+        //paging: false,
+        bFilter: false,
+        lengthMenu: [10, 25, 50, 100],
+        order: [
+            [0, "desc"]
+        ],
+        language: {
+            "lengthMenu": "Mostrar _MENU_ datos por Pag.",
+            "zeroRecords": "No se encontro información",
+            "info": "Pagina _PAGE_ de _PAGES_",
+            "infoEmpty": "No hay registros disponibles'",
+            "infoFiltered": "(Filtrados de _MAX_ total registro)"
+        },
+        columnDefs: [{
+                "targets": 0,
+                "data": 'vigencia',
+                "render": {}
+            },
+            {
+                "targets": 1,
+                "data": 'estado',
+            },
+            {
+                "targets": 2,
+                "data": 'numero_acuerdo',
+            },
+            {
+                "targets": 3,
+                "data": 'valorinicial',
+            },
+            {
+                "targets": 4,
+                "data": 'valoradicion',
+            },
+            {
+                "targets": 5,
+                "data": 'valorreduccion',
+            },
+            {
+                "targets": 6,
+                "data": 'valortraslado',
+            },
+            {
+                "targets": 7,
+                "data": 'fecha',
+            },
+            {
+                "targets": 8,
+                "data": 'tipo_acto_adm',
+                "render": function(data, type, row, meta) {
+                    switch (data) {
+                        case '1':
+                            return 'Por resolución';
+                            break;
+                        case '2':
+                            return 'Por resolución';
+                            break;
+                        default:
+                            return "";
+                            break;
+                    }
+                }
+            },
+            {
+                "targets": 9,
+                "data": 'id_acuerdo',
+                "render": function(data, type, row, meta) {
+                    return `<div class="btn-group" role="group">
+								<a href="presu-acuerdos10.php?type=edit&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
+                        'vigencia'] + `" target="_blank">
+									<button type="button" class="btn btn-primary">
+										<i class="fas fa-edit"></i>
+									</button>
+								</a>
+								<button type="button" class="btn btn-info" id="cancel_` + data + `" onClick="operacionReg(this)">
+									<i class="fas fa-trash-alt"></i>
+								</button>
+							</div>`;
+                }
+            }
+        ]
+    });
+}
+
+function operacionReg(element) {
+    var dataElement = element['id'].split('_');
+    var id = dataElement[1];
+    if (dataElement[0] == 'edit') {
+
+    } else if (dataElement[0] == 'cancel') {
+
+    }
+}
+
 function verUltimaPos(idcta, filas) {
     var scrtop = $('#divdet').scrollTop();
     var altura = $('#divdet').height();
@@ -237,6 +343,5 @@ function verUltimaPos(idcta, filas) {
         "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg;
 }
 </script>
-
 
 </html>

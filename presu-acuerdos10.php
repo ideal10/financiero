@@ -5,16 +5,12 @@
 	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
 
-
-if(!@$_POST['oculto'])
-{
 	$_POST['fecha']=date("d/m/Y");
 	$_POST['vigencia']=@$vigencia;
 	$_POST['valor_adicion']=0;
 	$_POST['valor_reduccion']=0;
 	$_POST['valor_traslados']=0;
 	$_POST['valor_inicial']=0;
-}
 ?>
 
 <!DOCTYPE html5>
@@ -97,7 +93,7 @@ if(!@$_POST['oculto'])
                         </a>
                     </div>
                 </div>
-                <form class="mb-1" method="post" onsubmit="return false;">
+                <form class="mb-1" onsubmit="return false;">
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Fecha:</label>
@@ -116,6 +112,8 @@ if(!@$_POST['oculto'])
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <select class="form-control w-100" id="tipo_acto_adm">
+                                <option value="0" <?php if(@$_POST['tipo_acto_adm']=="0"){echo "selected"; }?>>
+                                    Seleccione</option>
                                 <option value="1" <?php if(@$_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
                                     acuerdo</option>
                                 <option value="2" <?php if(@$_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
@@ -155,7 +153,7 @@ if(!@$_POST['oculto'])
                             <label class="etiqueta-gb py-1">Vlr inicial:</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
-                            <input class="form-control" type="number" id="valor_inicial"
+                            <input class="form-control" type="text" id="valor_inicial"
                                 value="<?php echo $_POST['valor_inicial']?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
@@ -171,7 +169,7 @@ if(!@$_POST['oculto'])
                             <label class="etiqueta-gb py-1">Vlr adición:</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
-                            <input class="form-control" type="number" id="valor_adicion"
+                            <input class="form-control" type="text" id="valor_adicion"
                                 value="<?php echo $_POST['valor_adicion']?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
@@ -203,22 +201,74 @@ if(!@$_POST['oculto'])
         </section>
     </div>
 </body>
-<script>
-$(function() {
+<script type="text/javaScript">
+    $(function() {
+    var parameters = getParameters();
+    if (parameters['type'] == 'edit') {
+        buscarAcuerdos({
+            id_acuerdo: parameters['id'],
+            consecutivo: -1,
+            tipo_acto: parameters['type_act'],
+            fecha: parameters['date'],
+        }, llenarFormulario);
+    }
+
     $('#numero').blur(function() {
-        buscarAcuerdos($(this).val(), $('#tipo_acto_adm').val());
+        buscarAcuerdos({
+            consecutivo: $(this).val(),
+            tipo_acto: $('#tipo_acto_adm').val(),
+            fecha: $("#fc_1198971545").val().split('/')[2]
+        });
     });
     $('#tipo_acuerdo').change(function() {
-        if ($(this).val() == 'I') {
-            $('#form_ini').attr('hidden', false);
-            $('#form_mod').attr('hidden', true);
-        } else if ($(this).val() == 'M') {
-            $('#form_ini').attr('hidden', true);
-            $('#form_mod').attr('hidden', false);
-        }
+        changeTipoAcuerdo(this);
     });
 });
-</script>
 
+var getParameters = function() {
+    var $_GET = {};
+    var args = location.search.substr(1).split(/&/);
+    for (var i = 0; i < args.length; ++i) {
+        var tmp = args[i].split(/=/);
+        if (tmp[0] != "")
+            $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
+    }
+    return $_GET;
+}
+
+var changeTipoAcuerdo = function(element) {
+    if ($(element).val() == 'I') {
+        $('#form_ini').attr('hidden', false);
+        $('#form_mod').attr('hidden', true);
+    } else if ($(element).val() == 'M') {
+        $('#form_ini').attr('hidden', true);
+        $('#form_mod').attr('hidden', false);
+    }
+}
+
+var llenarFormulario = function(datos) {
+    var acto_adm = datos[0];
+    var fecha = acto_adm['fecha'].split('-');
+    $("#fc_1198971545").val(fecha[2] + "/" + fecha[1] + "/" + fecha[0]);
+    $("#tipo_acto_adm").val(acto_adm['tipo_acto_adm']);
+    $("#numero").val(acto_adm['consecutivo']);
+    $("#acuerdo").val(acto_adm['numero_acuerdo']);
+    switch (acto_adm['tipo']) {
+        case 'I':
+            $("#tipo_acuerdo").val(acto_adm['tipo']);
+            $("#valor_inicial").val(acto_adm['valorinicial']);
+            break;
+        case 'M':
+            $("#tipo_acuerdo").val(acto_adm['tipo']);
+            $("#valor_adicion").val(acto_adm['valoradicion']);
+            $("#valor_reduccion").val(acto_adm['valorreduccion']);
+            $("#valor_traslados").val(acto_adm['valortraslado']);
+            break;
+    }
+    changeTipoAcuerdo($("#tipo_acuerdo"));
+}
+<?php $type = $_GET['type']?>
+var type_get = '<?php echo $type; ?>';
+</script>
 
 </html>
