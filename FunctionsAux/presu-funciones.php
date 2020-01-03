@@ -5,6 +5,7 @@
  */
 require_once '../Controllers/PptoCuentasController.php';
 require_once '../Controllers/PptoAcuerdosController.php';
+require_once '../Controllers/PptoRPSController.php';
 
 switch ($_POST['proceso']) {
 	case 'PPTOCUENTAS_GUARDAR':
@@ -13,6 +14,7 @@ switch ($_POST['proceso']) {
 		echo $ResultPptoCuentas;
 		break;
 	case 'PPTOACUERDOS_BUSCAR':
+	case 'PPTOACUERDOS_FILTRAR':
 		$PptoAcuerdos = new PptoAcuerdosController();
 		$ResultPptoAcuerdos = $PptoAcuerdos->buscarAcuerdos($_POST);
 		echo $ResultPptoAcuerdos;
@@ -23,6 +25,15 @@ switch ($_POST['proceso']) {
 		$ResultPptoAcuerdos = $PptoAcuerdos->guardarAcuerdos($_POST);
 		echo $ResultPptoAcuerdos;
 		break;
+	case 'PPTOACUERDOS_ANULAR':
+		$PptoAcuerdos = new PptoAcuerdosController();
+		$ResultPptoAcuerdos = $PptoAcuerdos->anularAcuerdos($_POST);
+		echo $ResultPptoAcuerdos;
+		break;
+	case 'PPTORPS_BUSCAR':
+		$PptoRPS = new PptoRPSController();
+		$ResultPptoRPS = $PptoRPS->buscarRPS($_POST);
+		echo $ResultPptoRPS;
 	default:break;
 }
 ?>

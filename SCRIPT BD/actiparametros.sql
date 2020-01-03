@@ -33,7 +33,7 @@ CREATE TABLE `actiparametros` (
   `cc_almacenista` int(11) NOT NULL,
   `nom_almacenista` varchar(200) NOT NULL,
   `valor_menor_cuantia` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 --
 -- Índices para tablas volcadas
