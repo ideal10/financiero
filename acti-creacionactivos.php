@@ -326,10 +326,10 @@
                     <td class="saludo1" style="width:3%;">.: Codigo:</td>
                     <td style="width:2%;">
                     <?php 
-                    	$sqlr="SELECT * FROM acti_activos_cab";
+                    	$sqlr="SELECT MAX(id) FROM acti_activos_cab";
 						$res=mysql_query($sqlr,$linkbd);
-						$numId = mysql_num_rows($res);
-						$numId++;
+						$numIdsq = mysql_fetch_row($res);
+						$numId = $numIdsq[0]+1;
                     ?>
                     <input type="text" name="codigo" id="codigo" value="<?php echo $numId ?>" style="width:100%;" readonly /></td>
                     <td class="saludo1" style="width:3%">Clase:</td>

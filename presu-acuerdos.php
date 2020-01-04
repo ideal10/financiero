@@ -1,267 +1,304 @@
-<?php //V 1000 12/12/16 ?> 
-<?php
-	require"comun.inc";
-	require"funciones.inc";
+<?php //IDEAL10 10/12/19 DD
+	require 'comun.inc';
+	require 'funciones.inc';
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
+
+	$_POST['fecha']=date("d/m/Y");
+	$_POST['vigencia']=vigencia_usuarios($_SESSION['cedulausu']);
+	$_POST['valor_adicion']=0;
+	$_POST['valor_reduccion']=0;
+	$_POST['valor_traslado']=0;
+	$_POST['valor_inicial']=0;
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml">
-	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Presupuesto</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
-<script>
-	function guardar()
-	{
-		if (document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.acuerdo.value!='')
-		{
-			despliegamodalm('visible','4','Esta Seguro de Modificar','1');
-		}
-		else{
-			despliegamodalm('visible','2','Faltan datos para Modificar el registro');
-			document.form2.acuerdo.focus();document.form2.acuerdo.select();
-		}
-	}
 
-	function validarar(){
-		if(document.form2.valoradicion.value!='0' || document.form2.valorreduccion.value!='0'){
-			document.form2.valortraslados.value='0';
-		}
-		
-		document.form2.submit();
-	}
+<!DOCTYPE html5>
+<html lang="es">
 
-	function validart(){
-		if(document.form2.valortraslados.value!='0'){
-			document.form2.valoradicion.value='0';
-			document.form2.valorreduccion.value='0';
-		}
-		document.form2.submit();
-	}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>:: IDEAL10 - Presupuesto</title>
 
-	function clasifica(formulario)
-	{
-		//document.form2.action="presu-recursos.php";
-		document.form2.submit();
-	}
+    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" href="bootstrap/css/estilos.css">
+    <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
+    <link rel="stylesheet" href="css/sweetalert.css">
 
-	function despliegamodalm(_valor,_tip,mensa,pregunta)
-	{
-		document.getElementById("bgventanamodalm").style.visibility=_valor;
-		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-		else
-		{
-			switch(_tip)
-			{
-				case "1":
-					document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-				case "2":
-					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-				case "3":
-					document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-				case "4":
-					document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-			}
-		}
-	}
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="ajax/funcionesPresupuesto.js"></script>
 
-	function funcionmensaje(){document.location.href = "presu-acuerdos.php";}
-	function respuestaconsulta(pregunta)
-	{
-		switch(pregunta)
-		{
-			case "1":	document.getElementById('oculto').value='2';document.form2.submit();break;
-		}
-	}
-</script>
+    <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
+    <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
+    <script type="text/javascript" src="css/sweetalert.js"></script>
+    <?php titlepag();?>
+</head>
 
-		<?php titlepag();?>
-	</head>
-	<body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
+<body>
+    <div class="container-fluid">
         <table>
-            <tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
-        	<tr><?php menu_desplegable("presu");?></tr>
-        	<tr>
-         		<td colspan="3" class="cinta">
-					<a href="presu-acuerdos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a href="presu-buscaracuerdos.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a>
-					<a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				</td>
-        	</tr>
-    	</table>
+            <tr>
+                <script>
+                barra_imagenes("presu");
+                </script><?php cuadro_titulos();?>
+            </tr>
+            <tr><?php menu_desplegable("presu");?></tr>
+            <tr>
+                <td colspan="3" class="cinta">
+                    <a href="presu-acuerdos.php" class="mgbt">
+                        <img src="imagenes/add.png" title="Nuevo" />
+                    </a>
+                    <a href="#" onClick="guardarAcuerdos()" class="mgbt" id="btn_guardar">
+                        <img src="imagenes/guarda.png" title="Guardar" />
+                    </a>
+                    <a href="presu-buscaracuerdos.php" class="mgbt">
+                        <img src="imagenes/busca.png" title="Buscar" />
+                    </a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
+                            src="imagenes/agenda1.png" title="Agenda" />
+                    </a>
+                    <a href="#" class="mgbt"
+                        onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img
+                            src="imagenes/nv.png" title="Nueva Ventana">
+                    </a>
+                    <a href="presu-buscaracuerdos.php" class="mgbt" id="btn_atras" hidden>
+                        <img src="imagenes/iratras.png" title="Atr&aacute;s">
+                    </a>
+                </td>
+            </tr>
+        </table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0
+                    style=" width:680px; height:110px; top:200; ">
                 </IFRAME>
             </div>
         </div>
-<?php
-$vigencia=vigencia_usuarios($_SESSION[cedulausu]); 
-$linkbd=conectar_bd();
- ?>	
-<?php
-if(!$_POST[oculto])
-{
- 		 $fec=date("d/m/Y");
-		 $_POST[fecha]=$fec; 	
- 	 	 $_POST[vigencia]=$vigencia;
-		 $_POST[valoradicion]=0;
-		 $_POST[valorreduccion]=0;
-		 $_POST[valortraslados]=0;		 		  			 
-		 $_POST[valor]=0;		 
-}
-?>
- <form name="form2" method="post" action="">
-    <table class="inicio" align="center" width="80%" >
-      <tr >
-        <td class="titulos" style="width: 95%" colspan="2">.: Agregar Acto Administrativo </td>
-        <td class="cerrar" style="width: 5%" ><a href="presu-principal.php">Cerrar</a></td>
-      </tr>
-      <tr>
-      	<td style="width:75%;">
-      		<table>
-      			<tr  >
-				  <td  class="saludo1" style="width: 15%">Fecha: </td>
-			        <td style="width: 30%">
-						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width: 40%" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
-						<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
-					</td>
-					<td class="saludo1" style="width: 15%">Numero:</td>
-			        <td  valign="middle" style="width: 20%" >
-						<input type="text" id="numero" name="numero" style="width: 100%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numero]?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();">
-					</td>
-					<td style="width: 33%"></td>
-				  </tr>
-				  <tr>
-					 <td  class="saludo1">Acto Administrativo:</td>
-			          <td  valign="middle" colspan="3" ><input type="text" id="acuerdo" name="acuerdo"  style="width: 100%" 
-					  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[acuerdo]?>" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
-					  </tr>
-					  <tr>
-					  <td class="saludo1">Vigencia:</td>
-					  <td><input type="text" id="vigencia" name="vigencia" style="width: 80%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('valor').focus();document.getElementById('valor').select();" readonly>		</td>
-			          <td class="saludo1">Tipo</td>
-					  <td>
-					  <select name="tipoacuerdo" id="tipoacuerdo" style="width: 100%" onKeyUp="return tabular(event,this)" onChange="clasifica()">
-			          <option value="I" <?php if($_POST[tipoacuerdo]=='I') echo "SELECTED"; ?>>Incial</option>
-			          <option value="M" <?php if($_POST[tipoacuerdo]=='M') echo "SELECTED"; ?>>Modificacion</option>
-			        </select>		  
-				    </td></tr>
-					  <?php
-					  if($_POST[tipoacuerdo]=='M')
-					   {
-					  ?>
-					  <tr>	  
-					  <td class="saludo1">Valor Adicion:</td>
-					  <td>
-						<input name="valoradicion" type="text" style="width: 80%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)" onChange="" value="<?php echo $_POST[valoradicion];?>"></td>
-					  <td class="saludo1">Valor Reduccion:</td>
-					  <td>
-						<input name="valorreduccion" style="width: 100%" type="text" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)" onChange="" value="<?php echo $_POST[valorreduccion];?>"></td>
-					  </tr>
-					  <tr>
-					  <td class="saludo1">Valor Traslados:</td>
-					  <td >
-						<input name="valortraslados" type="text" style="width: 80%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)" onChange="" value="<?php echo $_POST[valortraslados];?>">
-					  <input name="valor" type="hidden"  value="0">
-					  </td>
-						<td>
-					    <input type="button" name="guardard2" id="guardard2" value="   Guardar   " onClick="guardar()">
-						<input type="hidden" value="1" name="oculto" id="oculto">
-					</td>
-				    </tr>
-				   <?php
-				     }
-					 else
-					 {
-					 ?>
-					   <tr>	  
-					  <td class="saludo1">Valor Inicial:</td>
-					  <td>
-						<input name="valor" type="text" style="width: 80%" onKeyPress="javascript:return solonumeros(event)" 
-					  onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[valor];?>">
-						<input name="valortraslados" type="hidden"  value="<?php echo $_POST[valortraslados];?>"><input name="valorreduccion" type="hidden"  value="0"><input name="valoradicion" type="hidden"  value="0"><input name="valoradicion" type="hidden"  value="0"></td>
-			  		  <td>
-						<input type="button" name="guardard" id="guardard" value="   Guardar   " onClick="guardar()">
-						<input type="hidden" value="1" name="oculto" id="oculto">
-					  </td>
-					  </tr>
-					<?php 
-					 }
-				   ?>  
-      		</table>
-      	</td>
-      	<td colspan="3" style="width:25%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>
-      </tr>
-    </table>
-	<?php
-	if(!$_POST[oculto])
-	{ 
-		 ?>
-		 <script>
-    	document.form2.fecha.focus();
-		</script>
-	<?php
-	}
-	?>
-    </form>
-  <?php
-$oculto=$_POST['oculto'];
-if($_POST[oculto]=='2')
-{
-	$linkbd=conectar_bd();
-	if($_POST[acuerdo]!="")
-	{
-		$sqlb="select * from pptoacuerdos where consecutivo='$_POST[numero]' and vigencia='$_POST[vigencia]' AND estado <> 'N'";
-		$resb=mysql_query($sqlb,$linkbd);
-		if(mysql_num_rows($resb)!=0){
-			echo"<script>despliegamodalm('visible','2','El Numero de Acuerdo YA EXISTE');</script>";
-		}
-		else{
-			$nr="1";	
-			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-			$sqlr="INSERT INTO pptoacuerdos (consecutivo,numero_acuerdo,fecha,vigencia,valoradicion,valorreduccion,valortraslado,valorinicial,estado,tipo)VALUES ($_POST[numero],'$_POST[acuerdo]','".$fechaf."','$_POST[vigencia]',$_POST[valoradicion],$_POST[valorreduccion], $_POST[valortraslados],$_POST[valor],'S','$_POST[tipoacuerdo]')";
-		 //echo "sqlr:".$sqlr;
-			if (!mysql_query($sqlr,$linkbd))
-			{
-				echo"<script>despliegamodalm('visible','2','ERROR EN LA CREACION DEL ACUERDO');</script>";
-			}
-			else
-			{
-				echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-				echo "<script>document.form2.valoradicion.value=0;</script>";
-				echo "<script>document.form2.valorreduccion.value=0;</script>";
-				echo "<script>document.form2.acuerdo.value='';</script>";
-				echo "<script>document.form2.valor.value=0;</script>";
-				echo "<script>document.form2.fecha.focus();</script>";
-			}
-		}
-	}
-	else
-	{
-		echo "<script>despliegamodalm('visible','1','Falta informacion para Crear el Acuerdo de Modificacion al Presupuesto');
-		document.form2.fecha.focus();</script>";	
-	}
- }
-?> 
-</td></tr>     
-</table>
+        <section class="section-header-gb">
+            <div class="card">
+                <div class="row my-1 mx-1 titulo-gb">
+                    <div class="col-md-10 col-sm-10 col-10 pt-1">
+                        <span class="pl-1 text-white">.: Agregar Acto Administrativo</span>
+                    </div>
+                    <div class="col-md-2 col-sm-2 col-2 text-right p-0">
+                        <a href="presu-principal.php">
+                            <button type="button" class="btn btn-sm btn-outline-light font-weight-bolder">
+                                <i class="fas fa-times-circle"></i>
+                                <span class="ml-1">Cerrar</span>
+                            </button>
+                        </a>
+                    </div>
+                </div>
+                <form class="mb-1" onsubmit="return false;">
+                    <div class="form-inline mb-2">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Fecha:</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-2 px-0">
+                            <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>"
+                                class="form-control imput--fecha" aria-describedby="basic-addon1"
+                                onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
+                                id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
+                                placeholder="DD/MM/YYYY">
+                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img
+                                    src="imagenes/calendario04.png" style="width:20px;" /></a>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Tipo acto:</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <select class="form-control w-100" id="tipo_acto_adm">
+                                <option value="0" <?php if(@$_POST['tipo_acto_adm']=="0"){echo "selected"; }?>>
+                                    Seleccione</option>
+                                <option value="1" <?php if(@$_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
+                                    acuerdo</option>
+                                <option value="2" <?php if(@$_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
+                                    resolución</option>
+                            </select>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Número:</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-0">
+                            <input class="form-control w-100" type="text" id="numero"
+                                value="<?php echo @$_POST['numero']?>">
+                        </div>
+                    </div>
+                    <div class="form-inline mb-1">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Acto Adtvo:</label>
+                        </div>
+                        <div class="col-md-6 col-sm-6 col-6 px-0">
+                            <input class="form-control w-100" type="text" id="acuerdo"
+                                value="<?php echo @$_POST['acuerdo']?>">
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Tipo acuerdo:</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-0">
+                            <select class="form-control w-100" id="tipo_acuerdo">
+                                <option value="I" <?php if(@$_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>Inicial
+                                </option>
+                                <option value="M" <?php if(@$_POST['tipo_acuerdo']=="M"){echo "selected"; }?>>
+                                    Modificación</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-inline mb-1" id="form_ini">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Vlr inicial:</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-0">
+                            <input class="form-control" type="text" id="valor_inicial"
+                                value="<?php echo $_POST['valor_inicial']?>"
+                                onKeyPress="javascript:return solonumeros(event)">
+                        </div>
+                        <div class="col-md-2 col-xs-2 col-2">
+                            <button class="btn btn-primary w-100" id="btn_guardar" onClick="guardarAcuerdos()">
+                                <i class="fas fa-save"></i>
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-inline mb-1" id="form_mod" hidden>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Vlr adición:</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-0">
+                            <input class="form-control" type="text" id="valor_adicion"
+                                value="<?php echo $_POST['valor_adicion']?>"
+                                onKeyPress="javascript:return solonumeros(event)">
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Vlr reducción:</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-0">
+                            <input class="form-control" type="text" id="valor_reduccion"
+                                value="<?php echo $_POST['valor_reduccion']?>"
+                                onKeyPress="javascript:return solonumeros(event)">
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Vlr traslados:</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-0">
+                            <input class="form-control" type="text" id="valor_traslado"
+                                value="<?php echo $_POST['valor_traslado']?>"
+                                onKeyPress="javascript:return solonumeros(event)">
+                        </div>
+                        <div class="col-md-2 col-xs-2 col-2">
+                            <button class="btn btn-primary w-100" id="btn_guardar" onClick="guardarAcuerdos()">
+                                <i class="fas fa-save"></i>
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </div>
 </body>
+<script type="text/javaScript">
+    $(function() {
+	var parameters = getParameters();
+    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
+        buscarAcuerdos({
+			consecutivo: -1,
+            id_acuerdo: parameters['id'],
+            tipo_acto: parameters['type_act'],
+            fecha: parameters['date'],
+        }, llenarFormulario);
+    }
+
+	$('#numero').blur(validaAcuerdo);
+	$('#fc_1198971545').blur(validaAcuerdo);
+	$('#tipo_acto_adm').change(validaAcuerdo);
+    $('#tipo_acuerdo').change(function() {
+        changeTipoAcuerdo(this);
+    });
+});
+
+var getParameters = function() {
+    var $_GET = {};
+    var args = location.search.substr(1).split(/&/);
+    for (var i = 0; i < args.length; ++i) {
+        var tmp = args[i].split(/=/);
+        if (tmp[0] != "")
+            $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
+    }
+    return $_GET;
+}
+
+var validaAcuerdo = function(element){
+	buscarAcuerdos({
+            consecutivo: $('#numero').val(),
+            tipo_acto: $('#tipo_acto_adm').val(),
+            fecha: $("#fc_1198971545").val().split('/')[2]
+        }, function(datos){
+			if(datos.length == 1)
+			$('#numero').val('');
+		});
+}
+
+var changeTipoAcuerdo = function(element) {
+    if ($(element).val() == 'I') {
+        $('#form_ini').attr('hidden', false);
+        $('#form_mod').attr('hidden', true);
+    } else if ($(element).val() == 'M') {
+        $('#form_ini').attr('hidden', true);
+        $('#form_mod').attr('hidden', false);
+    }
+}
+
+var llenarFormulario = function(datos) {
+    var acto_adm = datos[0];
+	var fecha = acto_adm['fecha'].split('-');
+
+	$("#numero").attr('disabled',true);
+	$("[id='btn_atras']").attr('hidden',false);
+
+	if(type_get == 'view'){
+		$("[id='btn_guardar']").attr('hidden',true);
+		$("#fc_1198971545").attr('disabled',true);
+		$("#tipo_acto_adm").attr('disabled',true);
+		$("#acuerdo").attr('disabled',true);
+		$("#tipo_acuerdo").attr('disabled',true);
+		$("#valor_inicial").attr('disabled',true);
+		$("#valor_adicion").attr('disabled',true);
+		$("#valor_reduccion").attr('disabled',true);
+		$("#valor_traslado").attr('disabled',true);
+	} else if(type_get == 'edit' && $("#tipo_acto_adm").val() != 0){
+		$("#tipo_acto_adm").attr('disabled',true);
+	}
+
+    $("#fc_1198971545").val(fecha[2] + "/" + fecha[1] + "/" + fecha[0]);
+	$("#tipo_acto_adm").val(acto_adm['tipo_acto_adm']);
+	$("#numero").val(acto_adm['consecutivo']);
+	$("#acuerdo").val(acto_adm['numero_acuerdo']);
+
+    switch (acto_adm['tipo']) {
+        case 'I':
+            $("#tipo_acuerdo").val(acto_adm['tipo']);
+            $("#valor_inicial").val(acto_adm['valorinicial']);
+            break;
+        case 'M':
+            $("#tipo_acuerdo").val(acto_adm['tipo']);
+            $("#valor_adicion").val(acto_adm['valoradicion']);
+            $("#valor_reduccion").val(acto_adm['valorreduccion']);
+            $("#valor_traslado").val(acto_adm['valortraslado']);
+            break;
+    }
+    changeTipoAcuerdo($("#tipo_acuerdo"));
+}
+<?php $type = $_GET['type']; $id = $_GET['id'];?>
+var type_get = '<?php echo $type; ?>';
+var id_get = '<?php echo $id; ?>';
+</script>
+
 </html>
