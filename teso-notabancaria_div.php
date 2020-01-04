@@ -149,8 +149,8 @@
 								<tr>
 				   					<td style="width:12%;" class="saludo1">Valor:</td>
 				   					<td style="width:20%;">
-			        					<input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>"  onKeyUp="return tabular(event,this)"> 
-			                            <input type="text" name="vlvalor" id="vlvalor" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valor','vlvalor');return tabular(event,this);" value="<?php echo $_POST[vlvalor]; ?>" style='text-align:right;width:60%;'/>
+			        					<input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>"  onKeyUp="return tabular(event,this)"> 
+			                            <input type="hidden" name="vlvalor" id="vlvalor" onKeyUp="return tabular(event,this);" value="<?php echo $_POST[vlvalor]; ?>" style='text-align:right;width:60%;'/>
 			                        </td>
 			                        <td style="padding-bottom:4px">
 									<em name="agregar" id="agregar" class="botonflecha" onClick="agregardetalle();">Agregar</em>

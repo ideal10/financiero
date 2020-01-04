@@ -521,7 +521,7 @@
 							$totalbombe=$_POST[bomberil]-$_POST[descuenbombe];
 							$totalavisos=$_POST[avisos]-$_POST[descuenaviso];
 							$restem1=$totalica-$_POST[retenciones];
-							/*if ($restem1>=0){$totalica=$restem1;}
+							if ($restem1>=0){$totalica=$restem1;}
 							else
 							{
 								$totalica=0;
@@ -540,7 +540,7 @@
 										}
 									}
 								}
-							}*/
+							}
 							$desindustriant=$desavisosant=$desbomberilant=0;
 							if ($_POST[antivigant]>0 && $sumtop>=0)
 							{
@@ -647,7 +647,7 @@
 													{
 														$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]','$row2[5]','Anticipo vigencia Actual','','$_POST[antivigact]','0','1','$_POST[vigencia]')";
 													mysql_query($sqlry,$linkbd);
-													}/*
+													}
 													if($_POST[antivigant]>0)//anticipo vigencia Anterior
 													{
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]', '$row2[5]','Anticipo vigencia Anterior','','0','$desindustriant','1', '$_POST[vigencia]')";
@@ -662,7 +662,7 @@
 													{
 														$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]','$row2[5]','Cruce ICA con el saldo del contribuyente', '','0','$totalica','1','$_POST[vigencia]')";
 														mysql_query($sqlry,$linkbd);
-													}*/
+													}
 												}
 											}
 										}
