@@ -1,4 +1,7 @@
 <?php
+	/** IDEAL10 28/12/2019 DD
+ 	 * PDF - Soporte de traslado
+	 */
 	require_once 'tcpdf/tcpdf_include.php';
 	require 'comun.inc';
 	require 'funciones.inc';
@@ -7,6 +10,9 @@
 
 
 	class PDF extends TCPDF{
+		/**
+		 * Función para crear la cabecera del documento pdf con información del cliente
+		 */
 		public function Header(){
 			$linkbd=conectar_v7();
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
@@ -34,6 +40,9 @@
 			$this->cell(85,10,'TRASLADO DE ACTIVO','T',1,'C',0);
 		}
 
+		/**
+		 * Función para crear el pie de pagina del documento pdf con información del cliente
+		 */
 		public function Footer(){
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
@@ -63,6 +72,7 @@ EOD;
 
 	}
 
+	// Información de metadatos del archivo y parametros estandares
 	$linkbd=conectar_v7();
 	$pdf = new PDF('P','mm','Letter', true, 'iso-8859-1', false);
 	$pdf->SetMargins(10, 45, 10, true);
@@ -82,6 +92,7 @@ EOD;
 	$sqlr="SELECT * FROM acticrearact_det WHERE placa=".$rowTraslado[1];
 	$rowActivo=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 
+	//Cuerpo del documento
 	$txt = "Fecha, ".@$rowTraslado[2];
 	$txt1 = "ACTA DE ENTREGA DE ACTIVO N° ".$_POST['idtras'];
 	$txt2 = "Se realiza entre con constancia fisica, lo cual hace responsable del a quien recibe el activo de su estado, cuidado y entrega, en constancia firman.";
@@ -123,19 +134,16 @@ EOD;
 	$pdf->SetFont('Times','',14);
 	$pdf->MultiCell(190,10,@$txt2,0,'L',false,1,'','',true,0,false,true,0,'T',false);
 
-	$pdf->ln(30);
-	$y=$pdf->gety();
-	$pdf->line(10,$y,90,$y);
-	$pdf->Cell(80, 5, @$rowTraslado[3], 0, 0, 'C');
-	$pdf->ln();
-	$pdf->Cell(80, 5, 'Elaborado.', 0, 0, 'C');
-
-	$pdf->ln(30);
-	$y=$pdf->gety();
-	$pdf->line(10,$y,90,$y);
-	$pdf->line(110,$y,190,$y);
-
 	$funcionarios = [];
+	$sqlr="SELECT item, descripcion FROM hum_funcionarios
+			WHERE codfun in ( SELECT codfun FROM hum_funcionarios WHERE descripcion=$rowTraslado[3])";
+	$resp=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($resp)){
+		if($row[0] == 'NOMCARGO')
+			array_push($funcionarios,$row[1]);
+		if($row[0] == 'NOMTERCERO')
+			array_push($funcionarios,$row[1]);
+	};
 	$sqlr="SELECT item, descripcion FROM hum_funcionarios
 			WHERE codfun in ( SELECT codfun FROM hum_funcionarios WHERE descripcion=$rowTraslado[4])";
 	$resp=mysqli_query($linkbd,$sqlr);
@@ -154,11 +162,25 @@ EOD;
 		if($row[0] == 'NOMTERCERO')
 			array_push($funcionarios,$row[1]);
 	};
+	$pdf->ln(30);
+	$y=$pdf->gety();
+	$pdf->line(10,$y,90,$y);
 	$pdf->Cell(80, 5, @$funcionarios[1], 0, 0, 'C');
-	$pdf->Cell(125, 5, @$funcionarios[3], 0, 0, 'C');
 	$pdf->ln();
-	$pdf->Cell(80, 5, @$funcionarios[0] , 0, 0, 'C');
-	$pdf->Cell(125, 5, @$funcionarios[2] , 0, 0, 'C');
+	$pdf->Cell(80, 5, @$funcionarios[0], 0, 0, 'C');
+	$pdf->ln();
+	$pdf->Cell(80, 5, 'Elaborado.', 0, 0, 'C');
+
+	$pdf->ln(30);
+	$y=$pdf->gety();
+	$pdf->line(10,$y,90,$y);
+	$pdf->line(110,$y,190,$y);
+
+	$pdf->Cell(80, 5, @$funcionarios[3], 0, 0, 'C');
+	$pdf->Cell(125, 5, @$funcionarios[5], 0, 0, 'C');
+	$pdf->ln();
+	$pdf->Cell(80, 5, @$funcionarios[2] , 0, 0, 'C');
+	$pdf->Cell(125, 5, @$funcionarios[4] , 0, 0, 'C');
 	$pdf->ln();
 	$pdf->Cell(80, 5, 'Quien entrega.', 0, 0, 'C');
 	$pdf->Cell(125, 5, 'Quien recibe.', 0, 0, 'C');

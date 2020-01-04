@@ -1,4 +1,9 @@
 <?php //IDEAL10 17/12/19 DD
+	/**
+	 * Vista Control de activos para el traslado de responsable del activo físico
+	 * Se define fecha actual
+	 * Se realiza busqueda del consecutivo del traslado
+	 */
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
@@ -227,6 +232,28 @@
     </div>
 </body>
 <script>
+/**@abstract
+ * Función de carga automatica
+ * Carga de parametros de control
+ */
+$(document).ready(function() {
+    buscarParametrosControlActivos(llenarParametros);
+});
+
+/**@abstract
+ * Función para llenar parametros del almacenista
+ */
+var datos_almacenista = null;
+var llenarParametros = function(datos) {
+    if (datos['id'])
+        datos_almacenista = datos;
+}
+
+/**@abstract
+ * Despliega ventana emergente heredada
+ * Se despliega ventana de activos
+ * Se despliega ventana de funcionarios
+ */
 var despliegamodal2 = function(_valor, _num) {
     document.getElementById("bgventanamodal2").style.visibility = _valor;
     if (_valor == "hidden") {
@@ -245,6 +272,11 @@ var despliegamodal2 = function(_valor, _num) {
     }
 }
 
+/**@abstract
+ * Función para buscar datos del activo
+ * Se realiza busqueda del tercero asignado
+ * Se realiza busqueda del historial del activo físico
+ */
 var buscarDatosActivo = function(element) {
     buscarTerceroActivo({
         id: element.value
@@ -254,21 +286,33 @@ var buscarDatosActivo = function(element) {
     }, cargarDatosTabla);
 }
 
+/**@abstract
+ * Función para asignar responsable
+ * Se evaluar, si existe registro del responsable se asigna
+ * En caso contrario se asigna el almacenista por defecto
+ */
 var asignarTerceroActivo = function(...args) {
     var argument = JSON.parse(args[0]);
-    $("#resp_act").val(argument['codter']);
-    $("#nom_resp_act").val(argument['nomter']);
-    $("#codfun").val(argument['codfun']);
+    if (argument) {
+        $("#resp_act").val(argument['codter']);
+        $("#nom_resp_act").val(argument['nomter']);
+        $("#codfun").val(argument['codfun']);
+    } else if (datos_almacenista) {
+        $("#resp_act").val(datos_almacenista['cc_almacenista']);
+        $("#nom_resp_act").val(datos_almacenista['nom_almacenista']);
+    }
 }
 
+/**@abstract
+ * Función para cargar información el tabla de historial
+ */
 var dataTable = null;
 var cargarDatosTabla = function(...args) {
     var argument = JSON.parse(args);
-    if (argument.length == 0) {
+    if (argument.length == 0 && dataTable) {
         dataTable.destroy();
         $('#dataTable > tbody').empty();
-    } else {
-        console.log(argument);
+    } else if (argument.length) {
         dataTable = $('#dataTable').DataTable({
             data: argument,
             scrollY: '250px',
@@ -333,6 +377,10 @@ var cargarDatosTabla = function(...args) {
         $("#section_history").attr('hidden', false);
     }
 }
+
+/**@abstract
+ * Función para generar soporte del traslado en formato Pdf
+ */
 var generarPDF = function(element) {
     $("#idtras").val(element.id.split('_')[1]);
     $("#formPDF").submit();

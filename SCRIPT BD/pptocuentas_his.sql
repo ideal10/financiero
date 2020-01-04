@@ -33,7 +33,7 @@ CREATE TABLE `pptocuentas_his` (
   `fecha` varchar(20) NOT NULL,
   `entidad` varchar(20) NOT NULL,
   `descripcion` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 --
 -- Índices para tablas volcadas

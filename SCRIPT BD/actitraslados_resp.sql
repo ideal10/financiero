@@ -37,7 +37,7 @@ CREATE TABLE `actitraslados_resp` (
   `destino` varchar(20) NOT NULL,
   `estado` text NOT NULL,
   `motivo` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 
 --
 -- Índices para tablas volcadas
