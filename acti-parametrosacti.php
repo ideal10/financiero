@@ -16,7 +16,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: IDEAL10 - Presupuesto</title>
+    <title>:: IDEAL10 - Activos Fijos</title>
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -135,10 +135,10 @@ $(document).ready(function() {
  * Función para llenar parametros del tercero
  */
 var llenarParametros = function(datos) {
-    if (datos.length) {
-        $("#tercero").val(datos[0]['cc_almacenista']);
-        $("#ntercero").val(datos[0]['nom_almacenista']);
-        $("#vlr_menor_ctia").val(datos[0]['valor_menor_cuantia']);
+    if (Object.entries(datos).length !== 0) {
+        $("#tercero").val(datos['cc_almacenista']);
+        $("#ntercero").val(datos['nom_almacenista']);
+        $("#vlr_menor_ctia").val(datos['valor_menor_cuantia']);
     }
 }
 
