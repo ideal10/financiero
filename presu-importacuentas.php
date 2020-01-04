@@ -178,13 +178,13 @@
                                 src="imagenes/calendario04.png" style="width:20px;" /></a>
                     </div>
                     <div class="col-md-2 col sm-2 col-2 px-0 d-inline-flex">
-                        <button type="button" class="btn btn-primary" name="generar" id="btnCargar" onClick="cargar()"
-                            disabled>
+                        <button type="button" class="btn btn-primary m-1" name="generar" id="btnCargar"
+                            onClick="cargar()" disabled>
                             <i class="fas fa-upload"></i>
                             Cargar
                         </button>
-                        <button type="button" class="btn btn-primary" onClick="protocoloimport()" data-toggle="tooltip"
-                            data-placement="bottom" title="Descarga Formato de Importacion">
+                        <button type="button" class="btn btn-primary m-1" onClick="protocoloimport()"
+                            data-toggle="tooltip" data-placement="bottom" title="Descarga Formato de Importacion">
                             <i class="fas fa-download"></i>
                             Formato
                         </button>
@@ -194,7 +194,7 @@
             </div>
         </section>
         <section class="section-body-gb">
-            <div class="subpantalla" style="height:65%; width:99.6%; overflow-x:hidden;">
+            <div class="subpantalla" style="height:60%; width:99.6%; overflow-x:hidden;">
                 <table class="table table-sm table-primary table-hover table-responsive">
                     <thead>
                         <tr>
