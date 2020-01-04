@@ -6,10 +6,10 @@
 	date_default_timezone_set("America/Bogota");
 
 	$_POST['fecha']=date("d/m/Y");
-	$_POST['vigencia']=@$vigencia;
+	$_POST['vigencia']=vigencia_usuarios($_SESSION['cedulausu']);
 	$_POST['valor_adicion']=0;
 	$_POST['valor_reduccion']=0;
-	$_POST['valor_traslados']=0;
+	$_POST['valor_traslado']=0;
 	$_POST['valor_inicial']=0;
 ?>
 
@@ -55,7 +55,7 @@
                     <a href="presu-acuerdos10.php" class="mgbt">
                         <img src="imagenes/add.png" title="Nuevo" />
                     </a>
-                    <a href="#" onClick="guardarAcuerdos()" class="mgbt">
+                    <a href="#" onClick="guardarAcuerdos()" class="mgbt" id="btn_guardar">
                         <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
                     <a href="presu-buscaracuerdos10.php" class="mgbt">
@@ -67,6 +67,9 @@
                     <a href="#" class="mgbt"
                         onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img
                             src="imagenes/nv.png" title="Nueva Ventana">
+                    </a>
+                    <a href="presu-buscaracuerdos10.php" class="mgbt" id="btn_atras" hidden>
+                        <img src="imagenes/iratras.png" title="Atr&aacute;s">
                     </a>
                 </td>
             </tr>
@@ -158,7 +161,7 @@
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
                         <div class="col-md-2 col-xs-2 col-2">
-                            <button class="btn btn-primary w-100" onClick="guardarAcuerdos()">
+                            <button class="btn btn-primary w-100" id="btn_guardar" onClick="guardarAcuerdos()">
                                 <i class="fas fa-save"></i>
                                 Guardar
                             </button>
@@ -185,12 +188,12 @@
                             <label class="etiqueta-gb py-1">Vlr traslados:</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
-                            <input class="form-control" type="text" id="valor_traslados"
-                                value="<?php echo $_POST['valor_traslados']?>"
+                            <input class="form-control" type="text" id="valor_traslado"
+                                value="<?php echo $_POST['valor_traslado']?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
                         <div class="col-md-2 col-xs-2 col-2">
-                            <button class="btn btn-primary w-100" onClick="guardarAcuerdos()">
+                            <button class="btn btn-primary w-100" id="btn_guardar" onClick="guardarAcuerdos()">
                                 <i class="fas fa-save"></i>
                                 Guardar
                             </button>
@@ -204,7 +207,7 @@
 <script type="text/javaScript">
     $(function() {
     var parameters = getParameters();
-    if (parameters['type'] == 'edit') {
+    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
         buscarAcuerdos({
             id_acuerdo: parameters['id'],
             consecutivo: -1,
@@ -248,11 +251,30 @@ var changeTipoAcuerdo = function(element) {
 
 var llenarFormulario = function(datos) {
     var acto_adm = datos[0];
-    var fecha = acto_adm['fecha'].split('-');
+	var fecha = acto_adm['fecha'].split('-');
+
+	$("#numero").attr('disabled',true);
+	$("[id='btn_atras']").attr('hidden',false);
+
+	if(type_get == 'view'){
+		$("[id='btn_guardar']").attr('hidden',true);
+		$("#fc_1198971545").attr('disabled',true);
+		$("#tipo_acto_adm").attr('disabled',true);
+		$("#acuerdo").attr('disabled',true);
+		$("#tipo_acuerdo").attr('disabled',true);
+		$("#valor_inicial").attr('disabled',true);
+		$("#valor_adicion").attr('disabled',true);
+		$("#valor_reduccion").attr('disabled',true);
+		$("#valor_traslado").attr('disabled',true);
+	} else if(type_get == 'edit' && $("#tipo_acto_adm").val() != 0){
+			$("#tipo_acto_adm").attr('disabled',true);
+	}
+
     $("#fc_1198971545").val(fecha[2] + "/" + fecha[1] + "/" + fecha[0]);
-    $("#tipo_acto_adm").val(acto_adm['tipo_acto_adm']);
-    $("#numero").val(acto_adm['consecutivo']);
-    $("#acuerdo").val(acto_adm['numero_acuerdo']);
+	$("#tipo_acto_adm").val(acto_adm['tipo_acto_adm']);
+	$("#numero").val(acto_adm['consecutivo']);
+	$("#acuerdo").val(acto_adm['numero_acuerdo']);
+
     switch (acto_adm['tipo']) {
         case 'I':
             $("#tipo_acuerdo").val(acto_adm['tipo']);
@@ -262,13 +284,14 @@ var llenarFormulario = function(datos) {
             $("#tipo_acuerdo").val(acto_adm['tipo']);
             $("#valor_adicion").val(acto_adm['valoradicion']);
             $("#valor_reduccion").val(acto_adm['valorreduccion']);
-            $("#valor_traslados").val(acto_adm['valortraslado']);
+            $("#valor_traslado").val(acto_adm['valortraslado']);
             break;
     }
     changeTipoAcuerdo($("#tipo_acuerdo"));
 }
-<?php $type = $_GET['type']?>
+<?php $type = $_GET['type']; $id = $_GET['id'];?>
 var type_get = '<?php echo $type; ?>';
+var id_get = '<?php echo $id; ?>';
 </script>
 
 </html>

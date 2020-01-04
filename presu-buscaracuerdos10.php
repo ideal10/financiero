@@ -4,31 +4,6 @@
 	session_start();
 	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
-
-	$scrtop=$_GET['scrtop'];
-		if($scrtop=="") $scrtop=0;
-		echo"<script>
-			window.onload=function(){
-				$('#divdet').scrollTop(".$scrtop.")
-			}
-		</script>";
-		$gidcta=$_GET['idcta'];
-
-	if($_GET[numpag]!=""){
-		$oculto=$_POST[oculto];
-		if($oculto!=2){
-			$_POST[numres]=$_GET[limreg];
-			$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-			$_POST[nummul]=$_GET[numpag]-1;
-		}
-	}
-	else{
-		if($_POST[nummul]==""){
-			$_POST[numres]=10;
-			$_POST[numpos]=0;
-			$_POST[nummul]=0;
-		}
-	}
 ?>
 
 <!DOCTYPE html5>
@@ -47,7 +22,7 @@
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="css/sweetalert.css">
-    <link rel="stylesheet" href="bootstrap/datatables/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="bootstrap/datatables/dataTables.min.css">
 
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -55,6 +30,7 @@
     <script type="text/javascript" src="ajax/funcionesPresupuesto.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
+    <script type="text/javascript" src="bootstrap/js/bootstrap.bundle.min.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
@@ -107,7 +83,7 @@
                         </a>
                     </div>
                 </div>
-                <form class="mb-1" method="post" action="presu-buscaracuerdos10.php">
+                <form class="mb-1" onsubmit="return false;">
                     <div class="form-inline mb-1">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Número:</label>
@@ -134,9 +110,9 @@
                             <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>"
                                 class="form-control imput--fecha" aria-describedby="basic-addon1"
                                 onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
-                                id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
+                                id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
                                 placeholder="DD/MM/YYYY">
-                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img
+                            <a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img
                                     src="imagenes/calendario04.png" style="width:20px;" /></a>
                         </div>
                     </div>
@@ -146,7 +122,8 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <select class="form-control" id="tipo_acto_adm">
-                                <option value="">Seleccione ...</option>
+                                <option value="0" <?php if($_POST['tipo_acto_adm']=="0"){echo "selected"; }?>>
+                                    Seleccione...</option>
                                 <option value="1" <?php if($_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
                                     acuerdo</option>
                                 <option value="2" <?php if($_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
@@ -158,8 +135,10 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <select class="form-control" id="tipo_acuerdo">
-                                <option value="I" <?php if($_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>Inicial
-                                </option>
+                                <option value="" <?php if($_POST['tipo_acuerdo']==""){echo "selected"; }?>>
+                                    Seleccione...</option>
+                                <option value="I" <?php if($_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>
+                                    Inicial</option>
                                 <option value="M" <?php if($_POST['tipo_acuerdo']=="M"){echo "selected"; }?>>
                                     Modificación</option>
                             </select>
@@ -172,7 +151,7 @@
                                 value="<?php echo $_POST['acuerdo']?>">
                         </div>
                         <div class="col-md-2 col-xs-2 col-2">
-                            <button class="btn btn-primary w-100" onClick="guardarAcuerdos()">
+                            <button class="btn btn-primary w-100" onClick="filtrarAcuerdos(cargarDatosTabla)">
                                 <i class="fas fa-search"></i>
                                 Filtrar
                             </button>
@@ -200,7 +179,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col">Vigencia</th>
-                                    <th scope="col">Estado</th>
+                                    <th scope="col">Numero</th>
                                     <th scope="col">Acto administrativo</th>
                                     <th scope="col">Valor inicial</th>
                                     <th scope="col">Adición</th>
@@ -220,19 +199,25 @@
 </body>
 
 <script>
+var dataTable = null;
+
 $(document).ready(function() {
+    $('[data-toggle="tooltip"]').tooltip();
     buscarAcuerdos({
-        consecutivo: -1,
-        sql: {
-            limit: [0, 1000]
-        }
+        consecutivo: -1
     }, cargarDatosTabla);
 });
 
 var cargarDatosTabla = function(datos) {
+    if (dataTable) {
+        dataTable.destroy();
+        $('#dataTable > tbody').empty();
+    }
+
     $('#total_acuerdos').html(datos.length);
-    $('#dataTable').DataTable({
+    dataTable = $('#dataTable').DataTable({
         data: datos,
+        select: true,
         scrollY: '250px',
         scrollCollapse: true,
         //paging: false,
@@ -255,7 +240,7 @@ var cargarDatosTabla = function(datos) {
             },
             {
                 "targets": 1,
-                "data": 'estado',
+                "data": 'consecutivo',
             },
             {
                 "targets": 2,
@@ -286,10 +271,10 @@ var cargarDatosTabla = function(datos) {
                 "data": 'tipo_acto_adm',
                 "render": function(data, type, row, meta) {
                     switch (data) {
-                        case '1':
-                            return 'Por resolución';
+                        case 1:
+                            return 'Por acuerdo';
                             break;
-                        case '2':
+                        case 2:
                             return 'Por resolución';
                             break;
                         default:
@@ -302,45 +287,54 @@ var cargarDatosTabla = function(datos) {
                 "targets": 9,
                 "data": 'id_acuerdo',
                 "render": function(data, type, row, meta) {
-                    return `<div class="btn-group" role="group">
-								<a href="presu-acuerdos10.php?type=edit&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
-                        'vigencia'] + `" target="_blank">
-									<button type="button" class="btn btn-primary">
-										<i class="fas fa-edit"></i>
+                    if (row['estado'] == 'S')
+                        return `<div class="btn-group" role="group">
+									<a href="presu-acuerdos10.php?type=edit&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
+                            'vigencia'] + `" target="_self">
+										<button type="button" class="btn btn-success" data-toggle="tooltip" data-placement="bottom" title="Editar">
+											<i class="fas fa-edit"></i>
+										</button>
+									</a>
+									<button type="button" class="btn btn-success" id="cancel_` + data + `" onClick="anularAcuerdo(this)" data-toggle="tooltip" data-placement="bottom" title="Anular">
+										<i class="fas fa-trash-alt"></i>
 									</button>
-								</a>
-								<button type="button" class="btn btn-info" id="cancel_` + data + `" onClick="operacionReg(this)">
-									<i class="fas fa-trash-alt"></i>
-								</button>
-							</div>`;
+								</div>`;
+                    else if (row['estado'] == 'N')
+                        return `<div class="btn-group" role="group">
+									<a href="presu-acuerdos10.php?type=view&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
+                            'vigencia'] + `" target="_self">
+										<button type="button" class="btn btn-info" data-toggle="tooltip" data-placement="bottom" title="Ver">
+											<i class="fas fa-search"></i>
+										</button>
+									</a>
+									<button type="button" class="btn btn-info" data-toggle="tooltip" data-placement="bottom" title="Anulado">
+										<i class="fas fa-trash-alt"></i>
+									</button>
+								</div>`
+                    else
+                        return `<div class="btn-group" role="group">
+									<a href="presu-acuerdos10.php?type=view&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
+                            'vigencia'] + `" target="_self">
+										<button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="bottom" title="Ver">
+											<i class="fas fa-search"></i>
+										</button>
+									</a>
+									<button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="bottom" title="Cerrado">
+										<i class="fas fa-lock"></i>
+									</button>
+								</div>`
                 }
             }
         ]
     });
-}
-
-function operacionReg(element) {
-    var dataElement = element['id'].split('_');
-    var id = dataElement[1];
-    if (dataElement[0] == 'edit') {
-
-    } else if (dataElement[0] == 'cancel') {
-
-    }
-}
-
-function verUltimaPos(idcta, filas) {
-    var scrtop = $('#divdet').scrollTop();
-    var altura = $('#divdet').height();
-    var numpag = $('#nummul').val();
-    var limreg = $('#numres').val();
-    if ((numpag <= 0) || (numpag == ""))
-        numpag = 0;
-    if ((limreg == 0) || (limreg == ""))
-        limreg = 10;
-    numpag++;
-    location.href = "presu-editaacuerdos.php?idacuerdo=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas +
-        "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg;
+    $('#dataTable tbody').on('click', 'tr', function() {
+        if ($(this).hasClass('selected')) {
+            $(this).removeClass('selected');
+        } else {
+            dataTable.$('tr.selected').removeClass('selected');
+            $(this).addClass('selected');
+        }
+    });
 }
 </script>
 
