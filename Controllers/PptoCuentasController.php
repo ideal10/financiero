@@ -61,7 +61,7 @@ class  PptoCuentasController{
 				$almPptoCuentasPos = new PptoCuentasPos();
 				$almPptoCuentasPos -> posicion = $datos['posicion'][$i];
 				$almPptoCuentasPos -> cuentapos = $datos['cuenta'][$i];
-				$almPptoCuentasPos -> tipo = $datos['clasificacion'][$i];
+				$almPptoCuentasPos -> tipo = ($datos['clasificacion'][$i] != 'ingresos')? 'gastos': 'ingresos';
 				$almPptoCuentasPos -> vigencia = $fecha[3];
 				$almPptoCuentasPos -> entidad = $datos['entidad'];
 				$verifPptoCuentasPos = $almPptoCuentasPos -> save();

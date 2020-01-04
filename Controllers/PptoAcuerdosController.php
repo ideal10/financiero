@@ -48,7 +48,7 @@ class PptoAcuerdosController{
 		$fecha = [];
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha);
 		if(is_array($datos)){
-			if ($datos['proceso'] == 'PPTOCUENTAS_GUARDAR'){
+			if ($datos['proceso'] == 'PPTOACUERDOS_GUARDAR'){
 				$almPptoAcuerdos = new PptoAcuerdos();
 				$almPptoAcuerdos -> consecutivo = $datos['consecutivo'];
 				$almPptoAcuerdos -> numero_acuerdo = $datos['acuerdo'];
@@ -62,7 +62,7 @@ class PptoAcuerdosController{
 				$almPptoAcuerdos -> valorreduccion = $datos['valor_reduccion'];
 				$almPptoAcuerdos -> valortraslado = $datos['valor_traslado'];
 				$verifPptoAcuerdos = $almPptoAcuerdos -> save();
-			} else if ($datos['proceso'] == 'PPTOCUENTAS_EDITAR'){
+			} else if ($datos['proceso'] == 'PPTOACUERDOS_EDITAR'){
 				$almPptoAcuerdos = PptoAcuerdos::find($datos['id_acuerdo']);
 				$almPptoAcuerdos -> consecutivo = $datos['consecutivo'];
 				$almPptoAcuerdos -> numero_acuerdo = $datos['acuerdo'];
