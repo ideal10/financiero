@@ -1,9 +1,15 @@
+/**
+ * Función para buscar el tercero resposable asignado al activo
+ * Se llama función para retornar datos
+ * @param  {...any} args - (id,Función de llamado al finalizar)
+ */
 function buscarTerceroActivo(...args) {
 	var argument = args[0];
 	var callback = args[1];
 	var arrayData = {};
 	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_BUSCARACTIVO';
-	arrayData['numero'] = argument['id'];
+	arrayData['placa'] = argument['id'];
+	arrayData['estado'] = 'S';
 	$.ajax({
 		data: arrayData,
 		type: 'POST',
@@ -20,6 +26,11 @@ function buscarTerceroActivo(...args) {
 	});
 }
 
+/**
+ * Función para buscar el historial del activo
+ * Se llama función para retornar datos
+ * @param  {...any} args - (id,Función de llamado al finalizar)
+ */
 function buscarHistorialActivo(...args) {
 	var argument = args[0];
 	var callback = args[1];
@@ -43,7 +54,12 @@ function buscarHistorialActivo(...args) {
 
 }
 
-function guardarTraslado(...args) {
+/**
+ * Funcion para guardar traslado de responsable del activo
+ * Se evalua la carga de la información
+ * Se realiza el envió y guardado de la información del activo
+ */
+function guardarTraslado() {
 	if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == null)
 		swal("IDEAL 10", "Falta seleccionar fecha.", "error");
 	else if (($('#num_act').val() == "" || $('#num_act').val() == null) ||
@@ -56,7 +72,7 @@ function guardarTraslado(...args) {
 		arrayData['proceso'] = 'ACTIACTIVOSFISICOS_GUARDARTRASLADO';
 		arrayData['fecha'] = $('#fc_1198971545').val();
 		arrayData['activo'] = $('#num_act').val();
-		arrayData['elaborado'] = $('#codusu').val();
+		arrayData['elaborado'] = datos_almacenista['cc_almacenista'];
 		arrayData['origen'] = $('#resp_act').val();
 		arrayData['destino'] = $('#tercero').val();
 		arrayData['estado'] = $('#estado_act').val();
@@ -79,18 +95,92 @@ function guardarTraslado(...args) {
 						if(response == 0)
 							swal({
 								title: "IDEAL10",
-								text: "Transacción exitosa, importación de cuentas completada.",
+								text: "Transacción exitosa, traslado de activo.",
 								type: "success"
 							}, function (isConfirm) {
 									location.reload();
 							});
 						else {
 							console.log(response);
-							swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
+							swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
 						}
 					}
 				});
 			}
 		);
 	}
+}
+
+/**
+ * Función para buscar los parametros estandares
+ * * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+
+function buscarParametrosControlActivos(...args) {
+	var callback = args[0];
+	var arrayData = {};
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_BUSCARPARAMETROS';
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/acti-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+			}
+		}
+	});
+}
+
+/**
+ * Función para guardar parametros estandares de control de activos
+ * Se evalua la carga de la información
+ * Se realiza el envió y guardado de la información de los parametros
+ */
+function guardarParametrosControlActivos() {
+	if ($('#tercero').val() == "" || $('#tercero').val() == null || $('#ntercero').val() == "" || $('#vlr_menor_ctia').val() == "" || $('#vlr_menor_ctia').val() == null)
+		swal("IDEAL 10", "Falta seleccionar datos.", "error");
+
+	var arrayData = {};
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_GUARDARPARAMETROS';
+	arrayData['id'] = 1;
+	arrayData['cc_almacenista'] = $('#tercero').val();
+	arrayData['nom_almacenista'] = $('#ntercero').val();
+	arrayData['valor_menor_cuantia'] = $('#vlr_menor_ctia').val();
+
+	swal({ title: "¿Estas Seguro de Guardar?",
+		text: "Se guradara parametros!",
+		type: "warning",
+		showCancelButton: true,
+		confirmButtonText: 'Si, Estoy Seguro!',
+		cancelButtonText: "No, Cancelar!",
+		closeOnCancel: true },
+		function (isConfirm) {
+			if (isConfirm)
+			$.ajax({
+				data: arrayData,
+				type: 'POST',
+				url: 'FunctionsAux/acti-funciones.php',
+				success: function (response) {
+					if(response == 0)
+						swal({
+							title: "IDEAL10",
+							text: "Transacción exitosa, paramteros actualizados.",
+							type: "success"
+						});
+					else {
+						console.log(response);
+						swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+					}
+				}
+			});
+		}
+	);
 }

@@ -361,6 +361,14 @@
 			//alert (row);
 			window.open("presu-editarcuentaspasiva.php?idcta="+row);
 			}
+			function excel()
+			{
+				document.form2.action="teso-egresoregistrosexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -378,6 +386,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  style="width:29px;height:25px;" title="Imprimir" /></a>
+					<a href="#" onClick="excel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
 					<a href="teso-gestionpago.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>

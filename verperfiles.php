@@ -6,75 +6,83 @@
 	$_SESSION["usuario"] ;
 	$_SESSION["perfil"] ;
 	$_SESSION["linkset"] ;
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SPID - Administracion</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-		<script>
-        //************* ver reporte ************
-        //***************************************
-        $(window).load(function () { $('#cargando').hide();});
-        function verep(idfac)
-        {
-          document.form1.oculto.value=idfac;
-          document.form1.submit();
-          }
-        </script>
-        <script>
-        //************* genera reporte ************
-        //***************************************
-        function genrep(idfac)
-        {
-          document.form2.oculto.value=idfac;
-          document.form2.submit();
-          }
-        </script>
-        <script >
-        function habilitar(chkbox) 
-        { 
-         habdesv=document.getElementsByName('habdes[]');
-         chks=document.getElementsByName('asigna[]');
-        for (var i=0;i < cali.length;i++) 
-        { 
-         if(chks.item(i)==chkbox)
-          {
-           if (chkbox.checked==true)
-             {
-                habdesv.item(i).value="1";
-            //	alert("cabio"+habdesv.item(i).value)
-             }
-            else
-            habdesv.item(i).value="0";
-            //	alert("cabio"+habdesv.item(i).value)
-        
-          }
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=9" />
+    <title>:: SPID - Administracion</title>
+    <link href="css/css2.css" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
+    <script>
+    //************* ver reporte ************
+    //***************************************
+    $(window).load(function() {
+        $('#cargando').hide();
+    });
+
+    function verep(idfac) {
+        document.form1.oculto.value = idfac;
+        document.form1.submit();
+    }
+    </script>
+    <script>
+    //************* genera reporte ************
+    //***************************************
+    function genrep(idfac) {
+        document.form2.oculto.value = idfac;
+        document.form2.submit();
+    }
+    </script>
+    <script>
+    function habilitar(chkbox) {
+        habdesv = document.getElementsByName('habdes[]');
+        chks = document.getElementsByName('asigna[]');
+        for (var i = 0; i < cali.length; i++) {
+            if (chks.item(i) == chkbox) {
+                if (chkbox.checked == true) {
+                    habdesv.item(i).value = "1";
+                    //	alert("cabio"+habdesv.item(i).value)
+                } else
+                    habdesv.item(i).value = "0";
+                //	alert("cabio"+habdesv.item(i).value)
+
+            }
         }
-        } 
-        </script>
-        <?php titlepag();?>
-    </head>
-    <body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("adm");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("adm");?></tr>
-			<tr class="cinta">
- 			 <td colspan="3" class="cinta"><a href="addperfil.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="perfiles.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('adm-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td></tr>		  
- </table>
-   <?php
+    }
+    </script>
+    <?php titlepag();?>
+</head>
+
+<body>
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+    <table>
+        <tr>
+            <script>
+            barra_imagenes("adm");
+            </script><?php cuadro_titulos();?>
+        </tr>
+        <tr><?php menu_desplegable("adm");?></tr>
+        <tr class="cinta">
+            <td colspan="3" class="cinta"><a href="addperfil.php" class="mgbt"><img src="imagenes/add.png"
+                        title="Nuevo" /></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img
+                        src="imagenes/guarda.png" title="Guardar" /></a><a href="perfiles.php" class="mgbt"><img
+                        src="imagenes/busca.png" title="Buscar" /></a><a href="#"
+                    onClick="mypop=window.open('adm-principal.php','','');mypop.focus();" class="mgbt"><img
+                        src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+        </tr>
+    </table>
+    <?php
 	if ($_POST[oculto]=="")
 	{
   $sqlr="select *from roles where id_rol=$_POST[codigo]";
@@ -95,25 +103,26 @@ $fila =mysql_fetch_row($resp);
 if ($_POST[oculto]=="")
 {
 ?>
-<form name="form2" method="post" action="">
-<div class="loading" id="divcarga"><span>Cargando...</span></div> 
-  <table width="60%" class="inicio" align="center" >
-    <tr >
-      <td class="titulos" colspan="2">:: Informacion Perfil</td>
-      <td style='width:7%' class='cerrar'><a href='adm-principal.php'> Cerrar</a></td>
-    </tr>
-    <tr >
-      <td class="saludo1" >:&middot; Nombre:      </td>
-      <td><input name="nombre" type="text" id="nombre" size="45" value="<?php echo $nombre ?>"></td>
-    </tr>
-    <tr >
-      <td class="saludo1">:&middot; Descripcion: </td>
-      <td><input name="valor" type="text" id="valor" size="70" value="<?php echo $des ?>">        <input name="oculto" type="hidden" id="oculto" value="1">
-        <input name="codigo" type="hidden" id="codigo" value="<?php echo $cr ?>"></td>
-    </tr>
-      </table>
-	  <div class="subpantallap" style="height:64.8%; width:99.6%; overflow-x:hidden;">
-  	<?php
+    <form name="form2" method="post" action="">
+        <div class="loading" id="divcarga"><span>Cargando...</span></div>
+        <table width="60%" class="inicio" align="center">
+            <tr>
+                <td class="titulos" colspan="2">:: Informacion Perfil</td>
+                <td style='width:7%' class='cerrar'><a href='adm-principal.php'> Cerrar</a></td>
+            </tr>
+            <tr>
+                <td class="saludo1">:&middot; Nombre: </td>
+                <td><input name="nombre" type="text" id="nombre" size="45" value="<?php echo $nombre ?>"></td>
+            </tr>
+            <tr>
+                <td class="saludo1">:&middot; Descripcion: </td>
+                <td><input name="valor" type="text" id="valor" size="70" value="<?php echo $des ?>"> <input
+                        name="oculto" type="hidden" id="oculto" value="1">
+                    <input name="codigo" type="hidden" id="codigo" value="<?php echo $cr ?>"></td>
+            </tr>
+        </table>
+        <div class="subpantallap" style="height:64.8%; width:99.6%; overflow-x:hidden;">
+            <?php
 echo " <table width='50%'  class='inicio' align='center'>";//*****tabla de Privilegios *****
 echo " <tr class='titulos'><td height='25' colspan='5'>:: Privilegios del Perfil ";
 echo "</td></tr>";
@@ -137,16 +146,16 @@ $sqlr="Select distinct opciones.id_opcion,opciones.nom_opcion,opciones.ruta_opci
 }
 //	$sqlr="Select * from opciones,modulos where modulos.id_modulo=opciones.modulo and opciones.modulo=(Select modulo_rol.id_modulo from modulo_rol where modulo_rol.id_rol=$_SESSION[nivel]) order by opciones.nom_opcion";
 	//echo "sql:$sqlr";
-	$sqlr2="select ROL_PRIV.ID_opcion, opciones.NOM_opcion,ROL_PRIV.ID_opcion,ROLES.ID_ROL, ROL_PRIV.ID_ROL from	ROLES,ROL_PRIV,opciones where ROL_PRIV.ID_opcion=opciones.id_opcion  "; 
-     $sqlr2=$sqlr2."and	 ROLES.ID_ROL=rol_priv.id_rol and ROL_PRIV.ID_ROL=$cr";
+	$sqlr2="select rol_priv.id_opcion, opciones.nom_opcion,rol_priv.id_opcion,roles.id_rol, rol_priv.id_rol from roles,rol_priv,opciones where rol_priv.id_opcion=opciones.id_opcion  ";
+     $sqlr2=$sqlr2."and	 roles.id_rol=rol_priv.id_rol and rol_priv.id_rol=$cr";
 	$iter='saludo1';
 $iter2='saludo2';
 //	echo "$sqlr2";
-$resp = mysql_query($sqlr2,$linkbd);	
+$resp = mysql_query($sqlr2,$linkbd);
 //$resp = oci_parse ($linkbd, $sqlr2);
 //oci_execute ($resp);
 $i=0;
-while ($row = mysql_fetch_row($resp)) 
+while ($row = mysql_fetch_row($resp))
  {
  $_SESSION[idexacli][$i]=$row[0];
  $_SESSION[valexacli][$i]=$row[1];
@@ -157,7 +166,7 @@ $resp = mysql_query($sqlr,$linkbd);
 //$resp = oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
 $i=1;
-while ($row =  mysql_fetch_row($resp)) 
+while ($row =  mysql_fetch_row($resp))
  {
   echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\"><td>$i</td>";
@@ -166,7 +175,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\"><td>$i</td>";
 $i+=1;
   echo "<td>$row[1]</td>";
   if (!esta_en_array($_SESSION[idexacli],$row[0]))
-  { 
+  {
    echo "<td><center><input type='checkbox' name=tabla[] value='$row[0]' ></td></tr>";
   }
    else
@@ -177,13 +186,13 @@ $i+=1;
    }
   $aux=$iter;
   $iter=$iter2;
-  $iter2=$aux; 
+  $iter2=$aux;
  }
 echo "</table><script>document.getElementById('divcarga').style.display='none';</script>";
 	?>
-	</div>
-</form>
-<?php
+        </div>
+    </form>
+    <?php
 }
 $oculto=$_POST['oculto'];
 if($oculto!="")
@@ -200,7 +209,7 @@ $sqlr="update roles set nom_rol='$_POST[nombre]',desc_rol='$_POST[valor]' where 
 $resp = mysql_query($sqlr,$linkbd);
 //$resp=oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
-//sacar el consecutivo 
+//sacar el consecutivo
 $sqlr="Delete from rol_priv where id_rol=$_POST[codigo]";
 //$resp=oci_parse ($linkbd, $sqlr);
 //oci_execute ($resp);
@@ -214,8 +223,8 @@ Foreach ($_POST[tabla] as $id)//For ($i=1;$i<=count($v);$i++)
 		//oci_execute ($statement);
 	$statement = mysql_query($sqlr,$linkbd);
 		$nr=0;
-		//while ($row = oci_fetch_array ($statement, OCI_BOTH)) 
-		 while ($row =mysql_fetch_row($resp)) 
+		//while ($row = oci_fetch_array ($statement, OCI_BOTH))
+		 while ($row =mysql_fetch_row($resp))
 		 {
 		  $nr=$row[0]+1;
 		 }
@@ -233,12 +242,15 @@ $sqlr="insert into rol_priv (id_rol,id_opcion,est_rolpriv) values($_POST[codigo]
 $resp = mysql_query($sqlr,$linkbd);
 $i+=1;
 }
+
 echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado con Exito</center></td></tr></table>";
 //oci_free_statement($resp);
 //oci_close($linkdb);
 }
 ?>
-</td></tr>
-</table>
+    </td>
+    </tr>
+    </table>
 </body>
+
 </html>

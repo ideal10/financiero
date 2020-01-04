@@ -21,6 +21,16 @@ switch ($_POST['proceso']) {
 		$ResultActiActivosFisicos = $ActiActivosFisicos->guardarTrasladoActivo($_POST);
 		echo $ResultActiActivosFisicos;
 	break;
+	case 'ACTIACTIVOSFISICOS_BUSCARPARAMETROS':
+		$ActiActivosFisicos = new ActiActivosFisicosController();
+		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarParametrosActivos($_POST);
+		echo $ResultActiActivosFisicos;
+	break;
+	case 'ACTIACTIVOSFISICOS_GUARDARPARAMETROS':
+		$ActiActivosFisicos = new ActiActivosFisicosController();
+		$ResultActiActivosFisicos = $ActiActivosFisicos->guardarParametrosActivos($_POST);
+		echo $ResultActiActivosFisicos;
+	break;
 	default:break;
 }
 ?>
