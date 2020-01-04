@@ -104,14 +104,12 @@ function buscarAcuerdos(...args) {
 			arrayData['consecutivo'] = parseInt(argument['consecutivo']);
 			arrayData['tipo_acto_adm'] = parseInt(argument['tipo_acto']);
 			arrayData['vigencia'] = argument['fecha'];
-		} else if (argument['consecutivo'] == -1) { //busqueda todos los registros tabla busqueda
-			arrayData['consecutivo'] = parseInt(argument['consecutivo']);
 		} else if (argument['id_acuerdo']) { //busqueda para los exitentes al editar
 			arrayData['id_acuerdo'] = parseInt(argument['id_acuerdo']);
 			arrayData['tipo_acto_adm'] = parseInt(argument['tipo_acto']);
 			arrayData['vigencia'] = argument['fecha'];
-		}
-		console.log(arrayData);
+		} else if (argument['consecutivo'] == -1) //busqueda todos los registros tabla busqueda
+			arrayData['consecutivo'] = parseInt(argument['consecutivo']);
 
 		$.ajax({
 			data: arrayData,
@@ -127,9 +125,6 @@ function buscarAcuerdos(...args) {
 							callback(arrayResult);
 					} else if (arrayResult.length > 1 && typeof(callback) == 'function') {
 						callback(arrayResult);
-					} else {
-						console.log(response);
-						swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
 					}
 				} catch (e) {
 					console.log(e);
@@ -209,7 +204,6 @@ function guardarAcuerdos() { //Evaluar tipo para saber Crear o Editar
 function anularAcuerdo(...args) {
 	var dataElement = args[0]['id'].split('_');
 	var id = dataElement[1];
-	var callback = args[1];
 
 	if (dataElement[0] == 'cancel') {
 		var arrayData = {};
@@ -231,15 +225,15 @@ function anularAcuerdo(...args) {
 					type: 'POST',
 					url: 'FunctionsAux/presu-funciones.php',
 					success: function (response) {
-						if(response == 0)
+						if (response == 0) {
 							swal({
 								title: "IDEAL10",
 								text: "Transacción exitosa, se anulo el acuerdo.",
 								type: "success"
+							},function (isConfirm) {
+								location.reload();
 							});
-							if(typeof(callback) == 'function')
-								callback();
-						else {
+						}else {
 							console.log(response);
 							swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error","ffff");
 						}
@@ -284,7 +278,6 @@ function filtrarAcuerdos(...args) {
 		arrayData['sql_between'] = 'fecha_ini=' + fecha_ini[2] + "-" + fecha_ini[1] + "-" + fecha_ini[0]+ '/' + 'fecha_fin=' + fecha_fin[2] + "-" + fecha_fin[1] + "-" + fecha_fin[0];
 	}
 
-	console.log(arrayData);
 	if (Object.entries(arrayData).length !== 0)
 		$.ajax({
 			data: arrayData,
