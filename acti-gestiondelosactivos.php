@@ -1,7 +1,7 @@
 <?php //V 1001 17/12/2016 ?>
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -66,8 +66,11 @@
                                         Maquinaria en Montaje</li>
                                     <li onClick="location.href='acti-donaciones.php'" style="cursor:pointer;">Orden de
                                         Recuperaci&oacute;n</li>
-                                    <li onClick="location.href='acti-traslados.php'" style="cursor:pointer;">Traslado
+                                    <li onClick="location.href='acti-traslados10.php'" style="cursor:pointer;">
+                                        Traslado
                                     </li>
+                                    <li onClick="location.href='acti-trasladoresponsable10.php'"
+                                        style="cursor:pointer;">Traslado de Responsable</li>
                                     <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Adicionar Al
                                         Principal</li>
                                     <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Retiro</li>
@@ -77,17 +80,15 @@
                                         Depreciacion</li>
                                     <li onClick="location.href='acti-deterioro.php'" style="cursor:pointer;">Deterioro
                                     </li>
-                                    <!--										<li onClick="location.href='acti-depreciaractivos.php'" style="cursor:pointer;">Depreciaci&oacute;n en Bloque</li>
-
-			<li onClick="location.href='acti-depreciarindiv.php'" style="cursor:pointer;">Depreciaci&oacute;n Individual</li>-->
                                     <li onClick="location.href='acti-ajustevalor.php'" style="cursor:pointer;">
                                         Correcci&oacute;n a Valor Real</li>
                                     <li onClick="location.href='acti-estadoactivo.php'" style="cursor:pointer;">Estado
                                         de Cuenta del Activo</li>
                                     <li onClick="location.href='acti-depreciarinicial.php'" style="cursor:pointer;">
                                         Depreciacion Inicial</li>
-                                    <li onClick="location.href='acti-trasladoresponsable10.php'"
-                                        style="cursor:pointer;">Traslado de Responsable</li>
+                                    <li onClick="location.href='acti-traslados.php'" style="cursor:pointer;">
+                                        Traslado Ant
+                                    </li>
                                 </td>
                             </tr>
                         </table>
@@ -99,6 +100,5 @@
         </table>
     </form>
 </body>
-
 
 </html>

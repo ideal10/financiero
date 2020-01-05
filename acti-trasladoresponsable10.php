@@ -58,8 +58,9 @@
                 <td colspan="3" class="cinta">
                     <img src="imagenes/add.png" title="Nuevo" class="mgbt"
                         onClick="location.href='acti-trasladoresponsable10.php'" />
-                    <img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="guardarTraslado()" />
-                    <img src="imagenes/busca.png" title="Buscar" onClick='validar()' class="mgbt" />
+                    <img src="imagenes/guarda.png" title="Guardar" class="mgbt"
+                        onClick="guardarTrasladoResponsable()" />
+                    <img src="imagenes/buscad.png" title="Buscar" class="mgbt" />
                     <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();">
                         <img src="imagenes/nv.png" title="Nueva Ventana">
                     </a>
@@ -315,18 +316,35 @@ var cargarDatosTabla = function(...args) {
     } else if (argument.length) {
         dataTable = $('#dataTable').DataTable({
             data: argument,
-            scrollY: '250px',
+            paging: false,
+            scrollY: '155px',
             scrollCollapse: true,
             bFilter: false,
             order: [
                 [2, "asc"]
             ],
             language: {
-                "lengthMenu": "Mostrar _MENU_ datos por Pag.",
-                "zeroRecords": "No se encontro información",
-                "info": "Pagina _PAGE_ de _PAGES_",
-                "infoEmpty": "No hay registros disponibles'",
-                "infoFiltered": "(Filtrados de _MAX_ total registro)"
+                "emptyTable": "No hay datos disponibles en la tabla.",
+                "info": "Del _START_ al _END_ de _TOTAL_ ",
+                "infoEmpty": "Mostrando 0 registros de un total de 0.",
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "infoPostFix": "(traslados)",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "searchPlaceholder": "Dato para buscar",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "paginate": {
+                    "first": "Primera",
+                    "last": "Última",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                },
+                "aria": {
+                    "sortAscending": "Ordenación ascendente",
+                    "sortDescending": "Ordenación descendente"
+                }
             },
             columnDefs: [{
                     targets: 0,
@@ -366,6 +384,7 @@ var cargarDatosTabla = function(...args) {
                 {
                     targets: 8,
                     data: 'id',
+                    orderable: false,
                     render: function(data, type, row, meta) {
                         return `<button type="button" class="btn btn-primary" id="print_` + data + `" onClick="generarPDF(this)">
 									<i class="fas fa-print"></i>
@@ -386,6 +405,5 @@ var generarPDF = function(element) {
     $("#formPDF").submit();
 }
 </script>
-
 
 </html>

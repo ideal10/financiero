@@ -1,8 +1,15 @@
 <?php
 require_once ('/../Models/ActicrearactDetResponsable.php');
+require_once ('/../Models/ActicrearactDet.php');
 require_once ('/../Models/HumFuncionarios.php');
 require_once ('/../Models/ActiTrasladosResp.php');
+require_once ('/../Models/ActiTraslados.php');
 require_once ('/../Models/ActiParametros.php');
+require_once ('/../Models/CentroCosto.php');
+require_once ('/../Models/ActiDisposicionActivos.php');
+require_once ('/../Models/ActiUbicacion.php');
+require_once ('/../Models/PlanacAreas.php');
+require_once ('/../Models/ActiPrototipo.php');
 require_once ('/../conexion.php');
 
 /**
@@ -15,13 +22,26 @@ class  ActiActivosFisicosController{
 
 	/**
 	 * Función para buscar información sobre el activo físico
-	 * Se realiza validación de activo en el modelo ActicrearactDetResponsable
-	 * Se realiza validación de activo en el modelo ActiTrasladosResp
-	 * Se realiza la busqueda del tercero como funcionario
-	 * Se retronar del responsable del activo físico
+	 * Se retronar información del activo físico
 	 * @param Array $datos
 	*/
 	public function buscarActivoFisico($datos=''){
+		if(is_array($datos)){
+			array_shift($datos);
+			$resActivoFisico = ActicrearactDet::where($datos)->get();
+		}
+		return $resActivoFisico;
+	}
+
+	/**
+	 * Función para buscar información sobre el activo físico
+	 * Se realiza validación de activo en el modelo ActicrearactDetResponsable
+	 * Se realiza validación de activo en el modelo ActiTrasladosResp
+	 * Se realiza la busqueda del tercero como funcionario
+	 * Se retronar información del responsable del activo físico
+	 * @param Array $datos
+	*/
+	public function buscarActivoFisicoResp($datos=''){
 		if(is_array($datos)){
 			array_shift($datos);
 			$resActivoFisico = ActicrearactDetResponsable::where($datos)->get();
@@ -66,7 +86,7 @@ class  ActiActivosFisicosController{
 	 * Función para buscar información del funcionario responsable de activos físico
 	 * Se realiza busqueda en el modelo HumFuncionarios
 	 * Se evalua la busqueda, si es resultado es negativo se realiza modificación en los parametros
-	 * Se retorna los datos del resposable del activo físico
+	 * Se retorna información los datos del resposable del activo físico
 	 * @param Array $datos
 	 * @param Function $funcion
 	 */
@@ -84,10 +104,10 @@ class  ActiActivosFisicosController{
 
 	/**
 	 * Función para buscar historial del activo físico
-	 * Se retorna todos lo registro del activo físico
+	 * Se retorna todos los registros del activo físico
 	 * @param Array $datos
 	 */
-	public function buscarHistorialActivo($datos=''){
+	public function buscarHistorialActivoResp($datos=''){
 		$resHistorial = null;
 		if(is_array($datos)){
 			array_shift($datos);
@@ -102,7 +122,7 @@ class  ActiActivosFisicosController{
 	 * Se retorna valor para validación de la operación
 	 * @param Array $datos
 	 */
-	public function guardarTrasladoActivo($datos=''){
+	public function guardarTrasladoActivoResp($datos=''){
 		$verifActiTrasladosResp = null;
 		if(is_array($datos)){
 			$fecha = [];
@@ -156,5 +176,95 @@ class  ActiActivosFisicosController{
 			if($verifActiParametros == 1)
 				return 0;
 		}
+	}
+
+	/**
+	 * Función para buscar información de los detalles del control activos físico
+	 * Se evalua los detalles a consultar
+	 * Se retorna información de los parametros
+	 * @param Array $datos
+	 */
+	public function buscarDetallesActivos($datos=''){
+		$resActiDetalles = array();
+		$condiciones = [
+			'estado' => 'S'
+		];
+		if(is_array($datos)){
+			array_shift($datos);
+			foreach ($datos['detalles'] as $field => $value) {
+				switch($value){
+					case 'ccosto_act':
+						$res = CentroCosto::where($condiciones)->get();
+						$resActiDetalles[$value] = $res;
+					break;
+					case 'dispactivos_act':
+						$res = ActiDisposicionActivos::where($condiciones)->get();
+						$resActiDetalles[$value] = $res;
+					break;
+					case 'ubicacion_act':
+						$res = ActiUbicacion::where($condiciones)->get();
+						$resActiDetalles[$value] = $res;
+					break;
+					case 'planacareas_act':
+						$res = PlanacAreas::where($condiciones)->get();
+						$resActiDetalles[$value] = $res;
+					break;
+					case 'prototipo_act':
+						$res = ActiPrototipo::where($condiciones)->get();
+						$resActiDetalles[$value] = $res;
+					break;
+				}
+			}
+		}
+		return json_encode($resActiDetalles);
+	}
+
+	/**
+	 * Función para guardar el traslado detalles del activo físico
+	 * Se almacena los datos del traslado de activo
+	 * Se retorna valor para validación de la operación
+	 * @param Array $datos
+	 */
+	public function guardarTrasladoActivoDeta($datos=''){
+		$verifActiTrasladosDeta = null;
+		if(is_array($datos)){
+
+			$fecha = [];
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
+
+			$almActiTrasladosDeta = new ActiTraslados();
+			$almActiTrasladosDeta -> fecha = "$fecha[3]-$fecha[2]-$fecha[1]";
+			$almActiTrasladosDeta -> activo = $datos['activo'];
+			$almActiTrasladosDeta -> estado = $datos['estado'];
+			$almActiTrasladosDeta -> motivo = $datos['motivo'];
+			$almActiTrasladosDeta -> cc_ori = $datos['cc_ori'];
+			$almActiTrasladosDeta -> area_ori = $datos['area_ori'];
+			$almActiTrasladosDeta -> ubicacion_ori = $datos['ubicacion_ori'];
+			$almActiTrasladosDeta -> prototipo_ori = $datos['prototipo_ori'];
+			$almActiTrasladosDeta -> dispoactivo_ori = $datos['dispoactivo_ori'];
+			$almActiTrasladosDeta -> cc_des = $datos['cc_des'];
+			$almActiTrasladosDeta -> area_des = $datos['area_des'];
+			$almActiTrasladosDeta -> ubicacion_des = $datos['ubicacion_des'];
+			$almActiTrasladosDeta -> prototipo_des = $datos['prototipo_des'];
+			$almActiTrasladosDeta -> dispoactivo_des = $datos['dispoactivo_des'];
+			$verifActiTrasladosDeta = $almActiTrasladosDeta->saveOrFail();
+
+			if($verifActiTrasladosDeta == 1)
+				return 0;
+		}
+	}
+
+	/**
+	 * Función para buscar historial del activo físico
+	 * Se retorna todos los registros del activo físico
+	 * @param Array $datos
+	 */
+	public function buscarHistorialActivoDeta($datos=''){
+		$resHistorial = null;
+		if(is_array($datos)){
+			array_shift($datos);
+			$resHistorial = ActiTraslados::where($datos)->get();
+		}
+		return $resHistorial;
 	}
 }

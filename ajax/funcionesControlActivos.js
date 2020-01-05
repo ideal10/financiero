@@ -7,7 +7,7 @@ function buscarTerceroActivo(...args) {
 	var argument = args[0];
 	var callback = args[1];
 	var arrayData = {};
-	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_BUSCARACTIVO';
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_BUSCARACTIVO_RESPONSABLE';
 	arrayData['placa'] = argument['id'];
 	arrayData['estado'] = 'S';
 	$.ajax({
@@ -27,7 +27,7 @@ function buscarTerceroActivo(...args) {
 }
 
 /**
- * Función para buscar el historial del activo
+ * Función para buscar el historial del activo responsable
  * Se llama función para retornar datos
  * @param  {...any} args - (id,Función de llamado al finalizar)
  */
@@ -35,7 +35,7 @@ function buscarHistorialActivo(...args) {
 	var argument = args[0];
 	var callback = args[1];
 	var arrayData = {};
-	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO';
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO_RESPONSABLE';
 	arrayData['activo'] = argument['id'];
 	$.ajax({
 		data: arrayData,
@@ -51,7 +51,6 @@ function buscarHistorialActivo(...args) {
 			}
 		}
 	});
-
 }
 
 /**
@@ -59,17 +58,17 @@ function buscarHistorialActivo(...args) {
  * Se evalua la carga de la información
  * Se realiza el envió y guardado de la información del activo
  */
-function guardarTraslado() {
+function guardarTrasladoResponsable() {
 	if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == null)
 		swal("IDEAL 10", "Falta seleccionar fecha.", "error");
 	else if (($('#num_act').val() == "" || $('#num_act').val() == null) ||
 		($('#tercero').val() == "" || $('#tercero').val() == null) ||
 		($('#estado_act').val() == "" || $('#estado_act').val() == null) ||
 		($('#motivo_act').val() == "" || $('#motivo_act').val() == null))
-		swal("IDEAL 10", "Falta información del traslado.", "error");
+		swal("IDEAL 10", "Falta información para realizar el traslado.", "error");
 	else {
 		var arrayData = {};
-		arrayData['proceso'] = 'ACTIACTIVOSFISICOS_GUARDARTRASLADO';
+		arrayData['proceso'] = 'ACTIACTIVOSFISICOS_GUARDARTRASLADO_RESPONSABLE';
 		arrayData['fecha'] = $('#fc_1198971545').val();
 		arrayData['activo'] = $('#num_act').val();
 		arrayData['elaborado'] = datos_almacenista['cc_almacenista'];
@@ -116,7 +115,6 @@ function guardarTraslado() {
  * * Se llama función para retornar datos
  * @param  {...any} args ()
  */
-
 function buscarParametrosControlActivos(...args) {
 	var callback = args[0];
 	var arrayData = {};
@@ -183,4 +181,162 @@ function guardarParametrosControlActivos() {
 			});
 		}
 	);
+}
+
+/**
+ * Función para buscar los detalles de los activos
+ * Disposción, CC, Ubicación, Área, Prototipo
+ * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+function buscarDetallesControlActivos(...args) {
+	var callback = args[1];
+	var arrayData = {};
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_BUSCARDETALLES';
+	arrayData['detalles'] = args[0];
+
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/acti-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+			}
+		}
+	});
+}
+
+/**
+ * Función para buscar los parametros estandares
+ * * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+function buscarDatosActivos(...args) {
+	var callback = args[0];
+	var arrayData = {};
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_BUSCARACTIVO';
+	arrayData['placa'] = $('#num_act').val();
+
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/acti-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+			}
+		}
+	});
+}
+
+/**
+ * Función para buscar el historial del activo detalles
+ * Se llama función para retornar datos
+ * @param  {...any} args - (id,Función de llamado al finalizar)
+ */
+function buscarHistorialActivoDeta(...args) {
+	var argument = args[0];
+	var callback = args[1];
+	var arrayData = {};
+	arrayData['proceso'] = 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO_DETALLES';
+	arrayData['activo'] = argument['id'];
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/acti-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+			}
+		}
+	});
+}
+
+/**
+ * Funcion para guardar traslado detalles del activo
+ * Se evalua la carga de la información
+ * Se realiza el envió y guardado de la información del activo
+ */
+function guardarTrasladoDetalles() {
+	if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == null)
+		swal("IDEAL 10", "Falta seleccionar fecha.", "error");
+/*	else if (($('#num_act').val() == "" || $('#num_act').val() == null) ||
+		($('#motivo_act').val() == "" || $('#motivo_act').val() == null) ||
+		($('#estado_act').val() == "" || $('#estado_act').val() == null) ||
+		($('#ccosto_act').val() == 0 || $('#ccosto_act').val() == null) ||
+		($('#dispactivos_act').val() == 0 || $('#dispactivos_act').val() == null) ||
+		($('#ubicacion_act').val() == 0 || $('#ubicacion_act').val() == null) ||
+		($('#planacareas_act').val() == 0 || $('#planacareas_act').val() == null) ||
+		($('#prototipo_act').val() == 0 || $('#prototipo_act').val() == null))
+		swal("IDEAL 10", "Falta información para realizar el traslado.", "error");*/
+	else {
+		var arrayData = {};
+		arrayData['proceso'] = 'ACTIACTIVOSFISICOS_GUARDARTRASLADO_DETALLES';
+		arrayData['fecha'] = $('#fc_1198971545').val();
+		arrayData['motivo'] = $('#motivo_act').val();
+		arrayData['estado'] = $('#estado_act').val();
+		arrayData['activo'] = $('#num_act').val();
+		//arrayData['tipomov'] = datos_activo['cc'];
+		arrayData['cc_ori'] = $('#ccosto_act').val();
+		arrayData['area_ori'] = $('#dispactivos_act').val();
+		arrayData['ubicacion_ori'] = $('#ubicacion_act').val();
+		arrayData['prototipo_ori'] = $('#planacareas_act').val();
+		arrayData['dispoactivo_ori'] = $('#prototipo_act').val();
+		arrayData['cc_des'] = datos_activo['cc'];
+		arrayData['area_des'] = datos_activo['dispoact'];
+		arrayData['ubicacion_des'] = datos_activo['ubicacion'];
+		arrayData['prototipo_des'] = datos_activo['area'];
+		arrayData['dispoactivo_des'] = datos_activo['prototipo'];
+		console.log(arrayData);
+
+		swal({ title: "¿Estas Seguro de Guardar?",
+    		text: "Se trasladara el activo!",
+    		type: "warning",
+    		showCancelButton: true,
+			confirmButtonText: 'Si, Estoy Seguro!',
+			cancelButtonText: "No, Cancelar!",
+			closeOnCancel: true },
+			function (isConfirm) {
+				if (isConfirm)
+				$.ajax({
+					data: arrayData,
+					type: 'POST',
+					url: 'FunctionsAux/acti-funciones.php',
+					success: function (response) {
+						if(response == 0)
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, traslado de activo.",
+								type: "success"
+							}, function (isConfirm) {
+									location.reload();
+							});
+						else {
+							console.log(response);
+							swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+						}
+					}
+				});
+			}
+		);
+	}
 }
