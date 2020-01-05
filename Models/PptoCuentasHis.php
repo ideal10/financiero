@@ -3,7 +3,7 @@
 	 * Modelo de Tabla pptocuentas_his
 	 * Almacena datos de historial de carga de las cuentas
 	 */
-	require('../vendor/autoload.php');
+	require('/../vendor/autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class PptoCuentasHis extends Model{

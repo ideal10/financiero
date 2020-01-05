@@ -3,7 +3,7 @@
 	 * Modelo de Tabla pptoacuerdos
 	 * Almacena datos de los acuerdos
 	 */
-	require('../vendor/autoload.php');
+	require('/../vendor/autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class PptoAcuerdos extends Model{

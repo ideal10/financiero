@@ -3,7 +3,7 @@
 	 * Modelo de Tabla hum_funcionarios
 	 * Almacena datos de los funcionarios-terceros nomina
 	 */
-	require('../vendor/autoload.php');
+	require('/../vendor/autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class HumFuncionarios extends Model{
