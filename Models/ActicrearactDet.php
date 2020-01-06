@@ -8,6 +8,6 @@
 
 	class ActicrearactDet extends Model{
 		protected $table = 'acticrearact_det';
-		protected $primaryKey = 'id';
+		protected $primaryKey = 'placa';
 		public $timestamps = false;
 	}

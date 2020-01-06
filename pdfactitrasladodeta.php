@@ -84,11 +84,82 @@ EOD;
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',14);
 
+	$sqlr="SELECT acti.fecha,acti.motivo, acti.estado,
+	acti_det.placa, acti_det.nombre, acti_det.referencia, acti_det.modelo, acti_det.serial,
+	cc_ori.nombre AS ccosto_ori, dis_ori.nombre AS disposcion_ori, ubi_ori.nombre AS ubicacion_ori, are_ori.nombrearea AS area_ori, pro_ori.nombre AS prototipo_ori,
+	cc_des.nombre AS ccosto_des, dis_des.nombre AS disposcion_des, ubi_des.nombre AS ubicacion_des, are_des.nombrearea AS area_des, pro_des.nombre AS prototipo_des
+	FROM actitraslados AS acti
+	LEFT JOIN acticrearact_det acti_det ON acti.activo = acti_det.placa
+	LEFT JOIN centrocosto AS cc_ori ON acti.cc_ori = cc_ori.id_cc
+	LEFT JOIN acti_disposicionactivos AS dis_ori ON acti.dispoactivo_ori = dis_ori.id
+	LEFT JOIN actiubicacion AS ubi_ori ON acti.ubicacion_ori = ubi_ori.id_cc
+	LEFT JOIN planacareas AS are_ori ON acti.area_ori = are_ori.codarea
+	LEFT JOIN acti_prototipo AS pro_ori ON acti.prototipo_ori = pro_ori.id
+	LEFT JOIN centrocosto AS cc_des ON acti.cc_des = cc_des.id_cc
+	LEFT JOIN acti_disposicionactivos AS dis_des ON acti.dispoactivo_des = dis_des.id
+	LEFT JOIN actiubicacion AS ubi_des ON acti.ubicacion_des = ubi_des.id_cc
+	LEFT JOIN planacareas AS are_des ON acti.area_des = are_des.codarea
+	LEFT JOIN acti_prototipo AS pro_des ON acti.prototipo_des = pro_des.id
+	WHERE acti.id=".$_POST['idtras'];
+
+	$rowTraslado=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+
 	//Cuerpo del documento
-	$txt = "Fecha, ";
+	$txt = "Fecha, ".@$rowTraslado[0];
 	$txt1 = "ACTA DE SOPORTE DE MODIFICACIÓN DE ACTIVO N° ".$_POST['idtras'];
-	$txt2 = "Se realiza entre con constancia fisica, lo cual hace responsable del a quien recibe el activo de su estado, cuidado y entrega, en constancia firman.";
+	$txt2 = "Se realiza constancia fisica, del cambio de los detalles del activo";
 	$headerSizes = array(20,100,25,20,25);
 	$headerNames = array('Placa', 'Nombre', 'Referencia', 'Modelo', 'Serial');
+	$bodyText = array($rowTraslado[3], $rowTraslado[4], $rowTraslado[5], $rowTraslado[6], $rowTraslado[7]);
+
+	//Info Cabecera
+	$y=$pdf->gety();
+	$pdf->SetY(5+$y);
+	$pdf->Cell(0, 5, @$txt,0,0,'L');
+	$pdf->ln(15);
+	$pdf->Cell(190, 5, @$txt1,0,0,'C');
+
+	//Info del activo
+	$pdf->ln(20);
+	$pdf->Cell(50, 5, 'Información del activo:', 0, 0, 'c');
+	$pdf->ln();
+	$pdf->SetFont('Times','',10);
+	for($i = 0; $i < count(@$headerSizes); ++$i)
+		$pdf->Cell(@$headerSizes[$i], 7, @$headerNames[$i], 1, 0, 'C', 0);
+	$pdf->ln();
+	for($i = 0; $i < count(@$headerSizes); ++$i)
+		$pdf->Cell(@$headerSizes[$i], 7, @$bodyText[$i], 1, 0, 'C', 0);
+
+	//Info traslado
+	$pdf->ln(15);
+	$pdf->SetFont('Times','',14);
+	$pdf->Cell(50, 5, 'Información del traslado:', 0, 0, 'L');
+	$pdf->ln();
+	$pdf->Cell(50, 7, 'Estado actual:', 1, 0, 'L', 0);
+	$pdf->Cell(140, 7, @$rowTraslado[2], 1, 0, 'L', 0);
+	$pdf->ln();
+	$pdf->Cell(50, 7, 'Motivo del traslado:', 1, 0, 'L', 0);
+	$pdf->Cell(140, 7, @$rowTraslado[1], 1, 0, 'L', 0);
+
+	//Tabla de traslado
+
+	$pdf->ln(15);
+	$pdf->SetFont('Times','',14);
+	$pdf->Cell(50, 5, 'Detalles del traslado:', 0, 0, 'L');
+	$pdf->ln();
+	$pdf->Cell(40, 7, 'DETALLES:', 1, 0, 'C', 0);
+	$pdf->Cell(75, 7, 'ANTERIOR:', 1, 0, 'C', 0);
+	$pdf->Cell(75, 7, 'ACTUAL:', 1, 0, 'C', 0);
+
+	$headerNames = array('Centro de Costo:', 'Disposición:', 'Ubicación', 'Área', 'Portotipo');
+	$hearderCount = 0;
+	for($i = 8; $i < count(@$rowTraslado); $i=$i+2){
+		$pdf->ln();
+		$pdf->SetFont('Times','',12);
+		$pdf->Cell(40, 7, @$headerNames[$hearderCount], 1, 0, 'L', 0);
+		$pdf->Cell(75, 7, @$rowTraslado[$i], 1, 0, 'L', 0);
+		$pdf->Cell(75, 7, @$rowTraslado[$i+1], 1, 0, 'L', 0);
+		$hearderCount++;
+	}
 	$pdf->Output();
 ?>

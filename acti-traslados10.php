@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
                 <input type="hidden" name="idtras" id="idtras" />
             </form>
         </section>
-        <section class="section-header-gb" id="section_history">
+        <!--section class="section-header-gb" id="section_history">
             <div class="card">
                 <div class="row my-1 mx-1 titulo-gb">
                     <div class="col-md-12 col-sm-12 col-12 d-inline-flex text-white font-weight-bolder">
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
                     </div>
                 </div>
             </div>
-        </section>
+        </section-->
     </div>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">

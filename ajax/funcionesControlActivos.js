@@ -279,7 +279,7 @@ function buscarHistorialActivoDeta(...args) {
 function guardarTrasladoDetalles() {
 	if ($('#fc_1198971545').val() == "" || $('#fc_1198971545').val() == null)
 		swal("IDEAL 10", "Falta seleccionar fecha.", "error");
-/*	else if (($('#num_act').val() == "" || $('#num_act').val() == null) ||
+	else if (($('#num_act').val() == "" || $('#num_act').val() == null) ||
 		($('#motivo_act').val() == "" || $('#motivo_act').val() == null) ||
 		($('#estado_act').val() == "" || $('#estado_act').val() == null) ||
 		($('#ccosto_act').val() == 0 || $('#ccosto_act').val() == null) ||
@@ -287,7 +287,7 @@ function guardarTrasladoDetalles() {
 		($('#ubicacion_act').val() == 0 || $('#ubicacion_act').val() == null) ||
 		($('#planacareas_act').val() == 0 || $('#planacareas_act').val() == null) ||
 		($('#prototipo_act').val() == 0 || $('#prototipo_act').val() == null))
-		swal("IDEAL 10", "Falta información para realizar el traslado.", "error");*/
+		swal("IDEAL 10", "Falta información para realizar el traslado.", "error");
 	else {
 		var arrayData = {};
 		arrayData['proceso'] = 'ACTIACTIVOSFISICOS_GUARDARTRASLADO_DETALLES';
@@ -296,16 +296,16 @@ function guardarTrasladoDetalles() {
 		arrayData['estado'] = $('#estado_act').val();
 		arrayData['activo'] = $('#num_act').val();
 		//arrayData['tipomov'] = datos_activo['cc'];
-		arrayData['cc_ori'] = $('#ccosto_act').val();
-		arrayData['area_ori'] = $('#dispactivos_act').val();
-		arrayData['ubicacion_ori'] = $('#ubicacion_act').val();
-		arrayData['prototipo_ori'] = $('#planacareas_act').val();
-		arrayData['dispoactivo_ori'] = $('#prototipo_act').val();
-		arrayData['cc_des'] = datos_activo['cc'];
-		arrayData['area_des'] = datos_activo['dispoact'];
-		arrayData['ubicacion_des'] = datos_activo['ubicacion'];
-		arrayData['prototipo_des'] = datos_activo['area'];
-		arrayData['dispoactivo_des'] = datos_activo['prototipo'];
+		arrayData['cc_ori'] = datos_activo['cc'];
+		arrayData['area_ori'] = datos_activo['area'];
+		arrayData['ubicacion_ori'] = datos_activo['ubicacion'];
+		arrayData['prototipo_ori'] = datos_activo['prototipo'];
+		arrayData['dispoactivo_ori'] = datos_activo['dispoact'];
+		arrayData['cc_des'] = $('#ccosto_act').val();
+		arrayData['dispoactivo_des'] = $('#dispactivos_act').val();
+		arrayData['ubicacion_des'] = $('#ubicacion_act').val();
+		arrayData['area_des'] = $('#planacareas_act').val();
+		arrayData['prototipo_des'] = parseInt($('#prototipo_act').val());
 		console.log(arrayData);
 
 		swal({ title: "¿Estas Seguro de Guardar?",

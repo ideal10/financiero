@@ -226,7 +226,7 @@ class  ActiActivosFisicosController{
 	 * @param Array $datos
 	 */
 	public function guardarTrasladoActivoDeta($datos=''){
-		$verifActiTrasladosDeta = null;
+		$verifActiTrasladosDeta = $verifActiCrearActDeta= null;
 		if(is_array($datos)){
 
 			$fecha = [];
@@ -249,7 +249,17 @@ class  ActiActivosFisicosController{
 			$almActiTrasladosDeta -> dispoactivo_des = $datos['dispoactivo_des'];
 			$verifActiTrasladosDeta = $almActiTrasladosDeta->saveOrFail();
 
-			if($verifActiTrasladosDeta == 1)
+
+			$almActiCrearAct = ActicrearactDet::find($datos['activo']);
+			if($almActiCrearAct){
+				$almActiCrearAct -> cc = $datos['cc_des'];
+				$almActiCrearAct -> area = $datos['area_des'];
+				$almActiCrearAct -> ubicacion = $datos['ubicacion_des'];
+				$almActiCrearAct -> prototipo = $datos['prototipo_des'];
+				$almActiCrearAct -> dispoact = $datos['dispoactivo_des'];
+				$verifActiCrearActDeta = $almActiCrearAct->saveOrFail();
+			}
+			if($verifActiTrasladosDeta == 1  && $verifActiCrearActDeta == 1)
 				return 0;
 		}
 	}
