@@ -105,7 +105,7 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="hum-buscadescuentosnom.php">
@@ -157,7 +157,7 @@
 					
 				}
 			?>
-			<table  class="inicio" align="center" >
+			<table class="inicio" align="center" >
 				<tr>
 					<td class="titulos" colspan="8">:. Buscar Descuentos de Nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
@@ -175,9 +175,9 @@
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Descripci&oacute;n: </td>
 					<td colspan="4"><input type="search" name="descrip" id="descrip" value="<?php echo @$_POST['descrip'];?>" style="width:100%;height:30px"></td>
-					<td style=" padding-bottom:5px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
+					<td colspan="2" style="padding-bottom:5px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
-			</table> 
+			</table>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
@@ -314,7 +314,7 @@
 					echo "
 					<table class='inicio' align='center' id='columns'>
 						<tr>
-							<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -326,7 +326,7 @@
 								</select>
 							</td>
 						</tr>
-						<tr><td colspan='11'>Variables Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='10'>Variables Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<th class='$cl01' style='width:5%;' onClick=\"funordenar('cel01');\">C&oacute;digo $ico01</th>
 							<th class='$cl02' onClick=\"funordenar('cel02');\">Descripci&oacute;n $ico02</th>
@@ -338,7 +338,6 @@
 							<th class='titulos3' style='width:5%;'>Cuotas Faltantes</th>
 							<th class='titulos3' style='width:5%;'>Total Cuotas</th>
 							<th class='titulos3' style='width:5%;'>Estado</th>
-							<th class='titulos3' style='text-align:center;width:5%;'>Editar</th>
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -363,7 +362,7 @@
 						$fechar=date('d-m-Y',strtotime($row[3]));
 						if($gidcta!="")
 						{
-							if($gidcta==$row[0]){$estilo='background-color:#FF9';}
+							if($gidcta==$row[0]){$estilo='background-color:yellow';}
 							else{$estilo="";}
 						}
 						else{$estilo="";}
@@ -382,7 +381,6 @@
 							<td style='text-align:center;'>$cuotaf</td>
 							<td style='text-align:center;'>$row[6]</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td style='text-align:center;'><img src='imagenes/b_edit.png' class='icoop' onClick=\"verUltimaPos('$idcta','$numfil','$filtro')\"/></td>
 						</tr>";
 						$con+=1;
 						$aux=$iter;
