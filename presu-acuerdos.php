@@ -3,6 +3,7 @@
 	require 'funciones.inc';
 	session_start();
 	header("Cache-control: private");
+	header("Content-Type: text/html;charset=utf8");
 	date_default_timezone_set("America/Bogota");
 
 	$_POST['fecha']=date("d/m/Y");
@@ -296,7 +297,7 @@ var llenarFormulario = function(datos) {
     }
     changeTipoAcuerdo($("#tipo_acuerdo"));
 }
-<?php $type = $_GET['type']; $id = $_GET['id'];?>
+<?php $type = @$_GET['type']; $id = @$_GET['id'];?>
 var type_get = '<?php echo $type; ?>';
 var id_get = '<?php echo $id; ?>';
 </script>
