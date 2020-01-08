@@ -21,7 +21,7 @@
 		</script>
 	</head>
 	<?php 
-		$frase = explode("TsaltoT", $_GET[titulos]);
+		$frase = explode("TsaltoT", $_GET['titulos']);
 		$nlineas=count($frase);
 		if ($nlineas<=2){echo"<body style='overflow:hidden'></br></br>";}
 		else{echo"<body style='overflow-x:hidden'>";}

@@ -1,16 +1,19 @@
 <?php 
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
 	session_destroy();
+	date_default_timezone_set("America/Bogota");
 	$linkbd=conectar_v7();
+	error_reporting(E_ALL);
+	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -84,10 +87,10 @@
 				if(@$_POST['oculto']=="")
 				{
 					$_POST['vistab']='hidden';
-					$contenido = file_get_contents('comun.inc');
+					$archivo = '.env';
+					$contenido = file_get_contents($archivo);
 					$contenido = explode("\n",$contenido);
-					$nombase = explode('//', $contenido[2]); 
-					$_POST['basesfun']=$nombase[1];
+					$_POST['basesfun']=str_replace('DB_NAME=','',$contenido[1]); 
 				}
 			?>
 			<div  style="margin: 15px auto; padding-bottom: 30px; padding-top:30px; padding-left: 250px; padding-right: 250px;   width:35%; list-style: outside none none; border-color: white;border-radius: 50%; border-style: none none solid; box-shadow: 0 0px 5px 5px white inset;background-color: hsla(120,25%,65%,0.86)">
@@ -143,7 +146,7 @@
 					if (@$_POST['user']!="" && @$_POST['pass']!="" && @$_POST['oculto']=="1")
 					{
 						$valap=validasusuarioypass(@$_POST['user'],@$_POST['pass']);
-						if ($valap == ""){echo"<script>despliegamodalm('visible','Error el Usuario o la Contraseña no son correctos');</script>";}
+						if ($valap == ""){echo"<script>despliegamodalm('visible','Error el Usuario o la ContraseÃ±a no son correctos');</script>";}
 						else {echo"<script>document.form1.action='principal.php';document.form1.submit();</script>";}
 					}
 					else if(@$_POST['user']=="" && @$_POST['oculto']=="1"){echo"<script>despliegamodalm('visible','Debe Ingresar Nombre del Usuario');</script>";}
@@ -158,6 +161,14 @@
 					$contenido = explode("\n",$contenido);
 					$contenido[2] = "//".@$_POST['basesfun']."//";
 					$contenido[5] = '	$datin[0] = \''.@$_POST['basesfun'].'\';';
+					$contenido = implode("\n",$contenido);
+					$abrir = fopen($archivo,'w');
+					fwrite($abrir,$contenido);
+					fclose($abrir);
+					$archivo = '.env';
+					$contenido = file_get_contents($archivo);
+					$contenido = explode("\n",$contenido);
+					$contenido[1] = 'DB_NAME='.@$_POST['basesfun'];
 					$contenido = implode("\n",$contenido);
 					$abrir = fopen($archivo,'w');
 					fwrite($abrir,$contenido);
