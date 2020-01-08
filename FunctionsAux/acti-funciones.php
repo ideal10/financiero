@@ -22,6 +22,7 @@ switch ($_POST['proceso']) {
 		echo $ResultActiActivosFisicos;
 	break;
 	case 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO_DETALLES':
+	case 'ACTIACTIVOSFISICOS_FILTRARTRASLADOS_DETALLES':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
 		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarHistorialActivoDeta($_POST);
 		echo json_encode($ResultActiActivosFisicos);

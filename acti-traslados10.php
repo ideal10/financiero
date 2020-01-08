@@ -8,6 +8,7 @@ require 'comun.inc';
 require 'funciones.inc';
 session_start();
 header("Cache-control: private");
+header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");
 
 @$_POST['fecha'] = date("d/m/Y");
@@ -60,7 +61,9 @@ date_default_timezone_set("America/Bogota");
                     <img src="imagenes/add.png" title="Nuevo" class="mgbt"
                         onClick="location.href='acti-traslados10.php'" />
                     <img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="guardarTrasladoDetalles()" />
-                    <img src="imagenes/buscad.png" title="Buscar" class="mgbt" />
+                    <a class="mgbt" href='acti-buscatraslados10.php'>
+                        <img src="imagenes/busca.png" title="Buscar">
+                    </a>
                     <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();">
                         <img src="imagenes/nv.png" title="Nueva Ventana">
                     </a>
@@ -235,11 +238,29 @@ var datos_activo = null;
 $(document).ready(function() {
     buscarDetallesControlActivos(arrayDetails, llenarDetalles);
     $('#num_act').blur(function(event) {
-        buscarDatosActivos(llenarDatosActivos);
-        buscarHistorialActivoDeta(this.value, cargarDatosTabla);
+        buscarDatosActivos({
+            placa: this.value
+        }, llenarDatosActivos);
+        buscarHistorialActivoDeta({
+            id: this.value
+        }, cargarDatosTabla);
     });
-
 });
+
+/**@abstract
+ * Función para obtener parametro de la URL
+ */
+var getParameters = function() {
+    var $_GET = {};
+    var args = location.search.substr(1).split(/&/);
+    for (var i = 0; i < args.length; ++i) {
+        var tmp = args[i].split(/=/);
+        if (tmp[0] != "")
+            $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
+    }
+    return $_GET;
+}
+
 /**@abstract
  * Función para llenar datos del activo
  */
@@ -251,7 +272,20 @@ var llenarDatosActivos = function(datos) {
         $('#ubicacion_act').val(datos_activo['ubicacion'] || 0);
         $('#planacareas_act').val(datos_activo['area'] || 0);
         $('#prototipo_act').val(datos_activo['prototipo'] || 0);
+    } else if (datos[0]['id']) {
+        datos_activo = datos[0];
+        $('#num_act').val(datos_activo['activo']);
+        $('#estado_act').val(datos_activo['estado'])
+        $('#motivo_act').val(datos_activo['motivo']);
+        $('#fc_1198971545').val(datos_activo['fecha']);
+        $('#ccosto_act').val(datos_activo['cc_des'] || 0);
+        $('#dispactivos_act').val(datos_activo['dispoactivo_des'] || 0);
+        $('#ubicacion_act').val(datos_activo['ubicacion_des'] || 0);
+        $('#planacareas_act').val(datos_activo['area_des'] || 0);
+        $('#prototipo_act').val(datos_activo['prototipo_des'] || 0);
+
     }
+
 }
 
 /**@abstract
@@ -274,6 +308,13 @@ var llenarDetalles = function(datos) {
                 selected: true
             }));
         }
+    }
+    var parameters = getParameters();
+    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
+        buscarHistorialActivoDeta({
+            id: parameters['id'],
+            activo: parameters['active']
+        }, llenarDatosActivos);
     }
 }
 
