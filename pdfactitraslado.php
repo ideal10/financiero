@@ -95,7 +95,7 @@ EOD;
 	//Cuerpo del documento
 	$txt = "Fecha, ".@$rowTraslado[2];
 	$txt1 = "ACTA DE ENTREGA DE ACTIVO N° ".$_POST['idtras'];
-	$txt2 = "Se realiza entre con constancia fisica, lo cual hace responsable del a quien recibe el activo de su estado, cuidado y entrega, en constancia firman.";
+	$txt2 = "Se realiza entrega con constancia fisica, lo cual hace responsable del a quien recibe el activo de su estado, cuidado y entrega, en constancia firman.";
 	$headerSizes = array(20,100,25,20,25);
 	$headerNames = array('Placa', 'Nombre', 'Referencia', 'Modelo', 'Serial');
 	$bodyText = array($rowActivo[1], $rowActivo[2], $rowActivo[3], $rowActivo[4], $rowActivo[5]);

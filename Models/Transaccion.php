@@ -1,6 +1,5 @@
 <?php
-require ('vendor/autoload.php');
-
+require ('/../vendor/autoload.php');
 use Illuminate\Database\Eloquent\Model;
 
 class Transaccion extends Model
@@ -18,6 +17,6 @@ class Transaccion extends Model
     public static function rollBack()
     {
         self::getConnectionResolver()->connection()->rollBack();
-    }    
+    }
 
 }

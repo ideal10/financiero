@@ -11,14 +11,30 @@ switch ($_POST['proceso']) {
 		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarActivoFisico($_POST);
 		echo json_encode($ResultActiActivosFisicos);
 	break;
-	case 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO':
+	case 'ACTIACTIVOSFISICOS_BUSCARACTIVO_RESPONSABLE':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
-		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarHistorialActivo($_POST);
+		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarActivoFisicoResp($_POST);
+		echo json_encode($ResultActiActivosFisicos);
+	break;
+	case 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO_RESPONSABLE':
+		$ActiActivosFisicos = new ActiActivosFisicosController();
+		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarHistorialActivoResp($_POST);
 		echo $ResultActiActivosFisicos;
 	break;
-	case 'ACTIACTIVOSFISICOS_GUARDARTRASLADO':
+	case 'ACTIACTIVOSFISICOS_HISTORIALTRASLADO_DETALLES':
+	case 'ACTIACTIVOSFISICOS_FILTRARTRASLADOS_DETALLES':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
-		$ResultActiActivosFisicos = $ActiActivosFisicos->guardarTrasladoActivo($_POST);
+		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarHistorialActivoDeta($_POST);
+		echo json_encode($ResultActiActivosFisicos);
+	break;
+	case 'ACTIACTIVOSFISICOS_GUARDARTRASLADO_RESPONSABLE':
+		$ActiActivosFisicos = new ActiActivosFisicosController();
+		$ResultActiActivosFisicos = $ActiActivosFisicos->guardarTrasladoActivoResp($_POST);
+		echo $ResultActiActivosFisicos;
+	break;
+	case 'ACTIACTIVOSFISICOS_GUARDARTRASLADO_DETALLES':
+		$ActiActivosFisicos = new ActiActivosFisicosController();
+		$ResultActiActivosFisicos = $ActiActivosFisicos->guardarTrasladoActivoDeta($_POST);
 		echo $ResultActiActivosFisicos;
 	break;
 	case 'ACTIACTIVOSFISICOS_BUSCARPARAMETROS':
@@ -29,6 +45,11 @@ switch ($_POST['proceso']) {
 	case 'ACTIACTIVOSFISICOS_GUARDARPARAMETROS':
 		$ActiActivosFisicos = new ActiActivosFisicosController();
 		$ResultActiActivosFisicos = $ActiActivosFisicos->guardarParametrosActivos($_POST);
+		echo $ResultActiActivosFisicos;
+	break;
+	case 'ACTIACTIVOSFISICOS_BUSCARDETALLES':
+		$ActiActivosFisicos = new ActiActivosFisicosController();
+		$ResultActiActivosFisicos = $ActiActivosFisicos->buscarDetallesActivos($_POST);
 		echo $ResultActiActivosFisicos;
 	break;
 	default:break;
