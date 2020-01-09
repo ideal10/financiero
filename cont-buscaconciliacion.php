@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -10,35 +9,36 @@
 	$_POST[oculto2]=$_GET[oculto2];
 ?>
 <script>
-	function direccionaCuentaGastos(row){
-			var cell = row.getElementsByTagName("td")[1];
-			var id = cell.innerHTML;
-			var fec=document.form2.fechai.value;
-			var fec1=document.form2.fechaf.value;
-			if(fec=='')
-			{
-				alert("Falta digitar las fechas");
-			}
-			else
-			{
-				window.open("cont-conciliacion.php?cod="+id+"&fec="+fec+"&fec1="+fec1);
-			}
-			
+	function direccionaCuentaGastos(row)
+	{
+		var cell = row.getElementsByTagName("td")[1];
+		var id = cell.innerHTML;
+		var fec=document.form2.fechai.value;
+		var fec1=document.form2.fechaf.value;
+		if(fec=='')
+		{
+			alert("Falta digitar las fechas");
 		}
+		else
+		{
+			window.open("cont-conciliacion.php?cod="+id+"&fec="+fec+"&fec1="+fec1);
+		}
+			
+	}
 </script>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Administracion</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: Spid - Administracion</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script>
+		<script>
 		$(window).load(function () {
 			$('#cargando').hide();
 		});
@@ -50,7 +50,7 @@
 			document.form2.action="";
 			document.form2.target="";
 		}
-        </script>
+		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -58,17 +58,17 @@
 			<img src="imagenes/loading.gif" style=" width: 80px; height: 80px"/>
 		</div>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
-            <tr>
-                <script>barra_imagenes("cont");</script>
-                <?php cuadro_titulos();?>
-            </tr>
-            <tr>
-                <?php menu_desplegable("cont");?>
-            </tr>
-        	<tr>
-  				<td colspan="3" class="cinta">
+		<span id="todastablas2"></span>
+		<table>
+			<tr>
+				<script>barra_imagenes("cont");</script>
+				<?php cuadro_titulos();?>
+			</tr>
+			<tr>
+				<?php menu_desplegable("cont");?>
+			</tr>
+			<tr>
+				<td colspan="3" class="cinta">
 				<a href="cont-buscaconciliacion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 				<a class="mgbt"><img src="imagenes/guarda.png"/></a>
 				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
@@ -76,28 +76,23 @@
 				<a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('principal.php','',''); mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a> 
 				<a href="cont-conciliacion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
-         	</tr>	
+			</tr>
 		</table>
  		<form name="form2" method="post" action=""> 
 			<table class='inicio' align='center'>
 				<tr>
-                    <td colspan='8' class='titulos'>.: Buscar Conciliacion</td>
-                </tr>
-                <tr>
-					
+					<td colspan='8' class='titulos'>.: Buscar Conciliacion</td>
+				</tr>
+				<tr>
+
 					<td class="saludo1" style="width:3cm;">Fecha Inicial:</td>
-                    <td style="width:15%;">
-                        <input name="fechai" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fechai]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/>
-                   </td>
-                   <td class="saludo1" style="width:3cm;">Fecha Final:</td>
-                    <td style="width:15%;">
-                        <input name="fechaf" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST[fechaf]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/>
-                   </td>
+					<td style="width:15%;"><input name="fechai" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fechai]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
+					<td class="saludo1" style="width:3cm;">Fecha Final:</td>
+					<td style="width:15%;"><input name="fechaf" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST[fechaf]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/></td>
 					<td ><img class="icorot" src="imagenes/reload.png" title="Refrescar" onClick="document.form2.submit();"/></td>
-                </tr>
+				</tr>
 			</table>
-			<table  class='inicio' align='center'>
-				
+			<table class='inicio' align='center'>
 				<td colspan='6' class='titulos'>.: Resultados Encontrados: <?php
 					$sqlr="select count(tesobancosctas.estado) from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
 					$resp=mysql_query($sqlr,$linkbd);
@@ -114,10 +109,10 @@
 						$ffecha=$_POST[fechaf];
 						echo "	<tr class='titulos'>
 									<td style='width:1%;'></td>
-	                                <td style='width:10%;'>Cuenta Contable</td>
+									<td style='width:10%;'>Cuenta Contable</td>
 									<td style='width:10%;'>Cuenta Bancaria</td>
 									<td style='width:15%;'>Banco</td>
-	                                <td style='width:10%;'>Saldo Extracto</td>
+									<td style='width:10%;'>Saldo Extracto</td>
 									<td style='width:10%;'>Saldo Extracto Calc</td>
 									<td style='width:10%;'>Diferencia</td>
 									<td style='width:10%;'>Saldo Libros</td>
@@ -130,8 +125,8 @@
 						$iter2='saludo2b';
 						$filas=1;
 						$cont=0;
-                        while ($row =mysql_fetch_row($resp)) 
-                        {
+						while ($row =mysql_fetch_row($resp)) 
+						{
 							$cont+=1;
 							$sqlr1="select * from conciliacion_cab where cuenta=$row[1] and periodo1='$fecha' and periodo2='$ffecha'";
 							//echo $sqlr1."<br>";
@@ -179,10 +174,10 @@
 							}
 							echo"<tr class='$iter' style='$stilo; $stado; cursor: hand' text-rendering: optimizeLegibility; ondblclick='direccionaCuentaGastos(this)'>
 									<td>$cont</td>
-	                                <td style='width:7%;'>$row[1]</td>
+									<td style='width:7%;'>$row[1]</td>
 									<td style='width:7%;'>$row[2]</td>
 									<td style='width:7%;'>$row[4]</td>
-	                                <td>$val</td>
+									<td>$val</td>
 									<td>$row1[2]</td>
 									<td>$dif</td>
 									<td>$saldoperant</td>
@@ -196,25 +191,23 @@
 								echo "
 									<input type='hidden' name='cuentaContable[]' id='cuentaContable[]' value='".$row[1]."' />
 									<input type='hidden' name='cuentaBancaria[]' id='cuentaBancaria[]' value='".$row[2]."' />
+									<input type='hidden' name='nombrebanco[]' id='nombrebanco[]' value='".$row[4]."' />
 									<input type='hidden' name='nomCuenta[]' id='nomCuenta[]' value='".$nomCuenta."' />
 									<input type='hidden' name='saldoExtracto[]' id='saldoExtracto[]' value='".$val."' />
 									<input type='hidden' name='saldoExtractoCalc[]' id='saldoExtractoCalc[]' value='".$row1[2]."' />
 									<input type='hidden' name='diferencia[]' id='diferencia[]' value='".$dif."' />
 									<input type='hidden' name='saldoLibros[]' id='saldoLibros[]' value='".$saldoperant."' />
+									<input type='hidden' name='vestados[]' id='vestados[]' value='".$estado."' />
 								";
-                            $con+=1;
-                            $aux=$iter;
-                            $iter=$iter2;
-                            $iter2=$aux;
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
 							$filas++;
-                        } 
-						
-						
-						
-						
-                ?>
+						} 
+					?>
 				</table>
-            </div>
+			</div>
 		</form> 
-</body>
+	</body>
 </html>
