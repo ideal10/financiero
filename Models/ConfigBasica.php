@@ -3,7 +3,7 @@
 	 * Modelo de Tabla configbasica
 	 * Almacena datos de la relacion con la configuració basica de la entidad
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ConfigBasica extends Model{

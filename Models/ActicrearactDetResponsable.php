@@ -3,7 +3,7 @@
 	 * Modelo de Tabla acticrearact_det_responsable
 	 * Almacena datos de la relacion de los activos con funcionarios-terceros
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActicrearactDetResponsable extends Model{

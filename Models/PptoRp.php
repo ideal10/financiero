@@ -3,7 +3,7 @@
 	 * Modelo de Tabla pptorp
 	 * Almacena datos de los RP
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class PptoRp extends Model{

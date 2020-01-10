@@ -3,7 +3,7 @@
 	 * Modelo de Tabla comprobante_det
 	 * Almacena datos de la relacion con los detalles de los comprobantes
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ComprobanteDet extends Model{

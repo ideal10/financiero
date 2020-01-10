@@ -1,21 +1,22 @@
 <?php
-require_once ('/../Models/ActicrearactDetResponsable.php');
-require_once ('/../Models/ActicrearactDet.php');
-require_once ('/../Models/HumFuncionarios.php');
-require_once ('/../Models/ActiTrasladosResp.php');
-require_once ('/../Models/ActiTraslados.php');
-require_once ('/../Models/ActiParametros.php');
-require_once ('/../Models/CentroCosto.php');
-require_once ('/../Models/ActiDisposicionActivos.php');
-require_once ('/../Models/ActiUbicacion.php');
-require_once ('/../Models/PlanacAreas.php');
-require_once ('/../Models/ActiPrototipo.php');
-require_once ('/../Models/ActiActivosDet.php');
-require_once ('/../Models/ComprobanteCab.php');
-require_once ('/../Models/ComprobanteDet.php');
-require_once ('/../Models/ConfigBasica.php');
-require_once ('/../Models/Transaccion.php');
-require_once ('/../conexion.php');
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (MODELS_PATH.'ActicrearactDetResponsable.php');
+require_once (MODELS_PATH.'ActicrearactDet.php');
+require_once (MODELS_PATH.'HumFuncionarios.php');
+require_once (MODELS_PATH.'ActiTrasladosResp.php');
+require_once (MODELS_PATH.'ActiTraslados.php');
+require_once (MODELS_PATH.'ActiParametros.php');
+require_once (MODELS_PATH.'CentroCosto.php');
+require_once (MODELS_PATH.'ActiDisposicionActivos.php');
+require_once (MODELS_PATH.'ActiUbicacion.php');
+require_once (MODELS_PATH.'PlanacAreas.php');
+require_once (MODELS_PATH.'ActiPrototipo.php');
+require_once (MODELS_PATH.'ActiActivosDet.php');
+require_once (MODELS_PATH.'ComprobanteCab.php');
+require_once (MODELS_PATH.'ComprobanteDet.php');
+require_once (MODELS_PATH.'ConfigBasica.php');
+require_once (MODELS_PATH.'Transaccion.php');
+require_once (ROOT_PATH.'conexion.php');
 
 /**
  * Clase controlador con funciones para el control de activos fisicos

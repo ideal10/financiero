@@ -3,7 +3,7 @@
 	 * Modelo de Tabla actiparametros
 	 * Almacena datos de la relacion de los parametros estandares de control de activos
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActiParametros extends Model{

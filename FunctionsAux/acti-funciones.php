@@ -3,7 +3,8 @@
  * Switch case para seleccionar el proceso el llamado al controlador pertinente
  * Se evalua el valor obtenido de $_POST
  */
-require_once '../Controllers/ActiActivosFisicosController.php';
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (CONTROLLERS_PATH.'ActiActivosFisicosController.php');
 
 switch ($_POST['proceso']) {
 	case 'ACTIACTIVOSFISICOS_BUSCARACTIVO':

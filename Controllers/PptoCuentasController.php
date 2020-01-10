@@ -1,8 +1,9 @@
 <?php
-require_once ('/../Models/PptoCuentas.php');
-require_once ('/../Models/PptoCuentasPos.php');
-require_once ('/../Models/PptoCuentasHis.php');
-require_once ('/../conexion.php');
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (MODELS_PATH.'PptoCuentas.php');
+require_once (MODELS_PATH.'PptoCuentasPos.php');
+require_once (MODELS_PATH.'PptoCuentasHis.php');
+require_once (ROOT_PATH.'conexion.php');
 
 /**
  * Clase controlador con funciones para las cuentas importadas
@@ -70,9 +71,8 @@ class  PptoCuentasController{
 				$existe++;
 		}
 		if ($totalCuentas > 0 && $existe < $totalCuentas ){
-			$maxPptocuentasHis = PptoCuentasHis::max('id');
 			$almPptoCuentasHis = new PptoCuentasHis();
-			$almPptoCuentasHis -> id = is_null($maxPptocuentasHis)?1:$maxPptocuentasHis+1;
+			$almPptoCuentasHis -> id = $almPptoCuentasHis -> id;
 			$almPptoCuentasHis -> fecha = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$almPptoCuentasHis -> entidad = $datos['entidad'];
 			$almPptoCuentasHis -> descripcion = ($existe == 0) ? "Cargue de cuentas iniciales vigencia ".$fecha[3]:"Cargue adicicional con modificaciones vigencia ".$fecha[3];

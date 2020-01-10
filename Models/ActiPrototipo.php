@@ -3,7 +3,7 @@
 	 * Modelo de Tabla acti_prototipo
 	 * Almacena datos de detalle de los prototipos del control de activos
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActiPrototipo extends Model{

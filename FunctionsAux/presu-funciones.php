@@ -3,9 +3,10 @@
  * Switch case para seleccionar el proceso el llamado al controlador pertinente
  * Se evalua el valor obtenido de $_POST
  */
-require_once '../Controllers/PptoCuentasController.php';
-require_once '../Controllers/PptoAcuerdosController.php';
-require_once '../Controllers/PptoRPSController.php';
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (CONTROLLERS_PATH.'PptoCuentasController.php');
+require_once (CONTROLLERS_PATH.'PptoAcuerdosController.php');
+require_once (CONTROLLERS_PATH.'PptoRPSController.php');
 
 switch ($_POST['proceso']) {
 	case 'PPTOCUENTAS_GUARDAR':
