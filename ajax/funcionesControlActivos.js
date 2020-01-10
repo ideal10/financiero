@@ -131,7 +131,7 @@ function buscarParametrosControlActivos(...args) {
 			} catch (e) {
 				console.log(e);
 				console.log(response);
-				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+				swal("IDEAL10","No se pudo realizar la operación, Falta parametrizar control de activos, comuníquese a soporte.", "warning");
 			}
 		}
 	});
