@@ -465,12 +465,12 @@ session_start();
 									$dobleclick="";
 									if (strlen($row[1])==($dignivmax))
 									{
-										 $negrilla=" "; 
+										// $negrilla=" "; 
 										//$_POST[tsaldoant]+=$row[3];
 										//$_POST[tdebito]+=$row[4];
 										//$_POST[tcredito]+=$row[5];
 									}
-									if($niveles[$_POST[nivel]]==strlen($row[1]))
+									if($niveles[$_POST[nivel]-1]==strlen($row[1]))
 									{
 										$negrilla=" "; 
 										$puntero="style=\"cursor: hand\" ";
