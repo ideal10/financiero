@@ -3,7 +3,7 @@
 	 * Modelo de Tabla actitraslados
 	 * Almacena datos de la relacion de los traslados de los activos
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActiTraslados extends Model{

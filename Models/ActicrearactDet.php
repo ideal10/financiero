@@ -3,7 +3,7 @@
 	 * Modelo de Tabla acticrearact_det
 	 * Almacena datos de la relacion de los activos
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActicrearactDet extends Model{

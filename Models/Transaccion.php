@@ -1,5 +1,6 @@
 <?php
-require ('/../vendor/autoload.php');
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require (VENDOR_PATH.'autoload.php');
 use Illuminate\Database\Eloquent\Model;
 
 class Transaccion extends Model

@@ -3,7 +3,7 @@
 	 * Modelo de Tabla acti_activos_det
 	 * Almacena datos de la relacion con los detalles de los comprobante y cuentas
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActiActivosDet extends Model{

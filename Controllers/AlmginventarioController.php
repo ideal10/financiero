@@ -1,6 +1,7 @@
 <?php
-require_once ('/../Models/Almginventario.php');
-require_once ('/../conexion.php');
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (MODELS_PATH.'Almginventario.php');
+require_once (ROOT_PATH.'conexion.php');
 
 class AlmginventarioController extends TipoMovimientoController
 {

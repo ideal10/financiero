@@ -1,6 +1,7 @@
 <?php
-require_once ('/../Models/Tipo_movdocumentos.php');
-require_once ('/../conexion.php');
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (MODELS_PATH.'Tipo_movdocumentos.php');
+require_once (ROOT_PATH.'conexion.php');
 
 class TipoMovimientoControllerTesoController
 {
@@ -14,5 +15,5 @@ class TipoMovimientoControllerTesoController
         $condiciones = ['codigo' => $codigo, 'modulo' => $modulo];
         $this->tipoMov = Tipo_movdocumentos::where($condiciones)->get(['id','codigo','descripcion']);
     }
-    
+
 }

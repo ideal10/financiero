@@ -1,7 +1,8 @@
 <?php
-require_once '/../Models/PptoRP.php';
-require_once '/../Models/PptoCDP.php';
-require '../validaciones.inc';
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (MODELS_PATH.'PptoRp.php');
+require_once (MODELS_PATH.'PptoCdp.php');
+require_once (ROOT_PATH.'validaciones.inc');
 
 class PptoRPSController{
 

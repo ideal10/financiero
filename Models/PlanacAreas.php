@@ -3,7 +3,7 @@
 	 * Modelo de Tabla planacareas
 	 * Almacena datos de detalle de las areas del control de activos
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class PlanacAreas extends Model{

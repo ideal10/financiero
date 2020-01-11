@@ -3,7 +3,7 @@
 	 * Modelo de Tabla actiubicacion
 	 * Almacena datos de detalle de las ubicaciones del control de activos
 	 */
-	require('/../vendor/autoload.php');
+	require(VENDOR_PATH.'autoload.php');
 	use Illuminate\Database\Eloquent\Model;
 
 	class ActiUbicacion extends Model{

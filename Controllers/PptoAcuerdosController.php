@@ -1,5 +1,7 @@
 <?php
-require_once ('/../Models/PptoAcuerdos.php');
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require_once (MODELS_PATH.'PptoAcuerdos.php');
+require_once (ROOT_PATH.'conexion.php');
 
 class PptoAcuerdosController{
 
