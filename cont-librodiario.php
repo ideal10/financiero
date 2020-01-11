@@ -1,5 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+	
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
@@ -254,8 +255,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>".number_format($row[13],2)."</td>
 			<td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>".number_format($row[14],2)."</td>
 		</tr>";
-		$sumad+=$row[17];
-		$sumac+=$row[18];
+		$sumad+=$row[13];
+		$sumac+=$row[14];
 		$saldant=$ns;
 		$aux=$iter;
 		 $iter=$iter2;
@@ -307,6 +308,7 @@ while($row=mysql_fetch_row($res))
 	 $nt=buscatercero($row[7]);
 	  $nc=buscacuenta($row[6]);
 	 $ns=$saldant+$row[17]-$row[18];
+	 echo "<input type='hidden' name='comprobante[]' value='$row[2]'>";
 	  if($row[2]!=$cuentainicial)
 	  {		
 	   echo "<tr ><td class='ejemplo' colspan='9'>$tipocom</td></tr>";	  
@@ -320,7 +322,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
   <td><input type='hidden' name='cuentas[]' value='$row[6]'>$row[6]</td>
   <td><input type='hidden' name='ncuentas[]' value='$nc'>$nc</td>
   <td><input type='hidden' name='ccs[]' value='$row[8]'>$row[8]</td>
-  <td><input type='hidden' name='terceros[]' value='$row[7]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
+  <td><input type='hidden' name='terceros[]' value='$row[7]'><input type='hidden' name='comprobante[]' value='$row[2]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
   <td><input type='hidden' name='detalles[]' value='$row[4]'>$row[4]</td>
   <td style='text-align:right;'><input type='hidden' name='debitos[]' value='$row[13]'>".number_format($row[13],2)."</td>
   <td style='text-align:right;'><input type='hidden' name='creditos[]' value='$row[14]'>".number_format($row[14],2)."</td></tr>";
