@@ -194,6 +194,10 @@
 					<td>
 						<input name="fecha" type="text" id="fecha" title="YYYY-MM-DD" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fecha');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 					</td>
+					<td class="saludo3">Fecha Final</td>
+					<td>
+						<input name="fechaf" type="text" id="fechaf" title="YYYY-MM-DD" size="10" value="<?php echo $_POST[fechaf]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fechaf');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
+					</td>
 					<td class="saludo3">Causar Vigencia</td><td> 
 				<select name="vigencias" id="vigencias" 	>
 					<option value="">Sel..</option>
@@ -234,8 +238,7 @@
 							//***************************************************************************************
 							//$sqlr="select T2.codigocatastral,T2.avaluo,T1.direccion,T1.documento,T1.tipopredio,T1.estratos from tesopredios as T1, tesoprediosavaluos as T2 where  NOT EXIST (SELECT * FROM comprobante_det as T3 WHERE T3.detalle like  '%T2.codigocatastral %') ";
 
-						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral group by f.codigocatastral";
-						//echo $sqlr;
+						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
 							$res=mysql_query($sqlr,$linkbd);
 							$np=0;
 							$tpredial=0;
