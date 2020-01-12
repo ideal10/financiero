@@ -66,7 +66,7 @@
                         if ($_POST[documento]!=""){$crit2=" and tesopredios.cedulacatastral like '%$_POST[documento]%' ";}
                         if ($_POST[direccion]!=""){$crit3=" and (tesopredios.direccion  like '%".$_POST[direccion]."%') ";}
                         if ($_POST[cedula]!=""){$crit4=" and (tesopredios.documento  like '%".$_POST[cedula]."%') ";}
-                        $sqlr="select *from tesopredios where tesopredios.estado='S' $crit1 $crit2 $crit3 $crit4 order by TESOPREDIOS.CEDULACATASTRAL, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
+                        $sqlr="select *from tesopredios where tesopredios.estado='S' $crit1 $crit2 $crit3 $crit4 order by tesopredios.cedulacatastral, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
                         $resp = mysql_query($sqlr,$linkbd);
                         $ntr = mysql_num_rows($resp);
                         $con=1;

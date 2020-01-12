@@ -60,7 +60,7 @@ function ponprefijo(pref){
 			if ($_POST[direccion]!=""){$crit3=" and (tesopredios.direccion  like '%".$_POST[direccion]."%') ";}
 			if ($_POST[cedula]!=""){$crit4=" and (tesopredios.documento  like '%".$_POST[cedula]."%') ";}
 			//sacar el consecutivo 
-			$sqlr="select *from tesopredios where tesopredios.estado='S'".$crit1.$crit2.$crit3.$crit4." order by TESOPREDIOS.CEDULACATASTRAL, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
+			$sqlr="select *from tesopredios where tesopredios.estado='S'".$crit1.$crit2.$crit3.$crit4." order by tesopredios.cedulacatastral, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
 			//	 echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysql_query($sqlr,$linkbd);
 			$ntr = mysql_num_rows($resp);
