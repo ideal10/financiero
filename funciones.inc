@@ -3385,7 +3385,7 @@ function buscar_dominio($dominio,$valini,$valfin,$tipo,$varsalida)
 	while($r=mysql_fetch_row($res)){$valor=$r[0];}
 	return $valor;
 }
-function buscar_empleado($documento,$campo)
+function buscar_empleado($documento,$campo='')
 {
 	$datin=datosiniciales();
 	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
