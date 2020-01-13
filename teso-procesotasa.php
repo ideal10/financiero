@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -148,21 +148,22 @@
             <?php
 			function calcularTarifa($avaluo,$clasifica,$estratos,$vigencia){
 					global $linkbd;
-					$tarifa=-1;
+					$tarifa=-1;//echo  "hola".$estratos;
 					if(empty($estratos)){
-					
+						
 						$sql="SELECT valor FROM tesounidadpred where vigencia=$vigencia";
 						$res=mysql_query($sql,$linkbd);
 						$row = mysql_fetch_row($res);
 						$valor=$row[0];
 						$sqlclasi="SELECT codigo,id_rango,val1,val2 FROM teso_clasificapredios where codigo=$clasifica AND vigencia=$vigencia";
+						//echo $sqlclasi."<br>";
+						//echo $vigencia."<br>";
 						$resclasi=mysql_query($sqlclasi,$linkbd);
 						while($rowclasi = mysql_fetch_row($resclasi)){
 							$valn1=$valor * $rowclasi[2];
 							$valn2=$valor * $rowclasi[3];
 							if($avaluo>=$valn1 && $valn2>$avaluo ){
 								$sqltar="SELECT tasa FROM tesotarifaspredial WHERE tipo=$rowclasi[0] AND estratos=$rowclasi[1] AND estado='S' AND vigencia='$vigencia'";
-								
 								$restarifa=mysql_query($sqltar,$linkbd);
 								$rowtar = mysql_fetch_row($restarifa);
 								$tarifa=$rowtar[0]."-".$rowclasi[1];
@@ -228,10 +229,9 @@
 					}
 	 				$res=mysql_query($sqlr,$linkbd);
 					$total = mysql_num_rows($res);
-					$con=1;
+					$con=1;//echo $sqlr."<br>";
 	 				while($row=mysql_fetch_row($res))
 	  				{
-					
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$stilocolor="";
