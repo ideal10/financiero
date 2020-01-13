@@ -1,10 +1,11 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$_POST[oculto2]=$_GET[oculto2];
 ?>
@@ -23,7 +24,6 @@
 		{
 			window.open("cont-conciliacion.php?cod="+id+"&fec="+fec+"&fec1="+fec1);
 		}
-			
 	}
 </script>
 <!DOCTYPE >
@@ -34,10 +34,10 @@
 		<title>:: Spid - Administracion</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<script>
 		$(window).load(function () {
 			$('#cargando').hide();
@@ -46,7 +46,7 @@
 		{
 			document.form2.action="cont-conciliacionexcel.php";
 			document.form2.target="_BLANK";
-			document.form2.submit(); 
+			document.form2.submit();
 			document.form2.action="";
 			document.form2.target="";
 		}
@@ -84,7 +84,6 @@
 					<td colspan='8' class='titulos'>.: Buscar Conciliacion</td>
 				</tr>
 				<tr>
-
 					<td class="saludo1" style="width:3cm;">Fecha Inicial:</td>
 					<td style="width:15%;"><input name="fechai" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fechai]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/></td>
 					<td class="saludo1" style="width:3cm;">Fecha Final:</td>
