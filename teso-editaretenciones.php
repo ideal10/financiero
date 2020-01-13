@@ -415,7 +415,15 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								?>
         						<input type="checkbox" name="nomina" value="1" <?php echo $chk3 ?>>		  
         					</td>
-                			
+                			<td class="saludo1">Destino:</td>
+							<td>
+								<select name="tiporet" id="tiporet" onChange="validar()" >
+									<option value="" >Seleccione...</option>
+									<option value="N" <?php if($_POST[tiporet]=='N') echo "SELECTED"?>>Nacional</option>
+									<option value="D" <?php if($_POST[tiporet]=='D') echo "SELECTED"?>>Departamental</option>
+									<option value="M" <?php if($_POST[tiporet]=='M') echo "SELECTED"?>>Municipal</option>            
+								</select>        
+							</td>
        					</tr> 
 	   				</table>
 	   <?php
