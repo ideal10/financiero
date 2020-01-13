@@ -147,7 +147,7 @@ EOD;
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysql_query($sqlr1,$linkbd);
 			$row1=mysql_fetch_row($res1);
-			$_POST[ppto][]=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",buscar_empleado($row1[0]));
+			$_POST[ppto][]=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",buscatercero($row1[0]));
 			$_POST[nomcargo][]=$row1[1];
 		}
 	}
