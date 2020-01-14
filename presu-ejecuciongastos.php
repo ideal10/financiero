@@ -815,7 +815,7 @@
 					$cuentaGuion = strpos($cuenta,'-');
 					if($cuenta=="01-A.1"){$cuenta=$cuenta.".";}
 					if($cuenta=="01-A.1.1"){$cuenta=$cuenta.".";}
-					if($cuenta=="02-A.1.1.3"){$cuenta=$cuenta.".";}
+					if($cuenta=="02-A.1.1.3.1"){$cuenta=$cuenta.".1.1.";}
 					
 					//if($cuenta=="4.1"){$cuenta=$cuenta.".";}
 					if(($numcuenta==1 || $numcuenta==2) && cantidadCuentas($cuenta)>0)
