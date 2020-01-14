@@ -120,11 +120,26 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php 
+				if(@$_GET['numpag']!="")
+				{
+					if(@$_POST['oculto']=='')
+					{
+						$_POST['numres']=$_GET['limreg'];
+						$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+						$_POST['nummul']=$_GET['numpag']-1;
+					}
+				}
+				else
+				{
+					if(@$_POST['nummul']=="")
+					{
+						$_POST['numres']=10;
+						$_POST['numpos']=0;
+						$_POST['nummul']=0;
+					}
+				}
 				if(@$_POST['oculto']=="")
 				{
-					$_POST['numpos']=0;
-					$_POST['numres']=10;
-					$_POST['nummul']=0;
 					$_POST['idestado']=$_POST['iddeshacer']=0;
 					$_POST['vardeshacer']="N";
 				}
@@ -167,9 +182,9 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:3cm;">Funcionario:</td>
-					<td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="nombrefun" id="nombrefun" value="<?php echo @$_POST['nombrefun'];?>" /></td>
-					<td style="width:10%;"><label class="boton02" onClick="document.form2.submit();">&nbsp;&nbsp;Buscar&nbsp;&nbsp;</label></td>
+					<td class="saludo1" style='width:3cm;'>::Funcionario:</td>
+					<td style="width:30%;"><input type="search" name="nombrefun" id="nombrefun" value="<?php echo @$_POST['nombrefun'];?>" style="width:100%;"/></td>
+					<td style="padding-bottom:0px;height:35px;"><em class="botonflecha"  onClick="document.form2.submit();">Buscar</em></td>
 					<td colspan="2"></td>
 				</tr>
 			</table>
@@ -188,7 +203,7 @@
 					if (@$_POST['nombrefun']!=""){$crit1="WHERE nom_funcionario like '%".$_POST['nombrefun']."%' ";}
 					else{$crit1="";}
 					$maxvariables = new HumIncapacidadesController();
-					$maxvariables -> generarHumIncapasidades();
+					$maxvariables -> generarAllHumIncapasidades();
 					$tablavariables = $maxvariables -> Humincap;
 					$_POST['numtop'] = count($tablavariables);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
@@ -257,8 +272,14 @@
 						{$imgsem="src='imagenes/sema_verdeON.jpg' title='Activa'";$coloracti="#0F0";$_POST['lswitch1'][$tablavariables[$x]['num_inca']]=0;}
 						else
 						{$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulada'";$coloracti="#C00";$_POST['lswitch1'][$tablavariables[$x]['num_inca']]=1;}
+						if($gidcta!="")
+						{
+							if(@$gidcta==$tablavariables[$x]['num_inca']){$estilo='background-color:yellow;';}
+							else{$estilo="";}
+						}
+						else{$estilo="";}
 						echo "
-						<tr class='$iter' style='text-transform:uppercase' onDblClick=\"verUltimaPos('$idcta','$numfil','$filtro')\">
+						<tr class='$iter' style='text-transform:uppercase;$estilo' onDblClick=\"verUltimaPos('$idcta','$numfil','$filtro')\" >
 							<td style='text-align:right;'>".$tablavariables[$x]['num_inca']."&nbsp;</td>
 							<td>$rowti[0]</td>
 							<td>".$tablavariables[$x]['nom_funcionario']."</td>

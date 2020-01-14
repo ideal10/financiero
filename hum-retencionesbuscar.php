@@ -164,7 +164,7 @@ a<?php
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style='width:4cm;'>:: C&oacute;digo o Nombre:</td>
+					<td class="saludo1" style='width:4cm;'>.: C&oacute;digo o Nombre:</td>
 					<td>
 						<input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style='width:100%;'/>
 					</td>
