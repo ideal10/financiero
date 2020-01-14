@@ -1,10 +1,11 @@
 <?php //IDEAL10 10/12/19 DD
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
 	header("Cache-control: private");
 	header("Content-Type: text/html;charset=utf8");
 	date_default_timezone_set("America/Bogota");
+	require 'comun.inc';
+	require 'funciones.inc';
+	sesion();
+	ini_set('display_errors', 1);
 
 	$_POST['fecha']=date("d/m/Y");
 	$_POST['vigencia']=vigencia_usuarios($_SESSION['cedulausu']);
@@ -122,6 +123,8 @@
                                     acuerdo</option>
                                 <option value="2" <?php if(@$_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
                                     resolución</option>
+                                <option value="3" <?php if(@$_POST['tipo_acto_adm']=="3"){echo "selected"; }?>>Por
+                                    decreto</option>
                             </select>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
@@ -264,6 +267,11 @@ var llenarFormulario = function(datos) {
 	$("#numero").attr('disabled',true);
 	$("[id='btn_atras']").attr('hidden',false);
 
+	$("#fc_1198971545").val(fecha[2] + "/" + fecha[1] + "/" + fecha[0]);
+	$("#tipo_acto_adm").val(acto_adm['tipo_acto_adm']);
+	$("#numero").val(acto_adm['consecutivo']);
+	$("#acuerdo").val(acto_adm['numero_acuerdo']);
+
 	if(type_get == 'view'){
 		$("[id='btn_guardar']").attr('hidden',true);
 		$("#fc_1198971545").attr('disabled',true);
@@ -274,14 +282,8 @@ var llenarFormulario = function(datos) {
 		$("#valor_adicion").attr('disabled',true);
 		$("#valor_reduccion").attr('disabled',true);
 		$("#valor_traslado").attr('disabled',true);
-	} else if(type_get == 'edit' && $("#tipo_acto_adm").val() != 0){
-		$("#tipo_acto_adm").attr('disabled',true);
-	}
-
-    $("#fc_1198971545").val(fecha[2] + "/" + fecha[1] + "/" + fecha[0]);
-	$("#tipo_acto_adm").val(acto_adm['tipo_acto_adm']);
-	$("#numero").val(acto_adm['consecutivo']);
-	$("#acuerdo").val(acto_adm['numero_acuerdo']);
+	} else if(type_get == 'edit')
+		$("#tipo_acto_adm").attr('disabled', $("#tipo_acto_adm").val() != '0'? true: false);
 
     switch (acto_adm['tipo']) {
         case 'I':
