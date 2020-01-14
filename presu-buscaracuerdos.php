@@ -297,6 +297,9 @@ var cargarDatosTabla = function(datos) {
                         case 2:
                             return 'Por resolución';
                             break;
+                        case 3:
+                            return 'Por decreto';
+                            break;
                         default:
                             return "";
                             break;
