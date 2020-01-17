@@ -442,7 +442,7 @@ $ejecucionxcuenta[2]=$totentReduccion;
 					$rowegre=mysql_fetch_array($resultegre);
 
 				$totalCxPEnt+=$row[2];
-				$totalEgresoEnt+=$row[2];
+				$totalEgresoEnt+=$rowegre[0];
 				//echo $totalCxPEnt."<br>";
 				}
 			}
