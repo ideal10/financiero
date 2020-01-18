@@ -1,0 +1,136 @@
+/**
+ * Función para buscar los parametros estandares
+ * * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+function buscarParametrosTesoreria(...args) {
+	var callback = args[1];
+	var arrayData = {};
+	arrayData['proceso'] = 'TESO_BUSCARPARAMETROS';
+	arrayData['parametros'] = args[0];
+
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/teso-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, Falta parametrizar control de activos, comuníquese a soporte.", "warning");
+			}
+		}
+	});
+}
+
+/**
+ * Función para buscar cuentas de los parametros
+ * * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+function buscarCuentasTesoreria(...args) {
+	var callback = args[1];
+	var arrayData = {};
+	arrayData['proceso'] = 'TESO_BUSCARCUENTAS';
+	for (const field in args[0])
+		arrayData[field] = args[0][field];
+
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/teso-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, Falta parametrizar control de activos, comuníquese a soporte.", "warning");
+			}
+		}
+	});
+}
+
+/**
+ * Función para guardar parametros estandares de tesoreria
+ * Se evalua la carga de la información
+ * Se realiza el envió y guardado de la información de los parametros
+ */
+function guardarParametrosTesoreria(...args) {
+	/**
+     * SELECT * FROM tesoingresos WHERE estado='S' ORDER BY codigo
+     * ingresos, cobrorecibo, recibovalor -> dominios COBRO_RECIBOS
+     * basepredial, basepredialamb -> dominios BASE_PREDIAL
+     * vigmaxdescint, aplicadescint -> dominios DESC_INTERESES
+     * aplicapredial,  -> dominios NORMA_PREDIAL
+     */
+
+	var arrayData = {};
+	arrayData['proceso'] = 'TESO_GUARDARPARAMETROS';
+	arrayData['id'] = 1;
+	arrayData['estado'] = 'S';
+	for (const field of args[0])
+		arrayData[field] = $('#' + field).val() || '';
+
+	for (const parametro of args[1])
+	switch (parametro) {
+		case 'BASE_PREDIAL':
+			arrayData[parametro] = $('#basepredial').val() || '';
+			break
+		case 'BASE_PREDIALAMB':
+			arrayData[parametro] = $('#basepredialamb').val() || '';
+			break
+		case 'CUENTA_TRASLADO':
+			arrayData[parametro] = $('#cuentatraslado').val() || '';
+			break;
+		case 'COBRO_RECIBOS':
+			arrayData[parametro] = [$('#ingresos').val() || '', $('#recibovalor').val() || '', $('#cobrorecibo').val() || ''];
+			break;
+		case 'CUENTA_MILES':
+			arrayData[parametro] = [$('#cuentamil').val() || '', $('#ncuentamil').val() || ''];
+			break;
+		case 'DESC_INTERESES':
+			arrayData[parametro] = [$('#vigmaxdescint').val() || '', $('#porcdescint').val() || '', $('#aplicadescint').val() || ''];
+			break;
+		case 'NORMA_PREDIAL':
+			arrayData[parametro] = $('#aplicapredial').val() || '';
+			break;
+		}
+	console.log(arrayData);
+	swal({ title: "¿Estas Seguro de Guardar?",
+		text: "Se guradara parametros!",
+		type: "warning",
+		showCancelButton: true,
+		confirmButtonText: 'Si, Estoy Seguro!',
+		cancelButtonText: "No, Cancelar!",
+		closeOnCancel: true },
+		function (isConfirm) {
+			if (isConfirm)
+			$.ajax({
+				data: arrayData,
+				type: 'POST',
+				url: 'FunctionsAux/teso-funciones.php',
+				success: function (response) {
+					if(response == 0)
+						swal({
+							title: "IDEAL10",
+							text: "Transacción exitosa, traslado de activo.",
+							type: "success"
+						}, function (isConfirm) {
+								location.reload();
+						});
+					else {
+						console.log(response);
+						swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+					}
+				}
+			});
+		}
+	);
+}

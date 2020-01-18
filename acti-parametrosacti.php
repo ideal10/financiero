@@ -6,6 +6,7 @@ require 'comun.inc';
 require 'funciones.inc';
 session_start();
 header("Cache-control: private");
+header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");
 ?>
 
@@ -28,7 +29,6 @@ date_default_timezone_set("America/Bogota");
 
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesControlActivos.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
@@ -153,7 +153,7 @@ var despliegamodal2 = function(_valor, _num) {
         switch (_num) {
             case '1':
                 document.getElementById('ventana2').src =
-                    "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=solicita";
+                    "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero";
                 break;
         }
     }
