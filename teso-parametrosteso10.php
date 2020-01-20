@@ -473,16 +473,12 @@ date_default_timezone_set("America/Bogota");
     </div>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">
-            <IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
+            <IFRAME name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
                 style="left:500px; width:880px; height:480px; top:200;"></IFRAME>
         </div>
     </div>
 </body>
 <script type="text/javascript">
-/**@abstract
- * Función de carga automatica
- * Carga de parametros de tesoreria
- */
 var arrayIdTeso = [
     'cc_terorero',
     'age_prespred',
@@ -504,14 +500,18 @@ var arrayIdTeso = [
     'intavisos',
     'intbomberil',
     'cuentapuente',
-    'cuentacajamenor'
+    'cuentacajamenor',
+    'notabancariarp'
 ];
 var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL',
     'COBRO_RECIBOS', 'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'TESOPARAMETROS'
 ];
 var cuentas = ['cuentatraslado', 'cuentamil', 'cuentacaja', 'cuentacajamenor', 'cuentapuente'];
+/**@abstract
+ * Función de carga automatica
+ * Carga de parametros de tesoreria
+ */
 $(document).ready(function() {
-    //CUENTA_TRASLADO -> Solo para guardar
     buscarParametrosTesoreria(arrayParametrosTeso, llenarParametros);
 });
 
@@ -585,7 +585,7 @@ var llenarCuentasParametros = function(datos) {
 }
 
 /**@abstract
- * Despliega ventana emergente de terceros heredada
+ * Despliega ventana emergente de parametros teso heredada
  */
 var despliegamodal2 = function(_valor, _num) {
     document.getElementById("bgventanamodal2").style.visibility = _valor;

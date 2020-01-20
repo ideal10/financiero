@@ -1,18 +1,18 @@
-<?php //IDEAL10 10/01/20 DD
+<?php //IDEAL10 19/01/20 DD
 /**
- * Vista Control de activos para el traslado del activo físico
+ * Vista notas bancarias Tesoreria
  * Se define fecha actual
- * Se realiza busqueda del consecutivo del traslado
+ * Se realiza busqueda del consecutivo de la nota bancaria
  */
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+sesion();
 header("Cache-control: private");
 header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");
 
 @$_POST['fecha'] = date("d/m/Y");
-@$_POST['num_comp'] = selconsecutivo('actitraslados','id');
+@$_POST['num_comp'] = selconsecutivo('tesonotasbancarias_cab','id_notaban');
 ?>
 
 <!DOCTYPE html5>
@@ -36,13 +36,13 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
     <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="ajax/funcionesTesoreria.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
-    <script type="text/javascript" src="ajax/funcionesControlActivos.js"></script>
     <?php titlepag();?>
 </head>
 
@@ -58,17 +58,24 @@ date_default_timezone_set("America/Bogota");
             <tr><?php menu_desplegable("teso");?></tr>
             <tr>
                 <td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" class="mgbt"
-                        onClick="location.href='acti-traslados10.php'" />
-                    <img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="" />
-                    <a class="mgbt" href='acti-buscatraslados10.php'>
-                        <img src="imagenes/busca.png" title="Buscar">
+                    <a href="teso-notasbancarias.php" class="mgbt">
+                        <img src="imagenes/add.png" title="Nuevo" />
                     </a>
-                    <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();">
-                        <img src="imagenes/nv.png" title="Nueva Ventana">
+                    <a href="#" onClick="guardarNotaBancaria()" class="mgbt">
+                        <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
-                    <a class="mgbt" href='acti-gestiondelosactivos.php'><img src="imagenes/iratras.png"
-                            title="Atras"></a>
+                    <a class="mgbt">
+                        <img src="imagenes/busca.png" title="Buscar" />
+                    </a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
+                            src="imagenes/agenda1.png" title="Agenda" />
+                    </a>
+                    <a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img
+                            src="imagenes/nv.png" title="Nueva Ventana">
+                    </a>
+                    <a href="teso-buscarnotasbancarias.php" class="mgbt">
+                        <img src="imagenes/iratras.png" title="Atras" />
+                    </a>
                 </td>
             </tr>
         </table>
@@ -90,32 +97,32 @@ date_default_timezone_set("America/Bogota");
                 <div class="form mb-1">
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">CC</label>
+                            <label class="etiqueta-gb py-1">CCosto</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <select class="form-control w-100" id="ccosto_act" name="ccosto_act"></select>
+                            <select class="form-control w-100" id="ccosto" name="ccosto_act"></select>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Concepto nota</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <input class="form-control w-100" type="text" id="motivo_act">
+                            <input class="form-control w-100" type="text" id="concepto">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1"># Comprob.</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
-                            <input class="form-control w-100" type="text" id="desc_act" name="desc_act"
-                                value="<?php echo @$_POST['desc_act']?>" disabled>
+                            <input class="form-control w-100" type="text" id="id_comp" name="id_comp"
+                                value="<?php echo @$_POST['num_comp']?>" disabled>
                         </div>
                     </div>
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Número activo</label>
+                            <label class="etiqueta-gb py-1">Cuenta Bancaria</label>
                         </div>
                         <div class="col-md-3-col-sm-3 col-3 px-1">
                             <div class="input-group">
-                                <input class="form-control" type="text" id="num_act" name="num_act"
+                                <input class="form-control" type="text" id="cuenta_banca" name="cuenta_banca"
                                     value="<?php echo @$_POST['num_act']?>" readonly>
                                 <div class=" input-group-append">
                                     <button class="btn btn-primary" onClick="despliegamodal2('visible','1');">
@@ -128,7 +135,7 @@ date_default_timezone_set("America/Bogota");
                             <label class="etiqueta-gb py-1">Descripción</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <input class="form-control w-100" type="text" id="desc_act" name="desc_act"
+                            <input class="form-control w-100" type="text" id="ncuenta_banca" name="ncuenta_banca"
                                 value="<?php echo @$_POST['desc_act']?>" disabled>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
@@ -149,29 +156,19 @@ date_default_timezone_set("America/Bogota");
                             <label class="etiqueta-gb py-1">Doc banco</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <input class="form-control w-100" type="text" id="motivo_act">
+                            <input class="form-control w-100" type="text" id="num_banco">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Gasto bancario</label>
                         </div>
-                        <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <select class="form-control w-100" id="ccosto_act" name="ccosto_act"></select>
-                        </div>
-                        <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Descripción</label>
-                        </div>
-                        <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <input class="form-control w-100" type="text" id="desc_act" name="desc_act"
-                                value="<?php echo @$_POST['desc_act']?>" disabled>
+                        <div class="col-md-6 col-sm-6 col-6 px-1">
+                            <select class="form-control w-100" id="gastobanca" name="gastobanca"></select>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!--/section>
-        <section-->
-            <div class="card">
-                <nav class="nav nav-fill bg-primary m-1">
+            <div class="card" id="nav-rp">
+                <nav class="nav nav-fill m-1">
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
                             href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true">Agregar</a>
@@ -181,36 +178,43 @@ date_default_timezone_set("America/Bogota");
                 </nav>
                 <div class="tab-content" id="nav-tabContent">
                     <div class="tab-pane fade show active" id="nav-add" role="tabpanel" aria-labelledby="nav-add-tab">
-                        <div class="form-inline mb-1">
-                            <div class="col-md-1 col-sm-1 col-1 px-1">
-                                <label class="etiqueta-gb py-1">Número Rp</label>
-                            </div>
-                            <div class="col-md-3-col-sm-3 col-3 px-1">
-                                <div class="input-group">
-                                    <input class="form-control" type="text" id="num_act" name="num_act"
-                                        value="<?php echo @$_POST['num_act']?>" readonly>
-                                    <div class=" input-group-append">
-                                        <button class="btn btn-primary" onClick="despliegamodal2('visible','1');">
-                                            <i class="fas fa-search"></i>
-                                        </button>
+                        <form name="form2" onsubmit="return false;">
+                            <div class="form-inline mb-1">
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Número Rp</label>
+                                </div>
+                                <div class="col-md-2 col-sm-2 col-2 px-1">
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" id="rp" name="rp" readonly>
+                                        <div class=" input-group-append">
+                                            <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Descripción</label>
+                                </div>
+                                <div class="col-md-3 col-sm-3 col-3 px-1">
+                                    <input class="form-control w-100" type="text" id="valorrp" name="valorrp"
+                                        value="<?php echo @$_POST['desc_act']?>" disabled>
+                                </div>
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Valor:</label>
+                                </div>
+                                <div class="col-md-2 col-sm-2 col-2 px-0">
+                                    <input class="form-control" type="text" id="valor_nota"
+                                        onKeyPress="javascript:return solonumeros(event)">
+                                </div>
+                                <div class="col-md-2 col-xs-2 col-2">
+                                    <button class="btn btn-primary w-100" onClick="filtrarAcuerdos(cargarDatosTabla)">
+                                        <i class="fas fa-plus-circle"></i>
+                                        Agregar
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-md-1 col-sm-1 col-1 px-1">
-                                <label class="etiqueta-gb py-1">Vlr adición:</label>
-                            </div>
-                            <div class="col-md-3 col-sm-3 col-3 px-0">
-                                <input class="form-control" type="text" id="valor_adicion"
-                                    value="<?php echo $_POST['valor_adicion']?>"
-                                    onKeyPress="javascript:return solonumeros(event)">
-                            </div>
-                            <div class="col-md-2 col-xs-2 col-2">
-                                <button class="btn btn-primary w-100" onClick="filtrarAcuerdos(cargarDatosTabla)">
-                                    <i class="fas fa-plus-circle"></i>
-                                    Agregar
-                                </button>
-                            </div>
-                        </div>
+                        </form>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover" id="dataTable" cellspacing="0">
@@ -224,20 +228,6 @@ date_default_timezone_set("America/Bogota");
                                         </tr>
                                     </thead>
                                     <tbody class="font-weight-normal">
-                                        <tr>
-                                            <td>Tiger</td>
-                                            <td>Nixon</td>
-                                            <td>System Architect</td>
-                                            <td>Edinburgh</td>
-                                            <td>$320,800</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Garrett</td>
-                                            <td>Winters</td>
-                                            <td>Accountant</td>
-                                            <td>Tokyo</td>
-                                            <td>$170,750</td>
-                                        </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr>
@@ -257,20 +247,57 @@ date_default_timezone_set("America/Bogota");
     </div>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">
-            <IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
+            <IFRAME name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
                 style="left:500px; width:880px; height:480px; top:200;"></IFRAME>
         </div>
     </div>
 </body>
 
 <script type="text/javascript">
+var dataTable = null;
+var arrayParametrosTeso = ['TESOPARAMETROS'];
+/**@abstract
+ * Función de carga automatica
+ * Carga de parametros
+ */
 $(document).ready(function() {
-    cargarDatosTabla();
+    buscarParametrosTesoreria(arrayParametrosTeso, validarParametros);
+    buscarParametrosNotas(llenarNotasParametros);
 });
 
-var dataTable = null;
-var cargarDatosTabla = function(argument) {
+/**@abstract
+ * Función para validar notabancaria con rp
+ */
+var validarParametros = function(datos) {
+    arrayParametrosTeso = datos['TESOPARAMETROS'];
+    //evaluar notasbancariasrp
+}
 
+
+/**@abstract
+ * Función para llenar parametros de notas bancarias
+ */
+var llenarNotasParametros = function(datos) {
+    if (Object.entries(datos).length !== 0) {
+        for (const parametro in datos) {
+            for (const detalle of datos[parametro]) {
+                let $option = $('<option />', {
+                    text: detalle['id_cc'] ? detalle['nombre'] : detalle['tipo'] + ' -- ' + detalle[
+                        'nombre'],
+                    value: detalle['id_cc'] || detalle['codigo'],
+                });
+                $('#' + parametro).append($option);
+            }
+            $('#' + parametro).prepend($('<option />', {
+                text: 'Seleccione',
+                value: 0,
+                selected: true
+            }));
+        }
+    }
+}
+
+var cargarDatosTabla = function(argument) {
     dataTable = $('#dataTable').DataTable({
         paging: false,
         scrollY: '155px',
@@ -351,28 +378,28 @@ var cargarDatosTabla = function(argument) {
     });
 }
 
-function alert() {
-    swal({
-            title: "¿Estas Seguro de Guardar?",
-            text: "Se trasladara el activo!",
-            type: "warning",
-            buttons: true,
-            dangerMode: true,
-            showCancelButton: true,
-            confirmButtonText: 'Si, Estoy Seguro!',
-            cancelButtonText: "No, Cancelar!",
-            closeOnCancel: true
-        },
-        function(isConfirm) {
 
-            console.log('');
+/**@abstract
+ * Despliega ventana emergente de parametros notas bancarias heredada
+ */
+var despliegamodal2 = function(_valor, _num) {
+    document.getElementById("bgventanamodal2").style.visibility = _valor;
+    if (_valor == "hidden") {
+        document.getElementById('ventana2').src = "";
+    } else {
+        switch (_num) {
+            case '1':
+                document.getElementById('ventana2').src =
+                    "cuentasbancarias-ventana02.php?tipoc=D&obj04=cuenta_banca&obj02=ncuenta_banca";
+                break;
+            case '2':
+                fecha = new Date();
+                document.getElementById('ventana2').src =
+                    "registro-ventana04.php?rp=num_rp&valorrp=des_rp&vigencia=2019" //+ fecha.getYear();
+                break;
         }
-    );
+    }
 }
 </script>
-
-
-
-
 
 </html>

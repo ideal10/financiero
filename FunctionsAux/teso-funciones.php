@@ -5,6 +5,7 @@
  */
 include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
 require_once (CONTROLLERS_PATH.'TesoController.php');
+require_once (CONTROLLERS_PATH.'TesoNotasBancariasController.php');
 
 switch ($_POST['proceso']) {
 	case 'TESO_BUSCARPARAMETROS':
@@ -21,6 +22,16 @@ switch ($_POST['proceso']) {
 		$Tesoreria = new TesoController();
 		$ResultTesoreria = $Tesoreria->guardarParametrosTeso($_POST);
 		echo json_encode($ResultTesoreria);
+	break;
+	case 'TESO_BUSCARPARAMETROS_NOTAS':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->buscarParametrosNotas($_POST);
+		echo json_encode($ResultNotas);
+	break;
+	case 'TESO_GUARDARNOTASBANCA':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->guardarNotasBanca($_POST);
+		echo json_encode($ResultNotas);
 	break;
 	default:break;
 }

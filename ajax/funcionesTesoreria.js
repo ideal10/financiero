@@ -63,14 +63,6 @@ function buscarCuentasTesoreria(...args) {
  * Se realiza el envió y guardado de la información de los parametros
  */
 function guardarParametrosTesoreria(...args) {
-	/**
-     * SELECT * FROM tesoingresos WHERE estado='S' ORDER BY codigo
-     * ingresos, cobrorecibo, recibovalor -> dominios COBRO_RECIBOS
-     * basepredial, basepredialamb -> dominios BASE_PREDIAL
-     * vigmaxdescint, aplicadescint -> dominios DESC_INTERESES
-     * aplicapredial,  -> dominios NORMA_PREDIAL
-     */
-
 	var arrayData = {};
 	arrayData['proceso'] = 'TESO_GUARDARPARAMETROS';
 	arrayData['id'] = 1;
@@ -102,7 +94,7 @@ function guardarParametrosTesoreria(...args) {
 			arrayData[parametro] = $('#aplicapredial').val() || '';
 			break;
 		}
-	console.log(arrayData);
+
 	swal({ title: "¿Estas Seguro de Guardar?",
 		text: "Se guradara parametros!",
 		type: "warning",
@@ -133,4 +125,32 @@ function guardarParametrosTesoreria(...args) {
 			});
 		}
 	);
+}
+
+/**
+ * Función para buscar parametros de notas bancarias
+ * * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+function buscarParametrosNotas(...args) {
+	var callback = args[0];
+	var arrayData = {};
+	arrayData['proceso'] = 'TESO_BUSCARPARAMETROS_NOTAS';
+
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/teso-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, Falta parametrizar control de activos, comuníquese a soporte.", "warning");
+			}
+		}
+	});
 }
