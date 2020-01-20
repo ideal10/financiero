@@ -153,6 +153,16 @@
 	 			$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='NORMA_PREDIAL' ";
 				$res=mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($res)){$_POST[aplicapredial]=$row[0];}
+				$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESCUENTO_CON_DEUDA' ";
+				$res=mysql_query($sqlr,$linkbd);
+				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND  tipo='S'";
+				$res=mysql_query($sqlr,$linkbd);
+				while ($row =mysql_fetch_row($res)) 
+				{
+					$_POST[cobroalumbrado]=$row[0];
+					$_POST[vcobroalumbrado]=$row[1];
+					$_POST[tcobroalumbrado]=$row[2];
+				}
 				$fec=date("d/m/Y");
 				$_POST[fecha]=$fec; 
 				$_POST[fechaav]=$_POST[fecha];
@@ -414,7 +424,16 @@
                              	</td>
 		  						<input type="hidden" name="chacuerdo" value="1">
                                 <input type="hidden" value="1" name="oculto">
-                                <td><input type="hidden" value="<?php echo  $_POST[basepredial] ?>" name="basepredial"><input type="hidden" value="<?php echo  $_POST[basepredialamb] ?>" name="basepredialamb"><input type="hidden" value="<?php echo  $_POST[aplicapredial] ?>" name="aplicapredial"> <input type="hidden" value="<?php echo $_POST[buscav]?>" name="buscav"><input type="button" name="buscarb" id="buscarb" value="   Buscar   " onClick="buscar()" ></td>
+                                <td>
+								<input type="hidden" value="<?php echo  $_POST[basepredial] ?>" name="basepredial">
+								<input type="hidden" value="<?php echo  $_POST[basepredialamb] ?>" name="basepredialamb">
+								<input type="hidden" value="<?php echo  $_POST[aplicapredial] ?>" name="aplicapredial"> 
+								<input type="hidden" name="cobroalumbrado" value="<?php echo  $_POST[cobroalumbrado] ?>"/>
+                                <input type="hidden" name="vcobroalumbrado" value="<?php echo  $_POST[vcobroalumbrado] ?>"/>
+                                <input type="hidden" name="tcobroalumbrado" value="<?php echo  $_POST[tcobroalumbrado] ?>"/>
+                                <input type="hidden" name="descuentoConDeuda" value="<?php echo  $_POST[descuentoConDeuda] ?>"/>
+								<input type="hidden" value="<?php echo $_POST[buscav]?>" name="buscav">
+								<input type="button" name="buscarb" id="buscarb" value="   Buscar   " onClick="buscar()" ></td>
         					</tr>
         					<tr>
                             	<td class="saludo1">Avaluo Vigente:</td>
@@ -529,7 +548,7 @@
 		<div class="subpantallac">
             <table class="inicio">
                 <tr>
-                    <td colspan="11" class="titulos">Periodos a Liquidar  </td>
+                    <td colspan="12" class="titulos">Periodos a Liquidar  </td>
                 </tr>                  
                 <tr>
                     <td  class="titulos2">Vigencia</td>
@@ -540,6 +559,12 @@
                     <td  class="titulos2">Intereses</td>
                     <td class="titulos2">Sobretasa Amb</td>
                     <td  class="titulos2">Intereses</td>
+					<?php 
+					if($_POST[tcobroalumbrado]=='S')
+					{
+						echo "<td class='titulos2'>Alumbrado Publico</td>";
+					}
+					?>
                     <td  class="titulos2">Descuentos</td>
                     <td  class="titulos2">Valor Total</td>
                     <td  class="titulos2">Dias Mora</td>
@@ -647,8 +672,13 @@
 			 				{
 								if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1) )
 				 				{
-									$pdescuento=$_POST[descuento]/100; 					
-									$tdescuentos+=round(($predial)*$pdescuento,0);
+									$pdescuento=$_POST[descuento]/100; 
+									$diasd=0;
+									if($_POST[descuentoConDeuda]=='S')
+									{
+										$tdescuentos+=round(($predial)*$pdescuento,0);
+									}						
+									//$tdescuentos+=round(($predial)*$pdescuento,0);
 				  				}
 				  				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o 
 				   				{
@@ -934,7 +964,11 @@
 					 			}
 								
 							}
-							
+							if($_POST[tcobroalumbrado]=='S')
+							{
+								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
+					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
+							}
 							$otros+=$valoringresos;	
 							$ipredial = 0;
 							$totdiastri = 0;
@@ -1033,7 +1067,12 @@
                             <input type='hidden' name='dimpuesto1[]' value='".($valoringreso[0]+0)."'/>
                             <input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>
                             <input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
-                            <input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>
+                            <input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
+							if($_POST[tcobroalumbrado]=='S')
+							{
+								echo "<input type='hidden' name='dvalorAlumbrado[]' value='$valorAlumbrado'/>";
+							}
+							echo "
                             <input type='hidden' name='ddescuentos[]' value='$tdescuentos1'/>
                             <input type='hidden' name='davaluos[]' value='".number_format($totalpagar,2)."'/>
                             <input type='hidden' name='dhavaluos[]' value='$totalpagar'/>
@@ -1047,7 +1086,12 @@
                                 <td style='text-align:right;'>$ ".number_format($valoringreso[0]+0,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($intereses[0]+0,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($valoringreso[1]+0,2)."</td>
-                                <td style='text-align:right;'>$ ".number_format($intereses[1]+0,2)."</td>
+                                <td style='text-align:right;'>$ ".number_format($intereses[1]+0,2)."</td>";
+								if($_POST[tcobroalumbrado]=='S')
+								{
+									echo "<td style='text-align:right;'>$ ".number_format($valorAlumbrado,2)."</td>";
+								}
+								echo "
                                 <td style='text-align:right;'>$ ".number_format($tdescuentos1,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($totalpagar,2)."</td>
                                 <td style='text-align:right;'> ".number_format($diasd,0)."</td>
