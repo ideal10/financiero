@@ -560,7 +560,7 @@
                     <td class="titulos2">Sobretasa Amb</td>
                     <td  class="titulos2">Intereses</td>
 					<?php 
-					if($_POST[tcobroalumbrado]=='S')
+					if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 					{
 						echo "<td class='titulos2'>Alumbrado Publico</td>";
 					}
@@ -575,7 +575,8 @@
                     ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
                     $fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];					
                     $tasaintdiaria=($_POST[tasamora]/100);
-                    $cuentavigencias=0;
+					$cuentavigencias=0;
+					$valorAlumbrado=0;
                     $co="zebra1";
                     $co2="zebra2";
                     $sqlrxx="
@@ -964,7 +965,7 @@
 					 			}
 								
 							}
-							if($_POST[tcobroalumbrado]=='S')
+							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 							{
 								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
 					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
@@ -1068,7 +1069,7 @@
                             <input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>
                             <input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
                             <input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
-							if($_POST[tcobroalumbrado]=='S')
+							if($valorAlumbrado>0)
 							{
 								echo "<input type='hidden' name='dvalorAlumbrado[]' value='$valorAlumbrado'/>";
 							}
@@ -1087,7 +1088,7 @@
                                 <td style='text-align:right;'>$ ".number_format($intereses[0]+0,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($valoringreso[1]+0,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($intereses[1]+0,2)."</td>";
-								if($_POST[tcobroalumbrado]=='S')
+								if($valorAlumbrado>0)
 								{
 									echo "<td style='text-align:right;'>$ ".number_format($valorAlumbrado,2)."</td>";
 								}

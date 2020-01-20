@@ -578,7 +578,7 @@ $check3='checked';
 		  <td class="titulos2">Sobretasa Amb</td>
           <td class="titulos2">Intereses</td>
 		  	<?php 
-			if($_POST[tcobroalumbrado]=='S')
+			if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 			{
 				echo "<td class='titulos2'>Alumbrado Publico</td>";
 			}
@@ -670,7 +670,8 @@ $check3='checked';
 									$totalintereses=0; 
 								}
 				}
-				if($_POST[tcobroalumbrado]=='S')
+				$valorAlumbrado=0;
+				if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 				{
 					$valorAlumbrado=round($r3[2]*($_POST[vcobroalumbrado]/1000),0);
 				}
@@ -700,7 +701,7 @@ $check3='checked';
 						<td class='saludo1'>
 							<input name='dinteres2[]' value='".$r3[9]."' type='text' size='7' readonly>
 						</td>";
-						if($_POST[tcobroalumbrado]=='S')
+						if($valorAlumbrado>0)
 						{
 							echo "<td class='saludo1'>
 								<input name='dvalorAlumbrado[]' value='".$valorAlumbrado."' type='text' size='10' readonly>
