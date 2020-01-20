@@ -47,10 +47,21 @@
 				for(x=0;x<vvigencias.length;x++){if(vvigencias.item(x).checked){banche=1;}}
 				if (banche!=0)
 				{
-					
 					if (document.form2.fecha.value!=''  && document.form2.fechaav.value!='' && document.form2.vigencia.value!='' )
-					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-  					else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
+					{
+						if(document.form2.tasa.value>0)
+						{
+							despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+						}
+						else
+						{
+							despliegamodalm('visible','2','Falta la tasa por mil');
+						}
+					}
+  					else 
+					{
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+					}
 				}
 				else{despliegamodalm('visible','2','Faltan elegir un periodo a liquidar');}
 			}
