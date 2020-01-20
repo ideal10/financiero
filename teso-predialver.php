@@ -231,6 +231,14 @@ document.form2.totdesc.value=sumardes;
 	$tasam[2]=$r[8];
 	$tasam[3]=$r[9];
 	$tasamoratoria[0]=0;
+	$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
+	$res=mysql_query($sqlr,$linkbd);
+	while ($row =mysql_fetch_row($res)) 
+	{
+		$_POST[cobroalumbrado]=$row[0];
+		$_POST[vcobroalumbrado]=$row[1];
+		$_POST[tcobroalumbrado]=$row[2];
+	}
 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 //			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//echo $fecha[2];
@@ -389,6 +397,9 @@ $check3='checked';
 
 						  	<input id="ord" type="hidden" name="ord" value="<?php echo $_POST[ord]?>">
 						  	<input id="tot" type="hidden" name="tot" value="<?php echo $_POST[tot]?>">
+							<input type="hidden" name="cobroalumbrado" value="<?php echo  $_POST[cobroalumbrado] ?>"/>
+							<input type="hidden" name="vcobroalumbrado" value="<?php echo  $_POST[vcobroalumbrado] ?>"/>
+							<input type="hidden" name="tcobroalumbrado" value="<?php echo  $_POST[tcobroalumbrado] ?>"/>
                        	</td>
                         <td style="width:7%;" class="saludo1">Fecha:</td>
                         <td style="width:10%">
@@ -566,6 +577,12 @@ $check3='checked';
           <td class="titulos2">Intereses</td>
 		  <td class="titulos2">Sobretasa Amb</td>
           <td class="titulos2">Intereses</td>
+		  	<?php 
+			if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+			{
+				echo "<td class='titulos2'>Alumbrado Publico</td>";
+			}
+			?>
           <td class="titulos2">Descuentos</td>
           <td class="titulos2">Valor Total</td>
           <td class="titulos2">Dias Mora</td>
@@ -653,9 +670,57 @@ $check3='checked';
 									$totalintereses=0; 
 								}
 				}
-				
+				$valorAlumbrado=0;
+				if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+				{
+					$valorAlumbrado=round($r3[2]*($_POST[vcobroalumbrado]/1000),0);
+				}
 			//*************	
-			 echo "<tr><td class='saludo1'><input name='dvigencias[]' value='".$r3[1]."' type='text' size='4' readonly></td><td class='saludo1'><input name='dcodcatas[]' value='".$_POST[codcat]."' type='text' size='16' readonly><input name='dvaloravaluo[]' value='".$r3[2]."' type='hidden' ><input name='dtasavig[]' value='".$r3[3]."' type='hidden' ></td><td class='saludo1'><input name='dpredial[]' value='".$r3[4]."' type='text' size='12' readonly></td><td class='saludo1'><input name='dipredial[]' value='".$r3[5]."' type='text' size='7' readonly></td><td class='saludo1'><input name='dimpuesto1[]' value='".$r3[6]."' type='text'  size='12' readonly></td><td class='saludo1'><input name='dinteres1[]' value='".$r3[7]."' type='text' size='7' readonly></td><td class='saludo1'><input name='dimpuesto2[]' value='".$r3[8]."' type='text'  size='12' readonly></td><td class='saludo1'><input name='dinteres2[]' value='".$r3[9]."' type='text' size='7' readonly></td><td class='saludo1'><input type='text' name='ddescipredial[]' value='$r3[10]' size='6' readonly></td><td class='saludo1'><input name='davaluos[]' value='".number_format($r3[11],2)."' type='text' size='10' readonly><input name='dhavaluos[]' value='".$r3[11]."' type='hidden' ></td><td class='saludo1'><input type='text' name='dias[]' value='$diasd' size='4' readonly></td><td class='saludo1'><input type='hidden' name='dselvigencias[]' value='$r3[1]' onClick='buscavigencias(this)' >Ok</td></tr>";
+			 echo "<tr>
+						 <td class='saludo1'><input name='dvigencias[]' value='".$r3[1]."' type='text' size='4' readonly></td>
+						 <td class='saludo1'>
+							<input name='dcodcatas[]' value='".$_POST[codcat]."' type='text' size='16' readonly>
+							<input name='dvaloravaluo[]' value='".$r3[2]."' type='hidden' >
+							<input name='dtasavig[]' value='".$r3[3]."' type='hidden' >
+						</td>
+						<td class='saludo1'>
+							<input name='dpredial[]' value='".$r3[4]."' type='text' size='12' readonly>
+						</td>
+						<td class='saludo1'>
+							<input name='dipredial[]' value='".$r3[5]."' type='text' size='7' readonly>
+						</td>
+						<td class='saludo1'>
+							<input name='dimpuesto1[]' value='".$r3[6]."' type='text'  size='12' readonly>
+						</td>
+						<td class='saludo1'>
+							<input name='dinteres1[]' value='".$r3[7]."' type='text' size='7' readonly>
+						</td>
+						<td class='saludo1'>
+							<input name='dimpuesto2[]' value='".$r3[8]."' type='text'  size='12' readonly>
+						</td>
+						<td class='saludo1'>
+							<input name='dinteres2[]' value='".$r3[9]."' type='text' size='7' readonly>
+						</td>";
+						if($valorAlumbrado>0)
+						{
+							echo "<td class='saludo1'>
+								<input name='dvalorAlumbrado[]' value='".$valorAlumbrado."' type='text' size='10' readonly>
+							</td>";
+						}
+						echo "
+						<td class='saludo1'>
+							<input type='text' name='ddescipredial[]' value='$r3[10]' size='6' readonly>
+						</td>
+						<td class='saludo1'>
+							<input name='davaluos[]' value='".number_format($r3[11],2)."' type='text' size='10' readonly>
+							<input name='dhavaluos[]' value='".$r3[11]."' type='hidden' >
+						</td>
+						<td class='saludo1'>
+							<input type='text' name='dias[]' value='$diasd' size='4' readonly>
+						</td>
+						<td class='saludo1'>
+							<input type='hidden' name='dselvigencias[]' value='$r3[1]' onClick='buscavigencias(this)' >Ok</td>
+						</tr>";
 		 $_POST[totalc]=$_POST[totalc]+$r3[11];
 		 $_POST[totalcf]=number_format($_POST[totalc],2,".",",");
 		$_POST[totliquida2]=$_POST[totalcf];

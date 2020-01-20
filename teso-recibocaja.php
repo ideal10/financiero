@@ -358,14 +358,12 @@
 					<?php 
 						if($_POST[tiporec]=='1')
 						{
+							$_POST[tipo]=='2';
+							
 							echo "
 								<td class='saludo1'> Tipo:</td>
 								<td>
-									<select name='tipo' id='tipo' onKeyUp='return tabular(event,this)' style='width:100%;' onChange='document.form2.submit()'>
-										<option value=''> Seleccione ...</option>
-										<option value='1' ";
-							if($_POST[tipo]=='1'){echo 'SELECTED';} 
-							echo ">Por Acuerdo</option>
+									<select name='tipo' id='tipo' onKeyUp='return tabular(event,this)' style='width:100%;' disabled>
 										<option value='2' ";
 							if($_POST[tipo]=='2'){echo 'SELECTED';}
 							echo">Por Liquidacion</option>
@@ -855,7 +853,7 @@
 		 								{
 		 									$idcomp=mysql_insert_id();
 		 									echo "<input type='hidden' id='ncomp' name='ncomp' value='$idcomp'>";	
-											$sqlr2="select * from tesoingresos_det where codigo='01' AND MODULO='4' and vigencia=$vigusu";
+											$sqlr2="select * from tesoingresos_det where codigo='01' AND modulo='4' and vigencia=$vigusu";
 											$res2=mysql_query($sqlr2,$linkbd);
 				 							//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi =mysql_fetch_row($res2))

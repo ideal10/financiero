@@ -265,54 +265,105 @@ if($_POST[tipop]=='rural')
 	$pdf->SetY(69.7);
 	$pdf->SetFillColor(220,220,220);
 	$pdf->Cell(199,4,'ESTADO DE CUENTA IMPUESTO PREDIAL','B',0,'C',1);	
-	$pdf->SetY(73.7); 	
-	$pdf->Cell(25,4,'AVALUO','BR',0,'C');
-	$pdf->Cell(10,4,'A'.utf8_decode('Ñ').'O','LBR',0,'C');
-	$pdf->Cell(10,4,'TASA','LBR',0,'C');
-	$pdf->Cell(22,4,'CAPITAL','LBR',0,'C');
-	$pdf->Cell(22,4,'INTERESES','LBR',0,'C');
-	$pdf->Cell(22,4,'SOBRETASA','LBR',0,'C');
-	$pdf->Cell(20,4,'INT/SOBRET','LBR',0,'C');
-	$pdf->Cell(22,4,'BOMBEROS','LBR',0,'C');
-	$pdf->Cell(20,4,'DESCTOS','LBR',0,'C');
-	$pdf->Cell(26,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
+	$pdf->SetY(73.7);
+	if(count($_POST[dvalorAlumbrado])>0)
+	{
+		$pdf->Cell(15,4,'A'.utf8_decode('Ñ').'O','BR',0,'C');
+		$pdf->Cell(12,4,'TASA','LBR',0,'C');
+		$pdf->Cell(22,4,'CAPITAL','LBR',0,'C');
+		$pdf->Cell(22,4,'INTERESES','LBR',0,'C');
+		$pdf->Cell(22,4,'SOBRETASA','LBR',0,'C');
+		$pdf->Cell(22,4,'INT/SOBRET','LBR',0,'C');
+		$pdf->Cell(20,4,'BOMBEROS','LBR',0,'C');
+		$pdf->Cell(22,4,'ALUMBRADO','LBR',0,'C');
+		$pdf->Cell(20,4,'DESCTOS','LBR',0,'C');
+		$pdf->Cell(22,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
+	}
+	else
+	{
+		$pdf->Cell(25,4,'AVALUO','BR',0,'C');
+		$pdf->Cell(10,4,'A'.utf8_decode('Ñ').'O','LBR',0,'C');
+		$pdf->Cell(10,4,'TASA','LBR',0,'C');
+		$pdf->Cell(22,4,'CAPITAL','LBR',0,'C');
+		$pdf->Cell(22,4,'INTERESES','LBR',0,'C');
+		$pdf->Cell(22,4,'SOBRETASA','LBR',0,'C');
+		$pdf->Cell(20,4,'INT/SOBRET','LBR',0,'C');
+		$pdf->Cell(22,4,'BOMBEROS','LBR',0,'C');
+		$pdf->Cell(20,4,'DESCTOS','LBR',0,'C');
+		$pdf->Cell(26,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
+	}
+	
+	
 
 	$pdf->SetY(77.7);
 	for($x=0;$x<count($_POST[dselvigencias]);$x++)
-	 {	
+	{	
 	 	$cont=0;
-	 while($cont<count($_POST[dvigencias]))
-	{
-	if($_POST[dvigencias][$cont]==$_POST[dselvigencias][$x])
-	 {
-		 $interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
-	$pdf->Cell(25,4,''.number_format($_POST[dvaloravaluo][$cont],2),'BR',0,'C');
-	$pdf->Cell(10,4,''.$_POST[dvigencias][$cont],'LBR',0,'C');
-	$pdf->Cell(10,4,''.$_POST[dtasavig][$cont].' xmil','LBR',0,'C');
-	$pdf->Cell(22,4,''.number_format($_POST[dpredial][$cont],2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format($_POST[dimpuesto2][$cont],2),'LBR',0,'R');
-	$pdf->Cell(20,4,''.number_format($_POST[dinteres2][$cont],2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format($_POST[dimpuesto1][$cont],2),'LBR',0,'R');
-	$pdf->Cell(20,4,''.number_format($_POST[ddescuentos][$cont],2),'LBR',0,'R');
-	$pdf->Cell(26,4,''.number_format($_POST[dhavaluos][$x],2),'LB',1,'R');
-	 }
-	   	$cont=$cont +1;
-	 }
+	 	while($cont<count($_POST[dvigencias]))
+		{
+			if($_POST[dvigencias][$cont]==$_POST[dselvigencias][$x])
+	 		{
+				if(count($_POST[dvalorAlumbrado])>0)
+				{
+					$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
+					$pdf->Cell(15,4,''.$_POST[dvigencias][$cont],'BR',0,'C');
+				    $pdf->Cell(12,4,''.$_POST[dtasavig][$cont].' xmil','LBR',0,'C');
+				    $pdf->Cell(22,4,''.number_format($_POST[dpredial][$cont],2),'LBR',0,'C');
+				    $pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format($_POST[dimpuesto2][$cont],2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format($_POST[dinteres2][$cont],2),'LBR',0,'R');
+				    $pdf->Cell(20,4,''.number_format($_POST[dimpuesto1][$cont],2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format($_POST[dvalorAlumbrado][$cont],2),'LBR',0,'R');
+				    $pdf->Cell(20,4,''.number_format($_POST[ddescuentos][$cont],2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format($_POST[dhavaluos][$x],2),'LB',1,'R');
+				}
+				else
+				{
+					$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
+				    $pdf->Cell(25,4,''.number_format($_POST[dvaloravaluo][$cont],2),'BR',0,'C');
+					$pdf->Cell(10,4,''.$_POST[dvigencias][$cont],'LBR',0,'C');
+					$pdf->Cell(10,4,''.$_POST[dtasavig][$cont].' xmil','LBR',0,'C');
+					$pdf->Cell(22,4,''.number_format($_POST[dpredial][$cont],2),'LBR',0,'R');
+					$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
+					$pdf->Cell(22,4,''.number_format($_POST[dimpuesto2][$cont],2),'LBR',0,'R');
+					$pdf->Cell(20,4,''.number_format($_POST[dinteres2][$cont],2),'LBR',0,'R');
+					$pdf->Cell(22,4,''.number_format($_POST[dimpuesto1][$cont],2),'LBR',0,'R');
+					$pdf->Cell(20,4,''.number_format($_POST[ddescuentos][$cont],2),'LBR',0,'R');
+					$pdf->Cell(26,4,''.number_format($_POST[dhavaluos][$x],2),'LB',1,'R');
+				}
+	 		}
+	   		$cont=$cont +1;
+	 	}
 	}
 	 	$cont=0;
 while($cont<(6-count($_POST[dselvigencias])))
  {
-	 $pdf->Cell(25,4,'','BR',0,'C');
-	$pdf->Cell(10,4,'','LBR',0,'C');
-	$pdf->Cell(10,4,'','LBR',0,'C');
-	$pdf->Cell(22,4,'','LBR',0,'C');
-	$pdf->Cell(22,4,'','LBR',0,'C');
-	$pdf->Cell(22,4,'','LBR',0,'C');
-	$pdf->Cell(20,4,'','LBR',0,'C');
-	$pdf->Cell(22,4,'','LBR',0,'C');
-	$pdf->Cell(20,4,'','LBR',0,'C');
-	$pdf->Cell(26,4,'','LB',1,'C');	 
+	if(count($_POST[dvalorAlumbrado])>0)
+	{
+		$pdf->Cell(15,4,'','BR',0,'C');
+		$pdf->Cell(12,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(20,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(20,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LB',1,'C');	 
+	}
+	else
+	{
+		$pdf->Cell(25,4,'','BR',0,'C');
+		$pdf->Cell(10,4,'','LBR',0,'C');
+		$pdf->Cell(10,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(20,4,'','LBR',0,'C');
+		$pdf->Cell(22,4,'','LBR',0,'C');
+		$pdf->Cell(20,4,'','LBR',0,'C');
+		$pdf->Cell(26,4,'','LB',1,'C');
+	}
 		   	$cont=$cont +1;
  }
 			

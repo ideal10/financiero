@@ -137,12 +137,23 @@
 						$_POST[recibovalor]=$row[1];
 					 	$_POST[ingresos]=$row[0];	 
 					}
+					$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND descripcion_valor='$vigusu'";
+					$res=mysql_query($sqlr,$linkbd);
+					while ($row =mysql_fetch_row($res)) 
+					{
+						$_POST[cobroAlumbrado]=$row[2];
+						$_POST[alumbradovalor]=$row[1];
+					 	$_POST[ingresosAlumbrado]=$row[0];	 
+					}
  					$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='BASE_PREDIAL' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)){$_POST[basepredial]=$row[0];}
 					$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='BASE_PREDIALAMB' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)){$_POST[basepredialamb]=$row[0];}	
+					$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='DESCUENTO_CON_DEUDA' ";
+					$res=mysql_query($sqlr,$linkbd);
+					while ($row =mysql_fetch_row($res)){$_POST[descuentoConDeuda]=$row[0];}	
  					$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='NORMA_PREDIAL' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)){$_POST[aplicapredial]=$row[0];}
@@ -238,7 +249,43 @@
                     <td style="width:9%;">
                     	<input name="recibovalor" type="text" value="<?php echo $_POST[recibovalor];?>">
                     </td>
-    			</tr>  
+					<td style="width:10%;" class="saludo1">Ingreso Alumbrado:</td>
+					<td colspan="1">
+						<select name="ingresosAlumbrado" id="ingresosAlumbrado" style="width:100%;">
+				  			<option value="-1">Seleccione ....</option>
+							<?php
+								$sqlr="SELECT * FROM tesoingresos WHERE estado='S' ORDER BY codigo";
+		 						$resp = mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($resp)) 
+								{
+									if("$row[0]"==$_POST[ingresosAlumbrado])
+			 						{
+				 						echo "<option value='$row[0]' SELECTED>$row[0] $row[1]</option>";
+				 						$_POST[ingresosAlumbrado]=$row[0];
+				 					}
+									else{echo "<option value='$row[0]'>$row[0] $row[1]</option>";}
+			     				}   
+							?>
+		  				</select>
+					</td>
+    			</tr>
+				<tr>
+					<td style="width:10%;" class="saludo1">Aplicar Cobro Alumbrado Publico:</td>
+    				<td style="width:13%;">
+                    	<select name="cobroAlumbrado" style="width:80%;">
+       		  				<option value="">Seleccione ...</option>
+			  				<option value="S" <?php if($_POST[cobroAlumbrado]=='S') echo "SELECTED"?>>Aplicar (S)</option>
+			  				<option value="N" <?php if($_POST[cobroAlumbrado]=='N') echo "SELECTED"?>>No Aplicar (N)</option>
+       					</select>
+       				</td>
+	  				<td style="width:10%;" class="saludo1">Valor Cobro Alumbrado Publico:</td>
+                    <td style="width:9%;">
+                    	<input name="alumbradovalor" type="text" value="<?php echo $_POST[alumbradovalor];?>">
+                    </td>
+					<td>
+						<p>Valor por mil sobre el avaluo</p>
+					</td>
+				</tr>
 				<tr>                	
 					<td style="width:10%;" class="saludo1">Cuenta Traslado Bancarios:</td>
           			<td style="width:13%;">
@@ -264,6 +311,14 @@
                             <option value="">Seleccione ...</option>
                             <option value="1" <?php if($_POST[basepredialamb]=='1') echo "SELECTED"?>>Base Avaluo Predio</option>
                              <option value="2" <?php if($_POST[basepredialamb]=='2') echo "SELECTED"?>>Base Predial</option>
+                        </select>
+                    </td>
+					<td style="width:10%;" class="saludo1">Descuento con deuda de vigencias anteriores? :</td>
+                    <td style="width:9%;">
+                        <select name="descuentoConDeuda" >
+                            <option value="">Seleccione ...</option>
+                            <option value="S" <?php if($_POST[descuentoConDeuda]=='S') echo "SELECTED"?>>Si tiene descuento</option>
+                             <option value="N" <?php if($_POST[descuentoConDeuda]=='N') echo "SELECTED"?>>No tiene descuento</option>
                         </select>
                     </td>
 				</tr>
@@ -508,6 +563,10 @@
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[basepredialamb]."','','Base para impuestos predial','BASE_PREDIALAMB','','BASE COBRO IMPUESTOS PREDIAL AMBIENTAL')";
 						mysql_query($sqlr,$linkbd);
+						$sqlr="delete from dominios where nombre_dominio='DESCUENTO_CON_DEUDA' ";
+						mysql_query($sqlr,$linkbd);
+						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[descuentoConDeuda]."','','DESCUENTO CON DEUDA DE VIGENCIAS ANTERIORES','DESCUENTO_CON_DEUDA','','DESCUENTO_CON_DEUDA')";
+						mysql_query($sqlr,$linkbd);
 						$sqlr="delete from dominios where nombre_dominio='NORMA_PREDIAL' ";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[aplicapredial]."','','norma impuestos predial','NORMA_PREDIAL','','NORMATIVIDAD IMPUESTOS PREDIAL')";
@@ -515,6 +574,9 @@
 						$sqlr="delete from dominios where nombre_dominio='COBRO_RECIBOS' and descripcion_valor='$vigusu' ";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[ingresos]."','".$_POST[recibovalor]."','$vigusu','COBRO_RECIBOS','$_POST[cobrorecibo]','COBRO_RECIBOS')";
+						$sqlr="delete from dominios where nombre_dominio='COBRO_ALUMBRADO' and descripcion_valor='$vigusu' ";
+						mysql_query($sqlr,$linkbd);
+						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[ingresosAlumbrado]."','".$_POST[alumbradovalor]."','$vigusu','COBRO_ALUMBRADO','$_POST[cobroAlumbrado]','COBRO_ALUMBRADO')";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="delete from dominios where nombre_dominio='CUENTA_MILES' ";
 						mysql_query($sqlr,$linkbd);
