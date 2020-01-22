@@ -2,6 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
+require('funciones.inc');
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -9,7 +10,7 @@ date_default_timezone_set("America/Bogota");
 class PDF extends FPDF
 {
 
-//Cabecera de página
+//Cabecera de pï¿½gina
 function Header()
 {	
 $linkbd=conectar_bd();
@@ -48,7 +49,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(8);
     $this->Cell(50.1);
-    $this->Cell(149,20,'COMPROBANTE PAGO VIGENCIAS ANTERIORES',0,0,'C'); 
+    $this->Cell(149,20,'COMPROBANTE OTROS EGRESOS',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','I',10);
 	
@@ -85,7 +86,7 @@ while($row=mysql_fetch_row($res))
 			
 //************************	***********************************************************************************************************
 }
-//Pie de página
+//Pie de pï¿½gina
 function Footer()
 {
     $this->SetY(-15);
@@ -94,7 +95,7 @@ function Footer()
 }
 }
 
-//Creación del objeto de la clase heredada
+//Creaciï¿½n del objeto de la clase heredada
 //$pdf=new PDF('P','mm',array(210,140));
 $pdf=new PDF('P','mm','Letter'); 
 $pdf->AliasNbPages();
@@ -225,31 +226,37 @@ while($row=mysql_fetch_row($res))
   //$ppto=$row[0];
   $teso=$row[4];
  }
-
-
-$pdf->ln(32);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(50);	
-	$pdf->Cell(80,4,strtoupper($nalca),'T',1,'C');
-	$pdf->Cell(50);
-	$pdf->Cell(80,4,'ALCALDE '.strtoupper($rs),'',1,'C');
-
-$pdf->ln(29);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(50);
-	$pdf->Cell(80,4,''.strtoupper($teso),'T',1,'C');
-	$pdf->Cell(50);
-	$pdf->Cell(80,4,'JEFE TESORERIA','',1,'C');
-
-$pdf->ln(29);
-	$pdf->Cell(50);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(80,4,''.strtoupper($_POST[ntercero]).' CC/NIT '.$_POST[tercero],'T',1,'C');
-	$pdf->Cell(50);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(80,4,'BENEFICIARIO','',1,'C');
-
-
+ //FIRMAS PDF INICIO
+ $sqlr="select id_cargo,id_comprobante from pptofirmas TB1,pptotipo_comprobante TB2 where TB1.id_comprobante=TB2.id_tipo and TB2.tipo='P02' and TB1.vigencia='".$_POST[vigencia]."'";
+ $res=mysql_query($sqlr,$linkbd);
+ while($row=mysql_fetch_assoc($res))
+ {
+	 if($row["id_cargo"]=='0')
+	 {
+		 $_POST[ppto][]=utf8_decode(buscatercero($_POST[tercero]));
+		 $_POST[nomcargo][]='BENEFICIARIO';
+	 }
+	 else
+	 {
+		 $sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
+		 $res1=mysql_query($sqlr1,$linkbd);
+		 $row1=mysql_fetch_row($res1);
+		 $_POST[ppto][]=buscar_empleado($row1[0]);
+		 $_POST[nomcargo][]=$row1[1];
+	 }
+	 
+ }
+ for($x=0;$x<count($_POST[ppto]);$x++)
+ {
+	 $pdf->ln(25);
+	 $v=$pdf->gety();
+	 $pdf->setFont('times','B',10);
+	 $pdf->Line(50,$v,160,$v);
+	 $pdf->Cell(190,6,''.utf8_encode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
+	 $pdf->Cell(190,6,''.utf8_encode($_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+	 $pdf->SetFont('helvetica','',7);
+ }
+//FIN 
 	$pdf->SetFont('times','',10);
 		$pdf->cell(25);
 	$pdf->Cell(55,4,'',0,1,'L'); 
