@@ -22,7 +22,6 @@
     			parent.document.form2.codingreso.value =pref  ;	
 				parent.document.form2.ningreso.value =opc ;
 				parent.document.form2.bin.value =1 ;
-   		 		parent.document.form2.valorvl.focus();
 				parent.despliegamodal2("hidden");
 				parent.document.form2.submit();
 			} 
