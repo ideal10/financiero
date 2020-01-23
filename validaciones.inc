@@ -233,7 +233,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	$result=mysqli_query($linkbd,$queryPresupuesto);
 	while($row=mysqli_fetch_array($result)){@$presuDefinitivo+=$row[0];}
 	$ejecucionxcuenta[0]=$presuDefinitivo;
-	$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+	$querySalidaPresuDefi="SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE D.cuenta='$numCuenta' AND (D.vigencia=$vigenciai OR D.vigencia=$vigenciaf) AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigenciai OR C.vigencia=$vigenciaf)  AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 	$valCDP=0.0;
 	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
 	if(mysqli_num_rows($result)!=0)
