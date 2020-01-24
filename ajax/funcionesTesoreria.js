@@ -68,7 +68,11 @@ function guardarParametrosTesoreria(...args) {
 	arrayData['id'] = 1;
 	arrayData['estado'] = 'S';
 	for (const field of args[0])
-		arrayData[field] = $('#' + field).val() || '';
+		if (field == 'tmindustria') {
+			value = $('#' + field).val()
+			arrayData[field] = numeral(value).value() || '';
+		} else
+			arrayData[field] = $('#' + field).val() || '';
 
 	for (const parametro of args[1])
 	switch (parametro) {
@@ -92,6 +96,12 @@ function guardarParametrosTesoreria(...args) {
 			break;
 		case 'NORMA_PREDIAL':
 			arrayData[parametro] = $('#aplicapredial').val() || '';
+			break;
+		case 'DESCUENTO_CON_DEUDA':
+			arrayData[parametro] = $('#descuento_deuda').val() || '';
+			break;
+		case 'COBRO_ALUMBRADO':
+			arrayData[parametro] = [$('#ingresos_alumbrado').val() || '', $('#valor_alumbrado').val() || '', $('#cobro_alumbrado').val() || ''];
 			break;
 		}
 

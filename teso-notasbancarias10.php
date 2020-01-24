@@ -263,6 +263,11 @@ var arrayParametrosTeso = ['TESOPARAMETROS'];
 $(document).ready(function() {
     buscarParametrosTesoreria(arrayParametrosTeso, validarParametros);
     buscarParametrosNotas(llenarNotasParametros);
+
+    $("form[name='form2']").submit(function(e) {
+        e.preventDefault();
+        return false;
+    });
 });
 
 /**@abstract
@@ -390,7 +395,7 @@ var despliegamodal2 = function(_valor, _num) {
         switch (_num) {
             case '1':
                 document.getElementById('ventana2').src =
-                    "cuentasbancarias-ventana02.php?tipoc=D&obj04=cuenta_banca&obj02=ncuenta_banca";
+                    "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca";
                 break;
             case '2':
                 fecha = new Date();

@@ -1,84 +1,94 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <!--V 1.0 24/02/2015-->
 <?php
 	require "comun.inc";
 	require"funciones.inc";
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SieS</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script> 
-			function ponprefijo(var01,var02,var03,var04,var05)
-			{
-   				parent.document.form2.banco.value =var04;
-				parent.document.form2.nbanco.value =var01;
-				parent.document.form2.tpcta.value =var05;
-				//parent.document.form2.orden.focus();	
-				//parent.document.form2.orden.select();
-				//parent.document.form2.iva.focus();
-				parent.despliegamodal2("hidden");
-			} 
-		</script> 
-		<?php titlepag();?>
-	</head>
-	<body >
-  	<form action="" method="post" name="form2">
-    	<?php 
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=9" />
+    <title>:: SieS</title>
+    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js"></script>
+    <script>
+    function ponprefijo(var01, var02, var03, var04, var05, objeto01, objeto02, objeto03, objeto04) {
+        if (objeto01 != '') {
+            parent.document.getElementById('' + objeto01).value = var04;
+        } //banco
+        if (objeto02 != '') {
+            parent.document.getElementById('' + objeto02).value = var01;
+        } //nbanco
+        if (objeto03 != '') {
+            parent.document.getElementById('' + objeto03).value = var05;
+        } //tpcta
+        parent.despliegamodal2("hidden");
+    }
+    </script>
+    <?php titlepag();?>
+</head>
+
+<body>
+    <form action="" method="post" name="form2">
+        <?php
 			if($_POST[oculto]=="")
 			{
 				$_POST[numpos]=0;
 				$_POST[numres]=10;
 				$_POST[nummul]=0;
 				$_POST[tipo]=$_GET[tipoc];
+				$_POST[objeto]=$_GET[objeto];
+				$_POST[nobjeto]=$_GET[nobjeto];
+				$_POST[tcobjeto]=$_GET[tcobjeto];
 			}
 		?>
-		<table  class="inicio" style="width:99.4%;">
-  			<tr >
-    			<td class="titulos" colspan="2">:. Buscar Cuentas Bancarias</td>
-				<td style="width:7%" class="cerrar" ><a onClick="parent.despliegamodal2('hidden');" style="cursor:pointer;">Cerrar</a></td>
-			</tr>
-      		<tr >
-        		<td style="width:4.5cm" class="saludo1">:. N&deg; Documento, Nombre o Razón Social:
-                	<input name="nombre" id="nombre" type="search" style="width:60%" value="<?php echo $_POST[nombre]; ?>">
-                	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-              	</td>
-       		</tr>                       
-    	</table> 
-    	<input type="hidden" name="oculto" id="oculto" value="1">
+        <table class="inicio" style="width:99.4%;">
+            <tr>
+                <td class="titulos" colspan="2">:. Buscar Cuentas Bancarias</td>
+                <td style="width:7%" class="cerrar"><a onClick="parent.despliegamodal2('hidden');"
+                        style="cursor:pointer;">Cerrar</a></td>
+            </tr>
+            <tr>
+                <td style="width:4.5cm" class="saludo1">:. N&deg; Documento, Nombre o Razï¿½n Social:
+                    <input name="nombre" id="nombre" type="search" style="width:60%"
+                        value="<?php echo $_POST[nombre]; ?>">
+                    <input type="button" name="bboton" onClick="limbusquedas();"
+                        value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+                </td>
+            </tr>
+        </table>
+        <input type="hidden" name="oculto" id="oculto" value="1">
         <input type="hidden" name="tipo" value="<?php echo $_POST[tipo]?>">
-    	<input type="hidden" name="vigencia" value="<?php echo $_GET[vigencia]?>">
-        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-		<div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
-			<?php
+        <input type="hidden" name="vigencia" value="<?php echo $_GET[vigencia]?>">
+        <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>" />
+        <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>" />
+        <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>" />
+        <div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
+            <?php
 				$crit1="";
 				if ($_POST[nombre]!=""){$crit1="AND concat_ws(' ', TB2.tercero, TB1.razonsocial) LIKE '%$_POST[nombre]%'";}
 				if($_POST[tipo]=="C")
 				{
-					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentas TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";
+					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentas TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1 ORDER BY TB3.cuenta,TB1.cedulanit LIMIT $_POST[numpos],$_POST[numres]";
+					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1 ORDER BY TB3.cuenta,TB1.cedulanit LIMIT $_POST[numpos],$_POST[numres]";
 				}
 				else
 				{
-					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentas TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1";
+					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentas TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1 ORDER BY TB3.cuenta,TB1.cedulanit LIMIT $_POST[numpos],$_POST[numres]";
+					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1 ORDER BY TB3.cuenta,TB1.cedulanit LIMIT $_POST[numpos],$_POST[numres]";
 				}
 				$resp = mysql_query($sqlr,$linkbd);
 				$con=1;
@@ -88,7 +98,7 @@
 					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
 				}
-				else 
+				else
 				{
 					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
@@ -120,16 +130,16 @@
 				<tr><td colspan='7'>Cuentas Bancarias Encontrados: $_POST[numtop]</td></tr>
 				<tr>
 					<td class='titulos2'>Item</td>
-					<td class='titulos2'>Razón Social</td>
+					<td class='titulos2'>Razï¿½n Social</td>
 					<td class='titulos2'>Cuenta</td>
 					<td class='titulos2'>Cuenta Contable</td>
 					<td class='titulos2'>Cuenta Bancaria</td>
 					<td class='titulos2'>Tipo Cuenta</td>
-				</tr>";	
+				</tr>";
 				$iter='saludo1a';
 				$iter2='saludo2';
-				while ($row =mysql_fetch_row($resp)) 
-				{	
+				while ($row =mysql_fetch_row($resp))
+				{
 					$con2=$con+ $_POST[numpos];
 					if($_POST[tipo]=="C")
 					{
@@ -140,10 +150,12 @@
 						else {$varcol='resaltar01';}
 					}
 					else{$varcol=$iter;}
-					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]', '$row[3]','$row[4]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+                    $razonsocial=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[0]);
+					$nomcuenta=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[1]);
+					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]', '$row[3]','$row[4]','$_POST[objeto]','$_POST[nobjeto]','$_POST[tcobjeto]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 					<td>$con2 $colval </td>
-					 	<td>$row[0]</td>
-					 	<td>$row[1]</td>
+					 	<td>$razonsocial</td>
+					 	<td>$nomcuenta</td>
 					 	<td>$row[2]</td>
 					 	<td>$row[3]</td>
 					 	<td>$row[4]</td>
@@ -184,8 +196,9 @@
 							</tr>
 						</table>";
 ?>
-</div>
-<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
-</form>
+        </div>
+        <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+    </form>
 </body>
+
 </html>

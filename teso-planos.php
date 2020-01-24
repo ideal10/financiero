@@ -1,16 +1,16 @@
-<?php //V 1000 12/12/16 ?> 
+<?php //V 1000 12/12/16 ?>
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$status = "";
 	if(isset($_POST["enviar"])) // obtenemos los datos del archivo
-	{	
+	{
 		$tamano = $_FILES["archivo"]['size'];
 		$tipo = $_FILES["archivo"]['type'];
 		$archivo = $_FILES["archivo"]['name'];
@@ -22,8 +22,8 @@
 			unset($_POST[ref2]);
 			unset($_POST[egresos]);
 			$destino = "files/".$archivo;
-			if (copy($_FILES['archivo']['tmp_name'],$destino)) 
-			{	
+			if (copy($_FILES['archivo']['tmp_name'],$destino))
+			{
 				$file = fopen($destino, "r") or exit("Unable to open file!");//leer archivo linea por linea
 				$i=0;
 				while(!feof($file))
@@ -77,122 +77,137 @@
 									$_POST[valtot]=(integer)substr($linea,11,16);
 									break;
 					}
-					
+
 				}
 				fclose($file);
-			} 
+			}
 			else {$status = "Error al subir el archivo";}
 		}
 		else {$status = "Error al subir archivo";}
 	}
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID- Tesoreria</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
-		<script>
-			function despliegamodal2(_valor,_num)
-			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else 
-				{
-					switch(_num)
-					{
-						case '1':	document.getElementById('ventana2').src="cuentasbancarias-ventana03.php?tipoc=D";break;
-					}
-				}
-			}
-			function validar()
-			{
-				//document.form2.nbanco.value='BANCOLOMBIA';
-				//document.form2.banco.value='';
-				//document.form2.tpcta.value='';
-				document.form2.convenio.value='';
-				document.form2.numreg.value='';
-				document.form2.fecarc.value='';
-				document.form2.valtot.value='';
-				document.form2.oculto.value=5;
-				document.form2.submit();
-			}
-			function guardar()
-			{
-				if (document.form2.fecha.value!='' && document.form2.banco.value!='')
-  				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
- 				else
-				{
-  					despliegamodalm('visible','2','Faltan datos para completar el registro');
-  					document.form2.fecha.focus();
-  					document.form2.fecha.select();
- 	 			}
-			}
-			function pdf()
-			{
-				document.form2.action="teso-pdfrecaja.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-			function funcionmensaje()
-			{
-				document.location.href = "teso-planos.php";
-			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":	document.form2.oculto.value=2;
-								document.form2.submit();
-								break;
-				}
-			}
-		</script>
-		<?php titlepag();?>
-	</head>
-	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-planos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/buscad.png" title="Buscar" class="mgbt" onClick="#'"/><img src="imagenes/nv.png" title="Nueva Ventana"class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/></td>
-			</tr>		  
-		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=9" />
+    <title>:: SPID- Tesoreria</title>
+    <link href="css/css2.css" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/calendario.js"></script>
+    <script>
+    function despliegamodal2(_valor, _num) {
+        document.getElementById("bgventanamodal2").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventana2').src = "";
+        } else {
+            switch (_num) {
+                case '1':
+                    document.getElementById('ventana2').src =
+                        "cuentasbancarias-ventana03.php?tipoc=D&objeto=banco&nobjeto=nbanco&tcobjeto=tpcta";
+                    break;
+            }
+        }
+    }
+
+    function validar() {
+        //document.form2.nbanco.value='BANCOLOMBIA';
+        //document.form2.banco.value='';
+        //document.form2.tpcta.value='';
+        document.form2.convenio.value = '';
+        document.form2.numreg.value = '';
+        document.form2.fecarc.value = '';
+        document.form2.valtot.value = '';
+        document.form2.oculto.value = 5;
+        document.form2.submit();
+    }
+
+    function guardar() {
+        if (document.form2.fecha.value != '' && document.form2.banco.value != '') {
+            despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+        } else {
+            despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
+            document.form2.fecha.focus();
+            document.form2.fecha.select();
+        }
+    }
+
+    function pdf() {
+        document.form2.action = "teso-pdfrecaja.php";
+        document.form2.target = "_BLANK";
+        document.form2.submit();
+        document.form2.action = "";
+        document.form2.target = "";
+    }
+
+    function despliegamodalm(_valor, _tip, mensa, pregunta) {
+        document.getElementById("bgventanamodalm").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventanam').src = "";
+        } else {
+            switch (_tip) {
+                case "1":
+                    document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                    break;
+                case "2":
+                    document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                    break;
+                case "3":
+                    document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                    break;
+                case "4":
+                    document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" +
+                        pregunta;
+                    break;
+            }
+        }
+    }
+
+    function funcionmensaje() {
+        document.location.href = "teso-planos.php";
+    }
+
+    function respuestaconsulta(pregunta) {
+        switch (pregunta) {
+            case "1":
+                document.form2.oculto.value = 2;
+                document.form2.submit();
+                break;
+        }
+    }
+    </script>
+    <?php titlepag();?>
+</head>
+
+<body>
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+    <table>
+        <tr>
+            <script>
+            barra_imagenes("teso");
+            </script><?php cuadro_titulos();?>
+        </tr>
+        <tr><?php menu_desplegable("teso");?></tr>
+        <tr>
+            <td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo"
+                    onClick="location.href='teso-planos.php'" class="mgbt" /><img src="imagenes/guarda.png"
+                    title="Guardar" onClick="guardar()" class="mgbt" /><img src="imagenes/buscad.png" title="Buscar"
+                    class="mgbt" onClick="#'" /><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt"
+                    onClick="<?php echo paginasnuevas("teso");?>" /></td>
+        </tr>
+    </table>
+    <div id="bgventanamodalm" class="bgventanamodalm">
+        <div id="ventanamodalm" class="ventanamodalm">
+            <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0
+                style=" width:700px; height:130px; top:200; overflow:hidden;">
+            </IFRAME>
         </div>
-		<?php
+    </div>
+    <?php
 			if($_POST[oculto]=='')
 			{
 				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
@@ -204,33 +219,46 @@
 				$_POST[modlec]=='1';
 			}
 		?>
- 		<form name="form2" method="post" action="" enctype="multipart/form-data"> 
-    		<table class="inicio" style="width:99.7%;">
-      			<tr >
-        			<td class="titulos" colspan="7">Base Recaudo Bancos</td>
-                    <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
-      			</tr>
-      			<tr>
-        			<td class="saludo1" style="width:2cm;">No Recaudo:</td>
-        			<td style="width:20%;">
-                        <input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
-                   	</td>
-	  				<td class="saludo1" style="width:2.5cm;">Fecha: </td>
-        			<td style="width:18%;"><input type="text" name="fecha" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;"/>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"></a></td>
-        			<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
-		  			<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" style="width:100%;" readonly></td>
-          			<td rowspan="6" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>        
-        		</tr>
-      			<tr>
-        			<td class="saludo1" style="width:2.5cm;">Modo de Lectura:</td>
-                    <td>
-						<select id="modlec" name="modlec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;">
-         					<option value="1" <?php if($_POST[modlec]=='1') echo "SELECTED"; ?>>Archivo Plano</option>
-          					<option value="2" <?php if($_POST[modlec]=='2') echo "SELECTED"; ?>><?php echo utf8_decode('Código de Barras') ?></option>
-        				</select>
-					</td>
-					<?php
+    <form name="form2" method="post" action="" enctype="multipart/form-data">
+        <table class="inicio" style="width:99.7%;">
+            <tr>
+                <td class="titulos" colspan="7">Base Recaudo Bancos</td>
+                <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
+            </tr>
+            <tr>
+                <td class="saludo1" style="width:2cm;">No Recaudo:</td>
+                <td style="width:20%;">
+                    <input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>"
+                        onKeyUp="return tabular(event,this)" style="width:100%;" readonly />
+                </td>
+                <td class="saludo1" style="width:2.5cm;">Fecha: </td>
+                <td style="width:18%;"><input type="text" name="fecha" value="<?php echo $_POST[fecha]?>" maxlength="10"
+                        onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
+                        id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
+                        style="width:80%;" />&nbsp;<a onClick="displayCalendarFor('fc_1198971545');"
+                        title="Calendario"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"></a>
+                </td>
+                <td class="saludo1" style="width:2.5cm;">Vigencia:</td>
+                <td style="width:12%;"><input type="text" id="vigencia" name="vigencia"
+                        onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
+                        value="<?php echo $_POST[vigencia]?>"
+                        onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();"
+                        style="width:100%;" readonly></td>
+                <td rowspan="6" colspan="2"
+                    style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;">
+                </td>
+            </tr>
+            <tr>
+                <td class="saludo1" style="width:2.5cm;">Modo de Lectura:</td>
+                <td>
+                    <select id="modlec" name="modlec" onKeyUp="return tabular(event,this)" onChange="validar()"
+                        style="width:80%;">
+                        <option value="1" <?php if($_POST[modlec]=='1') echo "SELECTED"; ?>>Archivo Plano</option>
+                        <option value="2" <?php if($_POST[modlec]=='2') echo "SELECTED"; ?>>
+                            <?php echo utf8_decode('Código de Barras') ?></option>
+                    </select>
+                </td>
+                <?php
 					if($_POST[modlec]!='2')
 					{
 						echo'<td class="saludo1">Recaudado en:</td>
@@ -257,38 +285,43 @@
 						</td>';
 					}
 					?>
-               	</tr>
-				<tr>
-					<td class='saludo1'>Tipo:</td>
-                    <td>
-						<input type='text' id='tpcta' name='tpcta' value='<?php echo $_POST[tpcta]; ?>' style='width:100%;' readonly>
-                   	</td>
-					<td class='saludo1'>Convenio:</td>
-                    <td>
-						<input type='text' id='convenio' name='convenio' value='<?php echo $_POST[convenio]; ?>' style='width:100%;' readonly>
-                   	</td>
-					<td class='saludo1'>No. Registros:</td>
-                    <td>
-						<input type='text' id='numreg' name='numreg' value='<?php echo $_POST[numreg]; ?>' style='width:100%; text-align:center;' readonly>
-                   	</td>
-				</tr>
-				<tr>
-                	<td class="saludo1">Fecha Archivo:</td>
-                    <td>
-						<input type="text" name="fecarc" value="<?php echo $_POST[fecarc] ?>" style="width:100%;" readonly>
-					</td>
-                	<td class="saludo1">Valor Total:</td>
-                    <td>
-						<input type="text" name="valtot" value="<?php echo $_POST[valtot];?>" style="width:100%; text-align:right;" readonly>
-					</td>
-				</tr>
-	  			<tr>
-                	<td class="saludo1">Concepto:</td>
-                    <td colspan="5">
-						<input type="text" name="concepto" value="<?php echo $_POST[concepto];?>" onKeyUp="return tabular(event,this)" style="width:100%;">
-					</td>
-	  			</tr>
-				<?php
+            </tr>
+            <tr>
+                <td class='saludo1'>Tipo:</td>
+                <td>
+                    <input type='text' id='tpcta' name='tpcta' value='<?php echo $_POST[tpcta]; ?>' style='width:100%;'
+                        readonly>
+                </td>
+                <td class='saludo1'>Convenio:</td>
+                <td>
+                    <input type='text' id='convenio' name='convenio' value='<?php echo $_POST[convenio]; ?>'
+                        style='width:100%;' readonly>
+                </td>
+                <td class='saludo1'>No. Registros:</td>
+                <td>
+                    <input type='text' id='numreg' name='numreg' value='<?php echo $_POST[numreg]; ?>'
+                        style='width:100%; text-align:center;' readonly>
+                </td>
+            </tr>
+            <tr>
+                <td class="saludo1">Fecha Archivo:</td>
+                <td>
+                    <input type="text" name="fecarc" value="<?php echo $_POST[fecarc] ?>" style="width:100%;" readonly>
+                </td>
+                <td class="saludo1">Valor Total:</td>
+                <td>
+                    <input type="text" name="valtot" value="<?php echo $_POST[valtot];?>"
+                        style="width:100%; text-align:right;" readonly>
+                </td>
+            </tr>
+            <tr>
+                <td class="saludo1">Concepto:</td>
+                <td colspan="5">
+                    <input type="text" name="concepto" value="<?php echo $_POST[concepto];?>"
+                        onKeyUp="return tabular(event,this)" style="width:100%;">
+                </td>
+            </tr>
+            <?php
 				if($_POST[modlec]!='2'){
 					echo'<tr>
 						<td class="saludo1">Archivo:</td>
@@ -310,40 +343,42 @@
 					</tr>';
 				}
 				?>
-      		</table>
-            <input type="hidden" name="oculto" id="oculto" value="1"/>
-			<input type="hidden" name="trec" value="<?php echo $_POST[trec]?>"/>
-	    	<input type="hidden" name="agregadet" value="0"/>
-            <input type="hidden" name="fecharc" value="<?php echo $_POST[fecharc];?>"/>
-     		<div class="subpantallac7"  style="height:54%; width:99.6%; overflow-x:hidden;" id="divdet">
-	   			<table class="inicio">
-	   	  			<tr><td colspan="10" class="titulos">Detalle Recaudos</td></tr>                  
-					<tr>
-                    	<td class="titulos2" style="width:5%;">No.</td>
-                        <td class="titulos2">Fecha</td>
-                        <td class="titulos2">Nit</td>
-                        <td class="titulos2">Nombre Pagador</td>
-                        <td class="titulos2">Cod. Catastral</td>
-                        <td class="titulos2" style="width:8%">No Liquidaci&oacute;n</td>
-                        <td class="titulos2" style="width:8%">Valor Liquidaci&oacute;n</td>
-                        <td class="titulos2" style="width:8%">No Egreso</td>
-                        <td class="titulos2" style="width:10%;">Valor Recaudado</td>
-                        <td class="titulos2" style="width:5%;">Estado</td>
-                        
-                  	</tr>
-					<?php
+        </table>
+        <input type="hidden" name="oculto" id="oculto" value="1" />
+        <input type="hidden" name="trec" value="<?php echo $_POST[trec]?>" />
+        <input type="hidden" name="agregadet" value="0" />
+        <input type="hidden" name="fecharc" value="<?php echo $_POST[fecharc];?>" />
+        <div class="subpantallac7" style="height:54%; width:99.6%; overflow-x:hidden;" id="divdet">
+            <table class="inicio">
+                <tr>
+                    <td colspan="10" class="titulos">Detalle Recaudos</td>
+                </tr>
+                <tr>
+                    <td class="titulos2" style="width:5%;">No.</td>
+                    <td class="titulos2">Fecha</td>
+                    <td class="titulos2">Nit</td>
+                    <td class="titulos2">Nombre Pagador</td>
+                    <td class="titulos2">Cod. Catastral</td>
+                    <td class="titulos2" style="width:8%">No Liquidaci&oacute;n</td>
+                    <td class="titulos2" style="width:8%">Valor Liquidaci&oacute;n</td>
+                    <td class="titulos2" style="width:8%">No Egreso</td>
+                    <td class="titulos2" style="width:10%;">Valor Recaudado</td>
+                    <td class="titulos2" style="width:5%;">Estado</td>
+
+                </tr>
+                <?php
 		  				$_POST[totalc]=0;
 						$co="saludo1a";
 		  				$co2="saludo2";
 		 				for ($x=0;$x<count($_POST[codliq]);$x++)
-		 				{	
+		 				{
 							$semaf=0;
 							if($_POST[egresos][$x]!=''){$egresn=$_POST[egresos][$x];$semaf++;}
 							else {$egresn="--";}
 							if($_POST[valliq][$x]<>$_POST[valrec][$x]){$semaf++;}
 							if($semaf==0){$imgsem="src='imagenes/sema_verdeON.jpg' title='OK'";}
 							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Error'";}
-							
+
 		 					echo "
 							<input type='hidden' name='tpreg[]' value='".$_POST[tpreg][$x]."'>
 							<input type='hidden' name='nitpag[]' value='".$_POST[nitpag][$x]."'>
@@ -386,10 +421,10 @@
 							<td>Son:</td>
 							<td colspan='9'>$_POST[letras]</td>
 						</tr>";
-					?> 							
-	   			</table>
-         	</div>
-	  		<?php
+					?>
+            </table>
+        </div>
+        <?php
 				if($_POST[oculto]=='2')
 				{
 					if($_POST[valtot]==$_POST[totalc])
@@ -399,21 +434,22 @@
 						//GUARDAR RECAUDO MAESTRO
 						$consec=selconsecutivo('tesoplanos','numero');
 						$sqlp="INSERT INTO tesoplanos (numero,fecha,vigencia,convenio,cuenta,banco,concepto,registros,fecarc,total,modlec,estado) values('$_POST[idcomp]','$fechaf','$_POST[vigencia]','$_POST[convenio]','$_POST[banco]','$_POST[nbanco]','$_POST[concepto]','$_POST[numreg]', '$_POST[fecarc]','$_POST[valtot]','$_POST[modlec]','N')";
-						mysql_query($sqlp,$linkbd);  
-						//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
+						mysql_query($sqlp,$linkbd);
+						//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******
 						for($x=0;$x<count($_POST[codliq]);$x++)
 						{
 							if(($_POST[egresos][$x]=='') && ($_POST[valliq][$x]==$_POST[valrec][$x]))
 							{
-								$maxid=selconsecutivo('tesoplanos_det','id');
+							
+	$maxid=selconsecutivo('tesoplanos_det','id');
 								$valdet=(float) $_POST[valrec][$x];
-								$sqlr="INSERT INTO tesoplanos_det (id,plano,registro,fecha,hora,tercero,liquidacion,ref2,valor) values('$maxid', '$_POST[idcomp]','".$_POST[tpreg][$x]."','$fechaf', '','".$_POST[nitpag][$x]."', '".$_POST[codliq][$x]."','".$_POST[ref2][$x]."','$valdet')";	  
+								$sqlr="INSERT INTO tesoplanos_det (id,plano,registro,fecha,hora,tercero,liquidacion,ref2,valor) values('$maxid', '$_POST[idcomp]','".$_POST[tpreg][$x]."','$fechaf', '','".$_POST[nitpag][$x]."', '".$_POST[codliq][$x]."','".$_POST[ref2][$x]."','$valdet')";
 								mysql_query($sqlr,$linkbd);
 								$sqlr="UPDATE tesoliquidapredial SET estado='P' WHERE idpredial='".$_POST[ref2][$x]."'";
 								mysql_query($sqlr,$linkbd);
 								$user=$_SESSION['nickusu'];
 								$conreca=selconsecutivo("tesoreciboscaja","id_recibos");
-								$sqlr="insert into tesoreciboscaja (id_recibos,id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('$conreca','0','$fechaf','$_POST[vigencia]','".$_POST[ref2][$x]."','banco','','$_POST[cobanco]', '".$_POST[valrec][$x]."', 'S','1','$_POST[concepto]','$user')";	  
+								$sqlr="insert into tesoreciboscaja (id_recibos,id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('$conreca','0','$fechaf','$_POST[vigencia]','".$_POST[ref2][$x]."','banco','','$_POST[cobanco]', '".$_POST[valrec][$x]."', 'S','1','$_POST[concepto]','$user')";
 								mysql_query($sqlr,$linkbd);
 								$sqlr="SELECT * FROM tesoliquidapredial_det WHERE idpredial='".$_POST[ref2][$x]."'";
 								$resq=mysql_query($sqlr,$linkbd);
@@ -421,23 +457,25 @@
 								{
 									$sqlr2="UPDATE tesoprediosavaluos SET pago='S' WHERE codigocatastral=(select codigocatastral FROM tesoliquidapredial WHERE idpredial='".$_POST[ref2][$x]."') AND vigencia='$rq[1]'";
 									mysql_query($sqlr2,$linkbd);
-									$sqlr3="INSERT into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values ('$conreca','01','$rq[11]' ,'S')";	  
+									$sqlr3="INSERT into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values ('$conreca','01','$rq[11]' ,'S')";
 		  							mysql_query($sqlr3,$linkbd);
 								}
 							}
 						 }
 						 echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-						//***** FIN DETALLE RECIBO DE CAJA ***************		
+						//***** FIN DETALLE RECIBO DE CAJA ***************
 					}
 					else {echo"<script>despliegamodalm('visible','2','Los Totales NO Coinciden');</script>";}
-   				}//**fin del oculto 
-			?>	
-			<div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-       	 	</div>	
-		</form>
-	</body>
+   				}//**fin del oculto
+			?>
+        <div id="bgventanamodal2">
+            <div id="ventanamodal2">
+                <IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
+                    style="left:500px; width:900px; height:500px; top:200;">
+                </IFRAME>
+            </div>
+        </div>
+    </form>
+</body>
+
 </html>

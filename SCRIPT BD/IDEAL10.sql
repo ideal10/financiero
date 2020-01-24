@@ -5,3 +5,6 @@ INSERT INTO `opciones` (`id_opcion`, `nom_opcion`, `ruta_opcion`, `niv_opcion`, 
 /*MODIFICACIONES TABLA*/
 /** OPCIÓN ACTOS ADMINISTRATIVOS CREAR*/
 ALTER TABLE `pptoacuerdos` ADD `tipo_acto_adm` INT(1) NOT NULL AFTER `tipo`;
+
+/** OPCIÓN PARAMETROS DE TESORERIA*/
+ALTER TABLE `tesoparametros` ADD `notabancariarp` VARCHAR(1) NOT NULL DEFAULT '' AFTER `cuentacajamenor`;

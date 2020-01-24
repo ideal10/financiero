@@ -43,9 +43,11 @@ class  TesoController{
 					case 'BASE_PREDIAL':
 					case 'BASE_PREDIALAMB':
 					case 'COBRO_RECIBOS':
+					case 'COBRO_ALUMBRADO':
 					case 'CUENTA_MILES':
 					case 'CUENTA_TRASLADO':
 					case 'DESC_INTERESES':
+					case 'DESCUENTO_CON_DEUDA':
 					case 'NORMA_PREDIAL':
 						$condiciones = [
 							'nombre_dominio' => $value
@@ -96,30 +98,53 @@ class  TesoController{
 					case 'BASE_PREDIAL':
 					case 'BASE_PREDIALAMB':
 					case 'CUENTA_TRASLADO':
+					case 'DESCUENTO_CON_DEUDA':
 					case 'NORMA_PREDIAL':
 						$condiciones = ['nombre_dominio' => $field];
-						$actualizacion = ['valor_inicial' => $value];
-						$almDominio = Dominios::where($condiciones)->update($actualizacion);
-						var_dump($almDominio);
+						$actualizacion = ['valor_inicial' => $value[0]];
+						if(count(Dominios::where($condiciones)->get())>0){
+							Dominios::where($condiciones)->update($actualizacion);
+						}else{
+							$almDominio = new Dominios();
+							$almDominio -> valor_inicial = $value;
+							$almDominio -> nombre_dominio = $field;
+							$almDominio -> save();
+						}
 						unset($datos[$field]);
 						break;
 					case 'CUENTA_MILES':
 						$condiciones = ['nombre_dominio' => $field];
 						$actualizacion = ['valor_inicial' => $value[0], 'descripcion_valor' => $value[1]];
-						$almDominio = Dominios::where($condiciones)->update($actualizacion);
-						var_dump($almDominio);
+						if(count(Dominios::where($condiciones)->get())>0){
+							Dominios::where($condiciones)->update($actualizacion);
+						}else{
+							$almDominio = new Dominios();
+							$almDominio -> valor_inicial = $value[0];
+							$almDominio -> descripcion_valor = $value[1];
+							$almDominio -> nombre_dominio = $field;
+							$almDominio -> save();
+						}
 						unset($datos[$field]);
 						break;
 					case 'COBRO_RECIBOS':
 					case 'DESC_INTERESES':
+					case 'COBRO_ALUMBRADO':
 						$condiciones = ['nombre_dominio' => $field];
 						$actualizacion = ['valor_inicial' => $value[0], 'valor_final' => $value[1], 'tipo' => $value[2]];
-						$almDominio = Dominios::where($condiciones)->update($actualizacion);
-						var_dump($almDominio);
+						if(count(Dominios::where($condiciones)->get())>0){
+							$almDominio = Dominios::where($condiciones)->orderBy('descripcion_valor','desc')->take(1);
+							$almDominio->update($actualizacion);
+						} else {
+							$almDominio = new Dominios();
+							$almDominio -> valor_inicial = $value[0];
+							$almDominio -> valor_final = $value[1];
+							$almDominio -> tipo = $value[2];
+							$almDominio -> nombre_dominio = $field;
+							$almDominio -> save();
+						}
 						unset($datos[$field]);
 						break;
 				}
-
 			}
 
 			$almTesoParametros = TesoParametros::find($datos['id']);
@@ -128,7 +153,7 @@ class  TesoController{
 				foreach ($datos as $field => $value)
 					$almTesoParametros -> $field = $datos[$field];
 
-			//$verifTesoParametros = $almTesoParametros->save();
+			$verifTesoParametros = $almTesoParametros->save();
 			if($verifTesoParametros == 1)
 				return 0;
 

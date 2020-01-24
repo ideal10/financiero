@@ -33,6 +33,8 @@ date_default_timezone_set("America/Bogota");
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
+    <script type="text/javascript" src="bootstrap/numeral/numeral.min.js"></script>
+    <script type="text/javascript" src="bootstrap/numeral/locales.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
     <?php titlepag(); ?>
 </head>
@@ -85,7 +87,7 @@ date_default_timezone_set("America/Bogota");
                                     <span class="pl-1 text-white">.: Parametrización Tesoreria</span>
                                 </div>
                             </div>
-                            <div class="form m-2">
+                            <div class="form m-1">
                                 <div class="form-inline mb-2">
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
                                         <label class="etiqueta-gb py-1">Tesorero</label>
@@ -379,6 +381,49 @@ date_default_timezone_set("America/Bogota");
                                             <option value="N">No Aplicar (N)</option>
                                         </select>
                                     </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Descuento en Vigencias Ant.</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="descuento_deuda" name="descuento_deuda">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Ingreso Alumbrado</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="ingresos_alumbrado"
+                                            name="ingresos_alumbrado">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-inline">
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Cobro Alumbrado Publico</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="cobro_alumbrado" name="cobro_alumbrado">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Valor Cobro Alumbrado Publico</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <input class="form-control w-100" type="text" id="valor_alumbrado"
+                                            name="valor_alumbrado">
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label>Valor por mil sobre el avaluo</label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -503,8 +548,8 @@ var arrayIdTeso = [
     'cuentacajamenor',
     'notabancariarp'
 ];
-var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL',
-    'COBRO_RECIBOS', 'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'TESOPARAMETROS'
+var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL', 'COBRO_RECIBOS',
+    'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'DESCUENTO_CON_DEUDA', 'COBRO_ALUMBRADO', 'TESOPARAMETROS'
 ];
 var cuentas = ['cuentatraslado', 'cuentamil', 'cuentacaja', 'cuentacajamenor', 'cuentapuente'];
 /**@abstract
@@ -512,7 +557,11 @@ var cuentas = ['cuentatraslado', 'cuentamil', 'cuentacaja', 'cuentacajamenor', '
  * Carga de parametros de tesoreria
  */
 $(document).ready(function() {
+    numeral.locale('es');
     buscarParametrosTesoreria(arrayParametrosTeso, llenarParametros);
+    $('#tmindustria').on('keyup', function(element) {
+        this.value = numeral(this.value).format('$0,0');
+    });
 });
 
 /**@abstract
@@ -521,56 +570,71 @@ $(document).ready(function() {
 var llenarParametros = function(datos) {
     if (Object.entries(datos).length !== 0) {
         for (const parametro in datos) {
-            switch (parametro) {
-                case 'TESOPARAMETROS':
-                    for (let i = 0; i < arrayIdTeso.length; i++)
-                        $('#' + arrayIdTeso[i]).val(datos[parametro][arrayIdTeso[i]]);
-                    break;
-                case 'TESOINGRESOS':
-                    var ingresos = datos[parametro];
-                    for (let i = 0; i < ingresos.length; i++) {
-                        let $option = $('<option />', {
-                            text: ingresos[i]['nombre'],
-                            value: ingresos[i]['codigo'],
-                        });
-                        $('#ingresos').append($option);
-                    }
-                    $('#ingresos').prepend($('<option />', {
-                        text: 'Seleccione',
-                        value: 0,
-                        selected: true
-                    }));
-                case 'BASE_PREDIAL':
-                    $('#basepredial').val(datos[parametro]['valor_inicial']);
-                    break
-                case 'BASE_PREDIALAMB':
-                    $('#basepredialamb').val(datos[parametro]['valor_inicial']);
-                    break;
-                case 'COBRO_RECIBOS':
-                    $('#ingresos').val(datos[parametro]['valor_inicial']);
-                    $('#recibovalor').val(datos[parametro]['valor_final']);
-                    $('#cobrorecibo').val(datos[parametro]['descripcion_valor']);
-                    break;
-                case 'CUENTA_MILES':
-                    $('#cuentamil').val(datos[parametro]['valor_inicial']);
-                    break;
-                case 'DESC_INTERESES':
-                    $('#vigmaxdescint').val(datos[parametro]['valor_inicial']);
-                    $('#porcdescint').val(datos[parametro]['valor_final']);
-                    $('#aplicadescint').val(datos[parametro]['descripcion_valor']);
-                    break;
-                case 'NORMA_PREDIAL':
-                    $('#aplicapredial').val(datos[parametro]['valor_inicial']);
-                    break;
-                default:
-                    break;
-            }
+            if (datos[parametro])
+                switch (parametro) {
+                    case 'TESOPARAMETROS':
+                        for (let i = 0; i < arrayIdTeso.length; i++)
+                            $('#' + arrayIdTeso[i]).val(datos[parametro][arrayIdTeso[i]]);
+                        break;
+                    case 'TESOINGRESOS':
+                        var ingresos = datos[parametro];
+                        for (let i = 0; i < ingresos.length; i++) {
+                            let $option = $('<option />', {
+                                text: ingresos[i]['nombre'],
+                                value: ingresos[i]['codigo'].zfill(2)
+                            });
+                            $('#ingresos').append($option);
+                        }
+                        $('#ingresos').prepend($('<option />', {
+                            text: 'Seleccione',
+                            value: 0,
+                            selected: true
+                        }));
+                    case 'BASE_PREDIAL':
+                        $('#basepredial').val(datos[parametro]['valor_inicial']);
+                        break
+                    case 'BASE_PREDIALAMB':
+                        $('#basepredialamb').val(datos[parametro]['valor_inicial']);
+                        break;
+                    case 'COBRO_RECIBOS':
+                        $('#ingresos').val(datos[parametro]['valor_inicial']);
+                        $('#recibovalor').val(datos[parametro]['valor_final']);
+                        $('#cobrorecibo').val(datos[parametro]['tipo']);
+                        break;
+                    case 'CUENTA_MILES':
+                        $('#cuentamil').val(datos[parametro]['valor_inicial']);
+                        break;
+                    case 'DESC_INTERESES':
+                        $('#vigmaxdescint').val(datos[parametro]['valor_inicial']);
+                        $('#porcdescint').val(datos[parametro]['valor_final']);
+                        $('#aplicadescint').val(datos[parametro]['tipo']);
+                        break;
+                    case 'NORMA_PREDIAL':
+                        $('#aplicapredial').val(datos[parametro]['valor_inicial']);
+                        break;
+                    case 'DESCUENTO_CON_DEUDA':
+                        $('#descuento_deuda').val(datos[parametro]['valor_inicial']);
+                        break;
+                    case 'COBRO_ALUMBRADO':
+                        $('#ingresos_alumbrado').val(datos[parametro]['valor_inicial']);
+                        $('#valor_alumbrado').val(datos[parametro]['valor_final']);
+                        $('#cobro_alumbrado').val(datos[parametro]['tipo']);
+                        break;
+                }
         }
         var cuentas_parametros = [];
         for (const cuenta of cuentas)
             cuentas_parametros[cuenta] = $('#' + cuenta).val();
         buscarCuentasTesoreria(cuentas_parametros, llenarCuentasParametros);
     }
+}
+
+Number.prototype.zfill = function(size) {
+    var numb = String(this);
+    while (numb.length < (size || 2)) {
+        numb = '0' + numb;
+    }
+    return numb;
 }
 
 /**@abstract
