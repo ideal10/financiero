@@ -676,7 +676,7 @@ $check3='checked';
 				{
 					$valorAlumbrado=round($r3[2]*($_POST[vcobroalumbrado]/1000),0);
 				}
-				$totalDeudaPotVigencia=$valorAlumbrado+$r3[11];
+				$totalDeudaPotVigencia=$r3[11];
 			//*************	
 			 echo "<tr>
 						 <td class='saludo1'><input name='dvigencias[]' value='".$r3[1]."' type='text' size='4' readonly></td>
