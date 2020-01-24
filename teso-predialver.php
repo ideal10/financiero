@@ -671,6 +671,7 @@ $check3='checked';
 								}
 				}
 				$valorAlumbrado=0;
+				$totalDeudaPotVigencia=0;
 				if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 				{
 					$valorAlumbrado=round($r3[2]*($_POST[vcobroalumbrado]/1000),0);
