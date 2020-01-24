@@ -677,7 +677,7 @@
 									$pdescuento=$_POST[descuento]/100; 
 									$diasd=0;
 									if($_POST[descuentoConDeuda]=='S')
-									{echo "hola";
+									{
 										$tdescuentos+=round(($predial)*$pdescuento,0);
 									}						
 									//$tdescuentos+=round(($predial)*$pdescuento,0);
