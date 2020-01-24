@@ -19,7 +19,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function guardar()
-			{alert(document.form2.cuentaPuente.value);
+			{
 				if (document.form2.fecha.value!='' && ((document.form2.modorec.value=='banco' && document.form2.banco.value!='') || (document.form2.modorec.value=='caja') || (document.form2.cuentaPuente.value!='')))
   				{
 					if (confirm("Esta Seguro de Guardar"))
