@@ -256,7 +256,7 @@ function respuestaconsulta(pregunta)
 			<a href="teso-buscapagoterceros-vigant.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" border="0" /></a> 
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>  
-			<a href="#" onClick="pdf()"> <img src="imagenes/print.png"  alt="Buscar" /></a>
+			
 		</td>
 	</tr>		  
 </table>

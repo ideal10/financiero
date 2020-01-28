@@ -210,7 +210,7 @@ document.form2.totdesc.value=sumardes;
 			<a href="teso-buscapazysalvo.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a> 
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a> 
-			<a href="#" <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?> > <img src="imagenes/print.png"  alt="Imprimir" title="Imprimir"/></a>
+			
 		</td>
 	</tr>		  
 </table>
