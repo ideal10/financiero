@@ -242,7 +242,7 @@ $vigencia=date(Y);
 <?php
 	  //*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 
-	$_POST[vigencia]=$_SESSION[vigencia]; 		
+	//$_POST[vigencia]=$_SESSION[vigencia]; 		
 	$linkbd=conectar_bd();
 	// $fec=date("d/m/Y");
 	$_POST[fecha]=$fec; 		 		  			 
@@ -258,6 +258,7 @@ $vigencia=date(Y);
 //		 $fec=$r[3];
 	 	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $r[3],$fec);
 		$fechaf=$fec[3]."/".$fec[2]."/".$fec[1];
+		$_POST[vigencia]=$fec[1];
 		 $_POST[fecha]=$fechaf; 		 		  			 
 		 $_POST[recibo]=$r[2];
 		 $_POST[codcat]=$r[1];
