@@ -629,14 +629,6 @@ var llenarParametros = function(datos) {
     }
 }
 
-Number.prototype.zfill = function(size) {
-    var numb = String(this);
-    while (numb.length < (size || 2)) {
-        numb = '0' + numb;
-    }
-    return numb;
-}
-
 /**@abstract
  * Función para llenar cuentas parametros tesoreria
  */

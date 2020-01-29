@@ -42,6 +42,8 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
+    <script type="text/javascript" src="bootstrap/numeral/numeral.min.js"></script>
+    <script type="text/javascript" src="bootstrap/numeral/locales.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
     <?php titlepag();?>
 </head>
@@ -61,7 +63,7 @@ date_default_timezone_set("America/Bogota");
                     <a href="teso-notasbancarias.php" class="mgbt">
                         <img src="imagenes/add.png" title="Nuevo" />
                     </a>
-                    <a href="#" onClick="guardarNotaBancaria()" class="mgbt">
+                    <a onClick="guardarNotaBancaria(arrayNotaBanca)" class="mgbt">
                         <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
                     <a class="mgbt">
@@ -94,7 +96,18 @@ date_default_timezone_set("America/Bogota");
                         </a>
                     </div>
                 </div>
-                <div class="form mb-1">
+                <div class="form-inline mb-2">
+                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                        <label class="etiqueta-gb py-1">Tipo de movimiento</label>
+                    </div>
+                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                        <select class="form-control w-100" id="tipo_mov" name="tipo_mov">
+                            <option value="201">Crear Nota</option>
+                            <option value="401">Reversar Nota</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form mb-1" id="form_201">
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">CCosto</label>
@@ -122,8 +135,7 @@ date_default_timezone_set("America/Bogota");
                         </div>
                         <div class="col-md-3-col-sm-3 col-3 px-1">
                             <div class="input-group">
-                                <input class="form-control" type="text" id="cuenta_banca" name="cuenta_banca"
-                                    value="<?php echo @$_POST['num_act']?>" readonly>
+                                <input class="form-control" type="text" id="cuenta_banca" name="cuenta_banca" readonly>
                                 <div class=" input-group-append">
                                     <button class="btn btn-primary" onClick="despliegamodal2('visible','1');">
                                         <i class="fas fa-search"></i>
@@ -136,10 +148,10 @@ date_default_timezone_set("America/Bogota");
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
                             <input class="form-control w-100" type="text" id="ncuenta_banca" name="ncuenta_banca"
-                                value="<?php echo @$_POST['desc_act']?>" disabled>
+                                disabled>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Fecha:</label>
+                            <label class="etiqueta-gb py-1">Fecha</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
                             <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>"
@@ -161,19 +173,33 @@ date_default_timezone_set("America/Bogota");
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Gasto bancario</label>
                         </div>
-                        <div class="col-md-6 col-sm-6 col-6 px-1">
-                            <select class="form-control w-100" id="gastobanca" name="gastobanca"></select>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <select class="form-control w-100" id="gasto_banca" name="gasto_banca"></select>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Valor nota</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <input class="form-control w-100 text-right" type="text" id="valor_nota">
                         </div>
                     </div>
+                    <div>
+                        <input type="text" id="tccuenta_banca" name="tccuenta_banca">
+                    </div>
                 </div>
+                <div class="form mb-1" id="form_401"></div>
             </div>
-            <div class="card" id="nav-rp">
+            <div class="card" id="nav_rp" hidden>
+
                 <nav class="nav nav-fill m-1">
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
-                            href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true">Agregar</a>
+                            href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true" hidden>Agregar</a>
+
                         <a class="nav-item nav-link btn-primary text-white" id="nav-view-tab" data-toggle="tab"
-                            href="#nav-view" role="tab" aria-controls="nav-view" aria-selected="false">Visualizar</a>
+                            href="#nav-view" role="tab" aria-controls="nav-view" aria-selected="false"
+                            hidden>Visualizar</a>
+
                     </div>
                 </nav>
                 <div class="tab-content" id="nav-tabContent">
@@ -185,7 +211,8 @@ date_default_timezone_set("America/Bogota");
                                 </div>
                                 <div class="col-md-2 col-sm-2 col-2 px-1">
                                     <div class="input-group">
-                                        <input class="form-control" type="text" id="rp" name="rp" readonly>
+                                        <input class="form-control" type="text" id="rp" name="rp" readonly
+                                            onblur="buscarDetallesRp(this.value, cargarDatosTabla)">
                                         <div class=" input-group-append">
                                             <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
                                                 <i class="fas fa-search"></i>
@@ -196,19 +223,11 @@ date_default_timezone_set("America/Bogota");
                                 <div class="col-md-1 col-sm-1 col-1 px-1">
                                     <label class="etiqueta-gb py-1">Descripción</label>
                                 </div>
-                                <div class="col-md-3 col-sm-3 col-3 px-1">
-                                    <input class="form-control w-100" type="text" id="valorrp" name="valorrp"
-                                        value="<?php echo @$_POST['desc_act']?>" disabled>
-                                </div>
-                                <div class="col-md-1 col-sm-1 col-1 px-1">
-                                    <label class="etiqueta-gb py-1">Valor:</label>
-                                </div>
-                                <div class="col-md-2 col-sm-2 col-2 px-0">
-                                    <input class="form-control" type="text" id="valor_nota"
-                                        onKeyPress="javascript:return solonumeros(event)">
+                                <div class="col-md-5 col-sm-5 col-5 px-1">
+                                    <input class="form-control w-100" type="text" id="des_rp" name="des_rp" disabled>
                                 </div>
                                 <div class="col-md-2 col-xs-2 col-2">
-                                    <button class="btn btn-primary w-100" onClick="filtrarAcuerdos(cargarDatosTabla)">
+                                    <button class="btn btn-primary w-100" onClick="agregarDatosVisualizar()">
                                         <i class="fas fa-plus-circle"></i>
                                         Agregar
                                     </button>
@@ -217,21 +236,20 @@ date_default_timezone_set("America/Bogota");
                         </form>
                         <div class="card-body p-0">
                             <div class="table-responsive">
-                                <table class="table table-sm table-hover" id="dataTable" cellspacing="0">
+                                <table class="table table-sm table-hover" id="dataTable_add" cellspacing="0">
                                     <thead>
                                         <tr>
                                             <th scope="col">#</th>
-                                            <th scope="col">Activo</th>
-                                            <th scope="col">Fecha</th>
-                                            <th scope="col">Estado</th>
-                                            <th scope="col">Motivo</th>
+                                            <th scope="col">Cuenta</th>
+                                            <th scope="col">Nombre Cuenta</th>
+                                            <th scope="col">Saldo</th>
                                         </tr>
                                     </thead>
                                     <tbody class="font-weight-normal">
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <th colspan="4" style="text-align:right">Total:</th>
+                                            <th class="text-right" colspan="3">Total:</th>
                                             <th></th>
                                         </tr>
                                     </tfoot>
@@ -240,7 +258,28 @@ date_default_timezone_set("America/Bogota");
                         </div>
                     </div>
                     <div class="tab-pane fade" id="nav-view" role="tabpanel" aria-labelledby="nav-view-tab">
-                        ...</div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover" id="dataTable_view" cellspacing="0"
+                                    style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">CCosot</th>
+                                            <th scope="col">Doc Bancario</th>
+                                            <th scope="col">Cuenta Bancaria</th>
+                                            <th scope="col">Banco</th>
+                                            <th scope="col">Gasto Bancario</th>
+                                            <th scope="col">Rp / Compromiso</th>
+                                            <th scope="col">Valor</th>
+                                            <th scope="col">Ope</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-weight-normal">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -256,28 +295,51 @@ date_default_timezone_set("America/Bogota");
 <script type="text/javascript">
 var dataTable = null;
 var arrayParametrosTeso = ['TESOPARAMETROS'];
+var arrayNotaBanca = [];
 /**@abstract
  * Función de carga automatica
  * Carga de parametros
+ * Validaciones iniciales
  */
 $(document).ready(function() {
-    buscarParametrosTesoreria(arrayParametrosTeso, validarParametros);
-    buscarParametrosNotas(llenarNotasParametros);
+    numeral.locale('es');
+    buscarParametrosTesoreria(arrayParametrosTeso, tesoParametros);
+    setTimeout(buscarParametrosNotas(llenarNotasParametros), 100);
 
     $("form[name='form2']").submit(function(e) {
         e.preventDefault();
         return false;
+    });
+    $('#tipo_mov').on('change', function() {
+        if (this.value == 201) {
+            $('#form_201').attr('hidden', false);
+            $('#form_401').attr('hidden', true);
+        } else {
+            $('#form_201').attr('hidden', true);
+            $('#form_401').attr('hidden', false);
+        }
+    });
+    $('#gasto_banca').on('change', function(element) {
+        let tipo = $('#gasto_banca option:selected').text().split('--')[0];
+        if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') {
+            $('#nav_rp').attr('hidden', false);
+            $('#nav-add-tab').attr('hidden', false);
+        } else if ((tipo == 'G' && arrayParametrosTeso['notabancariarp'] != 'S') || tipo == 'I') {
+            $('#nav_rp').attr('hidden', true);
+            $('#nav-add-tab').attr('hidden', true);
+        }
+    });
+    $('#valor_nota').on('keyup', function(element) {
+        this.value = numeral(this.value).format('$0,0');
     });
 });
 
 /**@abstract
  * Función para validar notabancaria con rp
  */
-var validarParametros = function(datos) {
+var tesoParametros = function(datos) {
     arrayParametrosTeso = datos['TESOPARAMETROS'];
-    //evaluar notasbancariasrp
 }
-
 
 /**@abstract
  * Función para llenar parametros de notas bancarias
@@ -287,9 +349,9 @@ var llenarNotasParametros = function(datos) {
         for (const parametro in datos) {
             for (const detalle of datos[parametro]) {
                 let $option = $('<option />', {
-                    text: detalle['id_cc'] ? detalle['nombre'] : detalle['tipo'] + ' -- ' + detalle[
+                    text: detalle['id_cc'] ? detalle['nombre'] : detalle['tipo'] + '--' + detalle[
                         'nombre'],
-                    value: detalle['id_cc'] || detalle['codigo'],
+                    value: detalle['id_cc'] || detalle['codigo'].zfill(2),
                 });
                 $('#' + parametro).append($option);
             }
@@ -302,12 +364,124 @@ var llenarNotasParametros = function(datos) {
     }
 }
 
-var cargarDatosTabla = function(argument) {
-    dataTable = $('#dataTable').DataTable({
+var agregarDatosVisualizar = function() {
+    let arrayData = {};
+    let arrayRubros = [];
+    arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
+    if (validarParametros(arrayData)) {
+        let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
+        for (let i = 3; i < arrayDataSelected.length; i = i + 4)
+            arrayRubros[arrayDataSelected[i - 2].textContent] = numeral(arrayDataSelected[i].textContent)
+            .value();
+        arrayData['cuentas'] = arrayRubros;
+
+        arrayNotaBanca.push(arrayData);
+        cargarDatosTabla({
+            arrayNotaBanca
+        }, 'visualizar');
+        renderDataTable('dataTable_add');
+    }
+}
+
+var cargarDatosTabla = function(argument, type) {
+    let idDataTable;
+    let footer;
+    let columnDefs;
+    if (type == 'crear') {
+        //Parametros tabla agregar
+        idDataTable = 'dataTable_add';
+        footer = ['saldo', '3'];
+        columnDefs = [{
+                targets: 0,
+                data: 'id_cdpdetalle',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return meta.row + 1;
+                }
+            },
+            {
+                targets: 1,
+                data: 'cuenta',
+                orderable: false,
+            },
+            {
+                targets: 2,
+                data: 'ncuenta',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return data['nombre'];
+                }
+            },
+            {
+                targets: 3,
+                data: 'saldo',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return numeral(data).format('$0,0')
+                }
+            }
+        ];
+        if (dataTable) {
+            $('#' + idDataTable).DataTable().draw().destroy();
+            $('#' + idDataTable + '> tbody').empty();
+        }
+    } else {
+        //Parametros tabla visualizar
+        idDataTable = 'dataTable_view';
+        footer = ['valor', '6']
+        columnDefs = [{
+                targets: 0,
+                data: 'ccosto',
+            },
+            {
+                targets: 1,
+                data: 'num_banco'
+            },
+            {
+                targets: 2,
+                data: 'cuenta_banca'
+            },
+            {
+                targets: 3,
+                data: 'ncuenta_banca'
+            },
+            {
+                targets: 4,
+                data: 'gasto_banca'
+            },
+            {
+                targets: 5,
+                data: 'des_rp',
+                width: '40%'
+            },
+            {
+                targets: 6,
+                data: 'valor_nota'
+            },
+            {
+                targets: 7,
+                data: '',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return `<div class="btn-group" role="group">
+									<button type="button" class="btn btn-danger" id="delete_` + meta.row + `">
+										<i class="fas fa-times-circle"></i>
+									</button>
+							</div>`;
+                }
+            },
+        ];
+    }
+
+    dataTable = $('#' + idDataTable).DataTable({
+        data: $.map(argument, function(value, key) {
+            return value;
+        }),
+        bFilter: false,
         paging: false,
         scrollY: '155px',
         scrollCollapse: true,
-        bFilter: false,
+        //responsive: true,
         order: [
             [1, "asc"]
         ],
@@ -316,7 +490,7 @@ var cargarDatosTabla = function(argument) {
             "info": "Del _START_ al _END_ de _TOTAL_ ",
             "infoEmpty": "Mostrando 0 registros de un total de 0.",
             "infoFiltered": "(filtrados de un total de _MAX_ registros)",
-            "infoPostFix": "(Rps)",
+            "infoPostFix": "(Registros)",
             "lengthMenu": "Mostrar _MENU_ registros",
             "loadingRecords": "Cargando...",
             "processing": "Procesando...",
@@ -334,33 +508,12 @@ var cargarDatosTabla = function(argument) {
                 "sortDescending": "Ordenación descendente"
             }
         },
-        columnDefs: [{
-                targets: 0,
-                data: 'id',
-            },
-            {
-                targets: 1,
-                data: 'activo'
-            },
-            {
-                targets: 2,
-                data: 'fecha'
-            },
-            {
-                targets: 3,
-                data: 'estado'
-            },
-            {
-                targets: 4,
-                data: 'motivo'
-            },
-        ],
+        columnDefs: columnDefs,
         footerCallback: function(row, data, start, end, display) {
             var api = this.api(),
                 data;
-            $('#dataTable tbody').on('click', 'tr', function() {
+            $('#' + idDataTable + ' tbody').on('click', 'tr', function() {
                 $(this).toggleClass('selected');
-
                 // Remove the formatting to get integer data for summation
                 var intVal = function(i) {
                     return typeof i === 'string' ?
@@ -373,16 +526,75 @@ var cargarDatosTabla = function(argument) {
                 total = 0;
                 arraySelectd = api.rows('.selected').data();
                 for (let i = 0; i < arraySelectd.length; i++)
-                    total += intVal(arraySelectd[i]['motivo']);
+                    total += intVal(arraySelectd[i][footer[0]]);
 
-                $(api.column(4).footer()).html(
-                    '( $' + total + ' )'
+                $(api.column(footer[1]).footer()).html(
+                    numeral(total).format('$0,0')
                 );
             });
         }
     });
+    if (type == 'visualizar') {
+        //Ajustar tabla de visualizar
+        $('#nav-view').css('display', 'block');
+        dataTable.columns.adjust().draw();
+        $.fn.dataTable
+            .tables({
+                visible: true,
+                api: true
+            })
+            .columns.adjust();
+        //Metodo de eliminar registro
+        $('#' + idDataTable).on('click', 'button.btn.btn-danger', function() {
+            dataTable.row($(this).parents('th')).remove().draw();
+            arrayNotaBanca.splice($(this)[0].id.split('_')[1], 1);
+            if (Object.entries(arrayNotaBanca).length == 0)
+                renderDataTable(idDataTable);
+        });
+    }
 }
 
+var renderDataTable = function(idDataTable) {
+    if (dataTable) {
+        $('#' + idDataTable).DataTable().draw().destroy();
+        $('#' + idDataTable + '> tbody').empty();
+        if ($('#nav-add-tab').is(':visible')) {
+            $('#nav-add-tab').attr('hidden', true).removeClass('active');
+            $('#nav-add').removeClass('show active');
+            $('#nav-view-tab').attr('hidden', false).addClass('active');
+            $('#nav-view').addClass('show active');
+        } else if ($('#nav-view-tab').is(':visible')) {
+            $('#nav-add-tab').attr('hidden', false).addClass('active');
+            $('#nav-add').addClass('show active');
+            $('#nav-view-tab').attr('hidden', true).removeClass('active');
+            $('#nav-view').removeClass('show active');
+            $('#rp').val('');
+            $('#des_rp').val('');
+        }
+    }
+}
+
+var validarParametros = function(arrayData) {
+    let arrayidDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'gasto_banca', 'rp', 'des_rp',
+        'valor_nota', 'id_comp', 'concepto', 'fc_1198971545'
+    ];
+    for (let idDetalle of arrayidDetalle) {
+        var data = $('#' + idDetalle).val();
+        if (data == null || data == '') {
+            swal("IDEAL 10", "Falta información para la nota bancaria", "warning");
+            return false;
+            break;
+        } else if (arrayData) {
+            idDetalle = (idDetalle == 'fc_1198971545') ? 'fecha' : idDetalle;
+            arrayData[idDetalle] = data;
+        }
+    }
+    if (numeral($('#valor_nota').val()).value() > arrayData['valor_rubro']) {
+        swal("IDEAL 10", "El valor de la nota es inferior al rubro seleccionado", "warning");
+        return false;
+    } else
+        return true
+}
 
 /**@abstract
  * Despliega ventana emergente de parametros notas bancarias heredada
@@ -395,12 +607,12 @@ var despliegamodal2 = function(_valor, _num) {
         switch (_num) {
             case '1':
                 document.getElementById('ventana2').src =
-                    "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca";
+                    "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca&tcobjeto=tccuenta_banca";
                 break;
             case '2':
                 fecha = new Date();
                 document.getElementById('ventana2').src =
-                    "registro-ventana04.php?rp=num_rp&valorrp=des_rp&vigencia=2019" //+ fecha.getYear();
+                    "registro-ventana04.php?objeto=rp&nobjeto=des_rp&vigencia=2019" //+ fecha.getYear();
                 break;
         }
     }

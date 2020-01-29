@@ -51,7 +51,7 @@ function buscarCuentasTesoreria(...args) {
 			} catch (e) {
 				console.log(e);
 				console.log(response);
-				swal("IDEAL10","No se pudo realizar la operación, Falta parametrizar control de activos, comuníquese a soporte.", "warning");
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "warning");
 			}
 		}
 	});
@@ -159,8 +159,104 @@ function buscarParametrosNotas(...args) {
 			} catch (e) {
 				console.log(e);
 				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "warning");
+			}
+		}
+	});
+}
+
+/**
+ * Función para buscar detalles del Rp(rubros)
+ * * Se llama función para retornar datos
+ * @param  {...any} args ()
+ */
+function buscarDetallesRp(...args) {
+	var callback = args[1];
+	var arrayData = {};
+	arrayData['proceso'] = 'TESO_BUSCARDETALLES_RP';
+	arrayData['consvigencia'] = args[0];
+	arrayData['vigencia'] = 2019;
+	arrayData['tipo_mov'] = 201;
+
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/teso-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult,'crear');
+			} catch (e) {
+				console.log(e);
+				console.log(response);
 				swal("IDEAL10","No se pudo realizar la operación, Falta parametrizar control de activos, comuníquese a soporte.", "warning");
 			}
 		}
 	});
+}
+
+/**
+ * Función para guardar nota bancaria
+ * Se evalua la carga de la información
+ * Se realiza el envió y guardado de la información de los parametros
+ */
+function guardarNotaBancaria(...args) {
+	let arrayDataOriginal = args[0][0];
+	//if (validarParametros(args[0][0]) && Object.entries(arrayDataOriginal).length > 0) {
+	if (true){
+		let arrayData = {};
+		arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
+		arrayData['estado'] = 'S';
+		arrayData['gasto_banca'] = '02';
+		arrayData['ccosto'] = '01';
+		arrayData['fecha'] = '31/12/2019';
+		arrayData['id_comp'] = '109';
+
+		/*for (const field in arrayDataOriginal)
+			arrayData[field] = arrayDataOriginal[field];*/
+		console.log(arrayData);
+		swal({ title: "¿Estas Seguro de Guardar?",
+    		text: "Se creara nota bancaria!",
+    		type: "warning",
+    		showCancelButton: true,
+			confirmButtonText: 'Si, Estoy Seguro!',
+			cancelButtonText: "No, Cancelar!",
+			closeOnCancel: true },
+			function (isConfirm) {
+				if (isConfirm)
+				$.ajax({
+					data: arrayData,
+					type: 'POST',
+					url: 'FunctionsAux/teso-funciones.php',
+					success: function (response) {
+						setTimeout(function () {
+							if (response == 0) {
+								swal({
+									title: "IDEAL10",
+									text: "Transacción exitosa, se anulo el acuerdo.",
+									type: "success"
+								},function (isConfirm) {
+									location.reload();
+								});
+							}else {
+								console.log(response);
+								swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error","ffff");
+							}
+						}, 100);
+					}
+				});
+			}
+		);
+	}
+}
+
+
+/** Agregar ceros a la izq */
+Number.prototype.zfill = function(size) {
+    var numb = String(this);
+    while (numb.length < (size || 2)) {
+        numb = '0' + numb;
+    }
+    return numb;
 }
