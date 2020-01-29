@@ -671,10 +671,12 @@ $check3='checked';
 								}
 				}
 				$valorAlumbrado=0;
+				$totalDeudaPotVigencia=0;
 				if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 				{
 					$valorAlumbrado=round($r3[2]*($_POST[vcobroalumbrado]/1000),0);
 				}
+				$totalDeudaPotVigencia=$r3[11];
 			//*************	
 			 echo "<tr>
 						 <td class='saludo1'><input name='dvigencias[]' value='".$r3[1]."' type='text' size='4' readonly></td>
@@ -712,8 +714,8 @@ $check3='checked';
 							<input type='text' name='ddescipredial[]' value='$r3[10]' size='6' readonly>
 						</td>
 						<td class='saludo1'>
-							<input name='davaluos[]' value='".number_format($r3[11],2)."' type='text' size='10' readonly>
-							<input name='dhavaluos[]' value='".$r3[11]."' type='hidden' >
+							<input name='davaluos[]' value='".number_format($totalDeudaPotVigencia,2)."' type='text' size='10' readonly>
+							<input name='dhavaluos[]' value='".$totalDeudaPotVigencia."' type='hidden' >
 						</td>
 						<td class='saludo1'>
 							<input type='text' name='dias[]' value='$diasd' size='4' readonly>
@@ -721,7 +723,7 @@ $check3='checked';
 						<td class='saludo1'>
 							<input type='hidden' name='dselvigencias[]' value='$r3[1]' onClick='buscavigencias(this)' >Ok</td>
 						</tr>";
-		 $_POST[totalc]=$_POST[totalc]+$r3[11];
+		 $_POST[totalc]=$_POST[totalc]+$totalDeudaPotVigencia;
 		 $_POST[totalcf]=number_format($_POST[totalc],2,".",",");
 		$_POST[totliquida2]=$_POST[totalcf];
 		$_POST[totliquida]=$_POST[totalc];		

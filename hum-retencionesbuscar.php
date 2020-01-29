@@ -3,13 +3,14 @@ a<?php
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require 'comun.inc';
 	require 'funciones.inc';
-	require_once '/controllers/HumRetencionesNominaController.php';
+	include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+	require_once (CONTROLLERS_PATH.'HumRetencionesNominaController.php');
 	sesion();
 	$linkbd=conectar_v7();
 	cargarcodigopag(@$_GET['codpag'],@$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">

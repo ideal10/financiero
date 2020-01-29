@@ -1,5 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -224,7 +222,7 @@
 						$iter2='zebra2';
 						$con=1;
 						$numtervar="";
-							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='$_POST[idcomp]'";
+							$sqlrt="SELECT * FROM humnomina_det WHERE id_nom='$_POST[idcomp]' ORDER BY idfuncionario, tipopago";
 							$respt = mysql_query($sqlrt,$linkbd);
 	 						while ($rowt =mysql_fetch_row($respt)) 
 							{

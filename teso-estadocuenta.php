@@ -155,6 +155,7 @@
 				while ($row =mysql_fetch_row($res)){$_POST[aplicapredial]=$row[0];}
 				$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESCUENTO_CON_DEUDA' ";
 				$res=mysql_query($sqlr,$linkbd);
+				while ($row =mysql_fetch_row($res)){$_POST[descuentoConDeuda]=$row[0];}
 				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND  tipo='S'";
 				$res=mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($res)) 

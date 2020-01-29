@@ -1,6 +1,7 @@
 <?php
-	require_once '/../Models/HumRetencionesNomina.php';
-	require_once '/../conexion.php';
+	include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+	require_once (MODELS_PATH.'HumRetencionesNomina.php');
+	require_once (ROOT_PATH.'conexion.php');
 	class HumRetencionesNominaController
 	{
 		public $allretencionesnomina;
