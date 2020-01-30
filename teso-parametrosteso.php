@@ -574,6 +574,7 @@
 						$sqlr="delete from dominios where nombre_dominio='COBRO_RECIBOS' and descripcion_valor='$vigusu' ";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[ingresos]."','".$_POST[recibovalor]."','$vigusu','COBRO_RECIBOS','$_POST[cobrorecibo]','COBRO_RECIBOS')";
+						mysql_query($sqlr,$linkbd);
 						$sqlr="delete from dominios where nombre_dominio='COBRO_ALUMBRADO' and descripcion_valor='$vigusu' ";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="insert into dominios  (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('".$_POST[ingresosAlumbrado]."','".$_POST[alumbradovalor]."','$vigusu','COBRO_ALUMBRADO','$_POST[cobroAlumbrado]','COBRO_ALUMBRADO')";

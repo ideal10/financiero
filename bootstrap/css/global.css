@@ -14,7 +14,7 @@
 	background: rgb(91, 160, 240);
 }
 
-.titulo-gb > div > span{
+.titulo-gb > div > span, .titulo-gb > span{
 	font-size: 18px;
 	font-weight: 500;
 }
