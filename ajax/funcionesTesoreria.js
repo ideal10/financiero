@@ -208,14 +208,10 @@ function guardarNotaBancaria(...args) {
 		let arrayData = {};
 		arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
 		arrayData['estado'] = 'S';
-		arrayData['gasto_banca'] = '02';
-		arrayData['ccosto'] = '01';
-		arrayData['fecha'] = '31/12/2019';
-		arrayData['id_comp'] = '109';
 
-		/*for (const field in arrayDataOriginal)
-			arrayData[field] = arrayDataOriginal[field];*/
-		console.log(arrayData);
+		for (const field in arrayDataOriginal)
+			arrayData[field] = arrayDataOriginal[field];
+
 		swal({ title: "¿Estas Seguro de Guardar?",
     		text: "Se creara nota bancaria!",
     		type: "warning",
@@ -239,7 +235,7 @@ function guardarNotaBancaria(...args) {
 								},function (isConfirm) {
 									location.reload();
 								});
-							}else {
+							} else {
 								console.log(response);
 								swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error","ffff");
 							}

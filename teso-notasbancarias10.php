@@ -126,7 +126,7 @@ date_default_timezone_set("America/Bogota");
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <input class="form-control w-100" type="text" id="id_comp" name="id_comp"
-                                value="<?php echo @$_POST['num_comp']?>" disabled>
+                                value="<?php echo @$_POST['num_comp']?>" readonly>
                         </div>
                     </div>
                     <div class="form-inline mb-2">
@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
                             <input class="form-control w-100" type="text" id="ncuenta_banca" name="ncuenta_banca"
-                                disabled>
+                                readonly>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Fecha</label>
@@ -159,8 +159,9 @@ date_default_timezone_set("America/Bogota");
                                 onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
                                 id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
                                 placeholder="DD/MM/YYYY">
-                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img
-                                    src="imagenes/calendario04.png" style="width:20px;" /></a>
+                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
+                                <img src="imagenes/calendario04.png" style="width:20px;" />
+                            </a>
                         </div>
                     </div>
                     <div class="form-inline mb-2">
@@ -184,7 +185,8 @@ date_default_timezone_set("America/Bogota");
                         </div>
                     </div>
                     <div>
-                        <input type="text" id="tccuenta_banca" name="tccuenta_banca">
+                        <input type="hidden" id="ccuenta_banca" name="ccuenta_banca">
+                        <input type="hidden" id="tccuenta_banca" name="tccuenta_banca">
                     </div>
                 </div>
                 <div class="form mb-1" id="form_401"></div>
@@ -296,6 +298,9 @@ date_default_timezone_set("America/Bogota");
 var dataTable = null;
 var arrayParametrosTeso = ['TESOPARAMETROS'];
 var arrayNotaBanca = [];
+var arrayidDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
+    'gasto_banca', 'rp', 'des_rp', 'valor_nota', 'id_comp', 'concepto', 'fc_1198971545'
+];
 /**@abstract
  * Función de carga automatica
  * Carga de parametros
@@ -366,13 +371,16 @@ var llenarNotasParametros = function(datos) {
 
 var agregarDatosVisualizar = function() {
     let arrayData = {};
-    let arrayRubros = [];
+    let arrayRubros = {};
     arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
     if (validarParametros(arrayData)) {
-        let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
-        for (let i = 3; i < arrayDataSelected.length; i = i + 4)
+        /*for (let i = 3; i < arrayDataSelected.length; i = i + 4)
             arrayRubros[arrayDataSelected[i - 2].textContent] = numeral(arrayDataSelected[i].textContent)
             .value();
+		arrayData['cuentas'] = arrayRubros;*/
+        let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
+        for (let i = 3; i < arrayDataSelected.length; i = i + 4)
+            arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;
         arrayData['cuentas'] = arrayRubros;
 
         arrayNotaBanca.push(arrayData);
@@ -481,7 +489,6 @@ var cargarDatosTabla = function(argument, type) {
         paging: false,
         scrollY: '155px',
         scrollCollapse: true,
-        //responsive: true,
         order: [
             [1, "asc"]
         ],
@@ -563,6 +570,8 @@ var renderDataTable = function(idDataTable) {
             $('#nav-add').removeClass('show active');
             $('#nav-view-tab').attr('hidden', false).addClass('active');
             $('#nav-view').addClass('show active');
+            for (let idDetalle of arrayidDetalle)
+                $('#' + idDetalle).attr('disabled', true);
         } else if ($('#nav-view-tab').is(':visible')) {
             $('#nav-add-tab').attr('hidden', false).addClass('active');
             $('#nav-add').addClass('show active');
@@ -570,14 +579,13 @@ var renderDataTable = function(idDataTable) {
             $('#nav-view').removeClass('show active');
             $('#rp').val('');
             $('#des_rp').val('');
+            for (let idDetalle of arrayidDetalle)
+                $('#' + idDetalle).removeAttr('disabled');
         }
     }
 }
 
 var validarParametros = function(arrayData) {
-    let arrayidDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'gasto_banca', 'rp', 'des_rp',
-        'valor_nota', 'id_comp', 'concepto', 'fc_1198971545'
-    ];
     for (let idDetalle of arrayidDetalle) {
         var data = $('#' + idDetalle).val();
         if (data == null || data == '') {
@@ -586,6 +594,7 @@ var validarParametros = function(arrayData) {
             break;
         } else if (arrayData) {
             idDetalle = (idDetalle == 'fc_1198971545') ? 'fecha' : idDetalle;
+            data = (idDetalle == 'valor_nota') ? numeral(data).value() : data;
             arrayData[idDetalle] = data;
         }
     }
@@ -593,7 +602,7 @@ var validarParametros = function(arrayData) {
         swal("IDEAL 10", "El valor de la nota es inferior al rubro seleccionado", "warning");
         return false;
     } else
-        return true
+        return true;
 }
 
 /**@abstract
@@ -607,7 +616,7 @@ var despliegamodal2 = function(_valor, _num) {
         switch (_num) {
             case '1':
                 document.getElementById('ventana2').src =
-                    "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca&tcobjeto=tccuenta_banca";
+                    "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca&cobjeto=ccuenta_banca&tcobjeto=tccuenta_banca";
                 break;
             case '2':
                 fecha = new Date();

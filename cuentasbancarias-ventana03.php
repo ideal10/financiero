@@ -27,7 +27,10 @@
             parent.document.getElementById('' + objeto02).value = var01;
         } //nbanco
         if (objeto03 != '') {
-            parent.document.getElementById('' + objeto03).value = var06;
+            parent.document.getElementById('' + objeto03).value = var03;
+        } //cta
+        if (objeto04 != '') {
+            parent.document.getElementById('' + objeto04).value = var06;
         } //tpcta
         parent.despliegamodal2("hidden");
     }
@@ -46,6 +49,7 @@
 				$_POST[tipo]=$_GET[tipoc];
 				$_POST[objeto]=$_GET[objeto];
 				$_POST[nobjeto]=$_GET[nobjeto];
+				$_POST[cobjeto]=$_GET[cobjeto];
 				$_POST[tcobjeto]=$_GET[tcobjeto];
 			}
 		?>
@@ -150,10 +154,9 @@
 						else {$varcol='resaltar01';}
 					}
 					else{$varcol=$iter;}
-					var_dump($row);
                     $razonsocial=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[0]);
 					$nomcuenta=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[1]);
-					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]', '$row[3]','$row[4]','$row[5]','$_POST[objeto]','$_POST[nobjeto]','$_POST[tcobjeto]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]', '$row[3]','$row[4]','$row[5]','$_POST[objeto]','$_POST[nobjeto]','$_POST[cobjeto]','$_POST[tcobjeto]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 					<td>$con2 $colval </td>
 					 	<td>$razonsocial</td>
 					 	<td>$nomcuenta</td>
