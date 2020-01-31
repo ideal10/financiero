@@ -8,3 +8,6 @@ ALTER TABLE `pptoacuerdos` ADD `tipo_acto_adm` INT(1) NOT NULL AFTER `tipo`;
 
 /** OPCIÓN PARAMETROS DE TESORERIA*/
 ALTER TABLE `tesoparametros` ADD `notabancariarp` VARCHAR(1) NOT NULL DEFAULT '' AFTER `cuentacajamenor`;
+
+/**OPCIÓN IMPORTAR CUENTAS PRESUPUESTO*/
+ALTER TABLE `pptocuentas_his` CHANGE `id` `id` INT(11) NOT NULL AUTO_INCREMENT;
