@@ -2,7 +2,6 @@
 /**
  * Vista notas bancarias Tesoreria
  * Se define fecha actual
- * Se realiza busqueda del consecutivo de la nota bancaria
  */
 require 'comun.inc';
 require 'funciones.inc';
@@ -10,9 +9,7 @@ sesion();
 header("Cache-control: private");
 header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");
-
 @$_POST['fecha'] = date("d/m/Y");
-@$_POST['num_comp'] = selconsecutivo('tesonotasbancarias_cab','id_notaban');
 ?>
 
 <!DOCTYPE html5>
@@ -66,7 +63,7 @@ date_default_timezone_set("America/Bogota");
                     <a onClick="guardarNotaBancaria(arrayNotaBanca)" class="mgbt">
                         <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
-                    <a class="mgbt">
+                    <a href="teso-buscarnotasbancarias10.php" class="mgbt">
                         <img src="imagenes/busca.png" title="Buscar" />
                     </a>
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
@@ -125,8 +122,7 @@ date_default_timezone_set("America/Bogota");
                             <label class="etiqueta-gb py-1"># Comprob.</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
-                            <input class="form-control w-100" type="text" id="id_comp" name="id_comp"
-                                value="<?php echo @$_POST['num_comp']?>" readonly>
+                            <input class="form-control w-100" type="text" id="id_comp" name="id_comp" readonly>
                         </div>
                     </div>
                     <div class="form-inline mb-2">
@@ -154,11 +150,10 @@ date_default_timezone_set("America/Bogota");
                             <label class="etiqueta-gb py-1">Fecha</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
-                            <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>"
-                                class="form-control imput--fecha" aria-describedby="basic-addon1"
-                                onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"
-                                id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"
-                                placeholder="DD/MM/YYYY">
+                            <input type="text" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha"
+                                aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)"
+                                onKeyUp="return tabular(event,this)" id="fc_1198971545"
+                                onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
                             <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
                                 <img src="imagenes/calendario04.png" style="width:20px;" />
                             </a>
@@ -181,110 +176,154 @@ date_default_timezone_set("America/Bogota");
                             <label class="etiqueta-gb py-1">Valor nota</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
-                            <input class="form-control w-100 text-right" type="text" id="valor_nota">
+                            <input class="form-control w-100 text-right" type="text" id="valor">
                         </div>
                     </div>
                     <div>
+                        <input type="hidden" id="nickusu" value="<?php echo$_SESSION['nickusu']?>">
                         <input type="hidden" id="ccuenta_banca" name="ccuenta_banca">
                         <input type="hidden" id="tccuenta_banca" name="tccuenta_banca">
                     </div>
                 </div>
-                <div class="form mb-1" id="form_401"></div>
-            </div>
-            <div class="card" id="nav_rp" hidden>
-
-                <nav class="nav nav-fill m-1">
-                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                        <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
-                            href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true" hidden>Agregar</a>
-
-                        <a class="nav-item nav-link btn-primary text-white" id="nav-view-tab" data-toggle="tab"
-                            href="#nav-view" role="tab" aria-controls="nav-view" aria-selected="false"
-                            hidden>Visualizar</a>
-
-                    </div>
-                </nav>
-                <div class="tab-content" id="nav-tabContent">
-                    <div class="tab-pane fade show active" id="nav-add" role="tabpanel" aria-labelledby="nav-add-tab">
-                        <form name="form2" onsubmit="return false;">
-                            <div class="form-inline mb-1">
-                                <div class="col-md-1 col-sm-1 col-1 px-1">
-                                    <label class="etiqueta-gb py-1">Número Rp</label>
-                                </div>
-                                <div class="col-md-2 col-sm-2 col-2 px-1">
-                                    <div class="input-group">
-                                        <input class="form-control" type="text" id="rp" name="rp" readonly
-                                            onblur="buscarDetallesRp(this.value, cargarDatosTabla)">
-                                        <div class=" input-group-append">
-                                            <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
-                                                <i class="fas fa-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-1 col-sm-1 col-1 px-1">
-                                    <label class="etiqueta-gb py-1">Descripción</label>
-                                </div>
-                                <div class="col-md-5 col-sm-5 col-5 px-1">
-                                    <input class="form-control w-100" type="text" id="des_rp" name="des_rp" disabled>
-                                </div>
-                                <div class="col-md-2 col-xs-2 col-2">
-                                    <button class="btn btn-primary w-100" onClick="agregarDatosVisualizar()">
-                                        <i class="fas fa-plus-circle"></i>
-                                        Agregar
+                <div class="form mb-1" id="form_401" hidden>
+                    <div class="form-inline mb-2">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Nota Bancaria</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <div class="input-group">
+                                <input class="form-control" type="text" id="nota_banca" name="nota_banca" readonly>
+                                <div class=" input-group-append">
+                                    <button class="btn btn-primary" onClick="despliegamodal2('visible','3');">
+                                        <i class="fas fa-search"></i>
                                     </button>
                                 </div>
                             </div>
-                        </form>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-sm table-hover" id="dataTable_add" cellspacing="0">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">#</th>
-                                            <th scope="col">Cuenta</th>
-                                            <th scope="col">Nombre Cuenta</th>
-                                            <th scope="col">Saldo</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="font-weight-normal">
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <th class="text-right" colspan="3">Total:</th>
-                                            <th></th>
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                            </div>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Fecha</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-0">
+                            <input type="text" name="fecha" class="form-control imput--fecha"
+                                aria-describedby="basic-addon1" id="fecha" readonly>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Concepto</label>
+                        </div>
+                        <div class="col-md-5 col-sm-5 col-5 px-1">
+                            <input class="form-control w-100" type="text" id="concepto_nota" name="concepto_nota"
+                                readonly>
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="nav-view" role="tabpanel" aria-labelledby="nav-view-tab">
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-sm table-hover" id="dataTable_view" cellspacing="0"
-                                    style="width:100%">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">CCosot</th>
-                                            <th scope="col">Doc Bancario</th>
-                                            <th scope="col">Cuenta Bancaria</th>
-                                            <th scope="col">Banco</th>
-                                            <th scope="col">Gasto Bancario</th>
-                                            <th scope="col">Rp / Compromiso</th>
-                                            <th scope="col">Valor</th>
-                                            <th scope="col">Ope</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="font-weight-normal">
-                                    </tbody>
-                                </table>
-                            </div>
+                    <div class="form-inline mb-2">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Valor nota</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <input class="form-control w-100 text-right" type="text" id="valor_nota" name="valor_nota"
+                                readonly>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Nota reversión</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8 col-8 px-1">
+                            <input class="form-control w-100" type="text" id="concepto_nota_rever"
+                                name="concepto_nota_rever">
                         </div>
                     </div>
                 </div>
             </div>
-        </section>
+    </div>
+    <div class="card" id="nav_rp" hidden>
+        <nav class="nav nav-fill m-1">
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
+                    href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true" hidden>Agregar</a>
+                <a class="nav-item nav-link btn-primary text-white" id="nav-view-tab" data-toggle="tab" href="#nav-view"
+                    role="tab" aria-controls="nav-view" aria-selected="false" hidden>Visualizar</a>
+            </div>
+        </nav>
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-add" role="tabpanel" aria-labelledby="nav-add-tab">
+                <form name="form2" onsubmit="return false;">
+                    <div class="form-inline mb-1">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Número Rp</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <div class="input-group">
+                                <input class="form-control" type="text" id="rp" name="rp" readonly
+                                    onblur="buscarDetallesRp(this.value, cargarDatosTabla)">
+                                <div class=" input-group-append">
+                                    <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Descripción</label>
+                        </div>
+                        <div class="col-md-5 col-sm-5 col-5 px-1">
+                            <input class="form-control w-100" type="text" id="des_rp" name="des_rp" disabled>
+                        </div>
+                        <div class="col-md-2 col-xs-2 col-2">
+                            <button class="btn btn-primary w-100" onClick="agregarDatosVisualizar()">
+                                <i class="fas fa-plus-circle"></i>
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover" id="dataTable_add" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Cuenta</th>
+                                    <th scope="col">Nombre Cuenta</th>
+                                    <th scope="col">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody class="font-weight-normal">
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th class="text-right" colspan="3">Total:</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="nav-view" role="tabpanel" aria-labelledby="nav-view-tab">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover" id="dataTable_view" cellspacing="0"
+                            style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th scope="col">CCosot</th>
+                                    <th scope="col">Doc Bancario</th>
+                                    <th scope="col">Cuenta Bancaria</th>
+                                    <th scope="col">Banco</th>
+                                    <th scope="col">Gasto Bancario</th>
+                                    <th scope="col">Rp / Compromiso</th>
+                                    <th scope="col">Valor</th>
+                                    <th scope="col">Ope</th>
+                                </tr>
+                            </thead>
+                            <tbody class="font-weight-normal">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
     </div>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">
@@ -299,7 +338,7 @@ var dataTable = null;
 var arrayParametrosTeso = ['TESOPARAMETROS'];
 var arrayNotaBanca = [];
 var arrayidDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
-    'gasto_banca', 'rp', 'des_rp', 'valor_nota', 'id_comp', 'concepto', 'fc_1198971545'
+    'gasto_banca', 'rp', 'des_rp', 'valor', 'tipo_mov', 'id_comp', 'concepto', 'fc_1198971545', 'nickusu'
 ];
 /**@abstract
  * Función de carga automatica
@@ -319,12 +358,14 @@ $(document).ready(function() {
         if (this.value == 201) {
             $('#form_201').attr('hidden', false);
             $('#form_401').attr('hidden', true);
+            $('#gasto_banca').change();
         } else {
             $('#form_201').attr('hidden', true);
+            $('#nav_rp').attr('hidden', true);
             $('#form_401').attr('hidden', false);
         }
     });
-    $('#gasto_banca').on('change', function(element) {
+    $('#gasto_banca').on('change', function() {
         let tipo = $('#gasto_banca option:selected').text().split('--')[0];
         if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') {
             $('#nav_rp').attr('hidden', false);
@@ -334,10 +375,44 @@ $(document).ready(function() {
             $('#nav-add-tab').attr('hidden', true);
         }
     });
-    $('#valor_nota').on('keyup', function(element) {
+    $('#valor').on('keyup', function() {
         this.value = numeral(this.value).format('$0,0');
     });
+    $('#nota_banca').on('blur', function() {
+        if (this.value != '' || this.value != null)
+            buscarHistorialNotas({
+                id_notaban: this.value,
+                estado: 'S'
+            }, function(data) {
+                $('#concepto_nota').val(data[0]['concepto']);
+                $('#valor_nota').val(numeral(data[0]['valor']).format('$0,0'));
+            });
+    });
+
+    var parameters = getParameters();
+    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
+        buscarHistorialNotas({
+            id_notaban: parameters['id'],
+            estado: parameters['active']
+        }, function(data) {
+            console.log(data);
+        });
+    }
 });
+
+/**@abstract
+ * Función para obtener parametro de la URL
+ */
+var getParameters = function() {
+    var $_GET = {};
+    var args = location.search.substr(1).split(/&/);
+    for (var i = 0; i < args.length; ++i) {
+        var tmp = args[i].split(/=/);
+        if (tmp[0] != "")
+            $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
+    }
+    return $_GET;
+}
 
 /**@abstract
  * Función para validar notabancaria con rp
@@ -352,19 +427,23 @@ var tesoParametros = function(datos) {
 var llenarNotasParametros = function(datos) {
     if (Object.entries(datos).length !== 0) {
         for (const parametro in datos) {
-            for (const detalle of datos[parametro]) {
-                let $option = $('<option />', {
-                    text: detalle['id_cc'] ? detalle['nombre'] : detalle['tipo'] + '--' + detalle[
-                        'nombre'],
-                    value: detalle['id_cc'] || detalle['codigo'].zfill(2),
-                });
-                $('#' + parametro).append($option);
+            if (parametro == 'id_comp') {
+                $('#' + parametro).val(datos[parametro]);
+            } else {
+                for (const detalle of datos[parametro]) {
+                    let $option = $('<option />', {
+                        text: detalle['id_cc'] ? detalle['nombre'] : detalle['tipo'] + '--' + detalle[
+                            'nombre'],
+                        value: detalle['id_cc'] || detalle['codigo'].zfill(2),
+                    });
+                    $('#' + parametro).append($option);
+                }
+                $('#' + parametro).prepend($('<option />', {
+                    text: 'Seleccione',
+                    value: 0,
+                    selected: true
+                }));
             }
-            $('#' + parametro).prepend($('<option />', {
-                text: 'Seleccione',
-                value: 0,
-                selected: true
-            }));
         }
     }
 }
@@ -464,7 +543,7 @@ var cargarDatosTabla = function(argument, type) {
             },
             {
                 targets: 6,
-                data: 'valor_nota'
+                data: 'valor'
             },
             {
                 targets: 7,
@@ -594,11 +673,11 @@ var validarParametros = function(arrayData) {
             break;
         } else if (arrayData) {
             idDetalle = (idDetalle == 'fc_1198971545') ? 'fecha' : idDetalle;
-            data = (idDetalle == 'valor_nota') ? numeral(data).value() : data;
+            data = (idDetalle == 'valor') ? numeral(data).value() : data;
             arrayData[idDetalle] = data;
         }
     }
-    if (numeral($('#valor_nota').val()).value() > arrayData['valor_rubro']) {
+    if (numeral($('#valor').val()).value() > arrayData['valor_rubro']) {
         swal("IDEAL 10", "El valor de la nota es inferior al rubro seleccionado", "warning");
         return false;
     } else
@@ -623,9 +702,15 @@ var despliegamodal2 = function(_valor, _num) {
                 document.getElementById('ventana2').src =
                     "registro-ventana04.php?objeto=rp&nobjeto=des_rp&vigencia=2019" //+ fecha.getYear();
                 break;
+            case '3':
+                document.getElementById('ventana2').src =
+                    "notasbancarias-ventana.php?iNota=nota_banca&iFecha=fecha";
+                break;
         }
     }
 }
 </script>
+
+
 
 </html>

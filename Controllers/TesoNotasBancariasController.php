@@ -6,6 +6,8 @@ require_once (CONTROLLERS_PATH.'ConceptosContablesDetController.php');
 require_once (MODELS_PATH.'PptoRpDetalle.php');
 require_once (MODELS_PATH.'ComprobanteCab.php');
 require_once (MODELS_PATH.'ComprobanteDet.php');
+require_once (MODELS_PATH.'TesoNotasBancariasCab.php');
+require_once (MODELS_PATH.'TesoNotasBancariasDet.php');
 require_once (MODELS_PATH.'TesoGastosBancarios.php');
 require_once (MODELS_PATH.'TesoGastosBancariosDet.php');
 require_once (MODELS_PATH.'PptoNotasBanPpto.php');
@@ -22,6 +24,14 @@ class  TesoNotasBancariasController{
 	public function __construct(){}
 
 	/**
+	 * Función para buscar el max id
+	 * Se retronar el max id
+	 */
+	public function maxTesoNotasBancariasCab(){
+		return TesoNotasBancariasCab::max('id_notaban');
+	}
+
+	/**
 	 * Función para buscar parametros para las notas bancarias
 	 * Se retronar información los parametros
 	 * @param Array $datos
@@ -35,6 +45,7 @@ class  TesoNotasBancariasController{
 			$condiciones = [
 				'estado' => 'S'
 			];
+			$resParametrosNotas['id_comp'] = $this->maxTesoNotasBancariasCab() + 1;
 			$resParametrosNotas['ccosto'] = $CCosto->cc;
 			$resParametrosNotas['gasto_banca'] = TesoGastosBancarios::where($condiciones)->get();
 		}
@@ -73,7 +84,19 @@ class  TesoNotasBancariasController{
 			$fecha = [];
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
 			$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
-			/*$almCompCab = new ComprobanteCab();
+
+			$almTesoNotasCab = new TesoNotasBancariasCab();
+			$almTesoNotasCab -> id_comp = 0;
+			$almTesoNotasCab -> fecha = $fecha_reg;
+			$almTesoNotasCab -> vigencia = $fecha[3];
+			$almTesoNotasCab -> estado = $datos['estado'];
+			$almTesoNotasCab -> concepto = $datos['concepto'];
+			$almTesoNotasCab -> tipo_mov = $datos['tipo_mov'];
+			$almTesoNotasCab -> user = $datos['nickusu'];
+			var_dump(json_encode($almTesoNotasCab));
+			/*$verifTesoNotasCab = $almTesoNotasCab -> save();*/
+
+			$almCompCab = new ComprobanteCab();
 			$almCompCab -> fecha = $fecha_reg;
 			$almCompCab -> numerotipo = $datos['id_comp'];
 			$almCompCab -> tipo_comp = 9;
@@ -83,7 +106,8 @@ class  TesoNotasBancariasController{
 			$almCompCab -> total_credito = $datos['valor_rubro'];
 			$almCompCab -> diferencia = 0;
 			$almCompCab -> estado = '1';
-			$verifCompCab = $almCompCab -> save();*/
+			var_dump(json_encode($almCompCab));
+			/*$verifCompCab = $almCompCab -> save();*/
 
 			$condiciones =[
 				'tesogastosbancarios_det.tipoconce'=> 'GB',
@@ -184,5 +208,51 @@ class  TesoNotasBancariasController{
 					return 0;*/
 			}
 		}
+	}
+
+	/**
+	 * Función para buscar historial del activo físico
+	 * Se evaluar los parametros para realizar la busqueda
+	 * Se retorna todos los registros del activo físico
+	 * @param Array $datos
+	 */
+	public function buscarHistorialNotas($datos=''){
+		$resHistorial = null;
+		if(is_array($datos)){
+			array_shift($datos);
+
+			$sql = 'TesoNotasBancariasCab::';
+			$init = false;
+			foreach ($datos as $field => $value) {
+				if($field == 'sql_like'){
+					list($field,$value) = explode('=',$datos['sql_like']);
+					($init) ? $sql = $sql.'->' : $init = true;
+					$sql = $sql."where('$field','LIKE','%$value%')";
+					unset($datos['sql_like']);
+				} else if($field == 'sql_between'){
+					preg_match_all("/\d{4}\-\d{1,2}\-\d{1,2}/",$datos['sql_between'], $dates);
+					($init) ? $sql = $sql.'->' : $init = true;
+					$sql = $sql."whereBetween('fecha',['".$dates[0][0]."','".$dates[0][1]."'])";
+					unset($datos['sql_between']);
+				}
+			}
+
+			if(count(@$datos) > 0){
+				($init) ? $sql = $sql.'->' : $init = true;
+				$data = str_replace(["{","}",":"],["[","]","=>"], json_encode($datos));
+				$sql = $sql."where($data)->get();";
+			}else{
+				($init) ? $sql = $sql.'->' : $init = true;
+				$sql = $sql."where([])->get();";
+			}
+			eval('$resHistorial = '.$sql.';');
+
+			if($resHistorial){
+				foreach ($resHistorial as $key => $value) {
+					$value['valor'] = TesoNotasBancariasDet::where('id_notabancab',$value['id_notaban'])->get()->sum('valor');
+				}
+			}
+		}
+		return $resHistorial;
 	}
 }

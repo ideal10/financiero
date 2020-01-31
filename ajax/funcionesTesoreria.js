@@ -1,3 +1,12 @@
+/** Agregar ceros a la izq */
+Number.prototype.zfill = function(size) {
+    var numb = String(this);
+    while (numb.length < (size || 2)) {
+        numb = '0' + numb;
+    }
+    return numb;
+}
+
 /**
  * Función para buscar los parametros estandares
  * * Se llama función para retornar datos
@@ -203,15 +212,14 @@ function buscarDetallesRp(...args) {
  */
 function guardarNotaBancaria(...args) {
 	let arrayDataOriginal = args[0][0];
-	//if (validarParametros(args[0][0]) && Object.entries(arrayDataOriginal).length > 0) {
-	if (true){
+	if (validarParametros(args[0][0]) && Object.entries(arrayDataOriginal).length > 0) {
 		let arrayData = {};
 		arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
 		arrayData['estado'] = 'S';
 
 		for (const field in arrayDataOriginal)
 			arrayData[field] = arrayDataOriginal[field];
-
+		console.log(arrayData);
 		swal({ title: "¿Estas Seguro de Guardar?",
     		text: "Se creara nota bancaria!",
     		type: "warning",
@@ -247,12 +255,77 @@ function guardarNotaBancaria(...args) {
 	}
 }
 
+/**
+ * Función para buscar el historial de notas bancarias
+ * Se llama función para retornar datos
+ * @param  {...any} args - (id,Función de llamado al finalizar)
+ */
+function buscarHistorialNotas(...args) {
+	var callback = args[1];
+	var arrayData = {};
+	arrayData['proceso'] = 'TESO_HISTORIAL_NOTAS';
+	for (const field in args[0])
+		arrayData[field] = args[0][field];
 
-/** Agregar ceros a la izq */
-Number.prototype.zfill = function(size) {
-    var numb = String(this);
-    while (numb.length < (size || 2)) {
-        numb = '0' + numb;
-    }
-    return numb;
+	$.ajax({
+		data: arrayData,
+		type: 'POST',
+		url: 'FunctionsAux/teso-funciones.php',
+		success: function (response) {
+			try {
+				arrayResult = JSON.parse(response);
+				if(typeof(callback) == 'function')
+					callback(arrayResult);
+			} catch (e) {
+				console.log(e);
+				console.log(response);
+				swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+			}
+		}
+	});
+}
+
+/**
+ * Función para filtrar el listado de notas bancarias existentes
+ * Se evaluar el parametro a filtrar
+ * Se enviar los parametros
+ * Se retorna la información para renderizar la tabla
+ * @param  {...any} args
+ */
+function filtrarNotas(...args) {
+	var arrayData = {};
+	var parameter = null;
+	var callback = args[0];
+	arrayData['proceso'] = 'TESO_FILTRAR_NOTAS';
+
+	//Filtro por numero
+	parameter = $("#numero").val();
+	if (parameter != null && parameter != '')
+		arrayData['id_notaban'] = parameter;
+
+	//Filtro por fechas
+	if (($("#fc_1198971545").val() != null && $("#fc_1198971545").val() != '') ||
+		($("#fc_1198971546").val() != null && $("#fc_1198971546").val() != '')) {
+		var fecha_ini = $("#fc_1198971545").val().split('/');
+		var fecha_fin = $("#fc_1198971546").val().split('/');
+		arrayData['sql_between'] = 'fecha_ini=' + fecha_ini[2] + "-" + fecha_ini[1] + "-" + fecha_ini[0]+ '/' + 'fecha_fin=' + fecha_fin[2] + "-" + fecha_fin[1] + "-" + fecha_fin[0];
+	}
+
+	if (Object.entries(arrayData).length !== 0)
+		$.ajax({
+			data: arrayData,
+			type: 'POST',
+			url: 'FunctionsAux/teso-funciones.php',
+			success: function (response) {
+				try {
+					arrayResult = JSON.parse(response);
+					if(typeof(callback) == 'function')
+						callback(arrayResult);
+				} catch (e) {
+					console.log(e);
+					console.log(response);
+					swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+				}
+			}
+		});
 }
