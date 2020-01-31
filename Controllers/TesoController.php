@@ -37,7 +37,7 @@ class  TesoController{
 						$condiciones = [
 							'estado' => 'S'
 						];
-						$res = TesoIngresos::where($condiciones)->select('codigo','nombre')->get();
+						$res = TesoIngresos::where($condiciones)->select('codigo','nombre')->orderBy('codigo','asc')->get();
 						$resTesoParametros[$value] = $res;
 					break;
 					case 'BASE_PREDIAL':
