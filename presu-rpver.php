@@ -126,10 +126,11 @@
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
 			$oculto=$_POST['oculto'];
 			if(!$_POST[oculto])
-			{	
+			{
 				$_POST[vigencia]=$vigusu;
 				$_POST[ncomp]=$_GET[is];
 				$_POST[idcomp]=$_GET[is];
+				$_POST[tipomov]='201';
 				$sqlr="select consvigencia from  pptorp where vigencia='$vigusu' and tipo_mov='201' ORDER BY consvigencia DESC";
 				$res=mysql_query($sqlr,$linkbd);
 				$r=mysql_fetch_row($res);
@@ -154,7 +155,7 @@
 			$_POST[numerocdp]="";
 			$_POST[estadoc]="";
 			$_POST[ncontrato]="";
-			$sqlr="select * from pptorp, pptocdp where pptorp.idcdp=pptocdp.consvigencia  and pptorp.consvigencia=$_POST[ncomp] and  pptorp.vigencia=$vigusu and pptocdp.tipo_mov='201' and pptorp.tipo_mov='201' ";
+			$sqlr="select * from pptorp, pptocdp where pptorp.idcdp=pptocdp.consvigencia  and pptorp.consvigencia=$_POST[ncomp] and  pptorp.vigencia=$vigusu and pptocdp.tipo_mov='201' and pptorp.tipo_mov=$_POST[tipomov] ";
 			$res=mysql_query($sqlr,$linkbd); 
 			$cont=0;
 			while ($row=mysql_fetch_row($res)) 
