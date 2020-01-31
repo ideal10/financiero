@@ -282,7 +282,7 @@
 											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMEPS' AND codfun='$rowt[38]' AND estado='S'";
 											$resi = mysqli_query($linkbd,$sqli);
 											$rowi =mysqli_fetch_row($resi);
-											$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','SE','$rowt[2]','$rowi[0]','$rowt[34]','$rowt[10]','S','','$idsalud')";
+											$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ('".$_POST['varini']."','SE','$rowt[1]','$rowi[0]','$rowt[34]','$rowt[10]','S','','$idsalud')";
 											mysqli_query($linkbd,$sqlrins);
 										}
 										if($rowt[12]>0)//********PENSION EMPLEADO *****NUMAFP
