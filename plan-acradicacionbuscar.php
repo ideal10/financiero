@@ -1,27 +1,24 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-/* Cambios, Modificaciones y Actualizaciones:
-	<8-03-2016, Cambios tablas, modificacion del codigo para buscar por dependencias, HAFR>
-*/
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script>
 			function pdf()
 			{
 				document.form2.action="plan-pdfradicaciones.php";
@@ -80,101 +77,106 @@
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
+		<span id="todastablas2"></span>
+		<table>
 			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("plan");?></tr>
-          	<tr>
-          		<td colspan="3" class="cinta"><a onClick="location.href='plan-acradicacion.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt1"><img src="imagenes/guardad.png" /></a><a class="mgbt" onClick="document.form2.submit();"><img src="imagenes/busca.png" title="Buscar"/></a><a class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf();" ><img src="imagenes/print.png" title="Imprimir" style="width:29px; height:25px;"></a><a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a></td>
-        	</tr>
+			<tr><?php menu_desplegable("plan");?></tr>
+			<tr>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="document.form2.submit();"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"/><img src="imagenes/print.png" title="Imprimir" class="mgbt" onClick="pdf();"/><img src="imagenes/excel.png" title="Excel" onClick="excell()" class="mgbt"/></td>
+			</tr>
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
-        <form name="form2" method="post" action="">
-            <table class="inicio">
-                <tr>
-                    <td style="height:25;" colspan="8" class="titulos" >:.Buscar Documento Radicado</td>
-                    <td class="cerrar" style="width:7%"><a onClick="location.href='plan-principal.php'">Cerrar</a></td>
-                </tr>
-               
-                <tr><td colspan="9" class="titulos2">:&middot; Por Descripci&oacute;n</td></tr>
-                <tr>
-                	<td style="width:2.5cm" class="saludo1">Dependencia:</td>
-                	<td colspan="3">
-                    	<select name="dependencias" id="dependencias" onKeyUp="return tabular(event,this)" style="width:100%;text-transform:uppercase" >
-                        	<option value="" <?php if($_POST[dependencias]=='') {echo "SELECTED";$_POST[nomdep]="";}?>>- Todas</option>
-          					<?php
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" action="">
+			<div class="loading" id="divcarga"><span>Cargando...</span></div>
+			<?php
+				if($_POST[oculto]=="")
+				{
+					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+				}
+			?>
+			<table class="inicio">
+				<tr>
+					<td style="height:25;" colspan="8" class="titulos" >:.Buscar Documento Radicado</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+				</tr>
+				<tr><td colspan="9" class="titulos2">:&middot; Por Descripci&oacute;n</td></tr>
+				<tr>
+					<td class="tamano01" style="width:2.5cm">Dependencia:</td>
+					<td colspan="3">
+						<select name="dependencias" id="dependencias" onKeyUp="return tabular(event,this)" style="width:100%;text-transform:uppercase" class="tamano02">
+							<option value="" <?php if($_POST[dependencias]=='') {echo "SELECTED";$_POST[nomdep]="";}?>>- Todas</option>
+							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
-                                $resp = mysql_query($sqlr,$linkbd);
-                                while ($row =mysql_fetch_row($resp)) 
-                                {
-                                    if("$row[0]"==$_POST[dependencias])
+								$resp = mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($resp)) 
+								{
+									if("$row[0]"==$_POST[dependencias])
 									{
 										echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
 										$_POST[nomdep]="Dependencia: $row[1]";
 									}
-                                    else {echo "<option value='$row[0]'>- $row[1]</option>";}	  
-                                }
+									else {echo "<option value='$row[0]'>- $row[1]</option>";}	  
+								}
 							?>
-        				</select>
-                    </td>
-                	<td class="saludo1" style="width:2.5cm">Clase Proceso:</td>
-                	<td >
-                    	<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:100%;">
-                        	<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";$_POST[nompro]="";}?>>....</option>
-          					<option value="AN" <?php if($_POST[proceso]=='AN') {echo "SELECTED";$_POST[nompro]="Pendientes";}?>>Pendientes</option>
-          					<option value="AC" <?php if($_POST[proceso]=='AC') {echo "SELECTED";$_POST[nompro]="Contestados";}?>>Contestados</option>
-                            <option value="AV" <?php if($_POST[proceso]=='AV') {echo "SELECTED";$_POST[nompro]="Vencidos";}?>>Vencidos</option>
-                            <option value="LN" <?php if($_POST[proceso]=='LN') {echo "SELECTED";$_POST[nompro]="Solo Lectura";}?>>Solo Lectura</option>
-                            <option value="DL" <?php if($_POST[proceso]=='DL') {echo "SELECTED";$_POST[nompro]="Anulados";}?>>Anulados</option>
-        				</select>
-                    </td>
-                    <td class="saludo1" style="width:4cm">:&middot; N° Rad. o Documento:</td>
-                    <td ><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]?>"/></td>
-                </tr>
-                <tr>
-                	<td  class="saludo1">Tercero:</td>
-                    <td colspan="3"><input type="search" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style=" width:100%"/></td>
-                    <td  class="saludo1">Tipo Rad.:</td>
-                    <td colspan="3">
-                    	<select name="tradicacion" id="tradicacion" style="width:100%;text-transform:uppercase;" onKeyUp="return tabular(event,this)"  >
-                          <option onChange="" value="" >Seleccione....</option>
-                          <?php	
-                              $sqlr="SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC  ";
-                              $resp=mysql_query($sqlr,$linkbd);
-                              while ($row =mysql_fetch_row($resp)) 
-                              {
-                                  if($_POST[tradicacion]=="$row[0]")
-                                  {
-                                      echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
-                                      $_POST[nomtiporadica]=$row[1];
-                                  }
-                                  else {echo "<option value='$row[0]'>:- $row[1]</option>";} 	 
-                              }		
-                          ?> 
-                      </select>
-               		</td>
-                <tr>
-                <tr>
-                	<td  class="saludo1">Fecha Inicial:</td>
-                	<td><input type="date" id="fechaini" name="fechaini" value="<?php echo $_POST[fechaini] ?>"/></td>
-                	<td class="saludo1">Fecha Final:</td>
-                	<td><input type="date" id="fechafin" name="fechafin" value="<?php echo $_POST[fechafin] ?>"/></td>
-                    <td><input type="button" name="bboton" onClick="busquedaini();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
-                    <td></td>
-                </tr>
-            </table>
-            <input type="hidden" name="oculto" id="oculto" />
-            <input type="hidden" name="nomdep" id="nomdep" value="<?php echo $_POST[nomdep];?>"/>
-            <input type="hidden" name="idanul" id="idanul" value="<?php echo $_POST[idanul];?>"/>
-            <input type="hidden" name="nompro" id="nompro" value="<?php echo $_POST[nompro];?>"/>
-            <input type="hidden" name="nomtiporadica" id="nomtiporadica" value="<?php echo $_POST[nomtiporadica];?>"/>
-           	<div class="subpantallac5" style="height:56.5%; width:99.5%; overflow-x:hidden">
-     			<?php
+						</select>
+					</td>
+					<td class="tamano01" style="width:2.5cm">Clase Proceso:</td>
+					<td>
+						<select name="proceso" id="proceso" onKeyUp="return tabular(event,this)" style="width:100%;" class="tamano02">
+							<option value="" <?php if($_POST[proceso]=='') {echo "SELECTED";$_POST[nompro]="";}?>>....</option>
+							<option value="AN" <?php if($_POST[proceso]=='AN') {echo "SELECTED";$_POST[nompro]="Pendientes";}?>>Pendientes</option>
+							<option value="AC" <?php if($_POST[proceso]=='AC') {echo "SELECTED";$_POST[nompro]="Contestados";}?>>Contestados</option>
+							<option value="AV" <?php if($_POST[proceso]=='AV') {echo "SELECTED";$_POST[nompro]="Vencidos";}?>>Vencidos</option>
+							<option value="LN" <?php if($_POST[proceso]=='LN') {echo "SELECTED";$_POST[nompro]="Solo Lectura";}?>>Solo Lectura</option>
+							<option value="DL" <?php if($_POST[proceso]=='DL') {echo "SELECTED";$_POST[nompro]="Anulados";}?>>Anulados</option>
+						</select>
+					</td>
+					<td class="tamano01" style="width:4cm">:&middot; N° Rad. o Documento:</td>
+					<td><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]?>" class="tamano02"/></td>
+				</tr>
+				<tr>
+					<td class="tamano01">Tercero:</td>
+					<td colspan="3"><input type="search" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style=" width:100%" class="tamano02"/></td>
+					<td class="tamano01">Tipo Rad.:</td>
+					<td colspan="3">
+						<select name="tradicacion" id="tradicacion" style="width:100%;text-transform:uppercase;" onKeyUp="return tabular(event,this)" class="tamano02">
+							<option onChange="" value="" >Seleccione....</option>
+							<?php
+								$sqlr="SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC  ";
+								$resp=mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($resp)) 
+								{
+									if($_POST[tradicacion]=="$row[0]")
+									{
+										echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
+										$_POST[nomtiporadica]=$row[1];
+									}
+									else {echo "<option value='$row[0]'>:- $row[1]</option>";} 	 
+								}
+							?>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="tamano01">Fecha Inicial:</td>
+					<td><input type="date" id="fechaini" name="fechaini" value="<?php echo $_POST[fechaini] ?>" class="tamano02"/></td>
+					<td class="tamano01">Fecha Final:</td>
+					<td><input type="date" id="fechafin" name="fechafin" value="<?php echo $_POST[fechafin] ?>" class="tamano02"/></td>
+					<td style="padding-bottom:5px"><em class="botonflecha" onClick="busquedaini();">Buscar</em></td>
+					<td></td>
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto" />
+			<input type="hidden" name="nomdep" id="nomdep" value="<?php echo $_POST[nomdep];?>"/>
+			<input type="hidden" name="idanul" id="idanul" value="<?php echo $_POST[idanul];?>"/>
+			<input type="hidden" name="nompro" id="nompro" value="<?php echo $_POST[nompro];?>"/>
+			<input type="hidden" name="nomtiporadica" id="nomtiporadica" value="<?php echo $_POST[nomtiporadica];?>"/>
+			<div class="subpantallac5" style="height:53.5%; width:99.5%; overflow-x:hidden">
+				<?php
 					ini_set('max_execution_time', 7200);
 					$c=0;
 					$cond1="";
@@ -215,15 +217,20 @@
 					if($_POST[numero]!="") {$cond1="AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%$_POST[numero]%'";}
 					if($_POST[ntercero]!=""){$cond4="AND EXISTS(SELECT TB4.estado FROM terceros TB4 WHERE TB1.idtercero=TB4.cedulanit AND concat_ws(' ', TB4.nombre1,TB4.nombre2,TB4.apellido1,TB4.apellido2,TB4.razonsocial,TB4.cedulanit) LIKE '%$_POST[ntercero]%')";}
 					if($_POST[tradicacion]!=""){$cond5="AND tipor='$_POST[tradicacion]'";}
-					switch ($_POST[proceso]) 
+					switch ($_POST[proceso])
 					{
-						case '':	$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
+						case '':	
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'LN':
-						case 'LS':	$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND (TB1.estado='LS' OR TB1.estado='LN') $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
+						case 'LS':	
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND (TB1.estado='LS' OR TB1.estado='LN') $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'AC':
-						case 'AN':	$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado='$_POST[proceso]' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
-						case 'AV':	$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='0' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond2 $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror";break;
-						case 'DL': $presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror";break;
+						case 'AN':	
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado='$_POST[proceso]' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+						case 'AV':	
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='0' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond2 $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
+						case 'DL': 
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 					}
 					if ($_POST[oculto]=="3" || $_POST[oculto]=="10")
 					{
@@ -233,21 +240,22 @@
 					$numcontrol=1;
 					echo"
 					<table class='inicio'>
-						<tr><td class='titulos' colspan='12'>:: Lista de Documentos Radicados $_POST[nomdep]</td></tr>
-						<tr><td colspan='12'>Encontrados: $_POST[numtop]</td></tr>
-						<tr>
+						<tr><td class='titulos' colspan='13'>:: Lista de Documentos Radicados $_POST[nomdep]</td></tr>
+						<tr><td colspan='13'>Encontrados: $_POST[numtop]</td></tr>
+						<tr class='titulos2'>
 							<td class='titulos2'><img src='imagenes/plus.gif'></td>
-							<td class='titulos2' style='width:6%;'>Radicaci&oacute;n</td>
-							<td class='titulos2' style='width:8%;'>Fecha Radicado</td>
-							<td class='titulos2' style='width:9%;'>Fecha Vencimiento</td>
-							<td class='titulos2' style='width:8%;'>Fecha Respuesta</td>
-							<td class='titulos2' style='width:30%;'>Tercero</td>
-							<td class='titulos2'>Descripci&oacute;n</td>
-							<td class='titulos2' style='width:5%;'>Mirar</td>
-							<td class='titulos2' style='width:5%;'>Editar</td>
-							<td class='titulos2' style='width:5%;'>Anular</td>
-							<td class='titulos2' style='width:5%;'>Estado</td>
-							<td class='titulos2' style='width:5%;'>Concluida</td>
+							<td>N&ordm;</td>
+							<td style='width:6%;'>Radicaci&oacute;n</td>
+							<td style='width:8%;'>Fecha Radicado</td>
+							<td style='width:9%;'>Fecha Vencimiento</td>
+							<td style='width:8%;'>Fecha Respuesta</td>
+							<td style='width:30%;'>Tercero</td>
+							<td>Descripci&oacute;n</td>
+							<td style='width:5%;'>Mirar</td>
+							<td style='width:5%;'>Editar</td>
+							<td style='width:5%;'>Anular</td>
+							<td style='width:5%;'>Estado</td>
+							<td style='width:5%;'>Concluida</td>
 						 </tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
@@ -271,15 +279,18 @@
 									$rowac=mysql_fetch_row(mysql_query($sqlac,$linkbd));
 									$fechares=explode("-",date('d-m-Y',strtotime($rowac[0])));
 									if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2]))
-									{$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";$estrad="RO";}
-									else {$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";$estrad="VE";}
+									{$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";$estrad="RO";$vextra='Vencida';}
+									else {$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";$estrad="VE";$vextra='Contestada';}
 									$imgcon="src='imagenes/confirm3.png' title='Concluida'";
+									$vimgcon='Concluida';
 									$mfechares=date('d-m-Y',strtotime($rowac[0]));
 								}
 								else
 								{
 									$imgcon="src='imagenes/confirm3.png' title='Concluida'";
+									$vimgcon='Concluida';
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";
+									$vextra='Contestada';
 									$estrad="VE";
 									$mfechares=date('d-m-Y',strtotime($rowac[0]));
 									$fechav="Sin Limite";
@@ -287,38 +298,55 @@
 								break;
 							case "LS":
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Revisados'";
+								$vextra='Revisados';
 								$estrad="VE";
 								$imgcon="src='imagenes/confirm3.png' title='Concluida'";
+								$vimgcon='Concluida';
 								$mfechares="Solo Lectura";
 								$fechav="Sin Limite";
 								break;
 							case "LN":
 								$imgsem="src='imagenes/sema_amarilloON.jpg' title='Pendientes'";
+								$vextra='Pendientes';
 								$estrad="AM";
 								$imgcon="src='imagenes/confirm3d.png' title='No Concluida'";
+								$vimgcon='No Concluida';
 								$mfechares="Solo Lectura";
 								$fechav="Sin Limite";
 								break;
 							case "AN": 
 								if($row[6]!="0000-00-00")
 								{
-									if ($fcpv <= $fcpa){$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";$estrad="RO";}
-									else {$imgsem="src='imagenes/sema_amarilloON.jpg' title='Sin Responder'";$estrad="AM";}
+									if ($fcpv <= $fcpa)
+									{
+										$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";
+										$estrad="RO";
+										$vextra='Vencida';
+									}
+									else 
+									{
+										$imgsem="src='imagenes/sema_amarilloON.jpg' title='Sin Responder'";
+										$estrad="AM";
+										$vextra='Sin Responder';
+									}
 									
 								}
 								else
 								{
 									$imgsem="src='imagenes/sema_amarilloON.jpg' title='Sin Responder'";
+									$vextra='Sin Responder';
 									$estrad="AM";
 									$fechav="Sin Limite";
 								}
 								$imgcon="src='imagenes/confirm3d.png' title='No Concluida'";
+								$vimgcon='No Concluida';
 								$mfechares="00-00-000";
 								break;
 						}	
 						switch($row[22])
 						{
 							case 3:		$imgsem="src='imagenes/sema_amarilloOFF.jpg' title='Anulado'";
+										$vextra='Anulado';
 										$estrad="OF";
 										$imgedi="<img src='imagenes/b_editd.png' style='width:18px' title='Editar'>";
 										$imganu="<img src='imagenes/anulard.png' style='width:22px' title='Anular'>";
@@ -335,18 +363,28 @@
 						if($row[0] == $_GET[nradicado]  && $row[0] != null)
 						{
 							echo 
-							"<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
+							"<tr class='' style='background-color: yellow;' onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
 						}
 						else
 						{
 							echo 
-							"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
+							"<tr class='$iter' onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
 						}
-						echo "<td class='titulos2'>
+						echo "
+						<input type='hidden' name='vradica[]' value='$row[1]'/>
+						<input type='hidden' name='vfecharad[]' value='$fechar'/>
+						<input type='hidden' name='vfechaven[]' value='$fechav'/>
+						<input type='hidden' name='vfechares[]' value='$mfechares'/>
+						<input type='hidden' name='vtercero[]' value='$tercero'/>
+						<input type='hidden' name='vdescrip[]' value='$row[8]'/>
+						<input type='hidden' name='vestado[]' value='$vextra'/>
+						<input type='hidden' name='vconclu[]' value='$vimgcon'/>
+							<td class='titulos2'>
 								<a onClick='detallesdocradi($con, $row[0])' style='cursor:pointer;'>
 									<img id='img$con' src='imagenes/plus.gif'>
 								</a>
 							</td>
+							<td>$con</td>
 							<td>$row[1]</td>
 							<td>$fechar</td>
 							<td>$fechav</td>
@@ -379,11 +417,13 @@
 							</tr>
 						</table>";
 					}
-					echo"</table>";
+					echo"</table>
+					<script>document.getElementById('divcarga').style.display='none';</script>";
+						
 					}
-        		?>
-            </div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
-        </form>
+				?>
+			</div>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+		</form>
 	</body>
 </html>

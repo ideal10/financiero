@@ -11,13 +11,13 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css" rel="stylesheet" type="text/css"/> 
-        <script type="text/javascript" src="css/programas.js"></script>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css" rel="stylesheet" type="text/css"/> 
+		<script type="text/javascript" src="css/programas.js"></script>
 		<?php 
 		titlepag();
 			function cargarchivos($nomcarpeta)
@@ -30,29 +30,37 @@
 				//unlink($nomarccomp);
 			}
 		?>
-        <script>
-            function iratras(){
-                var id = <?php echo $_GET[id] ?>;
-                location.href="plan-acradicacionbuscar.php?nradicado="+id;
-            }
-        </script>
+		<script>
+			function iratras()
+			{
+				var id = <?php echo $_GET[id] ?>;
+				location.href="plan-acradicacionbuscar.php?nradicado="+id;
+			}
+			function pdf()
+			{
+				var ndoc = document.form2.nradicado.value;
+				document.form2.action="plan-acradicacionmirarpdf.php?iddoc="+ndoc;
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+		</script>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
+		<span id="todastablas2"></span>
+		<table>
 			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("plan");?></tr>
-          	<tr>
-          		<td colspan="3" class="cinta"><a onClick="location.href='plan-acradicacion.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt1"><img src="imagenes/guardad.png" /></a><a onClick="location.href='plan-acradicacionbuscar.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-                
-                <a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                </td>
-        	</tr>
+			<tr><?php menu_desplegable("plan");?></tr>
+			<tr>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-acradicacion.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='plan-acradicacionbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("plan");?>"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt"></a>
+				</td>
+			</tr>
 		</table>
-       	<form name="form2" id="form2" method="post" enctype="multipart/form-data">
-        	<?php
-        		if ($_POST[oculto]=="")
+		<form name="form2" id="form2" method="post" enctype="multipart/form-data">
+			<?php
+				if ($_POST[oculto]=="")
 				{
 					$_POST[oculid]=$_GET[id];
 					$_POST[estrad]=$_GET[esra];
@@ -98,37 +106,37 @@
 					$_POST[oculto]="0";
 				}
 				//*****************************************************************
-                switch($_POST[tabgroup1])
-                {
-                    case 1:
-                        $check1='checked';break;
-                    case 2:
-                        $check2='checked';break;
-                    case 3:
-                        $check3='checked';break;
-                    case 4:
-                        $check4='checked';break;
-                }
+				switch($_POST[tabgroup1])
+				{
+					case 1:
+						$check1='checked';break;
+					case 2:
+						$check2='checked';break;
+					case 3:
+						$check3='checked';break;
+					case 4:
+						$check4='checked';break;
+				}
 			?>
-            <input type="hidden" name="mararcori" id="mararcori" value="<?php echo $_POST[mararcori];?>">
+			<input type="hidden" name="mararcori" id="mararcori" value="<?php echo $_POST[mararcori];?>">
 			<div class="tabsmeci"  style="height:76.5%; width:99.6%">
-        		<div class="tab">
-                    <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-                    <label for="tab-1">Informaci&oacute;n General</label>
-                    <div class="content" style="overflow:hidden;">
-                        <table class="inicio">
-                            <tr>
-                                <td height="25" colspan="7" class="titulos" >:.Vista Documento Radicado</td>
-                                <td class="cerrar" style="width:7%;"><a onClick="location.href='plan-principal.php'">&nbsp;Cerrar</a></td>
-                            </tr>
-                            <tr>
-                                <td class="tamano01" style="width:4cm;">:&middot; N&deg; Radicaci&oacute;n:</td>
-                                <td style="width:16%;"><input type="text" name="nradicado" id="nradicado" style="width:100%" value="<?php echo $_POST[nradicado]?>" class="tamano02" readonly/></td>
-                                <td class="tamano01" style="width:2cm">:&middot; Fecha:</td>
-                                <td style="width:16%;"><input type="text" name="fecharad" id="fecharad" style="width:100%" value="<?php echo $_POST[fecharad];?>" class="tamano02" readonly></td>
-                                <td class="tamano01"  style="width:2.5cm">:&middot; Hora:</td>
-                                <td style="width:16%;"><input type="text" name="horarad" id="horarad" style="width:100%" value="<?php echo $_POST[horarad];?>" class="tamano02" readonly></td>
-                                <?php
+				<div class="tab">
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+					<label for="tab-1">Informaci&oacute;n General</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio">
+							<tr>
+								<td height="25" colspan="7" class="titulos" >:.Vista Documento Radicado</td>
+								<td class="cerrar" style="width:7%;" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+							</tr>
+							<tr>
+								<td class="tamano01" style="width:4cm;">:&middot; N&deg; Radicaci&oacute;n:</td>
+								<td style="width:16%;"><input type="text" name="nradicado" id="nradicado" style="width:100%" value="<?php echo $_POST[nradicado]?>" class="tamano02" readonly/></td>
+								<td class="tamano01" style="width:2cm">:&middot; Fecha:</td>
+								<td style="width:16%;"><input type="text" name="fecharad" id="fecharad" style="width:100%" value="<?php echo $_POST[fecharad];?>" class="tamano02" readonly></td>
+								<td class="tamano01"  style="width:2.5cm">:&middot; Hora:</td>
+								<td style="width:16%;"><input type="text" name="horarad" id="horarad" style="width:100%" value="<?php echo $_POST[horarad];?>" class="tamano02" readonly></td>
+								<?php
 										switch($_POST[estrad])
 										{
 											case 'AM': $imgprin="url(imagenes/atencionalc.jpg)";break;
@@ -137,184 +145,183 @@
 											case 'VE': $imgprin="url(imagenes/atencionalc03.png)";break;
 										}
 									?>
-                                <td colspan="2" rowspan="8"  style="background:<?php echo $imgprin;?>; background-repeat:no-repeat; background-position:center; background-size: 90% 100%">
-                                	
-                                </td>
-                               
-                         	</tr>
-                            <tr>
-                                <td class="tamano01" >:&middot;Tipo Radicaci&oacute;n:</td>
-                                <td colspan="3"><input type="text" name="tradicacion" id="tradicacion" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[tradicacion];?>" class="tamano02" readonly></td>
-                                <td class="tamano01"  >:&middot; Fecha L&iacute;mite:</td>
-                                <td ><input type="text" name="fechares" id="fechares" style="width:100%" value="<?php echo $_POST[fechares]?>" class="tamano02" readonly></td>
-                            </tr>
-                            <tr>
-                                <td class="tamano01" >:&middot; Tercero:</td>
-                                <td><input type="text" name="tercero" id="tercero" style="width:100%" value="<?php echo $_POST[tercero]?>" class="tamano02" readonly></td>
-                                <td colspan="4"><input name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" style="width:100%;text-transform:uppercase;" class="tamano02" readonly></td>
-                        	</tr>
-                            <tr>
-                                <td class="tamano01">:&middot; Descripci&oacute;n:</td>
-                                <td colspan="5"><input id="raddescri" name="raddescri" type="text" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[raddescri]?>" class="tamano02" readonly></td>
-                            </tr>
-                            <tr>
-                                <td class="tamano01">:&middot; Respuesta :</td>
-                                <td class="tamano03" colspan="3">
-                                	<input type="checkbox" name="trescrito" id="trescrito"  value="<?php echo $_POST[trescrito];?>" class="defaultcheckbox" disabled/>&nbsp;Escrita&nbsp;&nbsp;&nbsp;&nbsp;
-                                  	<input type="checkbox" name="trtelefono" id="trtelefono" value="<?php echo $_POST[trtelefono]?>" class="defaultcheckbox"  disabled/>&nbsp;Telef&oacute;nica&nbsp;&nbsp; &nbsp;&nbsp;
-                                    <input type="checkbox" name="trcorreo" id="trcorreo" value="<?php echo $_POST[trcorreo]?>" class="defaultcheckbox" disabled/>&nbsp;Correo Electr&oacute;nico
-                                </td>
-                                <td class="tamano01">:&middot;Folios:</td>
-                                <td><input type="text" name="contarch" id="contarch" value="<?php echo $_POST[contarch]?>" style="width:100%;" class="tamano02" readonly></td>
-                          	</tr>
-                            <tr>
-                                <td class="tamano01">:&middot; Direcci&oacute;n Corresp.:</td>
-                                <td colspan="5"><input type="text" name="ndirecc" id="ndirecc" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[ndirecc]?>" class="tamano02" readonly></td>
-                            </tr>
-                            <tr>
-                         		<td class="tamano01" >:&middot; Correo Electr&oacute;nico:</td>
-                                <td colspan="5"><input type="text" name="ncorreoe" id="ncorreoe" style="width:100%" value="<?php echo $_POST[ncorreoe]?>" class="tamano02" readonly></td>
-                            </tr>
-                            <tr>
-                                <td class="tamano01" >:&middot; Tel&eacute;fono:</td>
-                                <td><input type="text" name="ntelefono" id="ntelefono" style="width:100%" class="tamano02" value="<?php echo $_POST[ntelefono]?>" readonly></td>
-                                <td class="tamano01" >:&middot; Celular:</td>
-                                <td><input type="text" name="ncelular" id="ncelular" style="width:100%" class="tamano02" value="<?php echo $_POST[ncelular]?>" readonly></td>
-                                
-                            </tr>
-                        </table>
-                        <?php
+								<td colspan="2" rowspan="8"  style="background:<?php echo $imgprin;?>; background-repeat:no-repeat; background-position:center; background-size: 90% 100%">
+
+								</td>
+
+							</tr>
+							<tr>
+								<td class="tamano01" >:&middot;Tipo Radicaci&oacute;n:</td>
+								<td colspan="3"><input type="text" name="tradicacion" id="tradicacion" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[tradicacion];?>" class="tamano02" readonly></td>
+								<td class="tamano01"  >:&middot; Fecha L&iacute;mite:</td>
+								<td ><input type="text" name="fechares" id="fechares" style="width:100%" value="<?php echo $_POST[fechares]?>" class="tamano02" readonly></td>
+							</tr>
+							<tr>
+								<td class="tamano01" >:&middot; Tercero:</td>
+								<td><input type="text" name="tercero" id="tercero" style="width:100%" value="<?php echo $_POST[tercero]?>" class="tamano02" readonly></td>
+								<td colspan="4"><input name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" style="width:100%;text-transform:uppercase;" class="tamano02" readonly></td>
+							</tr>
+							<tr>
+								<td class="tamano01">:&middot; Descripci&oacute;n:</td>
+								<td colspan="5"><input id="raddescri" name="raddescri" type="text" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[raddescri]?>" class="tamano02" readonly></td>
+							</tr>
+							<tr>
+								<td class="tamano01">:&middot; Respuesta :</td>
+								<td class="tamano03" colspan="3">
+									<input type="checkbox" name="trescrito" id="trescrito"  value="<?php echo $_POST[trescrito];?>" class="defaultcheckbox" disabled/>&nbsp;Escrita&nbsp;&nbsp;&nbsp;&nbsp;
+									<input type="checkbox" name="trtelefono" id="trtelefono" value="<?php echo $_POST[trtelefono]?>" class="defaultcheckbox"  disabled/>&nbsp;Telef&oacute;nica&nbsp;&nbsp; &nbsp;&nbsp;
+									<input type="checkbox" name="trcorreo" id="trcorreo" value="<?php echo $_POST[trcorreo]?>" class="defaultcheckbox" disabled/>&nbsp;Correo Electr&oacute;nico
+								</td>
+								<td class="tamano01">:&middot;Folios:</td>
+								<td><input type="text" name="contarch" id="contarch" value="<?php echo $_POST[contarch]?>" style="width:100%;" class="tamano02" readonly></td>
+							</tr>
+							<tr>
+								<td class="tamano01">:&middot; Direcci&oacute;n Corresp.:</td>
+								<td colspan="5"><input type="text" name="ndirecc" id="ndirecc" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[ndirecc]?>" class="tamano02" readonly></td>
+							</tr>
+							<tr>
+								<td class="tamano01" >:&middot; Correo Electr&oacute;nico:</td>
+								<td colspan="5"><input type="text" name="ncorreoe" id="ncorreoe" style="width:100%" value="<?php echo $_POST[ncorreoe]?>" class="tamano02" readonly></td>
+							</tr>
+							<tr>
+								<td class="tamano01" >:&middot; Tel&eacute;fono:</td>
+								<td><input type="text" name="ntelefono" id="ntelefono" style="width:100%" class="tamano02" value="<?php echo $_POST[ntelefono]?>" readonly></td>
+								<td class="tamano01" >:&middot; Celular:</td>
+								<td><input type="text" name="ncelular" id="ncelular" style="width:100%" class="tamano02" value="<?php echo $_POST[ncelular]?>" readonly></td>
+
+							</tr>
+						</table>
+						<?php
 							if ($_POST[trescrito]=="1"){echo "<script>document.getElementById('trescrito').checked=true;</script>";} 	
 							if ($_POST[trtelefono]=="1"){echo "<script>document.getElementById('trtelefono').checked=true;</script>";}
 							if ($_POST[trcorreo]=="1"){echo "<script>document.getElementById('trcorreo').checked=true;</script>";}
 						//Historial*****************************************************************************************
-						
 						?>
-               		</div>
+					</div>
 				</div>
-                <div class="tab">
-                    <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-                    <label for="tab-2">Responsables</label>
-                    <div class="content" style="overflow-x:hidden;">
-                    	<table class="inicio">
-                            <tr>
-                                <td colspan="7" class="titulos">Responsables</td>
-                            </tr>
-                            <tr>
-                                <td class="titulos2" style="width:5%;">Item</td>
-                                <td class="titulos2" style="width:15%;">Documento</td>
-                                <td class="titulos2" >Nombre</td>
-                                <td class="titulos2" style="width:5%;">Tipo</td>
-                                <td class="titulos2" style="width:5%;" title="Documento Original">Original</td>
-                                <td class="titulos2" style="width:8%;">Estado Usuario</td>
-                                <td class="titulos2" style="width:5%;">Estado</td>
-                            </tr>
-                            <?php
-                                $iter="saludo1a";
-                                $iter2="saludo2";
-                                $con=1;
-                                $tam=count($_POST[docres]);   
-                                for($x=0;$x<$tam;$x++)
-                                {
+				<div class="tab">
+					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
+					<label for="tab-2">Responsables</label>
+					<div class="content" style="overflow-x:hidden;">
+						<table class="inicio">
+							<tr>
+								<td colspan="7" class="titulos">Responsables</td>
+							</tr>
+							<tr>
+								<td class="titulos2" style="width:5%;">Item</td>
+								<td class="titulos2" style="width:15%;">Documento</td>
+								<td class="titulos2" >Nombre</td>
+								<td class="titulos2" style="width:5%;">Tipo</td>
+								<td class="titulos2" style="width:5%;" title="Documento Original">Original</td>
+								<td class="titulos2" style="width:8%;">Estado Usuario</td>
+								<td class="titulos2" style="width:5%;">Estado</td>
+							</tr>
+							<?php
+								$iter="saludo1a";
+								$iter2="saludo2";
+								$con=1;
+								$tam=count($_POST[docres]);   
+								for($x=0;$x<$tam;$x++)
+								{
 									if($_POST[mararcori]==$_POST[docres][$x]){$marcador='checked';}
-                                    else {$marcador='';}
-                                    switch ($_POST[estadoes][$x]) 
-                                    {
-                                        case "AC":
-                                            $imgsem="<img src='imagenes/sema_verdeON.jpg' title='Contestada' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/escritura.png' title='Responder' style='width:20px;'/>";
-                                            break;
-                                        case "AN":
-                                            $imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Pendiante' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/escritura.png' title='Responder' style='width:20px'/>";
-                                            break;
-                                        case "AR":
-                                            $imgsem="<img src='imagenes/sema_verdeON.jpg' title='Contestado' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/redirigir.png' title='Redirigido' style='width:20px'/>";
-                                            break;
-                                        case "LN":
-                                            $imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Sin Revisar' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/lectura.jpg' title='Solo Lectura'style='width:20px'/>";
-                                            break;
-                                        case "LS":
-                                            $imgsem="<img src='imagenes/sema_verdeON.jpg' title='Revisado' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/lectura.jpg' title='Solo Lectura' style='width:20px'/>";
-                                            break;
+									else {$marcador='';}
+									switch ($_POST[estadoes][$x]) 
+									{
+										case "AC":
+											$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Contestada' style='width:20px'/>";
+											$imgtip="<img src='imagenes/escritura.png' title='Responder' style='width:20px;'/>";
+											break;
+										case "AN":
+											$imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Pendiante' style='width:20px'/>";
+											$imgtip="<img src='imagenes/escritura.png' title='Responder' style='width:20px'/>";
+											break;
+										case "AR":
+											$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Contestado' style='width:20px'/>";
+											$imgtip="<img src='imagenes/redirigir.png' title='Redirigido' style='width:20px'/>";
+											break;
+										case "LN":
+											$imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Sin Revisar' style='width:20px'/>";
+											$imgtip="<img src='imagenes/lectura.jpg' title='Solo Lectura'style='width:20px'/>";
+											break;
+										case "LS":
+											$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Revisado' style='width:20px'/>";
+											$imgtip="<img src='imagenes/lectura.jpg' title='Solo Lectura' style='width:20px'/>";
+											break;
 										case "CN":
-                                            $imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Sin Contestar' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/consulta01.png' title='Consulta'style='width:20px'/>";
-                                            break;
-                                        case "CS":
-                                            $imgsem="<img src='imagenes/sema_verdeON.jpg' title='Contestada' style='width:20px'/>";
-                                            $imgtip="<img src='imagenes/consulta01.png' title='Consulta' style='width:20px'/>";
-                                            break;
-                                    }
+											$imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Sin Contestar' style='width:20px'/>";
+											$imgtip="<img src='imagenes/consulta01.png' title='Consulta'style='width:20px'/>";
+											break;
+										case "CS":
+											$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Contestada' style='width:20px'/>";
+											$imgtip="<img src='imagenes/consulta01.png' title='Consulta' style='width:20px'/>";
+											break;
+									}
 									if ($_POST[estfun][$x]=="S"){$imgfun="<img src='imagenes/usuario01.png' style=width:18px;'/> Activo <img src='imagenes/usuario01.png' style=width:18px;'/>";}
 											else{$imgfun="<img src='imagenes/usuario02.png' style=width:18px;'/> Inactivo <img src='imagenes/usuario02.png' style=width:18px;'/>";}
-                                    echo "
+									echo "
 										<input type='hidden' name='docres[]' value='".$_POST[docres][$x]."'/>
 										<input type='hidden' name='nomdes[]' value='".$_POST[nomdes][$x]."'/>
 										<input type='hidden' name='estadoes[]' value='".$_POST[estadoes][$x]."'>
 										<input type='hidden' name='estfun[]' value='".$_POST[estfun][$x]."'>
-                                        <tr class='$iter' style='text-transform:uppercase'>
-                                            <td>$con</td>
-                                            <td>".$_POST[docres][$x]."</td>
-                                            <td>".$_POST[nomdes][$x]."</td>
-                                            <td style='text-align:center;cursor:pointer;'> $imgtip </td>
+										<tr class='$iter' style='text-transform:uppercase'>
+											<td>$con</td>
+											<td>".$_POST[docres][$x]."</td>
+											<td>".$_POST[nomdes][$x]."</td>
+											<td style='text-align:center;cursor:pointer;'> $imgtip </td>
 											<td><input type='radio' name='docorig' class='defaultradio' $marcador disabled /></td>
 											<td>$imgfun</td>
-                                            <td style='text-align:center;'> $imgsem </td>
-                                        </tr>";   
-                                    $aux=$iter;
-                                    $iter=$iter2;
-                                    $iter2=$aux;
-                                    $con=$con+1;
-                                }
-                            ?>
-                        </table>
-                    </div>
-             	</div>
-                <div class="tab">
-                    <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
-                    <label for="tab-3">Archivos Adjuntos</label>
-                    <div class="content" style="overflow:hidden;">
-                    	<table class="inicio" >
-                            <tr>
-                                <td colspan="4" class="titulos">Archivos Adjuntos</td>
-                            </tr>                  
-                            <tr>
-                                <td class="titulos2" style="width:5%;">Item</td>
-                                <td class="titulos2" style="width:85%;">Nombre del Archivo</td>
-                                <td class="titulos2" style="width:10%;">Tipo</td>
-                                
-                            </tr>
-                            <?php
-                                $iter="saludo1";
-                                $iter2="saludo2";
-                                $con=1;
-                                $tam=count($_POST[nomarchivo]);   
-                                for($x=0;$x<$tam;$x++)
-                                {
-                                    echo "
-                                        <tr class='$iter'>
-                                            <td>$con</td>
-                                            <td><input class='inpnovisibles type='text' name='nomarchivo[]' value='".$_POST[nomarchivo][$x]."' style='width:100%;' readonly></td>
-                                            <td style='text-align:center;'>".traeico($_POST[nomarchivo][$x])."</td>
-                                        </tr>";   
-                                    $aux=$iter;
-                                    $iter=$iter2;
-                                    $iter2=$aux;
-                                    $con=$con+1;
-                                }
-                            ?>
-                        </table>
-                    </div>
-                </div>
-                <div class="tab">
-                    <input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check3;?> >
-                    <label for="tab-4">Historial</label>
-                    <div class="content" style="overflow:hidden;">
-                    	<?php
+											<td style='text-align:center;'> $imgsem </td>
+										</tr>";   
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+									$con=$con+1;
+								}
+							?>
+						</table>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+					<label for="tab-3">Archivos Adjuntos</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio" >
+							<tr>
+								<td colspan="4" class="titulos">Archivos Adjuntos</td>
+							</tr>
+							<tr>
+								<td class="titulos2" style="width:5%;">Item</td>
+								<td class="titulos2" style="width:85%;">Nombre del Archivo</td>
+								<td class="titulos2" style="width:10%;">Tipo</td>
+
+							</tr>
+							<?php
+								$iter="saludo1";
+								$iter2="saludo2";
+								$con=1;
+								$tam=count($_POST[nomarchivo]);   
+								for($x=0;$x<$tam;$x++)
+								{
+									echo "
+										<tr class='$iter'>
+											<td>$con</td>
+											<td><input class='inpnovisibles type='text' name='nomarchivo[]' value='".$_POST[nomarchivo][$x]."' style='width:100%;' readonly></td>
+											<td style='text-align:center;'>".traeico($_POST[nomarchivo][$x])."</td>
+										</tr>";   
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+									$con=$con+1;
+								}
+							?>
+						</table>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check3;?> >
+					<label for="tab-4">Historial</label>
+					<div class="content" style="overflow:hidden;">
+						<?php
 							$sqlr2="SELECT * FROM planacresponsables WHERE codradicacion='$_POST[oculid]' AND tipot='0' ORDER BY idhistory DESC, codigo";
 							$res2=mysql_query($sqlr2,$linkbd);
 							$iter='zebra1';
@@ -325,7 +332,7 @@
 							if($ntr > 0)
 							{
 								echo "
-								<table class='inicio'>        
+								<table class='inicio'>
 									<tr>
 										<td class='titulos' colspan='12'>:.Historial</td>
 									</tr>
@@ -446,12 +453,12 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 								echo '</table>';
 							}	
 						?>
-                    </div>
-            	</div>
+					</div>
+				</div>
 			</div> 
-             <input type="hidden" name="estrad" id="estrad" value="<?php echo $_POST[estrad]?>">
-            <input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST[oculid]?>">
-       		<input type="hidden" id="oculto" name="oculto" value="<?php echo $_POST[oculto]?>">
-       	</form>
+			 <input type="hidden" name="estrad" id="estrad" value="<?php echo $_POST[estrad]?>">
+			<input type="hidden" id="oculid" name="oculid" value="<?php echo $_POST[oculid]?>">
+			<input type="hidden" id="oculto" name="oculto" value="<?php echo $_POST[oculto]?>">
+		</form>
 	</body>
 </html>
