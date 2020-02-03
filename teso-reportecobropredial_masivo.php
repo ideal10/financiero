@@ -541,7 +541,7 @@
 						$cantidad=$_POST[anosdeuda];
 						
 						if(!empty($cantidad)){
-							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' AND (SELECT COUNT(*) AS cantidad FROM tesoprediosavaluos WHERE tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral AND tesoprediosavaluos.pago='N')>=$cantidad $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
+							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
 						}else{
 							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
 						}
