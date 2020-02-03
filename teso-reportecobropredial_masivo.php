@@ -499,7 +499,7 @@
                 	<td>
                     	<select name="tipov">
 							<option value="2019">2020</option>
-							<option value="2018" <?php if($_POST[tipov]=='2019') echo "SELECTED"?>>2018</option>
+							<option value="2018" <?php if($_POST[tipov]=='2019') echo "SELECTED"?>>2019</option>
 							<option value="2018" <?php if($_POST[tipov]=='2018') echo "SELECTED"?>>2018</option>
 				  			<option value="2017" <?php if($_POST[tipov]=='2017') echo "SELECTED"?>>2017</option>
   				  			<option value="2016" <?php if($_POST[tipov]=='2016') echo "SELECTED"?>>2016</option>
