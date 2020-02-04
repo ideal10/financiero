@@ -211,15 +211,14 @@ function buscarDetallesRp(...args) {
  * Se realiza el envió y guardado de la información de los parametros
  */
 function guardarNotaBancaria(...args) {
-	let arrayDataOriginal = args[0][0];
-	if (validarParametros(args[0][0]) && Object.entries(arrayDataOriginal).length > 0) {
+	let arrayDataOriginal = args[0];
+	if (Object.entries(arrayDataOriginal).length > 0) {
 		let arrayData = {};
 		arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
 		arrayData['estado'] = 'S';
-
 		for (const field in arrayDataOriginal)
 			arrayData[field] = arrayDataOriginal[field];
-		console.log(arrayData);
+		//console.log(arrayData);
 		swal({ title: "¿Estas Seguro de Guardar?",
     		text: "Se creara nota bancaria!",
     		type: "warning",

@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
                             </a>
                         </div>
                     </div>
-                    <div class="form-inline mb-2">
+                    <div class="form-inline mb-1">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Doc banco</label>
                         </div>
@@ -172,12 +172,20 @@ date_default_timezone_set("America/Bogota");
                         <div class="col-md-3 col-sm-3 col-3 px-1">
                             <select class="form-control w-100" id="gasto_banca" name="gasto_banca"></select>
                         </div>
-                        <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Valor nota</label>
+                        <div class="form-inline col-md-3 col-sm-3 col-3 p-0" id="div_valor" name="div_valor">
+                            <div class="col-md-4 col-sm-4 col-4 px-1">
+                                <label class="etiqueta-gb py-1">Valor nota</label>
+                            </div>
+                            <div class="col-md-8 col-sm-8 col-8 px-1">
+                                <input class="form-control w-100 text-right" type="text" id="valor">
+                            </div>
                         </div>
-                        <div class="col-md-2 col-sm-2 col-2 px-1">
-                            <input class="form-control w-100 text-right" type="text" id="valor">
-                        </div>
+                    </div>
+                    <div class="offset-9 col-md-2 col-sm-2 col-2 px-1" id="div_btn_deta">
+                        <button class="btn btn-primary w-100" onClick="agregarDetalles()">
+                            <i class="fas fa-plus-circle"></i>
+                            Agregar
+                        </button>
                     </div>
                     <div>
                         <input type="hidden" id="nickusu" value="<?php echo$_SESSION['nickusu']?>">
@@ -233,97 +241,107 @@ date_default_timezone_set("America/Bogota");
                     </div>
                 </div>
             </div>
-    </div>
-    <div class="card" id="nav_rp" hidden>
-        <nav class="nav nav-fill m-1">
-            <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
-                    href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true" hidden>Agregar</a>
-                <a class="nav-item nav-link btn-primary text-white" id="nav-view-tab" data-toggle="tab" href="#nav-view"
-                    role="tab" aria-controls="nav-view" aria-selected="false" hidden>Visualizar</a>
-            </div>
-        </nav>
-        <div class="tab-content" id="nav-tabContent">
-            <div class="tab-pane fade show active" id="nav-add" role="tabpanel" aria-labelledby="nav-add-tab">
-                <form name="form2" onsubmit="return false;">
-                    <div class="form-inline mb-1">
-                        <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Número Rp</label>
-                        </div>
-                        <div class="col-md-2 col-sm-2 col-2 px-1">
-                            <div class="input-group">
-                                <input class="form-control" type="text" id="rp" name="rp" readonly
-                                    onblur="buscarDetallesRp(this.value, cargarDatosTabla)">
-                                <div class=" input-group-append">
-                                    <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
-                                        <i class="fas fa-search"></i>
+        </section>
+        <div class="card" id="nav_rp" hidden>
+            <section class="section-header-gb mb-1">
+                <nav class="nav nav-fill m-1">
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
+                            href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true" hidden>Agregar</a>
+                        <a class="nav-item nav-link btn-primary text-white" id="nav-view-tab" data-toggle="tab"
+                            href="#nav-view" role="tab" aria-controls="nav-view" aria-selected="false"
+                            hidden>Visualizar</a>
+                    </div>
+                </nav>
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-add" role="tabpanel" aria-labelledby="nav-add-tab">
+                        <form name="form2" onsubmit="return false;">
+                            <div class="form-inline mb-1">
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Número Rp</label>
+                                </div>
+                                <div class="col-md-2 col-sm-2 col-2 px-1">
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" id="rp" name="rp" readonly
+                                            onblur="buscarDetallesRp(this.value, cargarDatosTabla)">
+                                        <div class=" input-group-append">
+                                            <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Descripción</label>
+                                </div>
+                                <div class="col-md-3 col-sm-3 col-3 px-1">
+                                    <input class="form-control w-100" type="text" id="des_rp" name="des_rp" disabled>
+                                </div>
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Valor</label>
+                                </div>
+                                <div class="col-md-2 col-sm-2 col-2 px-1">
+                                    <input class="form-control w-100 text-right" type="text" id="valor_rp"
+                                        name="valor_rp">
+                                </div>
+                                <div class="col-md-2 col-xs-2 col-2">
+                                    <button class="btn btn-primary w-100" onClick="agregarDetallesGastosRp()">
+                                        <i class="fas fa-plus-circle"></i>
+                                        Agregar
                                     </button>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Descripción</label>
-                        </div>
-                        <div class="col-md-5 col-sm-5 col-5 px-1">
-                            <input class="form-control w-100" type="text" id="des_rp" name="des_rp" disabled>
-                        </div>
-                        <div class="col-md-2 col-xs-2 col-2">
-                            <button class="btn btn-primary w-100" onClick="agregarDatosVisualizar()">
-                                <i class="fas fa-plus-circle"></i>
-                                Agregar
-                            </button>
+                        </form>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover" id="dataTable_add" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Cuenta</th>
+                                            <th scope="col">Nombre Cuenta</th>
+                                            <th scope="col">Saldo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-weight-normal">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th class="text-right" colspan="3">Total:</th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                </form>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover" id="dataTable_add" cellspacing="0">
-                            <thead>
-                                <tr>
-                                    <th scope="col">#</th>
-                                    <th scope="col">Cuenta</th>
-                                    <th scope="col">Nombre Cuenta</th>
-                                    <th scope="col">Saldo</th>
-                                </tr>
-                            </thead>
-                            <tbody class="font-weight-normal">
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <th class="text-right" colspan="3">Total:</th>
-                                    <th></th>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            <div class="tab-pane fade" id="nav-view" role="tabpanel" aria-labelledby="nav-view-tab">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-sm table-hover" id="dataTable_view" cellspacing="0"
-                            style="width:100%">
-                            <thead>
-                                <tr>
-                                    <th scope="col">CCosot</th>
-                                    <th scope="col">Doc Bancario</th>
-                                    <th scope="col">Cuenta Bancaria</th>
-                                    <th scope="col">Banco</th>
-                                    <th scope="col">Gasto Bancario</th>
-                                    <th scope="col">Rp / Compromiso</th>
-                                    <th scope="col">Valor</th>
-                                    <th scope="col">Ope</th>
-                                </tr>
-                            </thead>
-                            <tbody class="font-weight-normal">
-                            </tbody>
-                        </table>
+                    <div class="tab-pane fade" id="nav-view" role="tabpanel" aria-labelledby="nav-view-tab">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover" id="dataTable_view" cellspacing="0"
+                                    style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">CCosot</th>
+                                            <th scope="col">Doc Bancario</th>
+                                            <th scope="col">Cuenta Bancaria</th>
+                                            <th scope="col">Banco</th>
+                                            <th scope="col">Gasto Bancario</th>
+                                            <th scope="col"># Rp</th>
+                                            <th scope="col">Rp / Compromiso</th>
+                                            <th scope="col">Valor</th>
+                                            <th scope="col">Ope</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-weight-normal">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
-    </section>
     </div>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">
@@ -337,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 var dataTable = null;
 var arrayParametrosTeso = ['TESOPARAMETROS'];
 var arrayNotaBanca = [];
-var arrayidDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
+let arrayIdDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
     'gasto_banca', 'rp', 'des_rp', 'valor', 'tipo_mov', 'id_comp', 'concepto', 'fc_1198971545', 'nickusu'
 ];
 /**@abstract
@@ -370,12 +388,22 @@ $(document).ready(function() {
         if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') {
             $('#nav_rp').attr('hidden', false);
             $('#nav-add-tab').attr('hidden', false);
-        } else if ((tipo == 'G' && arrayParametrosTeso['notabancariarp'] != 'S') || tipo == 'I') {
-            $('#nav_rp').attr('hidden', true);
+            $('#nav-add').attr('hidden', false);
+            $('#div_valor').attr('hidden', true);
+            $('#div_btn_deta').attr('hidden', true);
+        } else {
             $('#nav-add-tab').attr('hidden', true);
+            $('#nav-add').attr('hidden', true);
+            $('#div_valor').attr('hidden', false);
+            $('#div_btn_deta').attr('hidden', false);
+            if (Object.entries(arrayNotaBanca).length == 0)
+                $('#nav_rp').attr('hidden', true);
         }
     });
     $('#valor').on('keyup', function() {
+        this.value = numeral(this.value).format('$0,0');
+    });
+    $('#valor_rp').on('keyup', function() {
         this.value = numeral(this.value).format('$0,0');
     });
     $('#nota_banca').on('blur', function() {
@@ -388,7 +416,7 @@ $(document).ready(function() {
                 $('#valor_nota').val(numeral(data[0]['valor']).format('$0,0'));
             });
     });
-
+    //editar
     var parameters = getParameters();
     if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
         buscarHistorialNotas({
@@ -448,25 +476,58 @@ var llenarNotasParametros = function(datos) {
     }
 }
 
-var agregarDatosVisualizar = function() {
+/**@abstract
+ * Function agregar detalles gastos o ingresos
+ */
+var agregarDetalles = function() {
+    let arrayData = {};
+    $('#rp').val(0);
+    $('#des_rp').val(' ');
+    if (validarParametros(arrayData)) {
+        arrayNotaBanca.push(arrayData);
+        //data table view
+        renderDataTable();
+        if (arrayNotaBanca.length > 0)
+            cargarDatosTabla({
+                arrayNotaBanca
+            }, 'visualizar');
+        else
+            $('#dataTable_view').dataTable({
+                data: arrayNotaBanca
+            }).draw();
+    }
+}
+
+/**@abstract
+ * Function agregar gastos con Rp parametros tesoreria
+ */
+var agregarDetallesGastosRp = function() {
     let arrayData = {};
     let arrayRubros = {};
-    arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
-    if (validarParametros(arrayData)) {
-        /*for (let i = 3; i < arrayDataSelected.length; i = i + 4)
-            arrayRubros[arrayDataSelected[i - 2].textContent] = numeral(arrayDataSelected[i].textContent)
-            .value();
-		arrayData['cuentas'] = arrayRubros;*/
-        let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
-        for (let i = 3; i < arrayDataSelected.length; i = i + 4)
-            arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;
-        arrayData['cuentas'] = arrayRubros;
+    if (arrayNotaBanca.length > 0 && Object.entries(arrayNotaBanca.filter((nota) => nota.rp == $('#rp')
+            .val()))
+        .length > 0)
+        swal("IDEAL 10", "Rp en uso, seleccione otro Rp!", "warning");
+    else {
+        arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
+        if (validarParametros(arrayData)) {
+            let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
+            for (let i = 3; i < arrayDataSelected.length; i = i + 4)
+                arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;
+            arrayData['cuentas'] = arrayRubros;
 
-        arrayNotaBanca.push(arrayData);
-        cargarDatosTabla({
-            arrayNotaBanca
-        }, 'visualizar');
-        renderDataTable('dataTable_add');
+            renderDataTable();
+            arrayNotaBanca.push(arrayData);
+            //data table view
+            if (arrayNotaBanca.length > 0)
+                cargarDatosTabla({
+                    arrayNotaBanca
+                }, 'visualizar');
+            else
+                $('#dataTable_view').dataTable({
+                    data: arrayNotaBanca
+                }).draw();
+        }
     }
 }
 
@@ -538,20 +599,25 @@ var cargarDatosTabla = function(argument, type) {
             },
             {
                 targets: 5,
+                data: 'rp',
+                width: '5%'
+            },
+            {
+                targets: 6,
                 data: 'des_rp',
                 width: '40%'
             },
             {
-                targets: 6,
+                targets: 7,
                 data: 'valor'
             },
             {
-                targets: 7,
+                targets: 8,
                 data: '',
                 orderable: false,
                 render: function(data, type, row, meta) {
                     return `<div class="btn-group" role="group">
-									<button type="button" class="btn btn-danger" id="delete_` + meta.row + `">
+									<button type="button" class="btn btn-danger" id="delete_` + row.rp + `">
 										<i class="fas fa-times-circle"></i>
 									</button>
 							</div>`;
@@ -620,8 +686,9 @@ var cargarDatosTabla = function(argument, type) {
             });
         }
     });
+    //tabla visualizar
     if (type == 'visualizar') {
-        //Ajustar tabla de visualizar
+        //Ajustar tabla
         $('#nav-view').css('display', 'block');
         dataTable.columns.adjust().draw();
         $.fn.dataTable
@@ -632,52 +699,51 @@ var cargarDatosTabla = function(argument, type) {
             .columns.adjust();
         //Metodo de eliminar registro
         $('#' + idDataTable).on('click', 'button.btn.btn-danger', function() {
-            dataTable.row($(this).parents('th')).remove().draw();
-            arrayNotaBanca.splice($(this)[0].id.split('_')[1], 1);
-            if (Object.entries(arrayNotaBanca).length == 0)
-                renderDataTable(idDataTable);
+            $('#' + idDataTable).dataTable().api().row($(this).parents('tr')).remove().draw();
+            var idNode = $(this)[0].id;
+            arrayNotaBanca = arrayNotaBanca.filter((nota) => nota.rp != idNode.split('_')[1]);
         });
     }
 }
 
-var renderDataTable = function(idDataTable) {
-    if (dataTable) {
-        $('#' + idDataTable).DataTable().draw().destroy();
-        $('#' + idDataTable + '> tbody').empty();
-        if ($('#nav-add-tab').is(':visible')) {
-            $('#nav-add-tab').attr('hidden', true).removeClass('active');
-            $('#nav-add').removeClass('show active');
-            $('#nav-view-tab').attr('hidden', false).addClass('active');
-            $('#nav-view').addClass('show active');
-            for (let idDetalle of arrayidDetalle)
-                $('#' + idDetalle).attr('disabled', true);
-        } else if ($('#nav-view-tab').is(':visible')) {
-            $('#nav-add-tab').attr('hidden', false).addClass('active');
-            $('#nav-add').addClass('show active');
-            $('#nav-view-tab').attr('hidden', true).removeClass('active');
-            $('#nav-view').removeClass('show active');
-            $('#rp').val('');
-            $('#des_rp').val('');
-            for (let idDetalle of arrayidDetalle)
-                $('#' + idDetalle).removeAttr('disabled');
-        }
+var renderDataTable = function() {
+    $('#dataTable_add').DataTable().draw().destroy();
+    $('#dataTable_add> tbody').empty();
+    $('#dataTable_view').DataTable().draw().destroy();
+    $('#dataTable_view> tbody').empty();
+    if ($('#nav-add-tab').is(':visible')) {
+        $('#nav-add-tab').removeClass('active');
+        $('#nav-add').removeClass('show active');
+        $('#nav-view-tab').attr('hidden', false).addClass('active');
+        $('#nav-view').addClass('show active');
+        $('#rp').val('');
+        $('#des_rp').val('');
+        $('#valor_rp').val('');
+        //limpiar footer dataTable.column(3).footer().textContent
+    } else {
+        $('#nav_rp').attr('hidden', false);
+        $('#nav-add-tab').removeClass('active');
+        $('#nav-add').removeClass('show active');
+        $('#nav-view-tab').attr('hidden', false).addClass('active');
+        $('#nav-view').addClass('show active');
     }
 }
 
 var validarParametros = function(arrayData) {
-    for (let idDetalle of arrayidDetalle) {
+    for (let idDetalle of arrayIdDetalle) {
         var data = $('#' + idDetalle).val();
+        data = (idDetalle == 'valor') ? ($('#div_valor').is(':visible') ? numeral(data).value() :
+            numeral($('#valor_rp').val()).value()) : data;
         if (data == null || data == '') {
             swal("IDEAL 10", "Falta información para la nota bancaria", "warning");
             return false;
             break;
         } else if (arrayData) {
             idDetalle = (idDetalle == 'fc_1198971545') ? 'fecha' : idDetalle;
-            data = (idDetalle == 'valor') ? numeral(data).value() : data;
             arrayData[idDetalle] = data;
         }
     }
-    if (numeral($('#valor').val()).value() > arrayData['valor_rubro']) {
+    if (numeral($('#valor_rp').val()).value() > arrayData['valor_rubro']) {
         swal("IDEAL 10", "El valor de la nota es inferior al rubro seleccionado", "warning");
         return false;
     } else
@@ -710,7 +776,5 @@ var despliegamodal2 = function(_valor, _num) {
     }
 }
 </script>
-
-
 
 </html>
