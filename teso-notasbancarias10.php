@@ -99,9 +99,27 @@ date_default_timezone_set("America/Bogota");
                     </div>
                     <div class="col-md-2 col-sm-2 col-2 px-1">
                         <select class="form-control w-100" id="tipo_mov" name="tipo_mov">
-                            <option value="201">Crear Nota</option>
-                            <option value="401">Reversar Nota</option>
+                            <option value="201">201 - Crear Nota</option>
+                            <option value="401">401 - Reversar Nota</option>
                         </select>
+                    </div>
+                    <div class="col-md-1 col-sm-1 col-1 px-1">
+                        <label class="etiqueta-gb py-1">Fecha</label>
+                    </div>
+                    <div class="col-md-3 col-sm-3 col-3 px-0">
+                        <input type="text" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha"
+                            aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)"
+                            onKeyUp="return tabular(event,this)" id="fc_1198971545"
+                            onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                        <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
+                            <img src="imagenes/calendario04.png" style="width:20px;" />
+                        </a>
+                    </div>
+                    <div class="col-md-1 col-sm-1 col-1 px-1">
+                        <label class="etiqueta-gb py-1"># Comprob.</label>
+                    </div>
+                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                        <input class="form-control w-100" type="text" id="id_comp" name="id_comp" readonly>
                     </div>
                 </div>
                 <div class="form mb-1" id="form_201">
@@ -119,15 +137,15 @@ date_default_timezone_set("America/Bogota");
                             <input class="form-control w-100" type="text" id="concepto">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1"># Comprob.</label>
+                            <label class="etiqueta-gb py-1">Doc banco</label>
                         </div>
-                        <div class="col-md-2 col-sm-2 col-2 px-1">
-                            <input class="form-control w-100" type="text" id="id_comp" name="id_comp" readonly>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <input class="form-control w-100" type="text" id="num_banco">
                         </div>
                     </div>
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Cuenta Bancaria</label>
+                            <label class="etiqueta-gb py-1">Cuenta bancaria</label>
                         </div>
                         <div class="col-md-3-col-sm-3 col-3 px-1">
                             <div class="input-group">
@@ -147,31 +165,13 @@ date_default_timezone_set("America/Bogota");
                                 readonly>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Fecha</label>
-                        </div>
-                        <div class="col-md-3 col-sm-3 col-3 px-0">
-                            <input type="text" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha"
-                                aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)"
-                                onKeyUp="return tabular(event,this)" id="fc_1198971545"
-                                onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
-                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
-                                <img src="imagenes/calendario04.png" style="width:20px;" />
-                            </a>
-                        </div>
-                    </div>
-                    <div class="form-inline mb-1">
-                        <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Doc banco</label>
-                        </div>
-                        <div class="col-md-3 col-sm-3 col-3 px-1">
-                            <input class="form-control w-100" type="text" id="num_banco">
-                        </div>
-                        <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Gasto bancario</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
                             <select class="form-control w-100" id="gasto_banca" name="gasto_banca"></select>
                         </div>
+                    </div>
+                    <div class="form-inline mb-1">
                         <div class="form-inline col-md-3 col-sm-3 col-3 p-0" id="div_valor" name="div_valor">
                             <div class="col-md-4 col-sm-4 col-4 px-1">
                                 <label class="etiqueta-gb py-1">Valor nota</label>
@@ -180,12 +180,12 @@ date_default_timezone_set("America/Bogota");
                                 <input class="form-control w-100 text-right" type="text" id="valor">
                             </div>
                         </div>
-                    </div>
-                    <div class="offset-9 col-md-2 col-sm-2 col-2 px-1" id="div_btn_deta">
-                        <button class="btn btn-primary w-100" onClick="agregarDetalles()">
-                            <i class="fas fa-plus-circle"></i>
-                            Agregar
-                        </button>
+                        <div class="offset-6 col-md-2 col-sm-2 col-2 px-1" id="div_btn_deta">
+                            <button class="btn btn-primary w-100" onClick="agregarDetalles()">
+                                <i class="fas fa-plus-circle"></i>
+                                Agregar
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <input type="hidden" id="nickusu" value="<?php echo$_SESSION['nickusu']?>">
@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
                 <div class="form mb-1" id="form_401" hidden>
                     <div class="form-inline mb-2">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Nota Bancaria</label>
+                            <label class="etiqueta-gb py-1">Nota bancaria</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <div class="input-group">
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
                             </div>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
-                            <label class="etiqueta-gb py-1">Fecha</label>
+                            <label class="etiqueta-gb py-1">Fecha creación</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <input type="text" name="fecha" class="form-control imput--fecha"
@@ -355,9 +355,10 @@ date_default_timezone_set("America/Bogota");
 var dataTable = null;
 var arrayParametrosTeso = ['TESOPARAMETROS'];
 var arrayNotaBanca = [];
-let arrayIdDetalle = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
-    'gasto_banca', 'rp', 'des_rp', 'valor', 'tipo_mov', 'id_comp', 'concepto', 'fc_1198971545', 'nickusu'
+let arrayIdDetalles = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
+    'gasto_banca', 'rp', 'des_rp', 'valor'
 ];
+let arrayIdCabecera = ['tipo_mov', 'fc_1198971545', 'id_comp', 'concepto', 'nickusu']
 /**@abstract
  * Función de carga automatica
  * Carga de parametros
@@ -483,7 +484,7 @@ var agregarDetalles = function() {
     let arrayData = {};
     $('#rp').val(0);
     $('#des_rp').val(' ');
-    if (validarParametros(arrayData)) {
+    if (validarParametros(arrayData, arrayIdDetalles)) {
         arrayNotaBanca.push(arrayData);
         //data table view
         renderDataTable();
@@ -510,7 +511,7 @@ var agregarDetallesGastosRp = function() {
         swal("IDEAL 10", "Rp en uso, seleccione otro Rp!", "warning");
     else {
         arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
-        if (validarParametros(arrayData)) {
+        if (validarParametros(arrayData, arrayIdDetalles)) {
             let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
             for (let i = 3; i < arrayDataSelected.length; i = i + 4)
                 arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;
@@ -729,25 +730,26 @@ var renderDataTable = function() {
     }
 }
 
-var validarParametros = function(arrayData) {
-    for (let idDetalle of arrayIdDetalle) {
+var validarParametros = function(arrayData, arrayIdDetalle) {
+    var valid = true;
+    arrayIdDetalle.forEach(idDetalle => {
         var data = $('#' + idDetalle).val();
         data = (idDetalle == 'valor') ? ($('#div_valor').is(':visible') ? numeral(data).value() :
             numeral($('#valor_rp').val()).value()) : data;
         if (data == null || data == '') {
             swal("IDEAL 10", "Falta información para la nota bancaria", "warning");
-            return false;
-            break;
+            valid = false;
+            return;
         } else if (arrayData) {
             idDetalle = (idDetalle == 'fc_1198971545') ? 'fecha' : idDetalle;
             arrayData[idDetalle] = data;
         }
-    }
+    });
     if (numeral($('#valor_rp').val()).value() > arrayData['valor_rubro']) {
         swal("IDEAL 10", "El valor de la nota es inferior al rubro seleccionado", "warning");
-        return false;
-    } else
-        return true;
+        valid = false;
+    }
+    return valid;
 }
 
 /**@abstract

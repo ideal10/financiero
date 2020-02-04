@@ -211,46 +211,50 @@ function buscarDetallesRp(...args) {
  * Se realiza el envió y guardado de la información de los parametros
  */
 function guardarNotaBancaria(...args) {
-	let arrayDataOriginal = args[0];
-	if (Object.entries(arrayDataOriginal).length > 0) {
+	let arrayDataDetalles = args[0];
+	if (Object.entries(arrayDataDetalles).length > 0) {
 		let arrayData = {};
-		arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
-		arrayData['estado'] = 'S';
-		for (const field in arrayDataOriginal)
-			arrayData[field] = arrayDataOriginal[field];
-		//console.log(arrayData);
-		swal({ title: "¿Estas Seguro de Guardar?",
-    		text: "Se creara nota bancaria!",
-    		type: "warning",
-    		showCancelButton: true,
-			confirmButtonText: 'Si, Estoy Seguro!',
-			cancelButtonText: "No, Cancelar!",
-			closeOnCancel: true },
-			function (isConfirm) {
-				if (isConfirm)
-				$.ajax({
-					data: arrayData,
-					type: 'POST',
-					url: 'FunctionsAux/teso-funciones.php',
-					success: function (response) {
-						setTimeout(function () {
-							if (response == 0) {
-								swal({
-									title: "IDEAL10",
-									text: "Transacción exitosa, se anulo el acuerdo.",
-									type: "success"
-								},function (isConfirm) {
-									location.reload();
-								});
-							} else {
-								console.log(response);
-								swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error","ffff");
-							}
-						}, 100);
-					}
-				});
-			}
-		);
+		if (validarParametros(arrayData, arrayIdCabecera)) {
+			arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
+			arrayData['estado'] = 'S';
+
+			for (const field in arrayDataDetalles)
+				arrayData[field] = arrayDataDetalles[field];
+
+			console.log(arrayData);
+			swal({ title: "¿Estas Seguro de Guardar?",
+				text: "Se creara nota bancaria!",
+				type: "warning",
+				showCancelButton: true,
+				confirmButtonText: 'Si, Estoy Seguro!',
+				cancelButtonText: "No, Cancelar!",
+				closeOnCancel: true },
+				function (isConfirm) {
+					if (isConfirm)
+					$.ajax({
+						data: arrayData,
+						type: 'POST',
+						url: 'FunctionsAux/teso-funciones.php',
+						success: function (response) {
+							setTimeout(function () {
+								if (response == 0) {
+									swal({
+										title: "IDEAL10",
+										text: "Transacción exitosa, se anulo el acuerdo.",
+										type: "success"
+									},function (isConfirm) {
+										location.reload();
+									});
+								} else {
+									console.log(response);
+									swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error","ffff");
+								}
+							}, 100);
+						}
+					});
+				}
+			);
+		}
 	}
 }
 
