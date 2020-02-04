@@ -720,8 +720,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 								if(substr($_POST[ddescuentos][$x],0,1)=='I')
 		  						{
-		  							//$sqlr="select distinct tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
-		 			 				$sqlr="select tesoreciboscaja_det.ingreso, tesoreciboscaja_det.valor, tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja, tesoreciboscaja.valor,tesoreciboscaja.ID_RECIBOS from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesoreciboscaja_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos AND tesoreciboscaja.ESTADO='S'";
+		  							$sqlr="select distinct tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja, tesoreciboscaja.id_recibos, tesorecaudos.id_recaudo from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
+		 			 				//$sqlr="select tesoreciboscaja_det.ingreso, tesoreciboscaja_det.valor, tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja, tesoreciboscaja.valor,tesoreciboscaja.ID_RECIBOS from  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesoreciboscaja_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos AND tesoreciboscaja.ESTADO='S'";
 		 							// $sqlr="";
 		 							$res=mysql_query($sqlr,$linkbd);		 
 									//echo "<br> H2: ".$sqlr;
@@ -751,19 +751,19 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 													$_POST[mddesvalores][]=$row[1]*($vpor/100);
 													$_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
 													$_POST[mddescuentos][]=$row[0];
-													$_POST[mdctas][]=$row[4];
+													$_POST[mdctas][]=$row[1];
 													$_POST[mdndescuentos][]=buscaingreso($row[0]);
 													if($row[2]!='')
 													{
 		  												// $_POST[mnbancos][]=buscatercero(buscabanco($row[2]));	
-														$_POST[mnbancos][]=$row[5];	
-														$_POST[mctanbancos][]=$row[3];			   
+														$_POST[mnbancos][]=$row[4];	
+														$_POST[mctanbancos][]=$row[5];	   
 													}
 													if($row[2]=='')
 													{
 														//$_POST[mnbancos][]=buscacuenta($row[3]);	
-		    											$_POST[mnbancos][]=$row[5];	
-														$_POST[mctanbancos][]="Ingresos";			   
+		    											$_POST[mnbancos][]=$row[4];	
+														$_POST[mctanbancos][]=$row[5];		   
 													}
 		   											$totalpagar+=$row[1]*($vpor/100);		   
 													//$nv=buscaingreso($row[0]);

@@ -16,8 +16,16 @@ require('comun.inc');
 	 $_POST[tsaldofinal]=0;
 	 $co='saludo1';
 	 $co2='saludo2';
+	 
 	  echo "<table bordercolor=#333333 border=1 ><tr><td colspan='5' style='color:#000000; font-weight:bold;' align='center' >RETENCIONES E INGRESOS PARA TERCEROS</td></tr>";
-  echo "<tr><td style='color:#000000; font-weight:bold;' >NOMBRE</td><td style='color:#000000; font-weight:bold;'>BANCO</td><td style='color:#000000; font-weight:bold;'>CUENTA BANCARIA</td><td style='color:#000000; font-weight:bold;'>CONTABILIDAD</td><td style='color:#000000; font-weight:bold;'>VALOR</td></tr>";  
+	if(substr($_POST[ddescuentos][0],0,1)!='I')
+	{ 
+		echo "<tr><td style='color:#000000; font-weight:bold;' >NOMBRE</td><td style='color:#000000; font-weight:bold;'>BANCO</td><td style='color:#000000; font-weight:bold;'>CUENTA BANCARIA</td><td style='color:#000000; font-weight:bold;'>CONTABILIDAD</td><td style='color:#000000; font-weight:bold;'>VALOR</td></tr>";  
+	}
+	else
+	{
+		echo "<tr><td style='color:#000000; font-weight:bold;' >NOMBRE</td><td style='color:#000000; font-weight:bold;'>Recibo Caja</td><td style='color:#000000; font-weight:bold;'>Liquidacion</td><td style='color:#000000; font-weight:bold;'>BASE</td><td style='color:#000000; font-weight:bold;'>VALOR</td></tr>";  
+	}
   $ft="<tr><td >%s</td><td>%s</td><td >%s</td><td >%s</td><td>%s</td></tr>";
   for ($x=0;$x<count($_POST[mddescuentos]);$x++)
   {
@@ -25,7 +33,14 @@ require('comun.inc');
 $row[4]=str_replace(".",",",round($row[4],2));
 $row[5]=str_replace(".",",",round($row[5],2));
 $row[6]=str_replace(".",",",round($row[6],2));*/
- printf($ft,$_POST[mdndescuentos][$x],$_POST[mnbancos][$x],'No. '.$_POST[mctanbancos][$x],$_POST[mdctas][$x],$_POST[mddesvalores][$x]);
+	if(substr($_POST[ddescuentos][$x],0,1)!='I')
+	{
+		printf($ft,$_POST[mdndescuentos][$x],$_POST[mnbancos][$x],'No. '.$_POST[mctanbancos][$x],$_POST[mdctas][$x],$_POST[mddesvalores][$x]);
+	}
+	else
+	{
+		printf($ft,$_POST[mdndescuentos][$x],$_POST[mnbancos][$x],$_POST[mctanbancos][$x],$_POST[mdctas][$x],$_POST[mddesvalores][$x]);
+	}
 	 $_POST[tsaldoant]+=$row[3];
 	 $_POST[tdebito]+=$row[4];
 	 $_POST[tcredito]+=$row[5];
