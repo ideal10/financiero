@@ -33,6 +33,11 @@ switch ($_POST['proceso']) {
 		$ResultNotas = $TesoNotas->guardarNotasBanca($_POST);
 		echo json_encode($ResultNotas);
 	break;
+	case 'TESO_REVERSARNOTASBANCA':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->reversarNotasBanca($_POST);
+		echo json_encode($ResultNotas);
+	break;
 	case 'TESO_BUSCARDETALLES_RP':
 		$TesoNotas = new TesoNotasBancariasController();
 		$ResultNotas = $TesoNotas->buscarDetallesRpNotas($_POST);

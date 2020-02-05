@@ -237,6 +237,90 @@ class  TesoNotasBancariasController{
 	}
 
 	/**
+	 * Función para reversar la nota bancaria
+	 * Se evalua si existe parametros
+	 * Se retorna valor para validación de la operación
+	 * @param Array $datos
+	 */
+	public function reversarNotasBanca($datos=''){
+		if(is_array($datos)){
+			$fecha = [];
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
+			$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
+
+			$condiciones=[
+				'id_notaban' => $datos['id_comp'],
+				'estado' => 'S'
+			];
+			$almTesoNotasCab = TesoNotasBancariasCab::where($condiciones)->get()->first();
+			var_dump(json_encode($almTesoNotasCab));
+			$almTesoNotasCabRev = new TesoNotasBancariasCab();
+			$almTesoNotasCabRev -> id_comp = 0;
+			$almTesoNotasCabRev -> fecha = $fecha_reg;
+			$almTesoNotasCabRev -> vigencia = $fecha[3];
+			$almTesoNotasCabRev -> estado = $datos['estado'];
+			$almTesoNotasCabRev -> concepto = $datos['concepto'];
+			$almTesoNotasCabRev -> tipo_mov = $datos['tipo_mov'];
+			$almTesoNotasCabRev -> user = $datos['nickusu'];
+			var_dump(json_encode($almTesoNotasCabRev));
+			//$verifTesoNotasCab = $almTesoNotasCabRev -> save();
+			//if($verifTesoNotasCab)
+				$idNotaRev = $almTesoNotasCabRev -> id_notaban;
+
+			$condiciones=[
+				'id_notabancab' => $datos['id_comp'],
+				'estado' => 'S'
+			];
+			$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->get()->first();
+			var_dump(json_encode($almTesoNotasDet));
+			$almTesoNotasDetRev = new TesoNotasBancariasDet();
+			$almTesoNotasDetRev -> id_notabancab = $idNotaRev;
+			$almTesoNotasDetRev -> fecha = $fecha_reg;
+			$almTesoNotasDetRev -> docban = $almTesoNotasDet['docban'];
+			$almTesoNotasDetRev -> cc = $almTesoNotasDet['cc'];
+			$almTesoNotasDetRev -> ncuentaban = $almTesoNotasDet['ncuentaban'];
+			$almTesoNotasDetRev -> tercero = $almTesoNotasDet['tercero'];
+			$almTesoNotasDetRev -> gastoban = $almTesoNotasDet['gastoban'];
+			$almTesoNotasDetRev -> cheque = '';
+			$almTesoNotasDetRev -> valor = $almTesoNotasDet['valor'];
+			$almTesoNotasDetRev -> estado = $datos['estado'];
+			$almTesoNotasDetRev -> tipo_mov = $datos['tipo_mov'];
+			$almTesoNotasDetRev -> user = $datos['nickusu'];
+		    var_dump(json_encode($almTesoNotasDetRev));
+			//$verifTesoNotasDet = $almTesoNotasDetRev -> save();
+
+			$condiciones=[
+				'numerotipo' => $datos['id_comp'],
+				'estado' => '1',
+				'tipo_comp' => 9
+			];
+			$almCompCab = ComprobanteCab::where($condiciones)->get()->first();
+			var_dump(json_encode($almCompCab));
+			//$almCompCab = ComprobanteCab::where($condiciones)->get()->delete();
+
+			$condiciones=[
+				'id_comp' => '9 '.$datos['id_comp'],
+				'numerotipo' => $datos['id_comp'],
+				'estado' => '1',
+				'tipo_comp' => 9,
+			];
+
+			$almCompDet = ComprobanteDet::where($condiciones)->get()->first();
+			var_dump(json_encode($almCompDet));
+			//$almCompDet = ComprobanteDet::where($condiciones)->get()->delete();
+
+			$condiciones=[
+				'idrecibo' => $datos['id_comp'],
+				'vigencia' => $almTesoNotasCab['vigencia']
+			];
+			$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->get()->first();
+			var_dump(json_encode($almPptoNotaBanca));
+			//$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->get()->delete();
+			return 0;
+		}
+	}
+
+	/**
 	 * Función para buscar historial del activo físico
 	 * Se evaluar los parametros para realizar la busqueda
 	 * Se retorna todos los registros del activo físico

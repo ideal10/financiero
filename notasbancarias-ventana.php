@@ -60,7 +60,7 @@
 				if (@$_POST['numero']!="")
 					$crit1=" AND T1.id_notaban = ".$_POST['numero']." ";
 
-				$sqlr="SELECT * FROM tesonotasbancarias_cab T1 WHERE T1.estado='S'".$crit1." ORDER BY T1.id_notaban ASC";
+				$sqlr="SELECT * FROM tesonotasbancarias_cab T1 WHERE T1.estado='S'".$crit1." ORDER BY T1.id_notaban DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$con = mysqli_num_rows($resp);
 				echo "

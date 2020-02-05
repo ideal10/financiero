@@ -211,10 +211,51 @@ function buscarDetallesRp(...args) {
  * Se realiza el envió y guardado de la información de los parametros
  */
 function guardarNotaBancaria(...args) {
+	let arrayData = {};
+	let valorTotal = 0;
 	let arrayDataDetalles = args[0];
-	if (Object.entries(arrayDataDetalles).length > 0) {
-		let arrayData = {};
-		let valorTotal = 0;
+	let tipo_mov = args[1];
+	if (tipo_mov == '401') {
+		arrayData['proceso'] = 'TESO_REVERSARNOTASBANCA';
+		arrayData['estado'] = 'R';
+		arrayData['id_comp'] = $('#nota_banca').val();
+		arrayData['fecha'] = $('#fc_1198971545').val();
+		arrayData['concepto'] = $('#concepto_nota_rever').val();
+		arrayData['tipo_mov'] = tipo_mov;
+		arrayData['nickusu'] = $('#nickusu').val();
+		console.log(arrayData);
+		swal({ title: "¿Estas Seguro de Guardar?",
+			text: "Se reversara la nota bancaria!",
+			type: "warning",
+			showCancelButton: true,
+			confirmButtonText: 'Si, Estoy Seguro!',
+			cancelButtonText: "No, Cancelar!",
+			closeOnCancel: true },
+			function (isConfirm) {
+				if (isConfirm)
+				$.ajax({
+					data: arrayData,
+					type: 'POST',
+					url: 'FunctionsAux/teso-funciones.php',
+					success: function (response) {
+						console.log(response);
+						/*if (response == 0) {
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, se reverso la nota bancaria.",
+								type: "success"
+							},function (isConfirm) {
+								location.reload();
+							});
+						} else {
+							console.log(response);
+							swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+						}*/
+					}
+				});
+			}
+		);
+	} else if (Object.entries(arrayDataDetalles).length > 0 && tipo_mov == '201') {
 		if (validarParametros(arrayData, arrayIdCabecera)) {
 			arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
 			arrayData['estado'] = 'S';
@@ -242,14 +283,14 @@ function guardarNotaBancaria(...args) {
 								if (response == 0) {
 									swal({
 										title: "IDEAL10",
-										text: "Transacción exitosa, se anulo el acuerdo.",
+										text: "Transacción exitosa, se creó nota bancaria.",
 										type: "success"
 									},function (isConfirm) {
 										location.reload();
 									});
 								} else {
 									console.log(response);
-									swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error","ffff");
+									swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
 								}
 							}, 100);
 						}
@@ -257,7 +298,8 @@ function guardarNotaBancaria(...args) {
 				}
 			);
 		}
-	}
+	} else
+	swal("IDEAL10","Falta información para el guardado.", "warning");
 }
 
 /**

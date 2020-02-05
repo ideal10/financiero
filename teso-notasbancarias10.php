@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
                     <a href="teso-notasbancarias.php" class="mgbt">
                         <img src="imagenes/add.png" title="Nuevo" />
                     </a>
-                    <a onClick="guardarNotaBancaria(arrayNotaBanca)" class="mgbt">
+                    <a onClick="guardarNotaBancaria(arrayNotaBanca, $('#tipo_mov').val())" class="mgbt">
                         <img src="imagenes/guarda.png" title="Guardar" />
                     </a>
                     <a href="teso-buscarnotasbancarias10.php" class="mgbt">
@@ -429,6 +429,7 @@ $(document).ready(function() {
             }, function(data) {
                 $('#concepto_nota').val(data[0]['concepto']);
                 $('#valor_nota').val(numeral(data[0]['valor']).format('$0,0'));
+                arrayNotaBanca.splice(0, arrayNotaBanca.length);
             });
     });
     //editar
