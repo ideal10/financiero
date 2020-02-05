@@ -102,6 +102,12 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		 document.getElementById('oculto').value='6';
 		 document.form2.submit();
 	 }
+	function buscacuentap()
+	{
+		document.form2.buscap.value='1';
+		document.form2.oculto.value='7';
+		document.form2.submit();
+	}
 </script>
 <script src="css/programas.js"></script>
 <link href="css/css2.css" rel="stylesheet" type="text/css" />
@@ -215,7 +221,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 			}
 
  			if(($_POST[oculto]!="2")&&($_POST[oculto]!="6")&&($_POST[oculto]!="7"))
- 			{	
+ 			{
 				unset($_POST[dcuentas]);
 				unset($_POST[dncuentas]);
 				unset($_POST[dconceptos]);	 		 		 		 		 
@@ -508,7 +514,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
           	</td>
           	<td style="width:10%;" class="saludo1">Tipo:</td>
 			<td><select name='tipopredio' id='tipopredio' style='width: 30%' > <option value='' >No aplica</option><option value='rural' >Rural</option><option value='urbano' >Urbano</option> </select><input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" style="margin-left: 4.5%">
-          		<input type="hidden" value="0" name="agregadet"></td>
+          		<input type="hidden" value="0" name="agregadet"><input type="hidden" value="0" name="buscap"></td>
 	    </tr> 
     </table>
 	 	<?php
@@ -537,7 +543,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 			  	}
 			}
 		?>
-	<table class="inicio">
+	<table class="inicio" style="height:300px;">
 		<tr>
 			<td class="titulos" colspan="6">Detalle Ingreso</td>
 		</tr>
@@ -598,7 +604,16 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		</script>
 		<?php
 		 	}
-
+			if($_POST[buscap]=='1')
+			{
+				for($x=0;$x<count($_POST[dcuentas]);$x++)
+				{
+					$sqlr="SELECT nombre FROM pptocuentas WHERE cuenta='".$_POST[dcuentas][$x]."' AND vigencia='$vigusu'";
+					$res=mysql_query($sqlr,$linkbd);
+					$row=mysql_fetch_row($res);
+					$_POST[dncuentas][$x]=$row[0];
+				}
+			}
 		 	
 		 	for ($x=0;$x< count($_POST[dcuentas]);$x++)
 		 	{	
@@ -616,7 +631,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		 			$check2="";
 		 			$check3="SELECTED";
 		 		}
-
+				
 		 		echo "<tr>
 		 				<td class='saludo2'>
 		 				  <input type='hidden' name='tipos[]' value='".$_POST[tipos][$x]."' >
@@ -624,7 +639,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							
 						</td>
 						<td class='saludo2'>
-							<input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' style='width:100%' readonly>
+							<input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' style='width:100%' onBlur='buscacuentap()'>
 						</td>
 						<td class='saludo2'>
 							<input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text'style='width:100%' readonly>
