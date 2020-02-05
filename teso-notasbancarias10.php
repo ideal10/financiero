@@ -130,11 +130,13 @@ date_default_timezone_set("America/Bogota");
                             <img src="imagenes/calendario04.png" style="width:20px;" />
                         </a>
                     </div>
-                    <div class="col-md-1 col-sm-1 col-1 px-1">
-                        <label class="etiqueta-gb py-1"># Comprob.</label>
-                    </div>
-                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                        <input class="form-control w-100" type="text" id="id_comp" name="id_comp" readonly>
+                    <div class="form-inline col-md-3 col-sm-3 col-3 p-0" id="div_comp" name="div_comp">
+                        <div class="col-md-4 col-sm-4 col-4 px-1">
+                            <label class="etiqueta-gb py-1"># Comprob.</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8 col-8 px-1">
+                            <input class="form-control w-100" type="text" id="id_comp" name="id_comp" readonly>
+                        </div>
                     </div>
                 </div>
                 <div class="form mb-1" id="form_201">
@@ -391,11 +393,13 @@ $(document).ready(function() {
         if (this.value == 201) {
             $('#form_201').attr('hidden', false);
             $('#form_401').attr('hidden', true);
+            $('#div_comp').attr('hidden', false);
             $('#gasto_banca').change();
         } else {
             $('#form_201').attr('hidden', true);
-            $('#nav_rp').attr('hidden', true);
             $('#form_401').attr('hidden', false);
+            $('#nav_rp').attr('hidden', true);
+            $('#div_comp').attr('hidden', true);
         }
     });
     $('#gasto_banca').on('change', function() {

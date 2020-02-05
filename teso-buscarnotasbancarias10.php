@@ -251,13 +251,15 @@ var cargarDatosTabla = function(datos) {
                 data: 'id_notaban',
                 orderable: false,
                 render: function(data, type, row, meta) {
-                    return `<div class="btn-group" role="group">
+                    if (row['estado'] == 'S')
+                        return `<div class="btn-group" role="group">
 									<a href="teso-notasbancarias10.php?type=edit&id=` + data + `&active=` + row['estado'] + `" target="_self">
 										<button type="button" class="btn btn-success" data-toggle="tooltip" data-placement="bottom" title="Editar">
 											<i class="fas fa-edit"></i>
 										</button>
 									</a>
-							</div>`;
+								</div>`;
+                    else return '';
                 }
             },
         ]

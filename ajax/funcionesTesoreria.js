@@ -238,19 +238,20 @@ function guardarNotaBancaria(...args) {
 					type: 'POST',
 					url: 'FunctionsAux/teso-funciones.php',
 					success: function (response) {
-						console.log(response);
-						/*if (response == 0) {
-							swal({
-								title: "IDEAL10",
-								text: "Transacción exitosa, se reverso la nota bancaria.",
-								type: "success"
-							},function (isConfirm) {
-								location.reload();
-							});
-						} else {
-							console.log(response);
-							swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
-						}*/
+						setTimeout(function () {
+							if (response == 0) {
+								swal({
+									title: "IDEAL10",
+									text: "Transacción exitosa, se reverso la nota bancaria.",
+									type: "success"
+								},function (isConfirm) {
+									location.reload();
+								});
+							} else {
+								console.log(response);
+								swal("IDEAL10","No se pudo realizar la operación, comuníquese a soporte.", "error");
+							}
+						}, 100);
 					}
 				});
 			}

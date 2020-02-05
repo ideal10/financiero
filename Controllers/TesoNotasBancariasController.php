@@ -249,11 +249,15 @@ class  TesoNotasBancariasController{
 			$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 			$condiciones=[
-				'id_notaban' => $datos['id_comp'],
+				'id_notaban' => @$datos['id_comp'],
 				'estado' => 'S'
 			];
 			$almTesoNotasCab = TesoNotasBancariasCab::where($condiciones)->get()->first();
-			var_dump(json_encode($almTesoNotasCab));
+			if($almTesoNotasCab){
+				$almTesoNotasCab -> estado = @$datos['estado'];
+				$verifTesoNotasCab = $almTesoNotasCab -> save();
+			}
+
 			$almTesoNotasCabRev = new TesoNotasBancariasCab();
 			$almTesoNotasCabRev -> id_comp = 0;
 			$almTesoNotasCabRev -> fecha = $fecha_reg;
@@ -262,17 +266,22 @@ class  TesoNotasBancariasController{
 			$almTesoNotasCabRev -> concepto = $datos['concepto'];
 			$almTesoNotasCabRev -> tipo_mov = $datos['tipo_mov'];
 			$almTesoNotasCabRev -> user = $datos['nickusu'];
-			var_dump(json_encode($almTesoNotasCabRev));
-			//$verifTesoNotasCab = $almTesoNotasCabRev -> save();
-			//if($verifTesoNotasCab)
+			//var_dump(json_encode($almTesoNotasCabRev));
+			$verifTesoNotasCabRev = $almTesoNotasCabRev -> save();
+			if($verifTesoNotasCabRev)
 				$idNotaRev = $almTesoNotasCabRev -> id_notaban;
 
 			$condiciones=[
 				'id_notabancab' => $datos['id_comp'],
 				'estado' => 'S'
 			];
+
 			$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->get()->first();
-			var_dump(json_encode($almTesoNotasDet));
+			if($almTesoNotasDet){
+				$almTesoNotasDet -> estado = @$datos['estado'];
+				$verifTesoNotasDet = $almTesoNotasDet -> save();
+			}
+			//var_dump(json_encode($almTesoNotasDet));
 			$almTesoNotasDetRev = new TesoNotasBancariasDet();
 			$almTesoNotasDetRev -> id_notabancab = $idNotaRev;
 			$almTesoNotasDetRev -> fecha = $fecha_reg;
@@ -286,17 +295,15 @@ class  TesoNotasBancariasController{
 			$almTesoNotasDetRev -> estado = $datos['estado'];
 			$almTesoNotasDetRev -> tipo_mov = $datos['tipo_mov'];
 			$almTesoNotasDetRev -> user = $datos['nickusu'];
-		    var_dump(json_encode($almTesoNotasDetRev));
-			//$verifTesoNotasDet = $almTesoNotasDetRev -> save();
+		    //var_dump(json_encode($almTesoNotasDetRev));
+			$verifTesoNotasDetRev = $almTesoNotasDetRev -> save();
 
 			$condiciones=[
 				'numerotipo' => $datos['id_comp'],
 				'estado' => '1',
 				'tipo_comp' => 9
 			];
-			$almCompCab = ComprobanteCab::where($condiciones)->get()->first();
-			var_dump(json_encode($almCompCab));
-			//$almCompCab = ComprobanteCab::where($condiciones)->get()->delete();
+			$almCompCab = ComprobanteCab::where($condiciones)->update(['estado' => '0']);
 
 			$condiciones=[
 				'id_comp' => '9 '.$datos['id_comp'],
@@ -304,19 +311,16 @@ class  TesoNotasBancariasController{
 				'estado' => '1',
 				'tipo_comp' => 9,
 			];
-
-			$almCompDet = ComprobanteDet::where($condiciones)->get()->first();
-			var_dump(json_encode($almCompDet));
-			//$almCompDet = ComprobanteDet::where($condiciones)->get()->delete();
+			$almCompDet = ComprobanteDet::where($condiciones)->delete();
 
 			$condiciones=[
 				'idrecibo' => $datos['id_comp'],
 				'vigencia' => $almTesoNotasCab['vigencia']
 			];
-			$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->get()->first();
-			var_dump(json_encode($almPptoNotaBanca));
-			//$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->get()->delete();
-			return 0;
+			$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->delete();
+			if($verifTesoNotasCab && $verifTesoNotasCabRev && $verifTesoNotasDet &&
+			   $verifTesoNotasDetRev && $almCompCab && $almCompDet && $almPptoNotaBanca)
+				return 0;
 		}
 	}
 
