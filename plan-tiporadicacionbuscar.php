@@ -1,8 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	/* Cambios, Modificaciones y Actualizaciones:
-	<4-03-2016, Cambios tablas y se agrego si necesita respuesta, HAFR>
-	*/
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
@@ -14,29 +10,26 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
-        <link rel="shortcut icon" href="favicon.ico"/>
-        <link href="css/css2.css" rel="stylesheet" type="text/css"/>
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<link rel="shortcut icon" href="favicon.ico"/>
+		<link href="css/css2.css" rel="stylesheet" type="text/css"/>
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
-			function verUltimaPos(idcta, filas, filtro){
+			function verUltimaPos(idcta, filas, filtro)
+			{
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
 				var numpag=$('#nummul').val();
 				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag==""))
-					numpag=0;
-				if((limreg==0)||(limreg==""))
-					limreg=10;
+				if((numpag<=0)||(numpag=="")){numpag=0;}
+				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
 				location.href="plan-tiporadicacioneditar.php?idtradica="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-		</script>
-        <script>
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
@@ -84,77 +77,73 @@
 				document.form2.submit();
 			}
 		</script>
-        <?php titlepag();?>
-        <?php
-		$scrtop=$_GET['scrtop'];
-		if($scrtop=="") $scrtop=0;
-		echo"<script>
-			window.onload=function(){
-				$('#divdet').scrollTop(".$scrtop.")
-			}
-		</script>";
-		$gidcta=$_GET['idcta'];
-		if(isset($_GET['filtro']))
-			$_POST[descrip]=$_GET['filtro'];
+		<?php 
+			titlepag();
+			$scrtop=$_GET['scrtop'];
+			if($scrtop==""){$scrtop=0;}
+			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
+			$gidcta=$_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST[descrip]=$_GET['filtro'];}
 		?>
-    </head>
-    <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-    <span id="todastablas2"></span>
-		<table >
-            <tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("plan");?></tr>
-            <tr>
-     	 		<td colspan="3" class="cinta"><a onClick="location.href='plan-tiporadicacion.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt1"><img src="imagenes/guardad.png" title="Guardar" /></a><a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="<?php echo paginasnuevas("plan");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
-   			</tr>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("plan");?></tr>
+			<tr>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='plan-tiporadicacion.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("plan");?>" class="mgbt"/></td>
+			</tr>
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>	
-        <?php
-		if($_GET[numpag]!=""){
-			$oculto=$_POST[oculto];
-			if($oculto!=2){
-				$_POST[numres]=$_GET[limreg];
-				$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-				$_POST[nummul]=$_GET[numpag]-1;
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>	
+		<?php
+			if($_GET[numpag]!="")
+			{
+				$oculto=$_POST[oculto];
+				if($oculto!=2)
+				{
+					$_POST[numres]=$_GET[limreg];
+					$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
+					$_POST[nummul]=$_GET[numpag]-1;
+				}
 			}
-		}
-		else{
-			if($_POST[nummul]==""){
-				$_POST[numres]=10;
-				$_POST[numpos]=0;
-				$_POST[nummul]=0;
+			else
+			{
+				if($_POST[nummul]=="")
+				{
+					$_POST[numres]=10;
+					$_POST[numpos]=0;
+					$_POST[nummul]=0;
+				}
 			}
-		}
 		?>
-    	<form name="form2" method="post" action=""> 
-        	<?php
+		<form name="form2" method="post" action=""> 
+			<?php
 				if($_POST[oculto]=="")
 				{
 					$_POST[oculto2]="0";
 					$_POST[cambioestado]="";
 					$_POST[nocambioestado]="";
 				}
-				//*****************************************************************
 				if($_POST[cambioestado]!="")
 				{
 					if($_POST[cambioestado]=="1")
-				{
-					$sqlr="UPDATE plantiporadicacion SET estado='S' WHERE codigo='$_POST[idestado]'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-				}
-				else 
-				{
-					$sqlr="UPDATE plantiporadicacion SET estado='N' WHERE codigo='$_POST[idestado]'";
-					mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-				}
+					{
+						$sqlr="UPDATE plantiporadicacion SET estado='S' WHERE codigo='$_POST[idestado]'";
+						mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					}
+					else 
+					{
+						$sqlr="UPDATE plantiporadicacion SET estado='N' WHERE codigo='$_POST[idestado]'";
+						mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
+					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
 				}
-				//*****************************************************************
 				if($_POST[nocambioestado]!="")
 				{
 					if($_POST[nocambioestado]=="1"){$_POST[lswitch1][$_POST[idestado]]=1;}
@@ -162,32 +151,32 @@
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 			?>
-  			<table class="inicio">
-                <tr>
-                  <td colspan="2" class="titulos">:.Buscar Tipos de Radicaci&oacute;n</td>
-                  <td class="cerrar" style="width:7%;"><a onClick="location.href='plan-principal.php'">&nbsp;Cerrar</a></td>
-                </tr>
-                <tr><td colspan="5" class="titulos2">:&middot;Por Descripci&oacute;n</td></tr>
+			<table class="inicio">
+				<tr>
+					<td colspan="2" class="titulos">:.Buscar Tipos de Radicaci&oacute;n</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">&nbsp;Cerrar</td>
+				</tr>
+				<tr><td colspan="5" class="titulos2">:&middot;Por Descripci&oacute;n</td></tr>
 				<tr>
 					<td class="saludo1" style="width:4cm;">:&middot; Tipo Radicaci&oacute;n:</td>
-				  	<td>
-                  		<input type="search" name="descrip" id="descrip" value="<?php echo $_POST[descrip];?>" style="width:50%"/>
-                        <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					<td>
+						<input type="search" name="descrip" id="descrip" value="<?php echo $_POST[descrip];?>" style="width:50%"/>
+						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 					</td>
-			    </tr>
+				</tr>
 			</table>
-            <input name="oculto" type="hidden" id="oculto" value="1"/>
+			<input name="oculto" type="hidden" id="oculto" value="1"/>
 			<input name="ac" type="hidden" id="ac" value="1"/>
 			<input name="cod" type="hidden" id="cod" value="1"/>
-            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
-            <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
-            <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-    		<div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST[cambioestado];?>">
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST[nocambioestado];?>">
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST[idestado];?>">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+			<div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php 
-       	            if ($_POST[descrip]!="")
+					if ($_POST[descrip]!="")
 					{
 						$cond="concat_ws(' ',nombre,descripcion) LIKE '%$_POST[descrip]%'";}
 						$sqlr="SELECT distinct * FROM plantiporadicacion WHERE radotar='RA' $cond"; 
@@ -223,9 +212,9 @@
 						$iter2='saludo2';
 						$cont1=1;
 						echo"
-						<table class='inicio'>        
+						<table class='inicio'>
 							<tr>
-								<td class='titulos' colspan='7'>:: Lista de Tipos de Radicaci&oacute;n</td>
+								<td class='titulos' colspan='8'>:: Lista de Tipos de Radicaci&oacute;n</td>
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
@@ -237,13 +226,14 @@
 									</select>
 								</td>
 							</tr>
-							<tr><td colspan='8'>Encontrados: $_POST[numtop]</td></tr>
+							<tr><td colspan='9'>Encontrados: $_POST[numtop]</td></tr>
 							<tr>
 								<td class='titulos2' style='width:5%;'>Id</td>
 								<td class='titulos2'>Nombre</td>
 								<td class='titulos2'>D&iacute;as Respuesta</td>
 								<td class='titulos2'>Descripci&oacute;n</td>
 								<td class='titulos2'>Adjunto</td>
+								<td class='titulos2'>Tipo PQR</td>
 								<td class='titulos2' colspan='2' style='width:6%'>Estado</td>
 								<td class='titulos2' style='width:5%;'>Editar</td>
 							</tr>";
@@ -260,7 +250,6 @@
 							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[0]]=1;}
 							if($row[6]=="S"){$vsino="SI";}
 							else{$vsino="NO";}
-							
 							if($row[4]=="H"){$tipdia="Habiles";}
 							elseif($row[4]=="C"){$tipdia="Calendario";}
 							else{$tipdia="";}
@@ -269,17 +258,27 @@
 								else{$estilo="";}
 							}
 							else{$estilo="";}	
+							switch ($row[11])
+							{
+								case "N":	$tipopqr="N - Ninguno";break;
+								case "P":	$tipopqr="P - Petición";break;
+								case "Q":	$tipopqr="Q - Queja";break;
+								case "R":	$tipopqr="R - Reclamo";break;
+								case "S":	$tipopqr="S - Sugerencia";break;
+								case "D":	$tipopqr="D - Denuncia";break;
+								case "F":	$tipopqr="F - Felicitación";
+							}
 							$cont2=$cont1+ $_POST[numpos];	
 							$idcta="'$row[0]'";
 							$numfil="'$filas'";
 							$filtro="'$_POST[descrip]'";
-							echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-				onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$cont2</td>
 								<td>$row[1]</td>
 								<td>$row[3] D&iacute;as $tipdia</td>
 								<td>$row[2]</td>
 								<td style='text-align:center;'>$vsino</td>
+								<td>$tipopqr</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							<td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>";
 									echo"<td style='text-align:center;'>
@@ -329,7 +328,7 @@
 							</tr>
 						</table>";
 					?>
-         	</div>
+			</div>
             <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
     	</form>
     </body>

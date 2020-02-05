@@ -498,7 +498,8 @@
 					<td class="saludo1" style='width:10%'>Vigencia Limite</td>
                 	<td>
                     	<select name="tipov">
-							<option value="2019">2019</option>
+							<option value="2020">2020</option>
+							<option value="2019" <?php if($_POST[tipov]=='2019') echo "SELECTED"?>>2019</option>
 							<option value="2018" <?php if($_POST[tipov]=='2018') echo "SELECTED"?>>2018</option>
 				  			<option value="2017" <?php if($_POST[tipov]=='2017') echo "SELECTED"?>>2017</option>
   				  			<option value="2016" <?php if($_POST[tipov]=='2016') echo "SELECTED"?>>2016</option>
@@ -540,7 +541,7 @@
 						$cantidad=$_POST[anosdeuda];
 						
 						if(!empty($cantidad)){
-							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' AND (SELECT COUNT(*) AS cantidad FROM tesoprediosavaluos WHERE tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral AND tesoprediosavaluos.pago='N')>=$cantidad $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
+							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
 						}else{
 							$sqlr="select tesopredios.cedulacatastral, tesopredios.clasifica,tesopredios.tipopredio,tesopredios.nombrepropietario,tesopredios.vigencia from tesopredios where tesopredios.cedulacatastral between '$_POST[codcat]' and '$_POST[codcat2]' and tesopredios.estado='S' AND tesopredios.DOCUMENTO<>'$nit' AND tesopredios.nombrepropietario NOT LIKE '%NACION%' AND tesopredios.nombrepropietario NOT LIKE '%MUNICIPIO%' $crit01 GROUP BY tesopredios.cedulacatastral  ORDER BY tesopredios.cedulacatastral  ";
 						}
@@ -1086,7 +1087,7 @@
 								}
 							}
 							$sumafinal=$sumatotal;
-							if ($sumafinal>=$_POST['deudasuperior']  && $_POST[dvigencias][$xx]>'1990' && $_POST[dvigencias][$xx]<$_POST[tipov].value)
+							if ($sumafinal>=$_POST['deudasuperior']  && $_POST[dvigencias][$xx]>$_POST[tipov].value-$cantidad && $_POST[dvigencias][$xx]<$_POST[tipov].value)
 							{
 								$aux=$iter;
 								$iter=$iter2;

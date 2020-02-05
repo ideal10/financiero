@@ -3491,7 +3491,7 @@ function descomprimir($ruta)
 function traeico($archivo)
 {
 	$ext=explode(".",$archivo);
-	switch (strtoupper($ext[1]))
+	switch (strtoupper(@$ext[1]))
 	{
 		case "":
 			$icono='<img style="width:17px; height:17px" src="imagenes/tipodoc/sinarch.png" title="Sin Archivo">';
