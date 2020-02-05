@@ -78,13 +78,12 @@ class  TesoNotasBancariasController{
 	 * @param Array $datos
 	 */
 	public function guardarNotasBanca($datos=''){
-		$verifCompCab = null;
 		if(is_array($datos)){
-			array_shift($datos);
 			$fecha = [];
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
 			$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
 
+			//Si existiera Id buscar con el find
 			$almTesoNotasCab = new TesoNotasBancariasCab();
 			$almTesoNotasCab -> id_comp = 0;
 			$almTesoNotasCab -> fecha = $fecha_reg;
@@ -93,8 +92,10 @@ class  TesoNotasBancariasController{
 			$almTesoNotasCab -> concepto = $datos['concepto'];
 			$almTesoNotasCab -> tipo_mov = $datos['tipo_mov'];
 			$almTesoNotasCab -> user = $datos['nickusu'];
-			var_dump(json_encode($almTesoNotasCab));
-			/*$verifTesoNotasCab = $almTesoNotasCab -> save();*/
+			//var_dump(json_encode($almTesoNotasCab));
+			$verifTesoNotasCab = $almTesoNotasCab -> save();
+			if($verifTesoNotasCab)
+				$datos['id_comp'] = $almTesoNotasCab -> id_notaban;
 
 			$almCompCab = new ComprobanteCab();
 			$almCompCab -> fecha = $fecha_reg;
@@ -102,110 +103,135 @@ class  TesoNotasBancariasController{
 			$almCompCab -> tipo_comp = 9;
 			$almCompCab -> concepto = $datos['concepto'];
 			$almCompCab -> total = 0;
-			$almCompCab -> total_debito = $datos['valor_rubro'];
-			$almCompCab -> total_credito = $datos['valor_rubro'];
+			$almCompCab -> total_debito = $datos['total'];
+			$almCompCab -> total_credito = $datos['total'];
 			$almCompCab -> diferencia = 0;
 			$almCompCab -> estado = '1';
-			var_dump(json_encode($almCompCab));
-			/*$verifCompCab = $almCompCab -> save();*/
+			//var_dump(json_encode($almCompCab));
+			$verifCompCab = $almCompCab -> save();
 
-			$condiciones =[
-				'tesogastosbancarios_det.tipoconce'=> 'GB',
-				'tesogastosbancarios_det.modulo' => '4',
-				'tesogastosbancarios_det.codigo' => $datos['gasto_banca'],
-				'tesogastosbancarios_det.estado' => $datos['estado'],
-				'tesogastosbancarios_det.vigencia' => $fecha[3]
-			];
-			$resTesoGastosBanca = TesoGastosBancariosDet::join('tesogastosbancarios','tesogastosbancarios_det.codigo','=','tesogastosbancarios.codigo')
-			->where($condiciones)
-			->select('concepto','cuentapres','tipo')
-			->get()->first();
+			//Verificado guardado de datos
+			foreach ($datos as $index => $detalle) {
+				if(is_array($detalle)){
+					$condiciones =[
+						'tesogastosbancarios_det.tipoconce'=> 'GB',
+						'tesogastosbancarios_det.modulo' => '4',
+						'tesogastosbancarios_det.codigo' => $detalle['gasto_banca'],
+						'tesogastosbancarios_det.estado' => $datos['estado'],
+						'tesogastosbancarios_det.vigencia' => $fecha[3]
+					];
+					$resTesoGastosBanca = TesoGastosBancariosDet::join('tesogastosbancarios','tesogastosbancarios_det.codigo','=','tesogastosbancarios.codigo')
+					->where($condiciones)
+					->select('concepto','cuentapres','tipo')
+					->get()->first();
 
-			$ConceptosContablesDetalles = new ConceptosContablesDetController();
-			$resConceptoConta = $ConceptosContablesDetalles->generarCuentaContable($resTesoGastosBanca['concepto'],'GB',$datos['ccosto'],'4',$fecha_reg);
-			$resConceptoConta = $ConceptosContablesDetalles->cuentaContable;
+					$ConceptosContablesDetalles = new ConceptosContablesDetController();
+					$resConceptoConta = $ConceptosContablesDetalles->generarCuentaContable($resTesoGastosBanca['concepto'],'GB',$detalle['ccosto'],'4',$fecha_reg);
+					$resConceptoConta = $ConceptosContablesDetalles->cuentaContable;
 
-			if($resTesoGastosBanca['tipo'] == 'G' && $resConceptoConta['tipocuenta'] == 'N'){//GASTO & NOTA BANCARIA DETALLE CONTABLE
-				$almCompDet = new ComprobanteDet();
-				$almCompDet -> id_comp = '9 '.$datos['id_comp'];
-				$almCompDet -> cuenta = $resConceptoConta['cuenta'];
-				$almCompDet -> tercero = $datos['tccuenta_banca'];
-				$almCompDet -> centrocosto = $datos['ccosto'];
-				$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
-				$almCompDet -> cheque = '';
-				$almCompDet -> valdebito = $datos['valor_nota'];
-				$almCompDet -> valcredito = 0;
-				$almCompDet -> estado = 1;
-				$almCompDet -> vigencia = $fecha[3];
-				var_dump(json_encode($almCompDet));
-				//$verifCompDet = $almCompDet -> save();
+					$almTesoNotasDet = new TesoNotasBancariasDet();
+					$almTesoNotasDet -> id_notabancab = $datos['id_comp'];
+					$almTesoNotasDet -> fecha = $fecha_reg;
+					$almTesoNotasDet -> docban = $detalle['num_banco'];
+					$almTesoNotasDet -> cc = $detalle['ccosto'];
+					$almTesoNotasDet -> ncuentaban = $detalle['cuenta_banca'];
+					$almTesoNotasDet -> tercero = $detalle['tccuenta_banca'];
+					$almTesoNotasDet -> gastoban = $detalle['gasto_banca'];
+					$almTesoNotasDet -> cheque = '';
+					$almTesoNotasDet -> valor = $detalle['valor'];
+					$almTesoNotasDet -> estado = $datos['estado'];
+					$almTesoNotasDet -> tipo_mov = $datos['tipo_mov'];
+					$almTesoNotasDet -> user = $datos['nickusu'];
+					//$almTesoNotasDet -> rp = $detalle['rp'];
+					//$almTesoNotasDet -> rubro = $detalle['cuenta_rubro'];
+					//var_dump(json_encode($almTesoNotasDet));
+					$verifTesoNotasDet = $almTesoNotasDet -> save();
 
-				$almCompDet = new ComprobanteDet();
-				$almCompDet -> id_comp = '9 '.$datos['id_comp'];
-				$almCompDet -> cuenta = $datos['ccuenta_banca'];
-				$almCompDet -> tercero = $datos['tccuenta_banca'];
-				$almCompDet -> centrocosto = $datos['ccosto'];
-				$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
-				$almCompDet -> cheque = '';
-				$almCompDet -> valdebito = 0;
-				$almCompDet -> valcredito = $datos['valor_nota'];
-				$almCompDet -> estado = 1;
-				$almCompDet -> vigencia = $fecha[3];
-				var_dump(json_encode($almCompDet));
-				//$verifCompDet = $almCompDet -> save();
+					if($resTesoGastosBanca['tipo'] == 'G' && $resConceptoConta['tipocuenta'] == 'N'){//GASTO & NOTA BANCARIA DETALLE CONTABLE
+						$almCompDet = new ComprobanteDet();
+						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
+						$almCompDet -> cuenta = $resConceptoConta['cuenta'];
+						$almCompDet -> tercero = $detalle['tccuenta_banca'];
+						$almCompDet -> centrocosto = $detalle['ccosto'];
+						$almCompDet -> detalle = 'Doc Banco '.$detalle['num_banco'];
+						$almCompDet -> cheque = '';
+						$almCompDet -> valdebito = $detalle['valor'];
+						$almCompDet -> valcredito = 0;
+						$almCompDet -> estado = 1;
+						$almCompDet -> vigencia = $fecha[3];
+						//var_dump(json_encode($almCompDet));
+						$verifCompDet = $almCompDet -> save();
 
-				$almPptoNotaBanca = new PptoNotasBanPpto();
-				$almPptoNotaBanca -> cuenta = $datos['cuentas'];
-				$almPptoNotaBanca -> idrecibo = $datos['id_comp'];
-				$almPptoNotaBanca -> valor = $datos['valor_nota'];
-				$almPptoNotaBanca -> vigencia = $fecha[3];
-				$almPptoNotaBanca -> rp = $datos['rp'];
-				var_dump(json_encode($almPptoNotaBanca));
-				//$verifPptoNotaBanca = $almPptoNotaBanca -> save();
+						$almCompDet = new ComprobanteDet();
+						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
+						$almCompDet -> cuenta = $detalle['ccuenta_banca'];
+						$almCompDet -> tercero = $detalle['tccuenta_banca'];
+						$almCompDet -> centrocosto = $detalle['ccosto'];
+						$almCompDet -> detalle = 'Doc Banco '.$detalle['num_banco'];
+						$almCompDet -> cheque = '';
+						$almCompDet -> valdebito = 0;
+						$almCompDet -> valcredito = $detalle['valor'];
+						$almCompDet -> estado = 1;
+						$almCompDet -> vigencia = $fecha[3];
+						//var_dump(json_encode($almCompDet));
+						$verifCompDet = $almCompDet -> save();
 
-				/*if($verifCompCab == 1 && $verifCompDet == 1 && $verifPptoNotaBanca == 1)
-					return 0;*/
+						$almPptoNotaBanca = new PptoNotasBanPpto();
+						$almPptoNotaBanca -> cuenta = $detalle['cuenta_rubro'];
+						$almPptoNotaBanca -> idrecibo = $datos['id_comp'];
+						$almPptoNotaBanca -> valor = $detalle['valor'];
+						$almPptoNotaBanca -> vigencia = $fecha[3];
+						$almPptoNotaBanca -> rp = $detalle['rp'];
+						//var_dump(json_encode($almPptoNotaBanca));
+						$verifPptoNotaBanca = $almPptoNotaBanca -> save();
 
-			} else if($resTesoGastosBanca['tipo']=='I' && $resConceptoConta['tipocuenta'] == 'N'){//INGRESO & NOTA BANCARIA DETALLE CONTABLE
-				$almCompDet = new ComprobanteDet();
-				$almCompDet -> id_comp = '9 '.$datos['id_comp'];
-				$almCompDet -> cuenta = $resConceptoConta['cuenta'];
-				$almCompDet -> tercero = $datos['tccuenta_banca'];
-				$almCompDet -> centrocosto = $datos['ccosto'];
-				$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
-				$almCompDet -> cheque = '';
-				$almCompDet -> valdebito = 0;
-				$almCompDet -> valcredito = $datos['valor_nota'];
-				$almCompDet -> estado = 1;
-				$almCompDet -> vigencia = $fecha[3];
-				var_dump(json_encode($almCompDet));
-				//$verifCompDet = $almCompDet -> save();
+						if($verifCompCab == 1 && $verifCompDet == 1 && $verifPptoNotaBanca == 1 &&
+						   $verifTesoNotasCab == 1 && $verifTesoNotasDet == 1)
+							return 0;
 
-				$almCompDet = new ComprobanteDet();
-				$almCompDet -> id_comp = '9 '.$datos['id_comp'];
-				$almCompDet -> cuenta = $datos['ccuenta_banca'];
-				$almCompDet -> tercero = $datos['tccuenta_banca'];
-				$almCompDet -> centrocosto = $datos['ccosto'];
-				$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
-				$almCompDet -> cheque = '';
-				$almCompDet -> valdebito = $datos['valor_nota'];
-				$almCompDet -> valcredito = 0;
-				$almCompDet -> estado = 1;
-				$almCompDet -> vigencia = $fecha[3];
-				var_dump(json_encode($almCompDet));
-				//$verifCompDet = $almCompDet -> save();
+					} else if($resTesoGastosBanca['tipo']=='I' && $resConceptoConta['tipocuenta'] == 'N'){//INGRESO & NOTA BANCARIA DETALLE CONTABLE
+						$almCompDet = new ComprobanteDet();
+						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
+						$almCompDet -> cuenta = $resConceptoConta['cuenta'];
+						$almCompDet -> tercero = $datos['tccuenta_banca'];
+						$almCompDet -> centrocosto = $datos['ccosto'];
+						$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
+						$almCompDet -> cheque = '';
+						$almCompDet -> valdebito = 0;
+						$almCompDet -> valcredito = $datos['valor_nota'];
+						$almCompDet -> estado = 1;
+						$almCompDet -> vigencia = $fecha[3];
+						//var_dump(json_encode($almCompDet));
+						$verifCompDet = $almCompDet -> save();
 
-				$almPptoNotaBanca = new PptoNotasBanPpto();
-				$almPptoNotaBanca -> cuenta = $resTesoGastosBanca['cuentapres'];
-				$almPptoNotaBanca -> idrecibo = $datos['id_comp'];
-				$almPptoNotaBanca -> valor = $datos['valor_nota'];
-				$almPptoNotaBanca -> vigencia = $fecha[3];
-				$almPptoNotaBanca -> rp = $datos['rp'];
-				var_dump(json_encode($almPptoNotaBanca));
-				//$verifPptoNotaBanca = $almPptoNotaBanca -> save();
+						$almCompDet = new ComprobanteDet();
+						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
+						$almCompDet -> cuenta = $datos['ccuenta_banca'];
+						$almCompDet -> tercero = $datos['tccuenta_banca'];
+						$almCompDet -> centrocosto = $datos['ccosto'];
+						$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
+						$almCompDet -> cheque = '';
+						$almCompDet -> valdebito = $datos['valor_nota'];
+						$almCompDet -> valcredito = 0;
+						$almCompDet -> estado = 1;
+						$almCompDet -> vigencia = $fecha[3];
+						//var_dump(json_encode($almCompDet));
+						$verifCompDet = $almCompDet -> save();
 
-				/*if($verifCompCab == 1 && $verifCompDet == 1 && $verifPptoNotaBanca == 1)
-					return 0;*/
+						$almPptoNotaBanca = new PptoNotasBanPpto();
+						$almPptoNotaBanca -> cuenta = $resTesoGastosBanca['cuentapres'];
+						$almPptoNotaBanca -> idrecibo = $datos['id_comp'];
+						$almPptoNotaBanca -> valor = $datos['valor_nota'];
+						$almPptoNotaBanca -> vigencia = $fecha[3];
+						$almPptoNotaBanca -> rp = $datos['rp'];
+						//var_dump(json_encode($almPptoNotaBanca));
+						$verifPptoNotaBanca = $almPptoNotaBanca -> save();
+
+						if($verifCompCab == 1 && $verifCompDet == 1 && $verifPptoNotaBanca == 1 &&
+						   $verifTesoNotasCab == 1 && $verifTesoNotasDet == 1)
+							return 0;
+					}
+				}
 			}
 		}
 	}

@@ -214,13 +214,15 @@ function guardarNotaBancaria(...args) {
 	let arrayDataDetalles = args[0];
 	if (Object.entries(arrayDataDetalles).length > 0) {
 		let arrayData = {};
+		let valorTotal = 0;
 		if (validarParametros(arrayData, arrayIdCabecera)) {
 			arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
 			arrayData['estado'] = 'S';
-
-			for (const field in arrayDataDetalles)
-				arrayData[field] = arrayDataDetalles[field];
-
+			arrayDataDetalles.forEach(function (detalle, idx) {
+				arrayData[idx] = detalle;
+				valorTotal += (detalle['valor']) ? detalle['valor'] : 0;
+			});
+			arrayData['total'] = valorTotal;
 			console.log(arrayData);
 			swal({ title: "¿Estas Seguro de Guardar?",
 				text: "Se creara nota bancaria!",

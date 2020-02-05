@@ -23,7 +23,7 @@ date_default_timezone_set("America/Bogota");
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
@@ -46,6 +46,21 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <!-- Modal>
+    <div class="modal hide fade" data-keyboard="true" id="modal_cargando" tabindex="-1" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <button type="button" class="close hidden" data-dismiss="modal" aria-label="Close"></button>
+                <div class="body-modal p-0">
+                    <div class="body-loading">
+                        <div class="loading" id="div_carga">
+                            <span>Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div-->
     <div class="container-fluid">
         <table>
             <tr>
@@ -143,7 +158,7 @@ date_default_timezone_set("America/Bogota");
                             <input class="form-control w-100" type="text" id="num_banco">
                         </div>
                     </div>
-                    <div class="form-inline mb-2">
+                    <div class="form-inline mb-1">
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Cuenta bancaria</label>
                         </div>
@@ -368,7 +383,6 @@ $(document).ready(function() {
     numeral.locale('es');
     buscarParametrosTesoreria(arrayParametrosTeso, tesoParametros);
     setTimeout(buscarParametrosNotas(llenarNotasParametros), 100);
-
     $("form[name='form2']").submit(function(e) {
         e.preventDefault();
         return false;
@@ -513,9 +527,10 @@ var agregarDetallesGastosRp = function() {
         arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
         if (validarParametros(arrayData, arrayIdDetalles)) {
             let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
-            for (let i = 3; i < arrayDataSelected.length; i = i + 4)
-                arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;
-            arrayData['cuentas'] = arrayRubros;
+            /*Metodo para varios rubros
+			for (let i = 3; i < arrayDataSelected.length; i = i + 4)
+                arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;*/
+            arrayData['cuenta_rubro'] = arrayDataSelected[1].textContent;
 
             renderDataTable();
             arrayNotaBanca.push(arrayData);
@@ -666,7 +681,12 @@ var cargarDatosTabla = function(argument, type) {
             var api = this.api(),
                 data;
             $('#' + idDataTable + ' tbody').on('click', 'tr', function() {
-                $(this).toggleClass('selected');
+                if ($(this).hasClass('selected'))
+                    $(this).removeClass('selected');
+                else {
+                    api.$('tr.selected').removeClass('selected');
+                    $(this).addClass('selected');
+                }
                 // Remove the formatting to get integer data for summation
                 var intVal = function(i) {
                     return typeof i === 'string' ?
