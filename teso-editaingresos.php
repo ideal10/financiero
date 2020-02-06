@@ -59,11 +59,17 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
 	}
 	function despliegamodal2(_valor)
-			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
-			}
+	{
+		document.getElementById("bgventanamodal2").style.visibility=_valor;
+		if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+		else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
+	}
+	function despliegamodal3(_valor,pos)
+	{
+		document.getElementById("bgventanamodal2").style.visibility=_valor;
+		if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+		else {document.getElementById('ventana2').src="cuentasppto-ventanaingresos.php?pos="+pos;}
+	}
 	function despliegamodalm(_valor,_tip,mensa,pregunta){
 		document.getElementById("bgventanamodalm").style.visibility=_valor;
 		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
@@ -543,124 +549,126 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 			  	}
 			}
 		?>
-	<table class="inicio" style="height:300px;">
-		<tr>
-			<td class="titulos" colspan="6">Detalle Ingreso</td>
-		</tr>
-		<tr>
-			<td class="titulos2" style="width:8%">Tipo</td>
-			<td class="titulos2" style="width:8%">Cuenta</td>
-			<td class="titulos2" style="width:35%">Nombre Cuenta</td>
-			<td class="titulos2" style="width:40%">Concepto</td>
-			<td class="titulos2" style="width:6%">Porcentaje</td>
-			<td class="titulos2" style="width:3%"><center>
-				<img src="imagenes/del.png" >
-				<input type='hidden' name='elimina' id='elimina'></center>
-				<input type='hidden' name='posicion' id='posicion'  >
-				<input type='hidden' name='valorpos' id='valorpos'  >
-			</td>
-		</tr>
-		<?php
-			if($_POST[posicion]!=''){
-		 		$pos=$_POST[posicion];
-		 		$val=$_POST[valorpos];
-		 		$_POST[tipos][$pos]=$val;
-		 		$_POST[tipos]= array_values($_POST[tipos]); 
+		<div class="subpantalla" style="height:48%; width:99.6%; overflow-x:hidden;" id="divdet">
+			<table class="inicio" style="height:300px;">
+				<tr>
+					<td class="titulos" colspan="6">Detalle Ingreso</td>
+				</tr>
+				<tr>
+					<td class="titulos2" style="width:8%">Tipo</td>
+					<td class="titulos2" style="width:8%">Cuenta</td>
+					<td class="titulos2" style="width:35%">Nombre Cuenta</td>
+					<td class="titulos2" style="width:40%">Concepto</td>
+					<td class="titulos2" style="width:6%">Porcentaje</td>
+					<td class="titulos2" style="width:3%"><center>
+						<img src="imagenes/del.png" >
+						<input type='hidden' name='elimina' id='elimina'></center>
+						<input type='hidden' name='posicion' id='posicion'  >
+						<input type='hidden' name='valorpos' id='valorpos'  >
+					</td>
+				</tr>
+				<?php
+					if($_POST[posicion]!=''){
+					$pos=$_POST[posicion];
+					$val=$_POST[valorpos];
+					$_POST[tipos][$pos]=$val;
+					$_POST[tipos]= array_values($_POST[tipos]); 
 
-		 	}
-			if ($_POST[elimina]!='')
-			{ 
-				$posi=$_POST[elimina];
-				unset($_POST[tipos][$posi]);
-				unset($_POST[dcuentas][$posi]);
-		 		unset($_POST[dncuentas][$posi]);
-				unset($_POST[dconceptos][$posi]);	 		 		 		 		 
-				unset($_POST[dnconceptos][$posi]);	 		 		 		 		 		 
-				unset($_POST[dvalores][$posi]);	
-				$_POST[tipos]= array_values($_POST[tipos]); 	 		
-				$_POST[dcuentas]= array_values($_POST[dcuentas]); 
-				$_POST[dncuentas]= array_values($_POST[dncuentas]); 		 		 
-				$_POST[dconceptos]= array_values($_POST[dconceptos]); 
-				$_POST[dnconceptos]= array_values($_POST[dnconceptos]); 		 
-				$_POST[dvalores]= array_values($_POST[dvalores]); 		 		 		 		 
-			}
-	
-			if ($_POST[agregadet]=='1')
-			{
-				$cuentacred=0;
-				$cuentadeb=0;
-				$diferencia=0;
-				$_POST[tipos][]=$_POST[tipopredio];
-				$_POST[dcuentas][]=$_POST[cuenta];
-				$_POST[dncuentas][]=$_POST[ncuenta];
-				$_POST[dconceptos][]=$_POST[concecont];		 
-				$_POST[dnconceptos][]=$_POST[concecontnom];		 		 
-				$_POST[dvalores][]=$_POST[valor];	
-				$_POST[agregadet]=0;
-		?>
-		<script>
-		  	//document.form2.cuenta.focus();	
-			document.form2.concecont.select();
-		</script>
-		<?php
-		 	}
-			if($_POST[buscap]=='1')
-			{
-				for($x=0;$x<count($_POST[dcuentas]);$x++)
-				{
-					$sqlr="SELECT nombre FROM pptocuentas WHERE cuenta='".$_POST[dcuentas][$x]."' AND vigencia='$vigusu'";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
-					$_POST[dncuentas][$x]=$row[0];
-				}
-			}
-		 	
-		 	for ($x=0;$x< count($_POST[dcuentas]);$x++)
-		 	{	
-		 		$val=$_POST[tipos][$x];
-		 		if($_POST[tipos][$x]=="rural"){
-		 			$check1="SELECTED";
-		 			$check2="";
-		 			$check3="";
-		 		}else if($_POST[tipos][$x]=="urbano"){
-					$check1="";
-		 			$check2="SELECTED";
-		 			$check3="";
-		 		}else{
-		 			$check1="";
-		 			$check2="";
-		 			$check3="SELECTED";
 		 		}
-				
-		 		echo "<tr>
-		 				<td class='saludo2'>
-		 				  <input type='hidden' name='tipos[]' value='".$_POST[tipos][$x]."' >
-							<select name='tipopre' style='width: 100%' onChange='cambiavalor($x,this)' > <option value='' $check3>No aplica</option><option value='rural' $check1>Rural</option><option value='urbano' $check2>Urbano</option> </select>
-							
-						</td>
-						<td class='saludo2'>
-							<input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' style='width:100%' onBlur='buscacuentap()'>
-						</td>
-						<td class='saludo2'>
-							<input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text'style='width:100%' readonly>
-						</td>
-						<td class='saludo2'>
-							<input name='dnconceptos[]' value='".$_POST[dnconceptos][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' readonly>
-							<input name='dconceptos[]' value='".$_POST[dconceptos][$x]."' type='hidden'>
-						</td>
-						<td class='saludo2'><input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='text' style='width:70%' onDblClick='llamarventanacred(this,$x)' readonly>%
-						</td>
-						<td class='saludo2'><center>
-							<a href='#' onclick='eliminar($x)'>
-								<img src='imagenes/del.png'>
-							</a>
-							</center>
-						</td>
-					</tr>";
-		 	}	 
-		?>
-		<tr></tr>
-	</table>	
+					if ($_POST[elimina]!='')
+					{ 
+						$posi=$_POST[elimina];
+						unset($_POST[tipos][$posi]);
+						unset($_POST[dcuentas][$posi]);
+						unset($_POST[dncuentas][$posi]);
+						unset($_POST[dconceptos][$posi]);	 		 		 		 		 
+						unset($_POST[dnconceptos][$posi]);	 		 		 		 		 		 
+						unset($_POST[dvalores][$posi]);	
+						$_POST[tipos]= array_values($_POST[tipos]); 	 		
+						$_POST[dcuentas]= array_values($_POST[dcuentas]); 
+						$_POST[dncuentas]= array_values($_POST[dncuentas]); 		 		 
+						$_POST[dconceptos]= array_values($_POST[dconceptos]); 
+						$_POST[dnconceptos]= array_values($_POST[dnconceptos]); 		 
+						$_POST[dvalores]= array_values($_POST[dvalores]); 		 		 		 		 
+					}
+			
+					if ($_POST[agregadet]=='1')
+					{
+						$cuentacred=0;
+						$cuentadeb=0;
+						$diferencia=0;
+						$_POST[tipos][]=$_POST[tipopredio];
+						$_POST[dcuentas][]=$_POST[cuenta];
+						$_POST[dncuentas][]=$_POST[ncuenta];
+						$_POST[dconceptos][]=$_POST[concecont];		 
+						$_POST[dnconceptos][]=$_POST[concecontnom];		 		 
+						$_POST[dvalores][]=$_POST[valor];	
+						$_POST[agregadet]=0;
+				?>
+				<script>
+					//document.form2.cuenta.focus();	
+					document.form2.concecont.select();
+				</script>
+				<?php
+					}
+					if($_POST[buscap]=='1')
+					{
+						for($x=0;$x<count($_POST[dcuentas]);$x++)
+						{
+							$sqlr="SELECT nombre FROM pptocuentas WHERE cuenta='".$_POST[dcuentas][$x]."' AND vigencia='$vigusu'";
+							$res=mysql_query($sqlr,$linkbd);
+							$row=mysql_fetch_row($res);
+							$_POST[dncuentas][$x]=$row[0];
+						}
+					}
+					
+					for ($x=0;$x< count($_POST[dcuentas]);$x++)
+					{	
+						$val=$_POST[tipos][$x];
+						if($_POST[tipos][$x]=="rural"){
+							$check1="SELECTED";
+							$check2="";
+							$check3="";
+						}else if($_POST[tipos][$x]=="urbano"){
+							$check1="";
+							$check2="SELECTED";
+							$check3="";
+						}else{
+							$check1="";
+							$check2="";
+							$check3="SELECTED";
+						}
+						
+						echo "<tr>
+								<td class='saludo2'>
+								<input type='hidden' name='tipos[]' value='".$_POST[tipos][$x]."' >
+									<select name='tipopre' style='width: 100%' onChange='cambiavalor($x,this)' > <option value='' $check3>No aplica</option><option value='rural' $check1>Rural</option><option value='urbano' $check2>Urbano</option> </select>
+									
+								</td>
+								<td class='saludo2'>
+									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' style='width:100%' onDblClick='despliegamodal3(\"visible\",$x)'>
+								</td>
+								<td class='saludo2'>
+									<input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text'style='width:100%' readonly>
+								</td>
+								<td class='saludo2'>
+									<input name='dnconceptos[]' value='".$_POST[dnconceptos][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' readonly>
+									<input name='dconceptos[]' value='".$_POST[dconceptos][$x]."' type='hidden'>
+								</td>
+								<td class='saludo2'><input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='text' style='width:70%' onDblClick='llamarventanacred(this,$x)' readonly>%
+								</td>
+								<td class='saludo2'><center>
+									<a href='#' onclick='eliminar($x)'>
+										<img src='imagenes/del.png'>
+									</a>
+									</center>
+								</td>
+							</tr>";
+					}	 
+				?>
+				<tr></tr>
+			</table>	
+		</div>
 	   	<?php
 	   	}
 		?>
