@@ -11,6 +11,7 @@ require_once (MODELS_PATH.'TesoNotasBancariasDet.php');
 require_once (MODELS_PATH.'TesoGastosBancarios.php');
 require_once (MODELS_PATH.'TesoGastosBancariosDet.php');
 require_once (MODELS_PATH.'PptoNotasBanPpto.php');
+require_once (MODELS_PATH.'Terceros.php');
 require_once (MODELS_PATH.'Transaccion.php');
 require_once (ROOT_PATH.'conexion.php');
 require_once (ROOT_PATH.'comun.inc');
@@ -275,7 +276,6 @@ class  TesoNotasBancariasController{
 				'id_notabancab' => $datos['id_comp'],
 				'estado' => 'S'
 			];
-
 			$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->get()->first();
 			if($almTesoNotasDet){
 				$almTesoNotasDet -> estado = @$datos['estado'];
@@ -333,10 +333,13 @@ class  TesoNotasBancariasController{
 	public function buscarHistorialNotas($datos=''){
 		$resHistorial = null;
 		if(is_array($datos)){
-			array_shift($datos);
+			$detalles = @$datos['detalles'];
+			unset($datos['proceso']);
+			unset($datos['detalles']);
 
 			$sql = 'TesoNotasBancariasCab::';
 			$init = false;
+
 			foreach ($datos as $field => $value) {
 				if($field == 'sql_like'){
 					list($field,$value) = explode('=',$datos['sql_like']);
@@ -360,10 +363,41 @@ class  TesoNotasBancariasController{
 				$sql = $sql."where([])->get();";
 			}
 			eval('$resHistorial = '.$sql.';');
-
 			if($resHistorial){
+				$vigencia = @$resHistorial[0]['vigencia'];
 				foreach ($resHistorial as $key => $value) {
 					$value['valor'] = TesoNotasBancariasDet::where('id_notabancab',$value['id_notaban'])->get()->sum('valor');
+				}
+				if($detalles){
+					$condiciones=[
+						'id_notabancab' => $datos['id_notaban'],
+						//'estado' => 'S'
+					];
+					$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->get()->first();
+					$resHistorial['TesoNotasBancariasDet'] = $almTesoNotasDet;
+					if(@$almTesoNotasDet)
+						$resHistorial['TerceroCtaBanca'] = Terceros::where(['cedulanit'=>$resHistorial['TesoNotasBancariasDet']['tercero']])->select('razonsocial')->get()->first();
+					$condiciones=[
+						'numerotipo' => $datos['id_notaban'],
+						//'estado' => '1',
+						'tipo_comp' => 9
+					];
+					$almCompCab = ComprobanteCab::where($condiciones)->get()->first();
+					$resHistorial['ComprobanteCab'] = $almCompCab;
+					$condiciones=[
+						'id_comp' => '9 '.$datos['id_notaban'],
+						'numerotipo' => $datos['id_notaban'],
+						//'estado' => '1',
+						'tipo_comp' => 9,
+					];
+					$almCompDet = ComprobanteDet::where($condiciones)->get()->first();
+					$resHistorial['ComprobanteDet'] = $almCompDet;
+					$condiciones=[
+						'idrecibo' => $datos['id_notaban'],
+						'vigencia' => $vigencia
+					];
+					$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->get()->first();
+					$resHistorial['PptoNotasBanPpto'] = $almPptoNotaBanca;
 				}
 			}
 		}

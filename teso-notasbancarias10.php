@@ -84,8 +84,11 @@ date_default_timezone_set("America/Bogota");
                     <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
                             src="imagenes/agenda1.png" title="Agenda" />
                     </a>
-                    <a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img
+                    <a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img
                             src="imagenes/nv.png" title="Nueva Ventana">
+                    </a>
+                    <a class="mgbt" onClick="generarPDF()">
+                        <img src="imagenes/print.png" title="Imprimir" />
                     </a>
                     <a href="teso-buscarnotasbancarias.php" class="mgbt">
                         <img src="imagenes/iratras.png" title="Atras" />
@@ -258,6 +261,9 @@ date_default_timezone_set("America/Bogota");
                     </div>
                 </div>
             </div>
+            <form id="formPDF" method="POST" action="teso-pdfnotasbancarias.php" target="_BLANK" hidden>
+                <input type="hidden" name="idtras" id="idtras" />
+            </form>
         </section>
         <div class="card" id="nav_rp" hidden>
             <section class="section-header-gb mb-1">
@@ -376,6 +382,7 @@ let arrayIdDetalles = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', '
     'gasto_banca', 'rp', 'des_rp', 'valor'
 ];
 let arrayIdCabecera = ['tipo_mov', 'fc_1198971545', 'id_comp', 'concepto', 'nickusu']
+let parameters = null;
 /**@abstract
  * Función de carga automatica
  * Carga de parametros
@@ -384,7 +391,7 @@ let arrayIdCabecera = ['tipo_mov', 'fc_1198971545', 'id_comp', 'concepto', 'nick
 $(document).ready(function() {
     numeral.locale('es');
     buscarParametrosTesoreria(arrayParametrosTeso, tesoParametros);
-    setTimeout(buscarParametrosNotas(llenarNotasParametros), 100);
+    //setTimeout(buscarParametrosNotas(llenarNotasParametros), 100);
     $("form[name='form2']").submit(function(e) {
         e.preventDefault();
         return false;
@@ -436,16 +443,6 @@ $(document).ready(function() {
                 arrayNotaBanca.splice(0, arrayNotaBanca.length);
             });
     });
-    //editar
-    var parameters = getParameters();
-    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
-        buscarHistorialNotas({
-            id_notaban: parameters['id'],
-            estado: parameters['active']
-        }, function(data) {
-            console.log(data);
-        });
-    }
 });
 
 /**@abstract
@@ -467,6 +464,7 @@ var getParameters = function() {
  */
 var tesoParametros = function(datos) {
     arrayParametrosTeso = datos['TESOPARAMETROS'];
+    buscarParametrosNotas(llenarNotasParametros);
 }
 
 /**@abstract
@@ -493,6 +491,15 @@ var llenarNotasParametros = function(datos) {
                 }));
             }
         }
+    }
+    //editar al terminar de cargar parametros necesarios
+    parameters = getParameters();
+    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
+        buscarHistorialNotas({
+            id_notaban: parameters['id'],
+            estado: parameters['active'],
+            detalles: true
+        }, visualizarNota);
     }
 }
 
@@ -529,13 +536,15 @@ var agregarDetallesGastosRp = function() {
         .length > 0)
         swal("IDEAL 10", "Rp en uso, seleccione otro Rp!", "warning");
     else {
-        arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent).value();
+        arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent)
+            .value();
         if (validarParametros(arrayData, arrayIdDetalles)) {
             let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
             /*Metodo para varios rubros
 			for (let i = 3; i < arrayDataSelected.length; i = i + 4)
                 arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;*/
-            arrayData['cuenta_rubro'] = arrayDataSelected[1].textContent;
+            arrayData['cuenta_rubro'] = (arrayDataSelected.length > 0) ? arrayDataSelected[1].textContent :
+                $('#des_rp').val();
 
             renderDataTable();
             arrayNotaBanca.push(arrayData);
@@ -745,7 +754,7 @@ var renderDataTable = function() {
         $('#rp').val('');
         $('#des_rp').val('');
         $('#valor_rp').val('');
-        //limpiar footer dataTable.column(3).footer().textContent
+        $(dataTable.column(3).footer()).html('');
     } else {
         $('#nav_rp').attr('hidden', false);
         $('#nav-add-tab').removeClass('active');
@@ -778,6 +787,63 @@ var validarParametros = function(arrayData, arrayIdDetalle) {
 }
 
 /**@abstract
+ * Funcion para visualizar datos de notas bancarias existentes
+ */
+var visualizarNota = function(data) {
+    let dataNotaCab = data[0];
+    let dataNotaDet = data['TesoNotasBancariasDet'];
+    let dataTerceroCta = data['TerceroCtaBanca'];
+    let dataCompDet = data['ComprobanteDet'];
+    let dataNotasPpto = data['PptoNotasBanPpto'];
+
+    //Nota Cab
+    let fecha = new Date(dataNotaCab['fecha']);
+    $('#fc_1198971545').val(fecha.getDate() + '/' + (fecha.getMonth() + 1) + '/' + fecha.getFullYear());
+    $('#id_comp').val(dataNotaCab['id_notaban']);
+    $('#tipo_mov').attr('disabled', true);
+    $('#concepto').val(dataNotaCab['concepto']);
+    //Nota Det
+    $('#num_banco').val(dataNotaDet['docban']);
+    $('#ccosto').val(dataNotaDet['cc']);
+    $('#cuenta_banca').val(dataNotaDet['ncuentaban']);
+    $('#tccuenta_banca').val(dataNotaDet['tercero']);
+    $('#gasto_banca').val(dataNotaDet['gastoban']);
+
+    let tipo = $('#gasto_banca option:selected').text().split('--')[0];
+    if (parameters['active'] == 'S') {
+        //Comp Det
+        $('#ccuenta_banca').val(dataCompDet['cuenta']);
+        $('#ncuenta_banca').val(dataTerceroCta['razonsocial']);
+        $('#gasto_banca').change();
+
+        if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') { //Si tesoparametro y Gasto G
+            $('#rp').val(dataNotasPpto['rp']);
+            $('#valor_rp').val(numeral(dataNotasPpto['valor']).format('$0,0'));
+            $('#des_rp').val(dataNotasPpto['cuenta']);
+            cargarDatosTabla({}, 'crear');
+            $(dataTable.column(3).footer())
+                .html(numeral(dataNotasPpto['valor']).format('$0,0'));
+            agregarDetallesGastosRp();
+        } else { //No tesoparametro
+            $('#valor').val(numeral(dataNotaDet['valor']).format('$0,0'));
+            agregarDetalles();
+        }
+    } else if (parameters['active'] == 'R') {
+        $('#valor').val(numeral(dataNotaDet['valor']).format('$0,0'));
+        $('#fc_1198971545').attr('disabled', true);
+        $('#concepto').attr('disabled', true);
+        $('#num_banco').attr('disabled', true);
+        $('#ccosto').attr('disabled', true);
+        $('#cuenta_banca').attr('disabled', true);
+        $('#gasto_banca').attr('disabled', true);
+        $('#valor').attr('disabled', true);
+        $('img[title="Guardar"]').parent().attr('hidden', true);
+        $('img[title="Imprimir"]').parent().attr('hidden', true);
+    }
+}
+
+
+/**@abstract
  * Despliega ventana emergente de parametros notas bancarias heredada
  */
 var despliegamodal2 = function(_valor, _num) {
@@ -802,6 +868,17 @@ var despliegamodal2 = function(_valor, _num) {
         }
     }
 }
+
+/**@abstract
+ * Función para generar soporte Pdf
+ */
+var generarPDF = function(element) {
+    $("#idtras").val(element.id.split('_')[1]);
+    $("#formPDF").submit();
+}
 </script>
+
+
+
 
 </html>

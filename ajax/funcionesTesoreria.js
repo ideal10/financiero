@@ -216,14 +216,14 @@ function guardarNotaBancaria(...args) {
 	let arrayDataDetalles = args[0];
 	let tipo_mov = args[1];
 	if (tipo_mov == '401') {
-		arrayData['proceso'] = 'TESO_REVERSARNOTASBANCA';
+		arrayData['proceso'] = 'TESO_REVERSAR_NOTAS';
 		arrayData['estado'] = 'R';
 		arrayData['id_comp'] = $('#nota_banca').val();
 		arrayData['fecha'] = $('#fc_1198971545').val();
 		arrayData['concepto'] = $('#concepto_nota_rever').val();
 		arrayData['tipo_mov'] = tipo_mov;
 		arrayData['nickusu'] = $('#nickusu').val();
-		console.log(arrayData);
+
 		swal({ title: "¿Estas Seguro de Guardar?",
 			text: "Se reversara la nota bancaria!",
 			type: "warning",
@@ -258,14 +258,14 @@ function guardarNotaBancaria(...args) {
 		);
 	} else if (Object.entries(arrayDataDetalles).length > 0 && tipo_mov == '201') {
 		if (validarParametros(arrayData, arrayIdCabecera)) {
-			arrayData['proceso'] = 'TESO_GUARDARNOTASBANCA';
+			arrayData['proceso'] = 'TESO_GUARDAR_NOTAS';
 			arrayData['estado'] = 'S';
 			arrayDataDetalles.forEach(function (detalle, idx) {
 				arrayData[idx] = detalle;
 				valorTotal += (detalle['valor']) ? detalle['valor'] : 0;
 			});
 			arrayData['total'] = valorTotal;
-			console.log(arrayData);
+
 			swal({ title: "¿Estas Seguro de Guardar?",
 				text: "Se creara nota bancaria!",
 				type: "warning",
@@ -314,7 +314,7 @@ function buscarHistorialNotas(...args) {
 	arrayData['proceso'] = 'TESO_HISTORIAL_NOTAS';
 	for (const field in args[0])
 		arrayData[field] = args[0][field];
-
+	console.log(arrayData);
 	$.ajax({
 		data: arrayData,
 		type: 'POST',

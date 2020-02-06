@@ -18,7 +18,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: IDEAL10 - Activos Fijos</title>
+    <title>:: IDEAL10 - Tesoreria</title>
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -61,7 +61,7 @@
                     <a class="mgbt" href='teso-buscarnotasbancarias10.php'>
                         <img src="imagenes/busca.png" title="Buscar">
                     </a>
-                    <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();">
+                    <a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();">
                         <img src="imagenes/nv.png" title="Nueva Ventana">
                     </a>
                     <a class="mgbt" href='teso-notasbancarias10.php'>
@@ -251,15 +251,14 @@ var cargarDatosTabla = function(datos) {
                 data: 'id_notaban',
                 orderable: false,
                 render: function(data, type, row, meta) {
-                    if (row['estado'] == 'S')
-                        return `<div class="btn-group" role="group">
+                    type = (row['estado'] == 'S') ? 'btn-group' : 'd-none';
+                    return `<div class="` + type + `" role="group">
 									<a href="teso-notasbancarias10.php?type=edit&id=` + data + `&active=` + row['estado'] + `" target="_self">
 										<button type="button" class="btn btn-success" data-toggle="tooltip" data-placement="bottom" title="Editar">
 											<i class="fas fa-edit"></i>
 										</button>
 									</a>
 								</div>`;
-                    else return '';
                 }
             },
         ]
