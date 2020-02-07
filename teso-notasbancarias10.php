@@ -261,8 +261,8 @@ date_default_timezone_set("America/Bogota");
                     </div>
                 </div>
             </div>
-            <form id="formPDF" method="POST" action="teso-pdfnotasbancarias.php" target="_BLANK" hidden>
-                <input type="hidden" name="idtras" id="idtras" />
+            <form id="formPDF" method="POST" action="teso-pdfnotasbancarias10.php" target="_BLANK" hidden>
+                <input type="hidden" name="id_nota" id="id_nota" />
             </form>
         </section>
         <div class="card" id="nav_rp" hidden>
@@ -381,7 +381,7 @@ var arrayNotaBanca = [];
 let arrayIdDetalles = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
     'gasto_banca', 'rp', 'des_rp', 'valor'
 ];
-let arrayIdCabecera = ['tipo_mov', 'fc_1198971545', 'id_comp', 'concepto', 'nickusu']
+let arrayIdCabecera = ['tipo_mov', 'fc_1198971545', 'id_comp', 'concepto', 'nickusu'];
 let parameters = null;
 /**@abstract
  * Función de carga automatica
@@ -792,24 +792,58 @@ var validarParametros = function(arrayData, arrayIdDetalle) {
 var visualizarNota = function(data) {
     let dataNotaCab = data[0];
     let dataNotaDet = data['TesoNotasBancariasDet'];
-    let dataTerceroCta = data['TerceroCtaBanca'];
     let dataCompDet = data['ComprobanteDet'];
     let dataNotasPpto = data['PptoNotasBanPpto'];
 
     //Nota Cab
     let fecha = new Date(dataNotaCab['fecha']);
-    $('#fc_1198971545').val(fecha.getDate() + '/' + (fecha.getMonth() + 1) + '/' + fecha.getFullYear());
+    $('#fc_1198971545').val(fecha.getDate().zfill(2) + '/' + (fecha.getMonth() + 1).zfill(2) + '/' +
+        fecha.getFullYear());
     $('#id_comp').val(dataNotaCab['id_notaban']);
     $('#tipo_mov').attr('disabled', true);
     $('#concepto').val(dataNotaCab['concepto']);
-    //Nota Det
-    $('#num_banco').val(dataNotaDet['docban']);
-    $('#ccosto').val(dataNotaDet['cc']);
-    $('#cuenta_banca').val(dataNotaDet['ncuentaban']);
-    $('#tccuenta_banca').val(dataNotaDet['tercero']);
-    $('#gasto_banca').val(dataNotaDet['gastoban']);
+    for (const idx in dataNotaDet) {
+        //Nota Det
+        $('#num_banco').val(dataNotaDet[idx]['docban']);
+        $('#ccosto').val(dataNotaDet[idx]['cc']);
+        $('#cuenta_banca').val(dataNotaDet[idx]['ncuentaban']);
+        $('#tccuenta_banca').val(dataNotaDet[idx]['tercero']);
+        $('#gasto_banca').val(dataNotaDet[idx]['gastoban']);
+        let tipo = $('#gasto_banca option:selected').text().split('--')[0];
 
-    let tipo = $('#gasto_banca option:selected').text().split('--')[0];
+        if (parameters['active'] == 'S') {
+            //Comp Det
+            $('#ccuenta_banca').val(dataCompDet[idx]['cuenta']);
+            $('#ncuenta_banca').val(dataNotaDet[idx]['TerceroCtaBanca']['razonsocial']);
+            $('#gasto_banca').change();
+
+            if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') { //Si tesoparametro y Gasto G
+                $('#rp').val(dataNotasPpto[idx]['rp']);
+                $('#valor_rp').val(numeral(dataNotasPpto[idx]['valor']).format('$0,0'));
+                $('#des_rp').val(dataNotasPpto[idx]['cuenta']);
+                cargarDatosTabla({}, 'crear');
+                $(dataTable.column(3).footer())
+                    .html(numeral(dataNotasPpto[idx]['valor']).format('$0,0'));
+                agregarDetallesGastosRp();
+            } else { //No tesoparametro
+                $('#valor').val(numeral(dataNotaDet[idx]['valor']).format('$0,0'));
+                agregarDetalles();
+            }
+        } else if (parameters['active'] == 'R') {
+            $('#valor').val(numeral(dataNotaDet['valor']).format('$0,0'));
+            $('#fc_1198971545').attr('disabled', true);
+            $('#concepto').attr('disabled', true);
+            $('#num_banco').attr('disabled', true);
+            $('#ccosto').attr('disabled', true);
+            $('#cuenta_banca').attr('disabled', true);
+            $('#gasto_banca').attr('disabled', true);
+            $('#valor').attr('disabled', true);
+            $('img[title="Guardar"]').parent().attr('hidden', true);
+            $('img[title="Imprimir"]').parent().attr('hidden', true);
+        }
+    }
+    /*
+
     if (parameters['active'] == 'S') {
         //Comp Det
         $('#ccuenta_banca').val(dataCompDet['cuenta']);
@@ -839,7 +873,7 @@ var visualizarNota = function(data) {
         $('#valor').attr('disabled', true);
         $('img[title="Guardar"]').parent().attr('hidden', true);
         $('img[title="Imprimir"]').parent().attr('hidden', true);
-    }
+    }*/
 }
 
 
@@ -873,7 +907,7 @@ var despliegamodal2 = function(_valor, _num) {
  * Función para generar soporte Pdf
  */
 var generarPDF = function(element) {
-    $("#idtras").val(element.id.split('_')[1]);
+    $("#id_nota").val($('#id_comp').val());
     $("#formPDF").submit();
 }
 </script>

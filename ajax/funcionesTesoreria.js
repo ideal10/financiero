@@ -215,6 +215,7 @@ function guardarNotaBancaria(...args) {
 	let valorTotal = 0;
 	let arrayDataDetalles = args[0];
 	let tipo_mov = args[1];
+
 	if (tipo_mov == '401') {
 		arrayData['proceso'] = 'TESO_REVERSAR_NOTAS';
 		arrayData['estado'] = 'R';
@@ -258,7 +259,7 @@ function guardarNotaBancaria(...args) {
 		);
 	} else if (Object.entries(arrayDataDetalles).length > 0 && tipo_mov == '201') {
 		if (validarParametros(arrayData, arrayIdCabecera)) {
-			arrayData['proceso'] = 'TESO_GUARDAR_NOTAS';
+			arrayData['proceso'] = (parameters['type'] == 'edit')? 'TESO_EDITAR_NOTAS':'TESO_GUARDAR_NOTAS';
 			arrayData['estado'] = 'S';
 			arrayDataDetalles.forEach(function (detalle, idx) {
 				arrayData[idx] = detalle;
@@ -287,7 +288,7 @@ function guardarNotaBancaria(...args) {
 										text: "Transacción exitosa, se creó nota bancaria.",
 										type: "success"
 									},function (isConfirm) {
-										location.reload();
+										//location.reload();
 									});
 								} else {
 									console.log(response);
@@ -314,7 +315,7 @@ function buscarHistorialNotas(...args) {
 	arrayData['proceso'] = 'TESO_HISTORIAL_NOTAS';
 	for (const field in args[0])
 		arrayData[field] = args[0][field];
-	console.log(arrayData);
+
 	$.ajax({
 		data: arrayData,
 		type: 'POST',

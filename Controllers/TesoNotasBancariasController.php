@@ -84,8 +84,13 @@ class  TesoNotasBancariasController{
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$datos['fecha'],$fecha);
 			$fecha_reg = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-			//Si existiera Id buscar con el find
-			$almTesoNotasCab = new TesoNotasBancariasCab();
+			$condiciones=[
+				'id_notaban' => @$datos['id_comp'],
+				'estado' => 'S'
+			];
+			$almTesoNotasCab = TesoNotasBancariasCab::where($condiciones)->first();
+			if(count($almTesoNotasCab)==0)
+				$almTesoNotasCab = new TesoNotasBancariasCab();
 			$almTesoNotasCab -> id_comp = 0;
 			$almTesoNotasCab -> fecha = $fecha_reg;
 			$almTesoNotasCab -> vigencia = $fecha[3];
@@ -98,7 +103,14 @@ class  TesoNotasBancariasController{
 			if($verifTesoNotasCab)
 				$datos['id_comp'] = $almTesoNotasCab -> id_notaban;
 
-			$almCompCab = new ComprobanteCab();
+			$condiciones=[
+				'numerotipo' => @$datos['id_comp'],
+				'estado' => '1',
+				'tipo_comp' => 9
+			];
+			$almCompCab = ComprobanteCab::where($condiciones)->first();
+			if(count($almCompCab)==0)
+				$almCompCab = new ComprobanteCab();
 			$almCompCab -> fecha = $fecha_reg;
 			$almCompCab -> numerotipo = $datos['id_comp'];
 			$almCompCab -> tipo_comp = 9;
@@ -112,6 +124,7 @@ class  TesoNotasBancariasController{
 			$verifCompCab = $almCompCab -> save();
 
 			//Verificado guardado de datos
+			$ConceptosContablesDetalles = new ConceptosContablesDetController();
 			foreach ($datos as $index => $detalle) {
 				if(is_array($detalle)){
 					$condiciones =[
@@ -126,8 +139,7 @@ class  TesoNotasBancariasController{
 					->select('concepto','cuentapres','tipo')
 					->get()->first();
 
-					$ConceptosContablesDetalles = new ConceptosContablesDetController();
-					$resConceptoConta = $ConceptosContablesDetalles->generarCuentaContable($resTesoGastosBanca['concepto'],'GB',$detalle['ccosto'],'4',$fecha_reg);
+					$ConceptosContablesDetalles->generarCuentaContable($resTesoGastosBanca['concepto'],'GB',$detalle['ccosto'],'4',$fecha_reg);
 					$resConceptoConta = $ConceptosContablesDetalles->cuentaContable;
 
 					$almTesoNotasDet = new TesoNotasBancariasDet();
@@ -163,19 +175,19 @@ class  TesoNotasBancariasController{
 						//var_dump(json_encode($almCompDet));
 						$verifCompDet = $almCompDet -> save();
 
-						$almCompDet = new ComprobanteDet();
-						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
-						$almCompDet -> cuenta = $detalle['ccuenta_banca'];
-						$almCompDet -> tercero = $detalle['tccuenta_banca'];
-						$almCompDet -> centrocosto = $detalle['ccosto'];
-						$almCompDet -> detalle = 'Doc Banco '.$detalle['num_banco'];
-						$almCompDet -> cheque = '';
-						$almCompDet -> valdebito = 0;
-						$almCompDet -> valcredito = $detalle['valor'];
-						$almCompDet -> estado = 1;
-						$almCompDet -> vigencia = $fecha[3];
-						//var_dump(json_encode($almCompDet));
-						$verifCompDet = $almCompDet -> save();
+						$almCompDet2 = new ComprobanteDet();
+						$almCompDet2 -> id_comp = '9 '.$datos['id_comp'];
+						$almCompDet2 -> cuenta = $detalle['ccuenta_banca'];
+						$almCompDet2 -> tercero = $detalle['tccuenta_banca'];
+						$almCompDet2 -> centrocosto = $detalle['ccosto'];
+						$almCompDet2 -> detalle = 'Doc Banco '.$detalle['num_banco'];
+						$almCompDet2 -> cheque = '';
+						$almCompDet2 -> valdebito = 0;
+						$almCompDet2 -> valcredito = $detalle['valor'];
+						$almCompDet2 -> estado = 1;
+						$almCompDet2 -> vigencia = $fecha[3];
+						//var_dump(json_encode($almCompDet2));
+						$verifCompDet2 = $almCompDet2 -> save();
 
 						$almPptoNotaBanca = new PptoNotasBanPpto();
 						$almPptoNotaBanca -> cuenta = $detalle['cuenta_rubro'];
@@ -185,10 +197,6 @@ class  TesoNotasBancariasController{
 						$almPptoNotaBanca -> rp = $detalle['rp'];
 						//var_dump(json_encode($almPptoNotaBanca));
 						$verifPptoNotaBanca = $almPptoNotaBanca -> save();
-
-						if($verifCompCab == 1 && $verifCompDet == 1 && $verifPptoNotaBanca == 1 &&
-						   $verifTesoNotasCab == 1 && $verifTesoNotasDet == 1)
-							return 0;
 
 					} else if($resTesoGastosBanca['tipo']=='I' && $resConceptoConta['tipocuenta'] == 'N'){//INGRESO & NOTA BANCARIA DETALLE CONTABLE
 						$almCompDet = new ComprobanteDet();
@@ -227,13 +235,49 @@ class  TesoNotasBancariasController{
 						$almPptoNotaBanca -> rp = $datos['rp'];
 						//var_dump(json_encode($almPptoNotaBanca));
 						$verifPptoNotaBanca = $almPptoNotaBanca -> save();
-
-						if($verifCompCab == 1 && $verifCompDet == 1 && $verifPptoNotaBanca == 1 &&
-						   $verifTesoNotasCab == 1 && $verifTesoNotasDet == 1)
-							return 0;
 					}
 				}
 			}
+			if($verifCompCab == 1 && $verifCompDet == 1 && $verifCompDet2 == 1 &&
+			   $verifPptoNotaBanca == 1 && $verifTesoNotasCab == 1 && $verifTesoNotasDet == 1)
+				return 0;
+		}
+	}
+
+	/**
+	 * Función para editar la nota bancaria
+	 * Se evalua si existe parametros
+	 * Se retorna valor para validación de la operación
+	 * @param Array $datos
+	 */
+	public function editarNotasBanca($datos=''){
+		if(is_array($datos)){
+			$condiciones=[
+				'id_notabancab' => @$datos['id_comp'],
+				'estado' => 'S'
+			];
+			$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->delete();
+
+			$condiciones=[
+				'id_comp' => '9 '.@$datos['id_comp'],
+				'numerotipo' => @$datos['id_comp'],
+				'estado' => '1',
+				'tipo_comp' => 9,
+			];
+			$almCompDet = ComprobanteDet::where($condiciones)->delete();
+
+			$condiciones=[
+				'idrecibo' => @$datos['id_comp'],
+				'cuenta' => @$datos[0]['cuenta_rubro'],
+				'valor' => @$datos[0]['valor'],
+				'rp' => @$datos[0]['rp']
+			];
+			$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->delete();
+			//var_dump($condiciones);
+		    if($almPptoNotaBanca && $almCompDet && $almTesoNotasDet)
+				return $this->guardarNotasBanca((array)$datos);
+			else
+				return;
 		}
 	}
 
@@ -370,16 +414,16 @@ class  TesoNotasBancariasController{
 				}
 				if($detalles){
 					$condiciones=[
-						'id_notabancab' => $datos['id_notaban'],
-						//'estado' => 'S'
+						'id_notabancab' => $datos['id_notaban']
 					];
-					$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->get()->first();
+					$almTesoNotasDet = TesoNotasBancariasDet::where($condiciones)->orderBy('id_notabandet','ASC')->get();
 					$resHistorial['TesoNotasBancariasDet'] = $almTesoNotasDet;
-					if(@$almTesoNotasDet)
-						$resHistorial['TerceroCtaBanca'] = Terceros::where(['cedulanit'=>$resHistorial['TesoNotasBancariasDet']['tercero']])->select('razonsocial')->get()->first();
+					foreach ($almTesoNotasDet as $index => $detalle) {
+						$resHistorial['TesoNotasBancariasDet'][$index]['TerceroCtaBanca']
+						= Terceros::where(['cedulanit'=>$detalle['tercero']])->select('razonsocial')->get()->first();
+					}
 					$condiciones=[
 						'numerotipo' => $datos['id_notaban'],
-						//'estado' => '1',
 						'tipo_comp' => 9
 					];
 					$almCompCab = ComprobanteCab::where($condiciones)->get()->first();
@@ -387,16 +431,16 @@ class  TesoNotasBancariasController{
 					$condiciones=[
 						'id_comp' => '9 '.$datos['id_notaban'],
 						'numerotipo' => $datos['id_notaban'],
-						//'estado' => '1',
 						'tipo_comp' => 9,
+						'valdebito' => 0
 					];
-					$almCompDet = ComprobanteDet::where($condiciones)->get()->first();
+					$almCompDet = ComprobanteDet::where($condiciones)->orderBy('id_det','ASC')->get();
 					$resHistorial['ComprobanteDet'] = $almCompDet;
 					$condiciones=[
 						'idrecibo' => $datos['id_notaban'],
 						'vigencia' => $vigencia
 					];
-					$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->get()->first();
+					$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->orderBy('id','ASC')->get();
 					$resHistorial['PptoNotasBanPpto'] = $almPptoNotaBanca;
 				}
 			}
