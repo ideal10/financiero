@@ -583,7 +583,19 @@ if ($_POST[vchip]==1)
 	  $chk2='';
 	  if(strlen($rowc[0])==6)
 	  {
-		  $ch=esta_en_array($_POST[ctes], $rowc[0]);
+			$noCorrienteDosDigitos = [16,17,18,27];
+			$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+			$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($rowc[0],0,2));
+			$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($rowc[0],0,2));
+			if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+			{
+				$chk2="checked";
+			}
+			else
+			{
+				$chk="checked";
+			}
+		 /* $ch=esta_en_array($_POST[ctes], $rowc[0]);
 			if($ch==1)
 			 {
 			 $chk="checked";
@@ -592,7 +604,7 @@ if ($_POST[vchip]==1)
 			if($ch2==1)
 			 {
 			 $chk2="checked";
-			 }	  
+			 }	  */
  	  $totalsalini+=$rowc[1]; 
 	  $totaldeb+=$rowc[2]; 	  
 	  $totalcred+=$rowc[3]; 
@@ -610,63 +622,69 @@ if ($_POST[vchip]==1)
           </div>      
     <!-- <div class='inicio'>Guardar y Finalizar Consolidado <input name="finalizar" type="button" value="Finalizar" onClick="guardarchip()" ></div>      --> 
         
-		<?php
-		if($_POST[gchip]=='1')
-		 {
-		 $namearch="archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv";
-		 $Descriptor1 = fopen($namearch,"w+"); 
-		 fputs($Descriptor1,"S;".$_POST[codent].";".$_POST[periodo].";".$_POST[vigencias].";CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
+	<?php
+	if($_POST[gchip]=='1')
+	{
+		$namearch="archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv";
+		$Descriptor1 = fopen($namearch,"w+"); 
+		fputs($Descriptor1,"S;".$_POST[codent].";".$_POST[periodo].";".$_POST[vigencias].";CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
 		for($x=0;$x<count($_POST[cuentac]);$x++)
-		 {	 
-		  $signo=cuenta_colocar_signo($_POST[cuentac][$x]);
-		  if(strlen($_POST[cuentac][$x])==6)
-		  {
-			$chk="";  
-		    $chk2="";
-			$salfinal=0;
-		   $ch=esta_en_array($_POST[ctes], $_POST[cuentac][$x]);
-		   $saldoinicial=$_POST[saldoinic][$x];
-		   $debitos=$_POST[debitosc][$x];
-		   $creditos=$_POST[creditosc][$x];
-		   $salfinal=($saldoinicial+$debitos-$creditos); 
-		   if($_POST[reglas]=='1')
-			 {
-				 if(substr($_POST[cuentac][$x],0,1)>1 && substr($_POST[cuentac][$x],0,1)<5)
-				   {
+		{	 
+			$signo=cuenta_colocar_signo($_POST[cuentac][$x]);
+			if(strlen($_POST[cuentac][$x])==6)
+			{
+				$chk="";  
+				$chk2="";
+				$salfinal=0;
+				$noCorrienteDosDigitos = [16,17,18,27];
+				$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+				$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($_POST[cuentac][$x],0,2));
+				$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($_POST[cuentac][$x],0,1));
+				
+				$ch=esta_en_array($_POST[ctes], $_POST[cuentac][$x]);
+				$saldoinicial=$_POST[saldoinic][$x];
+				$debitos=$_POST[debitosc][$x];
+				$creditos=$_POST[creditosc][$x];
+				$salfinal=($saldoinicial+$debitos-$creditos); 
+				if($_POST[reglas]=='1')
+				{
+					if(substr($_POST[cuentac][$x],0,1)>1 && substr($_POST[cuentac][$x],0,1)<5)
+					{
 						$saldoinicial=$saldoinicial*(-1);
 						$salfinal=$salfinal*(-1);
-				   }
-					 
-				   else
-				   {
+					}
+				
+					else
+					{
 						$saldoinicial=$saldoinicial;
 						$salfinal=$salfinal;
-				   }
-			 }		
-			if($ch==1)
-			 {				
-			$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
-	  		 fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial).";".round($debitos).";". round($creditos).";".round($salfinal).";".round($salfinal).";0\r\n");
-			 $chk="checked";
-			 //echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
-			 }
-		  $ch2=esta_en_array($_POST[nctes], $_POST[cuentac][$x]);
-			if($ch2==1)
-			 {
-			//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000; 
-			$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
-			  fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial).";". round($debitos).";". round($creditos).";".round($salfinal).";0;".round($salfinal).";\r\n");
-			 $chk2="checked";
-			//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";
-			 }	  			 
-		  }
-		  fclose($namearch);
-		 }
+					}
+				}		
+				if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+				{				
+					$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
+					fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";".round($debitos,2).";". round($creditos,2).";0;".round($salfinal,2)."\r\n");
+					$chk="checked";
+					//echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
+				}
+				//$ch2=esta_en_array($_POST[nctes], $_POST[cuentac][$x]);
+				//if($ch2==1)
+				else
+				{
+					//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000; 
+					$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
+					fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";". round($debitos,2).";". round($creditos,2).";".round($salfinal,2).";0\r\n");
+					$chk2="checked";
+					//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";
+				}	  			 
+			}
+			fclose($namearch);
+		}
 		?> 
-	<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>
-	  <?php
-		 }
-	 }
+		<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>
+		<?php
+	}
+}
   ?>
 
 </form></td></tr>
