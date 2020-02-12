@@ -79,10 +79,11 @@
     	</table>
   		<form name="form2" action="cont-consolidarbalances.php"  method="post" enctype="multipart/form-data" >
  			<?php
+			 	if(!$_POST[oculto]){$_POST[pasos]=1;$_POST[oculto]=1;$_POST[reglas]=1;}
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
  				if($_POST[reglas]==1){$chkchip=" checked";}
  				else {$chkchip=" ";}
- 				if(!$_POST[oculto]){$_POST[pasos]=1;$_POST[oculto]=1;}
+ 				
    				$vact=$vigusu;    
 	  			//*** PASO 2		  
 				$sqlr="select *from configbasica where estado='S'";
