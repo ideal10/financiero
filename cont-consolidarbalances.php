@@ -648,6 +648,19 @@ if ($_POST[vchip]==1)
 				$salfinal=($saldoinicial+$debitos-$creditos); 
 				if($_POST[reglas]=='1')
 				{
+					$cuentasCredito = [2,3,4,9];
+					$evaluaCuentaCreditoArray = esta_en_array($cuentasCredito,substr($_POST[cuentac][$x],0,1));
+					if($evaluaCuentaCreditoArray == 1)
+					{
+						$saldoinicial=$saldoinicial*(-1);
+						$salfinal=$salfinal*(-1);
+					}
+					else
+					{
+						$saldoinicial=$saldoinicial;
+						$salfinal=$salfinal;
+					}
+					/*
 					if(substr($_POST[cuentac][$x],0,1)>1 && substr($_POST[cuentac][$x],0,1)<5)
 					{
 						$saldoinicial=$saldoinicial*(-1);
@@ -658,7 +671,7 @@ if ($_POST[vchip]==1)
 					{
 						$saldoinicial=$saldoinicial;
 						$salfinal=$salfinal;
-					}
+					}*/
 				}		
 				if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
 				{				
