@@ -303,7 +303,7 @@
 						AND (comprobante_det.valdebito > 0
 						OR comprobante_det.valcredito > 0)
 						AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
-						AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
+						AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 13 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
 						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 						AND comprobante_det.centrocosto like '%$_POST[cc]%'
 						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
@@ -360,6 +360,7 @@
 					AND comprobante_det.tipo_comp <> 103
 					AND comprobante_det.tipo_comp <> 104
 					AND comprobante_det.tipo_comp <> 102
+					AND comprobante_det.tipo_comp <> 13
 					AND comprobante_det.tipo_comp <> 7  ".$critcons."  
 					AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
