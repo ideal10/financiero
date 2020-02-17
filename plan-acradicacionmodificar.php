@@ -1,11 +1,14 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	session_start();
+    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require 'comun.inc';
+	require 'funciones.inc';
+	sesion();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+    //error_reporting(E_ALL);
+    //ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -20,6 +23,11 @@
 		<script type="text/javascript" src="funcioneshf.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
 		<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<style>
+			input[type='text']{height:30px;}
+			input[type='search']{height:30px;}
+			select{height:30px;}
+		</style>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -261,16 +269,30 @@
 						$_POST[fechares]=date("d/m/Y",strtotime($row[6]));
 						$_POST[fechareso]=date("Y/m/d",strtotime($row[6]));
 					}
-					$_POST[tercero]=$row[7];
-					$_POST[ntercero]=buscatercero($row[7]);
-					$_POST[raddescri]=$row[8];
+					if($row[7]!='')
+					{
+						$_POST[tercero]=$row[7];
+						$_POST[ntercero]=buscatercero($row[7]);
+						$_POST[ntelefono]=$row[12];
+						$_POST[ncelular]=$row[13];
+						$_POST[ndirecc]=$row[14];
+						$_POST[ncorreoe]=$row[15];
+					}
+					else
+					{
+						$sqlter="SELECT * FROM planradicacionsindoc WHERE numeror='$_POST[oculid]'";
+						$rester=mysql_query($sqlter,$linkbd);
+						$rowter = mysql_fetch_row($rester);
+						$_POST[ntercero]=$rowter[1];
+						$_POST[ndirecc]=$rowter[2];
+						$_POST[ncorreoe]=$rowter[3];
+						$_POST[ntelefono]=$rowter[4];
+						$_POST[ncelular]=$rowter[6];
+					}
+					$_POST[raddescri] = stripslashes($row[8]);
 					$_POST[trescrito]=$row[9];
 					$_POST[trtelefono]=$row[10];
 					$_POST[trcorreo]=$row[11];
-					$_POST[ntelefono]=$row[12];
-					$_POST[ncelular]=$row[13];
-					$_POST[ndirecc]=$row[14];
-					$_POST[ncorreoe]=$row[15];
 					$_POST[contarch]=$row[18];
 					$_POST[mararcori]=$row[19];
 					$_POST[mdrece]=$row[24];
@@ -510,7 +532,7 @@
 									<input type="checkbox" name="trcorreo" id="trcorreo" value="<?php echo $_POST[trcorreo];?>" class="defaultcheckbox" onClick="verificacheck(this.id);"  />Correo Electr&oacute;nico
 								</td>
 								<td class="tamano01" style="width:3cm">:&middot;Folios:</td>
-								<td><input type="text" name="contarch" id="contarch" class="tamano02" style="width:100%" value="<?php echo $_POST[contarch]?>" onKeyPress="return solonumeros(event);"/></td>
+								<td><input type="text" name="contarch" id="contarch" class="tamano02" style="width:100%" value="<?php echo $_POST[contarch]?>"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:3cm">:&middot;Medio Recepción:</td>
@@ -526,22 +548,22 @@
 							<tr><td colspan="6" class="titulos2">:.Datos Remitente </td></tr>
 							<tr>
 								<td class="tamano01" >:&middot; Nombre:</td>
-								<td><input type="text" name="tercero" id="tercero" class="tamano02" style="width:85%" onKeyPress="return solonumeros(event);" onBlur="busquedajs('1');" value="<?php echo $_POST[tercero]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();">&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','1');" title="Listado Terceros" class="icobut"/></td>
-								<td colspan="4"><input name="ntercero" class="tamano02" type="text" value="<?php echo $_POST[ntercero]?>" style="width:95%;text-transform:uppercase;" readonly>&nbsp;<img  src="imagenes/usuarion.png"  onClick="mypop=window.open('plan-acterceros.php','','');mypop.focus();" class="icobut" title="Ingresar Nuevo Tercero"/></td>
+								<td><input type="text" name="tercero" id="tercero" class="tamano02" style="width:85%" onKeyPress="return solonumeros(event);" onBlur="busquedajs('1');" value="<?php echo $_POST[tercero]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"/>&nbsp;<img src="imagenes/find02.png" onClick="despliegamodal2('visible','1');" title="Listado Terceros" class="icobut"/></td>
+								<td colspan="4"><input name="ntercero" class="tamano02" type="text" value="<?php echo $_POST[ntercero]?>" style="width:95%;text-transform:uppercase;"/>&nbsp;<img  src="imagenes/usuarion.png"  onClick="mypop=window.open('plan-acterceros.php','','');mypop.focus();" class="icobut" title="Ingresar Nuevo Tercero"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">:&middot; Direcci&oacute;n:</td>
-								<td colspan="5"><input type="text" name="ndirecc" id="ndirecc" class="tamano02" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[ndirecc]?>" readonly></td>
+								<td colspan="5"><input type="text" name="ndirecc" id="ndirecc" class="tamano02" style="width:100%;text-transform:uppercase;" value="<?php echo $_POST[ndirecc]?>"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01" >:&middot; Email:</td>
-								<td colspan="5"><input type="text" name="ncorreoe" id="ncorreoe" class="tamano02" style="width:100%;" value="<?php echo $_POST[ncorreoe]?>" readonly></td>
+								<td colspan="5"><input type="text" name="ncorreoe" id="ncorreoe" class="tamano02" style="width:100%;" value="<?php echo $_POST[ncorreoe]?>"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01" >:&middot; Tel&eacute;fono:</td>
-								<td><input type="text" name="ntelefono" id="ntelefono" class="tamano02" style="width:100%" value="<?php echo $_POST[ntelefono]?>" readonly></td>
+								<td><input type="text" name="ntelefono" id="ntelefono" class="tamano02" style="width:100%" value="<?php echo $_POST[ntelefono]?>"/></td>
 								<td class="tamano01" >:&middot; Celular:</td>
-								<td><input type="text" name="ncelular" id="ncelular" class="tamano02" style="width:100%" value="<?php echo $_POST[ncelular]?>" readonly></td>
+								<td><input type="text" name="ncelular" id="ncelular" class="tamano02" style="width:100%" value="<?php echo $_POST[ncelular]?>"/></td>
 							</tr>
 						</table>
 					</div>
@@ -695,6 +717,11 @@
 					//Modificar la informacion general de la radicacion********************************************************
 					$sqlr = "UPDATE planacradicacion SET tipor='$cadtrad[0]',fechalimite='$_POST[fechareso]',idtercero='$_POST[tercero]', descripcionr='$_POST[raddescri]', tescrito='$_POST[trescrito]',ttelefono='$_POST[trtelefono]',temail='$_POST[trcorreo]', telefonot='$_POST[ntelefono]',celulart='$_POST[ncelular]',direcciont='$_POST[ndirecc]',emailt='$_POST[ncorreoe]',nfolios='$_POST[contarch]', narchivosad='$_POST[mararcori]',estado='$vallecesc',mrecepcion='$_POST[mdrece]' WHERE numeror= '$_POST[oculid]'"; 
 					$res=(mysql_query($sqlr,$linkbd));
+					if(@$_POST['tercero']=="")
+					{
+						$sqlr = "UPDATE planradicacionsindoc SET nombre='".$_POST['ntercero']."',direccion='".$_POST['ndirecc']."', email='".$_POST['ncorreoe']."',telefono='".$_POST['ntelefono']."',celular='".$_POST['ncelular']."' WHERE numeror= '".$_POST['oculid']."'";
+						$res=(mysqli_query($linkbd,$sqlr));
+					}
 					//Modificar Los responsables********************************************************************************
 					$sqlr="DELETE FROM planacresponsables WHERE codradicacion='$_POST[oculid]'";
 					mysql_query($sqlr,$linkbd);
@@ -731,8 +758,7 @@
 				}
 			?>
 			<script>document.getElementById('contadjuntos').value="<?php echo count($_POST[nomarchivo]);?>";</script>
-			<script type="text/javascript">$('#raddescri').alphanum({allow: ''});</script>
-			<script type="text/javascript">$('#tercero, #contarch, #responsable').numeric({allowThouSep: false,allowDecSep: false,allowMinus:false});</script>
+			<script type="text/javascript">$('#tercero, #responsable').numeric({allowThouSep: false,allowDecSep: false,allowMinus:false});</script>
 		</form>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">

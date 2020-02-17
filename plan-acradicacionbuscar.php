@@ -1,10 +1,11 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	sesion();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private");
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -18,6 +19,11 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<style>
+			input[type='text']{height:30px;}
+			input[type='search']{height:30px;}
+			select{height:30px;}
+		</style>
 		<script>
 			function pdf()
 			{
@@ -162,11 +168,11 @@
 					</td>
 				</tr>
 				<tr>
-					<td class="tamano01">Fecha Inicial:</td>
+					<td class="tamano01" style="height:31px">Fecha Inicial:</td>
 					<td><input type="date" id="fechaini" name="fechaini" value="<?php echo $_POST[fechaini] ?>" class="tamano02"/></td>
 					<td class="tamano01">Fecha Final:</td>
 					<td><input type="date" id="fechafin" name="fechafin" value="<?php echo $_POST[fechafin] ?>" class="tamano02"/></td>
-					<td style="padding-bottom:5px"><em class="botonflecha" onClick="busquedaini();">Buscar</em></td>
+					<td style="padding-bottom:0px"><em class="botonflecha" onClick="busquedaini();">Buscar</em></td>
 					<td></td>
 				</tr>
 			</table>
@@ -262,7 +268,14 @@
 					$con=1;
 					while ($row = mysql_fetch_row($res))
 					{
-						$tercero=buscatercero($row[7]);
+						if($row[7]!=''){$tercero=buscatercero($row[7]);}
+						else
+						{
+							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[1]'";
+							$rester=mysql_query($sqlter,$linkbd);
+							$rowter = mysql_fetch_row($rester);
+							$tercero=$rowter[0];
+						}
 						$fechar=date("d-m-Y",strtotime($row[2]));
 						$fechav=date("d-m-Y",strtotime($row[6]));
 						$fechactual=date("d-m-Y");

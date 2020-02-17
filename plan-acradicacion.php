@@ -7,8 +7,8 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -23,6 +23,11 @@
 		<script type="text/javascript" src="funcioneshf.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 		<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+		<style>
+			input[type='text']{height:30px;}
+			input[type='search']{height:30px;}
+			select{height:30px;}
+		</style>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -451,7 +456,7 @@
 							</tr>
 							<tr>
 								<td class="tamano01" >:&middot; Descripci&oacute;n:</td>
-								<td colspan="5"><input id="raddescri" name="raddescri" type="text" style="width:100%;text-transform:uppercase;" value="<?php echo @$_POST['raddescri'];?>" class="tamano02"/></td>
+								<td colspan="5"><input id="raddescri" name="raddescri" type="text" style="width:100%;text-transform:uppercase;" value="<?php echo @$_POST['raddescri'] ?>" class="tamano02"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:3cm">:&middot; Respuesta:</td>
@@ -505,11 +510,11 @@
 						<table class="inicio">
 							<tr><td colspan="4" class="titulos">Responsables</td></tr>
 							<tr>
-								<td class="tamano01" style="width:15%">:&middot; Responsable Respuesta:</td>
+								<td class="tamano01" style="width:15%;height:31px">:&middot; Responsable Respuesta:</td>
 								<td style="width:15%"><input type="text" id="responsable"  name="responsable" onBlur="busquedajs('2');" value="<?php echo @$_POST['responsable'];?>" onClick="document.getElementById('responsable').focus();document.getElementById('responsable').select();" style="width:100%" class="tamano02"/></td>
 								<input type="hidden" value="0" name="bres">
 								<td><img src="imagenes/find02.png" class="icobut" onClick="despliegamodal2('visible','2');" title="Listado Funcionarios"/>&nbsp;<input type="text" name="nresponsable" id="nresponsable" value="<?php echo @$_POST['nresponsable'];?>" style=" width:90%" class="tamano02" readonly/></td>
-								<td style="padding-bottom:5px"><em class="botonflecha" onClick="agresponsable();">Agregar</em></td>
+								<td style="padding-bottom:0px"><em class="botonflecha" onClick="agresponsable();">Agregar</em></td>
 							</tr>
 						</table>
 						<input type="hidden" name="cargotercero" id="cargotercero" value="<?php echo @$_POST['cargotercero']?>"/>
@@ -566,7 +571,7 @@
 						<table class="inicio">
 							<tr><td colspan="4" class="titulos">Archivos Adjuntos</td></tr> 
 							<tr>
-								<td class="tamano01" style="width:10%">:&middot;Documentos:</td>
+								<td class="tamano01" style="width:10%;height:31px;">:&middot;Documentos:</td>
 								<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo @$_POST['nomarch'];?>" readonly class="tamano02"/></td>
 								<td>
 									<div class='upload' style="height: 23px">
@@ -574,7 +579,7 @@
 										<img  src='imagenes/upload01.png' style="width:22px"/>
 									</div> 
 								</td>
-								<td style="padding-bottom:5px"><em class="botonflecha" onClick="agregardocumento();">Adjuntar</em></td>
+								<td style="padding-bottom:0px"><em class="botonflecha" onClick="agregardocumento();">Adjuntar</em></td>
 							</tr>
 						</table>
 						<div style="overflow-x:hidden;" >
@@ -627,7 +632,7 @@
 				if (@$_POST['trtelefono']=="1"){echo "<script>document.getElementById('trtelefono').checked=true;</script>";}
 				if (@$_POST['trcorreo']=="1"){echo "<script>document.getElementById('trcorreo').checked=true;</script>";}
 				//archivos
-				if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) 
+				if (@ is_uploaded_file($_FILES['plantillaad']['tmp_name'])) 
 				{
 					echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
 					copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'].$_FILES['plantillaad']['name']);
@@ -641,8 +646,9 @@
 					$nomarchivoad=$_POST['codbarras'].".zip";
 					$cadtrad=explode("-",$_POST['tradicacion']);
 					$_POST['modestado']="";
+					$descripcion=$_POST['raddescri'];
 					//guarda la informacion general de la radicacion********************************************************
-					$sqlr = "INSERT INTO planacradicacion (numeror,codigobarras,fechar,horar,usuarior,tipor,fechalimite,idtercero, descripcionr,tescrito,ttelefono,temail,telefonot,celulart,direcciont,emailt,documento,numeromod,nfolios,narchivosad,estado,tipot,estado2,mrecepcion) VALUES ('".$_POST['nradicadot']."','".$_POST['codbarras']."', '".$_POST['fecharado']."','".$_POST['horarado']."','".$_SESSION['cedulausu']."','$cadtrad[0]', '".$_POST['fechareso']."','".$_POST['tercero']."','".$_POST['raddescri']."','".$_POST['trescrito']."', '".$_POST['trtelefono']."','".$_POST['trcorreo']."','".$_POST['ntelefono']."','".$_POST['ncelular']."', '".$_POST['ndirecc']."','".$_POST['ncorreoe']."','$nomarchivoad','0','".$_POST['contarch']."', '".$_POST['mararcori']."', '$vallecesc','0','0','".$_POST['mdrece']."')";
+					$sqlr = "INSERT INTO planacradicacion (numeror,codigobarras,fechar,horar,usuarior,tipor,fechalimite,idtercero, descripcionr,tescrito,ttelefono,temail,telefonot,celulart,direcciont,emailt,documento,numeromod,nfolios,narchivosad,estado,tipot,estado2,mrecepcion) VALUES ('".$_POST['nradicadot']."','".$_POST['codbarras']."', '".$_POST['fecharado']."','".$_POST['horarado']."','".$_SESSION['cedulausu']."','$cadtrad[0]', '".$_POST['fechareso']."','".$_POST['tercero']."','".addslashes($descripcion)."','".$_POST['trescrito']."', '".$_POST['trtelefono']."','".$_POST['trcorreo']."','".$_POST['ntelefono']."','".$_POST['ncelular']."', '".$_POST['ndirecc']."','".$_POST['ncorreoe']."','$nomarchivoad','0','".$_POST['contarch']."', '".$_POST['mararcori']."', '$vallecesc','0','0','".$_POST['mdrece']."')";
 					$res=(mysqli_query($linkbd,$sqlr));
 					if(@$_POST['tercero']=="")
 					{
@@ -676,8 +682,7 @@
 				}
 			?>
 			<script>document.getElementById('contadjuntos').value="<?php echo count($_POST['nomarchivo']);?>";</script>
-			<script type="text/javascript">$('#raddescri').alphanum({allow: ''});</script>
-			<script type="text/javascript">$('#tercero, #contarch, #responsable').numeric({allowThouSep: false,allowDecSep: false,allowMinus:false});</script>
+			<script type="text/javascript">$('#tercero, #responsable').numeric({allowThouSep: false,allowDecSep: false,allowMinus:false});</script>
 		</form>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
