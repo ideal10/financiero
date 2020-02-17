@@ -28,9 +28,30 @@ switch ($_POST['proceso']) {
 		$ResultNotas = $TesoNotas->buscarParametrosNotas($_POST);
 		echo json_encode($ResultNotas);
 	break;
-	case 'TESO_GUARDARNOTASBANCA':
+	case 'TESO_GUARDAR_NOTAS':
 		$TesoNotas = new TesoNotasBancariasController();
 		$ResultNotas = $TesoNotas->guardarNotasBanca($_POST);
+		echo json_encode($ResultNotas);
+	break;
+	case 'TESO_EDITAR_NOTAS':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->editarNotasBanca($_POST);
+		echo json_encode($ResultNotas);
+	break;
+	case 'TESO_REVERSAR_NOTAS':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->reversarNotasBanca($_POST);
+		echo json_encode($ResultNotas);
+	break;
+	case 'TESO_BUSCARDETALLES_RP':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->buscarDetallesRpNotas($_POST);
+		echo json_encode($ResultNotas);
+	break;
+	case 'TESO_HISTORIAL_NOTAS':
+	case 'TESO_FILTRAR_NOTAS':
+		$TesoNotas = new TesoNotasBancariasController();
+		$ResultNotas = $TesoNotas->buscarHistorialNotas($_POST);
 		echo json_encode($ResultNotas);
 	break;
 	default:break;

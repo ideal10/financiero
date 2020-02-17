@@ -37,7 +37,7 @@ class  TesoController{
 						$condiciones = [
 							'estado' => 'S'
 						];
-						$res = TesoIngresos::where($condiciones)->select('codigo','nombre')->get();
+						$res = TesoIngresos::where($condiciones)->select('codigo','nombre')->orderBy('codigo','asc')->get();
 						$resTesoParametros[$value] = $res;
 					break;
 					case 'BASE_PREDIAL':
@@ -101,12 +101,12 @@ class  TesoController{
 					case 'DESCUENTO_CON_DEUDA':
 					case 'NORMA_PREDIAL':
 						$condiciones = ['nombre_dominio' => $field];
-						$actualizacion = ['valor_inicial' => $value[0]];
+						$actualizacion = ['valor_inicial' => @$value[0]];
 						if(count(Dominios::where($condiciones)->get())>0){
 							Dominios::where($condiciones)->update($actualizacion);
 						}else{
 							$almDominio = new Dominios();
-							$almDominio -> valor_inicial = $value;
+							$almDominio -> valor_inicial = @$value;
 							$almDominio -> nombre_dominio = $field;
 							$almDominio -> save();
 						}
@@ -114,13 +114,13 @@ class  TesoController{
 						break;
 					case 'CUENTA_MILES':
 						$condiciones = ['nombre_dominio' => $field];
-						$actualizacion = ['valor_inicial' => $value[0], 'descripcion_valor' => $value[1]];
+						$actualizacion = ['valor_inicial' => @$value[0], 'descripcion_valor' => @$value[1]];
 						if(count(Dominios::where($condiciones)->get())>0){
 							Dominios::where($condiciones)->update($actualizacion);
 						}else{
 							$almDominio = new Dominios();
-							$almDominio -> valor_inicial = $value[0];
-							$almDominio -> descripcion_valor = $value[1];
+							$almDominio -> valor_inicial = @$value[0];
+							$almDominio -> descripcion_valor = @$value[1];
 							$almDominio -> nombre_dominio = $field;
 							$almDominio -> save();
 						}
@@ -130,15 +130,15 @@ class  TesoController{
 					case 'DESC_INTERESES':
 					case 'COBRO_ALUMBRADO':
 						$condiciones = ['nombre_dominio' => $field];
-						$actualizacion = ['valor_inicial' => $value[0], 'valor_final' => $value[1], 'tipo' => $value[2]];
+						$actualizacion = ['valor_inicial' => @$value[0], 'valor_final' => @$value[1], 'tipo' => @$value[2]];
 						if(count(Dominios::where($condiciones)->get())>0){
 							$almDominio = Dominios::where($condiciones)->orderBy('descripcion_valor','desc')->take(1);
 							$almDominio->update($actualizacion);
 						} else {
 							$almDominio = new Dominios();
-							$almDominio -> valor_inicial = $value[0];
-							$almDominio -> valor_final = $value[1];
-							$almDominio -> tipo = $value[2];
+							$almDominio -> valor_inicial = @$value[0];
+							$almDominio -> valor_final = @$value[1];
+							$almDominio -> tipo = @$value[2];
 							$almDominio -> nombre_dominio = $field;
 							$almDominio -> save();
 						}

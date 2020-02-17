@@ -74,6 +74,8 @@ date_default_timezone_set("America/Bogota");
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <a class="nav-item nav-link btn-primary text-white active" id="nav-teso-tab" data-toggle="tab"
                             href="#nav-teso" role="tab" aria-controls="nav-teso" aria-selected="true">Tesoreria</a>
+                        <a class="nav-item nav-link btn-primary text-white" id="nav-pre-tab" data-toggle="tab"
+                            href="#nav-pre" role="tab" aria-controls="nav-pre" aria-selected="false">Predial</a>
                         <a class="nav-item nav-link btn-primary text-white" id="nav-ica-tab" data-toggle="tab"
                             href="#nav-ica" role="tab" aria-controls="nav-ica" aria-selected="false">Industria y
                             Comercio</a>
@@ -108,28 +110,13 @@ date_default_timezone_set("America/Bogota");
                                             disabled>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Años Prescripción Predial</label>
+                                        <label class="etiqueta-gb py-1">Contabiliza Retenciones</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <input class="form-control w-100" type="text" id="age_prespred"
-                                            name="age_prespred">
-                                    </div>
-                                </div>
-                                <div class="form-inline mb-2">
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Ingreso Recibo de Caja</label>
-                                    </div>
-                                    <div class="col-md-6 col-sm-6 col-6 px-1">
-                                        <select class="form-control w-100" id="ingresos" name="ingresos"></select>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Aplicar Cobro Recibo Caja Fijo</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="cobrorecibo" name="cobrorecibo">
+                                        <select class="form-control w-100" id="conta_pago" name="conta_pago">
                                             <option value="">Seleccione ...</option>
-                                            <option value="S">Aplicar (S)</option>
-                                            <option value="N">No Aplicar (N)</option>
+                                            <option value="1">Cuentas por pagar</option>
+                                            <option value="2">Egresos</option>
                                         </select>
                                     </div>
                                 </div>
@@ -154,11 +141,11 @@ date_default_timezone_set("America/Bogota");
                                             name="ncuentatraslado" disabled>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Valor Recibo de Caja</label>
+                                        <label class="etiqueta-gb py-1">Tarifa Minima Industria</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <input class="form-control w-100" type="text" id="recibovalor"
-                                            name="recibovalor">
+                                        <input class="form-control w-100" type="text" id="tmindustria"
+                                            name="tmindustria">
                                     </div>
                                 </div>
                                 <div class="form-inline mb-2">
@@ -181,13 +168,13 @@ date_default_timezone_set("America/Bogota");
                                             disabled>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Base Sobretasa Bomberil</label>
+                                        <label class="etiqueta-gb py-1">Nota Bancaria con Rp</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="basepredial" name="basepredial">
+                                        <select class="form-control w-100" id="notabancariarp" name="notabancariarp">
                                             <option value="">Seleccione ...</option>
-                                            <option value="1">Base Avaluo Predio</option>
-                                            <option value="2">Base Predial</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -211,13 +198,13 @@ date_default_timezone_set("America/Bogota");
                                             name="ncuentacaja" disabled>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Base Sobretasa Ambiental</label>
+                                        <label class="etiqueta-gb py-1">Imprimir Beneficiario</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="basepredialamb" name="basepredialamb">
+                                        <select class="form-control w-100" id="impbeneficiario" name="impbeneficiario">
                                             <option value="">Seleccione ...</option>
-                                            <option value="1">Base Avaluo Predio</option>
-                                            <option value="2">Base Predial</option>
+                                            <option value="S">Imprimir (S)</option>
+                                            <option value="N">No Imprimir (N)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -242,13 +229,13 @@ date_default_timezone_set("America/Bogota");
                                             name="ncuentacajamenor" disabled>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Cobrar Impuesto Bomberil</label>
+                                        <label class="etiqueta-gb py-1">Imprimir Tesorero</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="bomberil" name="bomberil">
+                                        <select class="form-control w-100" id="imptesorero" name="imptesorero">
                                             <option value="">Seleccione ...</option>
-                                            <option value="S">Aplicar (S)</option>
-                                            <option value="N">No Aplicar (N)</option>
+                                            <option value="S">Imprimir (S)</option>
+                                            <option value="N">No Imprimir (N)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -273,13 +260,106 @@ date_default_timezone_set("America/Bogota");
                                             name="ncuentapuente" disabled>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Contabiliza Retenciones</label>
+                                        <label class="etiqueta-gb py-1">Imprimir Alcalde</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="conta_pago" name="conta_pago">
+                                        <select class="form-control w-100" id="impalcalde" name="impalcalde">
                                             <option value="">Seleccione ...</option>
-                                            <option value="1">Cuentas por pagar</option>
-                                            <option value="2">Egresos</option>
+                                            <option value="S">Imprimir (S)</option>
+                                            <option value="N">No Imprimir (N)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="nav-pre" role="tabpanel" aria-labelledby="nav-pre-tab">
+                        <div class="card">
+                            <div class="row my-1 mx-1 titulo-gb">
+                                <div class="col-md-10 col-sm-10 col-10 pt-1">
+                                    <span class="pl-1 text-white">.: Parametrización Predial</span>
+                                </div>
+                            </div>
+                            <div class="form m-1">
+                                <div class="form-inline mb-2">
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Ingreso Recibo de Caja</label>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-6 px-1">
+                                        <select class="form-control w-100" id="ingresos" name="ingresos"></select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Aplicar Cobro Recibo Caja Fijo</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="cobrorecibo" name="cobrorecibo">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-inline mb-2">
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Aplicar Norma Predial</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="aplicapredial" name="aplicapredial">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Interes Predial</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="interespredial" name="interespredial">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="inicioanio">Inicio año</option>
+                                            <option value="finalincentivo">Final de descuento incentivo</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Descuento en Vigencias Ant.</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="descuento_deuda" name="descuento_deuda">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-inline mb-2">
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Base Sobretasa Bomberil</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="basepredial" name="basepredial">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="1">Base Avaluo Predio</option>
+                                            <option value="2">Base Predial</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Base Sobretasa Ambiental</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="basepredialamb" name="basepredialamb">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="1">Base Avaluo Predio</option>
+                                            <option value="2">Base Predial</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Cobrar Impuesto Bomberil</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="bomberil" name="bomberil">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
                                         </select>
                                     </div>
                                 </div>
@@ -311,85 +391,18 @@ date_default_timezone_set("America/Bogota");
                                 </div>
                                 <div class="form-inline mb-2">
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Aplicar Norma Predial</label>
+                                        <label class="etiqueta-gb py-1">Años Prescripción Predial</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="aplicapredial" name="aplicapredial">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="S">Aplicar (S)</option>
-                                            <option value="N">No Aplicar (N)</option>
-                                        </select>
+                                        <input class="form-control w-100" type="text" id="age_prespred"
+                                            name="age_prespred">
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Tarifa Minima Industria</label>
+                                        <label class="etiqueta-gb py-1">Valor Recibo de Caja</label>
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <input class="form-control w-100" type="text" id="tmindustria"
-                                            name="tmindustria">
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Interes Predial</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="interespredial" name="interespredial">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="inicioanio">Inicio año</option>
-                                            <option value="finalincentivo">Final de descuento incentivo</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="form-inline mb-2">
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Imprimir Beneficiario</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="impbeneficiario" name="impbeneficiario">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="S">Imprimir (S)</option>
-                                            <option value="N">No Imprimir (N)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Imprimir Tesorero</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="imptesorero" name="imptesorero">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="S">Imprimir (S)</option>
-                                            <option value="N">No Imprimir (N)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Imprimir Alcalde</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="impalcalde" name="impalcalde">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="S">Imprimir (S)</option>
-                                            <option value="N">No Imprimir (N)</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="form-inline mb-2">
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Nota Bancaria con Rp</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="notabancariarp" name="notabancariarp">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="S">Aplicar (S)</option>
-                                            <option value="N">No Aplicar (N)</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <label class="etiqueta-gb py-1">Descuento en Vigencias Ant.</label>
-                                    </div>
-                                    <div class="col-md-2 col-sm-2 col-2 px-1">
-                                        <select class="form-control w-100" id="descuento_deuda" name="descuento_deuda">
-                                            <option value="">Seleccione ...</option>
-                                            <option value="S">Aplicar (S)</option>
-                                            <option value="N">No Aplicar (N)</option>
-                                        </select>
+                                        <input class="form-control w-100" type="text" id="recibovalor"
+                                            name="recibovalor">
                                     </div>
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
                                         <label class="etiqueta-gb py-1">Ingreso Alumbrado</label>
@@ -580,7 +593,7 @@ var llenarParametros = function(datos) {
                         var ingresos = datos[parametro];
                         for (let i = 0; i < ingresos.length; i++) {
                             let $option = $('<option />', {
-                                text: ingresos[i]['nombre'],
+                                text: ingresos[i]['codigo'].zfill(2) + ' - ' + ingresos[i]['nombre'],
                                 value: ingresos[i]['codigo'].zfill(2)
                             });
                             $('#ingresos').append($option);
@@ -627,14 +640,6 @@ var llenarParametros = function(datos) {
             cuentas_parametros[cuenta] = $('#' + cuenta).val();
         buscarCuentasTesoreria(cuentas_parametros, llenarCuentasParametros);
     }
-}
-
-Number.prototype.zfill = function(size) {
-    var numb = String(this);
-    while (numb.length < (size || 2)) {
-        numb = '0' + numb;
-    }
-    return numb;
 }
 
 /**@abstract

@@ -72,7 +72,6 @@ class  PptoCuentasController{
 		}
 		if ($totalCuentas > 0 && $existe < $totalCuentas ){
 			$almPptoCuentasHis = new PptoCuentasHis();
-			$almPptoCuentasHis -> id = $almPptoCuentasHis -> id;
 			$almPptoCuentasHis -> fecha = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$almPptoCuentasHis -> entidad = $datos['entidad'];
 			$almPptoCuentasHis -> descripcion = ($existe == 0) ? "Cargue de cuentas iniciales vigencia ".$fecha[3]:"Cargue adicicional con modificaciones vigencia ".$fecha[3];
