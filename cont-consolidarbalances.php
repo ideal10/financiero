@@ -72,7 +72,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
+					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><a href="descargartxt.php?id=<?php echo $_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
@@ -180,7 +180,7 @@
                	</td>
                 <td></td>
       			<td class="saludo3" style="width:11%;">Codigo Entidad</td>
-                <td><input name="codent" type="text" value="<?php echo $_POST[codent]?>"></td>
+                <td><input name="codent" id="codent" type="text" value="<?php echo $_POST[codent]?>"></td>
          	</tr>
       		<tr>
             	<td class="saludo3">Nit:</td>
@@ -428,6 +428,7 @@
 	  $cuentachipno=array();
 	 $namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
 $Descriptor1 = fopen($namearch,"w+"); 
+
 fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 	 $co='saludo1a';
 	 $co2='saludo2';
@@ -626,6 +627,10 @@ if ($_POST[vchip]==1)
 	<?php
 	if($_POST[gchip]=='1')
 	{
+		$namearch2="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].txt";
+		$Descriptor2 = fopen($namearch2,"w+");
+		fputs($Descriptor2,"S\t".$_POST[codent]."\t".$_POST[periodo]."\t".$_POST[vigencias]."\tCGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
+
 		$namearch="archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv";
 		$Descriptor1 = fopen($namearch,"w+"); 
 		fputs($Descriptor1,"S;".$_POST[codent].";".$_POST[periodo].";".$_POST[vigencias].";CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
@@ -677,7 +682,9 @@ if ($_POST[vchip]==1)
 				if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
 				{				
 					$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
-					fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";".round($debitos,2).";". round($creditos,2).";".round($salfinal,2).";0;".round($salfinal,2)."\r\n");
+					fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";".round($debitos,2).";".round($creditos,2).";".round($salfinal,2).";0;".round($salfinal,2)."\r\n");
+
+					fputs($Descriptor2,"D\t".$ncuentas."\t".round($saldoinicial,2)."\t".round($debitos,2)."\t".round($creditos,2)."\t".round($salfinal,2)."\t0\t".round($salfinal,2)."\r\n");
 					$chk="checked";
 					//echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
 				}
@@ -688,6 +695,8 @@ if ($_POST[vchip]==1)
 					//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000; 
 					$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
 					fputs($Descriptor1,"D;".$ncuentas.";".round($saldoinicial,2).";". round($debitos,2).";". round($creditos,2).";".round($salfinal,2).";".round($salfinal,2).";0\r\n");
+
+					fputs($Descriptor2,"D\t".$ncuentas."\t".round($saldoinicial,2)."\t".round($debitos,2)."\t".round($creditos,2)."\t".round($salfinal,2)."\t".round($salfinal,2)."\t0\r\n");
 					$chk2="checked";
 					//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";
 				}	  			 
