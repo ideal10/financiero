@@ -358,7 +358,7 @@ $iter2='zebra2';
 				$cond=" AND pptocuentas.regalias='S'";
 			else
 				$cond="";
-			$sqlr2="Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf from pptocuentas where (pptocuentas.vigencia='".$vigenciaTr."' or  pptocuentas.vigenciaf='".$vigenciaTr."') AND pptocuentas.clasificacion='ingresos' $cond ORDER BY pptocuentas.cuenta ASC ";
+			$sqlr2="Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf from pptocuentas where (pptocuentas.vigencia='".$vigenciaTr."' or  pptocuentas.vigenciaf='".$vigenciaTr."') AND (pptocuentas.clasificacion='ingresos' or pptocuentas.clasificacion='reservas-ingresos') $cond ORDER BY pptocuentas.cuenta ASC ";
 			$cuentaPadre=Array();
 			$rescta=mysql_query($sqlr2,$linkbd);
 			while ($row =mysql_fetch_row($rescta)) 
@@ -836,7 +836,36 @@ $iter2='zebra2';
    fclose($Descriptor1);
 	
 	break;
-	
+	case 5:  //****** F17B - Mes a Rendir CDM (ESTAMPILLAS PRO CULTURA)
+		if ($_POST[fecha]!="" and $_POST[fecha2]!="")
+		{
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+			$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+		}
+
+		$namearch="archivos/".$_SESSION[usuario]."informecdm_".$informes[$_POST[reporte]].".csv";
+		$_POST[nombrearchivo]=$namearch;
+		$Descriptor1 = fopen($namearch,"w+"); 
+
+		?>
+   	 	<table class="inicio">
+			<tr>
+				<td class="saludo1">Retenciones e Ingresos:</td>
+			</tr>
+		</table>
+		<table class="inicio" >
+        	<tr>
+				<td class="titulos">Mes</td>
+				<td class="titulos">Pago</td>
+				<td class="titulos">Fecha Pago</td>
+				<td class="titulos">Retenciones / Ingresos</td>
+				<td class="titulos">Contabilidad</td>
+				<td class="titulos">Valor</td>
+			</tr>   
+		<?php
+	break;	
 	case 6://****** F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)
 		if ($_POST[fecha]!="" and $_POST[fecha2]!="")
 		{
