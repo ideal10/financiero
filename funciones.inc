@@ -2464,6 +2464,7 @@ function menu_desplegable($modulo)
 	switch ($modulo)
 	{
 		case "plan":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a>
@@ -2496,12 +2497,13 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px;  float:right" ><a>Ir a:<input name="atajos" type="search" style="height:20px" size="11" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
 					</ul>');
-			break;
+		}break;
 		case "adm":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2533,11 +2535,12 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "acti":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2569,12 +2572,13 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
 					</ul>');
-			break;
+		}break;
 		case "cont":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2607,7 +2611,7 @@ function menu_desplegable($modulo)
 						</ul>
 					</li>
 					<li>
-						<a href="ayuda.html" target="_blank">Ayuda</a>
+						<a href="ayuda.php" target="_blank">Ayuda</a>
 					</li>
 					<li style="text-align:right; float:right">
 						<a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a>
@@ -2621,8 +2625,9 @@ function menu_desplegable($modulo)
 					</li>
 				</ul>');
 
-			break;
+		}break;
 		case "teso":
+		{
 			echo('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;" accesskey="i">Inicio</a></li>
@@ -2668,11 +2673,12 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "contra":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2704,11 +2710,12 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "presu":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2747,11 +2754,12 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "serv":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2783,11 +2791,12 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li> <li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li> <li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "hum":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;"">Inicio</a></li>
@@ -2819,12 +2828,13 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li>
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li>
 					<li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "meci":
+		{
 			echo ('
 				<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2856,11 +2866,12 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
 		case "inve":
+		{
 			echo ('
 					<ul class="navmenu">
 					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
@@ -2892,10 +2903,23 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.html\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
-			break;
+		}break;
+		case "ayuda":
+		{
+			echo ('
+					<ul class="navmenu">
+						<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
+						<li><a onClick="location.href=\' \'" style="cursor:pointer;">Manuales</a></li>
+						<li><a onClick="location.href=\' \'" style="cursor:pointer;">Procesos</a></li>
+						<li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li>
+					</ul>
+				');
+		}break;
 	}
 	echo "</div></td>";
 }
