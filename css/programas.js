@@ -505,6 +505,8 @@ function barra_imagenes(modulo)
 			imgmodulo="logoserv.png";break;
 		case "teso":
 			imgmodulo="logoteso.png";break;
+		case "ayuda":
+			imgmodulo="logoayuda.png";break;
 	}
 	document.write('<td  style="background:url(imagenes/'+imgmodulo+'); background-repeat:no-repeat; background-position:center; background-size: 100% 95%;height:50px; width:33%;border-radius:4px;"></td>');
 }
