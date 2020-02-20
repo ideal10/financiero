@@ -207,34 +207,6 @@ EOD;
 	$pdf->ln(5);
 
 	
-	$aux=$pdf->Gety();
-	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(35,6,'CUENTA ',1,0,'C',false,'',0,false,'T','C');
-	$pdf->Cell(121,6,'DESCRIPCION ',1,0,'C',false,'',1,false,'T','C');
-	$pdf->Cell(39,6,'VALOR ',1,1,'C',false,'',1,false,'T','C');
-	$pdf->ln(1);
-	$pdf->SetFont('helvetica','I',10);
-	$con=0;
-	$ltrb = '';
-
-	while ($con<count($_POST[dcuenta]))
-	{	
-		if ($con%2==0){
-			$pdf->SetFillColor(245,245,245);
-		}
-   	 	else{
-   	 		$pdf->SetFillColor(255,255,255);
-   	 	}
-   	 	$niy=$pdf->Gety();
-   	 	if($niy == 269.5) $ltrb = 'B';
-   	 	if($niy == 275.5) $ltrb = 'T';
- 		$pdf->Cell(35,6,''.$_POST[dcuenta][$con],'L'.$ltrb,0,'C',true,'',1,false,'T','C');
-		$pdf->Cell(121,6,''.$_POST[ncuenta][$con],'L'.$ltrb,0,'L',true,'',1,false,'T','C');
-		$pdf->Cell(39,6,''.$_POST[rvalor][$con],'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
-		$ltrb = '';
-
-		$con=$con+1;   
-	}
 	if ($con%2==0){
 		$pdf->SetFillColor(245,245,245);
 	}
