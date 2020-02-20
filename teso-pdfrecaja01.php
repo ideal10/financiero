@@ -213,9 +213,7 @@ EOD;
 	else{
 		$pdf->SetFillColor(255,255,255);
 	}
-	$pdf->Cell(156,6,'Total: ','TLB',0,'R',true,'',1,false,'T','C');
-	$pdf->Cell(39,6,''.$_POST[varto],'TLRB',1,'R',true,'',0,false,'T','C');
-	$pdf->SetFont('helvetica','B',7);
+	
 	$pdf->ln(20);
 
 	$pdf->cell(60);
