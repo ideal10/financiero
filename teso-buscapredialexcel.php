@@ -1,11 +1,11 @@
-<?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
+<?php
+	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
-	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
+	$objPHPExcel = new PHPExcel();
+	//----Propiedades----
 	$objPHPExcel->getProperties()
 	->setCreator("SPID")
 	->setLastModifiedBy("SPID")
@@ -14,6 +14,7 @@
 	->setDescription("Documento generado con PHPExcel")
 	->setKeywords("usuarios phpexcel")
 	->setCategory("reportes");
+	//----Cuerpo de Documento----
 	$objPHPExcel->setActiveSheetIndex(0)
 	->mergeCells('A1:I1')
 	->mergeCells('A2:I2')
@@ -71,10 +72,6 @@
 	->setCellValue('C3', 'Predial')
 	->setCellValue('D3', 'Documento')
 	->setCellValue('E3', 'Nombre Propietario')
-	//->setCellValue('F2', 'Intereses')
-	//->setCellValue('G2', 'Sobretasa Amb')
-	//->setCellValue('H2', 'Intereses')
-	//->setCellValue('I2', 'Descuentos')
 	->setCellValue('F3', 'Valor total')
 	->setCellValue('G3', 'Dias mora')
 	->setCellValue('H3', 'Direccion')
@@ -95,10 +92,6 @@
 		->setCellValue("C".$i, $row[3])
 		->setCellValue("D".$i, $row1[0])
 		->setCellValue("E".$i, $row1[1])
-		//->setCellValueExplicit ("F".$i, $row[7], PHPExcel_Cell_DataType :: TYPE_STRING)
-		//->setCellValueExplicit ("G".$i, $row[8], PHPExcel_Cell_DataType :: TYPE_STRING)
-		//->setCellValueExplicit ("H".$i, $row[9], PHPExcel_Cell_DataType :: TYPE_STRING)
-		//->setCellValueExplicit ("I".$i, $row[10], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValue("F".$i, $row[4])
 		->setCellValue("G".$i, $row[5])
 		->setCellValue("H".$i, $row1[2])
@@ -111,25 +104,17 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
-	//$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
-	//$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
-	//$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
-	//$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('Teso-Predial');
 	$objPHPExcel->setActiveSheetIndex(0);
-	// --------Cerrar--------
-	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="Teso-Predial.xlsx"');
-	header('Cache-Control: max-age=0');
-	header ('Expires: Mon, 15 Dic 2015 09:31:00 GMT'); // Date in the past
-	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
-	header ('Cache-Control: cache, must-revalidate'); // HTTP/1.1
-	header ('Pragma: public'); // HTTP/1.0
-	$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
-	$objWriter->save('php://output');
-	exit;
+//----Guardar documento----
+header('Content-Type: application/vnd.ms-excel');
+header('Content-Disposition: attachment;filename="Teso-Predial.xlsx"');
+header('Cache-Control: max-age=0');
+$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter->save('php://output');
+exit;
 ?>
