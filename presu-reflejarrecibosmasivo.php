@@ -238,7 +238,7 @@
 							
 							$dif=$row[1]-$rw[1];
 							$difround = round($dif);
-							if ($difround<0)
+							if ($difround!=0)
 							{
 								$_POST[recaudocc][] = $row[0];
 								$_POST[conceptocc][] = $row[4];
