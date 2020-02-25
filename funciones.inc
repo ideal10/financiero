@@ -4697,4 +4697,19 @@ function nombrefuncionario($codigo)
 		$rowTipoDeRete = view($sqlrTipoDeRrte);
 		return $rowTipoDeRete[0]["tipo"];
 	}
+
+	function buscarCXPEnEgreso($cxp, $fechai, $fechaf)
+	{
+		global $linkbd;
+		$sqlrBuscaEgreso = "SELECT * FROM tesoegresos WHERE id_orden='$cxp' AND fecha BETWEEN '$fechai' AND '$fechaf' AND estado='S'";
+		$rowBuscaEgreso = view($sqlrBuscaEgreso);
+		if($rowBuscaEgreso == NULL)
+		{
+			return 0;
+		}
+		else
+		{
+			return 1;
+		}
+	}
 ?>

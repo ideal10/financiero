@@ -630,7 +630,7 @@
 								echo "<td>$mov</td>";
 								echo "<td style='text-align:right'>$".number_format($row[3]-$row[5],2,',','.')."</td>";
 								
-							if($row[4]=='P'){
+							if(buscarCXPEnEgreso($row[0],$fechaf,$fechaf2)=='1'){
 								echo "<td style='text-align:right'>$".number_format($row[3]-$row[5],2,',','.')."</td>";
 								$salida=$row[3];
 								$totalCxPSal+=$row[3];
