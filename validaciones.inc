@@ -247,7 +247,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	{
 		while($row=mysqli_fetch_array($result)){$valCDPRevers=$row[0];}
 	}
-	$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND pad.vigencia=$vigenciai AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
+	$queryAdiciones="SELECT SUM(pad.valor),pad.id_adicion,pa.fecha FROM pptoadiciones pad,pptoacuerdos pa WHERE pad.cuenta='$numCuenta' AND (pad.vigencia=$vigenciai OR pad.vigencia=$vigenciaf) AND pa.id_acuerdo=pad.id_acuerdo AND pad.id_acuerdo>0 AND NOT(pa.estado='N') AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY cuenta";
 	$result=mysqli_query($linkbd,$queryAdiciones);
 	$totentAdicion=0.0;
 	$totsalAdicion=0.0;
