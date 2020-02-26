@@ -242,7 +242,7 @@ return tabular(e,elemento);
 					<a href="#" onClick="pdf()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar" title="Imprimir"/></a>
 					<a href="#" onClick="pdf2()" class="mgbt"> <img src="imagenes/print111.png"  alt="Buscar2" title="Uribe"/></a>
 					<a href="#" onClick="pdf3()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar2" title="Pto Rico"/></a>
-					<a href="#" onClick="pdf4()" class="mgbt"> <img src="imagenes/print2.png"  alt="Buscar2" title="Cubarral"/></a>
+					<a href="#" onClick="pdf4()" class="mgbt"> <img src="imagenes/print2.png"  alt="Buscar2" title="Castillo"/></a>
 					<a><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-buscareportecobropredial.php'" class="mgbt"/></a>
 				</td>
 			</tr>
