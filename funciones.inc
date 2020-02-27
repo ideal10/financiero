@@ -4719,4 +4719,11 @@ function nombrefuncionario($codigo)
 		$rowCodCatastrak = view($sqlrCodCatastral);
 		return $rowCodCatastrak[0]["codcatastral"];
 	}
+
+	function buscaClasificacion($rubro, $vigencia)
+	{
+		$sqlrClasificacion = "SELECT clasificacion FROM pptocuentas WHERE cuenta='$rubro' AND vigencia='$vigencia'";
+		$rowClasificacion = view($sqlrClasificacion);
+		return $rowClasificacion[0]["clasificacion"];
+	}
 ?>

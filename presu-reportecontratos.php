@@ -257,53 +257,58 @@ function despliegamodal2(_valor,v)
                 $linkbd=conectar_bd();
                 $sqlr="SELECT * FROM pptorp WHERE estado!='N' $criterio $criterio3 AND vigencia='$vigenciaRp' ORDER BY consvigencia DESC";
                 //echo $sqlr."<br>";
-                $row = view($sqlr);
-                $tama=count($row);
+                //$row = view($sqlr);
+                $resd=mysql_query($sqlr,$linkbd);
+                //$tama=count($row);
                 $con=0;
                 $co="zebra1";
                 $co2='zebra2';
                 
-		        while($con<$tama) 
+                //while($con<$tama)
+                while($rowd=mysql_fetch_assoc($resd)) 
                 {
-                    if($row[$con][contrato]!='')
+                    $sqlrRpNomina = "SELECT * FROM hum_nom_cdp_rp WHERE rp='".$rowd[consvigencia]."' AND vigencia='$vigenciaRp' ";
+                    $rowRpNomina = view($sqlrRpNomina);
+                    $tamaRpNomina=count($rowRpNomina);
+                    if($tamaRpNomina==0)
                     {
-                        $sqlrDet = "SELECT * FROM pptorp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='".$row[$con][consvigencia]."' $criterio2 ";
+                        $sqlrDet = "SELECT * FROM pptorp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='".$rowd[consvigencia]."' AND tipo_mov='".$rowd[tipo_mov]."' $criterio2 ";
                         $rowDet = view($sqlrDet);
-                        //echo $sqlrDet."<br>";
+                        
                         //var_dump($rowDet);
                         $fuenteRp = "";
                         for($xx = 0; $xx < count($rowDet); $xx++)
                         {
                             $fuenteRp = buscafuenteppto($rowDet[$xx]['cuenta'],$rowDet[$xx]['vigencia']);
                             echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
-                            <td style='width:6%'>".$row[$con]['contrato']."</td>
-                            <td style='width:4%'>".$row[$con]['consvigencia']."</td>
-                            <td style='width:4%'>".$row[$con]['idcdp']."</td>
-                            <td>".$row[$con]['detalle']."</td>
+                            <td style='width:6%'>".$rowd['contrato']."</td>
+                            <td style='width:4%'>".$rowd['consvigencia']."</td>
+                            <td style='width:4%'>".$rowd['idcdp']."</td>
+                            <td>".$rowd['detalle']."</td>
                             <td>".$fuenteRp."</td>
-                            <td style='width:20%'>".$row[$con]['tercero'] ." - ".buscatercero($row[$con]['tercero'])."</td>
+                            <td style='width:20%'>".$rowd['tercero'] ." - ".buscatercero($rowd['tercero'])."</td>
                             <td style='width:20%'>".$rowDet[$xx]['cuenta'] ." - ".buscacuentapres($rowDet[$xx]['cuenta'])."</td>
-                            <td style='width:8%'>".$row[$con]['fecha']."</td>
+                            <td style='width:8%'>".$rowd['fecha']."</td>
                             <td style='width:10%'>".number_format($rowDet[$xx]['valor'],2)."</td>
-                            <td>".$row[$con]['estado']."</td></tr>";
+                            <td>".$rowd['estado']."</td></tr>";
                             echo "
-                                <input type='hidden' name='contrato[]' id='contrato[]' value='".$row[$con]['contrato']."'>
-                                <input type='hidden' name='consvigencia[]' id='consvigencia[]' value='".$row[$con]['consvigencia']."'>
-                                <input type='hidden' name='idcdp[]' id='idcdp[]' value='".$row[$con]['idcdp']."'>
-                                <input type='hidden' name='detalle[]' id='detalle[]' value='".$row[$con]['detalle']."'>
+                                <input type='hidden' name='contrato[]' id='contrato[]' value='".$rowd['contrato']."'>
+                                <input type='hidden' name='consvigencia[]' id='consvigencia[]' value='".$rowd['consvigencia']."'>
+                                <input type='hidden' name='idcdp[]' id='idcdp[]' value='".$rowd['idcdp']."'>
+                                <input type='hidden' name='detalle[]' id='detalle[]' value='".$rowd['detalle']."'>
                                 <input type='hidden' name='cuenta[]' id='cuenta[]' value='".$rowDet[$xx]['cuenta']."'>
                                 <input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowDet[$xx]['vigencia']."'>
-                                <input type='hidden' name='fecha[]' id='fecha[]' value='".$row[$con]['fecha']."'>
+                                <input type='hidden' name='fecha[]' id='fecha[]' value='".$rowd['fecha']."'>
                                 <input type='hidden' name='valor[]' id='valor[]' value='".$rowDet[$xx]['valor']."'>
-                                <input type='hidden' name='estado[]' id='estado[]' value='".$row[$con]['estado']."'>
-                                <input type='hidden' name='terceroT[]' id='terceroT[]' value='".$row[$con]['tercero']."'>
+                                <input type='hidden' name='estado[]' id='estado[]' value='".$rowd['estado']."'>
+                                <input type='hidden' name='terceroT[]' id='terceroT[]' value='".$rowd['tercero']."'>
                                 ";
                             $aux=$co;
                             $co=$co2;
                             $co2=$aux;
                         }
                     }
-                    $con+=1;
+                    //$con+=1;
                 }
 	        }
             ?><script>document.getElementById('divcarga').style.display='none';</script>
