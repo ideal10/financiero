@@ -98,7 +98,7 @@ class PDF extends FPDF
 			
 			$this->SetY(24);
 		    $this->Cell(165);
-			$this->Cell(38,5,'',0,0,'C');
+			$this->Cell(38,5,'120',0,0,'C');
 			
 			$this->SetY(33.75);
 		    $this->Cell(165);
@@ -134,10 +134,8 @@ class PDF extends FPDF
 	{
 
 		$linkbd=conectar_bd();
-		$sql="SELECT planacareas_info.correo FROM planacareas_info,planacareas WHERE planacareas_info.codarea=planacareas.codarea AND planacareas.nombrearea LIKE '%SECRETARI_ DE HACIENDA%' AND planacareas.estado='S' ";
-		$res=mysql_query($sql,$linkbd);
-		$correo=mysql_fetch_row($res);
-		$sql="SELECT web,direccion,telefono FROM configbasica";
+		
+		$sql="SELECT web,direccion,telefono,email FROM configbasica";
 		$res=mysql_query($sql,$linkbd);
 		$datBasicos=mysql_fetch_row($res);
 		$sql2="SELECT lema FROM interfaz01";
@@ -155,7 +153,7 @@ class PDF extends FPDF
 		$this->ln(5);
 		$this->Cell(0,10,utf8_decode('Página Web: '.strtolower($datBasicos[0])),0,0,'C');
 		$this->ln(5);
-		$this->Cell(0,10,'E-mail: '.$correo[0],0,0,'C');
+		$this->Cell(0,10,utf8_decode('Página Web: '.strtolower($datBasicos[3])),0,0,'C');
 		
 	}
 }
@@ -277,9 +275,9 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(0.5);
 		$pdf->SetFont('Arial','B',10);		
 		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.$age,0,'C'); //'.$numresolucion[$v].'
-		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL SECRETARIA DE HACIENDA MUNICIPAL '.strtoupper($rs)),0,'C');
+		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL SECRETARIA ADMINISTRATIVA Y FINANCIERA '.strtoupper($rs)),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('La Secretaria de Hacienda del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 018 de Diciembre 2016, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].' denominado y/o ubicado en '.strtoupper($direccion).' zona '.$zona.', del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario, tenedor y/o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
+		$pdf->MultiCell(195,4,utf8_decode('La Secretaria administrativa y financiera '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 016 del 31 de Agosto del 2017, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].' denominado y/o ubicado en '.strtoupper($direccion).' zona '.$zona.', del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario, tenedor y/o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
 		
 		//********************************************************************************************************************************
 		
@@ -415,11 +413,11 @@ for($v=0;$v<$disc;$v++)
 		$pdf->SetFont('Arial','B',10);
 		$pdf->MultiCell(195,8,utf8_decode('RECURSOS'),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 521 y siguientes del Acuerdo Municipal No.018 de 2016.Una vez en firme el presente acto administrativo presta merito ejecutivo.'),0,'J');
+		$pdf->MultiCell(195,4,utf8_decode('Contra la presente Liquidación Oficial procede el Recurso de Reconsideración, el cual deberá interponerse ante el Alcalde Municipal, dentro de los dos (2) meses siguientes a la notificación del presente acto, en virtud de los Artículos 384 y siguientes del Acuerdo Municipal No.016 de 2017.Una vez en firme el presente acto administrativo presta merito ejecutivo.'),0,'J');
 		$pdf->SetFont('Arial','B',10);
 		$pdf->MultiCell(195,8,utf8_decode('CONSTANCIA DE NOTIFICACION'),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('La notificación de la factura se realizará mediante inserción en la página web de la Alcaldía del '.$rs.' '.strtolower($datBasicos[0]).' y, simultáneamente con la publicación en medios físicos en el registro, cartelera o lugar visible de la Secretaria de Hacienda Municipal- Alcaldía conforme al artículo No.354 Ley 1819 de 2016 y articulo No.432 Acuerdo Municipal No.018 de 2016.'),0,'J');
+		$pdf->MultiCell(195,4,utf8_decode('La notificación de la factura se realizará mediante inserción en la página web de la Alcaldía del '.$rs.' '.strtolower($datBasicos[0]).' y, simultáneamente con la publicación en medios físicos en el registro, cartelera o lugar visible de la Secretaria de Hacienda Municipal- Alcaldía conforme al artículo No.354 Ley 1819 de 2016 y articulo No.47 Acuerdo Municipal No.016 de 2017.'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
 		$pdf->MultiCell(195,4,utf8_decode('Los intereses de mora se liquidarán hasta el momento del pago total, calculados de conformidad con las normas legales vigentes.'),0,'J');
 		$pdf->MultiCell(195,4,'',0,0,'');
