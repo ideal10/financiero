@@ -270,7 +270,7 @@ function despliegamodal2(_valor,v)
                     $sqlrRpNomina = "SELECT * FROM hum_nom_cdp_rp WHERE rp='".$rowd[consvigencia]."' AND vigencia='$vigenciaRp' ";
                     $rowRpNomina = view($sqlrRpNomina);
                     $tamaRpNomina=count($rowRpNomina);                        
-                    if($tamaRpNomina==0 && ($rowd['contrato']!='' && $rowd['contrato']!='0'))
+                    if($tamaRpNomina==0 && $rowd['contrato']!='' && $rowd['contrato']!='0')
                     {
                         $sqlrDet = "SELECT * FROM pptorp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='".$rowd[consvigencia]."' AND tipo_mov='".$rowd[tipo_mov]."' $criterio2 ";
                         $rowDet = view($sqlrDet);
