@@ -4712,4 +4712,11 @@ function nombrefuncionario($codigo)
 			return 1;
 		}
 	}
+
+	function buscarCodigoCatastralAbono($acuerdo)
+	{
+		$sqlrCodCatastral = "SELECT codcatastral FROM tesoacuerdopredial WHERE idacuerdo=$acuerdo";
+		$rowCodCatastrak = view($sqlrCodCatastral);
+		return $rowCodCatastrak[0]["codcatastral"];
+	}
 ?>
