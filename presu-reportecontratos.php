@@ -255,7 +255,7 @@ function despliegamodal2(_valor,v)
                 if($_POST[tercero]!=''){$criterio3=" and tercero='$_POST[tercero]'";}
 
                 $linkbd=conectar_bd();
-                $sqlr="SELECT * FROM pptorp WHERE estado!='N' $criterio $criterio3 AND vigencia='$vigenciaRp' ORDER BY consvigencia DESC";
+                $sqlr="SELECT * FROM pptorp WHERE estado!='N' $criterio $criterio3 AND vigencia='$vigenciaRp' AND detalle NOT LIKE '%NOMINA%' ORDER BY consvigencia DESC";
                 //echo $sqlr."<br>";
                 //$row = view($sqlr);
                 $resd=mysql_query($sqlr,$linkbd);
@@ -270,7 +270,7 @@ function despliegamodal2(_valor,v)
                     $sqlrRpNomina = "SELECT * FROM hum_nom_cdp_rp WHERE rp='".$rowd[consvigencia]."' AND vigencia='$vigenciaRp' ";
                     $rowRpNomina = view($sqlrRpNomina);
                     $tamaRpNomina=count($rowRpNomina);                        
-                    if($tamaRpNomina==0 && $rowd['contrato']!='' && $rowd['contrato']!='0')
+                    if($tamaRpNomina==0 && (($rowd['contrato']!='' && $rowd['contrato']!='0') || $rowd[tipo_mov]=='401' || $rowd[tipo_mov]=='402'))
                     {
                         $sqlrDet = "SELECT * FROM pptorp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='".$rowd[consvigencia]."' AND tipo_mov='".$rowd[tipo_mov]."' $criterio2 ";
                         $rowDet = view($sqlrDet);
@@ -279,6 +279,10 @@ function despliegamodal2(_valor,v)
                         $fuenteRp = "";
                         for($xx = 0; $xx < count($rowDet); $xx++)
                         {
+                            if($rowd[tipo_mov]!='201')
+                            {
+                                $rowDet[$xx]['valor'] = $rowDet[$xx]['valor'] * (-1);
+                            }
                             $fuenteRp = buscafuenteppto($rowDet[$xx]['cuenta'],$rowDet[$xx]['vigencia']);
                             echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                             <td style='width:6%'>".$rowd['contrato']."</td>
