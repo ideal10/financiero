@@ -72,7 +72,7 @@
 		$rubro = '';
 		$fuenteRp ='';
 		$clasificacion = '';
-        if($_POST[estado][$xx]=='N' || $_POST[estado][$xx]=='R')
+        if($_POST[estado][$xx]=='N' || $_POST[estado][$xx]=='R' || $_POST[estado][$xx]=='')
             $estadoContrato = 'REVERSADO';
         else
             $estadoContrato = 'ACTIVO';
