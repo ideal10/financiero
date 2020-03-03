@@ -23,8 +23,8 @@
 		<script>
 			function validar(){document.form2.submit();}
 			function guardar()
-			{	
-				var vg="<?php  
+			{
+				var vg="<?php
 					$sqlr="SELECT * FROM tesoreciboscaja WHERE id_recibos=$_POST[idcomp]";
 					$res=mysql_query($sqlr,$linkbd);
 					$r=mysql_fetch_row($res);
@@ -33,31 +33,19 @@
 					?>";
 				if(vg=="S")
 				{
-					if(!document.form2.modorec)
-					{
-						var banco = '';
-					}
-					else
-					{
-						var banco = document.form2.modorec.value;
-					}
+					if(!document.form2.modorec){var banco = '';}
+					else {var banco = document.form2.modorec.value;}
 					
-					if(!document.form2.cuentaPuente)
-					{
-						var CPuente = '';
-					}
+					if(!document.form2.cuentaPuente){var CPuente = '';}
+					else {var CPuente = document.form2.cuentaPuente.value;}
+					if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && document.form2.tiporec.value!='' )
+					{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 					else
 					{
-						var CPuente = document.form2.cuentaPuente.value;
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+						document.form2.fecha.focus();
+						document.form2.fecha.select();
 					}
-					if (document.form2.fecha.value!='' && (banco!='' || CPuente!='') && document.form2.tiporec.value!='' )
-	  				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-	 				else
-					{
-	  					despliegamodalm('visible','2','Faltan datos para completar el registro');
-	  					document.form2.fecha.focus();
-	  					document.form2.fecha.select();
-	 	 			}
 				}
 				else
 				{
@@ -100,10 +88,9 @@
 			}
 			function funcionmensaje()
 			{
-				var numdocar=document.getElementById('idcomp').value;
-				document.location.href = "teso-recibocajaver.php?idrecibo="+numdocar;
+				//var numdocar=document.getElementById('idcomp').value;
+				//document.location.href = "teso-recibocajaver.php?idrecibo="+numdocar;
 			}
-			
 			function respuestaconsulta(estado,pregunta)
 			{
 				if(estado=="S")
@@ -157,9 +144,9 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-recibocaja.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" class="mgbt" onClick="location.href='teso-buscarecibocaja.php'"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/><img src="imagenes/printd.png" style="width:29px;height:25px;"  class="mgbt1"/>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-recibocaja.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" class="mgbt" onClick="location.href='teso-buscarecibocaja.php'"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/><img src="imagenes/printd.png" style="width:29px;height:25px;"  class="mgbt1"/>
 				</td>
-			</tr>		  
+			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
@@ -178,55 +165,55 @@
 			} 
 			$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 			$res=mysql_query($sqlr,$linkbd);
-			while ($row =mysql_fetch_row($res)){ $_POST[cuentacaja]=$row[0];}
+			while ($row =mysql_fetch_row($res)){ $_POST['cuentacaja']=$row[0];}
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-			if(!$_POST[oculto])
+			if(!$_POST['oculto'])
 			{
 				$check1="checked";
 				$fec=date("d/m/Y");
-				$_POST[fecha]=$fec; 
-				$_POST[vigesistem]=$_POST[vigencia]=date("Y");
+				$_POST['fecha']=$fec; 
+				$_POST['vigesistem']=$_POST[vigencia]=date("Y");
 				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
 				$res=mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($res)) {$_POST[cuentacaja]=$row[0];}
-				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor= '$_POST[vigencia]' AND  tipo='S'";
+				while ($row =mysql_fetch_row($res)) {$_POST['cuentacaja']=$row[0];}
+				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor= '".$_POST['vigencia']."' AND  tipo='S'";
 				$res=mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($res)) 
 				{
-					$_POST[cobrorecibo]=$row[0];
-					$_POST[vcobrorecibo]=$row[1];
-					$_POST[tcobrorecibo]=$row[2];
+					$_POST['cobrorecibo']=$row[0];
+					$_POST['vcobrorecibo']=$row[1];
+					$_POST['tcobrorecibo']=$row[2];
 				}
 				$consec=selconsecutivo("tesoreciboscaja","id_recibos");
-				$_POST[idcomp]=$consec;	
-				$_POST[valor]=0;
+				$_POST['idcomp']=$consec;	
+				$_POST['valor']=0;
 				$sqlr="SELECT tmindustria,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil FROM tesoparametros";
 				$res=mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($res))
 				{
-					$_POST[salariomin]=$row[0];
-					$_POST[descunidos]="$row[1]$row[2]$row[3]";
-					$_POST[intecunidos]="$row[4]$row[5]$row[6]";
+					$_POST['salariomin']=$row[0];
+					$_POST['descunidos']="$row[1]$row[2]$row[3]";
+					$_POST['intecunidos']="$row[4]$row[5]$row[6]";
 				}		 
 			}
-			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$vigensistem);
-			if($vigensistem[3]!=$_POST[vigesistem])
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$vigensistem);
+			if($vigensistem[3]!=$_POST['vigesistem'])
 			{
 				echo "<script>verificarfecha();</script>";
 			}
-			$vigencia=$vigusu=$_POST[vigencia];
+			$vigencia=$vigusu=$_POST['vigencia'];
 		?>
  		<form name="form2" method="post" action="">
 			<input type="hidden" name="vguardar" id="vguardar" value="">
-			<input name="encontro" type="hidden" value="<?php echo $_POST[encontro]?>" >
-			<input name="cobrorecibo" type="hidden" value="<?php echo $_POST[cobrorecibo]?>" >
-			<input name="vcobrorecibo" type="hidden" value="<?php echo $_POST[vcobrorecibo]?>" >
-			<input name="tcobrorecibo" type="hidden" value="<?php echo $_POST[tcobrorecibo]?>" > 
-			<input name="codcatastral" type="hidden" value="<?php echo $_POST[codcatastral]?>" >
+			<input name="encontro" type="hidden" value="<?php echo @ $_POST['encontro']?>" >
+			<input name="cobrorecibo" type="hidden" value="<?php echo @ $_POST['cobrorecibo']?>" >
+			<input name="vcobrorecibo" type="hidden" value="<?php echo @ $_POST['vcobrorecibo']?>" >
+			<input name="tcobrorecibo" type="hidden" value="<?php echo @ $_POST['tcobrorecibo']?>" > 
+			<input name="codcatastral" type="hidden" value="<?php echo @ $_POST['codcatastral']?>" >
  			<?php 
- 				if($_POST[oculto])
+ 				if(@ $_POST['oculto'])
 				{
-					switch($_POST[tiporec]) 
+					switch(@ $_POST['tiporec'])
 					{
 						case 1:	//RECAUDO PREDIAL
 						{
@@ -236,59 +223,59 @@
 								$res=mysql_query($sqlr,$linkbd);
 								$vigencias="";
 								while($row = mysql_fetch_row($res)){$vigencias.=($row[0]."-");}
-								$vigencias=utf8_decode("Aï¿½os liquidados: ".substr($vigencias,0,-1));
-								$sql="SELECT * FROM tesoacuerdopredial WHERE idacuerdo = '$_POST[idrecaudo]' AND estado='S' AND (cuotas-cuota_pagada) > 0";
+								$vigencias=utf8_decode("Años liquidados: ".substr($vigencias,0,-1));
+								$sql="SELECT * FROM tesoacuerdopredial WHERE idacuerdo = '".$_POST['idrecaudo']."' AND estado='S' AND (cuotas-cuota_pagada) > 0";
 								$result=mysql_query($sql,$linkbd);
 								$_POST[encontro]="";
 								while($row = mysql_fetch_row($result))
 								{
-									$_POST[cuotas]=$row[10]+1;
-									$_POST[tcuotas]=$row[4];
-									$_POST[codcatastral]=$row[1];
-									if($_POST[concepto]==""){$_POST[concepto]="$vigencias Cod Catastral No $row[1]";}
-									$_POST[valorecaudo]=$row[7];
-									$_POST[totalc]=$row[7];	
-									$_POST[tercero]=$row[13];	
-									$sqlr1="SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral='$_POST[codcatastral]' AND estado='S'";
+									$_POST['cuotas']=$row[10]+1;
+									$_POST['tcuotas']=$row[4];
+									$_POST['codcatastral']=$row[1];
+									if($_POST['concepto']==""){$_POST['concepto']="$vigencias Cod Catastral No $row[1]";}
+									$_POST['valorecaudo']=$row[7];
+									$_POST['totalc']=$row[7];
+									$_POST['tercero']=$row[13];
+									$sqlr1="SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral= '".$_POST['codcatastral']."' AND estado='S'";
 									$resul=mysql_query($sqlr1,$linkbd);
 									$row1 =mysql_fetch_row($resul);
-									$_POST[ntercero]=$row1[0];
-									if ($_POST[ntercero]=='')
+									$_POST['ntercero']=$row1[0];
+									if ($_POST['ntercero']=='')
 									{
 										$sqlr2="SELECT * FROM tesopredios WHERE cedulacatastral='$row[1]' AND ord='$row[11]' AND tot='$row[12]'";
 										$resc=mysql_query($sqlr2,$linkbd);
 										$rowc =mysql_fetch_row($resc);
-										$_POST[ntercero]=$rowc[6];
-									}	
-									$_POST[encontro]=1;
+										$_POST['ntercero']=$rowc[6];
+									}
+									$_POST['encontro']=1;
 								}
 							}
 							else
 							{
-								$_POST[cuotas]="1";
-								$_POST[tcuotas]="1";
-								$sqlr="SELECT * FROM tesoliquidapredial WHERE idpredial='$_POST[idrecaudo]' AND estado ='S' AND 1=$_POST[tiporec]";
-								$_POST[encontro]="";
+								$_POST['cuotas']="1";
+								$_POST['tcuotas']="1";
+								$sqlr="SELECT * FROM tesoliquidapredial WHERE idpredial='".$_POST['idrecaudo']."' AND estado ='S' AND 1=".$_POST['tiporec'];
+								$_POST['encontro']="";
 								$res=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($res)) 
+								while ($row =mysql_fetch_row($res))
 	 							{
-									$_POST[codcatastral]=$row[1];		
-									if($_POST[concepto]==""){$_POST[concepto]="$row[17] Cod Catastral No $row[1] $row[19] $row[20]";}	
-									$_POST[valorecaudo]=$row[8];		
-									$_POST[totalc]=$row[8];	
-									$_POST[tercero]=$row[4];	
-									$sqlr1="select nombrepropietario from tesopredios where cedulacatastral='$_POST[codcatastral]' and estado='S'";
+									$_POST['codcatastral']=$row[1];
+									if($_POST['concepto']==""){$_POST['concepto']="$row[17] Cod Catastral No $row[1] $row[19] $row[20]";}
+									$_POST['valorecaudo']=$row[8];
+									$_POST['totalc']=$row[8];
+									$_POST['tercero']=$row[4];
+									$sqlr1="select nombrepropietario from tesopredios where cedulacatastral = '".$_POST['codcatastral']."' and estado='S'";
 									$resul=mysql_query($sqlr1,$linkbd);
 									$row1 =mysql_fetch_row($resul);
-									$_POST[ntercero]=$row1[0];
-									if ($_POST[ntercero]=='')
+									$_POST['ntercero']=$row1[0];
+									if ($_POST['ntercero']=='')
 									{
 										$sqlr2="select *from tesopredios where cedulacatastral='$row[1]' and ord='$row[19]' and tot='$row[20]'";
 										$resc=mysql_query($sqlr2,$linkbd);
 										$rowc =mysql_fetch_row($resc);
-										$_POST[ntercero]=$rowc[6];
+										$_POST['ntercero']=$rowc[6];
 									}	
-									$_POST[encontro]=1;
+									$_POST['encontro']=1;
 								}
 							}
 						}break;
@@ -323,7 +310,7 @@
 								$_POST[ntercero]=buscatercero($row[4]);	
 								$_POST[encontro]=1;
 							}
-						}break;	
+						}break;
 					}
 				}
 			?>
@@ -334,15 +321,15 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2cm;" >No Recibo:</td>
-					<td style="width:20%;" colspan="<?php if($_POST[tiporec]=='1'){echo '3'; }else{echo '1';}?>" >
-						<input type="hidden" name="cuentacaja"  value="<?php echo $_POST[cuentacaja]?>"/>
-						<input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
+					<td style="width:20%;" colspan="<?php if(@ $_POST['tiporec'] == '1'){echo '3'; }else{echo '1';}?>" >
+						<input type="hidden" name="cuentacaja"  value="<?php echo @ $_POST['cuentacaja']?>"/>
+						<input type="text" name="idcomp" id="idcomp" value="<?php echo @ $_POST['idcomp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly/>
 					</td>
 					<td class="saludo1" style="width:2.3cm;">Fecha: </td>
-					<td style="width:18%;"><input type="text" name="fecha" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;" onChange="verificarfecha();"/>&nbsp;<img src="imagenes/calendario04.png"  class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
+					<td style="width:18%;"><input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;" onChange="verificarfecha();"/>&nbsp;<img src="imagenes/calendario04.png"  class="icobut" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"/></td>
 					<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
-					<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" style="width:100%;" readonly></td>
-                    <input type="hidden" name="vigesistem" id="vigesistem" value="<?php echo $_POST[vigesistem]?>"/>
+					<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vigencia']?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" style="width:100%;" readonly></td>
+					<input type="hidden" name="vigesistem" id="vigesistem" value="<?php echo $_POST[vigesistem]?>"/>
 					<td rowspan="6" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;"></td>
 				</tr>
 				<tr>
@@ -350,34 +337,34 @@
 					<td>
 						<select name="tiporec" id="tiporec" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:100%;">
 							<option value=""> Seleccione ...</option>
-							<option value="1" <?php if($_POST[tiporec]=='1') echo "SELECTED"; ?>>Predial</option>
-							<option value="2" <?php if($_POST[tiporec]=='2') echo "SELECTED"; ?>>Industria y Comercio</option>
-							<option value="3" <?php if($_POST[tiporec]=='3') echo "SELECTED"; ?>>Otros Recaudos</option>
+							<option value="1" <?php if($_POST['tiporec']=='1') echo "SELECTED"; ?>>Predial</option>
+							<option value="2" <?php if($_POST['tiporec']=='2') echo "SELECTED"; ?>>Industria y Comercio</option>
+							<option value="3" <?php if($_POST['tiporec']=='3') echo "SELECTED"; ?>>Otros Recaudos</option>
 						</select>
 					</td>
 					<?php 
-						if($_POST[tiporec]=='1')
+						if($_POST['tiporec']=='1')
 						{
-							$_POST[tipo]=='2';
+							$_POST['tipo']=='2';
 							
 							echo "
 								<td class='saludo1'> Tipo:</td>
 								<td>
 									<select name='tipo' id='tipo' onKeyUp='return tabular(event,this)' style='width:100%;' disabled>
 										<option value='2' ";
-							if($_POST[tipo]=='2'){echo 'SELECTED';}
+							if($_POST['tipo']=='2'){echo 'SELECTED';}
 							echo">Por Liquidacion</option>
 									</select>
 								</td>";
 						
 						}
 					?>
-					<td class="saludo1"><?php if($_POST[tipo]=='1') {echo 'No. Acuerdo:'; }else{echo 'No Liquidaci&oacute;n:'; } ?></td>
-					<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo $_POST[idrecaudo]?>"  onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;"></td>
+					<td class="saludo1"><?php if($_POST['tipo']=='1') {echo 'No. Acuerdo:'; }else{echo 'No Liquidaci&oacute;n:'; } ?></td>
+					<td><input type="text" id="idrecaudo" name="idrecaudo" value="<?php echo @ $_POST['idrecaudo']?>"  onKeyUp="return tabular(event,this)" onChange="validar()" style="width:80%;"></td>
 					<?php
-						if($_POST[tipo]=='2')
+						if($_POST['tipo']=='2')
 						{
-							$sqlrAbono = "SELECT * FROM tesoabono WHERE cierre='$_POST[idrecaudo]'";
+							$sqlrAbono = "SELECT * FROM tesoabono WHERE cierre='".$_POST['idrecaudo']."'";
 							$rowAbono = view($sqlrAbono);
 						}
 						if($rowAbono==NULL)
@@ -402,7 +389,7 @@
 								?>
 								<td class="saludo1">Cuenta Puente:</td>
 									<td> 
-										<input type="text" name="cuentaPuente" id="cuentaPuente" value="<?php echo $rowCuentaPuente[0][cuentapuente] ?>" readonly>
+										<input type="text" name="cuentaPuente" id="cuentaPuente" value="<?php echo $rowCuentaPuente[0]['cuentapuente'] ?>" readonly>
 									</td>
 								<?php
 							}
@@ -410,111 +397,110 @@
 						?>
 				</tr>
 				<?php
-					if ($_POST[modorec]=='banco')
+					if ($_POST['modorec']=='banco')
 					{
 						echo"
 						<tr>
 							<td class='saludo1'>Cuenta :</td>
 							<td>
-								<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
+								<input type='text' name='cb' id='cb' value='".$_POST['cb']."' style='width:80%;'/>&nbsp;
 								<a onClick=\"despliegamodal2('visible',1);\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>	
 									<img src='imagenes/find02.png' style='width:20px;'/>
 								</a>
 							</td>
 							<td colspan='4'>
-									<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
+									<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='".$_POST['nbanco']."' readonly>
 							</td>
-									<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
-									<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/></td>
+									<input type='hidden' name='banco' id='banco' value='".$_POST['banco']."'/>
+									<input type='hidden' id='ter' name='ter' value='".$_POST['ter']."'/></td>
 						</tr>";
 					}
 				?>
 				<tr>
 					<td class="saludo1">Concepto:</td>
-					<td colspan="<?php if($_POST[tiporec]==2 ){echo '3';}else{echo'5';}?>">
-						<input type="text" name="concepto" value="<?php echo $_POST[concepto] ?>" onKeyUp="return tabular(event,this)" style="width:95%;">
-						<input type="hidden" name="notaf" id="notaf" value="<?php echo $_POST[notaf]?>" >&nbsp;<img src="imagenes/notaf.png" class="icobut" onClick="despliegamodal2('visible',2);" title="Notas"/>
+					<td colspan="<?php if($_POST['tiporec']==2 ){echo '3';}else{echo'5';}?>">
+						<input type="text" name="concepto" value="<?php echo @ $_POST['concepto'] ?>" onKeyUp="return tabular(event,this)" style="width:95%;">
+						<input type="hidden" name="notaf" id="notaf" value="<?php echo @ $_POST['notaf']?>" >&nbsp;<img src="imagenes/notaf.png" class="icobut" onClick="despliegamodal2('visible',2);" title="Notas"/>
 					</td>
 					<?php
-						if($_POST[tiporec]==2 || $_POST[tiporec]==1)
+						if((@ $_POST['tiporec']==2) || (@ $_POST['tiporec']==1))
 						{
 							echo" 
 							<td class='saludo1'>No Cuota:</td>
-							<td><input type='text' name='cuotas' size='1' value='$_POST[cuotas]' readonly>/<input type='text' id='tcuotas' name='tcuotas' value='$_POST[tcuotas]' size='1' readonly ></td>";
+							<td><input type='text' name='cuotas' size='1' value='".$_POST['cuotas']."' readonly>/<input type='text' id='tcuotas' name='tcuotas' value='".$_POST['tcuotas']."' size='1' readonly ></td>";
 						}
 					?>
 				</tr>
 				<tr>
 					<td  class="saludo1">Documento: </td>
-					<td colspan="<?php if($_POST[tiporec]=='1'){echo '3'; }else{echo '1';}?>" ><input type="text" name="tercero" value="<?php echo $_POST[tercero]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+					<td colspan="<?php if($_POST['tiporec']=='1'){echo '3'; }else{echo '1';}?>" ><input type="text" name="tercero" value="<?php echo $_POST[tercero]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
 					<td class="saludo1">Contribuyente:</td>
-					<td colspan="3"><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+					<td colspan="3"><input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST['ntercero']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Valor:</td>
-					<td colspan="<?php if($_POST[tiporec]=='1'){echo '3'; }else{echo '1';}?>">
-						<input type="text" id="valorecaudo" name="valorecaudo" value="<?php echo $_POST[valorecaudo]?>" onKeyUp="return tabular(event,this)" style="width:90%;" readonly >
+					<td colspan="<?php if($_POST['tiporec']=='1'){echo '3'; }else{echo '1';}?>">
+						<input type="text" id="valorecaudo" name="valorecaudo" value="<?php echo $_POST['valorecaudo']?>" onKeyUp="return tabular(event,this)" style="width:90%;" readonly >
 					</td>
 				</tr>
-				<?php if ($_POST[modorec]!='banco'){echo"<tr style='height:20;'><tr>";}?>
+				<?php if ($_POST['modorec']!='banco'){echo"<tr style='height:20;'><tr>";}?>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="trec" value="<?php echo $_POST[trec]?>"/>
 			<div class="subpantallac7"  style="height:49.3%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php 
-				if($_POST[oculto] && $_POST[encontro]=='1')
+				if($_POST['oculto'] && $_POST['encontro']=='1')
 				{
-					switch($_POST[tiporec]) 
+					switch($_POST['tiporec']) 
 					{
 						case 1: //********PREDIAL
 						{
-							$_POST[dcoding]= array(); 		 
-							$_POST[dncoding]= array(); 		 
-							$_POST[dvalores]= array();
-							if($_POST[tcobrorecibo]=='S')
+							$_POST['dcoding']= array();
+							$_POST['dncoding']= array();
+							$_POST['dvalores']= array();
+							if(@ $_POST['tcobrorecibo']=='S')
 							{	 
-								$_POST[dcoding][]=$_POST[cobrorecibo];
-								$_POST[dncoding][]=buscaingreso($_POST[cobrorecibo])." ".$vigusu;			 		
-								$_POST[dvalores][]=$_POST[vcobrorecibo];
+								$_POST['dcoding'][]=$_POST['cobrorecibo'];
+								$_POST['dncoding'][]=buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
+								$_POST['dvalores'][]=$_POST['vcobrorecibo'];
 							}
-							$_POST[trec]='PREDIAL';
-							if($_POST[tipo]=='1')
+							$_POST['trec']='PREDIAL';
+							if($_POST['tipo']=='1')
 							{
-								$sqlr="select tesoacuerdopredial_det.vigencia from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] AND tesoacuerdopredial.idacuerdo=tesoacuerdopredial_det.idacuerdo AND tesoacuerdopredial.estado='S' AND (tesoacuerdopredial.cuotas-tesoacuerdopredial.cuota_pagada)>0";
+								$sqlr="select tesoacuerdopredial_det.vigencia from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=".$_POST['idrecaudo']." AND tesoacuerdopredial.idacuerdo=tesoacuerdopredial_det.idacuerdo AND tesoacuerdopredial.estado='S' AND (tesoacuerdopredial.cuotas-tesoacuerdopredial.cuota_pagada)>0";
 								$res = view($sqlr);
 								$sqlr = str_replace('tesoacuerdopredial_det.vigencia', '*', $sqlr);
 								//OBTENER VALOR DE LA COUTA
-								$sql = "SELECT * FROM tesoacuerdopredial_pagos T1 WHERE T1.idacuerdo=$_POST[idrecaudo] AND T1.cuota=$_POST[cuotas]";
+								$sql = "SELECT * FROM tesoacuerdopredial_pagos T1 WHERE T1.idacuerdo=".$_POST['idrecaudo']." AND T1.cuota=".$_POST['cuotas'];
 								$dat = view($sql);
 								//VALOR DE LOS INGRESOS
-								$dvalor = round($dat[0][valor_pago]/count($res),2);
+								$dvalor = round($dat[0]['valor_pago']/count($res),2);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 								foreach ($res as $key => $row)
 								{
-									$vig = $row[vigencia];
+									$vig = $row['vigencia'];
 									if($vig==$vigusu)
 									{
 										$sqlr2 = "select * from tesoingresos where codigo='01'";
 										$row2 = view($sqlr2);
-										$_POST[dcoding][]=$row2[0][codigo];
-										$_POST[dncoding][]=$row2[0][nombre]." ".$vig;
-										$_POST[dvalores][]=$dvalor;
+										$_POST['dcoding'][]=$row2[0]['codigo'];
+										$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;
+										$_POST['dvalores'][]=$dvalor;
 									}
 									else
 									{
 										$sqlr2="select * from tesoingresos where codigo='03'";
 										$row2 = view($sqlr2); 
-										$_POST[dcoding][]=$row2[0][codigo];
-										$_POST[dncoding][]=$row2[0][nombre]." ".$vig;			 		
-										$_POST[dvalores][]=$dvalor;	
+										$_POST['dcoding'][]=$row2[0]['codigo'];
+										$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;
+										$_POST['dvalores'][]=$dvalor;
 									}
-
 								}
 								$res=mysql_query($sqlr,$linkbd);
 							}
 							else
 							{
-								$sqlr="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+								$sqlr="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial = ".$_POST['idrecaudo']." and estado ='S'  and 1=".$_POST['tiporec'];
 								$res=mysql_query($sqlr,$linkbd);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 								while ($row =mysql_fetch_row($res)) 
@@ -524,71 +510,69 @@
 									{
 										$sqlr2="select * from tesoingresos where codigo='01'";
 										$res2=mysql_query($sqlr2,$linkbd);
-										$row2 =mysql_fetch_row($res2); 
-										$_POST[dcoding][]=$row2[0];
-										$_POST[dncoding][]=$row2[1]." ".$vig;			 		
-										$_POST[dvalores][]=$row[11];		 
-										//	echo "Vig:$vig valor:$row[11] codigo:".$row2[0];
+										$row2 =mysql_fetch_row($res2);
+										$_POST['dcoding'][]=$row2[0];
+										$_POST['dncoding'][]=$row2[1]." ".$vig;
+										$_POST['dvalores'][]=$row[11];		 
 									}
 									else
 									{	
 										$sqlr2="select * from tesoingresos where codigo='03'";
 										$res2=mysql_query($sqlr2,$linkbd);
 										$row2 =mysql_fetch_row($res2); 
-										$_POST[dcoding][]=$row2[0];
-										$_POST[dncoding][]=$row2[1]." ".$vig;			 		
-										$_POST[dvalores][]=$row[11];		
+										$_POST['dcoding'][]=$row2[0];
+										$_POST['dncoding'][]=$row2[1]." ".$vig;
+										$_POST['dvalores'][]=$row[11];
 									}
 								}
 							}
-							  
 						}break;
 						case 2: //***********INDUSTRIA Y COMERCIO
 						{
-							$_POST[dcoding]= array();
-							$_POST[dncoding]= array();
-							$_POST[dvalores]= array();
-							$_POST[trec]='INDUSTRIA Y COMERCIO';
-							if($_POST[tcobrorecibo]=='S')
+							$_POST['dcoding']= array();
+							$_POST['dncoding']= array();
+							$_POST['dvalores']= array();
+							$_POST['trec']='INDUSTRIA Y COMERCIO';
+							if(@ $_POST['tcobrorecibo']=='S')
 							{
-								$_POST[dcoding][]=$_POST[cobrorecibo];
-								$_POST[dncoding][]=buscaingreso($_POST[cobrorecibo])." ".$vigusu;
-								$_POST[dvalores][]=$_POST[vcobrorecibo];
+								$_POST['dcoding'][]=$_POST['cobrorecibo'];
+								$_POST['dncoding'][]=buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
+								$_POST['dvalores'][]=$_POST['vcobrorecibo'];
 							}
-							$sqlr="select *from tesoindustria where tesoindustria.id_industria=$_POST[idrecaudo] and estado ='S' and 2=$_POST[tiporec]";
+							$sqlr="select *from tesoindustria where tesoindustria.id_industria=".$_POST['idrecaudo']." and estado ='S' and 2=".$_POST['tiporec'];
 							$res=mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($res)) 
 							{
 								$sqlr2="select * from tesoingresos where codigo='02' ";
 								$res2=mysql_query($sqlr2,$linkbd);
 								$row2 =mysql_fetch_row($res2);
-								$_POST[dcoding][]=$row2[0];
-								$_POST[dncoding][]=$row2[1];			 		
-								$_POST[dvalores][]=$row[6]/$_POST[tcuotas];		
+								$_POST['dcoding'][]=$row2[0];
+								$_POST['dncoding'][]=$row2[1];
+								$_POST['dvalores'][]=$row[6]/$_POST['tcuotas'];
 							}
 						}break;
 						case 3: ///*****************otros recaudos *******************
 						{
-							$_POST[trec]='OTROS RECAUDOS';
-							$_POST[dcoding]= array();
-							$_POST[dncoding]= array();
-							$_POST[dvalores]= array();
-							if($_POST[tcobrorecibo]=='S')
+							$_POST['trec']='OTROS RECAUDOS';
+							$_POST['dcoding']= array();
+							$_POST['dncoding']= array();
+							$_POST['dvalores']= array();
+							if(@ $_POST['tcobrorecibo']=='S')
 							{
-								$_POST[dcoding][]=$_POST[cobrorecibo];
-								$_POST[dncoding][]=buscaingreso($_POST[cobrorecibo])." ".$vigusu;			 		
-								$_POST[dvalores][]=$_POST[vcobrorecibo];
+								$_POST['dcoding'][]=$_POST['cobrorecibo'];
+								$_POST['dncoding'][]=buscaingreso($_POST['cobrorecibo'])." ".$vigusu;
+								$_POST['dvalores'][]=$_POST['vcobrorecibo'];
 							}
-							$sqlr="select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=$_POST[idrecaudo] and estado ='S'  and 3=$_POST[tiporec]";
+							$sqlr="select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=".$_POST['idrecaudo']." and estado ='S'  and 3=".$_POST['tiporec'];
 							$res=mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($res)) 
 							{
-								$_POST[dcoding][]=$row[2];
+								$_POST['dcoding'][]=$row[2];
 								$sqlr2="select nombre from tesoingresos where codigo='".$row[2]."'";
 								$res2=mysql_query($sqlr2,$linkbd);
 								$row2 =mysql_fetch_row($res2);
-								$_POST[dncoding][]=$row2[0];
-								$_POST[dvalores][]=$row[3]; 	
+								$_POST['dncoding'][]=$row2[0];
+								$_POST['dvalores'][]=$row[3];
 							}
 						}break;
 					}
@@ -602,124 +586,125 @@
 						<td class="titulos2" style="width:20%;">Valor</td>
 					</tr>
 					<?php
-						$_POST[totalc]=0;
+						$_POST['totalc']=0;
 						$co="saludo1a";
 						$co2="saludo2";
-						for ($x=0;$x<count($_POST[dcoding]);$x++)
+						for ($x=0;$x<count($_POST['dcoding']);$x++)
 						{		 
 							echo "
-							<input type='hidden' name='dcoding[]' value='".$_POST[dcoding][$x]."'>
-							<input type='hidden' name='dncoding[]' value='".$_POST[dncoding][$x]."'>
-							<input type='hidden' name='dvalores[]' value='".$_POST[dvalores][$x]."'>
+							<input type='hidden' name='dcoding[]' value='".$_POST['dcoding'][$x]."'>
+							<input type='hidden' name='dncoding[]' value='".$_POST['dncoding'][$x]."'>
+							<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'>
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-								<td>".$_POST[dcoding][$x]."</td>
-								<td>".$_POST[dncoding][$x]."</td>
-								<td style='text-align:right;'>$ ".number_format($_POST[dvalores][$x],2)."</td>
+								<td>".$_POST['dcoding'][$x]."</td>
+								<td>".$_POST['dncoding'][$x]."</td>
+								<td style='text-align:right;'>$ ".number_format($_POST['dvalores'][$x],2)."</td>
 							</tr>";
-							$_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
-							$_POST[totalcf]=number_format($_POST[totalc],2);
-							$totalg=number_format($_POST[totalc],2,'.','');
+							$_POST['totalc']=$_POST['totalc']+$_POST['dvalores'][$x];
+							$_POST['totalcf']=number_format($_POST['totalc'],2);
+							$totalg=number_format($_POST['totalc'],2,'.','');
 							$aux=$co;
 							$co=$co2;
 							$co2=$aux;
 						}
-						if ($_POST[totalc]!='' && $_POST[totalc]!=0){$_POST[letras] = convertirdecimal($totalg,'.');}
-						else{$_POST[letras]=''; $_POST[totalcf]=0;}
+						if ($_POST['totalc']!='' && $_POST['totalc']!=0){$_POST['letras'] = convertirdecimal($totalg,'.');}
+						else{$_POST['letras']=''; $_POST['totalcf']=0;}
 						echo "
-						<input type='hidden' name='totalcf' value='$_POST[totalcf]'>
-						<input type='hidden' name='totalc' value='$_POST[totalc]'>
-						<input type='hidden' name='letras' value='$_POST[letras]'>
+						<input type='hidden' name='totalcf' value='".$_POST['totalcf']."'>
+						<input type='hidden' name='totalc' value='".$_POST['totalc']."'>
+						<input type='hidden' name='letras' value='".$_POST['letras']."'>
 						<tr class='$co' style='text-align:right;'>
 							<td colspan='2'>Total</td>
-							<td>$ $_POST[totalcf]</td>
+							<td>$ ".$_POST['totalcf']."</td>
 						</tr>
 						<tr class='titulos2'>
 							<td>Son:</td>
-							<td colspan='2'>$_POST[letras]</td>
+							<td colspan='2'>".$_POST['letras']."</td>
 						</tr>";
 					?> 
 				</table>
 			</div>
-			<?php
-				if($_POST[oculto]=='2')
+			<?php 
+				if($_POST['oculto']=='2')
 				{
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
-					if($_POST[modorec]=='caja')
+					$bloq=bloqueos($_SESSION['cedulausu'],$fechaf);	
+					if($_POST['modorec']=='caja')
 					{
-						$cuentacb=$_POST[cuentacaja];
-						$cajas=$_POST[cuentacaja];
+						$cuentacb=$_POST['cuentacaja'];
+						$cajas=$_POST['cuentacaja'];
 						$cbancos="";
 					}
-					if($_POST[modorec]=='banco')
+					if($_POST['modorec']=='banco')
 					{
-						$cuentacb=$_POST[banco];
+						$cuentacb=$_POST['banco'];
 						$cajas="";
-						$cbancos=$_POST[banco];
+						$cbancos=$_POST['banco'];
 					}
 					if($bloq>=1)
 					{
 						//************VALIDAR SI YA FUE GUARDADO ************************
-						switch($_POST[tiporec]) 
+						switch($_POST['tiporec']) 
 						{
 							case 1://***** PREDIAL *****************************************
 							{
-								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='1' ";
+								$var01=$var02=0;
+								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=".$_POST['idrecaudo']." and tipo='1'";
 								$res=mysql_query($sqlr,$linkbd);
 								while($r=mysql_fetch_row($res)){$numerorecaudos=$r[0];}
 								if($numerorecaudos>=0)
 								{
-									if($_POST[modorec]=='caja')
+									if(@ $_POST['modorec']=='caja')
 									{
-										$cuentacb=$_POST[cuentacaja];
-										$cajas=$_POST[cuentacaja];
+										$cuentacb=$_POST['cuentacaja'];
+										$cajas=$_POST['cuentacaja'];
 										$cbancos="";
 									}
-									if($_POST[modorec]=='banco')
+									if(@ $_POST['modorec']=='banco')
 									{
-										$cuentacb=$_POST[banco];
+										$cuentacb=$_POST['banco'];
 										$cajas="";
-										$cbancos=$_POST[banco];
+										$cbancos=$_POST['banco'];
 									}
-									if($_POST[cuentaPuente]!='')
+									if(@ $_POST['cuentaPuente']!='')
 									{
-										$cuentacb=$_POST[cuentaPuente];
+										$cuentacb=$_POST['cuentaPuente'];
 										$cajas="";
-										$cbancos=$_POST[bacuentaPuentenco];
+										$cbancos=$_POST['bacuentaPuentenco'];
 									}
 									$user=$_SESSION['nickusu'];
-									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('0','$fechaf','$vigusu','$_POST[idrecaudo]','$_POST[modorec]','$cajas','$cbancos', '$_POST[totalc]','S','$_POST[tiporec]','$_POST[concepto]','$user')";	  
+									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('0','$fechaf','$vigusu', '".$_POST['idrecaudo']."','".$_POST['modorec']."','$cajas','$cbancos', '".$_POST['totalc']."','S','".$_POST['tiporec']."','".$_POST['concepto']."','$user')";
 									if (!mysql_query($sqlr,$linkbd))
 									{
 										$e =mysql_error(mysql_query($sqlr,$linkbd));
-										echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
+										echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 									}
 									else
 									{
 										$concecc=mysql_insert_id();
-										if ($_POST[tipo]=='1') {
-											$sqlr="UPDATE tesoacuerdopredial SET recibo=CONCAT(recibo,',','$concecc') WHERE idacuerdo=$_POST[idrecaudo] ";
+										if (@ $_POST['tipo']=='1') {
+											$sqlr="UPDATE tesoacuerdopredial SET recibo=CONCAT(recibo,',','$concecc') WHERE idacuerdo=".$_POST['idrecaudo'];
 											mysql_query($sqlr,$linkbd);
 										}
 									}
 									//************ insercion de cabecera recaudos ************
-									echo "<input type='hidden' name='concec' value='$concecc'>";	
+									echo "<input type='hidden' name='concec' value='$concecc'>";
 									//marca;
 									echo "<script>
 											despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
 											document.form2.vguardar.value='1';
 											
 										</script>";
-									if($_POST[tipo]=='1')
+									if(@ $_POST['tipo']=='1')
 									{
-										$cuotas=intval($_POST[cuotas]);
-										$totcuotas=intval($_POST[tcuotas]);
+										$cuotas=intval($_POST['cuotas']);
+										$totcuotas=intval($_POST['tcuotas']);
 										if(($totcuotas-$cuotas)==0)
 										{
-											$sqlr="update tesoacuerdopredial set cuota_pagada=cuota_pagada+1,abono=abono+$_POST[totalc],estado='P' WHERE idacuerdo=$_POST[idrecaudo]";
+											$sqlr="update tesoacuerdopredial set cuota_pagada=cuota_pagada+1, abono=abono+".$_POST['totalc'].",estado='P' WHERE idacuerdo=".$_POST['idrecaudo'];
 											mysql_query($sqlr,$linkbd);
-											$sqlrp="Select tesoacuerdopredial_det.vigencia,tesoacuerdopredial.codcatastral from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] AND tesoacuerdopredial_det.idacuerdo=tesoacuerdopredial.idacuerdo";
+											$sqlrp="Select tesoacuerdopredial_det.vigencia,tesoacuerdopredial.codcatastral from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=".$_POST['idrecaudo']." AND tesoacuerdopredial_det.idacuerdo=tesoacuerdopredial.idacuerdo";
 											$resq=mysql_query($sqlrp,$linkbd);
 											while($rq=mysql_fetch_row($resq))
 											{
@@ -729,81 +714,81 @@
 										}
 										else
 										{
-											$sqlr="update tesoacuerdopredial set cuota_pagada=cuota_pagada+1,abono=abono+$_POST[totalc] WHERE idacuerdo=$_POST[idrecaudo]";
+											$sqlr="update tesoacuerdopredial set cuota_pagada=cuota_pagada+1,abono=abono+".$_POST['totalc']." WHERE idacuerdo=".$_POST['idrecaudo'];
 											mysql_query($sqlr,$linkbd);
 										}
 									}
 									else
 									{
-										$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=$_POST[idrecaudo]";
+										$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
 										mysql_query($sqlr,$linkbd);
-										$sqlr="Select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo]";
+										$sqlr="Select *from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo'];
 										$resq=mysql_query($sqlr,$linkbd);
 										while($rq=mysql_fetch_row($resq))
 										{
-											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE   idpredial=$_POST[idrecaudo]) AND vigencia=$rq[1]";
+											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo'].") AND vigencia=$rq[1]";
 											mysql_query($sqlr2,$linkbd);
 										}
 									}
-		 							echo"
-		  							<script>
-		  								document.form2.numero.value='';
-		  								document.form2.valor.value=0;
-		  							</script>";
+									echo"
+									<script>
+										document.form2.numero.value='';
+										document.form2.valor.value=0;
+									</script>";
 									//**********************CREANDO COMPROBANTE CONTABLE ********************************	 
-	 								$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ($concecc,5,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-		 							mysql_query($sqlr,$linkbd);
-		 							//******parte para el recaudo del cobro por recibo de caja
-		 							for($x=0;$x<count($_POST[dcoding]);$x++)
-		 							{
-		 								if($_POST[dcoding][$x]==$_POST[cobrorecibo])
-		 								{
-		 									//***** BUSQUEDA INGRESO ********
-											$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia='$vigusu'";
-	 										$resi=mysql_query($sqlri,$linkbd);
+									$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito, diferencia,estado) values ($concecc,5,'$fechaf','".$_POST['concepto']."',0, ".$_POST['totalc'].",".$_POST['totalc'].",0,'1')";
+									mysql_query($sqlr,$linkbd);
+									//******parte para el recaudo del cobro por recibo de caja
+									for($x=0;$x<count($_POST['dcoding']);$x++)
+									{
+										if($_POST['dcoding'][$x]==$_POST['cobrorecibo'])
+										{
+											//***** BUSQUEDA INGRESO ********
+											$sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."' and vigencia='$vigusu'";
+											$resi=mysql_query($sqlri,$linkbd);
 											while($rowi=mysql_fetch_row($resi))
-		 									{
-	    										//**** busqueda cuenta presupuestal*****
+											{
+												//**** busqueda cuenta presupuestal*****
 												//busqueda concepto contable
 												$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 												$re=mysql_query($sq,$linkbd);
-												while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
-			 									$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-	 	 										$resc=mysql_query($sqlrc,$linkbd);	  
+												while($ro=mysql_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
+												$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+												$resc=mysql_query($sqlrc,$linkbd);
 												while($rowc=mysql_fetch_row($resc))
-		 										{
-			  										$porce=$rowi[5];
+												{
+													$porce=$rowi[5];
 													if($rowc[7]=='S')
-			 										{				 
-														$valorcred=$_POST[dvalores][$x]*($porce/100);
+													{
+														$valorcred=$_POST['dvalores'][$x]*($porce/100);
 														$valordeb=0;
 														if($rowc[3]=='N')
-			    										{
-			   												//*****inserta del concepto contable  
-			   												//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-			 												$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
-		 	 												$respto=mysql_query($sqlrpto,$linkbd);	  
+														{
+															//*****inserta del concepto contable  
+															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO
+															$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
+		 													$respto=mysql_query($sqlrpto,$linkbd);
 															$rowpto=mysql_fetch_row($respto);
-															$vi=$_POST[dvalores][$x]*($porce/100);
+															$vi=$_POST['dvalores'][$x]*($porce/100);
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia='$vigusu'";
 															mysql_query($sqlr,$linkbd);	
 															//************ FIN MODIFICACION PPTAL
-															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]', '".$_POST['tercero']."','$rowc[5]','Ingreso ".strtoupper($_POST['dncoding'][$x])."','','$valordeb','$valorcred','1','".$_POST['vigencia']."')";
 															mysql_query($sqlr,$linkbd);
 															//***cuenta caja o banco
-															if($_POST[modorec]=='caja')
-			  												{				 
-																$cuentacb=$_POST[cuentacaja];
-																$cajas=$_POST[cuentacaja];
+															if(@ $_POST['modorec']=='caja')
+															{
+																$cuentacb=$_POST['cuentacaja'];
+																$cajas=$_POST['cuentacaja'];
 																$cbancos="";
-			  												}
-															if($_POST[modorec]=='banco')
-			    											{
-																$cuentacb=$_POST[banco];				
+															}
+															if(@ $_POST['modorec']=='banco')
+															{
+																$cuentacb=$_POST['banco'];
 																$cajas="";
-																$cbancos=$_POST[banco];
-			    											}
-															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','',$valorcred,'0','1','$_POST[vigencia]')";
+																$cbancos=$_POST['banco'];
+															}
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','".$_POST['tercero']."', '$rowc[5]','Ingreso ".strtoupper($_POST['dncoding'][$x])."','',$valorcred,'0','1','".$_POST['vigencia']."')";
 															mysql_query($sqlr,$linkbd);
 														}
 													}
@@ -812,37 +797,37 @@
 	 									}
 									}
 	 								//*************** fin de cobro de recibo
-									$sql="select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo] and estado ='S'";
+									$sql="select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo']." and estado ='S'";
 									$resul=mysql_query($sql,$linkbd);
 									$rowcod=mysql_fetch_row($resul);
 									$tipopre=obtenerTipoPredio($rowcod[0]);
-									if($_POST[tipo]=='1')
+									if(@ $_POST['tipo']=='1')
 									{
 										//OBTENER PORCENTAJE DE LA COUTA
-										$sql = "SELECT T1.porcentaje_valor,T1.valor_pago FROM tesoacuerdopredial_pagos T1 WHERE T1.idacuerdo=$_POST[idrecaudo] AND T1.cuota=$_POST[cuotas]";
+										$sql = "SELECT T1.porcentaje_valor,T1.valor_pago FROM tesoacuerdopredial_pagos T1 WHERE T1.idacuerdo=".$_POST['idrecaudo']." AND T1.cuota=".$_POST['cuotas'];
 										$dat = view($sql);
-										$sqlrs="select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo] ";
-										$res=mysql_query($sqlrs,$linkbd);	
+										$sqlrs="select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=".$_POST['idrecaudo'];
+										$res=mysql_query($sqlrs,$linkbd);
 										$rowd==mysql_fetch_row($res);
-										$tasadesc=round(($rowd[5]*$dat[0][porcentaje_valor])/100,2);
-										$sqlr="select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[idrecaudo]";
+										$tasadesc=round(($rowd[5]*$dat[0]['porcentaje_valor'])/100,2);
+										$sqlr="select *from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=".$_POST['idrecaudo'];
 									}
 									else
 									{
-										$sqlrs="select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
+										$sqlrs="select *from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo']." and estado ='S'  and 1=".$_POST['tiporec'];
 										$res=mysql_query($sqlrs,$linkbd);	
 										$rowd==mysql_fetch_row($res);
 										$tasadesc=($rowd[6]/100);
-										$sqlr="select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo] and estado ='S' and 1=$_POST[tiporec]";
+										$sqlr="select *from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo']." and estado ='S' and 1=".$_POST['tiporec'];
 									}
 									$res=mysql_query($sqlr,$linkbd);
 									//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 									while ($row =mysql_fetch_row($res)) 
 									{
-										if($_POST[tipo]=='1')
+										if(@ $_POST['tipo']=='1')
 										{
 											$vig=$row[13];
-											$vlrdesc=round($row[9]*$dat[0][porcentaje_valor],2);
+											$vlrdesc=round($row[9]*$dat[0]['porcentaje_valor'],2);
 										}
 										else
 										{
@@ -850,17 +835,18 @@
 											$vlrdesc=$row[10];	
 										}
 										if($vig==$vigusu) //*************VIGENCIA ACTUAL *****************
-		 								{
-		 									$idcomp=mysql_insert_id();
-		 									echo "<input type='hidden' id='ncomp' name='ncomp' value='$idcomp'>";	
-											$sqlr2="select * from tesoingresos_det where codigo='01' AND modulo='4' and vigencia=$vigusu";
+										{
+											$idcomp=mysql_insert_id();
+											echo "<input type='hidden' id='ncomp' name='ncomp' value='$idcomp'>";
+											$sqlr2="select * from tesoingresos_det where codigo='01' AND modulo='4' and vigencia=$vigusu group by concepto";
 											$res2=mysql_query($sqlr2,$linkbd);
-				 							//****** $cuentacb   ES LA CUENTA CAJA O BANCO
+											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi =mysql_fetch_row($res2))
-		 									{
-		  										switch($rowi[2])
-		   										{
+											{
+												switch($rowi[2])
+												{
 													case '01': //***
+													if($var01==0)
 													{
 														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";
 														$resds=mysql_query($sqlrds,$linkbd);
@@ -869,26 +855,22 @@
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re=mysql_query($sq,$linkbd);
 														while($ro=mysql_fetch_assoc($re))
-														{$_POST[fechacausa]=$ro["fechainicial"];}
-														
-														
-														if($_POST[tipo]=='1'){
-															$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);
-															$valordeb=round($row[2]*$dat[0][porcentaje_valor],2);
+														{$_POST['fechacausa']=$ro["fechainicial"];}
+														if($_POST['tipo']=='1')
+														{
+															$valorcred=round($row[2]*$dat[0]['porcentaje_valor'],2);
+															$valordeb=round($row[2]*$dat[0]['porcentaje_valor'],2);
 														}
-														else{
+														else
+														{
 															$valorcred=$row[4];
 															$valordeb=$row[4];
 														}
-															
 														if($valorcred>0)
-					  									{
-															if($_POST[tipo]=='1'){
-																$vi=$valordeb-$descpredial;
-															}else{
-																$vi=$row[4]-$descpredial;
-															}												
-															//****creacion documento presupuesto ingresos			
+														{
+															if($_POST['tipo']=='1'){$vi=$valordeb-$descpredial;}
+															else{$vi=$row[4]-$descpredial;}
+															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
@@ -898,74 +880,72 @@
 																if($rowp[0]!=$rowi[6] && $vi>0)
 																{
 																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','01')";
-																	mysql_query($sqlr,$linkbd);	
+																	mysql_query($sqlr,$linkbd);
 																	$sqlr="";
 																}
-														   }
+															}
 															if($numreg==0 )
 															{
-															   if($vi>0)
-															   {
-																  $sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','01')";
-																  mysql_query($sqlr,$linkbd);  
-																  $sqlr="";
-															   }
-																 
-														   }
-														}															
-				 										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = '$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
-				 										while($rowc=mysql_fetch_row($resc))
-				 										{
+																if($vi>0)
+																{
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','01')";
+																	mysql_query($sqlr,$linkbd);
+																	$sqlr="";
+																}
+															}
+														}
+				 										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = '$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+														$resc=mysql_query($sqlrc,$linkbd);
+														while($rowc=mysql_fetch_row($resc))
+														{
 															$valordeb=0;
-			  												$porce=$rowi[5];
+															$porce=$rowi[5];
 															if($rowc[6]=='S')
-			 	  											{	
+															{	
 																
 																if($rowc[3]=='N')
-				   												{
-				 	 												if($valorcred>0)
-					  												{
+																{
+																	if($valorcred>0)
+																	{
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=round($valorcred-$descpredial,2);
 																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','$valordeb','0','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
-					     												//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
-			 															$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
-		 	 															$respto=mysql_query($sqlrpto,$linkbd);	  
+																		//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
+																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
+																		$respto=mysql_query($sqlrpto,$linkbd);	  
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
 																		mysql_query($sqlr,$linkbd);	
-			 	 														
 																		//************ FIN MODIFICACION PPTAL		
-					  												}
+																	}
 																}
-				  											}
+															}
 														}
-													}break;  
+														$var01=1;
+													}break;
 													case '02': //***
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re=mysql_query($sq,$linkbd);
 														while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
-			 											
-														if($_POST[tipo]=='1'){
+														if($_POST[tipo]=='1')
+														{
 															$valorcred=round($row[7]*$dat[0][porcentaje_valor],2);
 															$valordeb=round($row[7]*$dat[0][porcentaje_valor],2);
 														}
-														else{
+														else
+														{
 															$valorcred=$row[8];
 															$valordeb=$row[8];
 														}
 														
-														if($valorcred>0){
-															if($_POST[tipo]=='1'){
-																$vi=$valordeb;
-															}else{
-																$vi=$row[8];
-															}
+														if($valorcred>0)
+														{
+															if($_POST[tipo]=='1'){$vi=$valordeb;}
+															else{$vi=$row[8];}
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND  tipo NOT LIKE '%$tipopre%' AND concepto='02' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
@@ -989,21 +969,19 @@
 																}
 															}
 														}
-														
 														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
-				 										while($rowc=mysql_fetch_row($resc))
-				 										{
-			  												$porce=$rowi[5];
+														$resc=mysql_query($sqlrc,$linkbd);
+														while($rowc=mysql_fetch_row($resc))
+														{
+															$porce=$rowi[5];
 															if($rowc[7]=='S')
-			 	  											{	
-																
-																$valordeb=0;					
+															{	
+																$valordeb=0;
 																if($rowc[3]=='N')
-				    											{
-				 	 												if($valorcred>0)
-					  												{
-				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																{
+																	if($valorcred>0)
+																	{
+																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
 																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Ambiental $vig','','$valordeb','0','1','$_POST[vigencia]')";
@@ -1016,12 +994,12 @@
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
 																		mysql_query($sqlr,$linkbd);	
 			  			
-																		//************ FIN MODIFICACION PPTAL			
+																		//************ FIN MODIFICACION PPTAL
 					  												}
 																}
 				  											}
 														}
-													}break;  
+													}break;
 													case '03':
 													{
 														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P10' AND MODULO='4' and vigencia='$vigusu'";
@@ -1037,18 +1015,16 @@
 															$valorcred=round($row[5]*$dat[0][porcentaje_valor],2);
 															$valordeb=round($row[5]*$dat[0][porcentaje_valor],2);
 														}
-														else {
+														else 
+														{
 															$valorcred=$row[6];
 															$valordeb=$row[6];
 														}
 														
-														if($valorcred>0){
-															if($_POST[tipo]=='1'){
-																$vi=$valordeb-$descpredial;
-															}else{
-																$vi=$row[6]-$descpredial;
-															}
-															
+														if($valorcred>0)
+														{
+															if($_POST['tipo']=='1'){$vi=$valordeb-$descpredial;}
+															else{$vi=$row[6]-$descpredial;}
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
@@ -1071,19 +1047,18 @@
 														}
 														
 														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
+														$resc=mysql_query($sqlrc,$linkbd);	  
 														while($rowc=mysql_fetch_row($resc))
-				 										{
-			  												$porce=$rowi[5];
+														{
+															$porce=$rowi[5];
 															if($rowc[6]=='S')
-			 	  											{	
-																
-																$valordeb=0;					
+															{	
+																$valordeb=0;
 																if($rowc[3]=='N')
-				    											{
-				 	 												if($valorcred>0)
-					  												{
-				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																{
+																	if($valorcred>0)
+																	{
+																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=round($valorcred-$descpredial,2);
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '$valordeb','0','1','$_POST[vigencia]')";
@@ -1094,15 +1069,14 @@
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
-																		mysql_query($sqlr,$linkbd);	
-			  									
+																		mysql_query($sqlr,$linkbd);
 																		//************ FIN MODIFICACION PPTAL			
-					  												}
+																	}
 																}
-				  											}
-				 										}
-													}break;  
-													case 'P10': 
+															}
+														}
+													}break;
+													case 'P10':
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re=mysql_query($sq,$linkbd);
@@ -1127,33 +1101,31 @@
 																	$sqlr="";
 																}
 															}
-														   if($numreg==0 )
-														   {
+															if($numreg==0 )
+															{
 																if($vi>0 && $rowi[6]!="")
 																{
 																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P10')";
 																	mysql_query($sqlr,$linkbd); 
 																	$sqlr="";
 																}
-																 
-														   }
+															}
 														}
-														
-														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
+														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+	 			 										$resc=mysql_query($sqlrc,$linkbd);
 				 										while($rowc=mysql_fetch_row($resc))
 				 										{
-			  												$porce=$rowi[5];
+															$porce=$rowi[5];
 															if($rowc[6]=='S')
 			 	  											{	
 																
-																$valorcred=0;		
+																$valorcred=0;
 																if($rowc[3]=='N')
 				    											{
 				 	 												if($valordeb>0)
-					  												{						
-				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Descuento Pronto Pago Bomberil $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
-																		mysql_query($sqlr,$linkbd);
+					  												{
+				 														//$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Descuento Pronto Pago Bomberil $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																		//mysql_query($sqlr,$linkbd);
 							  											//********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 															$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
 		 	 															$respto=mysql_query($sqlrpto,$linkbd);	  
@@ -1161,14 +1133,13 @@
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia='$vigusu'";
-																		mysql_query($sqlr,$linkbd);	
-			  														
+																		mysql_query($sqlr,$linkbd);
 					  												}
 																}
 				 											}
 				 										}
-													}break;  
-													case 'P01': 
+													}break;
+													case 'P01':
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re=mysql_query($sq,$linkbd);
@@ -1208,19 +1179,17 @@
 														
 														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = '$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
 														$resc=mysql_query($sqlrc,$linkbd);	  
-														//echo "<BR>".$sqlrc;
 														while($rowc=mysql_fetch_row($resc))
 														{
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{	
-																
 																// $descpredial=round($vlrdesc*round($rowds[5]/100,2),2);
-																$valorcred=0;					
+																$valorcred=0;
 																if($rowc[3]=='N')
 																{
 																	if($valordeb>0)
-																	{						
+																	{
 				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pronto Pago Predial $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
@@ -1229,14 +1198,13 @@
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia='$vigusu'";
-																		mysql_query($sqlr,$linkbd);	
-			  																
-					  												}
+																		mysql_query($sqlr,$linkbd);
+																	}
 																}
-				  											}
-				 										}
-													}break;  
-													case 'P02': 
+															}
+														}
+													}break;
+													case 'P02':
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re=mysql_query($sq,$linkbd);
@@ -1278,14 +1246,14 @@
 														//************ FIN MODIFICACION PPTAL
 														}
 														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = '$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
+	 			 										$resc=mysql_query($sqlrc,$linkbd);
 				 										while($rowc=mysql_fetch_row($resc))
 				 										{
 			  												$porce=$rowi[5];
 															if($rowc[6]=='S')
 			 	  											{	
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 				    											{
 				 	 												if($valorcred>0)
@@ -1304,19 +1272,21 @@
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia='$vigusu'";
 																		mysql_query($sqlr,$linkbd);	
-			  																
-					  											}
+																	}
 																}
-				  											}
+															}
 															else
 															{
 																if($_POST[tipo]=='1'){$valorcred=round($row[3]*$dat[0][porcentaje_valor],2);}
 																else{$valorcred=$row[5];}
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','0','$valorcred','1','$_POST[vigencia]')";
-																mysql_query($sqlr,$linkbd);
+																if($valorcred>0)
+																{
+																	$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','0','$valorcred','1','$_POST[vigencia]')";
+																	mysql_query($sqlr,$linkbd);
+																}
 															}
 				 										}
-													}break;  
+													}break;
 													case 'P04':
 													{ 
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -1358,19 +1328,19 @@
 															//************ FIN MODIFICACION PPTAL
 														}
 														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
-				 										while($rowc=mysql_fetch_row($resc))
-				 										{
-			  												$porce=$rowi[5];
+														$resc=mysql_query($sqlrc,$linkbd);
+														while($rowc=mysql_fetch_row($resc))
+														{
+															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
-				    											{
-				 	 												if($valorcred>0)
-					  												{						
-				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																{
+																	if($valorcred>0)
+																	{
+																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
 																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','','$valordeb','0','1','$_POST[vigencia]')";
@@ -1383,11 +1353,10 @@
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia='$vigusu'";
-																		mysql_query($sqlr,$linkbd);	
-			  																
-					 												}
+																		mysql_query($sqlr,$linkbd);
+																	}
 																}
-				  											}
+															}
 															else
 															{
 																if($_POST[tipo]=='1'){$valorcred=round($row[6]*$dat[0][porcentaje_valor],2);}
@@ -1404,13 +1373,10 @@
 														while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
 														if($_POST[tipo]=='1'){$valorcred=round($row[5]*$dat[0][porcentaje_valor],2);}
 														else{$valorcred=$row[6];}
-														
 														$valordeb=$valorcred;
-														
 														if($valorcred>0){
 															$vi=$valordeb;
 															//****creacion documento presupuesto ingresos
-			  														
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND  tipo NOT LIKE '%$tipopre%' AND concepto='P05' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
@@ -1436,18 +1402,18 @@
 															//************ FIN MODIFICACION PPTAL
 														}
 														$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
+	 			 										$resc=mysql_query($sqlrc,$linkbd);
 														while($rowc=mysql_fetch_row($resc))
 														{
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
-																	{						
+																	{
 				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','','$valordeb','$valorcred','1',''$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
@@ -1460,12 +1426,11 @@
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta = '$rowi[6]' and vigencia='$vigusu'";
 																		mysql_query($sqlr,$linkbd);	
-			  																
-					  												}
+																	}
 																}
-				  											}
-				 										}
-													}break;  
+															}
+														}
+													}break;
 													case 'P07': 
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -1513,12 +1478,11 @@
 															$porce=$rowi[5];
 															if($rowc[6]=='S')
 															{
-																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
-																	{						
+																	{
 				 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
@@ -1526,17 +1490,16 @@
 																		mysql_query($sqlr,$linkbd);
 							  											//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO
 			 															$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
-		 	 															$respto=mysql_query($sqlrpto,$linkbd);	  
+		 	 															$respto=mysql_query($sqlrpto,$linkbd);
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
-																		mysql_query($sqlr,$linkbd);				
-			  															
-					  												}
+																		mysql_query($sqlr,$linkbd);
+																	}
 																}
-				  											}
-				 										}
-													}break; 
+															}
+														}
+													}break;
 													case 'P08': 
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -1551,14 +1514,14 @@
 															{
 																$valorcred=0;
 																if($_POST[tipo]=='1'){$valordeb=round($row[7]*$dat[0][porcentaje_valor],2);}
-																else{$valordeb=$row[8];}			  
+																else{$valordeb=$row[8];}
 															}
 															if($rowc[6]=='N')
 															{
 																$valordeb=0;
 																if($_POST[tipo]=='1'){$valorcred=round($row[7]*$dat[0][porcentaje_valor],2);}
-																else{$valorcred=$row[8];}					
-													  		}	
+																else{$valorcred=$row[8];}
+															}	
 															if($rowc[3]=='N')
 															{
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Sobtretasa Ambiental $vig','','$valordeb', '$valorcred', '1','$_POST[vigencia]')";
@@ -1598,9 +1561,85 @@
 																}
 															}
 				  										}
-													}break;											
-												} 
-		 									}
+													}break;
+													case 'P18': //***
+													{
+														$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
+														$resca=mysql_query($sqlca,$linkbd);
+														while ($rowca =mysql_fetch_row($resca)) 
+														{
+															$cobroalumbrado=$rowca[0];
+															$vcobroalumbrado=$rowca[1];
+															$tcobroalumbrado=$rowca[2];
+														}
+														if($tcobroalumbrado=='S' && $tipopre=='rural')
+														{
+															$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
+															$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+															$re=mysql_query($sq,$linkbd);
+															while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
+															$valorcred=$valorAlumbrado;
+															$valordeb=0;
+															if($valorcred>0)
+															{
+																$vi=$valordeb;
+																$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND  tipo NOT LIKE '%$tipopre%' AND concepto='02' AND vigencia=$vigusu";
+																$resul=mysql_query($sql,$linkbd);
+																$numreg=mysql_num_rows($resul);
+																//****creacion documento presupuesto ingresos
+																while($rowp = mysql_fetch_row($resul))
+																{
+																	if($rowp[0]!=$rowi[6] && $vi>0)
+																	{
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor, vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','02')";
+																		mysql_query($sqlr,$linkbd);	
+																		$sqlr="";
+																	}
+																}
+																if($numreg==0 )
+																{
+																	if($vi>0 && $rowi[6]!="")
+																	{
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','02')";
+																		mysql_query($sqlr,$linkbd); 
+																		$sqlr="";
+																	}
+																}
+															}
+															$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+															$resc=mysql_query($sqlrc,$linkbd);
+															while($rowc=mysql_fetch_row($resc))
+															{
+																$porce=$rowi[5];
+																if($rowc[7]=='S')
+																{	
+																	$valordeb=0;
+																	if($rowc[3]=='N')
+																	{
+																		if($valorcred>0)
+																		{
+																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																			mysql_query($sqlr,$linkbd);
+																			$valordeb=$valorcred;
+																			$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','','$valordeb','0','1','".$_POST['vigencia']."')";
+																			mysql_query($sqlr,$linkbd);
+																			//*******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *******
+																			$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
+																			$respto=mysql_query($sqlrpto,$linkbd);	  
+																			$rowpto=mysql_fetch_row($respto);
+																			$vi=$valordeb;
+																			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
+																			mysql_query($sqlr,$linkbd);	
+
+																			//************ FIN MODIFICACION PPTAL
+																		}
+																	}
+																}
+															}
+														}
+													}break;
+												}
+											}
 											if($_POST[tipo]=='1')
 											{
 												$_POST[dcoding][]=$row2[0][codigo];
@@ -1625,7 +1664,7 @@
 											echo "<input type='hidden' name='ncomp' value='$idcomp'>";	
 											$sqlr="update tesoreciboscaja set id_comp=$idcomp WHERE id_recaudo=$_POST[idrecaudo] and tipo='1'";
 											mysql_query($sqlr,$linkbd);
-											$sqlr2="select * from tesoingresos_DET where codigo='03' AND MODULO='4' and vigencia=$vigusu GROUP BY concepto";
+											$sqlr2="select * from tesoingresos_DET where codigo='03' AND modulo='4' and vigencia=$vigusu GROUP BY concepto";
 											$res2=mysql_query($sqlr2,$linkbd);
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi =mysql_fetch_row($res2))
@@ -1633,22 +1672,25 @@
 												switch($rowi[2])
 												{
 													case 'P03': //***
+													if($var02==0)
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re=mysql_query($sq,$linkbd);
-														while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
-														if($_POST[tipo]=='1'){
-															$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);
+														while($ro=mysql_fetch_assoc($re))
+														{
+															$_POST['fechacausa']=$ro["fechainicial"];
 														}
-														else{$valorcred=$row[4];}
+														if($_POST['tipo']=='1')
+														{
+															$valorcred=round($row[2]*$dat[0]['porcentaje_valor'],2);
+														}
+														else {$valorcred=$row[4];}
 														$valordeb=$valorcred;
 														
-														if($valorcred>0){
-															if($_POST[tipo]=='1'){
-															$vi=$valordeb;
-															}else{
-																$vi=$row[4];
-															}
+														if($valorcred>0)
+														{
+															if($_POST['tipo']=='1'){$vi=$valordeb;}
+															else {$vi=$row[4];}
 															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
@@ -1659,7 +1701,7 @@
 																if($rowp[0]!=$rowi[6] && $vi>0)
 																{
 																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor, vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P03')";
-																	mysql_query($sqlr,$linkbd);	
+																	mysql_query($sqlr,$linkbd);
 																	$sqlr="";
 																}
 															}
@@ -1675,36 +1717,35 @@
 															//************ FIN MODIFICACION PPTAL
 														}
 														
-				 										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
+				 										$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
 	 			 										$resc=mysql_query($sqlrc,$linkbd);	  
 														while($rowc=mysql_fetch_row($resc))
 														{
 			  												$porce=$rowi[5];
 															if($rowc[6]=='S')
-			 	  											{	
-																
-																$valordeb=0;					
+															{
+																$valordeb=0;
 																if($rowc[3]=='N')
-				    											{
-				 	 												if($valorcred>0)
-					  												{
-				 														$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																{
+																	if($valorcred>0)
+																	{
+																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','".$_POST['tercero']."','$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','$valordeb','$valorcred','1','".$_POST['vigencia']."')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred-$tasadesc*$valorcred;
-																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','$valordeb',0,'1','$_POST[vigencia]')";
+																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','$valordeb',0,'1','".$_POST['vigencia']."')";
 																		mysql_query($sqlr,$linkbd);
 						  												//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO 
 																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
-																		$respto=mysql_query($sqlrpto,$linkbd);	  
+																		$respto=mysql_query($sqlrpto,$linkbd);
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
-																		mysql_query($sqlr,$linkbd);	
-			  																	
-					  												}
+																		mysql_query($sqlr,$linkbd);
+																	}
 																}
-				  											}
-				 										}
+															}
+														}
+														$var02=1;
 													}break;
 													case 'P06': //***
 													{
@@ -1754,7 +1795,7 @@
 															if($rowc[6]=='S')
 			 	  											{		
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 				    											{
 				 	 												if($valorcred>0)
@@ -1764,17 +1805,17 @@
 																		$valordeb=$valorcred;
 																		$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '$valordeb',0,'1','$_POST[vigencia]')";
 																		mysql_query($sqlr,$linkbd);
-							  											//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO
-			 															$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
+																		//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO
+																		$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
 																		$respto=mysql_query($sqlrpto,$linkbd);	  
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
 																		mysql_query($sqlr,$linkbd);	
 																			
-					  												}
+																	}
 																}
-				  											}
+															}
 														}
 													}break;
 													case '03':
@@ -1858,7 +1899,7 @@
 			 	  											{		
 																if($_POST[tipo]=='1'){$valordeb=round($row[9]*$dat[0][porcentaje_valor],2);}
 																else {$valordeb=$row[10];}
-																$valorcred=0;					
+																$valorcred=0;
 																if($rowc[3]=='N')
 																{
 																	if($valordeb>0)
@@ -1916,7 +1957,7 @@
 															if($rowc[6]=='S')
 															{	
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
@@ -1934,16 +1975,18 @@
 																		$rowpto=mysql_fetch_row($respto);
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
-																		mysql_query($sqlr,$linkbd);	
-																			
+																		mysql_query($sqlr,$linkbd);
 																	}
 																}
 																else
 																{
 																	if($_POST[tipo]=='1'){$valorcred=round($row[3]*$dat[0][porcentaje_valor],2);}
 																	else{$valorcred=$row[5];}
-																	$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','0','$valorcred','1','$_POST[vigencia]')";
-																	mysql_query($sqlr,$linkbd);
+																	if($valorcred>0)
+																	{
+																		$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','0','$valorcred','1','$_POST[vigencia]')";
+																		mysql_query($sqlr,$linkbd);
+																	}
 																}
 															}
 															else
@@ -2083,7 +2126,7 @@
 															if($rowc[6]=='S')
 															{		
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 																{
 																	if($valorcred>0)
@@ -2101,7 +2144,6 @@
 																		$vi=$valordeb;
 																		$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 																		mysql_query($sqlr,$linkbd);	
-																			
 																	}
 																}
 															}
@@ -2152,11 +2194,11 @@
 															if($rowc[6]=='S')
 			 	  											{	
 																
-																$valordeb=0;					
+																$valordeb=0;
 																if($rowc[3]=='N')
 				    											{
 				 	 												if($valorcred>0)
-					  												{						
+					  												{
 				 														$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '".$rowc[4]."','".$_POST[tercero]."', '".$rowc[5]."','Intereses Sobtretasa Ambiental $vig','','$valordeb','$valorcred','1','".$_POST[vigencia]."')";
 																		mysql_query($sqlr,$linkbd);
 																		$valordeb=$valorcred;
@@ -2174,7 +2216,7 @@
 																}
 															}
 														}
-													}break;  
+													}break;
 													case 'P08':
 													{
 														$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -2220,24 +2262,99 @@
 																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor, vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','S','P08')";
 																		mysql_query($sqlr,$linkbd);	
 																		$sqlr="";
-												  					}
-											   					}
-											   					if($numreg==0 )
+																	}
+																}
+																if($numreg==0 )
 																{
-													  				if($vi>0 && $rowi[6]!="")
+																	if($vi>0 && $rowi[6]!="")
 																	{
 																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor, vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','S','P08')";
 																		mysql_query($sqlr,$linkbd); 
 																		$sqlr="";
 																	}
-											  					 }
+																}
 																//************ FIN MODIFICACION PPTAL		
-				   											}
-				 										}
-													}break;  
+															}
+														}
+													}break;
+													case 'P18': //***
+													{
+														$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
+														$resca=mysql_query($sqlca,$linkbd);
+														while ($rowca =mysql_fetch_row($resca)) 
+														{
+															$cobroalumbrado=$rowca[0];
+															$vcobroalumbrado=$rowca[1];
+															$tcobroalumbrado=$rowca[2];
+														}
+														if($tcobroalumbrado=='S' && $tipopre=='rural')
+														{
+															$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
+															$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+															$re=mysql_query($sq,$linkbd);
+															while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
+															$valorcred=$valorAlumbrado;
+															$valordeb=0;
+															if($valorcred>0)
+															{
+																$vi=$valordeb;
+																$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND  tipo NOT LIKE '%$tipopre%' AND concepto='02' AND vigencia=$vigusu";
+																$resul=mysql_query($sql,$linkbd);
+																$numreg=mysql_num_rows($resul);
+																//****creacion documento presupuesto ingresos
+																while($rowp = mysql_fetch_row($resul))
+																{
+																	if($rowp[0]!=$rowi[6] && $vi>0)
+																	{
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor, vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','02')";
+																		mysql_query($sqlr,$linkbd);	
+																		$sqlr="";
+																	}
+																}
+																if($numreg==0 )
+																{
+																	if($vi>0 && $rowi[6]!="")
+																	{
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','02')";
+																		mysql_query($sqlr,$linkbd); 
+																		$sqlr="";
+																	}
+																}
+															}
+															$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
+															$resc=mysql_query($sqlrc,$linkbd);
+															while($rowc=mysql_fetch_row($resc))
+															{
+																$porce=$rowi[5];
+																if($rowc[7]=='S')
+																{	
+																	$valordeb=0;
+																	if($rowc[3]=='N')
+																	{
+																		if($valorcred>0)
+																		{
+																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																			mysql_query($sqlr,$linkbd);
+																			$valordeb=$valorcred;
+																			$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','".$_POST['tercero']."', '$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','','$valordeb','0','1','".$_POST['vigencia']."')";
+																			mysql_query($sqlr,$linkbd);
+																			//*******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *******
+																			$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
+																			$respto=mysql_query($sqlrpto,$linkbd);	  
+																			$rowpto=mysql_fetch_row($respto);
+																			$vi=$valordeb;
+																			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia=$vigusu";
+																			mysql_query($sqlr,$linkbd);
+																			//************ FIN MODIFICACION PPTAL
+																		}
+																	}
+																}
+															}
+														}
+													}break;
 												} 
-		 									}
-		 								}
+											}
+										}
 									}
 									if($_POST[tipo]=='1')
 									{
@@ -2248,7 +2365,7 @@
 											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=$_POST[idrecaudo]) AND vigencia=$row[13]";
 											mysql_query($sqlr2,$linkbd);
 										}
-			   							//ACTUALIZAR CUOTA PAGADA
+										//ACTUALIZAR CUOTA PAGADA
 										$sql = "UPDATE tesoacuerdopredial_pagos T1 SET T1.estado='N' WHERE T1.idacuerdo=$_POST[idrecaudo] AND T1.cuota=$_POST[cuotas]";
 										view($sql);
 									}
@@ -2262,22 +2379,21 @@
 											mysql_query($sqlr2,$linkbd);
 										}
 									}
-   	 							} //fin de la verificacion
-	 							else
-	 							{
+								} //fin de la verificacion
+								else
+								{
 									echo"<script>despliegamodalm('visible','2','Ya Existe un Recibo de Caja para esta Liquidacion Predial');</script>";
-			 					}//***FIN DE LA VERIFICACION
+								}//***FIN DE LA VERIFICACION
 							}break; //**FIN PREDIAL***********
-							
-	   						case 2:  //********** INDUSTRIA Y COMERCIO
+							case 2:  //********** INDUSTRIA Y COMERCIO
 							{
 								$entra=true;
 								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 								$res=mysql_query($sqlr,$linkbd);
 								while($r=mysql_fetch_row($res)){$numerorecaudos=$r[0];}
-  								if($numerorecaudos>=0)
-   								{
-		 							if($_POST[modorec]=='caja')
+								if($numerorecaudos>=0)
+								{
+									if($_POST[modorec]=='caja')
 									{
 										$cuentacb=$_POST[cuentacaja];
 										$cajas=$_POST[cuentacaja];
@@ -2677,18 +2793,18 @@
 															}
 														}
 													}break;
-		    									}
+												}
 											}
 											echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recibo de Caja con Exito');</script>";
 										}
-   									}
+									}
 								}
-	 							else
+								else
 								{
 									echo "<table class='inicio'><tr><td class='saludo1'><center>Ya Existe un Recibo de Caja para esta Liquidacion <img src='imagenes/alert.png'></center></td></tr></table>";
 								}
 							}break;
-	 						case 3: //**************OTROS RECAUDOS
+							case 3: //**************OTROS RECAUDOS
 							{
 								$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='3' AND ESTADO='S'";
 								$res=mysql_query($sqlr,$linkbd);
@@ -2755,8 +2871,8 @@
 												}
 												else
 												{
-													$columna= $rowc[6];	
-													$cuentacont=$rowc[4];			 
+													$columna= $rowc[6];
+													$cuentacont=$rowc[4];
 												}
 												if($columna=='S')
 												{
@@ -2764,10 +2880,10 @@
 													$valordeb=0;
 													if($rowc[3]=='N')
 													{
-														//*****inserta del concepto contable  
+														//*****inserta del concepto contable
 														//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 														$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
-														$respto=mysql_query($sqlrpto,$linkbd);	  
+														$respto=mysql_query($sqlrpto,$linkbd);
 														$rowpto=mysql_fetch_row($respto);
 														
 														$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia='$vigusu'";
@@ -2775,17 +2891,17 @@
 														
 														//************ FIN MODIFICACION PPTAL
 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito, estado,vigencia) values ('5 $concecc','".$cuentacont."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
-														mysql_query($sqlr,$linkbd);					
+														mysql_query($sqlr,$linkbd);
 														//***cuenta caja o banco
 														if($_POST[modorec]=='caja')
-														{				 
+														{
 															$cuentacb=$_POST[cuentacaja];
 															$cajas=$_POST[cuentacaja];
 															$cbancos="";
 														}
 														if($_POST[modorec]=='banco')
 														{
-															$cuentacb=$_POST[banco];				
+															$cuentacb=$_POST[banco];
 															$cajas="";
 															$cbancos=$_POST[banco];
 														}
@@ -2794,17 +2910,17 @@
 														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','".$cuentacb."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",0,'1','".$_POST[vigencia]."')";
 														mysql_query($sqlr,$linkbd);
 													}
-			  									}
-		 									}
-		 								}
-									}	
+												}
+											}
+										}
+									}
 									$user=$_SESSION['nickusu'];
 									//************ insercion de cabecera recaudos ************
 									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo, descripcion,usuario) values($idcomp,'$fechaf','$vigusu',$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos', '$_POST[totalc]', 'S','$_POST[tiporec]', '$_POST[concepto]','$user')";	  
 									if (!mysql_query($sqlr,$linkbd))
 									{
-										 $e =mysql_error(mysql_query($sqlr,$linkbd));
-										 echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiÃ³n: $e');</script>";
+										$e =mysql_error(mysql_query($sqlr,$linkbd));
+										echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 									}
 									else
 									{
@@ -2812,18 +2928,18 @@
 										mysql_query($sqlr,$linkbd);
 										echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recibo de Caja con Exito');</script>";
 									}
-    							} //fin de la verificacion
-	 							else { echo"<script>despliegamodalm('visible','2','Ya Existe un Recibo de Caja para esta LiquidaciÃ³n');</script>";}
+								} //fin de la verificacion
+								else { echo"<script>despliegamodalm('visible','2','Ya Existe un Recibo de Caja para esta Liquidación');</script>";}
 							}break;
-	   						//********************* INDUSTRIA Y COMERCIO
+							//********************* INDUSTRIA Y COMERCIO
 						} //*****fin del switch
 						$_POST[ncomp]=$concecc;
 						//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
 						for($x=0;$x<count($_POST[dcoding]);$x++)
 						{
 							$sqlr="insert into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values($concecc,'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S')";	  
-		  					mysql_query($sqlr,$linkbd);  
-		 				}		
+							mysql_query($sqlr,$linkbd);  
+						}		
 						//***** FIN DETALLE RECIBO DE CAJA ***************	
 						if($_POST[notaf]!='')
 						{
@@ -2835,16 +2951,16 @@
 							mysql_query($sqlr,$linkbd);
 						}
 					}
-  					else {echo"<script>despliegamodalm('visible','2','No Tiene los Permisos para Modificar este Documento');</script>";}
- 					//****fin if bloqueo  
-  				}//**fin del oculto 
-			?>	
-            <div id="bgventanamodal2">
+					else {echo"<script>despliegamodalm('visible','2','No Tiene los Permisos para Modificar este Documento');</script>";}
+					//****fin if bloqueo  
+				}//**fin del oculto 
+			?>
+			<div id="bgventanamodal2">
 				<div id="ventanamodal2">
 					<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
 					</IFRAME>
 				</div>
-			</div>		
+			</div>
 		</form>
 	</body>
 </html>

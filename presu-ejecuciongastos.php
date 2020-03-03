@@ -434,12 +434,12 @@
 			<?php
 				if ($_POST[oculto]==3)
 				{
-					$_POST[vigencia]=$_SESSION[vigencia];
 					//$vigencia=$_SESSION[vigencia];
 					$fech1=split("/",$_POST[fecha]);
 					$fech2=split("/",$_POST[fecha2]);
 					$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 					$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+					$_POST[vigencia]=$fech1[2];
 					$cuentaInicial='';
 					$cuentaFinal='';
 					$iter="zebra1";
@@ -561,7 +561,7 @@
 									<td id='14' style='width: 4.5%'>".number_format($saldo,2,",",".")."</td>
 								</tr>";
 							}
-							$inserta="INSERT INTO pptoejecucionpresu_gastos(cuenta,pptoinicial,adicion,reduccion,credito, contracredito, pptodefinitivo,cdp,rp,cxp,egreso,saldo_dispo,unidad,vigencia) VALUES ('$numeroCuenta','$presupuestoInicial', '$adicion','$reduccion','$credito','$contracredito','$presupuestoDefinitivo','$cdp','$rp','$cxp','$egreso', '$saldo','central','$_POST[vigencia]')";
+							$inserta="INSERT INTO pptoejecucionpresu_gastos(cuenta,nombre,pptoinicial,adicion,reduccion,credito, contracredito, pptodefinitivo,cdp,rp,cxp,egreso,saldo_dispo,unidad,vigencia) VALUES ('$numeroCuenta','$nombreCuenta','$presupuestoInicial', '$adicion','$reduccion','$credito','$contracredito','$presupuestoDefinitivo','$cdp','$rp','$cxp','$egreso', '$saldo','central','$_POST[vigencia]')";
 							mysql_query($inserta,$linkbd);
 							$aux=$iter;
 							$iter=$iter2;
