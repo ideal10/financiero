@@ -666,7 +666,7 @@
 						echo "</tr>";
 					}
 					fputs($Descriptor2,"D\t".$numeroCuenta."\t".$nombreCuenta."\t".$fuenteCuenta."\t".number_format($presupuestoInicial,2,",",".")."\t".number_format($adicion,2,",",".")."\t".number_format($reduccion,2,",",".")."\t".number_format($presupuestoDefinitivo,2,",",".")."\t".number_format($superavit,2,",",".")."\t".number_format($ingresos_ant,2,",",".")."\t".number_format($ingresos_mes,2,",",".")."\t".number_format($ingresos_tot,2,",",".")."\t".number_format($saldo_ing,2,",",".")."\t".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2)."\r\n");
-					$inserta="INSERT INTO pptoejecucionpresu_ingresos(cuenta,pptoinicial,adicion,reduccion,pptodefinitivo,supavit,rec_ant, rec_consul,rec_tot,saldo,porc_ejec,unidad,vigencia) VALUES ('$numeroCuenta',$presupuestoInicial,$adicion,$reduccion, $presupuestoDefinitivo, $superavit,$ingresos_ant,$ingresos_mes,$ingresos_tot,$saldo_ing,".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2).",'central', '$_POST[vigencia]')";
+					$inserta="INSERT INTO pptoejecucionpresu_ingresos(cuenta,pptoinicial,adicion,reduccion,pptodefinitivo,supavit,rec_ant, rec_consul,rec_tot,saldo,porc_ejec,unidad,vigencia,nombre) VALUES ('$numeroCuenta',$presupuestoInicial,$adicion,$reduccion, $presupuestoDefinitivo, $superavit,$ingresos_ant,$ingresos_mes,$ingresos_tot,$saldo_ing,".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2).",'central', '$_POST[vigencia]','$nombreCuentaff')";
 					mysql_query($inserta,$linkbd);
 					$aux=$iter;
 					$iter=$iter2;
