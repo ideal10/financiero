@@ -434,12 +434,12 @@
 			<?php
 				if ($_POST[oculto]==3)
 				{
-					$_POST[vigencia]=$_SESSION[vigencia];
 					//$vigencia=$_SESSION[vigencia];
 					$fech1=split("/",$_POST[fecha]);
 					$fech2=split("/",$_POST[fecha2]);
 					$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 					$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+					$_POST[vigencia]=$fech1[2];
 					$cuentaInicial='';
 					$cuentaFinal='';
 					$iter="zebra1";
