@@ -282,7 +282,7 @@
 					$_POST[ntercero]=buscatercero($_POST[tercero]);
 					$_POST[valorrp]=$row[8];
 					$_POST[saldorp]=generaSaldoRP($_POST[rp],$_POST[vigencia]);
-					//$_POST[cdp]=$row[4];
+					$_POST[cdp]=$row[4];
 					$_POST[valor]=$row[10];				
 					$_POST[cc]=$row[5];				
 					$_POST[detallegreso]=$row[7];
