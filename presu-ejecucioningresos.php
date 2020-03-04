@@ -192,7 +192,7 @@
             <tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
         	<tr><?php menu_desplegable("presu");?></tr>
         	<tr>
-  				<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a> <a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a> <a href="presu-ejecucionpresupuestal.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a><a href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]].".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png"  title="contraloria"></a><a href="<?php echo "archivos/FORMATO_6_Ejecucion_Presupuestal_de_Ingresos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a></td>
+  				<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a> <a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a> <a href="presu-ejecucionpresupuestal.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a><a href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]].".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png"  title="contraloria"></a><a href="<?php echo "archivos/FORMATO_6_Ejecucion_Presupuestal_de_Ingresos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/sia.png"  title="csv" width="32px" height="32px"></a></td>
           	</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -540,7 +540,6 @@
 			$sqlRep="SELECT * FROM meci_reportepersonalizado WHERE sist_cod='90' ORDER BY id_reporte";
 			$resRep=mysql_query($sqlRep,$linkbd);
 			$rowRep =mysql_fetch_row($resRep);
-			$nombreReporte = $rowRep[4];
 			$sqlReporte = $rowRep[5];
 
 			$namearch="archivos/FORMATO_6_Ejecucion_Presupuestal_de_Ingresos.csv";

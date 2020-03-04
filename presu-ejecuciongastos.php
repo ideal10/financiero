@@ -203,7 +203,7 @@
 			<tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("presu");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="excel" onClick="excell()" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='presu-ejecucionpresupuestal.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="excel" onClick="excell()" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='presu-ejecucionpresupuestal.php'" class="mgbt"><a href="<?php echo "archivos/FORMATO_7_Ejecucion_Presupuestal_de_Gastos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/sia.png"  title="csv" width="32px" height="32px"></a></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -484,6 +484,13 @@
 					{ 
 						buscaCuentasHijo($cuentaPadre[$i]);
 					}
+					$sqlRep="SELECT * FROM meci_reportepersonalizado WHERE sist_cod='91' ORDER BY id_reporte";
+					$resRep=mysql_query($sqlRep,$linkbd);
+					$rowRep =mysql_fetch_row($resRep);
+					$sqlReporte = $rowRep[5];
+					
+					$namearch="archivos/FORMATO_7_Ejecucion_Presupuestal_de_Gastos.csv";
+					$Descriptor1 = fopen($namearch,"w+"); 
 					$totPresuInicial=0;
 					foreach ($cuentas as $key => $value) 
 					{
@@ -584,6 +591,12 @@
 						echo "<input type='hidden' name='tipo[]' id='tipo[]' value='".$tipo."' />";
 						echo "<input type='hidden' name='saldos[]' id='saldos[]' value='".$saldo."' />";
 					}
+					$result=mysql_query($sqlReporte,$linkbd);
+					while ($row =mysql_fetch_assoc($result)) 
+					{
+						fputs($Descriptor1,$row['Codigo'].",".$row['Descripcion'].",".$row['FuenteDeRecursos'].",".$row['ApropiacionInicial'].",".$row['Adiciones'].",".$row['Reduciones'].",".$row['Creditos'].",".$row['Contracreditos'].",".$row['ApropiacionDefinitiva'].",".$row['Compromisos'].",".$row['SaldoPorComprometer'].",".$row['Obligaciones'].",".$row['CompromisosPorEjecutar'].",".$row['Pagos'].",".$row['ObligacionesPorPagar']."\r\n");
+					}
+					fclose($Descriptor1);
 					echo "</tbody></table>
 					</div>";
 					echo "
