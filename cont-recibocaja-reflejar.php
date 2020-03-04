@@ -3,7 +3,7 @@
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota"); 
@@ -519,11 +519,17 @@
 	    	<input type="hidden" value="0" name="agregadet">
      		<div class="subpantalla" style="height:40.2%; width:99.6%; overflow-x:hidden;">
       			<?php 
-	      			function obtenerTipoPredio($catastral){
+	      			function obtenerTipoPredio($catastral)
+					{
 						$tipo="";
-						$digitos=substr($catastral,5,2);
+						$linkbd=conectar_bd();
+						$sqlr="SELECT tipopredio FROM tesopredios WHERE cedulacatastral='$catastral'";
+						$res=mysql_query($sqlr,$linkbd);
+						$r=mysql_fetch_row($res);
+						$tipo=$r[0];
+						/*$digitos=substr($catastral,5,2);echo $digitos;
 						if($digitos=="00"){$tipo="rural";}
-						else {$tipo="urbano";}
+						else {$tipo="urbano";}*/
 						return $tipo;
 					} 
  					if($_POST[oculto] && $_POST[encontro]=='1')

@@ -88,8 +88,8 @@
 			}
 			function funcionmensaje()
 			{
-				//var numdocar=document.getElementById('idcomp').value;
-				//document.location.href = "teso-recibocajaver.php?idrecibo="+numdocar;
+				var numdocar=document.getElementById('idcomp').value;
+				document.location.href = "teso-recibocajaver.php?idrecibo="+numdocar;
 			}
 			function respuestaconsulta(estado,pregunta)
 			{
@@ -2393,20 +2393,20 @@
 								while($r=mysql_fetch_row($res)){$numerorecaudos=$r[0];}
 								if($numerorecaudos>=0)
 								{
-									if($_POST[modorec]=='caja')
+									if($_POST['modorec']=='caja')
 									{
-										$cuentacb=$_POST[cuentacaja];
-										$cajas=$_POST[cuentacaja];
+										$cuentacb=$_POST['cuentacaja'];
+										$cajas=$_POST['cuentacaja'];
 										$cbancos="";
 									}
-									if($_POST[modorec]=='banco')
+									if($_POST['modorec']=='banco')
 									{
-										$cuentacb=$_POST[banco];
+										$cuentacb=$_POST['banco'];
 										$cajas="";
-										$cbancos=$_POST[banco];
+										$cbancos=$_POST['banco'];
 									}
-	 								$user=$_SESSION['nickusu'];
-     								$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo, descripcion,usuario) values(0,'$fechaf','$vigusu',$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]', 'S','$_POST[tiporec]','$_POST[concepto]','$user')";	
+									$user=$_SESSION['nickusu'];
+									$sqlr="insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor, estado,tipo, descripcion,usuario) values(0,'$fechaf','$vigusu',$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]', 'S','$_POST[tiporec]','$_POST[concepto]','$user')";	
 									if (!mysql_query($sqlr,$linkbd))
 									{
 	 									echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>Ocurri� el siguiente problema:<br><pre></pre></center></td></tr></table>";
