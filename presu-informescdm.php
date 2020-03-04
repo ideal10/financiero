@@ -1,8 +1,9 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	require"validaciones.inc";
+	ini_set('max_execution_time',3600);
+	require "comun.inc";
+	require "funciones.inc";
+	require "validaciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -254,7 +255,7 @@ $iter2='zebra2';
 		$namearch2="archivos/".$informes[$_POST[reporte]].".txt";
 		$Descriptor2 = fopen($namearch2,"w+"); 	
 		$Descriptor1 = fopen($namearch,"w+"); 
-		fputs($Descriptor1,"(N) RP;(C) Rubro;(F)Fecha;(D)Valor;(N)Numero De Cdp;(C)Nº Contrato;(C)Objeto;(C) Contratista;(C) Nit Tercero\r\n");
+		fputs($Descriptor1,"(N) RP;(C) Rubro;(F)Fecha;(D)Valor;(N)Numero De Cdp;(C)Nï¿½ Contrato;(C)Objeto;(C) Contratista;(C) Nit Tercero\r\n");
 		fputs($Descriptor2,"S\t".$_POST[codent]."\t".$_POST[periodo]."\t".$vigusu."\tREGISTROS_PRESUPUESTALES\r\n");
 		if ($vigusu!="")
 		$crit1=" and pptorp.vigencia ='$vigusu' ";
@@ -270,7 +271,7 @@ $iter2='zebra2';
 		$sqlr="select *from pptorp inner join pptorp_detalle 
 		where pptorp.estado<>'N' and pptorp.estado!='R' and pptorp_detalle.estado!='R' and  pptorp.estado!=''".$crit1.$crit2.$crit3." 
 		and pptorp.consvigencia=pptorp_detalle.consvigencia and pptorp.vigencia=".$vigusu." and pptorp_detalle.vigencia=".$vigusu." order by pptorp.consvigencia";
-		//echo $sqlr;
+		echo $sqlr;
 		$resp = mysql_query($sqlr,$linkbd);
 		$ntr = mysql_num_rows($resp);
 		$con=1;
@@ -325,8 +326,6 @@ $iter2='zebra2';
 	$namearch="archivos/FORMATO_F06-IngresosCDM.csv";
 	$_POST[nombrearchivo]=$namearch;
 	$Descriptor1 = fopen($namearch,"w+");
-	fputs($Descriptor1,"(C) Cuenta; Nombre;  PRES INI ;  ADICIONES  ;  REDUCCIONES  ;  PRES DEF  ;  INGRESOS \r\n");
-	
 	
 	if ($_POST[fecha]!="" and $_POST[fecha2]!="" )
 	{	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
@@ -349,160 +348,232 @@ $iter2='zebra2';
 			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
 			$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
-
+			$vigenciaTr = $fecha[3];
+			$iter="zebra1";
+			$iter2="zebra2";
+			echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
+			echo "<tr><td class='titulos2'>Cuenta</td><td class='titulos2'>Nombre</td><td class='titulos2'>Fuente</td><td class='titulos2'>PRES INI</td><td class='titulos2'>ADICIONES</td><td class='titulos2'>REDUCCIONES</td><td class='titulos2'>PRES DEF</td><td class='titulos2'>INGRESOS</td><td class='titulos2'>%</td></tr>";
 			$linkbd=conectar_bd();
 			if($_POST[vereg]==2)
 				$cond=" AND pptocuentas.regalias='S'";
 			else
 				$cond="";
-			$sqlr2="Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf, dominios.tipo from pptocuentas, dominios where dominios.descripcion_valor=pptocuentas.clasificacion AND dominios.nombre_dominio='CLASIFICACION_RUBROS' AND (dominios.tipo='I') and (pptocuentas.vigencia='".$vigusu."' or  pptocuentas.vigenciaf='".$vigusu."') $cond ORDER BY pptocuentas.cuenta ASC ";
-			//echo "$sqlr2";
-			$pctas=array();
-			$tpctas=array();
-			$pctasvig1=array();
-			$pctasvig2=array();	
+			$sqlr2="Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf from pptocuentas where (pptocuentas.vigencia='".$vigenciaTr."' or  pptocuentas.vigenciaf='".$vigenciaTr."') AND (pptocuentas.clasificacion='ingresos' or pptocuentas.clasificacion='reservas-ingresos') $cond ORDER BY pptocuentas.cuenta ASC ";
+			$cuentaPadre=Array();
 			$rescta=mysql_query($sqlr2,$linkbd);
 			while ($row =mysql_fetch_row($rescta)) 
 			{
-				$pctas[]=$row[0];
-				$tpctas[$row[0]]=$row[1];
-				$pctasvig1[$row[0]]=$row[2];
-				$pctasvig2[$row[0]]=$row[3];
-				// 	echo "<br>$row[0]:".$tpctas[$row[0]];
-			}	
-			mysql_free_result($rescta);
-			//echo "tc:".count($pctas);
-			$iter="zebra1";
-			$iter2="zebra2";
-			echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
-			echo "<tr><td class='titulos2'>Cuenta</td><td class='titulos2'>Nombre</td><td class='titulos2'>Fuente</td><td class='titulos2'>PRES INI</td><td class='titulos2'>ADICIONES</td><td class='titulos2'>REDUCCIONES</td><td class='titulos2'>PRES DEF</td><td class='titulos2'>INGRESOS</td><td class='titulos2'>%</td></tr>";
-			for($x=0;$x<count($pctas);$x++) 
-			{		
 				//$nc=buscacuentap($_POST[cuenta]);
 				$pdef=0;
 				$vitot=0;
 				$todos=0;	 	 
-				$tama=strlen($pctas[$x]);
-				$ctaniv=substr($pctas[$x],0,$tama);
+				
 				// echo "<br>".$ctaniv; 
-				$nt=existecuentain($ctaniv);	
+				$nt=existecuentain($row[0]);	
 				//$vitot=$vi+$vit+$viret+$vissf+$notas+$visinrec;
 				//$vporcentaje=round(($vitot/$pdef)*100,2);
 				$negrilla="style='font-weight:bold'";	  
 				$tcta="0"; 
-		   
-				//****ppto inicial
-				$sqlr3="SELECT DISTINCT
-				SUBSTR(pptocomprobante_det.cuenta,1,$tama),
-				sum(pptocomprobante_det.valdebito),
-				sum(pptocomprobante_det.valcredito)
-				FROM pptocomprobante_det, pptocomprobante_cab
-				WHERE pptocomprobante_cab.tipo_comp = pptocomprobante_det.tipo_comp
-				AND pptocomprobante_det.numerotipo = pptocomprobante_cab.numerotipo
-				AND pptocomprobante_cab.estado = 1
-				AND (   pptocomprobante_det.valdebito > 0
-				OR pptocomprobante_det.valcredito > 0)			   
-				AND
-				(pptocomprobante_cab.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_cab.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				and(pptocomprobante_det.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_det.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
-				AND pptocomprobante_det.tipo_comp = 1 
-				AND pptocomprobante_cab.tipo_comp = 1 		  
-				AND SUBSTR(pptocomprobante_det.cuenta,1,$tama) = '".$pctas[$x]."' 
-				GROUP BY SUBSTR(pptocomprobante_det.cuenta,1,$tama)
-				ORDER BY pptocomprobante_det.cuenta";
-				//     echo "<br>".$sqlr3;
-				$res=mysql_query($sqlr3,$linkbd);
-				$row =mysql_fetch_row($res);
-				$pi=$row[1];
-				$pdef+=$pi;
-				//*** adiciones ***
-				$sqlr3="SELECT DISTINCT
-				SUBSTR(pptocomprobante_det.cuenta,1,$tama),
-				sum(pptocomprobante_det.valdebito),
-				sum(pptocomprobante_det.valcredito)
-				FROM pptocomprobante_det, pptocomprobante_cab
-				WHERE pptocomprobante_cab.tipo_comp = pptocomprobante_det.tipo_comp
-				AND pptocomprobante_det.numerotipo = pptocomprobante_cab.numerotipo
-				AND pptocomprobante_cab.estado = 1
-				AND (   pptocomprobante_det.valdebito > 0
-				   OR pptocomprobante_det.valcredito > 0)			   
-				AND(pptocomprobante_cab.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_cab.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND(pptocomprobante_det.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_det.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND pptocomprobante_det.VIGENCIA=pptocomprobante_cab.VIGENCIA  AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
-				AND pptocomprobante_cab.tipo_comp = 2 
-				AND pptocomprobante_cab.tipo_comp = 2 
-				AND SUBSTR(pptocomprobante_det.cuenta,1,$tama) = '".$pctas[$x]."' 
-				GROUP BY SUBSTR(pptocomprobante_det.cuenta,1,$tama)
-				ORDER BY pptocomprobante_det.cuenta";
-				$res=mysql_query($sqlr3,$linkbd);
-				$row =mysql_fetch_row($res);
-				$pad=$row[1];	   
-				$pdef+=$pad;	   
-				//  echo "<br>".$sqlr3;
-				//*** reducciones ***
-				$sqlr3="SELECT DISTINCT
-				SUBSTR(pptocomprobante_det.cuenta,1,$tama),
-				sum(pptocomprobante_det.valdebito),
-				sum(pptocomprobante_det.valcredito)
-				FROM pptocomprobante_det, pptocomprobante_cab
-				WHERE pptocomprobante_cab.tipo_comp = pptocomprobante_det.tipo_comp
-				AND pptocomprobante_det.numerotipo = pptocomprobante_cab.numerotipo
-				AND pptocomprobante_cab.estado = 1
-				AND (   pptocomprobante_det.valdebito > 0
-				   OR pptocomprobante_det.valcredito > 0)			   
-				AND(pptocomprobante_cab.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_cab.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND(pptocomprobante_det.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_det.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND pptocomprobante_det.VIGENCIA=pptocomprobante_cab.VIGENCIA  AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
-				AND pptocomprobante_cab.tipo_comp = 3 
-				AND pptocomprobante_cab.tipo_comp = 3 
-				AND SUBSTR(pptocomprobante_det.cuenta,1,$tama) = '".$pctas[$x]."' 
-				GROUP BY SUBSTR(pptocomprobante_det.cuenta,1,$tama)
-				ORDER BY pptocomprobante_det.cuenta";
-				$res=mysql_query($sqlr3,$linkbd);
-				$row =mysql_fetch_row($res);
-				$pred=$row[2];	   
-				$pdef-=$pred;	 
-		   //**** PRUEBA TODOS LOS INGRESOS
-			//*** todos los ingresos ***
-				$sqlr3="SELECT DISTINCT
-				SUBSTR(pptocomprobante_det.cuenta,1,$tama),
-				sum(pptocomprobante_det.valdebito),
-				sum(pptocomprobante_det.valcredito)
-				FROM pptocomprobante_det, pptocomprobante_cab, pptotipo_comprobante
-				WHERE pptocomprobante_cab.tipo_comp = pptocomprobante_det.tipo_comp
-				AND pptocomprobante_det.numerotipo = pptocomprobante_cab.numerotipo
-				AND pptocomprobante_cab.estado = 1
-				AND (   pptocomprobante_det.valdebito > 0
-				   OR pptocomprobante_det.valcredito > 0)			   
-				AND(pptocomprobante_cab.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_cab.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND(pptocomprobante_det.VIGENCIA=".$pctasvig1[$pctas[$x]]." or pptocomprobante_det.VIGENCIA=".$pctasvig2[$pctas[$x]].")
-				AND pptocomprobante_det.VIGENCIA=pptocomprobante_cab.VIGENCIA  AND pptocomprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2'
-				AND pptocomprobante_cab.tipo_comp = pptotipo_comprobante.codigo 
-				AND (pptotipo_comprobante.tipo = 'I' or pptotipo_comprobante.tipo = 'D')		   
-				AND SUBSTR(pptocomprobante_det.cuenta,1,$tama) = '".$pctas[$x]."' 
-				GROUP BY SUBSTR(pptocomprobante_det.cuenta,1,$tama)
-				ORDER BY pptocomprobante_det.cuenta";
-				$res=mysql_query($sqlr3,$linkbd);
-				$row =mysql_fetch_row($res);
-				$vitot=$row[1];	
-				//**
-				$vporcentaje=($vitot/$pdef)*100;
-				if($tpctas[$ctaniv]=='Auxiliar')
-				{		  
-					$negrilla=" ";
-					$tcta="1"; 
-					$sumapcr+=$pcr;
-					$sumapccr+=$pccr;
-					$sumapred+=$pred;
-					$sumapad+=$pad;
-					$sumapi+=$pi;
-					$sumai+=$pdef;
-					$sumareca+=$vitot;	
-				//$vporcentaje=$vitot/$pdef;
-					$vporcentaje=round(($vitot/$pdef)*100,2);
+				if($row[1]=='Auxiliar' || $row[1]=='auxiliar')
+				{
+					$arregloCuenta=generaReporteIngresos($row[0],$row[2],$fechaf,$fechaf2);
+					$cuentas[$row[0]]["numCuenta"]=$row[0];
+					$cuentas[$row[0]]["nomCuenta"]=$nt;
+					$cuentas[$row[0]]["presuInicial"]=$arregloCuenta[0];
+					$cuentas[$row[0]]["adicion"]=$arregloCuenta[1];
+					$cuentas[$row[0]]["reduccion"]=$arregloCuenta[2];
+					$cuentas[$row[0]]["presuDefinitivo"]=$arregloCuenta[3];
+					$cuentas[$row[0]]["ingreso_tot"]=$arregloCuenta[6];
+					$cuentas[$row[0]]["porcentaje"]=round(($arregloCuenta[6]/$arregloCuenta[3])*100,2);
+					$cuentas[$row[0]]["tipo"]="Auxiliar";
+
+					/*$cuentas[$row[0]]["numCuenta"]=$row[0];
+					$cuentas[$row[0]]["nomCuenta"]=$row[1];
+					$cuentas[$row[0]]["disponibilidad"]=$arregloCuenta[8];
+					$cuentas[$row[0]]["presuInicial"]=$arregloCuenta[0];
+					$cuentas[$row[0]]["fuenCuenta"]=obtenerFuente($row[3],$row[4]);
+					$cuentas[$row[0]]["adicion"]=$arregloCuenta[1];
+					$cuentas[$row[0]]["reduccion"]=$arregloCuenta[2];
+					$cuentas[$row[0]]["presuDefinitivo"]=$arregloCuenta[3];
+					$cuentas[$row[0]]["ingreso_ant"]=$arregloCuenta[4];
+					$cuentas[$row[0]]["ingreso_mes"]=$arregloCuenta[5];
+					$cuentas[$row[0]]["ingreso_tot"]=$arregloCuenta[6];
+					$cuentas[$row[0]]["superavit"]=$arregloCuenta[7];
+					$cuentas[$row[0]]["saldo_ing"]=$arregloCuenta[3]-$arregloCuenta[6];
+					$cuentas[$row[0]]["porcentaje"]=round(($arregloCuenta[6]/$arregloCuenta[3])*100,2);
+					$cuentas[$row[0]]["tipo"]="Auxiliar";*/
+	
 				}
-				$fte=buscafuenteppto($ctaniv,$vigusu);
+				else
+				{
+					$cuentas[$row[0]]["numCuenta"]=$row[0];
+					$cuentas[$row[0]]["nomCuenta"]=$nt;
+					$cuentas[$row[0]]["presuInicial"]=0;
+					$cuentas[$row[0]]["adicion"]=0;
+					$cuentas[$row[0]]["reduccion"]=0;
+					$cuentas[$row[0]]["presuDefinitivo"]=0;
+					$cuentas[$row[0]]["ingreso_tot"]=0;
+					$cuentas[$row[0]]["porcentaje"]=0;
+					$cuentas[$row[0]]["tipo"]="Mayor";
+					$cuentaPadre[]=$row[0];
+					/*
+					$cuentas[$row[0]]["numCuenta"]=$row[0];
+					$cuentas[$row[0]]["nomCuenta"]=$row[1];
+					$cuentas[$row[0]]["presuInicial"]=0;
+					$cuentas[$row[0]]["disponibilidad"]=0;
+					$cuentas[$row[0]]["fuenCuenta"]=obtenerFuente($row[3],$row[4]);
+					$cuentas[$row[0]]["adicion"]=0;
+					$cuentas[$row[0]]["reduccion"]=0;
+					$cuentas[$row[0]]["presuDefinitivo"]=0;
+					$cuentas[$row[0]]["ingreso_ant"]=0;
+					$cuentas[$row[0]]["ingreso_mes"]=0;
+					$cuentas[$row[0]]["ingreso_tot"]=0;
+					$cuentas[$row[0]]["superavit"]=0;
+					$cuentas[$row[0]]["saldo_ing"]=0;
+					$cuentas[$row[0]]["porcentaje"]=0;
+					$cuentas[$row[0]]["tipo"]="Mayor";
+					$cuentaPadre[]=$row[0];*/
+				}
+				//****ppto inicial
+				//$cuentas = generaReporteIngresos($pctas[$x],$pctasvig1[$pctas[$x]],$fechaf,$fechaf2);
+				//var_dump($cuentas);
+				
+			}
+			
+			function buscaCuentasHijo($cuenta)
+			{
+				global $cuentas,$linkbd,$vigenciaTr,$f1,$f2,$cuentaPadre;
+				$arreglo=Array('0','1','2','3','4','5','6','7','8','9');
+				$numcuenta=strlen($cuenta);
+				$cuentaPunto = strpos($cuenta,'.');
+				$cuentaGuion = strpos($cuenta,'-');
+	
+				if($cuenta=="01-TI.A.1.2.1"){$cuenta=$cuenta."-";}
+				if(($numcuenta==1 || $numcuenta==2) && !is_numeric($cuenta)){
+					$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '%$cuenta%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND vigencia=$vigenciaTr AND (tipo='Auxiliar' OR tipo='auxiliar')";
+				}else{
+					if($cuentaPunto==1 && $cuentaGuion==false)
+					{
+						$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta.%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND vigencia=$vigenciaTr AND (tipo='Auxiliar' OR tipo='auxiliar')";
+					}
+					else
+					{
+						$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND vigencia=$vigenciaTr AND (tipo='Auxiliar' OR tipo='auxiliar')";
+					}
+				}
+				$result=mysql_query($sql,$linkbd);
+				$acumpptoini=0.0;
+				$acumadic=0.0;
+				$acumredu=0.0;
+				$acumpptodef=0.0;
+				$acumingreso_tot=0.0;
+				$acumporcentaje=0.0;
+				while($row = mysql_fetch_array($result)){
+					$acumpptoini+=$cuentas[$row[0]]["presuInicial"];
+					$acumadic+=$cuentas[$row[0]]["adicion"];
+					$acumredu+=$cuentas[$row[0]]["reduccion"];
+					$acumpptodef+=$cuentas[$row[0]]["presuDefinitivo"];
+					$acumingreso_tot+=$cuentas[$row[0]]["ingreso_tot"];
+					$acumporcentaje+=$cuentas[$row[0]]["porcentaje"];
+				}
+				$cuentas[$cuenta]["presuInicial"]=$acumpptoini;
+				$cuentas[$cuenta]["adicion"]=$acumadic;
+				$cuentas[$cuenta]["reduccion"]=$acumredu;
+				$cuentas[$cuenta]["presuDefinitivo"]=$acumpptodef;
+				$cuentas[$cuenta]["ingreso_tot"]=$acumingreso_tot;
+				$cuentas[$cuenta]["porcentaje"]=$acumporcentaje;
+			}
+			$contCuentaPadre = sizeof($cuentaPadre);
+			for ($i=0; $i < $contCuentaPadre; $i++) 
+			{
+				buscaCuentasHijo($cuentaPadre[$i]);
+			}
+			
+			$totPresuInicial=0;
+	   		$totAdiciones=0;
+	   		$totReducciones=0;
+	   		$totPresuDefinitivo=0;
+	   		$totIngresos_tot=0;
+	   		$totSaldo=0;
+			$totPorcentaje=0;
+			foreach ($cuentas as $key => $value) 
+			{
+				$numeroCuenta=$cuentas[$key]['numCuenta'];
+				$nombreCuenta=$cuentas[$key]['nomCuenta'];
+				$presupuestoInicial=$cuentas[$key]['presuInicial'];
+				$adicion=$cuentas[$key]['adicion'];
+				$reduccion=$cuentas[$key]['reduccion'];
+				$presupuestoDefinitivo=$cuentas[$key]['presuDefinitivo'];
+				$ingresos_tot=$cuentas[$key]['ingreso_tot'];
+				$porcentaje=$cuentas[$key]['porcentaje'];
+				$tipo=$cuentas[$key]['tipo'];
+				$saldo=0;
+				$style='';
+				if($saldo<0){
+					$style='background: yellow';
+				}
+				//fputs($Descriptor2,"D\t".$numeroCuenta."\t".$_POST[periodo]."\t".$vigusu."\tPROGRAMACIONDEINGRESOS\r\n");
+				$nombreCuentaff=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nombreCuenta);
+				if(!empty($numeroCuenta))//----bloque nuevo 17/01/2016
+				{  
+					if($tipo=='Auxiliar' || $tipo=='auxiliar')
+					{
+						$totPresuInicial+=$cuentas[$key]['presuInicial'];
+						$totAdiciones+=$cuentas[$key]['adicion'];
+						$totReducciones+=$cuentas[$key]['reduccion'];
+						$totPresuDefinitivo+=$cuentas[$key]['presuDefinitivo'];
+						$totIngresos_tot+=$cuentas[$key]['ingreso_tot'];
+						$totPorcentaje+=$cuentas[$key]['porcentaje'];
+						echo "<tr style='font-size:9px; text-rendering: optimizeLegibility;$style' class='$iter' ondblclick='direccionaCuentaGastos(this)'>";
+						
+						echo "
+						<td id='1' style='width: 5%'>$numeroCuenta</td>
+						<td id='2' style='width: 15%'>$nombreCuentaff</td>
+						<td id='2' style='width: 15%'></td>
+						<td id='3' style='width: 5.5%'>".number_format($presupuestoInicial,2,",",".")."</td>
+						<td id='4' style='width: 4.5%'>".number_format($adicion,2,",",".")."</td>
+						<td id='5' style='width: 4.5%'>".number_format($reduccion,2,",",".")."</td>
+						<td id='6' style='width: 5%'>".number_format($presupuestoDefinitivo,2,",",".")."</td>
+						<td id='10' style='width: 4.5%'>".number_format($ingresos_tot,2,",",".")."</td>
+						<td id='12' style='width: 4.5%'>".$porcentaje."%</td>";
+						$vporcentaje = $porcentaje;
+						echo "</tr>";
+						$sumapi = $sumapi + $presupuestoInicial;
+						$sumapad = $sumapad + $adicion;
+						$sumapred = $sumapred + $reduccion;
+						$sumai = $sumai + $presupuestoDefinitivo;
+						$sumareca = $sumareca + $ingresos_tot;
+					}
+					else
+					{
+						echo "<tr style='font-weight:bold; font-size:9px; text-rendering: optimizeLegibility' class='$iter'>";
+						
+						echo "
+						<td id='1' style='width: 5%'>$numeroCuenta</td>
+						<td id='2' style='width: 15%'>$nombreCuentaff</td>
+						<td id='2' style='width: 15%'></td>
+						<td id='3' style='width: 5.5%'>".number_format($presupuestoInicial,2,",",".")."</td>
+						<td id='4' style='width: 4.5%'>".number_format($adicion,2,",",".")."</td>
+						<td id='5' style='width: 4.5%'>".number_format($reduccion,2,",",".")."</td>
+						<td id='6' style='width: 5%'>".number_format($presupuestoDefinitivo,2,",",".")."</td>
+						<td id='10' style='width: 4.5%'>".number_format($ingresos_tot,2,",",".")."</td>
+						<td id='12' style='width: 4.5%'>".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2)."%</td>";
+						$vporcentaje = ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2);
+						echo "</tr>";
+					}
+					$nombreCuentaffcsv = str_replace(',',' ',$nombreCuentaff);
+					fputs($Descriptor1,$numeroCuenta.",".strtoupper($nombreCuentaffcsv).",".number_format($presupuestoInicial,0,'.','').",".number_format($adicion,0,'.','').",".number_format($reduccion,0,'.','').",".number_format($presupuestoDefinitivo,0,'.','').",".number_format($ingresos_tot,0,'.','').",".number_format($vporcentaje,2,".","")."\r\n");
+					//fputs($Descriptor2,"D\t".$numeroCuenta."\t".$nombreCuenta."\t".$fuenteCuenta."\t".number_format($presupuestoInicial,2,",",".")."\t".number_format($adicion,2,",",".")."\t".number_format($reduccion,2,",",".")."\t".number_format($presupuestoDefinitivo,2,",",".")."\t".number_format($superavit,2,",",".")."\t".number_format($ingresos_ant,2,",",".")."\t".number_format($ingresos_mes,2,",",".")."\t".number_format($ingresos_tot,2,",",".")."\t".number_format($saldo_ing,2,",",".")."\t".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2)."\r\n");
+					
+					$aux=$iter;
+					$iter=$iter2;
+					$iter2=$aux;
+				}  //----bloque nuevo 17/01/2016
+		
+			}
+			
+
+			/*
 				echo "<tr class='$iter' style='font-size:9px;'>
 					<td  $negrilla><input type='hidden' name='tcodcuenta[]' value='$tcta'><input type='hidden' name='codcuenta[]' value='$ctaniv'>".$ctaniv."</td>
 					<td  $negrilla><input type='hidden' name='nomcuenta[]' value='$nt'>".strtoupper($nt)."</td>
@@ -517,9 +588,9 @@ $iter2='zebra2';
 				$aux=$iter;
 				$iter=$iter2;
 				$iter2=$aux;
+			*/	
 				
-				fputs($Descriptor1,$ctaniv.";".strtoupper($nt).";".number_format($pi).";".number_format($pad,0,'','').";".number_format($pred,0,'','').";".number_format($pdef).";".number_format($vitot).";".number_format($vporcentaje,2,".","")."%\r\n");
-			}//fin for
+			//fin for
    
 			$vportot=round(($sumareca/$sumai)*100,2);
 		echo "<tr><td ></td><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>".number_format($sumapi,2)."</td><td class='saludo3' align='right'>".number_format($sumapad,2)."</td><td class='saludo3' align='right'>".number_format($sumapred,2)."</td><td class='saludo3' align='right'>".number_format($sumai,2)."</td><td class='saludo3' align='right'>".number_format($sumareca,2)."</td><td class='saludo3' align='right'>".number_format($vportot,2)."%</td></tr>";
@@ -765,61 +836,93 @@ $iter2='zebra2';
    fclose($Descriptor1);
 	
 	break;
-	
+	case 5:  //****** F17B - Mes a Rendir CDM (ESTAMPILLAS PRO CULTURA)
+		if ($_POST[fecha]!="" and $_POST[fecha2]!="")
+		{
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+			$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+		}
+
+		$namearch="archivos/".$_SESSION[usuario]."informecdm_".$informes[$_POST[reporte]].".csv";
+		$_POST[nombrearchivo]=$namearch;
+		$Descriptor1 = fopen($namearch,"w+"); 
+
+		?>
+   	 	<table class="inicio">
+			<tr>
+				<td class="saludo1">Retenciones e Ingresos:</td>
+			</tr>
+		</table>
+		<table class="inicio" >
+        	<tr>
+				<td class="titulos">Mes</td>
+				<td class="titulos">Pago</td>
+				<td class="titulos">Fecha Pago</td>
+				<td class="titulos">Retenciones / Ingresos</td>
+				<td class="titulos">Contabilidad</td>
+				<td class="titulos">Valor</td>
+			</tr>   
+		<?php
+	break;	
 	case 6://****** F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)
-	if ($_POST[fecha]!="" and $_POST[fecha2]!="" )
-	{	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
-	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
-	}	
-	$namearch="archivos/".$_SESSION[usuario]."informecdm_".$informes[$_POST[reporte]].".csv";
-	$_POST[nombrearchivo]=$namearch;
-	$Descriptor1 = fopen($namearch,"w+"); 
-	fputs($Descriptor1,"(C) Mes A Rendir;(D) Saldo Anterior;(D) Valor Retenido;(F) Fecha De Pago;(C) Nº Recibo;(D) Valor Pagado;(D) Saldo Siguiente\r\n");
-	?>
-    <table class="inicio">
-	 <tr> <td class="saludo1">Retenciones e Ingresos:</td>
-		<td colspan="2">
-		<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)">
-		<option value="">Seleccione ...</option>
-	<?php
-	//PARA LA PARTE CONTABLE SE TOMA DEL DETALLE DE LA PARAMETRIZACION LAS CUENTAS QUE INICIAN EN 2**********************	
-	$linkbd=conectar_bd();
-	$sqlr="select *from tesoretenciones where estado='S' and terceros='1'";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)) 
-				    {
-					echo "<option value='R-$row[0]' ";
-					$i=$row[0];
+		if ($_POST[fecha]!="" and $_POST[fecha2]!="")
+		{
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+			$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+		}
+		$namearch="archivos/".$_SESSION[usuario]."informecdm_".$informes[$_POST[reporte]].".csv";
+		$_POST[nombrearchivo]=$namearch;
+		$Descriptor1 = fopen($namearch,"w+"); 
+		fputs($Descriptor1,"(C) Mes A Rendir;(D) Saldo Anterior;(D) Valor Retenido;(F) Fecha De Pago;(C) Nï¿½ Recibo;(D) Valor Pagado;(D) Saldo Siguiente\r\n");
+		?>
+   	 	<table class="inicio">
+	 		<tr> 
+				<td class="saludo1">Retenciones e Ingresos:</td>
+				<td colspan="2">
+					<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)">
+						<option value="">Seleccione ...</option>
+							<?php
+							//PARA LA PARTE CONTABLE SE TOMA DEL DETALLE DE LA PARAMETRIZACION LAS CUENTAS QUE INICIAN EN 2**********************	
+							$linkbd=conectar_bd();
+							$sqlr="select *from tesoretenciones where estado='S' and terceros='1'";
+							$res=mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($res)) 
+				    		{
+								echo "<option value='R-$row[0]' ";
+								$i=$row[0];
 		
-					 if('R-'.$i==$_POST[retencion])
-			 			{
-						 echo "SELECTED";
-						  $_POST[nretencion]='R - '.$row[1]." - ".$row[2];
-						 }
-					  echo ">R - ".$row[1]." - ".$row[2]."</option>";	 	 
-					}	 	
-	$sqlr="select *from tesoingresos where estado='S' and terceros='1'";
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)) 
-				    {
-					echo "<option value='I-$row[0]' ";
-					$i=$row[0];
+					 			if('R-'.$i==$_POST[retencion])
+			 					{
+						 			echo "SELECTED";
+						  			$_POST[nretencion]='R - '.$row[1]." - ".$row[2];
+						 		}
+					  			echo ">R - ".$row[1]." - ".$row[2]."</option>";	 	 
+							}	 	
+							$sqlr="select *from tesoingresos where estado='S' and terceros='1'";
+							$res=mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($res)) 
+				    		{
+								echo "<option value='I-$row[0]' ";
+								$i=$row[0];
 		
-					 if('I-'.$i==$_POST[retencion])
-			 			{
-						 echo "SELECTED";
-						  $_POST[nretencion]='I - '.$row[1]." - ".$row[2];
-						 }
-					  echo ">I - ".$row[1]." - ".$row[2]."</option>";	 	 
-					}	 	
+					 			if('I-'.$i==$_POST[retencion])
+			 					{
+						 			echo "SELECTED";
+						  			$_POST[nretencion]='I - '.$row[1]." - ".$row[2];
+						 		}
+					  			echo ">I - ".$row[1]." - ".$row[2]."</option>";	 	 
+							}	 	
 	?>
    </select>
 		</td> <td><input type="hidden" value="<?php echo $_POST[nretencion]?>" name="nretencion"><input type="hidden" value="1" name="oculto">
 		<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" ><input type="hidden" value="0" name="agregadetdes"></td></tr></table>
         <table class="inicio" style="overflow:scroll">
-       <?php 	
+	   <?php 	
+	   echo $_POST[retencion]."hola <br>";
 		if ($_POST[eliminad]!='')
 		 { 
 		 //echo "<TR><TD>ENTROS :".$_POST[elimina]."</TD></TR>";
@@ -1439,7 +1542,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" ><td $negrilla>$row[1]</td><t
 		 {
 		 $namearch="archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv";
 		 $Descriptor1 = fopen($namearch,"w+"); 
-		 fputs($Descriptor1,"(S) Código Contable; (C) Nombre De La Cuenta; (D) Saldo Anterior; (D) Débito; (D) Crédito;(D) Saldo Corriente; (D) Saldo No Corriente \r\n");
+		 fputs($Descriptor1,"(S) Cï¿½digo Contable; (C) Nombre De La Cuenta; (D) Saldo Anterior; (D) Dï¿½bito; (D) Crï¿½dito;(D) Saldo Corriente; (D) Saldo No Corriente \r\n");
 		for($x=0;$x<count($_POST[cuentac]);$x++)
 		 {	 
 		  $signo=cuenta_colocar_signo($_POST[cuentac][$x]);

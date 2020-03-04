@@ -2,6 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
+require ('funciones.inc');
 session_start();
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
@@ -154,7 +155,10 @@ $con=0;
 //while ($con<<count($_POST[balan]))
 
 $pdf->SetFillColor(245,245,245);
-
+if(!$_POST[codcatastral])
+{
+	$_POST[codcatastral] = buscarCodigoCatastralAbono($_POST[compcont]);
+}
 $pdf->Cell(156,4,'ACUERDO DE PAGO NUMERO '.$_POST[compcont]." - CODIGO CATASTRAL, ".$_POST[codcatastral],0,0,'L',1);//descrip
 $pdf->Cell(39,4,''.number_format($_POST[valorecaudo],2),0,0,'R',1);
     

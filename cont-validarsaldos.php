@@ -264,7 +264,7 @@
 					$linkbd=conectar_bd();
 					$tam=$niveles[$_POST['nivel']-1];
 					$crit1=" and left(cuenta,$tam)>='".$_POST['cuenta1']."' and left(cuenta,$tam)<='".$_POST['cuenta2']."'";
-					$sqlr2="select distinct cuenta,tipo from cuentas where estado ='S' and length(cuenta)='$tam' ".$crit1." group by cuenta,tipo order by cuenta ";
+					$sqlr2="select distinct cuenta,tipo from cuentasnicsp where estado ='S' and length(cuenta)='$tam' ".$crit1." group by cuenta,tipo order by cuenta ";
 					$rescta=mysql_query($sqlr2,$linkbd);
 					$i=0;
 					$pctas=array();
@@ -395,9 +395,9 @@
 					foreach($pctasb as $k => $valores )
 					{	
 							$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-							$nomc=existecuenta($pctasb[$k][0]);	 
-							if($nomc=="")
-							 $nomc=existecuentanicsp($pctasb[$k][0]);	
+							//$nomc=existecuenta($pctasb[$k][0]);	 
+							//if($nomc=="")
+							$nomc=existecuentanicsp($pctasb[$k][0]);	
 							$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.",".$pctasb[$k][4].")";
 							mysql_query($sqlr,$linkbd);
 							$i+=1;

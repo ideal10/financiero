@@ -44,6 +44,9 @@ CREATE TABLE `pptocuentas_his` (
 --
 ALTER TABLE `pptocuentas_his`
   ADD PRIMARY KEY (`id`);
+ALTER TABLE `pptocuentas_his`
+  CHANGE `id` `id` INT(11) NOT NULL AUTO_INCREMENT;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

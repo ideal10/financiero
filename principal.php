@@ -102,6 +102,9 @@
 		<title>:: FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<!-- Start of  Zendesk Widget script -->
+		<script id="ze-snippet" src="https://static.zdassets.com/ekr/snippet.js?key=b8b9a1b1-9a0e-4e76-bbf2-bd209c380d4e"></script>
+		<!-- End of  Zendesk Widget script -->
 		<style>
 			body
 			{
@@ -156,11 +159,7 @@
 		<table class="tablaprin">
 			<tr></tr>
 			<tr>
-				<td rowspan="2" margin-top="100px;" >
-					<table>
-						<img src="imagenes/fondo_3.png" align="texttop" style="width:100%; height:85%" >
-					</table>
-				</td>
+				<td rowspan="2" margin-top="100px;" style="padding-left: 7px;"><img src="imagenes/FONDO-1.png" align="texttop" style="width:100%; height:85%; opacity: 0.5;border-radius: 10px;"/></td>
 				<td>
 					<table>
 						<tr>

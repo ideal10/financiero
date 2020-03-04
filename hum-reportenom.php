@@ -200,23 +200,25 @@
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[16],0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[17],0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[18],0)."</td>
-								<input type='hidden' name='cont[]' value='".$con."'>
-								<input type='hidden' name='empleados[]' value='".$empleado."'>
-								<input type='hidden' name='dias[]' value='$diasla'>
-								<input type='hidden' name='basico[]' value='".$rowt[2]."'>
-								<input type='hidden' name='deveng[]' value='$devenfun'>
-								<input type='hidden' name='auxali[]' value='$pagosubali'>
-								<input type='hidden' name='auxtrans[]' value='".$rowt[7]."'>
-								<input type='hidden' name='horas_ex[]' value='".$rowt[8]."'>
-								<input type='hidden' name='totaldev[]' value='".$rowt[9]."'>
-								<input type='hidden' name='ibc[]' value='".$rowt[5]."'>
-								<input type='hidden' name='salud[]' value='".$rowt[10]."'>
-								<input type='hidden' name='pension[]' value='".$rowt[12]."'>
-								<input type='hidden' name='fsoli[]' value='".$rowt[14]."'>
-								<input type='hidden' name='retefuen[]' value='".$rowt[15]."'>
-								<input type='hidden' name='otrasded[]' value='".$rowt[16]."'>
-								<input type='hidden' name='totalded[]' value='".$rowt[17]."'>
-								<input type='hidden' name='netopag[]' value='$rowt[18]'>
+								<input type='hidden' name='cont[]' value='$con'/>
+								<input type='hidden' name='empleados[]' value='$empleado'/>
+								<input type='hidden' name='docempleados[]' value='$rowt[1]'/>
+								<input type='hidden' name='dias[]' value='$diasla'/>
+								<input type='hidden' name='diasn[]' value='$diasnov'/>
+								<input type='hidden' name='basico[]' value='".$rowt[2]."'/>
+								<input type='hidden' name='deveng[]' value='$devenfun'/>
+								<input type='hidden' name='auxali[]' value='$pagosubali'/>
+								<input type='hidden' name='auxtrans[]' value='".$rowt[7]."'/>
+								<input type='hidden' name='horas_ex[]' value='".$rowt[8]."'/>
+								<input type='hidden' name='totaldev[]' value='".$rowt[9]."'/>
+								<input type='hidden' name='ibc[]' value='".$rowt[5]."'/>
+								<input type='hidden' name='salud[]' value='".$rowt[10]."'/>
+								<input type='hidden' name='pension[]' value='".$rowt[12]."'/>
+								<input type='hidden' name='fsoli[]' value='".$rowt[14]."'/>
+								<input type='hidden' name='retefuen[]' value='".$rowt[15]."'/>
+								<input type='hidden' name='otrasded[]' value='".$rowt[16]."'/>
+								<input type='hidden' name='totalded[]' value='".$rowt[17]."'/>
+								<input type='hidden' name='netopag[]' value='$rowt[18]'/>
 							</tr>
 							";
 							$con+=1;

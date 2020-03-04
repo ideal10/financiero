@@ -37,7 +37,8 @@
 					sumvalorc = document.form2.sumvalorcuotas.value;
 				}
 				var totliquida = document.form2.totliquida.value;
-				if (sumvalorc!=totliquida) {
+				var redon = Math.round(sumvalorc.replace(',', '.'));
+				if (redon!=totliquida) {
 					despliegamodalm('visible','2','Debe coincidir el valor Total de las Cuotas con el Total de la Liquidacion');
 				}else{
 					for(x=0;x<vvigencias.length;x++){if(vvigencias.item(x).checked){banche=1;}}
@@ -225,7 +226,7 @@
 	  			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 				if(!$_POST[oculto])
 				{
-					$_POST[manual] = 1;
+					$_POST[manual] = 0;
 					$coloracti="#0F0";
 					$sqlr="SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='BASE_PREDIAL' ";
 					$res=mysql_query($sqlr,$linkbd);
@@ -233,6 +234,9 @@
 					$sqlr="SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='BASE_PREDIALAMB' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)){$_POST[basepredialamb]=$row[0];}
+					$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='DESCUENTO_CON_DEUDA' ";
+					$res=mysql_query($sqlr,$linkbd);
+					while ($row =mysql_fetch_row($res)){$_POST[descuentoConDeuda]=$row[0];}
 	 				$sqlr="SELECT valor_inicial,valor_final, tipo FROM dominios WHERE nombre_dominio='NORMA_PREDIAL' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)){$_POST[aplicapredial]=$row[0];}
@@ -243,6 +247,14 @@
 	 					$_POST[vigmaxdescint]=$row[0];
  	 					$_POST[porcdescint]=$row[1];
 	 					$_POST[aplicadescint]=$row[2];
+					}
+					$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND  tipo='S'";
+					$res=mysql_query($sqlr,$linkbd);
+					while ($row =mysql_fetch_row($res)) 
+					{
+						$_POST[cobroalumbrado]=$row[0];
+						$_POST[vcobroalumbrado]=$row[1];
+						$_POST[tcobroalumbrado]=$row[2];
 					}
 	 		 		$fec=date("d/m/Y");
 		 			$_POST[fecha]=$fec; 		
@@ -472,6 +484,10 @@
                                 <input type="hidden" name="vigmaxdescint" value="<?php echo  $_POST[vigmaxdescint] ?>"/>
                                 <input type="hidden" name="porcdescint" value="<?php echo  $_POST[porcdescint] ?>"/>
                                 <input type="hidden" name="aplicadescint" value="<?php echo  $_POST[aplicadescint] ?>"/>
+                                <input type="hidden" name="cobroalumbrado" value="<?php echo  $_POST[cobroalumbrado] ?>"/>
+                                <input type="hidden" name="vcobroalumbrado" value="<?php echo  $_POST[vcobroalumbrado] ?>"/>
+                                <input type="hidden" name="tcobroalumbrado" value="<?php echo  $_POST[tcobroalumbrado] ?>"/>
+                                <input type="hidden" name="descuentoConDeuda" value="<?php echo  $_POST[descuentoConDeuda] ?>"/>
                                 <input type="hidden" name="buscav" value="<?php echo $_POST[buscav]?>"/>
                                 
                                 <?php
@@ -615,7 +631,7 @@
 			</div>
 	  		<div class="subpantallac" style="width:99.4%;">
       			<table class="inicio">
-	   	   			<tr><td colspan="14" class="titulos">Periodos a Liquidar  </td></tr>                  
+	   	   			<tr><td colspan="15" class="titulos">Periodos a Liquidar  </td></tr>                  
 					<tr>
 		  				<td class="titulos2">Vigencia</td>
 		  				<td class="titulos2">Codigo Catastral</td>
@@ -627,6 +643,12 @@
                       	<td class="titulos2">Intereses</td>
                       	<td class="titulos2">Sobretasa Amb</td>
                       	<td class="titulos2">Intereses</td>
+						<?php 
+						if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+						{
+							echo "<td class='titulos2'>Alumbrado Publico</td>";
+						}
+						?>
                       	<td class="titulos2">Descuentos</td>
                       	<td class="titulos2">Valor Total</td>
           		  		<td class="titulos2">Dias Mora</td>
@@ -677,7 +699,8 @@
 						$rw=mysql_fetch_row($result);
 						$interespredial=$rw[0];
 						while($r=mysql_fetch_row($res))
-						{		
+						{	
+							$totalintereses=0;	
 							$banderapre++;
 							$otros=0; 
 							$sqlr2="select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='$r[0]' and codigocatastral='$r[1]' " ;
@@ -752,15 +775,19 @@
 			 				{
 								if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1) )
 				 				{
-				 					$diasd=0;
-									$totalintereses=0; 
-			  	 					$sidescuentos=0;
+									$pdescuento=$_POST[descuento]/100;
+									$diasd=0;
+									if($_POST[descuentoConDeuda]=='S')
+									{
+										$tdescuentos+=round(($predial)*$pdescuento,0);
+									}	
 				  				}
 				  				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o 
 				   				{
 									$fechaini=mktime(0,0,0,1,1,$r[0]);
 									$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 									$difecha=$fechafin-$fechaini;
+									$vigenciacobro=$fecha[3];
 									$diasd=$difecha/(24*60*60);
 									$diasd=floor($diasd);
 									$totalintereses=0; 
@@ -978,7 +1005,12 @@
 					 			}
 								
 							}
-							
+							//echo $_POST[tcobroalumbrado]."Hola";
+							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+							{
+								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
+					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
+							}
 							$otros+=$valoringresos;	
 							$ipredial = 0;
 							$totdiastri = 0;
@@ -1077,8 +1109,12 @@
 							<input type='hidden' name='dimpuesto1[]' value='".($valoringreso[0]+0)."'/>
 							<input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>
 							<input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
-							<input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>
-							<input type='hidden' name='ddescuentos[]' value='$tdescuentos'/>
+							<input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
+							if($valorAlumbrado>0)
+							{
+								echo "<input type='hidden' name='dvalorAlumbrado[]' value='$valorAlumbrado'/>";
+							}
+							echo "<input type='hidden' name='ddescuentos[]' value='$tdescuentos'/>
 							<input type='hidden' name='davaluos[]' value='".number_format($totalpagar,2)."'/>
 							<input type='hidden' name='dhavaluos[]' value='$totalpagar'/>
 							<input type='hidden' name='dias[]' value='$diasd'/>
@@ -1093,7 +1129,12 @@
 								<td style='text-align:right;'>$ ".number_format(($valoringreso[0]+0),2)."</td>
 								<td style='text-align:right;'>$ ".number_format(($intereses[0]+0),2)."</td>
 								<td style='text-align:right;'>$ ".number_format(($valoringreso[1]+0),2)."</td>
-								<td style='text-align:right;'>$ ".number_format(($intereses[1]+0),2)."</td>
+								<td style='text-align:right;'>$ ".number_format(($intereses[1]+0),2)."</td>";
+								if($valorAlumbrado>0)
+								{
+									echo "<td style='text-align:right;'>$ ".number_format($valorAlumbrado,2)."</td>";
+								}
+								echo "
 								<td style='text-align:right;'>$ ".number_format($tdescuentos,2)."</td>
 								<td style='text-align:right;'>$ ".number_format($totalpagar,2)."</td>
 								<td style='text-align:right;'>".number_format($diasd,0)."</td>
@@ -1117,7 +1158,7 @@
       		<table class="inicio">
      	 		<tr>
             		<td class="saludo1">Total Liquidacion:</td>
-                    <td><input type="text" id="totliquida2" name="totliquida2" value="<?php echo number_format(parse_number($_POST[totliquida2]),2)?>" size="12"  readonly><input type="hidden" id="totliquida" name="totliquida" value="<?php echo $_POST[totliquida]?>" size="12" readonly></td>
+                    <td><input type="text" id="totliquida2" name="totliquida2" value="<?php echo $_POST[totliquida2] ?>" size="12"  readonly><input type="hidden" id="totliquida" name="totliquida" value="<?php echo $_POST[totliquida]?>" size="12" readonly></td>
                     <td class="saludo1">Total Predial:</td>
                     <td><input type="hidden" name="intpredial" value="<?php echo $_POST[intpredial]?>"><input type="text" name="totpredial" value="<?php echo $_POST[totpredial]?>" size="9" readonly></td>
                     <td class="saludo1">Total Sobret Bomberil:</td>

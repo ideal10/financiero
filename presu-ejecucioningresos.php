@@ -192,7 +192,7 @@
             <tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
         	<tr><?php menu_desplegable("presu");?></tr>
         	<tr>
-  				<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a> <a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a> <a href="presu-ejecucionpresupuestal.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a><a href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]].".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png"  title="contraloria"></a></td>
+  				<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> <a href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar"/></a> <a href="#" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a> <a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a> <a href="presu-ejecucionpresupuestal.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a><a href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]].".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png"  title="contraloria"></a><a href="<?php echo "archivos/FORMATO_6_Ejecucion_Presupuestal_de_Ingresos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/sia.png"  title="csv" width="32px" height="32px"></a></td>
           	</tr>
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -458,12 +458,13 @@
 
 	
 	<?php
-		$_POST[vigencia]=$_SESSION[vigencia];
+		
 		//$vigencia=$_SESSION[vigencia];
 		$fech1=split("/",$_POST[fecha]);
 		$fech2=split("/",$_POST[fecha2]);
 		$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 		$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+		$_POST[vigencia]=$fech1[2];
 		$cuentaInicial='';
 		$cuentaFinal='';
 		$iter="zebra1";
@@ -534,8 +535,15 @@
 
 	   		for ($i=0; $i <sizeof($cuentaPadre) ; $i++) { 
 	   			buscaCuentasHijo($cuentaPadre[$i]);
-	   		}
-	
+			}
+
+			$sqlRep="SELECT * FROM meci_reportepersonalizado WHERE sist_cod='90' ORDER BY id_reporte";
+			$resRep=mysql_query($sqlRep,$linkbd);
+			$rowRep =mysql_fetch_row($resRep);
+			$sqlReporte = $rowRep[5];
+
+			$namearch="archivos/FORMATO_6_Ejecucion_Presupuestal_de_Ingresos.csv";
+			$Descriptor1 = fopen($namearch,"w+"); 
 	   		$totPresuInicial=0;
 	   		$totDispobilidad=0;
 	   		$totAdiciones=0;
@@ -665,8 +673,9 @@
 						echo "</tr>";
 					}
 					fputs($Descriptor2,"D\t".$numeroCuenta."\t".$nombreCuenta."\t".$fuenteCuenta."\t".number_format($presupuestoInicial,2,",",".")."\t".number_format($adicion,2,",",".")."\t".number_format($reduccion,2,",",".")."\t".number_format($presupuestoDefinitivo,2,",",".")."\t".number_format($superavit,2,",",".")."\t".number_format($ingresos_ant,2,",",".")."\t".number_format($ingresos_mes,2,",",".")."\t".number_format($ingresos_tot,2,",",".")."\t".number_format($saldo_ing,2,",",".")."\t".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2)."\r\n");
-					$inserta="INSERT INTO pptoejecucionpresu_ingresos(cuenta,pptoinicial,adicion,reduccion,pptodefinitivo,supavit,rec_ant, rec_consul,rec_tot,saldo,porc_ejec,unidad,vigencia) VALUES ('$numeroCuenta',$presupuestoInicial,$adicion,$reduccion, $presupuestoDefinitivo, $superavit,$ingresos_ant,$ingresos_mes,$ingresos_tot,$saldo_ing,".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2).",'central', '$_POST[vigencia]')";
+					$inserta="INSERT INTO pptoejecucionpresu_ingresos(cuenta,pptoinicial,adicion,reduccion,pptodefinitivo,supavit,rec_ant, rec_consul,rec_tot,saldo,porc_ejec,unidad,vigencia,nombre) VALUES ('$numeroCuenta',$presupuestoInicial,$adicion,$reduccion, $presupuestoDefinitivo, $superavit,$ingresos_ant,$ingresos_mes,$ingresos_tot,$saldo_ing,".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2).",'central', '$_POST[vigencia]','$nombreCuentaff')";
 					mysql_query($inserta,$linkbd);
+					
 					$aux=$iter;
 					$iter=$iter2;
 					$iter2=$aux;
@@ -689,8 +698,12 @@
 					echo "<input type='hidden' name='tcodcuenta[]' id='tcodcuenta[]' value='".$tipo."' />";
 			
 		}
-	
- 		
+		$result=mysql_query($sqlReporte,$linkbd);
+		while ($row =mysql_fetch_assoc($result)) 
+		{
+			fputs($Descriptor1,$row['CodigoRubro'].",".$row['DescripcionIngreso'].",".$row['AforoInicial'].",".$row['Adiciones'].",".$row['Reduciones'].",".$row['AforoDefinitivo'].",".$row['TotalRecaudado'].",".$row['SaldoPorRecaudar'].",".$row['porcentajeRecaudar']."\r\n");
+		}
+		fclose($Descriptor1);
 		echo "</tbody></table>
 		</div>";
 		echo "<div class='subpantallac5' style='height:20%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>";
