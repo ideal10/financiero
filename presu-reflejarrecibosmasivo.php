@@ -219,14 +219,23 @@
 							$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 						}
 					}
-					$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion from tesoreciboscaja T where T.estado!='N' $queryDate group by T.id_recibos";
+					$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion,T.tipo from tesoreciboscaja T where T.estado!='N' $queryDate group by T.id_recibos";
+					//if($row[0]=='6623')
 					$resp=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp)) 
 					{
-						
-						$sq="select TD.ingreso,T.codigo,T.terceros from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
-						$re=mysql_query($sq,$linkbd);
-						$ro=mysql_fetch_row($re);
+						if($row[5]==3)
+						{
+							$sqlrCodIngreso = "SELECT ingreso FROM tesoreciboscaja_det WHERE id_recibos=$row[0]";
+							$resCodIngreso=mysql_query($sqlrCodIngreso,$linkbd);
+							$rowCodIngreso=mysql_fetch_row($resCodIngreso);
+							
+
+							$sq="select TD.ingreso,T.codigo,T.terceros from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
+							$re=mysql_query($sq,$linkbd);
+							$ro=mysql_fetch_row($re);
+
+						}
 						$estilo="";
 						$stado="";	
 							
@@ -775,7 +784,7 @@
 													case '01': //***  VALOR PREDIAL
 													{
 														//**** busca descuento PREDIAL
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";					
+														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";
 														$resds=mysql_query($sqlrds,$linkbd);
 														while($rowds =mysql_fetch_row($resds))
 														{$descpredial=round($vlrdesc*round($rowds[5]/100,2),2);}
@@ -1031,6 +1040,46 @@
 															//************ FIN MODIFICACION PPTAL	
 														}
 													}break; 	
+													case 'P18': 
+														{
+															$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
+															$resca=mysql_query($sqlca,$linkbd);
+															while ($rowca =mysql_fetch_row($resca)) 
+															{
+																$cobroalumbrado=$rowca[0];
+																$vcobroalumbrado=$rowca[1];
+																$tcobroalumbrado=$rowca[2];
+															}
+															if($tcobroalumbrado=='S' && $tipopre=='rural')
+															{
+																$vi=round($row[2]*($vcobroalumbrado/1000),0);
+																if($vi>0)
+																{			
+																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
+																	//****creacion documento presupuesto ingresos
+																	$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
+																	$resul=mysql_query($sql,$linkbd);
+																	$numreg=mysql_num_rows($resul);
+																	while($rowp = mysql_fetch_row($resul))
+																	{
+																		if($rowp[0]!=$rowi[6] && $vi>0)
+																		{
+																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																			mysql_query($sqlr,$linkbd);	
+																		}
+																	}
+																	if($numreg==0 )
+																	{
+																		if($vi>0)
+																		{
+																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																			mysql_query($sqlr,$linkbd);	
+																		}
+																	}
+																	//************ FIN MODIFICACION PPTAL	
+																}
+															}
+														}break;
 												} 
 											}
 											if($_POST[tipo]=='1'){
@@ -1051,7 +1100,7 @@
 												$tasadesc=$row[10]/($row[4]+$row[6]);
 											}
 
-											$sqlr2="select * from tesoingresos_DET where codigo='03' AND MODULO='4' and vigencia=$vigusu";
+											$sqlr2="select * from tesoingresos_det where codigo='03' AND MODULO='4' and vigencia=$vigusu";
 											$res2=mysql_query($sqlr2,$linkbd);				 
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi =mysql_fetch_row($res2))
@@ -1361,6 +1410,46 @@
 															//************ FIN MODIFICACION PPTAL	
 														}
 													}break;  
+													case 'P18': 
+														{
+															$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
+															$resca=mysql_query($sqlca,$linkbd);
+															while ($rowca =mysql_fetch_row($resca)) 
+															{
+																$cobroalumbrado=$rowca[0];
+																$vcobroalumbrado=$rowca[1];
+																$tcobroalumbrado=$rowca[2];
+															}
+															if($tcobroalumbrado=='S' && $tipopre=='rural')
+															{
+																$vi=round($row[2]*($vcobroalumbrado/1000),0);
+																if($vi>0)
+																{			
+																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
+																	//****creacion documento presupuesto ingresos
+																	$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
+																	$resul=mysql_query($sql,$linkbd);
+																	$numreg=mysql_num_rows($resul);
+																	while($rowp = mysql_fetch_row($resul))
+																	{
+																		if($rowp[0]!=$rowi[6] && $vi>0)
+																		{
+																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																			mysql_query($sqlr,$linkbd);	
+																		}
+																	}
+																	if($numreg==0 )
+																	{
+																		if($vi>0)
+																		{
+																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																			mysql_query($sqlr,$linkbd);	
+																		}
+																	}
+																	//************ FIN MODIFICACION PPTAL	
+																}
+															}
+														}break;
 												} 
 											}
 											/*if($_POST[tipo]=='1'){
