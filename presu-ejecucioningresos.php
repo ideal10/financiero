@@ -702,7 +702,7 @@
 		$result=mysql_query($sqlReporte,$linkbd);
 		while ($row =mysql_fetch_assoc($result)) 
 		{
-			fputs($Descriptor1,$row['CodigoRubro'].",".$row['DescripcionIngreso'].",".$row['AforoInicial'].",".$row['Adiciones'].",".$row['Reducciones'].",".$row['AforoDefinitivo'].",".$row['TotalRecaudado'].",".$row['SaldoPorRecaudar'].",".$row['PorcentajeRecaudar']."\r\n");
+			fputs($Descriptor1,$row['CodigoRubro'].",".$row['DescripcionIngreso'].",".$row['AforoInicial'].",".$row['Adiciones'].",".$row['Reduciones'].",".$row['AforoDefinitivo'].",".$row['TotalRecaudado'].",".$row['SaldoPorRecaudar'].",".$row['porcentajeRecaudar']."\r\n");
 		}
 		fclose($Descriptor1);
 		echo "</tbody></table>
