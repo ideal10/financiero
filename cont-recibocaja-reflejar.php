@@ -880,7 +880,7 @@
 		   								{
 											case '01': //Impuesto Predial Vigente
 											{
-												$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";
+												$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND modulo='4' and vigencia=$vigusu";
 												$resds=mysql_query($sqlrds,$linkbd);
 												while($rowds =mysql_fetch_row($resds)){$descpredial=round($vlrdesc*(round($rowds[5]/100,2)),2);}
 												$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -955,7 +955,7 @@
 											}break;  
 											case '03': //Ingreso Sobretasa Bomberil
 											{
-												$sqlrds="select * from tesoingresos_DET where codigo='01' and concepto='P10' AND MODULO='4' and vigencia='$vigusu'";
+												$sqlrds="select * from tesoingresos_DET where codigo='01' and concepto='P10' AND modulo='4' and vigencia='$vigusu'";
 												$resds=mysql_query($sqlrds,$linkbd);
 												while($rowds =mysql_fetch_row($resds)){$descpredial=round($vlrdesc*(round($rowds[5]/100,2)),2);}
 												$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
