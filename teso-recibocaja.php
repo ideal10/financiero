@@ -848,7 +848,7 @@
 													case '01': //***
 													if($var01==0)
 													{
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND MODULO='4' and vigencia=$vigusu";
+														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P01' AND modulo='4' and vigencia=$vigusu";
 														$resds=mysql_query($sqlrds,$linkbd);
 														while($rowds =mysql_fetch_row($resds))
 														{$descpredial=round($vlrdesc*(round($rowds[5]/100,2)),2);}
@@ -1002,7 +1002,7 @@
 													}break;
 													case '03':
 													{
-														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P10' AND MODULO='4' and vigencia='$vigusu'";
+														$sqlrds="select * from tesoingresos_det where codigo='01' and concepto='P10' AND modulo='4' and vigencia='$vigusu'";
 														$resds=mysql_query($sqlrds,$linkbd);
 														while($rowds =mysql_fetch_row($resds))
 		   												{$descpredial=round($vlrdesc*(round($rowds[5]/100,2)),2);}
