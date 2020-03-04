@@ -1,15 +1,14 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
     ini_set('max_execution_time',36000);
-    
+    $nombreTitulo = iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nombreReporte]);
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
 		->setLastModifiedBy("SPID")
-		->setTitle("$_POST[nombreReporte]")
+		->setTitle("$nombreTitulo")
 		->setSubject("Contabilidad")
 		->setDescription("Contabilidad")
 		->setKeywords("Contabilidad")
@@ -20,8 +19,9 @@
     $letra = intval($_POST[cantColum1])-1;
     // FIN VARIABLES PERSONALIZADAS
 	//----Cuerpo de Documento----
+	
 	$objPHPExcel->getActiveSheet()->mergeCells("A1:$abecedario[$letra]1");
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "$_POST[nombreReporte]");
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', "$nombreTitulo");
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
@@ -64,7 +64,7 @@
         for($x=0; $x<=$letra;$x++)
         {
             $nombre_registro = "registro_".$x;
-            $objPHPExcel->setActiveSheetIndex(0)->setCellValueExplicit("$abecedario[$x]$i", $_POST[$nombre_registro][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+			$objPHPExcel->setActiveSheetIndex(0)->setCellValueExplicit("$abecedario[$x]$i",iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[$nombre_registro][$ii]) , PHPExcel_Cell_DataType :: TYPE_STRING);
             $objPHPExcel->getActiveSheet()->getStyle("A$i:$abecedario[$x]$i")->applyFromArray($borders);
         }
 		$i++;
