@@ -150,7 +150,7 @@
 			
 			function obtenerTipoPredio($catastral){
 				$tipo="";
-				$digitos=substr($catastral,5,2);
+				$digitos=substr($catastral,1,2);
 				if($digitos=="00"){$tipo="rural";}
 				else {$tipo="urbano";}
 				return $tipo;
@@ -219,7 +219,7 @@
 							$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 						}
 					}
-					$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion,T.tipo from tesoreciboscaja T where T.estado!='N' $queryDate group by T.id_recibos";
+					$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion,T.tipo,T.vigencia from tesoreciboscaja T where T.estado!='N' $queryDate group by T.id_recibos";
 					//if($row[0]=='6623')
 					$resp=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp)) 
@@ -230,7 +230,10 @@
 							$resCodIngreso=mysql_query($sqlrCodIngreso,$linkbd);
 							$rowCodIngreso=mysql_fetch_row($resCodIngreso);
 							
-
+							$sqlrPorcentaje = "SELECT porcentaje FROM tesoingresos_det WHERE codigo='$rowCodIngreso[0]' AND vigencia='$row[6]' AND cuentapres!=''";
+							$resPorcentaje = mysql_query($sqlrPorcentaje,$linkbd);
+							$rowPorcentaje=mysql_fetch_row($resPorcentaje);
+							//$row[1] = $row[1] * ($rowPorcentaje[0]/100);
 							$sq="select TD.ingreso,T.codigo,T.terceros from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
 							$re=mysql_query($sq,$linkbd);
 							$ro=mysql_fetch_row($re);
@@ -775,7 +778,8 @@
 										if($vig==$vigusu) //*************VIGENCIA ACTUAL *****************
 										{	
 											$sqlr2="select * from tesoingresos_det where codigo='01' AND MODULO='4' and vigencia=$vigusu";
-											$res2=mysql_query($sqlr2,$linkbd);	
+											$res2=mysql_query($sqlr2,$linkbd);
+											
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi =mysql_fetch_row($res2))
 											{
@@ -1042,6 +1046,7 @@
 													}break; 	
 													case 'P18': 
 														{
+															
 															$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
 															$resca=mysql_query($sqlca,$linkbd);
 															while ($rowca =mysql_fetch_row($resca)) 
@@ -1051,10 +1056,10 @@
 																$tcobroalumbrado=$rowca[2];
 															}
 															if($tcobroalumbrado=='S' && $tipopre=='rural')
-															{
+															{ 
 																$vi=round($row[2]*($vcobroalumbrado/1000),0);
 																if($vi>0)
-																{			
+																{	
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	//****creacion documento presupuesto ingresos
 																	$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
@@ -1073,14 +1078,14 @@
 																		if($vi>0)
 																		{
 																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
-																			mysql_query($sqlr,$linkbd);	
+																			mysql_query($sqlr,$linkbd);
 																		}
 																	}
 																	//************ FIN MODIFICACION PPTAL	
 																}
 															}
 														}break;
-												} 
+												}
 											}
 											if($_POST[tipo]=='1'){
 												$_POST[dcoding][]=$row2[0][codigo];
