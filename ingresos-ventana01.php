@@ -9,17 +9,17 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-    	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Siip - Tesoreria</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			var anterior;
 			function ponprefijo(pref,opc)
-			{ 
-    			parent.document.form2.codingreso.value =pref  ;	
+			{
+				parent.document.form2.codingreso.value =pref;
 				parent.document.form2.ningreso.value =opc ;
 				parent.document.form2.bin.value =1 ;
 				parent.despliegamodal2("hidden");
@@ -29,49 +29,47 @@
 		<?php titlepag();?>
 	</head>
 	<body >
-    	 <form action="" method="post" name="form2">
+		 <form action="" method="post" name="form2">
 			<?php
-                if(!$_POST[tipo])
-                {
-                    $_POST[tipo]=$_GET[ti];
-                    $_POST[modulo]=$_GET[modulo];
-                }
+				if(!$_POST[tipo])
+				{
+					$_POST[tipo]=$_GET[ti];
+					$_POST[modulo]=$_GET[modulo];
+				}
 				if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}
-            ?>
+			?>
 			<table  class="inicio" style="width:99.4%;">
-      			<tr >
-       		 		<td class="titulos" colspan="4">:: Buscar Ingresos</td>
-                    <td class="cerrar" style="width:7%"><a onClick="parent.despliegamodal2('hidden');" >&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr >
-        			<td class="saludo1" style="width:4cm;">C&oacute;digo o Nombre:</td>
-        			<td>
-                    	<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:60%;"/>
-                        <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-                 	</td>
-     			</tr>                       
-    		</table>
-            <input type="hidden" name="oculto" id="oculto"  value="1">
-           	<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST[tipo]?>">
-         	<input type="hidden" name="modulo" id="modulo" value="<?php echo $_POST[modulo]?>">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
-            <div class="subpantalla" style="height:83.5%; width:99%; overflow-x:hidden;">
+				<tr >
+					<td class="titulos" colspan="4">:: Buscar Ingresos</td>
+					<td class="cerrar" style="width:7%"><a onClick="parent.despliegamodal2('hidden');" >&nbsp;Cerrar</a></td>
+				</tr>
+				<tr >
+					<td class="saludo1" style="width:4cm;">C&oacute;digo o Nombre:</td>
+					<td>
+						<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:60%;"/>
+						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					</td>
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto"  value="1">
+			<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST[tipo]?>">
+			<input type="hidden" name="modulo" id="modulo" value="<?php echo $_POST[modulo]?>">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+			<div class="subpantalla" style="height:83.5%; width:99%; overflow-x:hidden;">
 				<?php
 					$crit1=" ";
 					$crit2=" ";
-					if(isset($_GET['show'])){
-						$crit1.="AND codigo NOT IN (01,02,03)";
-					}
-					if ($_POST[nombre]!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1";
+					/*if(isset($_GET['show'])){$crit1.="AND codigo NOT IN (01,02,03,P07,P64)";}*/
+					if ($_POST['nombre']!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";}
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03','P07',P64) $crit1";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 ORDER BY codigo $cond2";
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03','P07','P64') $crit1 ORDER BY codigo $cond2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
@@ -123,20 +121,23 @@
 					while ($row =mysql_fetch_row($resp)) 
 					{
 						$ncc=$row[1];
-						echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
-							<td>$con</td>
-							<td>$row[0]</td>
-							<td>$row[1]</td>
-							<td>$row[2] </td>
-							<td>$row[3] </td>
-						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
+						//if(!($row[0]!='01' && $row[0]!='02' && $row[0]!='03' && $row[0]!='P07' && $row[0]!='P64'))
+						{
+							echo"
+							<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\" style='text-transform:uppercase'>
+								<td>$con</td>
+								<td>$row[0]</td>
+								<td>$row[1]</td>
+								<td>$row[2] </td>
+								<td>$row[3] </td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+						}
 					}
-					if ($_POST[numtop]==0)
+					if ($_POST['numtop']==0)
 					{
 						echo "
 						<table class='inicio'>
@@ -168,7 +169,7 @@
 						</table>";
 				?>
 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>
