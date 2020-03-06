@@ -67,7 +67,7 @@
 					$crit2=" ";
 					/*if(isset($_GET['show'])){$crit1.="AND codigo NOT IN ('01','02','03','P07','P64')";}*/
 					if (@ $_POST['nombre']!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%".$_POST['nombre']."%'";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03','P07','P64') $crit1";
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND codigo NOT IN ('01','02','03') $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']= mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
