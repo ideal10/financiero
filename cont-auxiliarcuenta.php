@@ -93,7 +93,15 @@
 			 		$nresul=buscacuenta($_POST[cuenta]);
 			  		if($nresul!=''){$_POST[ncuenta]=$nresul;}
 			 		else {$_POST[ncuenta]="";}
-			 	}
+				 }
+				 if($_POST[resumido]==1)
+	 			{
+					$chk=" checked";	 
+	 			}
+				else
+				{
+					$chk=" ";	 
+				}
 			?>
     		<table  align="center" class="inicio" >
       			<tr>
@@ -104,7 +112,7 @@
         			<td class="saludo1" style="width:2.3cm;">Cuenta:</td>
           			<td valign="middle" style="width:17%;"><input type="text" name="cuenta" id="cuenta" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" style="width:80%;"/>&nbsp;<a href="#" onClick="mypop=window.open('cuentas-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px');mypop.focus();"><img src="imagenes/buscarep.png"></a></td>
           			<td colspan="2"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>" style="width:98%;" readonly></td>
-        			<td  class="saludo1" style="width:2cm;">Fecha Inicial:</td>
+        			<td  class="saludo1" style="width:10%;">Fecha Inicial:</td>
 					<td style="width:10%;"><input name="fecha" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return 	tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:80%;">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png"style="width:20px" align="absmiddle" border="0"></a>        
 					</td>
 					<td class="saludo1" style="width:2cm;">Fecha Final: </td>
@@ -132,8 +140,10 @@
        				<input type="checkbox" class="defaultcheckbox" name="consolidado" id="consolidado" value="1"  <?php echo $chkcomp ?>></td>
 					<td class="saludo1" style="width:2.5cm;">Cierre
        				<input type="checkbox" class="defaultcheckbox" name="Cierre" id="Cierre" value="1"  <?php echo $chkcierre ?>></td>
-					
+
                     <td><input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <a href="#" onClick="auxiliarcuentatercero();" class="mgbt"><img src="imagenes/cuenta_tercero.png" title="Auxiliar por Cuenta y Tercero"/></a></td>
+
+					<td class="saludo1">Resumido</td><td><input id="resumido" type="checkbox" name="resumido" value="1" onClick="" <?php echo $chk;  ?>></td>
 					<td></td>
                	</tr>                    
     		</table>
@@ -291,17 +301,38 @@
 							<td class='titulos2'>Credito</td>
 							<td class='titulos2'>Nuevo Saldo</td>
 						</tr>";
-						$sqlr="SELECT DISTINCT * FROM comprobante_cab,comprobante_det WHERE comprobante_det.cuenta='$_POST[cuenta]' AND  comprobante_cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  AND comprobante_cab.estado='1' AND comprobante_cab.tipo_comp<>'7' AND comprobante_cab.tipo_comp<>'102' AND comprobante_cab.tipo_comp<>'103' AND comprobante_cab.tipo_comp<>'101' $critcons $critcons2  AND comprobante_det.centrocosto LIKE '%$_POST[cc]%' AND comprobante_det.cuenta!='' ORDER BY comprobante_cab.fecha asc";
+						if($_POST[consolidado]=='1'){$critcons=" ";}
+						else{$critcons=" and det.tipo_comp <> 19 ";}
+						if($_POST[consolidado]!='1')
+						{
+							$critcons2="";
+							if($_POST[tipocc]=='N' ){$critcons2="";}
+							else
+							{
+								$sqlrcc="select id_cc from centrocosto where entidad='N'";
+								$rescc=mysql_query($sqlrcc,$linkbd);
+								while($rowcc=mysql_fetch_row($rescc))
+								{ $critcons2.=" and det.centrocosto <> '$rowcc[0]' ";}
+							}	 
+						}
+						if($_POST[resumido]==1)
+	 					{
+							$sqlr="SELECT DISTINCT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$_POST[cuenta]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' GROUP BY cab.numerotipo, cab.tipo_comp ORDER BY cab.fecha asc ";
+						}
+						else
+						{
+							$sqlr="SELECT DISTINCT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, det.valdebito, det.valcredito FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$_POST[cuenta]' AND  cab.fecha BETWEEN '$fechaf' AND '$fechaf2' AND det.tipo_comp=cab.tipo_comp AND det.numerotipo=cab.numerotipo  AND cab.estado='1' AND cab.tipo_comp<>'7' AND cab.tipo_comp<>'102' AND cab.tipo_comp<>'103' AND cab.tipo_comp<>'101' $critcons $critcons2  AND det.centrocosto LIKE '%$_POST[cc]%' AND det.cuenta!='' ORDER BY cab.fecha asc ";
+						}
 						//echo $sqlr;
 						$res=mysql_query($sqlr,$linkbd);
 						while($row=mysql_fetch_row($res))
  						{
-	 						$sqlr="select *from tipo_comprobante where codigo=$row[2]";
+	 						$sqlr="select *from tipo_comprobante where codigo=$row[1]";
 	 						$res2=mysql_query($sqlr);
 	 						$row2=mysql_fetch_row($res2);
-	 						$nt=buscatercero($row[13]);
-	 						$ns=$saldant+$row[17]-$row[18];
-	  						$nc=buscacuenta($row[12]);
+	 						$nt=buscatercero($row[5]);
+	 						$ns=$saldant+$row[8]-$row[9];
+	  						$nc=buscacuenta($row[4]);
 	  						/*if($row[12]=='11100507') //****** para ajustar los centros de costos
 	  						{
 								$sqlru="update comprobante_det set centrocosto='01' where tipo_comp=$row[2] and numerotipo=$row[1] and (valdebito=$row[17] or  valcredito=$row[17] ) " ;
@@ -310,18 +341,18 @@
 	  						}	*/  
   							echo "
 							<tr>
-								<td class='saludo3'><input type='hidden' name='cuentas[]' value='$row[12]'><input type='hidden' name='ncuentas[]' value='$nc'><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
+								<td class='saludo3'><input type='hidden' name='cuentas[]' value='$row[4]'><input type='hidden' name='ncuentas[]' value='$nc'><input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
 								<td class='saludo3'><input type='hidden' name='tipocomps[]' value='$row2[1]'>$row2[1]</td>
-								<td class='saludo3'><input type='hidden' name='ncomps[]' value='$row[1]'>$row[1]</td>
-								<td class='saludo3'><input type='hidden' name='ccs[]' value='$row[14]'>$row[14]</td>
-								<td class='saludo3'><input type='hidden' name='terceros[]' value='$row[13]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
-								<td class='saludo3'><input type='hidden' name='detalles[]' value='$row[15]'>$row[15]</td><td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>".number_format($saldant,2)."</td>
-								<td class='saludo3'><input type='hidden' name='debitos[]' value='$row[17]'>".number_format($row[17],2)."</td>
-								<td class='saludo3'><input type='hidden' name='creditos[]' value='$row[18]'>".number_format($row[18],2)."</td>
+								<td class='saludo3'><input type='hidden' name='ncomps[]' value='$row[0]'>$row[0]</td>
+								<td class='saludo3'><input type='hidden' name='ccs[]' value='$row[6]'>$row[6]</td>
+								<td class='saludo3'><input type='hidden' name='terceros[]' value='$row[5]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
+								<td class='saludo3'><input type='hidden' name='detalles[]' value='$row[7]'>$row[7]</td><td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>".number_format($saldant,2)."</td>
+								<td class='saludo3'><input type='hidden' name='debitos[]' value='$row[8]'>".number_format($row[8],2)."</td>
+								<td class='saludo3'><input type='hidden' name='creditos[]' value='$row[9]'>".number_format($row[9],2)."</td>
 								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='$ns'>".number_format($ns,2)."</td>
 							</tr>";
- 							$sumad+=$row[17];
-							$sumac+=$row[18];
+ 							$sumad+=$row[8];
+							$sumac+=$row[9];
 							$saldant=$ns;
  						}
  	 					$ns=$compinicial+$sumad-$sumac;
