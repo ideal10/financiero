@@ -704,7 +704,7 @@
 						$idacuerdopre=mysql_fetch_row($rs);
 						if($idacuerdopre[0]!='')
 						{
-							$cuentavigencias=1;
+							//$cuentavigencias=1;
 						}	
 						while($r=mysql_fetch_row($res))
 						{
@@ -1111,7 +1111,7 @@
 								
 							}
 							//echo $_POST[tcobroalumbrado]."Hola";
-							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural' && $r[0]!='2016')
 							{
 								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
 					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
@@ -1153,6 +1153,7 @@
 											$rowinteres[$i-1]=0;
 										}
 									}
+									//echo $i." Hola ".$vigcal."<br>";
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
 									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
