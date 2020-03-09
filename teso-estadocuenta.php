@@ -968,7 +968,7 @@
 					 			}
 								
 							}
-							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural' && $r[0]!='2016')
 							{
 								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
 					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
