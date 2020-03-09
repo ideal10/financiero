@@ -578,9 +578,9 @@ $check3='checked';
 		  <td class="titulos2">Sobretasa Amb</td>
           <td class="titulos2">Intereses</td>
 		  	<?php 
-			if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural' && $_POST[dvigencias][0]!='2016')
+			if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 			{
-				echo "<td class='titulos2'>Alumbrado Publico</td>";
+				//echo "<td class='titulos2'>Alumbrado Publico</td>";
 			}
 			?>
           <td class="titulos2">Descuentos</td>
