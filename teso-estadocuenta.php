@@ -607,7 +607,7 @@
 					$idacuerdopre=mysql_fetch_row($rs);
 					if($idacuerdopre[0]!='')
 					{
-						$cuentavigencias=1;
+						//$cuentavigencias=1;
 					}
                     while($r=mysql_fetch_row($res))
                     {
@@ -968,7 +968,7 @@
 					 			}
 								
 							}
-							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural' && $r[0]!='2016')
+							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 							{
 								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
 					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
