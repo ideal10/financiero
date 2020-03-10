@@ -489,6 +489,7 @@
 					$rowRep =mysql_fetch_row($resRep);
 					$sqlReporte = $rowRep[5];
 					
+					
 					$namearch="archivos/FORMATO_7_Ejecucion_Presupuestal_de_Gastos.csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					$totPresuInicial=0;
