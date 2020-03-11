@@ -225,7 +225,7 @@
 						$stado="";	
 							
 						//$sql="select C.numerotipo,sum(C.valdebito),C.cuenta from comprobante_det C  where C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11' ";
-						$sql = "SELECT numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' and tipo_comp='5'";
+						$sql = "SELECT numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' and tipo_comp='5' and cuenta!=''";
 						$rs=mysql_query($sql,$linkbd);
 						$rw=mysql_fetch_row($rs);
 						
@@ -1230,10 +1230,10 @@
 																	{
 																		if($valorcred>0)
 																		{
-																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado Pï¿½blico $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
 																			mysql_query($sqlr,$linkbd);
 																			$valordeb=$valorcred;
-																			$sqlr="insert into comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '$valordeb','0','1','$_POST[vigencia]')";
+																			$sqlr="insert into comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado Pï¿½blico $vig','', '$valordeb','0','1','$_POST[vigencia]')";
 																			mysql_query($sqlr,$linkbd);
 																			//*******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *******
 																			$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1668,10 +1668,10 @@
 																	{
 																		if($valorcred>0)
 																		{
-																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Pï¿½blico $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
 																			mysql_query($sqlr,$linkbd);
 																			$valordeb=$valorcred;
-																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '$valordeb',0,'1','$_POST[vigencia]')";
+																			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto sobre el Servicio de Alumbrado Pï¿½blico $vig','', '$valordeb',0,'1','$_POST[vigencia]')";
 																			mysql_query($sqlr,$linkbd);
 																			//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																			$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
