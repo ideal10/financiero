@@ -489,6 +489,7 @@
 					$rowRep =mysql_fetch_row($resRep);
 					$sqlReporte = $rowRep[5];
 					
+
 					$namearch="archivos/FORMATO_7_Ejecucion_Presupuestal_de_Gastos.csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
 					$totPresuInicial=0;
@@ -594,7 +595,7 @@
 					$result=mysql_query($sqlReporte,$linkbd);
 					while ($row =mysql_fetch_assoc($result)) 
 					{
-						fputs($Descriptor1,$row['Codigo'].",".$row['Descripcion'].",".$row['FuenteDeRecursos'].",".$row['ApropiacionInicial'].",".$row['Adiciones'].",".$row['Reduciones'].",".$row['Creditos'].",".$row['Contracreditos'].",".$row['ApropiacionDefinitiva'].",".$row['Compromisos'].",".$row['SaldoPorComprometer'].",".$row['Obligaciones'].",".$row['CompromisosPorEjecutar'].",".$row['Pagos'].",".$row['ObligacionesPorPagar']."\r\n");
+						fputs($Descriptor1,$row['Codigo'].",".$row['Descripcion'].",".$row['FuenteDeRecursos'].",".$row['ApropiacionInicial'].",".$row['Adiciones'].",".$row['Reducciones'].",".$row['Creditos'].",".$row['Contracreditos'].",".$row['ApropiacionDefinitiva'].",".$row['Compromisos'].",".$row['SaldoPorComprometer'].",".$row['Obligaciones'].",".$row['CompromisosPorEjecutar'].",".$row['Pagos'].",".$row['ObligacionesPorPagar']."\r\n");
 					}
 					fclose($Descriptor1);
 					echo "</tbody></table>
