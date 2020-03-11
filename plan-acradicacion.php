@@ -162,6 +162,21 @@
 							if(document.form2.raddescri.value!="")
 								if(document.getElementById('ban01').value!=0)
 									if( document.form2.contarch.value!="")
+									{despliegamodalm('visible','4','Est\xe1 Seguro de Guardar la Radicaci\xf3n','3');}
+									else{despliegamodalm('visible','2','Falta agregar el N\xfamero de Folios para poder Guardar');}
+								else{despliegamodalm('visible','2','Falta agregar Un Responsable para poder Guardar');}
+							else{despliegamodalm('visible','2','Falta agregar La Descipci\xf3n para poder Guardar');}
+						else{despliegamodalm('visible','2','Falta agregar Un Tercero para poder Guardar');}
+					else{despliegamodalm('visible','2','Falta agregar Tipo de Radicaci\xf3n para poder Guardar');}
+				}
+				/*
+				if(conproce=="si")
+				{
+					if(document.form2.tradicacion.value!="")
+						if(document.form2.ntercero.value!="")
+							if(document.form2.raddescri.value!="")
+								if(document.getElementById('ban01').value!=0)
+									if( document.form2.contarch.value!="")
 										if( pasoadj=="SI"){despliegamodalm('visible','4','Est\xe1 Seguro de Guardar la Radicaci\xf3n','3');}
 										else{despliegamodalm('visible','2','Falta adjuntar Un Documento para poder Guardar');}
 									else{despliegamodalm('visible','2','Falta agregar el N\xfamero de Folios para poder Guardar');}
@@ -170,6 +185,7 @@
 						else{despliegamodalm('visible','2','Falta agregar Un Tercero para poder Guardar');}
 					else{despliegamodalm('visible','2','Falta agregar Tipo de Radicaci\xf3n para poder Guardar');}
 				}
+				*/
 			}
 			function funcionmensaje()
 			{document.location.href = "plan-acradicacionmodificar.php?id="+document.getElementById('nradicadot').value;}
