@@ -449,7 +449,8 @@
 										$resp = mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($resp)) 
 										{
-											if(round(generaSaldoCDP($row[2],$row[1]),2)>0){
+											$saldoCdpG = round(generaSaldoCDP($row[2],$row[1]),2);
+											if($saldoCdpG>0){
 												if($row[2]==$_POST[numerocdp])
 												{
 													if ($_POST[oculto]==1)
@@ -460,8 +461,8 @@
 														$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];	 
 														$_POST[fechacdp]=$fechaf;				 				
 														$_POST[objetorp]=$row[7];
-														$_POST[valorrp]=$_POST[saldocdp];
-														$_POST[scdp]=$_POST[saldocdp];
+														$_POST[valorrp]=$saldoCdpG;
+														$_POST[scdp]=$saldoCdpG;
 													}
 													echo "<option value='$row[2]' SELECTED>$row[2]</option>";
 												}
