@@ -429,7 +429,23 @@
 									}
 									else
 									{
-										$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";}
+										$sqlr = "select tb1.id_cdp, tb1.vigencia, tb1.consvigencia,tb1.fecha,tb1.valor,tb1.estado,tb1.solicita,tb1.objeto,tb1.saldo,tb1.tipo_mov,tb1.user 
+										from  pptocdp TB1 
+										where  TB1.tipo_mov='201'
+										and TB1.vigencia='$vigusu' 
+										union all 
+										select distinct(p.id_cdp) id_cdp, p.vigencia, p.consvigencia,p.fecha,p.valor,p.estado,p.solicita,p.objeto,p.saldo,p.tipo_mov,p.user
+										from pptocdp p , pptocdp_detalle pd , pptocuentas p2 
+										where  P.vigencia = PD.vigencia 
+										and   P.consvigencia = PD.consvigencia 
+										and   PD.vigencia  = P2.vigencia 
+										and   PD.cuenta  = P2.cuenta 
+										and   P2.regalias ='S'
+										and   p.tipo_mov ='201'
+										and   not exists (select null from pptocdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
+										and   P2.vigenciarg like '%$vigusu%'";
+										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
+									}
 										$resp = mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($resp)) 
 										{
