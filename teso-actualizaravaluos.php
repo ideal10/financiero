@@ -173,6 +173,7 @@
 					$_POST[ords]=array();
 					$_POST[ntercero]=array();
 					$_POST[tercero]=array();
+					$_POST[dtasa]=array();
 					$sqlr="select *from tesopredios where cedulacatastral=".$_POST[codcat]." order by ord";
 					$res=mysql_query($sqlr,$linkbd);
  					while($row=mysql_fetch_row($res))
@@ -209,6 +210,7 @@
 						$_POST[dtod]=$row[3];
 					   	$_POST[dor]=$row[6];
 					   	$_POST[dtot]=$row[5];
+					   	$_POST[dtasa][]=$row[10];
 	 				}
   				}
 			?>
@@ -308,6 +310,10 @@
 				<input type="hidden" value="<?php echo $_POST[dor]?>" name="dor">
 				<input type="hidden" value="<?php echo $_POST[dtot]?>" name="dtot">
 		  	</td>
+			<td class="saludo1">Tasa:</td>
+			<td>
+				<input type="text" name="tasa" value="<?php echo $_POST[tasa]?>">
+			</td>
 			<td>
 				<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
      			<input type="hidden" value="0" name="agregadet"> 
@@ -321,7 +327,7 @@
 					<div class="subpantalla" style=" width:99.6%; overflow-x:hidden;">
 					<table class="inicio" id='tablavaluos'>
 						<tr>
-							<td class="titulos" colspan="7" >Avaluos Vigencias</td>
+							<td class="titulos" colspan="8" >Avaluos Vigencias</td>
 						</tr>
 						  
 					    <tr>
@@ -330,6 +336,7 @@
 							<td class="titulos2" >PAGO(S/N)</td>
 							<td class="titulos2">Ord</td>
 							<td class="titulos2">Tot</td>
+							<td class="titulos2">Tasa x mil</td>
 							<td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='elimina' id='elimina'></td>
 						</tr>
 					      <?php
@@ -343,11 +350,13 @@
 						 unset($_POST[dtodos][$posi]);		 
 						 unset($_POST[dords][$posi]);
 						 unset($_POST[dtots][$posi]);
+						 unset($_POST[dtasa][$posi]);
 						 $_POST[dvigencias]= array_values($_POST[dvigencias]); 
 						  $_POST[davaluos]= array_values($_POST[davaluos]); 
 						  $_POST[dtodos]= array_values($_POST[dtodos]); 
 						 $_POST[dords]= array_values($_POST[dords]); 	
 						 $_POST[dtots]= array_values($_POST[dtots]);
+						 $_POST[dtasa]= array_values($_POST[dtasa]);
 						 ?>
 							    <script>
 										//document.form2.cuenta.focus();	
@@ -367,6 +376,7 @@
 							$_POST[dtodos][]=$_POST[dtod];
 							$_POST[dords][]=$_POST[dor];
 							$_POST[dtots][]=$_POST[dtot];
+							$_POST[dtasa][]=$_POST[tasa];
 							$_POST[agregadet]=0;
 							
 							  ?>
@@ -402,6 +412,9 @@
 										</td>
 										<td class='$co' style='width:12%'>
 											<input type='text' style='width:100%' name='dtots[]' value='".$_POST[dtots][$x]."' readonly>
+										</td>
+										<td class='$co' style='width:12%'>
+											<input type='text' style='width:100%' name='dtasa[]' value='".$_POST[dtasa][$x]."' readonly>
 										</td>
 										<td class='$co' style='width:5%;'>
 											<a href='#' onclick='eliminar($x)' style='100%'>
@@ -439,7 +452,7 @@
 		mysql_query($sql,$linkbd);
 		for($x=0; $x<$tam; $x++)
 		{
-				$sqlr="insert into tesoprediosavaluos (vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon) values ('".$_POST[dvigencias][$x]."','".$_POST[catastral]."','".$_POST[davaluos][$x]."','".$_POST[dtodos][$x]."','S','".$_POST[dtots][$x]."','".$_POST[dords][$x]."',$_POST[ha],$_POST[mt2],$_POST[areac])";
+				$sqlr="insert into tesoprediosavaluos (vigencia,codigocatastral,avaluo,pago,estado,tot,ord,ha,met2,areacon,tasa) values ('".$_POST[dvigencias][$x]."','".$_POST[catastral]."','".$_POST[davaluos][$x]."','".$_POST[dtodos][$x]."','S','".$_POST[dtots][$x]."','".$_POST[dords][$x]."',$_POST[ha],$_POST[mt2],$_POST[areac],'".$_POST[dtasa][$x]."')";
 				if($_POST[ha]=='')
 				{
 					$_POST[ha]=0;
@@ -455,7 +468,7 @@
 				
 				//echo $sqlr;
 				mysql_query($sqlr,$linkbd);	
-				$sqlr="update tesoprediosavaluos set pago='".$_POST[dtodos][$x]."',ha=$_POST[ha],met2=$_POST[mt2],areacon=$_POST[areac] where codigocatastral='".$_POST[catastral]."' AND Vigencia='".$_POST[dvigencias][$x]."'";
+				$sqlr="update tesoprediosavaluos set pago='".$_POST[dtodos][$x]."',ha=$_POST[ha],met2=$_POST[mt2],areacon=$_POST[areac],tasa='".$_POST[dtasa][$x]."' where codigocatastral='".$_POST[catastral]."' AND Vigencia='".$_POST[dvigencias][$x]."'";
 				mysql_query($sqlr,$linkbd);	
 								
 				$sqlr="update tesoprediosavaluos set avaluo='".$_POST[davaluos][$x]."' where codigocatastral='".$_POST[catastral]."' AND Vigencia='".$_POST[dvigencias][$x]."'";
