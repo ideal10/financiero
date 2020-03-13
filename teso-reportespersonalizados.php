@@ -164,6 +164,8 @@
                     $posTer = strpos($sqlReporte, $findmeTer);
                     $findme   = ':pfechaini';
                     $pos = strpos($sqlReporte, $findme);
+                    $findid   = ':pid';
+                    $posid = strpos($sqlReporte, $findid);
                     if($posTer == true)
                     {
                         ?>
@@ -177,6 +179,21 @@
                         </td>
                         <?php
                         if($pos == false)
+                        {
+                            ?>
+                            <td><em class="botonflecha" onClick="generar()">Genera tu reporte</em></td>
+                            <?php
+                        }
+                    }
+                    elseif($posid == true)
+                    {
+                        ?>
+                         <td class="saludo1" >.: Codigo:</td>
+                        <td >
+                            <input type="text" name="codigo" id="codigo" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[codigo]?>" style="width:80%">
+                        </td>
+                        <?php
+                        if($pos == false && $posTer== false)
                         {
                             ?>
                             <td><em class="botonflecha" onClick="generar()">Genera tu reporte</em></td>
@@ -237,7 +254,18 @@
                                 }
                                 else
                                 {
-                                    $sqlReporte = str_replace(":tercero", "'".$_POST[tercero]."'", $sqlReporte);
+                                    $sqlReporte = str_replace(":ptercero", "'".$_POST[tercero]."'", $sqlReporte);
+                                }
+                            }
+                            if($posid == true)
+                            {
+                                if($_POST[codigo]=='')
+                                {
+                                    echo "<script>despliegamodalm('visible','1','Falta seleccionar el codigo ');</script>";
+                                }
+                                else
+                                {
+                                    $sqlReporte = str_replace(":pid", "'".$_POST[codigo]."'", $sqlReporte);
                                 }
                             }
                             $result=mysql_query($sqlReporte,$linkbd);
