@@ -430,27 +430,26 @@
 									else
 									{
 										$sqlr = "select tb1.id_cdp, tb1.vigencia, tb1.consvigencia,tb1.fecha,tb1.valor,tb1.estado,tb1.solicita,tb1.objeto,tb1.saldo,tb1.tipo_mov,tb1.user 
-										from  pptocdp TB1 
-										where  TB1.tipo_mov='201'
-										and TB1.vigencia='$vigusu' 
+										from  pptocdp tb1 
+										where  tb1.tipo_mov='201'
+										and tb1.vigencia='$vigusu' 
 										union all 
 										select distinct(p.id_cdp) id_cdp, p.vigencia, p.consvigencia,p.fecha,p.valor,p.estado,p.solicita,p.objeto,p.saldo,p.tipo_mov,p.user
 										from pptocdp p , pptocdp_detalle pd , pptocuentas p2 
-										where  P.vigencia = PD.vigencia 
-										and   P.consvigencia = PD.consvigencia 
-										and   PD.vigencia  = P2.vigencia 
-										and   PD.cuenta  = P2.cuenta 
-										and   P2.regalias ='S'
+										where  p.vigencia = pd.vigencia 
+										and   p.consvigencia = pd.consvigencia 
+										and   pd.vigencia  = p2.vigencia 
+										and   pd.cuenta  = p2.cuenta 
+										and   p2.regalias ='S'
 										and   p.tipo_mov ='201'
 										and   not exists (select null from pptocdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
-										and   P2.vigenciarg like '%$vigusu%'";
+										and   p2.vigenciarg like '%$vigusu%'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
 									}
 										$resp = mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($resp)) 
 										{
-											$saldoCdpG = round(generaSaldoCDP($row[2],$row[1]),2);
-											if($saldoCdpG>0){
+											if(round(generaSaldoCDP($row[2],$row[1]),2)>0){
 												if($row[2]==$_POST[numerocdp])
 												{
 													if ($_POST[oculto]==1)
@@ -461,8 +460,8 @@
 														$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];	 
 														$_POST[fechacdp]=$fechaf;				 				
 														$_POST[objetorp]=$row[7];
-														$_POST[valorrp]=$saldoCdpG;
-														$_POST[scdp]=$saldoCdpG;
+														$_POST[valorrp]=$_POST[saldocdp];
+														$_POST[scdp]=$_POST[saldocdp];
 													}
 													echo "<option value='$row[2]' SELECTED>$row[2]</option>";
 												}
