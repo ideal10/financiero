@@ -12,6 +12,7 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -77,9 +78,18 @@
 			}
 			function validar(formulario)
 			{
-				document.form2.oculto.value=1;	
-				document.form2.action="presu-rp.php";
-				document.form2.submit();
+				var fec = document.form2.fecha.value;
+				if(fec!='')
+				{
+					document.form2.oculto.value=1;	
+					document.form2.action="presu-rp.php";
+					document.form2.submit();
+				}
+				else
+				{
+					document.form2.numerocdp.value=-1;	
+					despliegamodalm('visible','2','Debe escoger la fecha del registro');
+				}
 			}
 			function pdf()
 			{
@@ -213,43 +223,12 @@
             </div>
         </div>
 		<?php
-			$vigencia=$_SESSION[vigencia];
- 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
- 			if(isset($_POST[numerocdp])){
- 				if(!empty($_POST[numerocdp])){
- 					$_POST[saldocdp]=generaSaldoCDP($_POST[numerocdp],$vigusu);
-
- 				}
- 			}
-
+			
  				
 			if($_POST[oculto]==''){
 				$_POST[tipomovimiento]='201';
 			}
-			if($_POST[oculto]!="")
-			{		
-				$_POST[vigencia]=$vigusu;
- 		 		$fec=date("d/m/Y");
-		 		//$_POST[fecha]=$fec; 	
-		 		$_POST[valor]=0; 	
-		  		// $_POST[valorrp]=0; 			 
-		 		$_POST[cuentaing]=0;
-		 		$_POST[cuentagas]=0;
- 		 		$_POST[cuentaing2]=0;
-		 		$_POST[cuentagas2]=0;
-				$sqlr="select max(consvigencia) from pptorp where vigencia=$_POST[vigencia] ";
-				$res=mysql_query($sqlr,$linkbd);
-				while($r=mysql_fetch_row($res)){
-					$maximo=$r[0];
-					}
-				if(!$maximo){
-					$_POST[numero]=1;
-				}
-	 			else{
-					if($_POST[numero]=='')
-						$_POST[numero]=$maximo+1;
-				}
-			}
+			
 			/*$valorcontra=busca_cdpcontrato($_POST[numerocdp],$vigusu,'CDP');
 			$_POST[ncontrato]=$valorcontra[0];
 			$_POST[tercero]=$valorcontra[1];
@@ -335,7 +314,45 @@
 				</tr>
 			</table>
 			<?php
-				// echo "TM-".$_POST[tipomovimiento];
+				if($_POST[fecha]=='')
+				{
+					$_POST[fecha] = date("d/m/Y");
+				}
+				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha1);
+				$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
+				$_POST[vigencia]=$fecha1[3];
+				$vigencia=$fecha1[3];
+				 $vigusu=$fecha1[3];
+				 if(isset($_POST[numerocdp])){
+					 if(!empty($_POST[numerocdp])){
+						 $_POST[saldocdp]=generaSaldoCDP1($_POST[numerocdp],$vigusu,$fechaf1);
+	
+					 }
+				 }
+				 if($_POST[oculto]!="")
+				{		
+					
+					$fec=date("d/m/Y");
+					//$_POST[fecha]=$fec; 	
+					$_POST[valor]=0; 	
+					// $_POST[valorrp]=0; 			 
+					$_POST[cuentaing]=0;
+					$_POST[cuentagas]=0;
+					$_POST[cuentaing2]=0;
+					$_POST[cuentagas2]=0;
+					$sqlr="select max(consvigencia) from pptorp where vigencia=$_POST[vigencia] ";
+					$res=mysql_query($sqlr,$linkbd);
+					while($r=mysql_fetch_row($res)){
+						$maximo=$r[0];
+						}
+					if(!$maximo){
+						$_POST[numero]=1;
+					}
+					else{
+						if($_POST[numero]=='')
+							$_POST[numero]=$maximo+1;
+					}
+				}
 			?>
     		<table class="inicio" align="center" width="80%" >
                 <tr>
@@ -446,10 +463,11 @@
 										and   p2.vigenciarg like '%$vigusu%'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
 									}
+										
 										$resp = mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($resp)) 
 										{
-											if(round(generaSaldoCDP($row[2],$row[1]),2)>0){
+											if(generaSaldoCDP1($row[2],$row[1],$fechaf1)>0){
 												if($row[2]==$_POST[numerocdp])
 												{
 													if ($_POST[oculto]==1)
@@ -469,7 +487,7 @@
 											}
 										
 										}			
-									?>
+									?> 
 							</select> 
 							<input type="hidden" name="scdp" id="scdp" value="<?php echo $_POST[scdp]; ?>" >
 						</td>

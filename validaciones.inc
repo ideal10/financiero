@@ -80,7 +80,6 @@ function generaSaldoCDPxcuenta($id_compro,$cuenta,$vigencia){
 function generaSaldoCDP($id_compro,$vigencia){
 	$fechaf=$vigencia."-01-01";
  	$fechaf2=$vigencia."-12-31";
-
 	$datin=datosiniciales();
 	if(!($linkbd=mysql_connect($datin[1],$datin[2],$datin[3])))
 	die("no se puede conectar func");
@@ -91,7 +90,6 @@ function generaSaldoCDP($id_compro,$vigencia){
  	$query1="SELECT C.consvigencia,SUM(D.valor),(SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201'  AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND R.fecha BETWEEN '$fechaf' AND '$fechaf2') FROM pptocdp C, pptocdp_detalle D WHERE C.consvigencia=$id_compro AND D.vigencia=$vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia AND NOT(D.estado='N') AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia";
 	$result=mysql_query($query1, $linkbd);			
 	$row=mysql_fetch_array($result);
-
 	$entact=$row[1];
 	$entsig=$row[2];
  	$query2="SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402')  AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
@@ -105,7 +103,14 @@ function generaSaldoCDP($id_compro,$vigencia){
 	$saldo=$entact-$entsig+$valorReversado[0]-$valorReversadoAct[0];
 	return $saldo;
 }
-
+function generaSaldoCDP1($id_compro,$vigencia,$fecha)
+{
+	global $linkbd;
+	$sqlr = "select fx_ppt_saldodisponibilidad('$id_compro','$vigencia','%','$fecha')";
+	$result=mysql_query($sqlr, $linkbd);			
+	$row=mysql_fetch_array($result);
+	return $row[0];
+}
 function generaSaldoRP($id_compro,$vigencia){
 	$fechaf=$vigencia."-01-01";
  	$fechaf2=$vigencia."-12-31";
