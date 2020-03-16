@@ -103,10 +103,10 @@ function generaSaldoCDP($id_compro,$vigencia){
 	$saldo=$entact-$entsig+$valorReversado[0]-$valorReversadoAct[0];
 	return $saldo;
 }
-function generaSaldoCDP1($id_compro,$vigencia,$fecha)
+function generaSaldoCDP1($id_compro,$vigencia,$fecha,$cuenta='%')
 {
 	global $linkbd;
-	$sqlr = "select fx_ppt_saldodisponibilidad('$id_compro','$vigencia','%','$fecha')";
+	$sqlr = "select fx_ppt_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha')";
 	$result=mysql_query($sqlr, $linkbd);			
 	$row=mysql_fetch_array($result);
 	return $row[0];

@@ -325,7 +325,7 @@
 				 $vigusu=$fecha1[3];
 				 if(isset($_POST[numerocdp])){
 					 if(!empty($_POST[numerocdp])){
-						 $_POST[saldocdp]=generaSaldoCDP1($_POST[numerocdp],$vigusu,$fechaf1);
+						// $_POST[saldocdp]=generaSaldoCDP1($_POST[numerocdp],$vigusu,$fechaf1);
 	
 					 }
 				 }
@@ -465,9 +465,11 @@
 									}
 										
 										$resp = mysql_query($sqlr,$linkbd);
+										$valorCDP = 0;
 										while ($row =mysql_fetch_row($resp)) 
 										{
-											if(generaSaldoCDP1($row[2],$row[1],$fechaf1)>0){
+											$valorCDP = generaSaldoCDP1($row[2],$row[1],$fechaf1);
+											if($valorCDP>0){
 												if($row[2]==$_POST[numerocdp])
 												{
 													if ($_POST[oculto]==1)
@@ -476,10 +478,12 @@
 														$_POST[fechacdp]=$row[3];				 
 														ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fechacdp],$fecha);
 														$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];	 
-														$_POST[fechacdp]=$fechaf;				 				
+														$_POST[fechacdp]=$fechaf;		
+														$_POST[vigenciaCDP]=$fecha[1];		 				
 														$_POST[objetorp]=$row[7];
-														$_POST[valorrp]=$_POST[saldocdp];
-														$_POST[scdp]=$_POST[saldocdp];
+														$_POST[valorrp]=$valorCDP;
+														$_POST[scdp]=$valorCDP;
+														$_POST[saldocdp]=$valorCDP;
 													}
 													echo "<option value='$row[2]' SELECTED>$row[2]</option>";
 												}
@@ -505,6 +509,7 @@
 						</td>
 						<td colspan="4">
 							<input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly >
+							<input type="hidden" name="vigenciaCDP" id="vigenciaCDP" value="<?php echo $_POST[vigenciaCDP]?>" style="width:100%" readonly >
 						</td>
 					</tr>
 					<tr>
@@ -577,15 +582,15 @@
 								$_POST[dcfuentes]=array();	
 								$saldoscdpdet=array();
 								$valorcdpor=array();
-								$sqlr="Select * from pptocdp_detalle  where vigencia=$_POST[vigencia] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
+								$sqlr="Select * from pptocdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
 								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
 									 $_POST[dcuentas][]=$row[3];
 									$nresul=buscacuentapres($row[3],2);			
-									$_POST[dncuentas][]=$nresul;				 
-									$_POST[dgastos][]=round(generaSaldoCDPxcuenta($row[2],$row[3],$_POST[vigencia]),2);
-									$_POST[dcdpgastos][]=round(generaSaldoCDPxcuenta($row[2],$row[3],$_POST[vigencia]),2);				 
+									$_POST[dncuentas][]=$nresul;
+									$_POST[dgastos][]=round(generaSaldoCDP1($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);
+									$_POST[dcdpgastos][]=round(generaSaldoCDPxcuenta($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
 									$nfuente=buscafuenteppto($row[3],$_POST[vigencia]);
 									$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 									$_POST[dcfuentes][]=$cdfuente;
