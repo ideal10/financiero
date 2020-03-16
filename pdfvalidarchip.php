@@ -107,11 +107,11 @@ while ($con<count($_POST[dcuentas]))
 {
 	$miles=$_POST[dsaldoant][$con];
 	$pdf->SetFillColor(255,255,255);
-	$pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);//descrip
-	$pdf->Cell(58,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);//descrip
-	$pdf->Cell(40,4,''.number_format($miles,0,',','.'),0,0,'R',1);//descrip
-	$pdf->Cell(40,4,''.number_format($_POST[dsaldochip][$con],0,',','.'),0,0,'R',1);//descrip
-	$pdf->Cell(40,4,''.number_format($_POST[dsaldif][$con],0,',','.'),0,1,'R',1);//descrip
+	$pdf->Cell(22,4,''.$_POST[dcuentas][$con],0,0,'L',1);
+	$pdf->Cell(58,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);
+	$pdf->Cell(40,4,''.number_format($miles,0,',','.'),0,0,'R',1);
+	$pdf->Cell(40,4,''.number_format($_POST[dsaldochip][$con],0,',','.'),0,0,'R',1);
+	$pdf->Cell(40,4,''.number_format($_POST[dsaldif][$con],0,',','.'),0,1,'R',1);
 	$con=$con+1;
 }
 $pdf->ln(6);
