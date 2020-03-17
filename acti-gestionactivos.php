@@ -1,15 +1,19 @@
 <?php //V 1001 17/12/16 ?>
 <?php
 error_reporting(0);
-require"comun.inc";
-require"funciones.inc";
-require"conversor.php";
-require"validaciones.inc";
+include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+require "comun.inc";
+require "funciones.inc";
+require "conversor.php";
+require "validaciones.inc";
+require_once "teso-funciones.php";
 session_start();
 $linkbd=conectar_bd();	
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag(@$_GET[codpag],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+
+
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -196,13 +200,44 @@ date_default_timezone_set("America/Bogota");
 
 		function buscacc(e){if (document.form2.cc.value!=""){document.form2.bcc.value='1';document.form2.submit();}}
 
-		function validar2()
+		function validar2(ind = '')
 		{
-			//alert("Balance Descuadrado");
-			document.form2.action="";
+			limpiar(ind);
 			document.form2.submit();
 		}
-
+		
+		function limpiar(ind='')
+		{
+			switch(ind)
+			{
+				case 1:
+					document.getElementById('grupo').value='';
+					document.getElementById('tipo').value='';
+				break;
+				case 2:
+					document.getElementById('tipo').value='';
+				break;
+			}
+			if(ind!=3)
+				document.getElementById('prototipo').value='';
+			document.getElementById('area').value='';
+			document.getElementById('ubicacion').value='';
+			document.getElementById('dispactivos').value='';
+			document.getElementById('cc').value='';
+			document.getElementById('nombre').value='';
+			document.getElementById('referencia').value='';
+			document.getElementById('modelo').value='';
+			document.getElementById('serial').value='';
+			document.getElementById('unimed').value='';
+			document.getElementById('estadoact').value='';
+			document.getElementById('valor1').value='';
+			document.getElementById('foto').value='';
+			document.getElementById('ficha').value='';
+			document.getElementById('saldo2').value='';
+			document.getElementById('placa').value='';
+			document.getElementById('tercero').value='';
+			document.getElementById('ntercero').value='';
+		}
 		function validar(){			
 					if($("#tipomov").val()=='1')
 					{
@@ -249,6 +284,33 @@ date_default_timezone_set("America/Bogota");
 		function iratras(){
 			location.href="acti-gestiondelosactivos.php";
 		}
+
+		function sumaTotal()
+		{
+			var elementos = document.getElementsByName('dvalor[]');
+			document.getElementById('totact').value=0;
+			var suma=0;
+			elementos.forEach (function(numero){
+					suma =  suma + parseInt(numero.value);
+				});
+
+			/**
+			* Number.prototype.format(n, x, s, c)
+			* 
+			* @param integer n: length of decimal
+			* @param integer x: length of whole part
+			* @param mixed   s: sections delimiter
+			* @param mixed   c: decimal delimiter
+			*/
+			Number.prototype.format = function(n, x, s, c) {
+				var re = '\\d(?=(\\d{' + (x || 3) + '})+' + (n > 0 ? '\\D' : '$') + ')',
+					num = this.toFixed(Math.max(0, ~~n));
+
+				return (c ? num.replace('.', c) : num).replace(new RegExp(re, 'g'), '$&' + (s || ','));
+			};
+			
+			document.getElementById('totact').value=suma.format(2, 3, '.', ',');;
+		}
 	</script>
 	<?php titlepag();?>
 </head>
@@ -289,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 		case 2:	$check2='checked';break;
 		case 3:	$check3='checked';break;
 	}
-	if(!$_POST[oculto])
+	if(!$_POST[fecha])
 	{
  		$fec=date("d/m/Y");
 		$_POST[fecha]=$fec; 	
@@ -406,7 +468,8 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1">Fecha:</td>
 				<td>
-					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        <input type="hidden" name="chacuerdo" value="1">
+					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/>
+					<input type="hidden" name="chacuerdo" value="1">
 				</td>
 				<td class="saludo1">Origen:</td>
 				<td>
@@ -444,17 +507,17 @@ date_default_timezone_set("America/Bogota");
 				</td>         	    
 			</tr>          
 		</table>  
-		<div class="tabs">
+		<div class="tabs" style="min-height: 190px !important;">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 				<label for="tab-1">Articulos</label>
-				<div class="content" style="overflow-x:hidden;">
+				<div class="content" style="overflow-x:hidden; height:170px;">
 					<table class="inicio">
 						<tr><td colspan="6" class="titulos2">Crear Detalle Activo Fijo</td></tr>
 						<tr>
 							<td class="saludo1" style="width:10%">Clase:</td>
 							<td style="width:40%">
-								<select id="clasificacion" name="clasificacion" onChange="document.form2.submit()" style="width:90%">
+								<select id="clasificacion" name="clasificacion" onChange="validar2(1)" style="width:90%">
 									<option value="">...</option>
 									<?php
 									$link=conectar_bd();
@@ -475,7 +538,7 @@ date_default_timezone_set("America/Bogota");
 							</td>    
 							<td class="saludo1">Grupo:</td>
 							<td>
-								<select id="grupo" name="grupo" onChange="document.form2.submit()" style="width:90%">
+								<select id="grupo" name="grupo" onChange="validar2(2)" style="width:90%">
 									<option value="">...</option>
 									<?php
 									$link=conectar_bd();
@@ -499,7 +562,7 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1" style="width:10%">Tipo:</td>
 							<td style="width:40%">
-								<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:90%">
+								<select id="tipo" name="tipo" onChange="validar2()" style="width:90%">
 									<option value="">...</option>
 									<?php
 									$link=conectar_bd();
@@ -520,7 +583,7 @@ date_default_timezone_set("America/Bogota");
 							</td> 
 							<td class="saludo1">Prototipo:</td>
 							<td>
-								<select id="prototipo" name="prototipo" onChange="document.form2.submit()" style="width:90%">
+								<select id="prototipo" name="prototipo" onChange="validar2(3)" style="width:90%">
 									<option value="">...</option>
 									<?php
 									$link=conectar_bd();
@@ -543,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1">Dependencia:</td>
 							<td>
-								<select id="area" name="area" onChange="validar()" style="width:90%">
+								<select id="area" name="area" style="width:90%">
 									<option value="">...</option>
 									<?php
 									$link=conectar_bd();
@@ -564,7 +627,7 @@ date_default_timezone_set("America/Bogota");
 							</td>   
 							<td class="saludo1">Ubicacion:</td>
 							<td>
-								<select name="ubicacion" onChange="validar()" style="width:90%">
+								<select name="ubicacion" id="ubicacion" style="width:90%">
 									<option value="">...</option>
 									<?php
 									$link=conectar_bd();
@@ -587,7 +650,7 @@ date_default_timezone_set("America/Bogota");
 						<tr>
 							<td class="saludo1">CC:</td>
 							<td>
-								<select name="cc" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:90%">
+								<select name="cc" id="cc" onKeyUp="return tabular(event,this)" style="width:90%">
 									<?php
 									$linkbd=conectar_bd();
 									$sqlr="select *from centrocosto where estado='S'";
@@ -728,7 +791,7 @@ date_default_timezone_set("America/Bogota");
 			<div class="tab">
 				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
 				<label for="tab-2">Informacion Actvo Fijo</label>
-				<div class="content" style="overflow-x:hidden;">
+				<div class="content" style="overflow-x:hidden; height:170px">
 					<table class="inicio">
 						<tr>
 							<td colspan="13" class="titulos2">Informacion Activo Fijo</td>
@@ -757,12 +820,12 @@ date_default_timezone_set("America/Bogota");
 							</td>
 							<td style="width:10%" class="saludo1">Fecha Compra: </td>
 							<td style="width:8%">
-								<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971547');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
+								<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971547');" class="icobut"/>
 							</td>
 							<td></td>
 							<td class="saludo1">Fecha Activacion:</td>
 							<td>
-								<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> 
+								<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/>
 							</td>
 							<td class="saludo1">Unidad Medida:</td>
 							<td>
@@ -770,6 +833,7 @@ date_default_timezone_set("America/Bogota");
 								   <option value="" >Seleccione...</option>
 								   <option value="1" <?php if($_POST[unimed]=='1') echo "SELECTED"; ?>>Unidad</option>
 								   <option value="2" <?php if($_POST[unimed]=='2') echo "SELECTED"; ?>>Juego</option>
+								   <option value="3" <?php if($_POST[unimed]=='3') echo "SELECTED"; ?>>Caja</option>
 								</select>
 							</td>
 						</tr>
@@ -828,7 +892,7 @@ date_default_timezone_set("America/Bogota");
 							</td>
 							<td class="saludo1">Saldo:</td>
 							<td valign="middle" >
-								<input name="saldo2" type="text" id="saldo2" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valdoc]; ?>" onBlur="sinpuntitos('saldo','saldo2')" readonly="readonly" >
+								<input name="saldo2" id="saldo2" type="text" id="saldo2" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[valdoc]; ?>" onBlur="sinpuntitos('saldo','saldo2')" readonly="readonly" >
 								<input name="saldo" type="hidden" id="saldo" value="<?php echo $_POST[saldo]; ?>" >
 							</td> 
 							<td class="saludo1">Placa:</td>
@@ -870,7 +934,7 @@ date_default_timezone_set("America/Bogota");
 									/***fin codigo anterior */
 									$_POST[placa]=$auxil.$nconsec;
 								?>
-								<input name="placa" type="text" id="placa" value="<?php echo $_POST[placa]; ?>" readonly></td>
+								<input name="placa" id="placa" type="text" value="<?php echo $_POST[placa]; ?>" readonly></td>
 						</tr>
 						<tr><td class="saludo1" style="width:8%;">Responsable:</td>
           					<td style="width:12%;" colspan='2'><input type="text" id="tercero" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="bterceros('tercero','ntercero')" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')"><input type="hidden" value="0" name="bt" id="bt">
@@ -886,7 +950,7 @@ date_default_timezone_set("America/Bogota");
 			<div class="tab">
 				<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
 				<label for="tab-3">Rubros</label>
-				<div class="content" style="overflow-x:hidden;">
+				<div class="content" style="overflow-x:hidden; height:150px;">
 					<table class="inicio">
 						<tr><td colspan="6" class="titulos">Detalle Orden de Pago</td></tr>                  
 						<tr>
@@ -1056,27 +1120,26 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 							<tr>
 								<td class="titulos2" style="width:7%">Placa</td>
-								<td class="titulos2" style="width:5%">Clase</td>
-								<td class="titulos2" style="width:5%">Grupo</td>
-								<td class="titulos2" style="width:5%">Tipo</td>
+								<td class="titulos2" style="width:2%">Clase</td>
+								<td class="titulos2" style="width:2%">Grupo</td>
+								<td class="titulos2" style="width:3%">Tipo</td>
 								<td class="titulos2" style="width:5%">Prototipo</td>
-								<td class="titulos2" style="width:5%">Area</td>
+								<td class="titulos2" style="width:5%">Dependencia</td>
 								<td class="titulos2" style="width:5%">Ubicacion</td>
 								<td class="titulos2" style="width:5%">C.C</td>
 								<td class="titulos2" style="width:5%">Disposici&oacute;n</td>
 								<td class="titulos2" style="width:5%">Activacion</td>
-								<td class="titulos2" style="width:5%">Nombre</td>
+								<td class="titulos2" style="width:10%">Nombre</td>
 								<td class="titulos2" style="width:5%">Referencia</td>
 								<td class="titulos2" style="width:5%">Modelo</td>
 								<td class="titulos2" style="width:5%">Serial</td>
-								<td class="titulos2" style="width:5%">U.Medida</td>
-								<td class="titulos2" style="width:5%">Compra</td>
-								<td class="titulos2" style="width:5%">Depreciacion</td>
-								<td class="titulos2" style="width:5%">Dep Bloque</td>
+								<td class="titulos2" style="width:4%">U.Medida</td>
+								<td class="titulos2" style="width:6%">Compra</td>
+								<td class="titulos2" style="width:2%">Dep Bloque</td>
 								<td class="titulos2" style="width:5%">Estado</td>
 								<td class="titulos2" style="width:10%">Valor</td>
-								<td class="titulos2" style="width:5%">Foto</td>
-								<td class="titulos2" style="width:5%">Ficha</td>
+								<td class="titulos2" style="width:1%">Foto</td>
+								<td class="titulos2" style="width:1%">Ficha</td>
 								<td class="titulos2" style="width:5%">Responsable</td>
 								<td class="titulos2" style="width:5%"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 							</tr>
@@ -1102,30 +1165,30 @@ date_default_timezone_set("America/Bogota");
 							{
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 									onMouseOut=\"this.style.backgroundColor=anterior\" >
-								 <td style='width:7%'>
+								 <td style='width:8%'>
 									<input name='dplaca[]' value='".$_POST[dplaca][$x]."' type='text' class='inpnovisibles' style='width:100%' readonly>
 								</td>
-								 <td style='width:2%'><input id='dclase[]' name='dclase[]' value='".$_POST[dclase][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:1%'><input id='dclase[]' name='dclase[]' value='".$_POST[dclase][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								 <td style='width:2%'><input id='dgrupo[]' name='dgrupo[]' value='".$_POST[dgrupo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								 <td style='width:2%'><input id='dtipo[]' name='dtipo[]' value='".$_POST[dtipo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								 <td style='width:2%'><input id='dproto[]' name='dproto[]' value='".$_POST[dproto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='darea[]' name='darea[]' value='".$_POST[darea][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dubi[]' name='dubi[]' value='".$_POST[dubi][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dccs[]' name='dccs[]' value='".$_POST[dccs][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='ddispo[]' name='ddispo[]' value='".$_POST[ddispo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dfecact[]' name='dfecact[]' value='".$_POST[dfecact][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dnombre[]' name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dref[]' value='".$_POST[dref][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dmodelo[]' value='".$_POST[dmodelo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dserial[]' value='".$_POST[dserial][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dumed[]' value='".$_POST[dumed][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dfecom[]' value='".$_POST[dfecom][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='danio[]' value='".$_POST[danio][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dbloq[]' value='".$_POST[dbloq][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='destado[]' value='".$_POST[destado][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:10%'><input id='dref[]' name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dfoto[]' value='".$_POST[dfoto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-								 <td style='width:5%'><input id='dref[]' name='dficha[]' value='".$_POST[dficha][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='darea[]' name='darea[]' value='".$_POST[darea][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:5%'><input id='dubi[]' name='dubi[]' value='".$_POST[dubi][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:5%'><input id='dccs[]' name='dccs[]' value='".$_POST[dccs][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:5%'><input id='ddispo[]' name='ddispo[]' value='".$_POST[ddispo][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:6%'><input id='dfecact[]' name='dfecact[]' value='".$_POST[dfecact][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:10%'><input id='dnombre[]' name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:5%'><input id='dref[]' name='dref[]' value='".$_POST[dref][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:5%'><input id='dref[]' name='dmodelo[]' value='".$_POST[dmodelo][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:5%'><input id='dref[]' name='dserial[]' value='".$_POST[dserial][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:4%'><input id='dref[]' name='dumed[]' value='".$_POST[dumed][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:6%'><input id='dref[]' name='dfecom[]' value='".$_POST[dfecom][$x]."' type='text' style='width:100%' class='inpnovisibles' >
+								 <input id='dref[]' name='danio[]' value='".$_POST[danio][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:2%'><input id='dref[]' name='dbloq[]' value='".$_POST[dbloq][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:5%'><input id='dref[]' name='destado[]' value='".$_POST[destado][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+								 <td style='width:10%'><input id='dref[]' name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' style='width:100%; text-align:right;' onBlur='sumaTotal()' class='inpnovisibles'></td>
+								 <td style='width:1%'><input id='dref[]' name='dfoto[]' value='".$_POST[dfoto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+								 <td style='width:1%'><input id='dref[]' name='dficha[]' value='".$_POST[dficha][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								 <td style='width:5%'><input id='dterceros[]' name='dterceros[]' value='".$_POST[dterceros][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 								 <td style='text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 								 $aux=$iter;
@@ -1136,9 +1199,9 @@ date_default_timezone_set("America/Bogota");
 							}
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 									onMouseOut=\"this.style.backgroundColor=anterior\" >
-									<td colspan='19'>TOTAL ACTIVOS ($)</td>
+									<td colspan='18'>TOTAL ACTIVOS ($)</td>
 									<td style='width:2%'>
-									<input name='totact' value='".number_format($gtotal,2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+									<input name='totact' id='totact' value='".number_format($gtotal,2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 									</td>
 								</tr>";
 							?>
@@ -1150,8 +1213,6 @@ date_default_timezone_set("America/Bogota");
 	//********** GUARDAR EL COMPROBANTE ***********
 	if($_POST[oculto]=='2')
 	{
-		
-		
 		//rutina de guardado cabecera
 		$linkbd=conectar_bd();
 		$sqlr="select *from configbasica where estado='S'";
@@ -1235,14 +1296,12 @@ date_default_timezone_set("America/Bogota");
 				{
 					if($_POST[origen]=='07')
 					{
-						$sqlr="Select * from actiorigenes_det where tipo='$_POST[origen]' AND cc='$_POST[cc]'";
-						$resp = mysql_query($sqlr,$link);
-						//echo $sqlr;
-						while ($row =mysql_fetch_row($resp))
+						$fechaBase = cambiarFormatoFecha($_POST[fecha]);
+						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
+						if($cuentaCredito["cuenta"]!='')
 						{
 							/**** concepto contable */
-							
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
 							//	echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd); 
 							

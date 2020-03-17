@@ -1,10 +1,15 @@
 <!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	error_reporting(0);
+	include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+	require_once "teso-funciones.php";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag(@$_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -33,7 +38,7 @@
 		<script>
 			function guardar()
 			{
-				var validacion03=document.getElementById('fc_1198971546').value;
+				var validacion03=document.getElementById('fc_1198971545').value;
 				if(validacion03.trim()!=''){
 					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 				}
@@ -120,7 +125,10 @@
 					despliegamodalm('visible','2','Seleccione el Origen del Activo');
 				}
 			}	
-			function funcionmensaje(){document.location.href = "acti-creacionactivos.php";}
+			function funcionmensaje()
+			{
+				document.location.href = "acti-editargestionactivos.php?clase="+document.getElementById('orden').value
+			}
 			function respuestaconsulta(pregunta, variable)
 			{
 				switch(pregunta)
@@ -158,11 +166,46 @@
 			}
 			function buscacta(e){if (document.form2.cuenta.value!=""){document.form2.bc.value='1';document.form2.submit();}}
 			function buscacc(e){if (document.form2.cc.value!=""){document.form2.bcc.value='1';document.form2.submit();}}
-			function validar2()
+
+			function validar2(ind = '')
 			{
-				document.form2.oculto.value=2;
-				document.form2.action="";
+				limpiar(ind);
+				document.form2.oculto.value="7";
 				document.form2.submit();
+			}
+			
+			function limpiar(ind='')
+			{
+				switch(ind)
+				{
+					case 1:
+						document.getElementById('grupo').value='';
+						document.getElementById('tipo').value='';
+					break;
+					case 2:
+						document.getElementById('tipo').value='';
+					break;
+				}
+				if(ind!=3)
+					document.getElementById('prototipo').value='';
+				document.getElementById('area').value='';
+				document.getElementById('ubicacion').value='';
+				document.getElementById('dispactivos').value='';
+				document.getElementById('cc').value='';
+				document.getElementById('nombre').value='';
+				document.getElementById('referencia').value='';
+				document.getElementById('modelo').value='';
+				document.getElementById('serial').value='';
+				document.getElementById('unimed').value='';
+				document.getElementById('estadoact').value='';
+				document.getElementById('valdoc').value='';
+				document.getElementById('foto').value='';
+				document.getElementById('ficha').value='';
+				document.getElementById('saldo').value='';
+				document.getElementById('placa').value='';
+				document.getElementById('tercero').value='';
+				document.getElementById('ntercero').value='';
+				document.getElementById('valdep').value='1';
 			}
 			function validar(){document.form2.submit();}
 			function creaplaca()
@@ -209,7 +252,7 @@
 					document.form2.submit();
 				}
 			}
-			function iratras(scrtop, numpag, limreg, clase)
+			function iratras(scrtop='', numpag='', limreg='', clase='')
 			{
 				var idcta=document.getElementById('orden').value;
 				location.href="acti-buscagestionactivos.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&clase="+clase;
@@ -320,7 +363,7 @@
 				document.form2.foto.value=''
 				document.form2.ficha.value=''
 				document.form2.tercero.value=''
-				//document.form2.ntercero.value=''
+				document.form2.ntercero.value=''
 				document.form2.placa.value=''
 			}
 			function acta()
@@ -333,12 +376,63 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+			function sumaTotal()
+			{
+				var elementos = document.getElementsByName('dvalor[]');
+				document.getElementById('totact').value=0;
+				var suma=0;
+				elementos.forEach (function(numero){
+						suma =  suma + parseInt(numero.value);
+					});
+
+				/**
+				* Number.prototype.format(n, x, s, c)
+				* 
+				* @param integer n: length of decimal
+				* @param integer x: length of whole part
+				* @param mixed   s: sections delimiter
+				* @param mixed   c: decimal delimiter
+				*/
+				Number.prototype.format = function(n, x, s, c) {
+					var re = '\\d(?=(\\d{' + (x || 3) + '})+' + (n > 0 ? '\\D' : '$') + ')',
+						num = this.toFixed(Math.max(0, ~~n));
+
+					return (c ? num.replace('.', c) : num).replace(new RegExp(re, 'g'), '$&' + (s || ','));
+				};
+				//alert(suma);
+				var comparaValorRp = comparaValoresConRp(suma);
+				if(comparaValorRp)
+				{
+					document.getElementById('totact').value=suma.format(2, 3, '.', ',');
+				}
+				else
+				{
+					despliegamodalm('visible','2','El valor total de los activos superan el valor del RP.');
+				}
+			}
+			function comparaValoresConRp(suma)
+			{
+				var valorRp = document.getElementById('valdoc').value;
+				if(valorRp >= suma)
+				{
+					return true;
+				}
+				else
+				{
+					return false;
+				}
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
 		<?php
-			if($_POST[oculto]==""){$_POST[tabgroup1]=2;}
+			if($_POST[oculto]=="")
+			{
+				$_POST[tabgroup1]=1;
+				$_POST[valdep]="1";
+			}
 			if($_POST[oculto]=="1")
 			{
 				unset($_POST[dfecha]);
@@ -365,7 +459,7 @@
 			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png"  title="Nuevo" onClick="location.href='acti-gestionactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" href="acti-buscagestionactivos.php" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt" title="Nueva Ventana"/><img src="imagenes/print.png" title="Reporte Pdf" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png"  title="Reporte Excel" class="mgbt" onClick="excell();"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop,$numpag,$limreg,$filtro";?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png"  title="Nuevo" onClick="location.href='acti-gestionactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='acti-buscagestionactivos.php'" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt" title="Nueva Ventana"/><img src="imagenes/print.png" title="Reporte Pdf" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png"  title="Reporte Excel" class="mgbt" onClick="excell();"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro";?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<?php
@@ -403,7 +497,7 @@
 				unset($_POST[dterceros]);
 				
 				//$sqlr="select * from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
-				$sqlr="select acticrearact_det.* , (select tercero from acticrearact_det_responsable where acticrearact_det.placa=acticrearact_det_responsable.placa and acticrearact_det_responsable.estado='S') as responsable from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
+				$sqlr="select acticrearact_det.* from acticrearact_det where codigo='$_GET[clase]' and tipo_mov='101'";
 				$i=0;
 				$res=mysql_query($sqlr,$linkbd);
 				while($row=mysql_fetch_assoc($res))
@@ -556,42 +650,44 @@
 				</td>         	    
 			</tr>          
 		</table>   
-		<div class="tabs">
+		<div class="tabs" style="min-height: 190px !important;">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 				<label for="tab-1">Clasificacion</label>
-				<div class="content" style="overflow-x:hidden;">		
+				<div class="content" style="overflow-x:hidden; height:170px;">		
 					<table class="inicio">
 					<tr><td colspan="6" class="titulos2">Crear Detalle Activo Fijo</td></tr>
 					<tr>
 						<td class="saludo1" style="width:10%">Clase:</td>
 						<td style="width:40%">
-							<input type="hidden" name="clasificacion" id="clasificacion" value="<?php echo $_POST[clasificacion] ?>">
-							<select id="clasificacion1" name="clasificacion1" onChange="document.form2.submit()" style="width:90%">
+							<select id="clasificacion" name="clasificacion" onChange="validar2(1)" style="width:90%">
+								<option value="">...</option>
 								<?php
 								$link=conectar_bd();
-								$sqlr="SELECT * from actipo where codigo='$_POST[clasificacion]' and estado='S'";
+								$sqlr="SELECT * from actipo where niveluno='0' and estado='S'";
 								$resp = mysql_query($sqlr,$link);
 								while ($row =mysql_fetch_row($resp)) 
 								{
-									if($row[0]==$_POST[clasificacion])
+									echo "<option value=$row[0] ";
+									$i=$row[0];
+									if($i==$_POST[clasificacion])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - strtoupper($row[1])</option>";
+										echo "SELECTED";
 									}
-									else {echo "<option value='$row[0]'>$row[0] - strtoupper($row[1])</option>";}
+									echo ">".$row[0].' - '.strtoupper($row[1])."</option>";	  
 								}
 								?>
 							</select>
-							<input type="hidden" name="grupo" id="grupo" value="<?php echo $_POST[grupo] ?>">
 						</td>    
 						<td class="saludo1">Grupo:</td>
 						<td>
-							<select id="grupo1" name="grupo1" onChange="document.form2.submit()" style="width:90%">
+							<select id="grupo" name="grupo" onChange="validar2(2)" style="width:90%">
+								<option value="">...</option>
 								<?php
 								$link=conectar_bd();
-								$sqlr="SELECT * from actipo where codigo='$_POST[grupo]' and niveluno='$_POST[clasificacion]' and estado='S'";
+								$sqlr="SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 								$resp = mysql_query($sqlr,$link);
-								while ($row =mysql_fetch_row($resp)) 
+								while ($row=mysql_fetch_row($resp)) 
 								{
 									echo "<option value=$row[0] ";
 									$i=$row[0];
@@ -608,11 +704,11 @@
 					<tr>
 						<td class="saludo1" style="width:10%">Tipo:</td>
 						<td style="width:40%">
-							<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST[tipo] ?>">
-							<select id="tipo1" name="tipo1" onChange="document.form2.submit()" style="width:90%">
+							<select id="tipo" name="tipo" onChange="validar2()" style="width:90%">
+								<option value="">...</option>
 								<?php
 								$link=conectar_bd();
-								$sqlr="SELECT * from actipo where codigo='$_POST[tipo]' and niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
+								$sqlr="SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 								$resp = mysql_query($sqlr,$link);
 								while ($row =mysql_fetch_row($resp)) 
 								{
@@ -629,11 +725,11 @@
 						</td>    
 						<td class="saludo1">Prototipo:</td>
 						<td>
-							<input type="hidden" name="prototipo" id="prototipo" value="<?php echo $_POST[prototipo] ?>">
-							<select id="prototipo1" name="prototipo1" onChange="document.form2.submit()" style="width:90%">
+							<select id="prototipo" name="prototipo" onChange="validar2(3)" style="width:90%">
+								<option value="">...</option>
 								<?php
 								$link=conectar_bd();
-								$sqlr="SELECT * from acti_prototipo where id='$_POST[prototipo]' and estado='S'";
+								$sqlr="SELECT * from acti_prototipo where estado='S'";
 								$resp = mysql_query($sqlr,$link);
 								while ($row =mysql_fetch_row($resp)) 
 								{
@@ -650,13 +746,13 @@
 						</td>
 					</tr>
 					<tr>
-						<td class="saludo1">Area:</td>
+						<td class="saludo1">Dependencia:</td>
 						<td>
-							<input type="hidden" name="area" id="area" value="<?php echo $_POST[area] ?>">
-							<select id="area1" name="area1" onChange="validar()" style="width:90%">
+							<select id="area" name="area" style="width:90%">
+								<option value="">...</option>
 								<?php
 								$link=conectar_bd();
-								$sqlr="Select * from planacareas where codarea='$_POST[area]' and planacareas.estado='S'";
+								$sqlr="Select * from planacareas where planacareas.estado='S'";
 								$resp = mysql_query($sqlr,$link);
 								while ($row =mysql_fetch_row($resp)) 
 								{
@@ -673,11 +769,11 @@
 						</td>   
 						<td class="saludo1">Ubicacion:</td>
 						<td>
-							<input type="hidden" name="ubicacion" id="ubicacion" value="<?php echo $_POST[ubicacion] ?>">
-							<select name="ubicacion1" onChange="validar()" style="width:90%">
+							<select name="ubicacion" id="ubicacion" style="width:90%">
+								<option value="">...</option>
 								<?php
 								$link=conectar_bd();
-								$sqlr="Select * from actiubicacion where id_cc='$_POST[ubicacion]' and estado='S'";
+								$sqlr="Select * from actiubicacion where estado='S'";
 								$resp = mysql_query($sqlr,$link);
 								while ($row =mysql_fetch_row($resp)) 
 								{
@@ -696,11 +792,10 @@
 					<tr>
 						<td class="saludo1">CC:</td>
 						<td>
-							<input type="hidden" name="cc" id="cc" value="<?php echo $_POST[cc] ?>">
-							<select name="cc1" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:90%">
+							<select name="cc" id="cc" onKeyUp="return tabular(event,this)" style="width:90%">
 								<?php
 								$linkbd=conectar_bd();
-								$sqlr="select *from centrocosto where id_cc='$_POST[cc]' and estado='S'";
+								$sqlr="select *from centrocosto where estado='S'";
 								$res=mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($res)) 
 								{
@@ -717,10 +812,10 @@
 						</td>
 						<td class="saludo1">Disposici&oacute;n de los Activos:</td>
 						<td>
-							<input type="hidden" name="dispactivos" id="dispactivos" value="<?php echo $_POST[dispactivos] ?>">
-							<select id="dispactivos1" name="dispactivos1" onKeyUp="return tabular(event,this)" style="width: 90%;">
+							<select id="dispactivos" name="dispactivos" onKeyUp="return tabular(event,this)" style="width: 90%;">
+								<option value="">...</option>
 								<?php
-								$sqlr="SELECT * from acti_disposicionactivos where id='$_POST[dispactivos]' and estado='S'";
+								$sqlr="SELECT * from acti_disposicionactivos where estado='S'";
 								$res=mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($res)){
 									echo "<option value=$row[0] ";
@@ -729,7 +824,7 @@
 										echo "SELECTED";
 									}
 									echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-								}	 	
+								}
 								?>
 							</select>
 						</td>
@@ -740,7 +835,7 @@
 		<div class="tab">
 			<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
 			<label for="tab-2">Informacion Actvo Fijo</label>
-			<div class="content" style="overflow-x:hidden;">
+			<div class="content" style="overflow-x:hidden; height:170px">
 				<table class="inicio">
 					<tr>
 						<td colspan="10" class="titulos2">Informacion Activo Fijo</td>
@@ -748,33 +843,33 @@
 					<tr>
 						<td style="width:10%" class="saludo1">Nombre:</td>
 						<td colspan="5">
-							<input type="text" id="nombre" name="nombre" style="width:86.5%" onKeyUp="return tabular(event,this)"  style="text-transform:uppercase;" value="<?php echo $_POST[nombre]?>" readonly />
+							<input type="text" id="nombre" name="nombre" style="width:86.5%" onKeyUp="return tabular(event,this)"  style="text-transform:uppercase;" value="<?php echo $_POST[nombre]?>" />
 						</td>
 						
 						<td style="width:8%" class="saludo1">Ref:</td>
 						<td style="width:8%">
-							<input type="text" id="referencia" name="referencia" style="width:61%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[referencia]?>" readonly />
+							<input type="text" id="referencia" name="referencia" style="width:61%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[referencia]?>"/>
 						</td>
 						<td class="saludo1" >Modelo:</td>
 						<td >
-							<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[modelo]?>" readonly />
+							<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[modelo]?>"/>
 						</td>
 					</tr>
 					<tr>
 						<td class="saludo1">Serial:</td>
 						<td style="width:10%">
-							<input type="text" id="serial" name="serial" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[serial]?>" readonly />
+							<input type="text" id="serial" name="serial" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[serial]?>"/>
 						</td>
 						<td>
 						</td>
 						<td style="width:10%" class="saludo1">Fecha Compra: </td>
 						<td style="width:8%">
-							<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" readonly />
+							<input name="fechac" type="text" value="<?php echo $_POST[fechac]?>" maxlength="10" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971547" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971547');" class="icobut"/>
 						</td>
 						<td></td>
 						<td class="saludo1">Fecha Activacion:</td>
 						<td>
-							<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly />
+							<input name="fechact" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechact]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10"/>&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut"/>
 						</td>
 						<td class="saludo1">Unidad Medida:</td>
 						<td>
@@ -802,46 +897,41 @@
 						<td></td>
 						<td class="saludo1">Estado:</td>
 						<td>
-							<input type="hidden" name="estadoact" id="estadoact" value="<?php echo $_POST[estadoact] ?>">
-							<select name="estadoact1" id="estadoact1">
-								<?php 
-									if($_POST[estadoact]=='bueno'){?> 
-										<option value="bueno" <?php if($_POST[estadoact]=='bueno') echo "SELECTED"; ?>>Bueno</option><?php
-									}else{ 
-										if($_POST[estadoact]=='regular'){?>
-											<option value="regular" <?php if($_POST[estadoact]=='regular') echo "SELECTED"; ?>>Regular</option><?php
-										}else{ 
-											if($_POST[estadoact]=='malo'){?>
-												<option value="malo" <?php if($_POST[estadoact]=='malo') echo "SELECTED"; ?>>Malo</option><?php
-											}
-										}
-									}
-								?>
+							<select name="estadoact" id="estadoact">
+								<option value="" >Seleccione...</option>
+								<option value="bueno" <?php if($_POST[estadoact]=='bueno') echo "SELECTED"; ?>>Bueno</option>
+								<option value="regular" <?php if($_POST[estadoact]=='regular') echo "SELECTED"; ?>>Regular</option>
+								<option value="malo" <?php if($_POST[estadoact]=='malo') echo "SELECTED"; ?>>Malo</option>
 							</select>
 						</td>
 						<td class="saludo1">Valor:</td>
 						<td>
-							<input type="text" name="valor" id="valor"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="puntitos(this,this.value.charAt(this.value.length-1))" value='<?php echo $_POST[valor]?>' style="text-align:right;" readonly /> 
+							<input type="text" name="valor1" id="valor1" onBlur="sinpuntitos('valor','valor1')" onKeyPress="javascript:return solonumeros(event)" onKeyUp="puntitos(this,this.value.charAt(this.value.length-1))" value='<?php echo $_POST[valor1]?>' style="text-align:right;"/> 
+							<input type="hidden" value="<?php echo $_POST[valor] ?>" name="valor" id="valor" >
 							<input type="hidden" value="<?php echo $_POST[oculto] ?>" name="oculto" id="oculto" >
 						</td>
 					</tr>
 					<tr>
 						<td class="saludo1">Foto:</td>
 						<td>
-							<input type="text" name="foto" id="foto" value="<?php echo $_POST[foto]?>" readonly /> 
+							<input type="text" name="foto" id="foto" value="<?php echo $_POST[foto]?>" readonly> 
 							<input type="hidden" name="patharchivosec" id="patharchivosec" value="<?php echo $_POST[patharchivosec] ?>" />
 						</td>
 						<td style="width:3%">
 							<div class='upload'> 
+								<input type="file" name="plantillaadest" onChange="document.form2.submit();" />
+								<img src="imagenes/upload01.png" style="width:18px" title="Cargar" /> 
 							</div> 
 						</td>
 						<td class="saludo1">Ficha Tecnica:</td>
 						<td>
-							<input type="text" name="ficha" id="ficha" value="<?php echo $_POST[ficha]?>" readonly /> 
+							<input type="text" name="ficha" id="ficha" value="<?php echo $_POST[ficha]?>" readonly> 
 							<input type="hidden" name="patharchivosec" id="patharchivosec" value="<?php echo $_POST[patharchivosec] ?>" />
 						</td>
 						<td style="width:3%">
 							<div class='upload'> 
+								<input type="file" name="plantillaadsec" onChange="document.form2.submit();" />
+								<img src="imagenes/upload01.png" style="width:18px" title="Cargar" /> 
 							</div> 
 						</td>
 						<td class="saludo1">Saldo:</td>
@@ -852,53 +942,76 @@
 					</tr>
 					<tr>
 						<td class="saludo1">Placa:</td>
-						<td valign="middle" >
-						
-							<input name="placa" type="text" id="placa" value="<?php echo $_POST[placa]; ?>" readonly />
+							<td valign="middle" >
+							<?php 
+								$gru=$_POST[grupo];
+								$cla=$_POST[clasificacion];
+								$tip=$_POST[tipo];
+								$auxil=$cla.''.$gru.''.$tip;
+								$sqlpl="SELECT MAX(SUBSTR(placa,7,4)*1) FROM acticrearact_det WHERE SUBSTR(placa,1,6) LIKE '$auxil%' AND tipo_mov='101'  ORDER BY placa ASC";
+								$respl=mysql_query($sqlpl,$linkbd);
+								$rpn=mysql_num_rows($respl);									
+									$rpl=mysql_fetch_row($respl);
+									$nconsec=$rpl[0]+1;
+									$contadorcons=$nconsec;
+									$precon=$auxil.substr("000".$contadorcons,-4);
+									while(1==esta_en_array($_POST[dplaca],$precon))
+									{
+									$contadorcons+=1;
+									$precon=$auxil.substr("000".$contadorcons,-4);
+									}										
+									$nconsec=substr("000".$contadorcons,-4);								
+								
+								/***fin codigo anterior */
+								$_POST[placa]=$auxil.$nconsec;
+							?>
+							<input name="placa" id="placa" type="text" value="<?php echo $_POST[placa]; ?>" readonly></td>
 						</td>
 						<td></td><td class="saludo1" style="width:8%;">Responsable:</td>
           					<td style="width:12%;" colspan='2'><input type="text" id="tercero" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="bterceros('tercero','ntercero')" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')"><input type="hidden" value="0" name="bt" id="bt">
            					 <a onClick="despliegamodal2('visible','T');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a></td>
           					<td colspan='2'><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/></td>
-							
 						<td>
-							<input name="actuaresponsable" id="actuaresponsable" type="button" value="Actualizar Responsable" style="width:30%; height:22px" onClick="actualizaresponsable('placa','tercero')" >
-							<input name="generaracta" id="generaracta" type="button" value="Generar Acta" style="width:30%; height:22px" onClick="acta()" >
+							<input type="button" name="agrega" value="Agregar Activo" onClick="agregardetalle()">
+							<input type="hidden" value="0" name="agregadet"> 
+							<input name="actuaresponsable" id="actuaresponsable" type="button" value="Actualizar Responsable" onClick="actualizaresponsable('placa','tercero')" >
+							
+						</td>
+						<td>
+							<input name="generaracta" id="generaracta" type="button" value="Generar Acta"  onClick="acta()" >
 						</td>
 					</tr>
 				</table>    
 			</div>
 		</div>
 	</div>
-	<div class="subpantallac" style="height:23.5%; width:99.6%;">
+	<div class="subpantallac" style="height:35%; width:99.6%;">
 	<table class="inicio" id="tabact">
 		<tr>
 			<td class="titulos" colspan="24">Detalles</td>
 		</tr>
 		<tr>
-			<td class="titulos2" style="width:5%">-</td>
-			<td class="titulos2" style="width:10%">Placa</td>
-			<td class="titulos2" style="width:5%">Clase</td>
-			<td class="titulos2" style="width:5%">Grupo</td>
-			<td class="titulos2" style="width:5%">Tipo</td>
+			<td class="titulos2" style="width:7%">Placa</td>
+			<td class="titulos2" style="width:2%">Clase</td>
+			<td class="titulos2" style="width:2%">Grupo</td>
+			<td class="titulos2" style="width:3%">Tipo</td>
 			<td class="titulos2" style="width:5%">Prototipo</td>
-			<td class="titulos2" style="width:5%">Area</td>
+			<td class="titulos2" style="width:2%">Dependencia</td>
 			<td class="titulos2" style="width:5%">Ubicacion</td>
-			<td class="titulos2" style="width:5%">C.C</td>
+			<td class="titulos2" style="width:2%">C.C</td>
 			<td class="titulos2" style="width:5%">Disposici&oacute;n</td>
 			<td class="titulos2" style="width:5%">Activacion</td>
-			<td class="titulos2" style="width:5%">Nombre</td>
+			<td class="titulos2" style="width:10%">Nombre</td>
 			<td class="titulos2" style="width:5%">Referencia</td>
 			<td class="titulos2" style="width:5%">Modelo</td>
 			<td class="titulos2" style="width:5%">Serial</td>
-			<td class="titulos2" style="width:5%">U.Medida</td>
-			<td class="titulos2" style="width:5%">Compra</td>
-			<td class="titulos2" style="width:5%">Depreciacion</td>
+			<td class="titulos2" style="width:4%">U.Medida</td>
+			<td class="titulos2" style="width:6%">Compra</td>
 			<td class="titulos2" style="width:5%">Dep Bloque</td>
 			<td class="titulos2" style="width:5%">Estado</td>
-			<td class="titulos2" style="width:5%">Valor</td>
-			<td class="titulos2" style="width:5%">Foto</td>
-			<td class="titulos2" style="width:5%">Ficha</td>
+			<td class="titulos2" style="width:10%">Valor</td>
+			<td class="titulos2" style="width:1%">Foto</td>
+			<td class="titulos2" style="width:1%">Ficha</td>
 			<td class="titulos2" style="width:5%">Responsable</td>
 			<td class="titulos2" style="width:5%"><img src="imagenes/del.png" ><input type='hidden' name='elimina' id='elimina'></td>
 		</tr>
@@ -1035,29 +1148,27 @@
 			}		
 			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
-				<td><input type='radio' name='pagosselec[]' value='".$_POST[dplaca][$x]."' $chk onClick='marcar(this,$x);' class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 				<td style='width:10%'><input name='dplaca[]' value='".$_POST[dplaca][$x]."' type='text' class='inpnovisibles' style='width:100%' readonly></td>
-				<td style='width:2%'><input name='dclase[]' value='".$_POST[dclase][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+				<td style='width:1%'><input name='dclase[]' value='".$_POST[dclase][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 				<td style='width:2%'><input name='dgrupo[]' value='".$_POST[dgrupo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 				<td style='width:2%'><input name='dtipo[]' value='".$_POST[dtipo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 				<td style='width:2%'><input name='dproto[]' value='".$_POST[dproto][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='darea[]' value='".$_POST[darea][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dubi[]' value='".$_POST[dubi][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dccs[]' value='".$_POST[dccs][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='ddispo[]' value='".$_POST[ddispo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dfecact[]' value='".$_POST[dfecact][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dref[]' value='".$_POST[dref][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dmodelo[]' value='".$_POST[dmodelo][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dserial[]' value='".$_POST[dserial][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dumed[]' value='".$_POST[dumed][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dfecom[]' value='".$_POST[dfecom][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='danio[]' value='".$_POST[danio][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dbloq[]' value='".$_POST[dbloq][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='destado[]' value='".$_POST[destado][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
-				<td style='width:5%'><input name='dfoto[]' value='".$_POST[dfoto][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly><a href='$rutaarchivo' target='$target1' ><img src='$imagen'  title='(Descargar)' ></td>
-				<td style='width:5%'><input name='dficha[]' value='".$_POST[dficha][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly><a href='$rutaarchivoficha' target='$target12' ><img src='$imagenf'  title='(Descargar)' ></td>
+				<td style='width:2%'><input name='darea[]' value='".$_POST[darea][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+				<td style='width:5%'><input name='dubi[]' value='".$_POST[dubi][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:2%'><input name='dccs[]' value='".$_POST[dccs][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:5%'><input name='ddispo[]' value='".$_POST[ddispo][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:6%'><input name='dfecact[]' value='".$_POST[dfecact][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+				<td style='width:10%'><input name='dnombre[]' value='".$_POST[dnombre][$x]."' type='text' style='width:100%' class='inpnovisibles' ></td>
+				<td style='width:5%'><input name='dref[]' value='".$_POST[dref][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:5%'><input name='dmodelo[]' value='".$_POST[dmodelo][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:5%'><input name='dserial[]' value='".$_POST[dserial][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:5%'><input name='dumed[]' value='".$_POST[dumed][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:5%'><input name='dfecom[]' value='".$_POST[dfecom][$x]."' type='text' style='width:100%' class='inpnovisibles'><input name='danio[]' value='".$_POST[danio][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly></td>
+				<td style='width:2%'><input name='dbloq[]' value='".$_POST[dbloq][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
+				<td style='width:5%'><input name='destado[]' value='".$_POST[destado][$x]."' type='text' style='width:100%' class='inpnovisibles'></td>
+				<td style='width:10%'><input name='dvalor[]' value='".$_POST[dvalor][$x]."' type='text' onBlur='sumaTotal()' style='width:100%; text-align:right;' class='inpnovisibles'></td>
+				<td style='width:1%'><input name='dfoto[]' value='".$_POST[dfoto][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly><a href='$rutaarchivo' target='$target1' ><img src='$imagen'  title='(Descargar)' ></td>
+				<td style='width:1%'><input name='dficha[]' value='".$_POST[dficha][$x]."' type='hidden' style='width:100%' class='inpnovisibles' readonly><a href='$rutaarchivoficha' target='$target12' ><img src='$imagenf'  title='(Descargar)' ></td>
 				<td style='width:5%'><input name='dterceros[]' value='".$_POST[dterceros][$x]."' type='text' style='width:100%' class='inpnovisibles' readonly></td>
 				<td style='text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 				$aux=$iter;
@@ -1069,7 +1180,7 @@
 			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td colspan='18'>TOTAL ACTIVOS ($)</td>
-				<td style='width:2%'><input name='totact' value='".number_format($gtotal,2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
+				<td style='width:2%'><input name='totact' id='totact' value='".number_format($gtotal,2,',','.')."' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
 			</tr>";
 		 ?>
 	</table>
@@ -1078,6 +1189,114 @@
 	<?php 
 	//********** GUARDAR EL COMPROBANTE ***********
 	if($_POST[oculto]=='2'){
+
+		//rutina de guardado cabecera
+		$linkbd=conectar_bd();
+		$sqlr="select *from configbasica where estado='S'";
+		//echo $sqlr;
+		$res=mysql_query($sqlr,$linkbd);
+		while($row=mysql_fetch_row($res)) 
+		{
+		  	$nit=$row[0];
+		  	$rs=$row[1];
+		}
+		if($_POST[tipomov]=='101')
+		{
+			$tipomovimiento='101';
+			$testado='S';
+			$estadc=1;
+		}
+		elseif($_POST[tipomov]='301')
+		{
+			$estadc=0;
+			$tipomovimiento='301';
+			$testado='R';
+			$sqlr1="UPDATE acticrearact set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
+			mysql_query($sqlr1,$linkbd);
+			$sqlr1="UPDATE acticrearact_det set estado='R' where codigo='$_POST[orden]' and tipo_mov='101'";
+			mysql_query($sqlr1,$linkbd);
+			$_POST[valor]=$_POST[valoracti];
+		}
+		$_POST[valor]=str_replace(".","",$_POST[valor]);
+		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+		$sqlrActualizar = "UPDATE acticrearact SET valor='$_POST[valdoc]' WHERE codigo='$_POST[orden]' and tipo_mov='101'";
+		if(!mysql_query($sqlrActualizar,$linkbd)) 
+		{
+			echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+		}
+		else
+		{
+			$sqlrEliminaDetAct = "DELETE FROM acticrearact_det WHERE codigo='$_POST[orden]'";
+			mysql_query($sqlrEliminaDetAct,$linkbd);
+			
+			for ($x=0;$x< count($_POST[dclase]);$x++)
+			{
+				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[dfecact][$x],$fecha);
+				$fechafact=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[dfecom][$x],$fecha);
+				$fechafcom=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+				$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
+
+				$nmesesdep=$_POST[danio][$x];
+				if($nmesesdep==0) $nmesesdep==1;
+				$vmendep=$valact/$nmesesdep;
+				
+				$sqlr="insert into acticrearact_det (codigo, placa, nombre, referencia, modelo, serial, unidadmed, fechacom, fechact, clasificacion, origen, area, ubicacion, grupo, cc, valor, mesesdepacum, saldomesesdep,valdepact, saldodepact, valdepmen, estadoactivo, foto, estado, fechaultdep, bloque, tipo, prototipo,ficha,dispoact,tipo_mov,vigencia) values ('$_POST[orden]','".$_POST[dplaca][$x]."', '".$_POST[dnombre][$x]."', '".$_POST[dref][$x]."','".$_POST[dmodelo][$x]."','".$_POST[dserial][$x]."', '".$_POST[dumed][$x]."','$fechafcom', '$fechafact','".$_POST[dclase][$x]."', '$_POST[origen]','".$_POST[darea][$x]."','".$_POST[dubi][$x]."','".$_POST[dgrupo][$x]."','".$_POST[dccs][$x]."',$valact,0,$nmesesdep,0,$valact,'$vmendep','".$_POST[destado][$x]."','".$_POST[dfoto][$x]."','$testado','','".$_POST[dbloq][$x]."','".$_POST[dtipo][$x]."','".$_POST[dproto][$x]."','".$_POST[dficha][$x]."','".$_POST[ddispo][$x]."','$tipomovimiento','".$vigusu."')";
+				mysql_query($sqlr,$linkbd);
+				/*** crear responsable */
+				$sqlr="insert into acticrearact_det_responsable (tercero,placa,estado) value ('".$_POST[dterceros][$x]."','".$_POST[dplaca][$x]."','S')";
+				mysql_query($sqlr,$linkbd);
+				/** */
+			}
+			$consec=$_POST[orden];
+			if($_POST[tipomov]=='1')
+			{
+				$torigen=substr($_POST[origen],0,1);
+				$origen=substr($_POST[origen],2);
+				$sqlrEliminarCab = "DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$consec'";
+				mysql_query($sqlrEliminarCab,$linkbd);
+				for ($x=0;$x< count($_POST[dclase]);$x++)
+				{
+					if($_POST[origen]=='07')
+					{
+						$fechaBase = cambiarFormatoFecha($_POST[fecha]);
+						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
+						if($cuentaCredito["cuenta"]!='')
+						{
+							/**** concepto contable */
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
+							//	echo "$sqlr <br>";
+							mysql_query($sqlr,$linkbd); 
+							
+						}						
+						$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST[ddispo][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST[dplaca][$x],0,6)."'";
+						$resp = mysql_query($sqlr,$link);
+						//echo $sqlr;
+						while ($row =mysql_fetch_row($resp)) 
+						{
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$_POST[valor].",0,'$estadc','".$vigusu."')";
+							//echo "$sqlr <br>";
+							mysql_query($sqlr,$linkbd);  				
+						}
+					}
+				}
+			}
+			if($_POST[tipomov]=='3')
+			{
+				$sqlr="update comprobante_cab set estado='0' where numerotipo=$consec and tipo_comp=70";
+			}
+			if(!mysql_query($sqlr,$linkbd)) 
+			{
+				echo "<table class='inicio'><tr><td class='saludo1'><center>No se ha creado el comprobante contable, <img src='imagenes\alert.png'> Error:".mysql_error().$sqlr."</center></td></tr></table>";
+			}
+			else
+			{
+				echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle del Ingreso con Exito');</script>";
+			}
+		}
+
+
 		$linkbd=conectar_bd();
 		$_POST[valor]=str_replace(".","",$_POST[valor]);
 		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
