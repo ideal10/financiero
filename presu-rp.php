@@ -112,7 +112,7 @@
 			{ 
  				cali=document.getElementsByName('dcuentas[]');
  				valrubro=document.getElementsByName('dgastos[]');
- 				valrubro2=document.getElementsByName('dcdpgastos[]'); 
+ 				valrubro2=document.getElementsByName('dcdpgastos[]');
  				sumar=0;
  				errores=0;
 				// document.form2.todos.checked=chkbox.checked;
@@ -590,7 +590,7 @@
 									$nresul=buscacuentapres($row[3],2);			
 									$_POST[dncuentas][]=$nresul;
 									$_POST[dgastos][]=round(generaSaldoCDP1($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);
-									$_POST[dcdpgastos][]=round(generaSaldoCDPxcuenta($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
+									$_POST[dcdpgastos][]=round(generaSaldoCDP1($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
 									$nfuente=buscafuenteppto($row[3],$_POST[vigencia]);
 									$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 									$_POST[dcfuentes][]=$cdfuente;
