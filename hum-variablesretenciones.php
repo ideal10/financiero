@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 	<?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Gestion Humana</title>
+		<title>:: Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -23,17 +23,17 @@
 			function agregardetalle()
 			{
 				if(document.form2.ncuenta.value!=""){document.form2.agregadet.value=1;document.form2.submit();}
- 				else {despliegamodalm('visible','2','Falta información para poder Agregar Detalle');}
+ 				else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Detalle');}
 			}
 			function eliminar(variable)
 			{
 				document.getElementById('elimina').value=variable;
-				despliegamodalm('visible','4','¿Esta Seguro de Eliminar?','2')
+				despliegamodalm('visible','4','ï¿½Esta Seguro de Eliminar?','2')
 			}
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
-				if (document.form2.codigo.value!='' && validacion01.trim()!='' && document.getElementById('ntercero').value!="" && document.getElementById('condeta').value != "0"){despliegamodalm('visible','4','¿Esta Seguro de Guardar?','3')}
+				if (document.form2.codigo.value!='' && validacion01.trim()!='' && document.getElementById('ntercero').value!="" && document.getElementById('condeta').value != "0"){despliegamodalm('visible','4','ï¿½Esta Seguro de Guardar?','3')}
  				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
  			}
 			function validar(){document.form2.submit();}
@@ -101,10 +101,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("hum");?></tr>
+    		<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+    		<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="hum-variablesretenciones.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"  border="0" /></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="hum-buscavariablesretenciones.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a><a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
+  				<td colspan="3" class="cinta"><a href="hum-variablesretenciones.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"  border="0" /></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a><a href="hum-buscavariablesretenciones.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a><a href="hum-concecontables.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
 			</tr>		  
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -205,7 +205,7 @@
 						echo"
 						<script>
 							document.getElementById('valfocus').value='1';
-							despliegamodalm('visible','4','Tercero Incorrecto o no Existe, ¿Desea Agregar un Tercero?','1');
+							despliegamodalm('visible','4','Tercero Incorrecto o no Existe, ï¿½Desea Agregar un Tercero?','1');
 						</script>";
 					}
 				}
@@ -287,7 +287,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
  						$sqlr="INSERT INTO humvariablesretenciones (codigo,nombre,beneficiario,estado)VALUES ('$_POST[codigo]','".utf8_decode($_POST[nombre])."','$_POST[tercero]','S')";
   						if (!mysql_query($sqlr,$linkbd))
 						{
-	 						echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: humvariablesretenciones');</script>";
+	 						echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la peticiï¿½n: humvariablesretenciones');</script>";
 						}
   						else
   						{
@@ -298,7 +298,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								$sqlr="insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo) values ('$_POST[codigo]','R','N','".$_POST[dcuentas][$x]."','".$_POST[ddebitos][$x]."','".$_POST[dcreditos][$x]."','S','2')";
   								if (!mysql_query($sqlr,$linkbd))
   								{
-									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: humvariablesretenciones_det');</script>";
+									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la peticiï¿½n: humvariablesretenciones_det');</script>";
 								}
  		 						else
   								{echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle de la Variable con Exito');</script>";}

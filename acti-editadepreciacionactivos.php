@@ -1,7 +1,7 @@
 <?php //V 1001 17/12/2016 ?>
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -18,7 +18,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Control de Activos</title>
+		<title>:: Contabilidad</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -231,15 +231,15 @@
 			$scrtop=26*$totreg;
 		?>
 		<table>
-            <tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("acti");?></tr>
+            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+            <tr><?php menu_desplegable("cont");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
   					<a onClick="location.href='acti-creaciondepreciacionactivos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
   					<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
   					<a onClick="location.href='acti-buscadepreciacionactivos.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-  					<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+  					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
   					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
         	</tr>
@@ -642,7 +642,7 @@
 					$sqlr="UPDATE acti_depreciacionactivos_cab SET nombre='$_POST[nombreactivo]', estado='$_POST[estado]' WHERE id='$_POST[codigo]'";
 					//echo $sqlr;
 					if (!mysql_query($sqlr,$linkbd)){
-						echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+						echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";
 					}
 					else {
 						$sqld="DELETE FROM acti_depreciacionactivos_det WHERE id_cab='$_POST[codigo]'";
@@ -652,7 +652,7 @@
 							$sqlr11="INSERT INTO acti_depreciacionactivos_det (id,id_cab,fechainicial,cuenta_debito,cuenta_credito,disposicion_activos,centro_costos,estado,tipo) VALUES (".($x+1).",'".$_POST[codigo]."','".$nfecha."','".$_POST[ddebito][$x]."','".$_POST[dcredito][$x]."','0','".$_POST[dcc][$x]."','S','".$_POST[dtipo][$x]."')";
 							//echo $sqlr11.'<br>';
 							if (!mysql_query($sqlr11,$linkbd)){
-								echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+								echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";
 							}else{
 								echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
 							}
