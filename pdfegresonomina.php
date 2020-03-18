@@ -4,15 +4,15 @@
 	require('funciones.inc');
 	require('conversor.php');
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	sesion();
 	class MYPDF extends TCPDF 
 	{
 		public function Header()//Cabecera de página
 		{
-			$linkbd=conectar_bd();
-			$sqlr="select *from configbasica where estado='S'";
-			$res=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($res))
+			$linkbd=conectar_v7();
+			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
+			$res=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -63,10 +63,10 @@
 		}
 		public function Footer() //Pie de página
 		{
-			$linkbd=conectar_bd();
+			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -229,7 +229,7 @@ EOD;
 	$res=mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_row($res))
 	{
-		if ($row[0]='BENEFICIARIO')
+		if ($row[0]=='BENEFICIARIO')
 		{
 			$_POST['ppto'][]=strtoupper($_POST['ntercero']).' CC/NIT '.$_POST['tercero'];
 			$_POST['nomcargo'][]=$row[1];
