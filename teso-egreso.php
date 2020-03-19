@@ -393,10 +393,10 @@
 		</table>
 		<?php
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-			$_POST[vigencia]=$vigusu;
-	  		//*********** cuenta origen va al credito y la destino al debito
+			//*********** cuenta origen va al credito y la destino al debito
 			if(!$_POST[oculto])
 			{
+				$_POST[vigencia]=$vigusu;
 				$_POST[valauto]=Array();
 				$_POST[salauto]=Array();
 				$_POST[agrega]=Array();
