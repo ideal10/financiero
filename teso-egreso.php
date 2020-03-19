@@ -541,8 +541,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 			  			$_POST[cdp]=$row[0];
 			  			$vigencia=$_SESSION[vigencia];
 			  			//*** busca detalle cdp
-  						$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia, pptorp.valor,pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=".$_POST[rp]." and pptorp.vigencia=$_POST[vigencia] and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia=$vigusu and pptorp.tipo_mov='201' and pptocdp.tipo_mov='201' order  by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
-						//echo $sqlr;
+  						$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia, pptorp.valor,pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=".$_POST[rp]." and pptorp.vigencia=$_POST[vigencia] and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia=$_POST[vigencia] and pptorp.tipo_mov='201' and pptocdp.tipo_mov='201' order  by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
 						$resp = mysql_query($sqlr,$linkbd);
 						$row =mysql_fetch_row($resp);
 						$_POST[detallecdp]=$row[2];
@@ -550,11 +549,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$_POST[ntercero]=buscatercero($_POST[tercero]);
 						$_POST[regimen]=buscaregimen($_POST[tercero]);			
 						$_POST[valorrp]=$row[5];
-						$_POST[saldorp]=generaSaldoRP($_POST[rp],$vigusu);
+						$_POST[saldorp]=generaSaldoRP($_POST[rp],$_POST[vigencia]);
 						if(isset($_POST[sumarauto]) && !empty($_POST[sumarauto]) ){
 							$_POST[valor]=$_POST[sumarauto];
 						}else{
-							$_POST[valor]=generaSaldoRP($_POST[rp],$vigusu);
+							$_POST[valor]=generaSaldoRP($_POST[rp],$_POST[vigencia]);
 						}
 						
 						if($_POST[regimen]==1){$_POST[iva]=round($_POST[valor]-$_POST[valor]/(1.19),1);}
