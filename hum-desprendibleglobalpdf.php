@@ -2,10 +2,8 @@
 	require_once 'tcpdf/tcpdf_include.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	sesion();
 	date_default_timezone_set("America/Bogota");
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -185,7 +183,7 @@ EOD;
 			$pdf->Cell(40,5,'$'.number_format($tfondosol,2),'R',1,'R',1);
 			$sumegr=$sumegr+$tfondosol;
 		}
-		$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='".$_POST['pdfidnom'][$xy]."' AND hp.cedulanit='".$_POST['tercero']."' AND hr.id=hp.id ORDER BY hr.id";
+		$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='".$_POST['pdfidnom'][$xy]."' AND hp.cedulanit='".$_POST['tercero']."' AND hr.id=hp.id AND hp.tipo_des='DS' ORDER BY hr.id";
 		$resp = mysqli_query($linkbd,$sqlr);
 		while ($row =mysqli_fetch_row($resp))
 		{
@@ -204,6 +202,8 @@ EOD;
 		$pdf->Cell(119,5,'Totales:',1,0,'L',1); 
 		$pdf->Cell(40,5,'$'.number_format($suming,2),1,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format($sumegr,2),1,1,'R',1);
+		$pdf->Cell(119,5,'Total Nomina '.$_POST['pdfidnom'][$xy],1,0,'L',1); 
+		$pdf->Cell(80,5,'$'.number_format($suming-$sumegr,2),1,1,'C',1);
 		$sumingtotal+=$suming;
 		$sumegrtotal+=$sumegr;
 		$totalgeneral=$totalgeneral+$suming-$sumegr;
@@ -218,12 +218,49 @@ EOD;
 	$pdf->cell(125);
 	$pdf->cell(27,8,'TOTAL CANCELADO: ',0,0,'R');
 	$pdf->cell(47,8,'$'.number_format($totalgeneral,2),1,0,'C',0);
-	$pdf->ln(18);
-	$sqlrjn="SELECT nombrejnomina FROM humparametrosnomina WHERE estado='S'";
-	$rowjn =mysqli_fetch_row(mysqli_query($linkbd,$sqlrjn));
-	$jnomina=ucwords(strtolower($rowjn[0]));
-	$pdf->SetFont('helvetica','I',8);
-	$pdf->Cell(0.2);
-	$pdf->cell(100,5,'Elaborado por: '.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$jnomina),'T',0,'L',1);
+	$pdf->ln(10);
+	$fechafirmas=date('Y-m-d');
+	$linkbd=conectar_v7();
+	$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='3' AND estado ='S' AND fecha < '$fechafirmas' ORDER BY orden";
+	$res=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($res))
+	{
+		$_POST['ppto'][]=$row[0];
+		$_POST['nomcargo'][]=$row[1];
+	}
+	for($x=0;$x<count($_POST['ppto']);$x++)
+	{
+		$pdf->ln(14);
+		$v=$pdf->gety();
+		if($v>=251){ 
+			$pdf->AddPage();
+			$pdf->ln(20);
+			$v=$pdf->gety();
+		}
+		$pdf->setFont('times','B',8);
+		if (($x%2)==0) 
+		{
+			if(isset($_POST['ppto'][$x+1]))
+			{
+				$pdf->Line(17,$v,107,$v);
+				$pdf->Line(112,$v,202,$v);
+				$v2=$pdf->gety();
+				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->SetY($v2);
+				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+			}
+			else
+			{
+				$pdf->Line(50,$v,160,$v);
+				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
+			}
+			$v3=$pdf->gety();
+		}
+		$pdf->SetY($v3);
+		$pdf->SetFont('helvetica','',7);
+	}
 	$pdf->Output();
 ?>
