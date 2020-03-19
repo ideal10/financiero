@@ -224,14 +224,15 @@
 						$estilo="";
 						$stado="";	
 							
-						//$sql="select C.numerotipo,sum(C.valdebito),C.cuenta from comprobante_det C  where C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11' ";
-						$sql = "SELECT numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' and tipo_comp='5' and cuenta!=''";
+						$sql="select C.numerotipo,sum(C.valdebito),C.cuenta from comprobante_det C  where C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11' ";
+						//$sql = "SELECT numerotipo,sum(valdebito),sum(valcredito) from comprobante_det where numerotipo='$row[0]' and tipo_comp='5' and cuenta!=''";
+						
 						$rs=mysql_query($sql,$linkbd);
 						$rw=mysql_fetch_row($rs);
 						
 						//Se verifica si existe el recibo en contabilidad
 						if($rw[0] != null){
-							$dif=$rw[1]-$rw[2];
+							$dif=$row[1]-$rw[1];
 						
 							if($row[2]=='N'){
 								$stado="color:red";
