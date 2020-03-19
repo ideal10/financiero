@@ -111,7 +111,7 @@
                     $iter2='saludo2'; 
                     while ($row =mysql_fetch_row($resp)) 
                     {
-                    	$saldoRP=generaSaldoRP($row[1],$_POST[vigencia]);
+                    	$saldoRP=generaSaldoRP($row[1],$row[0]);
                     	if($saldoRP!=0){
                     		 $detalle=$row[2];
 						$con2=$con+ $_POST[numpos];
