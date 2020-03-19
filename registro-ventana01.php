@@ -17,7 +17,7 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script> 
-			function ponprefijo(idrp,idcdp,det,valor,saldo,tercero)
+			function ponprefijo(idrp,idcdp,det,valor,saldo,tercero,vigencia)
 			{ 
 				parent.document.form2.rp.value =idrp  ;
 				parent.document.form2.cdp.value =idcdp ;
@@ -26,6 +26,7 @@
 				parent.document.form2.saldorp.value =saldo ;
 				parent.document.form2.valor.value =saldo ;	
 				parent.document.form2.tercero.value =tercero ;	
+				parent.document.form2.vigencia.value =vigencia ;
 				parent.document.form2.rp.focus();	
 				parent.document.form2.cc.focus();	
 				parent.despliegamodal2("hidden");
@@ -116,7 +117,7 @@
                     		 $detalle=$row[2];
 						$con2=$con+ $_POST[numpos];
                         echo"
-                        <tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+                        <tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]','$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td>$con2</td>
                             <td>$row[0]</td>
                             <td>$row[1]</td>
