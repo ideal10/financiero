@@ -67,8 +67,34 @@
                     $crit2="";
                     if ($_POST[numero]!=""){$crit1=" and (pptorp.consvigencia like '%$_POST[numero]%') ";}
                     $crit2=" and  pptorp.vigencia=$_POST[vigencia] and  pptocdp.vigencia=$_POST[vigencia]";
-					
-					$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo, pptorp.tercero from pptorp,pptocdp where pptorp.idcdp=pptocdp.consvigencia and pptocdp.tipo_mov='201' and pptorp.tipo_mov='201' $crit1 $crit2 order by pptorp.consvigencia asc $cond2 ";
+					$fecha = $_POST[vigencia].'-12-31';
+					$sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.detalle ,p1.estado,cd1.consvigencia,p1.valor,p1.saldo, p1.tercero 
+					from pptorp p1, pptocdp cd1, pptorp_detalle pd1 
+					where p1.idcdp=cd1.consvigencia
+					and pd1.vigencia = p1.vigencia 
+					and pd1.consvigencia = p1.consvigencia 
+					and cd1.tipo_mov='201' 
+					and p1.tipo_mov='201'
+					and p1.vigencia=$_POST[vigencia] 
+					and cd1.vigencia=$_POST[vigencia]
+					and fx_ppt_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fecha')>0
+					union all
+					select distinct(p.vigencia) vigencia,p.consvigencia,p.detalle ,p.estado,cd.consvigencia,p.valor,p.saldo, p.tercero 
+					from pptorp p , pptocdp cd, pptocuentas p2, pptorp_detalle pd 
+					where p.idcdp=cd.consvigencia
+					and cd.tipo_mov='201' 
+					and p.tipo_mov='201' 
+					and pd.vigencia = p.vigencia 
+					and pd.consvigencia = p.consvigencia 
+					and pd.vigencia  = p2.vigencia 
+					and pd.cuenta    = p2.cuenta 
+					and p2.regalias ='S'
+					and fx_ppt_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fecha')>0
+					and P2.vigenciarg like '%$_POST[vigencia]'";
+
+
+
+					//$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo, pptorp.tercero from pptorp,pptocdp where pptorp.idcdp=pptocdp.consvigencia and pptocdp.tipo_mov='201' and pptorp.tipo_mov='201' $crit1 $crit2 order by pptorp.consvigencia asc $cond2 ";
 					//echo $sqlr;
                     $resp = mysql_query($sqlr,$linkbd);
                     $con=1;
