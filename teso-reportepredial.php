@@ -192,6 +192,14 @@ if (document.form2.tercero.value!="")
  document.form2.submit();
  }
  }
+ function excell()
+{
+    document.form2.action="teso-reporteprediosexcel.php";
+    document.form2.target="_BLANK";
+    document.form2.submit(); 
+    document.form2.action="";
+    document.form2.target="";
+}
 </script>
 <script src="css/programas.js"></script>
 <link href="css/css2.css" rel="stylesheet" type="text/css" />
@@ -215,6 +223,7 @@ if (document.form2.tercero.value!="")
 			<a href="#"  class="mgbt" onClick="pdff();"><img src="imagenes/print.png"  title="Imprimir" /></a>
 			<a href="<?php echo "archivos/".$_SESSION[usuario]."reportepredial.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a>
 			<a href="teso-informespredios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+			<img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>
 		</td>
 	</td>
 </tr>		  
@@ -599,6 +608,23 @@ $row=mysql_fetch_row($res);
 			<td style='text-align:right;'>$ ".number_format($sumadesc,2)."</td>
 			<td style='text-align:right;'>$ ".number_format($valtotal,2)."</td>
 			</tr>";
+			echo "
+					<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$codcatastral."'>
+					<input type='hidden' name='avaluo[]' id='avaluo[]' value='".$avaluo."'>
+					<input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowcon[7]."'>
+					<input type='hidden' name='tercero[]' id='tercero[]' value='".$idtercero."'>
+					<input type='hidden' name='nomTercero[]' id='nomTercero[]' value='".$ntercero."'>
+					<input type='hidden' name='predial[]' id='predial[]' value='".$sumapredial."'>
+					<input type='hidden' name='intPredial[]' id='intPredial[]' value='".$sumapredialint."'>
+					<input type='hidden' name='descInteresPredial[]' id='descInteresPredial[]' value='0'>
+					<input type='hidden' name='bomberil[]' id='bomberil[]' value='".$sumabomb."'>
+					<input type='hidden' name='intBomberil[]' id='intBomberil[]' value='".$sumabombint."'>
+					<input type='hidden' name='ambiental[]' id='ambiental[]' value='".$sumaamb."'>
+					<input type='hidden' name='intAmbiental[]' id='intAmbiental[]' value='".$sumaambint."'>
+					<input type='hidden' name='descuento[]' id='descuento[]' value='".$sumadesc."'>
+					<input type='hidden' name='totalAPagar[]' id='totalAPagar[]' value='".$valtotal."'>
+					<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>
+				";
 			 fputs($Descriptor1,"Cod: ".$codcatastral.";".$rowcon[7].";".$idtercero.";".$ntercero.";".$direccion.";".$avaluo.";".$sumapredial.";".$sumapredialint.";0;".$sumabomb.";".$sumabombint.";".$sumaamb.";".$sumaambint.";".$valtotal.";".$pagosnp."\r\n");	
 
 				}
@@ -641,6 +667,23 @@ $row=mysql_fetch_row($res);
 				<td style='text-align:right;'>$ ".number_format($sumadesc,2)."</td>
 				<td style='text-align:right;'>$ ".number_format($valtotal,2)."</td>
 				</tr>";
+				echo "
+					<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$codcatastral."'>
+					<input type='hidden' name='avaluo[]' id='avaluo[]' value='".$avaluo."'>
+					<input type='hidden' name='vigencia[]' id='vigencia[]' value='".$rowcon[7]."'>
+					<input type='hidden' name='tercero[]' id='tercero[]' value='".$idtercero."'>
+					<input type='hidden' name='nomTercero[]' id='nomTercero[]' value='".$ntercero."'>
+					<input type='hidden' name='predial[]' id='predial[]' value='".$sumapredial."'>
+					<input type='hidden' name='intPredial[]' id='intPredial[]' value='".$sumapredialint."'>
+					<input type='hidden' name='descInteresPredial[]' id='descInteresPredial[]' value='0'>
+					<input type='hidden' name='bomberil[]' id='bomberil[]' value='".$sumabomb."'>
+					<input type='hidden' name='intBomberil[]' id='intBomberil[]' value='".$sumabombint."'>
+					<input type='hidden' name='ambiental[]' id='ambiental[]' value='".$sumaamb."'>
+					<input type='hidden' name='intAmbiental[]' id='intAmbiental[]' value='".$sumaambint."'>
+					<input type='hidden' name='descuento[]' id='descuento[]' value='".$sumadesc."'>
+					<input type='hidden' name='totalAPagar[]' id='totalAPagar[]' value='".$valtotal."'>
+					<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>
+				";
 				 fputs($Descriptor1,"Cod: ".$codcatastral.";".$rowcon[7].";".$idtercero.";".$ntercero.";".$direccion.";".$avaluo.";".$sumapredial.";".$sumapredialint.";0;".$sumabomb.";".$sumabombint.";".$sumaamb.";".$sumaambint.";".$valtotal.";".$pagosnp."\r\n");
 			  }
 			}
@@ -1333,7 +1376,23 @@ $row=mysql_fetch_row($res);
 								<td style='text-align:right;'>$ ".number_format($tdescuentos,2)."</td>
 								<td style='text-align:right;'>$ ".number_format($totalpagar,2)."</td>
 							    </tr>";
-
+								echo "
+									<input type='hidden' name='codCatastral[]' id='codCatastral[]' value='".$r[1]."'>
+									<input type='hidden' name='avaluo[]' id='avaluo[]' value='".$r[2]."'>
+									<input type='hidden' name='vigencia[]' id='vigencia[]' value='".$r[0]."'>
+									<input type='hidden' name='tercero[]' id='tercero[]' value='".$_POST[tercero]."'>
+									<input type='hidden' name='nomTercero[]' id='nomTercero[]' value='".$_POST[ntercero]."'>
+									<input type='hidden' name='predial[]' id='predial[]' value='".$predial."'>
+									<input type='hidden' name='intPredial[]' id='intPredial[]' value='".$ipredial."'>
+									<input type='hidden' name='descInteresPredial[]' id='descInteresPredial[]' value='".$descipred."'>
+									<input type='hidden' name='bomberil[]' id='bomberil[]' value='".($valoringreso[0]+0)."'>
+									<input type='hidden' name='intBomberil[]' id='intBomberil[]' value='".($intereses[0]+0)."'>
+									<input type='hidden' name='ambiental[]' id='ambiental[]' value='".($valoringreso[1]+0)."'>
+									<input type='hidden' name='intAmbiental[]' id='intAmbiental[]' value='".($intereses[1]+0)."'>
+									<input type='hidden' name='descuento[]' id='descuento[]' value='".$tdescuentos."'>
+									<input type='hidden' name='totalAPagar[]' id='totalAPagar[]' value='".$totalpagar."'>
+									<input type='hidden' name='estado[]' id='estado[]' value='".$pagosnp."'>
+                                ";
 							fputs($Descriptor1,"Cod: ".$r[1].";".$r[0].";".$_POST[tercero].";".$_POST[ntercero].";".$direccion.";".$r[2].";".$predial.";".$ipredial.";".str_replace(".",",",$descipred).";".($valoringreso[0]+0).";".($intereses[0]+0).";".($valoringreso[1]+0).";".($intereses[1]+0).";".$totalpagar.";".$pagosnp."\r\n");
 
 							$aux=$co;
