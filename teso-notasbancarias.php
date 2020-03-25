@@ -1,527 +1,919 @@
-<?php
-	require "comun.inc";
-	require "funciones.inc";
-	require "conversor.php";
-	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6 //para poder actualizar
-	date_default_timezone_set("America/Bogota");
+<?php //IDEAL10 19/01/20 DD
+/**
+ * Vista notas bancarias Tesoreria
+ * Se define fecha actual
+ */
+require 'comun.inc';
+require 'funciones.inc';
+sesion();
+header("Cache-control: private");
+header("Content-Type: text/html;charset=utf8");
+date_default_timezone_set("America/Bogota");
+@$_POST['fecha'] = date("d/m/Y");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID- Tesoreria</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="css/funciones.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
-        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-        <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
-        <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
-		<script>
-			jQuery(function($){ $('#vlvalor').autoNumeric('init');});
-    		function validar(){document.form2.submit();}
-			function agregardetalle()
-			{
-				if(document.form2.numero.value!="" && document.form2.banco.value!="" && document.form2.valor.value!="" && document.form2.valor.value>=0 && document.form2.gastobancario.value!="")
-				{ 
-					document.form2.agregadet.value=1;
-					document.form2.submit();
- 				}
- 				else {alert("Falta informacion para poder Agregar");}
-			}
-			function eliminar(variable)
-			{
-				if (confirm("Esta Seguro de Eliminar"))
-  				{
-					document.form2.elimina.value=variable;
-					document.form2.submit();
-				}
-			}
-			function guardar()
-			{
-				var validacion01=document.getElementById('concepto').value;
-				if (document.form2.fecha.value!='' && validacion01.trim()!='' && document.getElementById('banban').value > 0)
-  				{despliegamodalm('visible','4','Esta Seguro de Guardar','1'); }
-  				else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
-			}
-			function pdf()
-			{
-				document.form2.action="teso-pdfnotasbancarias.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-					}
-				}
-			}
-			function funcionmensaje()
-			{
-				document.location.href = "teso-editanotasbancarias.php?idr="+document.getElementById('idcomp').value;
-			}
-			
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":
-						document.form2.oculto.value=2;
-						document.form2.submit();
-						break;
-				}
-			}
-			function despliegamodal2(_valor)
-			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){
-					document.getElementById('ventana2').src="";
-				}
-				else {
-					document.getElementById('ventana2').src="cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ct";
-				}
-			}
-		</script>
-		<?php titlepag();?>
-	</head>
-	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("teso");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta">
-				<a onClick="location.href='teso-notasbancarias.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-				<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
-				<a onClick="location.href='teso-buscanotasbancarias.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-				<a class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				<a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="Buscar" /></a>
-				</td>
-			</tr>		  
-		</table>
-         <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
+
+<!DOCTYPE html5>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>:: IDEAL10 - Tesoreria </title>
+
+    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" href="bootstrap/css/estilos.css">
+    <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
+    <link rel="stylesheet" href="bootstrap/datatables/dataTables.min.css">
+    <link rel="stylesheet" href="css/sweetalert.css">
+
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="ajax/funcionesTesoreria.js"></script>
+
+    <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
+    <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
+    <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
+    <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
+    <script type="text/javascript" src="bootstrap/numeral/numeral.min.js"></script>
+    <script type="text/javascript" src="bootstrap/numeral/locales.min.js"></script>
+    <script type="text/javascript" src="css/sweetalert.js"></script>
+    <?php titlepag();?>
+</head>
+
+<body>
+    <!-- Modal>
+    <div class="modal hide fade" data-keyboard="true" id="modal_cargando" tabindex="-1" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <button type="button" class="close hidden" data-dismiss="modal" aria-label="Close"></button>
+                <div class="body-modal p-0">
+                    <div class="body-loading">
+                        <div class="loading" id="div_carga">
+                            <span>Cargando...</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <form name="form2" method="post" action=""> 
-			<?php
-				$vigencia=date(Y);
-				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-				$vigencia=$vigusu;
-				if(!$_POST[oculto])
-				{
-	 				$fec=date("d/m/Y");
-	 				$_POST[fecha]=$fec; 		 		  			 
-		 			$_POST[vigencia]=$vigusu; 		
-					$sqlr="select max(id_notaban) from tesonotasbancarias_cab";
-					$res=mysql_query($sqlr,$linkbd);
-					$consec=0;
-					while($r=mysql_fetch_row($res)){ $consec=$r[0];}
-	 				$consec+=1;
-	 				$_POST[idcomp]=$consec;		 
-					$_POST[vigencia]=$vigusu;
-				}
-			?>
-  			<table class="inicio" align="center" >
-      			<tr >
-        			<td class="titulos" style="width:95%;" colspan="2"> Nota Bancaria </td>
-         			<td class="cerrar" style="width:5%;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
-      			</tr>
-      			<tr>
-      				<td style="width:80%;">
-      					<table>
-      						<tr  >    
-			        			<td style="width:12%;" class="saludo1" >Numero Comp:</td>
-			        			<td style="width:20%" >
-			        				<input type="text" name="idcomp" id="idcomp" style="width:30%" value="<?php echo $_POST[idcomp]?>" readonly>
-			            			<input id="vigencia" name="vigencia" style="width:30%" type="text" value="<?php echo $_POST[vigencia] ?>" readonly>
-			       				</td>
-			        			<td style="width:5%;" class="saludo1">Fecha:</td>
-			        			<td style="width:32%">
-			        				<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:20%" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          
-			       				</td>    
-			        			<td style="width:23%"></td>
-			   				</tr>
-			    			<tr>
-			        			<td style="width:12%;"class="saludo1">Concepto Nota:</td>
-			       				<td colspan="3" >
-			       					<input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>" style="width:100%" onKeyUp="return tabular(event,this)">
-			       				</td>
-							</tr>
-			    			<tr>
-			    				<td style="width:12%;"class="saludo1">Centro Costo:</td>
-			        			<td style="width:20%;">
-									<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" style="width:100%">
-										<?php
-			                                $sqlr="select *from centrocosto where estado='S'";
-			                                $res=mysql_query($sqlr,$linkbd);
-			                                while ($row =mysql_fetch_row($res)){
-			                                    echo "<option value=$row[0] ";
-			                                    $i=$row[0];
-			                        
-			                                     if($i==$_POST[cc])
-			                                        {
-			                                         echo "SELECTED";
-			                                         }
-			                                      echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-			                                    }	 	
-			                            ?>
-			   						</select>
-				 				</td>	 
-			   				</tr>
-			    			<tr>
-				  				<td style="width:12%;"class="saludo1">Cuenta Bancaria:</td>
-			                    <td style="width:20%;">
-			                    	<input type='text' name='cb' id='cb' value="<?php echo $_POST[cb];?>" style='width:80%'/>&nbsp;
-			                    	<a onClick="despliegamodal2('visible');"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>	
-			                    		<img src='imagenes/find02.png' style='width:20px;'/>
-			                    	</a>
-			                    </td>
-			                    <td colspan="2">
-			        					<input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST[nbanco]?>" style="width:100%" readonly>
-			      				</td>
-			                            <input type='hidden' name='banco' id='banco' value="<?php echo $_POST[banco];?>"/>
-			                            <input type="hidden" id="ct" name="ct" value="<?php echo $_POST[ct]?>"/>
-							</tr> 
-							<tr>
-				    			<td style="width:12%;" class="saludo1">Doc. Banco:</td>
-			        			<td style="width:25%;">
-			        				<input name="numero" type="text" value="<?php echo $_POST[numero]?>" style="width:100%" onKeyUp="return tabular(event,this)">        </td>
-								<td style="width:12%;" class="saludo1">Gasto Bancario:</td>
-			       				<td >
-									<select name="gastobancario"  onChange="validar()" onKeyUp="return tabular(event,this)">
-			                			<option value="">Seleccione ....</option>
-			                			<?php
-												$sqlr="select *from tesogastosbancarios where estado='S'";
-												$res=mysql_query($sqlr,$linkbd);
-												while ($row =mysql_fetch_row($res)){
-													echo "<option value=$row[0] ";
-													$i=$row[0];
-										
-													 if($i==$_POST[gastobancario])
-														{
-														 echo "SELECTED";
-														 $_POST[ngastobancario]=$row[0]." - ".$row[2]." - ".$row[1];
-														 }
-													echo ">".$row[0]." - ".$row[2]." - ".$row[1]."</option>";	 	 
-												}	 	
-											?>
-			   							</select>
-			            				<input type="hidden" id="ngastobancario" name="ngastobancario" value="<?php echo $_POST[ngastobancario]?>" >
-				 					</td>	 
-			   				</tr>
-			    			<tr>
-								<td style="width:11%;" class="saludo1">Registro:</td>
-									<td style="width:15%;">
-										<input id="rp" name="rp" type="text" style="width:80%;" value="<?php echo $_POST[rp]?>"  onKeyUp="return tabular(event,this)" onBlur="cargarubroGB()" >
-										<input type="hidden" value="0" name="brp">
-										<a href="#" onClick="mypop=window.open('registro-ventana.php?vigencia=<?php echo $_POST[vigencia]?>','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();">
-										<img src="imagenes/buscarep.png" align="absmiddle" border="0">
-										</a>
-									</td>
-									<td style="width:11%;" class="saludo1">Valor RP:</td>
-	  									<td style="width:15%;">
-	  										<input type="text" id="valorrp" name="valorrp" style="width:90%;" value="<?php echo $_POST[valorrp]?>" onKeyUp="return tabular(event,this)" readonly>
-	  									</td>
-									</td>	  										        
-								</td>							
-							</tr>
-							<tr>
-							<td style="width:11%;" class="saludo1">Rubro:</td>
-							<td>
-							<select id="rubros" name="rubros">
-							</select>
-							</td>
-							</tr>
-								<tr>
-				   					<td style="width:12%;" class="saludo1">Valor:</td>
-				   					<td style="width:20%;">
-			        					<input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>"  onKeyUp="return tabular(event,this)"> 
-			                            <input type="text" name="vlvalor" id="vlvalor" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('valor','vlvalor');return tabular(event,this);" value="<?php echo $_POST[vlvalor]; ?>" style='text-align:right;width:60%;'/>
-			                        </td>
-			                        <td>
-			            				<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
-			            				<input type="hidden" value="0" name="agregadet">
-			            				<input type="hidden" value="1" name="oculto" id="oculto"><input type="hidden" value="<?php echo $_POST[cuentacaja] ?>" name="cuentacaja">	
-			       					</td>
-			   					</tr> 
-      					</table>
-      				</td>
-      				<td colspan="3" style="width:20%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>  
-      			</tr>
-			</table>
-				<div class="subpantallac4" style="height:48.5%; width:99.6%; overflow-x:hidden;">
-					<table class="inicio">
-						<tr><td colspan="9" class="titulos">Detalle Gastos Bancarios</td></tr>                  
-                        <tr>
-                   			<td class="titulos2">CC</td>
-                            <td class="titulos2">Doc Bancario</td>
-                            <td class="titulos2">Cuenta Bancaria</td>
-                            <td class="titulos2">Banco</td>
-                            <td class="titulos2">Gasto Bancario</td>
-                            <td class="titulos2">Valor</td>
-							<td class="titulos2">RP / Compromiso</td>
-							<td class="titulos2">Rubro Presupuesto</td>
-                            <td class="titulos2"><img src="imagenes/del.png"><input type='hidden' name='elimina' id='elimina'></td>
-                        </tr>
-						<?php 		
-							if ($_POST[elimina]!='')
-							{ 
-								$posi=$_POST[elimina];
-		 						unset($_POST[dccs][$posi]);
-								unset($_POST[ddocban][$posi]);
-								unset($_POST[dbancos][$posi]);
-								unset($_POST[dnbancos][$posi]);
-								unset($_POST[dgbancarios][$posi]);	
-								unset($_POST[dngbancarios][$posi]);		 
-								unset($_POST[dcbs][$posi]);	
-								unset($_POST[dcts][$posi]);			 
-								unset($_POST[dvalores][$posi]);	
-								unset($_POST[drps][$posi]);			 
-								unset($_POST[drubros][$posi]);			  
-								$_POST[dccs]= array_values($_POST[dccs]); 
-								$_POST[ddocban]= array_values($_POST[ddocban]);  
-								$_POST[dbancos]= array_values($_POST[dbancos]); 
-								$_POST[dnbancos]= array_values($_POST[dnbancos]); 
-								$_POST[dgbancarios]= array_values($_POST[dgbancarios]); 
-								$_POST[dngbancarios]= array_values($_POST[dngbancarios]); 		 
-								$_POST[dcbs]= array_values($_POST[dcbs]); 		 
-								$_POST[dcts]= array_values($_POST[dcts]); 		 		 
-								$_POST[dvalores]= array_values($_POST[dvalores]); 
-								$_POST[drps]= array_values($_POST[drps]); 		 
-								$_POST[drubros]= array_values($_POST[drubros]); 			 		 		 		 		 
-		 					}	 
-		 					if ($_POST[agregadet]=='1')
-		 					{
-		 						$_POST[dccs][]=$_POST[cc];
-								$_POST[ddocban][]=$_POST[numero];			 
-								$_POST[dbancos][]=$_POST[banco];		 
-								$_POST[dnbancos][]=$_POST[nbanco];	
-								$_POST[dgbancarios][]=$_POST[gastobancario];		
-								$_POST[dngbancarios][]=$_POST[ngastobancario];				  
-								$_POST[dcbs][]=$_POST[cb];
-								$_POST[dcts][]=$_POST[ct];
-								$_POST[dvalores][]=$_POST[valor];
-								$_POST[drps][]=$_POST[rp];
-								$_POST[drubros][]=$_POST[rubros];
-								$_POST[agregadet]=0;
-		 						echo"
-		 						<script>
-									//document.form2.cuenta.focus();
-									document.form2.cb.value='';		
-									document.form2.nbanco.value='';
-									document.form2.ct.value='';
-									document.form2.banco.value='';		
-									document.form2.valor.value='';	
-									document.form2.vlvalor.value='';
-									document.form2.numero.value='';	
-									document.form2.gastobancario.value=''			
-									document.form2.numero.select();
-									document.form2.numero.focus();	
-							 	</script>";
-		  					}
-		  					$_POST[totalc]=0;
-							$iter='saludo1a';
-							$iter2='saludo2';
-							$_POST[banban]=count($_POST[dbancos]);
-							for ($x=0;$x<count($_POST[dbancos]);$x++)
-							{		 
-								echo"
-								<input type='hidden' name='dccs[]' value='".$_POST[dccs][$x]."'/>
-								<input type='hidden' name='ddocban[]' value='".$_POST[ddocban][$x]."'/>
-								<input type='hidden' name='dcts[]' value='".$_POST[dcts][$x]."'/>
-								<input type='hidden' name='dbancos[]' value='".$_POST[dbancos][$x]."'/>
-								<input type='hidden' name='dcbs[]' value='".$_POST[dcbs][$x]."'>
-								<input type='hidden' name='dnbancos[]' value='".$_POST[dnbancos][$x]."'/>
-								<input type='hidden' name='dngbancarios[]' value='".$_POST[dngbancarios][$x]."'/>
-								<input type='hidden' name='dgbancarios[]' value='".$_POST[dgbancarios][$x]."'/>
-								<input type='hidden' name='dvalores[]' value='".$_POST[dvalores][$x]."'/>
-								<input type='hidden' name='drps[]' value='".$_POST[drps][$x]."'/>
-								<input type='hidden' name='drubros[]' value='".$_POST[drubros][$x]."'/>
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-		 							<td>".$_POST[dccs][$x]."</td>
-									<td>".$_POST[ddocban][$x]."</td>
-									<td>".$_POST[dcbs][$x]."</td>
-									<td>".$_POST[dnbancos][$x]."</td>
-									<td>".$_POST[dngbancarios][$x]."</td>
-									<td>".$_POST[dvalores][$x]."</td>
-									<td>".$_POST[drps][$x]."</td>
-									<td>".$_POST[drubros][$x]."</td>
-									<td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
-								</tr>";
-		 						$_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
-								$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
-							}
- 							$resultado = convertir($_POST[totalc]);
-							$_POST[letras]=$resultado." Pesos";
-							echo "
-							<tr class='$iter' style='text-align:right;font-weight:bold;'>
-								<td colspan='4'></td>
-								<td>Total</td>
-								<td>
-									<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
-									<input name='totalc' type='hidden' value='$_POST[totalc]'>
-									$_POST[totalcf]
-								</td>
-							</tr>
-							<tr class='titulos2'>
-								<td>Son:</td>
-								<td colspan='8'>
-									<input name='letras' type='hidden' value='$_POST[letras]' size='90'>
-									$_POST[letras]
-								</td>
-							</tr>";
-						?> 
-	   				</table>
-            	</div>
-      			<input type="hidden" name="banban" id="banban" value="<?php echo $_POST[banban];?>"/>
-	  			<?php
-					if($_POST[oculto]=='2')
-					{
-						$p1=substr($_POST[fecha],0,2);
-						$p2=substr($_POST[fecha],3,2);
-						$p3=substr($_POST[fecha],6,4);
-						$fechaf=$p3."-".$p2."-".$p1;	
-						$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
-						$bancotador=0;
-						if($bloq>=1)
-						{
- 							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-							$consec=0;
-							$sqlr="insert into tesonotasbancarias_cab (id_comp,fecha,vigencia,estado,concepto,tipo_mov,user) values(0,'$fechaf',".$_POST[vigencia].",'S','".$_POST[concepto]."','201','".$_SESSION['nickusu']."')";	  
-							mysql_query($sqlr,$linkbd);
-							$idconsig=mysql_insert_id();
-							$consec=$idconsig;
-							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************	
-							//***busca el consecutivo del comprobante contable
-							//***cabecera comprobante
-	 						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,9,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-							mysql_query($sqlr,$linkbd);
-							$idcomp=mysql_insert_id();
-							echo "<input type='hidden' name='ncomp' value='$idcomp'>";
-							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for($x=0;$x<count($_POST[dbancos]);$x++)
-	 						{	 
-	 							//** Busca  Gastos Bancarios ****
-								$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$_POST[vigencia]' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
-								//	echo "$sqlr";
-								$res=mysql_query($sqlr,$linkbd);
-								while($r=mysql_fetch_row($res))
-	 							{
-									//******Busca el concepto contable de los gastos bancarios
-									$sq="select fechainicial from conceptoscontables_det where codigo=".$r[2]." and modulo='4' and tipo='GB' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-									$re=mysql_query($sq,$linkbd);
-									while($ro=mysql_fetch_assoc($re))
-									{
-										$_POST[fechacausa]=$ro["fechainicial"];
-									}
-									$sqlr="select * from conceptoscontables_det where conceptoscontables_det.codigo=".$r[2]." and conceptoscontables_det.tipo='GB' and conceptoscontables_det.modulo='4' and conceptoscontables_det.cc=".$_POST[dccs][$x]." and conceptoscontables_det.estado='S' and conceptoscontables_det.fechainicial='".$_POST[fechacausa]."'";
-									$res2=mysql_query($sqlr,$linkbd);
-									while($r2=mysql_fetch_row($res2))
-	 								{
-		 								if($r[8]=='G')//*****SI ES DE GASTO *****
-		  								{
-		 									if($r2[3]=='N')//**** NOTA  BANCARIA DETALLE CONTABLE*****
-		   									{
-												$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('9 $consec','$r2[4]','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Doc Banco ".$_POST[ddocban][$x]."','',".$_POST[dvalores][$x].",0,'1','".$_POST[vigencia]."')";
-												mysql_query($sqlr2,$linkbd);  
-												$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('9 $consec','".$_POST[dbancos][$x]."','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Doc Banco ".$_POST[ddocban][$x]."','',0,".$_POST[dvalores][$x].",'1','".$_POST[vigencia]."')";
-												mysql_query($sqlr2,$linkbd);
-												$sqlr="";
-												if($_POST[drubros][$x]!='')
-			  									{
-													$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('".$_POST[drubros][$x]."',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
-													mysql_query($sqlr,$linkbd);
-													// echo $sqlr."<br>";
-			 									}
-		   									}
-		  									if($r2[3]=='B')
-		  									{
-												//*** Cuenta BANCO **
-												
-		  									}
-										}//*****FIN GASTO
-		 								if($r[8]=='I')//*****SI ES DE INGRESO *****
-		  								{
-		  									if($r2[3]=='N')//**** NOTA  BANCARIA DETALLE CONTABLE*****
-		   									{
-												$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('9 $consec','".$r2[4]."','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Doc Banco ".$_POST[ddocban][$x]."','',0,".$_POST[dvalores][$x].",'1','".$_POST[vigencia]."')";
-												mysql_query($sqlr2,$linkbd);  
-												$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('9 $consec','".$_POST[dbancos][$x]."','".$_POST[dcts][$x]."','".$_POST[dccs][$x]."','Doc Banco ".$_POST[ddocban][$x]."','',".$_POST[dvalores][$x].",0,'1','".$_POST[vigencia]."')";
-												mysql_query($sqlr2,$linkbd);
-												$sqlr="";
-												if($r[5]!='')
-			  									{
-													$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('$r[5]',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
-													mysql_query($sqlr,$linkbd);
-													// echo $sqlr."<br>";
-			  									}
-		   									}
-		  									if($r2[3]=='B')
-		  									{
-												//*** Cuenta BANCO **
-												
-		  									}
-										}//*****FIN INGRESO	
-	 								}
-								}
-							}	
-							//************ insercion de cabecera consignaciones ************
-							//************** insercion de consignaciones **************
-							for($x=0;$x<count($_POST[dbancos]);$x++)
-	 						{
-								$sqlr="insert into tesonotasbancarias_det(id_notabancab,fecha,docban,cc,ncuentaban,tercero,gastoban,cheque,valor, estado,rp,rubro) values($idconsig,'$fechaf','".$_POST[ddocban][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','".$_POST[dgbancarios][$x]."','',".$_POST[dvalores][$x].",'S','".$_POST[drps][$x]."','".$_POST[drubros][$x]."')";	  
-								if (!mysql_query($sqlr,$linkbd))
-								{
-	 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-	 								echo "Ocurri� el siguiente problema:<br>";
-  									echo "<pre>";
-     								echo "</pre></center></td></tr></table>";
-								}
-  								else
-  		 						{
-		  							$bancotador=1;
-		  						}
-							}
-							if($bancotador==1)
-							{{echo "<script>despliegamodalm('visible','1','Se ha almacenado la Nota Bancaria con Exito');</script>";}}	  
- 						} 
-					}
-				?>	
-          	<script type="text/javascript">$('#concepto').alphanum({allow: '.-_:'});</script>
-        	<div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
+    </div-->
+    <div class="container-fluid">
+        <table>
+            <tr>
+                <script>
+                barra_imagenes("teso");
+                </script>
+                <?php cuadro_titulos();?>
+            </tr>
+            <tr><?php menu_desplegable("teso");?></tr>
+            <tr>
+                <td colspan="3" class="cinta">
+                    <a href="teso-notasbancarias.php" class="mgbt">
+                        <img src="imagenes/add.png" title="Nuevo" />
+                    </a>
+                    <a onClick="guardarNotaBancaria(arrayNotaBanca, $('#tipo_mov').val())" class="mgbt">
+                        <img src="imagenes/guarda.png" title="Guardar" />
+                    </a>
+                    <a href="teso-buscarnotasbancarias.php" class="mgbt">
+                        <img src="imagenes/busca.png" title="Buscar" />
+                    </a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img
+                            src="imagenes/agenda1.png" title="Agenda" />
+                    </a>
+                    <a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img
+                            src="imagenes/nv.png" title="Nueva Ventana">
+                    </a>
+                    <a class="mgbt" onClick="generarPDF()">
+                        <img src="imagenes/print.png" title="Imprimir" />
+                    </a>
+                    <a href="teso-buscarnotasbancarias.php" class="mgbt">
+                        <img src="imagenes/iratras.png" title="Atras" />
+                    </a>
+                </td>
+            </tr>
+        </table>
+        <section class="section-header-gb mb-1">
+            <div class="card">
+                <div class="row my-1 mx-1 titulo-gb">
+                    <div class="col-md-10 col-sm-10 col-10 pt-1">
+                        <span class="pl-1 text-white">.: Nota Bancaria </span>
+                    </div>
+                    <div class="col-md-2 col-sm-2 col-2 text-right p-0">
+                        <a href="teso-principal.php">
+                            <button type="button" class="btn btn-sm btn-outline-light font-weight-bolder">
+                                <i class="fas fa-times-circle"></i>
+                                <span class="ml-1">Cerrar</span>
+                            </button>
+                        </a>
+                    </div>
                 </div>
-       	 	</div>	
-		</form>
-	</body>
+                <div class="form-inline mb-2">
+                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                        <label class="etiqueta-gb py-1">Tipo de movimiento</label>
+                    </div>
+                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                        <select class="form-control w-100" id="tipo_mov" name="tipo_mov">
+                            <option value="201">201 - Crear Nota</option>
+                            <option value="401">401 - Reversar Nota</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 col-sm-1 col-1 px-1">
+                        <label class="etiqueta-gb py-1">Fecha</label>
+                    </div>
+                    <div class="col-md-3 col-sm-3 col-3 px-0">
+                        <input type="text" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha"
+                            aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)"
+                            onKeyUp="return tabular(event,this)" id="fc_1198971545"
+                            onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                        <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
+                            <img src="imagenes/calendario04.png" style="width:20px;" />
+                        </a>
+                    </div>
+                    <div class="form-inline col-md-3 col-sm-3 col-3 p-0" id="div_comp" name="div_comp">
+                        <div class="col-md-4 col-sm-4 col-4 px-1">
+                            <label class="etiqueta-gb py-1"># Comprob.</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8 col-8 px-1">
+                            <input class="form-control w-100" type="text" id="id_comp" name="id_comp" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="form mb-1" id="form_201">
+                    <div class="form-inline mb-2">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">CCosto</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <select class="form-control w-100" id="ccosto" name="ccosto_act"></select>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Concepto nota</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <input class="form-control w-100" type="text" id="concepto">
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Doc banco</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <input class="form-control w-100" type="text" id="num_banco">
+                        </div>
+                    </div>
+                    <div class="form-inline mb-1">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Cuenta bancaria</label>
+                        </div>
+                        <div class="col-md-3-col-sm-3 col-3 px-1">
+                            <div class="input-group">
+                                <input class="form-control" type="text" id="cuenta_banca" name="cuenta_banca" readonly>
+                                <div class=" input-group-append">
+                                    <button class="btn btn-primary" onClick="despliegamodal2('visible','1');">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Descripción</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <input class="form-control w-100" type="text" id="ncuenta_banca" name="ncuenta_banca"
+                                readonly>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Gasto bancario</label>
+                        </div>
+                        <div class="col-md-3 col-sm-3 col-3 px-1">
+                            <select class="form-control w-100" id="gasto_banca" name="gasto_banca"></select>
+                        </div>
+                    </div>
+                    <div class="form-inline mb-1">
+                        <div class="form-inline col-md-3 col-sm-3 col-3 p-0" id="div_valor" name="div_valor">
+                            <div class="col-md-4 col-sm-4 col-4 px-1">
+                                <label class="etiqueta-gb py-1">Valor nota</label>
+                            </div>
+                            <div class="col-md-8 col-sm-8 col-8 px-1">
+                                <input class="form-control w-100 text-right" type="text" id="valor">
+                            </div>
+                        </div>
+                        <div class="offset-6 col-md-2 col-sm-2 col-2 px-1" id="div_btn_deta">
+                            <button class="btn btn-primary w-100" onClick="agregarDetalles()">
+                                <i class="fas fa-plus-circle"></i>
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <input type="hidden" id="nickusu" value="<?php echo$_SESSION['nickusu']?>">
+                        <input type="hidden" id="ccuenta_banca" name="ccuenta_banca">
+                        <input type="hidden" id="tccuenta_banca" name="tccuenta_banca">
+                    </div>
+                </div>
+                <div class="form mb-1" id="form_401" hidden>
+                    <div class="form-inline mb-2">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Nota bancaria</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <div class="input-group">
+                                <input class="form-control" type="text" id="nota_banca" name="nota_banca" readonly>
+                                <div class=" input-group-append">
+                                    <button class="btn btn-primary" onClick="despliegamodal2('visible','3');">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Fecha creación</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-0">
+                            <input type="text" name="fecha" class="form-control imput--fecha"
+                                aria-describedby="basic-addon1" id="fecha" readonly>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Concepto</label>
+                        </div>
+                        <div class="col-md-5 col-sm-5 col-5 px-1">
+                            <input class="form-control w-100" type="text" id="concepto_nota" name="concepto_nota"
+                                readonly>
+                        </div>
+                    </div>
+                    <div class="form-inline mb-2">
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Valor nota</label>
+                        </div>
+                        <div class="col-md-2 col-sm-2 col-2 px-1">
+                            <input class="form-control w-100 text-right" type="text" id="valor_nota" name="valor_nota"
+                                readonly>
+                        </div>
+                        <div class="col-md-1 col-sm-1 col-1 px-1">
+                            <label class="etiqueta-gb py-1">Nota reversión</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8 col-8 px-1">
+                            <input class="form-control w-100" type="text" id="concepto_nota_rever"
+                                name="concepto_nota_rever">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <form id="formPDF" method="POST" action="teso-pdfnotasbancarias10.php" target="_BLANK" hidden>
+                <input type="hidden" name="id_nota" id="id_nota" />
+            </form>
+        </section>
+        <div class="card" id="nav_rp" hidden>
+            <section class="section-header-gb mb-1">
+                <nav class="nav nav-fill m-1">
+                    <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                        <a class="nav-item nav-link btn-primary text-white active" id="nav-add-tab" data-toggle="tab"
+                            href="#nav-add" role="tab" aria-controls="nav-add" aria-selected="true" hidden>Agregar</a>
+                        <a class="nav-item nav-link btn-primary text-white" id="nav-view-tab" data-toggle="tab"
+                            href="#nav-view" role="tab" aria-controls="nav-view" aria-selected="false"
+                            hidden>Visualizar</a>
+                    </div>
+                </nav>
+                <div class="tab-content" id="nav-tabContent">
+                    <div class="tab-pane fade show active" id="nav-add" role="tabpanel" aria-labelledby="nav-add-tab">
+                        <form name="form2" onsubmit="return false;">
+                            <div class="form-inline mb-1">
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Número Rp</label>
+                                </div>
+                                <div class="col-md-2 col-sm-2 col-2 px-1">
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" id="rp" name="rp" readonly
+                                            onblur="buscarDetallesRp(this.value, cargarDatosTabla)">
+                                        <div class=" input-group-append">
+                                            <button class="btn btn-primary" onClick="despliegamodal2('visible','2');">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Descripción</label>
+                                </div>
+                                <div class="col-md-3 col-sm-3 col-3 px-1">
+                                    <input class="form-control w-100" type="text" id="des_rp" name="des_rp" disabled>
+                                </div>
+                                <div class="col-md-1 col-sm-1 col-1 px-1">
+                                    <label class="etiqueta-gb py-1">Valor</label>
+                                </div>
+                                <div class="col-md-2 col-sm-2 col-2 px-1">
+                                    <input class="form-control w-100 text-right" type="text" id="valor_rp"
+                                        name="valor_rp">
+                                </div>
+                                <div class="col-md-2 col-xs-2 col-2">
+                                    <button class="btn btn-primary w-100" onClick="agregarDetallesGastosRp()">
+                                        <i class="fas fa-plus-circle"></i>
+                                        Agregar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover" id="dataTable_add" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">#</th>
+                                            <th scope="col">Cuenta</th>
+                                            <th scope="col">Nombre Cuenta</th>
+                                            <th scope="col">Saldo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-weight-normal">
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th class="text-right" colspan="3">Total:</th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="nav-view" role="tabpanel" aria-labelledby="nav-view-tab">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover" id="dataTable_view" cellspacing="0"
+                                    style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">CCosot</th>
+                                            <th scope="col">Doc Bancario</th>
+                                            <th scope="col">Cuenta Bancaria</th>
+                                            <th scope="col">Banco</th>
+                                            <th scope="col">Gasto Bancario</th>
+                                            <th scope="col"># Rp</th>
+                                            <th scope="col">Rp / Compromiso</th>
+                                            <th scope="col">Valor</th>
+                                            <th scope="col">Ope</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="font-weight-normal">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div id="bgventanamodal2">
+        <div id="ventanamodal2">
+            <IFRAME name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
+                style="left:500px; width:880px; height:480px; top:200;"></IFRAME>
+        </div>
+    </div>
+</body>
+
+<script type="text/javascript">
+var dataTable = null;
+var arrayParametrosTeso = ['TESOPARAMETROS'];
+var arrayNotaBanca = [];
+let arrayIdDetalles = ['ccosto', 'num_banco', 'cuenta_banca', 'ncuenta_banca', 'ccuenta_banca', 'tccuenta_banca',
+    'gasto_banca', 'rp', 'des_rp', 'valor'
+];
+let arrayIdCabecera = ['tipo_mov', 'fc_1198971545', 'id_comp', 'concepto', 'nickusu'];
+let parameters = null;
+/**@abstract
+ * Función de carga automatica
+ * Carga de parametros
+ * Validaciones iniciales
+ */
+$(document).ready(function() {
+    numeral.locale('es');
+    buscarParametrosTesoreria(arrayParametrosTeso, tesoParametros);
+    //setTimeout(buscarParametrosNotas(llenarNotasParametros), 100);
+    $("form[name='form2']").submit(function(e) {
+        e.preventDefault();
+        return false;
+    });
+    $('#tipo_mov').on('change', function() {
+        if (this.value == 201) {
+            $('#form_201').attr('hidden', false);
+            $('#form_401').attr('hidden', true);
+            $('#div_comp').attr('hidden', false);
+            $('#gasto_banca').change();
+        } else {
+            $('#form_201').attr('hidden', true);
+            $('#form_401').attr('hidden', false);
+            $('#nav_rp').attr('hidden', true);
+            $('#div_comp').attr('hidden', true);
+        }
+    });
+    $('#gasto_banca').on('change', function() {
+        let tipo = $('#gasto_banca option:selected').text().split('--')[0];
+        if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') {
+            $('#nav_rp').attr('hidden', false);
+            $('#nav-add-tab').attr('hidden', false);
+            $('#nav-add').attr('hidden', false);
+            $('#div_valor').attr('hidden', true);
+            $('#div_btn_deta').attr('hidden', true);
+        } else {
+            $('#nav-add-tab').attr('hidden', true);
+            $('#nav-add').attr('hidden', true);
+            $('#div_valor').attr('hidden', false);
+            $('#div_btn_deta').attr('hidden', false);
+            if (Object.entries(arrayNotaBanca).length == 0)
+                $('#nav_rp').attr('hidden', true);
+        }
+    });
+    $('#valor').on('keyup', function() {
+        this.value = numeral(this.value).format('$0,0');
+    });
+    $('#valor_rp').on('keyup', function() {
+        this.value = numeral(this.value).format('$0,0');
+    });
+    $('#nota_banca').on('blur', function() {
+        if (this.value != '' || this.value != null)
+            buscarHistorialNotas({
+                id_notaban: this.value,
+                estado: 'S'
+            }, function(data) {
+                $('#concepto_nota').val(data[0]['concepto']);
+                $('#valor_nota').val(numeral(data[0]['valor']).format('$0,0'));
+                arrayNotaBanca.splice(0, arrayNotaBanca.length);
+            });
+    });
+});
+
+/**@abstract
+ * Función para obtener parametro de la URL
+ */
+var getParameters = function() {
+    var $_GET = {};
+    var args = location.search.substr(1).split(/&/);
+    for (var i = 0; i < args.length; ++i) {
+        var tmp = args[i].split(/=/);
+        if (tmp[0] != "")
+            $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
+    }
+    return $_GET;
+}
+
+/**@abstract
+ * Función para validar notabancaria con rp
+ */
+var tesoParametros = function(datos) {
+    arrayParametrosTeso = datos['TESOPARAMETROS'];
+    buscarParametrosNotas(llenarNotasParametros);
+}
+
+/**@abstract
+ * Función para llenar parametros de notas bancarias
+ */
+var llenarNotasParametros = function(datos) {
+    if (Object.entries(datos).length !== 0) {
+        for (const parametro in datos) {
+            if (parametro == 'id_comp') {
+                $('#' + parametro).val(datos[parametro]);
+            } else {
+                for (const detalle of datos[parametro]) {
+                    let $option = $('<option />', {
+                        text: detalle['id_cc'] ? detalle['nombre'] : detalle['tipo'] + '--' + detalle[
+                            'nombre'],
+                        value: detalle['id_cc'] || detalle['codigo'].zfill(2),
+                    });
+                    $('#' + parametro).append($option);
+                }
+                $('#' + parametro).prepend($('<option />', {
+                    text: 'Seleccione',
+                    value: 0,
+                    selected: true
+                }));
+            }
+        }
+    }
+    //editar al terminar de cargar parametros necesarios
+    parameters = getParameters();
+    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
+        buscarHistorialNotas({
+            id_notaban: parameters['id'],
+            estado: parameters['active'],
+            detalles: true
+        }, visualizarNota);
+    }
+}
+
+/**@abstract
+ * Function agregar detalles gastos o ingresos
+ */
+var agregarDetalles = function() {
+    let arrayData = {};
+    arrayData['cuenta_rubro']='';
+    $('#rp').val(0);
+    $('#des_rp').val(' ');
+    if (validarParametros(arrayData, arrayIdDetalles)) {
+        arrayNotaBanca.push(arrayData);
+        //data table view
+        renderDataTable();
+        if (arrayNotaBanca.length > 0)
+            cargarDatosTabla({
+                arrayNotaBanca
+            }, 'visualizar');
+        else
+            $('#dataTable_view').dataTable({
+                data: arrayNotaBanca
+            }).draw();
+    }
+}
+
+/**@abstract
+ * Function agregar gastos con Rp parametros tesoreria
+ */
+var agregarDetallesGastosRp = function() {
+    let arrayData = {};
+    let arrayRubros = {};
+    if (arrayNotaBanca.length > 0 && Object.entries(arrayNotaBanca.filter((nota) => nota.rp == $('#rp')
+            .val()))
+        .length > 0)
+        swal("IDEAL 10", "Rp en uso, seleccione otro Rp!", "warning");
+    else {
+        arrayData['valor_rubro'] = numeral(dataTable.column(3).footer().textContent)
+            .value();
+        if (validarParametros(arrayData, arrayIdDetalles)) {
+            let arrayDataSelected = $('#dataTable_add  tbody tr.selected').children();
+            /*Metodo para varios rubros
+			for (let i = 3; i < arrayDataSelected.length; i = i + 4)
+                arrayRubros[i - 3] = arrayDataSelected[i - 2].textContent;*/
+            arrayData['cuenta_rubro'] = (arrayDataSelected.length > 0) ? arrayDataSelected[1].textContent :
+                $('#des_rp').val();
+
+            renderDataTable();
+            arrayNotaBanca.push(arrayData);
+            //data table view
+            if (arrayNotaBanca.length > 0)
+                cargarDatosTabla({
+                    arrayNotaBanca
+                }, 'visualizar');
+            else
+                $('#dataTable_view').dataTable({
+                    data: arrayNotaBanca
+                }).draw();
+        }
+    }
+}
+
+var cargarDatosTabla = function(argument, type) {
+    let idDataTable;
+    let footer;
+    let columnDefs;
+    if (type == 'crear') {
+        //Parametros tabla agregar
+        idDataTable = 'dataTable_add';
+        footer = ['saldo', '3'];
+        columnDefs = [{
+                targets: 0,
+                data: 'id_cdpdetalle',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return meta.row + 1;
+                }
+            },
+            {
+                targets: 1,
+                data: 'cuenta',
+                orderable: false,
+            },
+            {
+                targets: 2,
+                data: 'ncuenta',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return data['nombre'];
+                }
+            },
+            {
+                targets: 3,
+                data: 'saldo',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return numeral(data).format('$0,0')
+                }
+            }
+        ];
+        if (dataTable) {
+            $('#' + idDataTable).DataTable().draw().destroy();
+            $('#' + idDataTable + '> tbody').empty();
+        }
+    } else {
+        //Parametros tabla visualizar
+        idDataTable = 'dataTable_view';
+        footer = ['valor', '6']
+        columnDefs = [{
+                targets: 0,
+                data: 'ccosto',
+            },
+            {
+                targets: 1,
+                data: 'num_banco'
+            },
+            {
+                targets: 2,
+                data: 'cuenta_banca'
+            },
+            {
+                targets: 3,
+                data: 'ncuenta_banca'
+            },
+            {
+                targets: 4,
+                data: 'gasto_banca'
+            },
+            {
+                targets: 5,
+                data: 'rp',
+                width: '5%'
+            },
+            {
+                targets: 6,
+                data: 'des_rp',
+                width: '40%'
+            },
+            {
+                targets: 7,
+                data: 'valor'
+            },
+            {
+                targets: 8,
+                data: '',
+                orderable: false,
+                render: function(data, type, row, meta) {
+                    return `<div class="btn-group" role="group">
+									<button type="button" class="btn btn-danger" id="delete_` + row.rp + `">
+										<i class="fas fa-times-circle"></i>
+									</button>
+							</div>`;
+                }
+            },
+        ];
+    }
+
+    dataTable = $('#' + idDataTable).DataTable({
+        data: $.map(argument, function(value, key) {
+            return value;
+        }),
+        bFilter: false,
+        paging: false,
+        scrollY: '155px',
+        scrollCollapse: true,
+        order: [
+            [1, "asc"]
+        ],
+        language: {
+            "emptyTable": "No hay datos disponibles en la tabla.",
+            "info": "Del _START_ al _END_ de _TOTAL_ ",
+            "infoEmpty": "Mostrando 0 registros de un total de 0.",
+            "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+            "infoPostFix": "(Registros)",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "loadingRecords": "Cargando...",
+            "processing": "Procesando...",
+            "search": "Buscar:",
+            "searchPlaceholder": "Dato para buscar",
+            "zeroRecords": "No se han encontrado coincidencias.",
+            "paginate": {
+                "first": "Primera",
+                "last": "Última",
+                "next": "Siguiente",
+                "previous": "Anterior"
+            },
+            "aria": {
+                "sortAscending": "Ordenación ascendente",
+                "sortDescending": "Ordenación descendente"
+            }
+        },
+        columnDefs: columnDefs,
+        footerCallback: function(row, data, start, end, display) {
+            var api = this.api(),
+                data;
+            $('#' + idDataTable + ' tbody').on('click', 'tr', function() {
+                if ($(this).hasClass('selected'))
+                    $(this).removeClass('selected');
+                else {
+                    api.$('tr.selected').removeClass('selected');
+                    $(this).addClass('selected');
+                }
+                // Remove the formatting to get integer data for summation
+                var intVal = function(i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                        i : 0;
+                };
+
+                // Total items selected
+                total = 0;
+                arraySelectd = api.rows('.selected').data();
+                for (let i = 0; i < arraySelectd.length; i++)
+                    total += intVal(arraySelectd[i][footer[0]]);
+
+                $(api.column(footer[1]).footer()).html(
+                    numeral(total).format('$0,0')
+                );
+            });
+        }
+    });
+    //tabla visualizar
+    if (type == 'visualizar') {
+        //Ajustar tabla
+        $('#nav-view').css('display', 'block');
+        dataTable.columns.adjust().draw();
+        $.fn.dataTable
+            .tables({
+                visible: true,
+                api: true
+            })
+            .columns.adjust();
+        //Metodo de eliminar registro
+        $('#' + idDataTable).on('click', 'button.btn.btn-danger', function() {
+            $('#' + idDataTable).dataTable().api().row($(this).parents('tr')).remove().draw();
+            var idNode = $(this)[0].id;
+            arrayNotaBanca = arrayNotaBanca.filter((nota) => nota.rp != idNode.split('_')[1]);
+        });
+    }
+}
+
+var renderDataTable = function() {
+    $('#dataTable_add').DataTable().draw().destroy();
+    $('#dataTable_add> tbody').empty();
+    $('#dataTable_view').DataTable().draw().destroy();
+    $('#dataTable_view> tbody').empty();
+    if ($('#nav-add-tab').is(':visible')) {
+        $('#nav-add-tab').removeClass('active');
+        $('#nav-add').removeClass('show active');
+        $('#nav-view-tab').attr('hidden', false).addClass('active');
+        $('#nav-view').addClass('show active');
+        $('#rp').val('');
+        $('#des_rp').val('');
+        $('#valor_rp').val('');
+        $(dataTable.column(3).footer()).html('');
+    } else {
+        $('#nav_rp').attr('hidden', false);
+        $('#nav-add-tab').removeClass('active');
+        $('#nav-add').removeClass('show active');
+        $('#nav-view-tab').attr('hidden', false).addClass('active');
+        $('#nav-view').addClass('show active');
+    }
+}
+
+var validarParametros = function(arrayData, arrayIdDetalle) {
+    var valid = true;
+    arrayIdDetalle.forEach(idDetalle => {
+        var data = $('#' + idDetalle).val();
+        data = (idDetalle == 'valor') ? ($('#div_valor').is(':visible') ? numeral(data).value() :
+            numeral($('#valor_rp').val()).value()) : data;
+        if (data == null || data == '') {
+            swal("IDEAL 10", "Falta información para la nota bancaria", "warning");
+            valid = false;
+            return;
+        } else if (arrayData) {
+            idDetalle = (idDetalle == 'fc_1198971545') ? 'fecha' : idDetalle;
+            arrayData[idDetalle] = data;
+        }
+    });
+    if (numeral($('#valor_rp').val()).value() > arrayData['valor_rubro']) {
+        swal("IDEAL 10", "El valor de la nota es inferior al rubro seleccionado", "warning");
+        valid = false;
+    }
+    return valid;
+}
+
+/**@abstract
+ * Funcion para visualizar datos de notas bancarias existentes
+ */
+var visualizarNota = function(data) {
+    let dataNotaCab = data[0];
+    let dataNotaDet = data['TesoNotasBancariasDet'];
+    let dataCompDet = data['ComprobanteDet'];
+    let dataNotasPpto = data['PptoNotasBanPpto'];
+
+    //Nota Cab
+    let fecha = new Date(dataNotaCab['fecha']);
+    $('#fc_1198971545').val(fecha.getDate().zfill(2) + '/' + (fecha.getMonth() + 1).zfill(2) + '/' +
+        fecha.getFullYear());
+    $('#id_comp').val(dataNotaCab['id_notaban']);
+    $('#tipo_mov').attr('disabled', true);
+    $('#concepto').val(dataNotaCab['concepto']);
+    for (const idx in dataNotaDet) {
+        //Nota Det
+        $('#num_banco').val(dataNotaDet[idx]['docban']);
+        $('#ccosto').val(dataNotaDet[idx]['cc']);
+        $('#cuenta_banca').val(dataNotaDet[idx]['ncuentaban']);
+        $('#tccuenta_banca').val(dataNotaDet[idx]['tercero']);
+        $('#gasto_banca').val(dataNotaDet[idx]['gastoban']);
+        let tipo = $('#gasto_banca option:selected').text().split('--')[0];
+
+        if (parameters['active'] == 'S') {
+            //Comp Det
+            $('#ccuenta_banca').val(dataCompDet[idx]['cuenta']);
+            $('#ncuenta_banca').val(dataNotaDet[idx]['TerceroCtaBanca']['razonsocial']);
+            $('#gasto_banca').change();
+
+            if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') { //Si tesoparametro y Gasto G
+                $('#rp').val(dataNotasPpto[idx]['rp']);
+                $('#valor_rp').val(numeral(dataNotasPpto[idx]['valor']).format('$0,0'));
+                $('#des_rp').val(dataNotasPpto[idx]['cuenta']);
+                cargarDatosTabla({}, 'crear');
+                $(dataTable.column(3).footer())
+                    .html(numeral(dataNotasPpto[idx]['valor']).format('$0,0'));
+                agregarDetallesGastosRp();
+            } else { //No tesoparametro
+                $('#valor').val(numeral(dataNotaDet[idx]['valor']).format('$0,0'));
+                agregarDetalles();
+            }
+        } else if (parameters['active'] == 'R') {
+            $('#valor').val(numeral(dataNotaDet['valor']).format('$0,0'));
+            $('#fc_1198971545').attr('disabled', true);
+            $('#concepto').attr('disabled', true);
+            $('#num_banco').attr('disabled', true);
+            $('#ccosto').attr('disabled', true);
+            $('#cuenta_banca').attr('disabled', true);
+            $('#gasto_banca').attr('disabled', true);
+            $('#valor').attr('disabled', true);
+            $('img[title="Guardar"]').parent().attr('hidden', true);
+            $('img[title="Imprimir"]').parent().attr('hidden', true);
+        }
+    }
+    /*
+
+    if (parameters['active'] == 'S') {
+        //Comp Det
+        $('#ccuenta_banca').val(dataCompDet['cuenta']);
+        $('#ncuenta_banca').val(dataTerceroCta['razonsocial']);
+        $('#gasto_banca').change();
+
+        if (tipo == 'G' && arrayParametrosTeso['notabancariarp'] == 'S') { //Si tesoparametro y Gasto G
+            $('#rp').val(dataNotasPpto['rp']);
+            $('#valor_rp').val(numeral(dataNotasPpto['valor']).format('$0,0'));
+            $('#des_rp').val(dataNotasPpto['cuenta']);
+            cargarDatosTabla({}, 'crear');
+            $(dataTable.column(3).footer())
+                .html(numeral(dataNotasPpto['valor']).format('$0,0'));
+            agregarDetallesGastosRp();
+        } else { //No tesoparametro
+            $('#valor').val(numeral(dataNotaDet['valor']).format('$0,0'));
+            agregarDetalles();
+        }
+    } else if (parameters['active'] == 'R') {
+        $('#valor').val(numeral(dataNotaDet['valor']).format('$0,0'));
+        $('#fc_1198971545').attr('disabled', true);
+        $('#concepto').attr('disabled', true);
+        $('#num_banco').attr('disabled', true);
+        $('#ccosto').attr('disabled', true);
+        $('#cuenta_banca').attr('disabled', true);
+        $('#gasto_banca').attr('disabled', true);
+        $('#valor').attr('disabled', true);
+        $('img[title="Guardar"]').parent().attr('hidden', true);
+        $('img[title="Imprimir"]').parent().attr('hidden', true);
+    }*/
+}
+
+
+/**@abstract
+ * Despliega ventana emergente de parametros notas bancarias heredada
+ */
+var despliegamodal2 = function(_valor, _num) {
+    document.getElementById("bgventanamodal2").style.visibility = _valor;
+    if (_valor == "hidden") {
+        document.getElementById('ventana2').src = "";
+    } else {
+        switch (_num) {
+            case '1':
+                document.getElementById('ventana2').src =
+                    "cuentasbancarias-ventana03.php?tipoc=D&objeto=cuenta_banca&nobjeto=ncuenta_banca&cobjeto=ccuenta_banca&tcobjeto=tccuenta_banca";
+                break;
+            case '2':
+                fecha = new Date();
+                document.getElementById('ventana2').src =
+                    "registro-ventana04.php?objeto=rp&nobjeto=des_rp&vigencia=2019" //+ fecha.getYear();
+                break;
+            case '3':
+                document.getElementById('ventana2').src =
+                    "notasbancarias-ventana.php?iNota=nota_banca&iFecha=fecha";
+                break;
+        }
+    }
+}
+
+/**@abstract
+ * Función para generar soporte Pdf
+ */
+var generarPDF = function(element) {
+    $("#id_nota").val($('#id_comp').val());
+    $("#formPDF").submit();
+}
+</script>
+
+
+
+
 </html>

@@ -131,7 +131,7 @@
 							//echo $sqlr1."<br>";
 							$resp1=mysql_query($sqlr1,$linkbd);
 							$row1 =mysql_fetch_row($resp1);
-							$val=intval($row1[1]);
+							$val=$row1[1];
 							$dif=$val-$row1[2];
 							$dif=abs($dif);
 							$sqlrbook="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row[1]' and  comprobante_cab.fecha between '' and '$ffecha' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha";
