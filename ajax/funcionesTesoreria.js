@@ -288,7 +288,7 @@ function guardarNotaBancaria(...args) {
 										text: "Transacción exitosa, se creó nota bancaria.",
 										type: "success"
 									},function (isConfirm) {
-										//location.reload();
+										location.reload();
 									});
 								} else {
 									console.log(response);
