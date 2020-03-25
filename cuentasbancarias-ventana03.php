@@ -75,6 +75,10 @@
         <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>" />
         <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>" />
         <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>" />
+        <input type="hidden" name="objeto" id="objeto" value="<?php echo $_POST[objeto];?>" />
+        <input type="hidden" name="nobjeto" id="nobjeto" value="<?php echo $_POST[nobjeto];?>" />
+        <input type="hidden" name="cobjeto" id="cobjeto" value="<?php echo $_POST[cobjeto];?>" />
+        <input type="hidden" name="tcobjeto" id="tcobjeto" value="<?php echo $_POST[tcobjeto];?>" />
         <div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
             <?php
 				$crit1="";
