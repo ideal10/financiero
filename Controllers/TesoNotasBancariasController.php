@@ -202,12 +202,12 @@ class  TesoNotasBancariasController{
 						$almCompDet = new ComprobanteDet();
 						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
 						$almCompDet -> cuenta = $resConceptoConta['cuenta'];
-						$almCompDet -> tercero = $datos['tccuenta_banca'];
-						$almCompDet -> centrocosto = $datos['ccosto'];
-						$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
+						$almCompDet -> tercero = $detalle['tccuenta_banca'];
+						$almCompDet -> centrocosto = $detalle['ccosto'];
+						$almCompDet -> detalle = 'Doc Banco'.$detalle['num_banco'];
 						$almCompDet -> cheque = '';
 						$almCompDet -> valdebito = 0;
-						$almCompDet -> valcredito = $datos['valor_nota'];
+						$almCompDet -> valcredito = $detalle['valor'];
 						$almCompDet -> estado = 1;
 						$almCompDet -> vigencia = $fecha[3];
 						//var_dump(json_encode($almCompDet));
@@ -215,12 +215,12 @@ class  TesoNotasBancariasController{
 
 						$almCompDet = new ComprobanteDet();
 						$almCompDet -> id_comp = '9 '.$datos['id_comp'];
-						$almCompDet -> cuenta = $datos['ccuenta_banca'];
-						$almCompDet -> tercero = $datos['tccuenta_banca'];
-						$almCompDet -> centrocosto = $datos['ccosto'];
-						$almCompDet -> detalle = 'Doc Banco'.$datos['num_banco'];
+						$almCompDet -> cuenta = $detalle['ccuenta_banca'];
+						$almCompDet -> tercero = $detalle['tccuenta_banca'];
+						$almCompDet -> centrocosto = $detalle['ccosto'];
+						$almCompDet -> detalle = 'Doc Banco'.$detalle['num_banco'];
 						$almCompDet -> cheque = '';
-						$almCompDet -> valdebito = $datos['valor_nota'];
+						$almCompDet -> valdebito = $detalle['valor'];
 						$almCompDet -> valcredito = 0;
 						$almCompDet -> estado = 1;
 						$almCompDet -> vigencia = $fecha[3];
@@ -230,9 +230,9 @@ class  TesoNotasBancariasController{
 						$almPptoNotaBanca = new PptoNotasBanPpto();
 						$almPptoNotaBanca -> cuenta = $resTesoGastosBanca['cuentapres'];
 						$almPptoNotaBanca -> idrecibo = $datos['id_comp'];
-						$almPptoNotaBanca -> valor = $datos['valor_nota'];
+						$almPptoNotaBanca -> valor = $detalle['valor'];
 						$almPptoNotaBanca -> vigencia = $fecha[3];
-						$almPptoNotaBanca -> rp = $datos['rp'];
+						$almPptoNotaBanca -> rp = $detalle['rp'];
 						//var_dump(json_encode($almPptoNotaBanca));
 						$verifPptoNotaBanca = $almPptoNotaBanca -> save();
 					}
@@ -267,10 +267,7 @@ class  TesoNotasBancariasController{
 			$almCompDet = ComprobanteDet::where($condiciones)->delete();
 
 			$condiciones=[
-				'idrecibo' => @$datos['id_comp'],
-				'cuenta' => @$datos[0]['cuenta_rubro'],
-				'valor' => @$datos[0]['valor'],
-				'rp' => @$datos[0]['rp']
+				'idrecibo' => @$datos['id_comp']
 			];
 			$almPptoNotaBanca = PptoNotasBanPpto::where($condiciones)->delete();
 			//var_dump($condiciones);
