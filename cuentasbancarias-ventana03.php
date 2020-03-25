@@ -5,6 +5,7 @@
 	require"funciones.inc";
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	header("Content-Type: text/html;charset=utf8");
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
