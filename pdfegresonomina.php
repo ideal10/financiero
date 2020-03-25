@@ -54,10 +54,11 @@
 			$this->Cell(35,5,"FECHA: ".$_POST['fecha'],0,0,'L');
 			$this->SetY(35);
 			$this->Cell(162);
-			$this->Cell(35,5,"VIGENCIA: ".$_POST['vigenciaegr'],0,0,'L');
+			$fechavig=explode('/',$_POST['fecha']);
+			$this->Cell(35,5,"VIGENCIA: ".$fechavig[2],0,0,'L');
 			$this->SetY(27);
 			$this->Cell(50.2);
-			$this->MultiCell(105.7,4,'',0,'L');		
+			$this->MultiCell(105.7,4,'',0,'L');
 			$this->SetFont('times','B',10);
 			//***************************************************************************************************
 		}
@@ -211,7 +212,7 @@ EOD;
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['ddescuentos']);$x++)
+	for($x=0;$x<count($_POST['decuentas']);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
