@@ -174,7 +174,7 @@ class  TesoNotasBancariasController{
 						$almCompDet -> vigencia = $fecha[3];
 						//var_dump(json_encode($almCompDet));
 						$verifCompDet = $almCompDet -> save();
-
+						
 						$almCompDet2 = new ComprobanteDet();
 						$almCompDet2 -> id_comp = '9 '.$datos['id_comp'];
 						$almCompDet2 -> cuenta = $detalle['ccuenta_banca'];
@@ -225,7 +225,7 @@ class  TesoNotasBancariasController{
 						$almCompDet -> estado = 1;
 						$almCompDet -> vigencia = $fecha[3];
 						//var_dump(json_encode($almCompDet));
-						$verifCompDet = $almCompDet -> save();
+						$verifCompDet2 = $almCompDet -> save();
 
 						$almPptoNotaBanca = new PptoNotasBanPpto();
 						$almPptoNotaBanca -> cuenta = $resTesoGastosBanca['cuentapres'];
