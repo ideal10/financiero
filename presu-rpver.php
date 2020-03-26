@@ -346,7 +346,7 @@
 						if($_POST[movimiento]!='') 			 			 			 			 		   
 							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 						else
-							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp]  order by CUENTA";
+							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201' order by CUENTA";
 		 				$resp = mysql_query($sqlr,$linkbd);
 						while ($row =mysql_fetch_row($resp)) 
 						{
