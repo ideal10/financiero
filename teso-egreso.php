@@ -2027,7 +2027,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$sqlr="update pptorp set valor=$_POST[valorcxp], saldo=$_POST[valorcxp] where consvigencia='$_POST[rp]' and vigencia='$_POST[vigencia]' and tipo_mov='201'";
 						// echo $sqlr;
 						mysql_query($sqlr,$linkbd);
-						$sqlr="update tesoordenpago set estado='R' where id_orden='$_POST[cxp]' and vigencia='$_POST[vigencia]' and tipo_mov='201' ";
+						$sqlr="update tesoordenpago set estado='R' where id_orden='$_POST[cxp]' and tipo_mov='201' ";
 						mysql_query($sqlr,$linkbd);
 						$sqlr="update tesoordenpago_det set estado='R' where id_orden='$_POST[cxp]' and tipo_mov='201' ";
 						mysql_query($sqlr,$linkbd);
