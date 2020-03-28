@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
                     </div>
                 </div>
             </div>
-            <form id="formPDF" method="POST" action="teso-pdfnotasbancarias10.php" target="_BLANK" hidden>
+            <form id="formPDF" method="POST" action="teso-pdfnotasbancarias.php" target="_BLANK" hidden>
                 <input type="hidden" name="id_nota" id="id_nota" />
             </form>
         </section>
