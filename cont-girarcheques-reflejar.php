@@ -169,7 +169,7 @@ document.form2.submit();
 }
 function direccionaCuentaGastos(row){
 //alert (row);
-window.open("presu-editarcuentaspasiva.php?idcta="+row);
+window.open("cont-editarcuentagastos.php?idcta="+row);
 }
 function despliegamodalm(_valor,_tip,mensa,pregunta)
 	{
@@ -824,8 +824,8 @@ if($_POST[oculto]=='2')
 						$valneto=$row2[4];
 						$orden=$_POST[orden];
 						if($opcion=="1"){
-							$valneto-=generaRetenciones($orden,$row2[4]);
-							//echo $valneto."a <br>";
+							//$valneto-=generaRetenciones($orden,$row2[4]);
+							$valneto = $_POST[valorpagar];
 						}
 						$sq="select fechainicial from conceptoscontables_det where codigo='$rowp[0]' and modulo='3' and cc='$row2[3]' and tipo='P' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 						

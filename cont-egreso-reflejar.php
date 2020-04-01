@@ -1,7 +1,7 @@
 <?php
 	//*** Modificacion Causacion Si No
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
 	session_start();
@@ -118,7 +118,7 @@
 				//document.form2.vari.value='3';
 				document.form2.submit();
 			}
-			function direccionaCuentaGastos(row){window.open("presu-editarcuentaspasiva.php?idcta="+row);}
+			function direccionaCuentaGastos(row){window.open("cont-editarcuentagastos.php?idcta="+row);}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -708,7 +708,7 @@
 						}
 					}
 					if($_POST[causacion]!='2')
-					{
+					{$cuentaResta=0;
 						$vigusu=$_POST[vigencia];
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 						for ($y=0;$y<count($_POST[inicios]);$y++)
@@ -723,6 +723,7 @@
 									else {$numvigencia="vigencia='$_POST[vigencia]'";}
 									$sqlr="select codconcepago,codconcecausa,nomina from pptocuentas where cuenta='".$_POST[dcuentas][$x]."' and $numvigencia";
 									$resp=mysql_query($sqlr,$linkbd);
+									
 									//******ACTUALIZACION DE CUENTA PPTAL CUENTAS X PAGAR ************			
 									while($row=mysql_fetch_row($resp))
 									{
@@ -762,8 +763,19 @@
 										}
 										//CONCEPTO DE PAGO******
 										$cuentas=array();
+										
 										if($_POST[destcompra]=='01')
 										{
+											$sqlrVal = "SELECT SUM(almg_det.valortotal) FROM almginventario almg, almginventario_det almg_det WHERE almg.codmov='$_POST[rp]' AND almg.consec=almg_det.codigo AND almg.tipomov='1'";
+											$respaVal=mysql_query($sqlrVal,$linkbd);
+											$rowaVal=mysql_fetch_row($respaVal);
+											$rr=round(($_POST[dvalores][$x]/$_POST[valor])*$rowaVal[0]);
+											$residuoCuentaGasto=$_POST[dvalores][$x]-$rr;
+											if($residuoCuentaGasto<0)
+											{
+												$rr = $_POST[dvalores][$x];
+											}
+
 											$sqlr="select ccontable from almdestinocompra_det where codigo='".$_POST[destcompra]."'" ;
 											$respa=mysql_query($sqlr,$linkbd);   
 											$rowa=mysql_fetch_row($respa);
@@ -776,30 +788,23 @@
 												if ($cuentas[$cta][1]=='N' && $cuentas[$cta][3]=='S')
 												{
 													$ncuent=buscacuenta($ctacon);
-													if ($_POST[dvalores][$x]>0 && $ncuent!='')
+													if ($rr>0 && $ncuent!='')
 													{
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',".$_POST[dvalores][$x].",0,'1','".$_POST[vigencia]."')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',".$rr.",0,'1','".$_POST[vigencia]."')";
 														mysql_query($sqlr,$linkbd);
 													}
 												}		
 												if ($cuentas[$cta][1]=='N' && $cuentas[$cta][2]=='S')
 												{
 													$ncuent=buscacuenta($ctacon);
-													if ($_POST[dvalores][$x]>0 && $ncuent!='')
+													if ($rr>0 && $ncuent!='')
 													{					
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',0,".$_POST[dvalores][$x].",'1','".$_POST[vigencia]."')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',0,".$rr.",'1','".$_POST[vigencia]."')";
 														mysql_query($sqlr,$linkbd);
 													}
 												}	
 											}
-										}
-										elseif($_POST[destcompra]=='02')
-										{
-											$sqlr="select ccontable from almdestinocompra_det where codigo='".$_POST[destcompra]."'" ;
-											$respa=mysql_query($sqlr,$linkbd);   
-											$rowa=mysql_fetch_row($respa);
-											//echo $rowa[0];
-											$cuentas=concepto_cuentas($rowa[0],'CT',5,$_POST[cc],$fechaf); 
+											$cuentas=concepto_cuentas($concepto2,'C',3,$_POST[cc],$fechaf);
 											$tam=count($cuentas);
 											for($cta=0;$cta<$tam;$cta++)
 											{
@@ -807,22 +812,92 @@
 												if ($cuentas[$cta][1]=='N' && $cuentas[$cta][3]=='S')
 												{
 													$ncuent=buscacuenta($ctacon);
-													if ($_POST[dvalores][$x]>0 && $ncuent!='')
+													if ($residuoCuentaGasto>0 && $ncuent!='')
 													{
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',".$_POST[dvalores][$x].",0,'1','".$_POST[vigencia]."')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',0,".$residuoCuentaGasto.",'1','".$_POST[vigencia]."')";
 														mysql_query($sqlr,$linkbd);
 													}
 												}		
 												if ($cuentas[$cta][1]=='N' && $cuentas[$cta][2]=='S')
 												{
 													$ncuent=buscacuenta($ctacon);
-													if ($_POST[dvalores][$x]>0 && $ncuent!='')
+													if ($residuoCuentaGasto>0 && $ncuent!='')
 													{					
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',0,".$_POST[dvalores][$x].",'1','".$_POST[vigencia]."')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',".$residuoCuentaGasto.",0,'1','".$_POST[vigencia]."')";
 														mysql_query($sqlr,$linkbd);
 													}
 												}	
 											}
+										}
+										elseif($_POST[destcompra]=='02')
+										{
+											$valorContACtivo = 0; 
+											$sqlrVal = "SELECT SUM(act_det.valor) FROM acticrearact act, acticrearact_det act_det WHERE documento='$_POST[rp]' AND act.codigo=act_det.codigo";
+											$respaVal=mysql_query($sqlrVal,$linkbd);
+											$rowaVal=mysql_fetch_row($respaVal);
+											$rr=round(($_POST[dvalores][$x]/$_POST[valor])*$rowaVal[0]);
+											$residuoCuentaGasto=$_POST[dvalores][$x]-$rr;
+											if($residuoCuentaGasto<0)
+											{
+												$rr = $_POST[dvalores][$x];
+											}
+											//$residuoCuentaGasto = $_POST[valor]-$rowaVal[0];
+												
+												
+												$sqlr="select ccontable from almdestinocompra_det where codigo='".$_POST[destcompra]."'" ;
+												$respa=mysql_query($sqlr,$linkbd);
+												$rowa=mysql_fetch_row($respa);
+												$cuentas=concepto_cuentas($rowa[0],'CT',5,$_POST[cc],$fechaf); 
+												$tam=count($cuentas);
+												for($cta=0;$cta<$tam;$cta++)
+												{
+													$ctacon=$cuentas[$cta][0];
+													if ($cuentas[$cta][1]=='N' && $cuentas[$cta][3]=='S')
+													{
+														$ncuent=buscacuenta($ctacon);
+														if ($rr>0 && $ncuent!='')
+														{
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',".$rr.",0,'1','".$_POST[vigencia]."')";
+															mysql_query($sqlr,$linkbd);//echo $sqlr."<br>";
+														}
+													}		
+													if ($cuentas[$cta][1]=='N' && $cuentas[$cta][2]=='S')
+													{
+														$ncuent=buscacuenta($ctacon);
+														if ($rr>0 && $ncuent!='')
+														{					
+															$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',0,".$rr.",'1','".$_POST[vigencia]."')";
+															mysql_query($sqlr,$linkbd);
+														}
+													}	
+												}
+													$cuentas=concepto_cuentas($concepto2,'C',3,$_POST[cc],$fechaf);
+													$tam=count($cuentas);
+													for($cta=0;$cta<$tam;$cta++)
+													{
+														$ctacon=$cuentas[$cta][0];
+														if ($cuentas[$cta][1]=='N' && $cuentas[$cta][3]=='S')
+														{
+															$ncuent=buscacuenta($ctacon);
+															if ($residuoCuentaGasto>0 && $ncuent!='')
+															{
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',0,".$residuoCuentaGasto.",'1','".$_POST[vigencia]."')";
+																mysql_query($sqlr,$linkbd);
+															}
+														}		
+														if ($cuentas[$cta][1]=='N' && $cuentas[$cta][2]=='S')
+														{
+															$ncuent=buscacuenta($ctacon);
+															if ($residuoCuentaGasto>0 && $ncuent!='')
+															{					
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','".$ctacon."','".$_POST[tercero]."','".$_POST[cc]."','Causacion ".$_POST[dncuentas][$x]."','',".$residuoCuentaGasto.",0,'1','".$_POST[vigencia]."')";
+																mysql_query($sqlr,$linkbd);
+															}
+														}	
+													}
+												
+												
+											
 										}
 										else 
 										{
