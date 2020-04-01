@@ -140,11 +140,12 @@
 								$stado="";
 								
 								
-							$sql="select C.numerotipo,sum(C.valdebito),C.cuenta,T.estado from comprobante_det C, comprobante_cab T  where T.numerotipo=C.numerotipo and T.tipo_comp=C.tipo_comp and C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11'";
+							$sql="select C.numerotipo,sum(C.valdebito),C.cuenta,T.estado,sum(C.valcredito) from comprobante_det C, comprobante_cab T  where T.numerotipo=C.numerotipo and T.tipo_comp=C.tipo_comp and C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11'";
 							$rs=mysql_query($sql,$linkbd);
 							$rw=mysql_fetch_row($rs);
-							$dif=round($row[1])-round($rw[1]);
-							if($row[2]=='N'){
+							$dif=round($row[1])-round($rw[1])+round($rw[4]);
+							if($row[2]=='N')
+							{
 								$stado="color:red";
 							}
 							if ($dif!=0)
