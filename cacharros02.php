@@ -11,13 +11,13 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Tesoreria</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
-        <script>
+		<script>
 			function procesos(){document.form2.oculto.value='2';document.form2.submit();}
 		</script>
 		<?php titlepag(); ?>
@@ -37,40 +37,41 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2.5cm;">.: Inicio:</td>
-					<td style="width:10%;"><input type="text" name="varini" id="varini" value="<?php echo $_POST[varini]?>" style="width:100%"/></td>
+					<td style="width:10%;"><input type="text" name="varini" id="varini" value="<?php echo @ $_POST['varini']?>" style="width:100%"/></td>
 					<td class="saludo1" style="width:2.5cm;">.: Fin:</td>
-                    <td style="width:10%;"><input type="text" name="varfin" id="varfin" value="<?php echo $_POST[varfin]?>" style="width:100%"/></td>
-                    <td></td>
+					<td style="width:10%;"><input type="text" name="varfin" id="varfin" value="<?php echo @ $_POST['varfin']?>" style="width:100%"/></td>
+					<td></td>
 				</tr>
 				<tr>
 					<td class="saludo1">.: Proceso:</td>
 					<td colspan="4" style='height:28px;'>
 						<select name="selecob" id="selecob" style='text-transform:uppercase; width:100%; height:22px;'>
 							<option value="">....</option>
-							<option value='1' <?php if($_POST[selecob]=='1'){echo "SELECTED";}?>>1: cuadrar centro de costo en nomina</option>
-							<option value='2' <?php if($_POST[selecob]=='2'){echo "SELECTED";}?>>2: cuadrar centro de costo en egresos nomina</option>
-							<option value='3' <?php if($_POST[selecob]=='3'){echo "SELECTED";}?>>3: cuadrar codigo funcionarios en nomina</option>
-							<option value='4' <?php if($_POST[selecob]=='4'){echo "SELECTED";}?>>4: cuadrar centro de costo en egresos nomina descuentos</option>
-							<option value='5' <?php if($_POST[selecob]=='5'){echo "SELECTED";}?>>5: llenar valordebangado en egreso de nomina</option>
-							<option value='6' <?php if($_POST[selecob]=='6'){echo "SELECTED";}?>>6: llenar listado de activos - depreciar</option>
-							<option value='7' <?php if($_POST[selecob]=='7'){echo "SELECTED";}?>>7: cuadrar cuenta de presupuestal egresos nomina</option>
-							<option value='8' <?php if($_POST[selecob]=='8'){echo "SELECTED";}?>>8: Verificar formatos para E&ntilde;es y Tildes HTML</option>
-							<option value='9' <?php if($_POST[selecob]=='9'){echo "SELECTED";}?>>9: Verificar formatos para E&ntilde;es y Tildes PDF</option>
-                            <option value='10' <?php if($_POST[selecob]=='10'){echo "SELECTED";}?>>10: Corregir Egresos de Nomina</option>
-                            <option value='11' <?php if($_POST[selecob]=='11'){echo "SELECTED";}?>>11: corregir cuanta presupuestal en el egreso de nomina</option>
-
+							<option value='1' <?php if(@ $_POST['selecob']=='1'){echo "SELECTED";}?>>1: cuadrar centro de costo en nomina</option>
+							<option value='2' <?php if(@ $_POST['selecob']=='2'){echo "SELECTED";}?>>2: cuadrar centro de costo en egresos nomina</option>
+							<option value='3' <?php if(@ $_POST['selecob']=='3'){echo "SELECTED";}?>>3: cuadrar codigo funcionarios en nomina</option>
+							<option value='4' <?php if(@ $_POST['selecob']=='4'){echo "SELECTED";}?>>4: cuadrar centro de costo en egresos nomina descuentos</option>
+							<option value='5' <?php if(@ $_POST['selecob']=='5'){echo "SELECTED";}?>>5: llenar valordebangado en egreso de nomina</option>
+							<option value='6' <?php if(@ $_POST['selecob']=='6'){echo "SELECTED";}?>>6: llenar listado de activos - depreciar</option>
+							<option value='7' <?php if(@ $_POST['selecob']=='7'){echo "SELECTED";}?>>7: cuadrar cuenta de presupuestal egresos nomina</option>
+							<option value='8' <?php if(@ $_POST['selecob']=='8'){echo "SELECTED";}?>>8: Verificar formatos para E&ntilde;es y Tildes HTML</option>
+							<option value='9' <?php if(@ $_POST['selecob']=='9'){echo "SELECTED";}?>>9: Verificar formatos para E&ntilde;es y Tildes PDF</option>
+							<option value='10' <?php if(@ $_POST['selecob']=='10'){echo "SELECTED";}?>>10: Corregir Egresos de Nomina</option>
+							<option value='11' <?php if(@ $_POST['selecob']=='11'){echo "SELECTED";}?>>11: corregir cuanta presupuestal en el egreso de nomina</option>
+							<option value='12' <?php if(@ $_POST['selecob']=='12'){echo "SELECTED";}?>>11: agregar cuentas bancos que no se agregaron con archivo plano pago predial</option>
 						</select>
 							<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/> 
-            <?php 
-				if($_POST[oculto]==2)
+			<?php
+				echo "Tu dirección IP es: {$_SERVER['REMOTE_ADDR']}";
+				if(@ $_POST['oculto']==2)
 				{
-					if($_POST[varini]!='' && $_POST[varfin]!='')
+					if((@ $_POST['varini'] != '') && (@ $_POST['varfin'] != ''))
 					{
-						switch ($_POST[selecob])
+						switch (@ $_POST['selecob'])
 						{
 							case '1':	//**********para cuadrar centro de costo en nomina
 							{
@@ -218,22 +219,53 @@
 								$facfin=$_POST[varfin];
 								for ($xy = $facini; $xy <= $facfin; $xy++)
 								{
-									$sql1="SELECT T1.id_det,T1.cc,T1.tipo,T2.vigencia FROM tesoegresosnomina_det T1 INNER JOIN tesoegresosnomina T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_egreso = '$xy'";
+									$sql1="SELECT T1.id_det,T1.cc,T1.tipo,T2.vigencia,T1.ndes FROM tesoegresosnomina_det T1 INNER JOIN tesoegresosnomina T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_egreso = '$xy'";
 									$res1=mysql_query($sql1,$linkbd);
 									while($row1=mysql_fetch_row($res1))
 									{
-										$sql2="SELECT cuentapres FROM humvariables_det  WHERE modulo=2 AND codigo='$row1[2]' AND cc='$row1[1]' AND vigencia='$row1[3]'";
-										$res2=mysql_query($sql2,$linkbd);
-										$row2=mysql_fetch_row($res2);
-										if($row2[0]!='')
+										switch ($row1[2])
 										{
-											$sql3="UPDATE tesoegresosnomina_det SET cuentap='$row2[0]' WHERE id_det='$row1[0]'";
-											mysql_query($sql3,$linkbd);
+											case 'SR':
+											{
+											
+											}break;
+											case 'SE':
+											{
+
+											}break;
+											case 'PR':
+											{
+												$sql2="SELECT cuentapres FROM humparafiscales_det WHERE codigo='09' AND cc='$row1[1]' AND vigencia='$row1[3]'";
+												$res2=mysql_query($sql2,$linkbd);
+												$row2=mysql_fetch_row($res2);
+												if($row2[0]!='')
+												{
+													$sql3="UPDATE tesoegresosnomina_det SET cuentap='$row2[0]' WHERE id_det='$row1[0]'";
+													mysql_query($sql3,$linkbd);
+												}
+											}break;
+											case 'PE':
+											{
+												
+											}break;
+											case 'F':
+											{
+												
+											}break;
+											default:	$sql2="SELECT cuentapres FROM humvariables_det WHERE modulo=2 AND codigo='$row1[2]' AND cc='$row1[1]' AND vigencia='$row1[3]'";
+														$res2=mysql_query($sql2,$linkbd);
+														$row2=mysql_fetch_row($res2);
+														if($row2[0]!='')
+														{
+															$sql3="UPDATE tesoegresosnomina_det SET cuentap='$row2[0]' WHERE id_det='$row1[0]'";
+															mysql_query($sql3,$linkbd);
+														}break;
 										}
+										
 									}
 								}
 							}break;
-							case '8':	//**********Verificar formato para eñes y tildes HTML
+							case '8':	//**********Verificar formato para eÃ±es y tildes HTML
 							{
 								echo"
 								<div class='subpantalla' style='height:68.5%; width:99.6%; overflow-x:hidden;'>
@@ -246,7 +278,7 @@
 								{ 
 									foreach ($tab as $j) 
 									{
-										$chain = "($i) - ($j) - (".iconv($i, $j, "PRUEBA: Ñ ñ á é í ó ú Á É Í Ó Í Ú").")";
+										$chain = "($i) - ($j) - (".iconv($i, $j, "PRUEBA: Ã‘ Ã± Ã¡ Ã© Ã­ Ã³ Ãº Ã Ã‰ Ã Ã“ Ã Ãš").")";
 										echo "<tr class='$co'><td>$chain</td></tr>";
 										$aux=$co;
 										$co=$co2;
@@ -257,7 +289,7 @@
 								echo"</table></div>";
 								
 							}break;
-							case '9':	//**********Verificar formato para eñes y tildes PDF
+							case '9':	//**********Verificar formato para eÃ±es y tildes PDF
 							{
 								echo"
 								<script>
@@ -268,7 +300,7 @@
 									document.form2.target='';
 								</script>";
 							}break;
-							case '10':	//**********Verificar formato para eñes y tildes PDF
+							case '10':	//**********Verificar formato para eÃ±es y tildes PDF
 							{
 								$facini=$_POST[varini];
 								$facfin=$_POST[varfin];
@@ -317,7 +349,8 @@
 										}
 									}
 								}
-							}
+							}break;
+							
 						}
 					}
 					else{echo "error contenido inicial";}
