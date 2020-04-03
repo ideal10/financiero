@@ -756,7 +756,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 							$porce=$rowi[5];
 							$vi=$_POST[dvalores][$x]*($porce/100);
 							
-							if($_POST[presupuesto] == "SI")
+							if($_POST[presupuesto] == "1")
 							{
 								$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' AND VIGENCIA='".$_POST[vigencia]."'";
 								mysql_query($sqlr,$linkbd);
@@ -782,7 +782,7 @@ $sqlr="select distinct *from  tesorecaudotransferencialiquidar   where	 tesoreca
 							$porce=$rowi[5];
 							$vi=$_POST[dvalores][$x]*($porce/100);
 							
-							if($_POST[presupuesto] == "SI")
+							if($_POST[presupuesto] == "1")
 							{
 								//****creacion documento presupuesto ingresos
 								$sqlr="insert into pptoingtranppto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$idrec,$vi,'".$vigusu."')";
