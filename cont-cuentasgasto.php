@@ -32,7 +32,15 @@
 			}
 			function concepto35()
 			{
-				despliegamodalm('visible','4','Esta seguro de programar concepto 35 a cuentas de inversion?','1');
+				var concepto = document.getElementById("concepago").value;
+				if(concepto == '-1')
+				{
+					despliegamodalm('visible','2','Falta escoger el concepto de pago');
+				}
+				else
+				{
+					despliegamodalm('visible','4','Esta seguro de programar concepto ' + concepto +' a cuentas de inversion?','1');
+				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -114,6 +122,7 @@
 				$_POST[nummul]=0;
 			}
 		}
+		$link=conectar_bd();
 		?>
         <form action="" method="post" enctype="multipart/form-data" name="form2">
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
@@ -123,18 +132,38 @@
 			
             <table class="inicio" width="99%">
                 <tr>
-                    <td height="25" colspan="5" class="titulos" >Buscar Cuentas Gastos</td><td width="91"  class="cerrar"><a href="cont-principal.php"> Cerrar</a></td>
+                    <td height="25" colspan="7" class="titulos" >Buscar Cuentas Gastos</td><td width="91"  class="cerrar"><a href="cont-principal.php"> Cerrar</a></td>
                 </tr>
                 <tr>
-                    <td colspan="6" class="titulos2" >:&middot; Por Descripcion </td>
+                    <td colspan="8" class="titulos2" >:&middot; Por Descripcion </td>
                 </tr>
 				<tr>
-                    <td width="144" class="saludo1" >:&middot; Numero Cuenta:</td>
-                    <td  colspan="3"><input name="numero" type="text" style="width:80%" value="<?php echo $_POST[numero];?>" >
+                    <td style="width:8%" class="saludo1" >:&middot; Numero Cuenta:</td>
+                    <td  colspan="3"><input name="numero" type="text" style="width:70%" value="<?php echo $_POST[numero];?>" >
                     <input name="oculto" type="hidden" id="oculto" value="1" >
                     <input type="submit" name="Submit" value="Buscar" >
                     </td>
-					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="concepto35()">Parametrizar concepto pago 35 a cuentas de inversion</em></td>
+					<td  class="saludo1" >Programacion de Pago:</td>
+					<td>
+						<select name="concepago" id="concepago">
+							<option value="-1">Seleccione ....</option>
+							<?php
+							$sqlr="Select * from conceptoscontables  where modulo='3' and (tipo='N' or tipo='P') order by codigo";
+							$resp = mysql_query($sqlr,$link);
+							while ($row =mysql_fetch_row($resp)) 
+							{
+								$i=$row[0];
+								echo "<option value=$row[0] ";
+								if($i==$_POST[concepago])
+								{
+									echo "SELECTED";
+								}
+								echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
+							}			
+							?>
+						</select>
+					</td>
+					<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="concepto35()">Parametrizar concepto pago a cuentas de inversion</em></td>
 			    </tr>
             </table>
             <div id="divdet" class="subpantallap" style="height:63.5%; width:99.6%;">
@@ -145,7 +174,7 @@
 				$link=conectar_bd();
 				if($_POST[concepto] == 1)
 				{
-					$sqlrConcept = "UPDATE pptocuentas  SET codconcepago='35' WHERE clasificacion='inversion' AND vigencia='$vigusu' AND (codconcepago='' OR codconcepago='-1')";
+					$sqlrConcept = "UPDATE pptocuentas  SET codconcepago='$_POST[concepago]' WHERE clasificacion='inversion' AND vigencia='$vigusu' AND tipo='Auxiliar'";
 					mysql_query($sqlrConcept,$link);	
 					$_POST[concepto] = 0;
 				}
