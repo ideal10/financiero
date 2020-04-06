@@ -1867,21 +1867,21 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										$res=mysql_query($sqlr,$linkbd);
 										$row=mysql_fetch_row($res);
 										
-										if((substr($_POST[descunidos], -3, 1)=='S')||($row[21]>0))
+										if((substr($_POST[descunidos], -3, 1)=='S')||($row[22]>0))
 										{
-											if($row[21]>0){$_POST[descuenindus]=$row[21];}
+											if($row[22]>0){$_POST[descuenindus]=$row[22];}
 											else {$_POST[descuenindus]=$row[1]*($row[13]/100);}
 										}
 										else{$_POST[descuenindus]=0;}
-										if((substr($_POST[descunidos], -2, 1)=='S')||($row[22]>0))
+										if((substr($_POST[descunidos], -2, 1)=='S')||($row[23]>0))
 										{
-											if($row[22]>0){$_POST[descuenaviso]=$row[22];}
+											if($row[23]>0){$_POST[descuenaviso]=$row[23];}
 											else{$_POST[descuenaviso]=$row[2]*($row[13]/100);}
 										}
 										else {$_POST[descuenaviso]=0;}
-										if((substr($_POST[descunidos], -1, 1)=='S')||($row[23]>0))
+										if((substr($_POST[descunidos], -1, 1)=='S')||($row[24]>0))
 										{
-											if($row[23]>0){$_POST[descuenbombe]=$row[23];}
+											if($row[24]>0){$_POST[descuenbombe]=$row[24];}
 											else {$_POST[descuenbombe]=$row[3]*($row[13]/100);}
 										}
 										else{$_POST[descuenbombe]=0;}
@@ -1917,7 +1917,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$_POST[dcoding][$x]."' AND vigencia='$vigusu' ORDER BY concepto";
 										$res=mysql_query($sqlri,$linkbd);
 										while($row=mysql_fetch_row($res))
-										{echo "$row[2] - ";
+										{
 											switch($row[2])
 											{
 												case '00': //*****SANCIONES
