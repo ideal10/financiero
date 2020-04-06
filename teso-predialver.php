@@ -566,7 +566,7 @@ $check3='checked';
 	  	<div class="subpantallac4">
       <table class="inicio">
 	   	   <tr>
-	   	     <td colspan="12" class="titulos">Periodos a Liquidar  </td>
+	   	     <td colspan="13" class="titulos">Periodos a Liquidar  </td>
 	   	   </tr>                  
 		<tr>
 		  <td class="titulos2">Vigencia</td>
@@ -577,8 +577,19 @@ $check3='checked';
           <td class="titulos2">Intereses</td>
 		  <td class="titulos2">Sobretasa Amb</td>
           <td class="titulos2">Intereses</td>
-		  	<?php 
-			if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
+			<?php 
+			$siAlumbrado=0;
+			$sqlrDesc = "SELECT vigencia, descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$_POST[numpredial]' ORDER BY vigencia ASC";
+			$resDesc = mysql_query($sqlrDesc,$linkbd);
+			while ($rowDesc =mysql_fetch_assoc($resDesc))
+			{
+				$descuentointpredial[] = $rowDesc['descuentointpredial'];
+				$descuentointbomberil[] = $rowDesc['descuentointbomberil'];
+				$descuentointambiental[] = $rowDesc['descuentointambiental'];
+				$val_alumbrado[] = $rowDesc['val_alumbrado'];
+			}
+			$siAlumbrado =  array_sum($val_alumbrado);
+			if($siAlumbrado>0)
 			{
 				echo "<td class='titulos2'>Alumbrado Publico</td>";
 			}
@@ -599,6 +610,11 @@ $check3='checked';
 				$result=mysql_query($sq,$linkbd);
 				$rw=mysql_fetch_row($result);
 				$interespredial=$rw[0];
+				$xx = 0;
+				$interesesPredial = 0;
+				$interesesBomberil = 0;
+				$interesesAmbiental = 0;
+				$descuentoPredial = 0;
 				while($r3=mysql_fetch_row($res3)){
 				$diasd=0;
 				
@@ -678,6 +694,10 @@ $check3='checked';
 				}
 				$totalDeudaPotVigencia=$r3[11];
 			//*************	
+			$interesesPredial = $r3[5]+$descuentointpredial[$xx];
+			$interesesBomberil = $r3[7]+$descuentointbomberil[$xx];
+			$interesesAmbiental = $r3[9]+$descuentointambiental[$xx];
+			$descuentoPredial = $r3[10]+$descuentointpredial[$xx]+$descuentointbomberil[$xx]+$descuentointambiental[$xx];
 			 echo "<tr>
 						 <td class='saludo1'><input name='dvigencias[]' value='".$r3[1]."' type='text' size='4' readonly></td>
 						 <td class='saludo1'>
@@ -689,29 +709,29 @@ $check3='checked';
 							<input name='dpredial[]' value='".$r3[4]."' type='text' size='12' readonly>
 						</td>
 						<td class='saludo1'>
-							<input name='dipredial[]' value='".$r3[5]."' type='text' size='7' readonly>
+							<input name='dipredial[]' value='".$interesesPredial."' type='text' size='7' readonly>
 						</td>
 						<td class='saludo1'>
 							<input name='dimpuesto1[]' value='".$r3[6]."' type='text'  size='12' readonly>
 						</td>
 						<td class='saludo1'>
-							<input name='dinteres1[]' value='".$r3[7]."' type='text' size='7' readonly>
+							<input name='dinteres1[]' value='".$interesesBomberil."' type='text' size='7' readonly>
 						</td>
 						<td class='saludo1'>
 							<input name='dimpuesto2[]' value='".$r3[8]."' type='text'  size='12' readonly>
 						</td>
 						<td class='saludo1'>
-							<input name='dinteres2[]' value='".$r3[9]."' type='text' size='7' readonly>
+							<input name='dinteres2[]' value='".$interesesAmbiental."' type='text' size='7' readonly>
 						</td>";
-						if($valorAlumbrado>0)
+						if($siAlumbrado>0)
 						{
 							echo "<td class='saludo1'>
-								<input name='dvalorAlumbrado[]' value='".$valorAlumbrado."' type='text' size='10' readonly>
+								<input name='dvalorAlumbrado[]' value='".$val_alumbrado[$xx]."' type='text' size='10' readonly>
 							</td>";
 						}
 						echo "
 						<td class='saludo1'>
-							<input type='text' name='ddescipredial[]' value='$r3[10]' size='6' readonly>
+							<input type='text' name='ddescipredial[]' value='$descuentoPredial' size='6' readonly>
 						</td>
 						<td class='saludo1'>
 							<input name='davaluos[]' value='".number_format($totalDeudaPotVigencia,2)."' type='text' size='10' readonly>
@@ -733,6 +753,7 @@ $check3='checked';
          </script>
          
 		<?php
+		$xx++;
 		 //$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
 		 }
  			$resultado = convertir($_POST[totalc]);

@@ -668,6 +668,7 @@
 						$intereses[0]=0;
 						$valoringresos=0;
 						$valorAlumbrado=0;
+						$alumbrado = 0;
 						$cuentavigencias=0;
 						$tdescuentos=0;
 						$baseant=0;
@@ -1110,11 +1111,15 @@
 					 			}
 								
 							}
-							//echo $_POST[tcobroalumbrado]."Hola";
+							
 							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 							{
-								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
-					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
+								$alumbrado = 1;
+								if($r[0]>'2016')
+								{
+									$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
+					  				$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
+								}
 							}
 							$otros+=$valoringresos;	
 							$ipredial = 0;
@@ -1195,9 +1200,13 @@
 							$ch=esta_en_array($_POST[dselvigencias], $r[0]);
 							if($ch==1){$chk=" checked";}
 							$descipred=0;
+							$descintpredial=0;
+							$descintbomberil=0;
 							if($r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
 							{
-								$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
+								$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100);
+								$descintpredial = $ipredial*($_POST[porcdescint]/100);
+								$descintbomberil = $intereses[0]*($_POST[porcdescint]/100);
 							}
 							$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
 							//echo "$predial+$otros+$totalintereses-$descipred+$ipredial <br>";
@@ -1234,13 +1243,15 @@
 							<input type='hidden' name='dtasavig[]' value='$tasav'/>
 							<input type='hidden' name='dpredial[]' value='$predial'/>
 							<input type='hidden' name='dipredial[]' value='$ipredial'/>
+							<input type='hidden' name='ddescintpredial[]' value='$descintpredial'/>
+							<input type='hidden' name='ddescintbomberil[]' value='$descintbomberil'/>
 							<input type='hidden' name='ddescipredial[]' value='$descipred'/>
 							<input type='hidden' name='ditpredial[]' value='".($ipredial-$descipred)."'/>
 							<input type='hidden' name='dimpuesto1[]' value='".($valoringreso[0]+0)."'/>
 							<input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>
 							<input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
 							<input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
-							if($valorAlumbrado>0)
+							if($alumbrado>0)
 							{
 								echo "<input type='hidden' name='dvalorAlumbrado[]' value='$valorAlumbrado'/>";
 							}
@@ -1261,7 +1272,7 @@
 								<td style='text-align:right;'>$ ".number_format(($intereses[0]+0),2)."</td>
 								<td style='text-align:right;'>$ ".number_format(($valoringreso[1]+0),2)."</td>
 								<td style='text-align:right;'>$ ".number_format(($intereses[1]+0),2)."</td>";
-								if($valorAlumbrado>0)
+								if($alumbrado>0)
 								{
 									echo "<td style='text-align:right;'>$ ".number_format($valorAlumbrado,2)."</td>";
 								}
@@ -1311,6 +1322,7 @@
 			<?php
                 if ($_POST[oculto]=='2')
                 {
+					$user=$_SESSION[cedulausu];
 					if($_POST[var1]!=0)
 					{
 						$sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
@@ -1343,8 +1355,11 @@
                                 if($_POST[dvigencias][$x]==$_POST[dselvigencias][$y])
                                 {
                                     $sqlr="insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','".$_POST[dvigencias][$x]."','".$_POST[dvaloravaluo][$x]."','".$_POST[dtasavig][$x]."','".$_POST[dpredial][$x]."','".$_POST[ditpredial][$x]."','".$_POST[dimpuesto1][$x]."','".$_POST[dinteres1][$x]."','".$_POST[dimpuesto2][$x]."','".$_POST[dinteres2][$x]."','".$_POST[ddescuentos][$x]."','".$_POST[dhavaluos][$x]."','S')";
-                                    mysql_query($sqlr,$linkbd);
-                                    $ageliqui=$ageliqui." ".$_POST[dselvigencias][$y];
+									mysql_query($sqlr,$linkbd);
+									$ageliqui=$ageliqui." ".$_POST[dselvigencias][$y];
+									
+									$sql = "INSERT INTO tesoliquidapredial_desc (id_predial, cod_catastral, vigencia, descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado, estado, user) VALUES ($idp,'$_POST[catastral]','".$_POST[dvigencias][$x]."','".$_POST[ddescintpredial][$x]."','".$_POST[ddescintbomberil][$x]."',0,'".$_POST[dvalorAlumbrado][$x]."','S',$user)";
+									mysql_query($sql,$linkbd);
                                 }
                             }		 
                         }
