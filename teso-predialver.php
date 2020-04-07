@@ -615,6 +615,11 @@ $check3='checked';
 				$interesesBomberil = 0;
 				$interesesAmbiental = 0;
 				$descuentoPredial = 0;
+				$_POST[totpredial] = 0;
+				$_POST[totbomb] = 0;
+				$_POST[totamb] = 0;
+				$_POST[totint] = 0;
+				$_POST[totdesc] = 0;
 				while($r3=mysql_fetch_row($res3)){
 				$diasd=0;
 				
@@ -746,7 +751,12 @@ $check3='checked';
 		 $_POST[totalc]=$_POST[totalc]+$totalDeudaPotVigencia;
 		 $_POST[totalcf]=number_format($_POST[totalc],2,".",",");
 		$_POST[totliquida2]=$_POST[totalcf];
-		$_POST[totliquida]=$_POST[totalc];		
+		$_POST[totliquida]=$_POST[totalc];	
+		$_POST[totpredial]+=$r3[4];
+		$_POST[totbomb]+=$r3[6];
+		$_POST[totamb]+=$r3[8];
+		$_POST[totint] = $_POST[totint] + $interesesPredial + $interesesBomberil + $interesesAmbiental;
+		$_POST[totdesc]+=$descuentoPredial;
 		 ?>
          <script>
 	       
@@ -760,9 +770,38 @@ $check3='checked';
 			$_POST[letras]=$resultado." Pesos";	
 		?> 
       </table>
-      </div>
-      <table class="inicio">
-      <tr><td class="saludo1">Total Liquidacion:</td><td><input type="text" name="totliquida2" value="<?php echo $_POST[totliquida2]?>" size="12"  readonly><input type="hidden" name="totliquida" value="<?php echo $_POST[totliquida]?>" size="12" readonly></td><td class="saludo1">Total Predial:</td><td><input type="hidden" name="intpredial" value="<?php echo $_POST[intpredial]?>"><input type="text" name="totpredial" value="<?php echo $_POST[totpredial]?>" size="9" readonly></td><td class="saludo1">Total Sobret Bomberil:</td><td><input type="hidden" name="intbomb" value="<?php echo $_POST[intbomb]?>"><input type="text" name="totbomb" value="<?php echo $_POST[totbomb]?>" size="9" readonly></td><td class="saludo1">Total Sobret Ambiental:</td><td><input type="hidden" name="intamb" value="<?php echo $_POST[intamb]?>"><input type="text" name="totamb" value="<?php echo $_POST[totamb]?>" size="9" readonly></td><td class="saludo1">Total Intereses:</td><td><input type="text" name="totint" value="<?php echo $_POST[totint]?>" size="9" readonly></td><td class="saludo1">Total Descuentos:</td><td><input type="text" name="totdesc"  value="<?php echo $_POST[totdesc]?>" size="9" readonly></td></tr>
+      	</div>
+      		<table class="inicio">
+      			<tr>
+		  			<td class="saludo1">Total Liquidacion:</td>
+		  			<td>
+						<input type="text" name="totliquida2" value="<?php echo $_POST[totliquida2]?>" size="12"  readonly>
+						<input type="hidden" name="totliquida" value="<?php echo $_POST[totliquida]?>" size="12" readonly>
+					</td>
+					<td class="saludo1">Total Predial:</td>
+					<td>
+						<input type="hidden" name="intpredial" value="<?php echo $_POST[intpredial]?>">
+						<input type="text" name="totpredial" value="<?php echo $_POST[totpredial]?>" size="9" readonly>
+					</td>
+					<td class="saludo1">Total Sobret Bomberil:</td>
+					<td>
+						<input type="hidden" name="intbomb" value="<?php echo $_POST[intbomb]?>">
+						<input type="text" name="totbomb" value="<?php echo $_POST[totbomb]?>" size="9" readonly>
+					</td>
+					<td class="saludo1">Total Sobret Ambiental:</td>
+					<td>
+						<input type="hidden" name="intamb" value="<?php echo $_POST[intamb]?>">
+						<input type="text" name="totamb" value="<?php echo $_POST[totamb]?>" size="9" readonly>
+					</td>
+					<td class="saludo1">Total Intereses:</td>
+					<td>
+						<input type="text" name="totint" value="<?php echo $_POST[totint]?>" size="9" readonly>
+					</td>
+					<td class="saludo1">Total Descuentos:</td>
+					<td>
+						<input type="text" name="totdesc"  value="<?php echo $_POST[totdesc]?>" size="9" readonly>
+					</td>
+				</tr>
       <tr><td class="saludo1" >Son:</td><td colspan="8"><input type="text" name="letras"  value="<?php echo $_POST[letras]?>" size="155"><input name='idpredial' id="idpredial" value='<?php echo $_POST[idpredial]?>' type='hidden' ></td></tr>
       </table>
 </form>
