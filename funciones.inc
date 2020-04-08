@@ -1644,15 +1644,11 @@ function buscaregistro($cuenta,$vigencia)
 //*****busca ingreso tesoreria
 function buscaingreso($cuenta)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$linkbd=conectar_v7();
 	$co=0;
-	$sqlr="select * from tesoingresos where codigo='$cuenta'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
+	$sqlr="SELECT * FROM tesoingresos WHERE codigo='$cuenta'";
+	$res=mysqli_query($linkbd,$sqlr);
+	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
 	if ($co>0){$nombre=$valor2;}
 	else {$nombre="";}
 	return $nombre;
