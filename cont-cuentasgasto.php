@@ -42,6 +42,10 @@
 					despliegamodalm('visible','4','Esta seguro de programar concepto ' + concepto +' a cuentas de inversion?','1');
 				}
 			}
+			function guardar()
+			{
+				despliegamodalm('visible','4','Esta seguro de actualizar concepto pago y gasto','2');
+			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -63,16 +67,21 @@
 			}
 			function funcionmensaje()
 			{
-				
+				document.form2.submit();
 			}
 			
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
 				{
-					case "1":	document.form2.concepto.value=1;
-								document.form2.submit();
-								break;
+					case "1":	
+							document.form2.concepto.value=1;
+							document.form2.submit();
+							break;
+					case "2":
+							document.form2.oculto.value=2;
+							document.form2.submit();
+							break;
 				}
 			}
 		</script>
@@ -97,7 +106,7 @@
             <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><a href="cont-cuentasgasto.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-programacioncontable.php'" class="mgbt"/></td>
+          		<td colspan="3" class="cinta"><a href="cont-cuentasgasto.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png"/></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-programacioncontable.php'" class="mgbt"/></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -267,13 +276,15 @@
 						echo"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			            onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verCuentaActiva($idcta, $tipo, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
                         <td>$i</td>
-                        <td $negrilla>$r[0]</td>
+                        <td $negrilla><input name='cuenta[]' value='".$r[0]."' type='text' class='inpnovisibles' style='width:100%' readonly></td>
                         <td $negrilla>".ucwords(strtolower($r[1]))."</td>
-                        <td $negrilla>".ucwords(strtolower($r[2]))."</td>";
-                        if($r[23]!='-1'){echo "<td $negrilla>".ucwords(strtolower($r[23]))."</td>";}
+						<td $negrilla>".ucwords(strtolower($r[2]))."</td>
+						<td $negrilla><input name='conceptoPago[]' value='".$r[23]."' type='text' class='inpnovisibles' style='width:100%'></td>
+						<td $negrilla><input name='conceptoGasto[]' value='".$r[24]."' type='text' class='inpnovisibles' style='width:100%'></td>";
+                        /*if($r[23]!='-1'){echo "<td $negrilla><input name='dplaca[]' value='".$_POST[dplaca][$x]."' type='text' class='inpnovisibles' style='width:100%' readonly>".ucwords(strtolower($r[23]))."</td>";}
                         else {echo "<td $negrilla></td>";}		  
                         if($r[24]!='-1'){echo "<td $negrilla>".ucwords(strtolower($r[24]))."</td>";}		 
-                        else {echo "<td $negrilla></td>";}	
+                        else {echo "<td $negrilla></td>";}	*/
                         echo "<td $negrilla>$r[26]</td>
                         <td $negrilla>$r[16]</td>
                         <td align='center' $negrilla>$r[37]</td>";
@@ -293,7 +304,16 @@
                         $co2=$aux;
                         $i=1+$i;
                         $filas++;
-	                }
+					}
+					if($_POST[oculto] == '2')
+					{
+						for($x=0;$x<count($_POST[cuenta]);$x++)
+						{
+							$sqlr = "UPDATE pptocuentas SET codconcepago='".$_POST[conceptoPago][$x]."', codconcecausa='".$_POST[conceptoGasto][$x]."' WHERE cuenta='".$_POST[cuenta][$x]."'";
+							mysql_query($sqlr,$link);
+							echo "<script>despliegamodalm('visible','1','Se ha actualizado con Exito');</script>";
+						}
+					}
 	                $_POST[oculto]="";
 
                     ?>
