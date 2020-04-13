@@ -668,7 +668,7 @@ div.upload input
 .saludo1c
 {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	font-size:11px;
+	font-size:12px;
 	background-color: #efF;
 	font-weight:normal;
 	border:#eeeeee 1px solid;
@@ -679,10 +679,18 @@ div.upload input
 	height:10px;
     border-radius: 1px;  
 }
+.saludo1c:hover
+{
+	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
+	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+}
 .saludo2c
 {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	font-size:11px;
+	font-size:12px;
 	background-color:#eee;
 	font-weight:normal;
 	border:#CCCCCC 1px solid;
@@ -692,6 +700,14 @@ div.upload input
 	margin-top:1px;
 	height:10px;
     border-radius: 2px;  
+}
+.saludo2c:hover
+{
+	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
+	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
 }
 .resaltar01
 {
