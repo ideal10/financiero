@@ -124,3 +124,12 @@ input[readonly]
 {
     text-align: right;
 }
+
+#tablaGastosBancarios
+{
+    width: 99.98% !important;
+}
+#divGastosBancarios
+{
+    max-height: 48%;
+}
