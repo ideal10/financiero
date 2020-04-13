@@ -12,6 +12,7 @@ class CentroCostoController
 
     public function generarCentroCosto()
     {
-        $this->cc = CentroCosto::where("estado",'S')->get();
+        $condiciones = ['estado' => 'S', 'entidad' => 'S'];
+        $this->cc = CentroCosto::where($condiciones)->get();
     }
 }
