@@ -347,7 +347,7 @@ function respuestamensaje(){
         $res=mysql_query($sqlr,$linkbd);
         while ($row =mysql_fetch_row($res)) 
         {	
-            $_POST[banco]=$row[12];		 
+            $_POST[banco]=$row[5];		 
             $_POST[dnbanco]=buscatercero($row[4]);
         }	
         ?>
