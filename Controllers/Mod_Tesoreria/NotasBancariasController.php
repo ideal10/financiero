@@ -16,6 +16,12 @@ class NotasBancariasController
         return TesoNotasBancariasCab::max('id_comp');
     }
 
+    public function buscarNotaBancaria($notaBancaria)
+    {
+        $condiciones = ['id_comp' => $notaBancaria];
+        return TesoNotasBancariasCab::where($condiciones)->get();
+    }
+
     //Funcion para guardar notas bancarias
     public function guardarNotaBancaria($data)
     {
@@ -59,7 +65,10 @@ class NotasBancariasController
             $guardaNotasBancariasDet -> estado = 'S';
             $guardaNotasBancariasDet -> tipo_mov = $data['tipoMovimiento'];
             $guardaNotasBancariasDet -> save();
-            $cuentaConceptoGastoBancario = buscaCuentaContable("$gastoBancarioCodigo",'GB',$data['detalle'][$j][1],4,$fechaListaParaGuardar);
+
+            $cuentaPresupuestal = buscaCuentaPresupuestalNotaBanco($gastoBancarioCodigo,$arrayFecha[0]);
+            $cuentaConceptoGastoBancario = buscaCuentaContable($cuentaPresupuestal['concepto'],'GB',$data['detalle'][$j][1],4,$fechaListaParaGuardar);
+            
             if($arrayGastosBancarios[0]=='G')
             {
                 $guardaNotasBancariasContaDet = new ComprobanteDet();
@@ -120,8 +129,6 @@ class NotasBancariasController
                 $guardaNotasBancariasContaDet -> numerotipo = $data['numeroNota'];
                 $guardaNotasBancariasContaDet -> save();
 
-                $cuentaPresupuestal = buscaCuentaPresupuestalNotaBanco($gastoBancarioCodigo,$arrayFecha[0]);
-                print($cuentaPresupuestal);
                 if($cuentaPresupuestal["cuentapres"]!='')
                 {
                     $guardaCuentaGastoBanco = new PptoNotasBanPpto();
