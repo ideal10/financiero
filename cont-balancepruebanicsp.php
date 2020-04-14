@@ -314,8 +314,6 @@
 					WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
 					AND comprobante_det.numerotipo = comprobante_cab.numerotipo
 					AND comprobante_cab.estado = 1
-					AND (comprobante_det.valdebito > 0
-					OR comprobante_det.valcredito > 0)
 					AND comprobante_det.tipo_comp <> 100
 					AND comprobante_det.tipo_comp <> 101
 					AND comprobante_det.tipo_comp <> 103
