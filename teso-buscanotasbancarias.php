@@ -1,7 +1,6 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,12 +12,22 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SieS - Tesoreria</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-        <script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<title>:: Tesoreria</title>
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+        <script src="javaScript/funciones.js"></script>
+        <script src="ajax/funcionesTesoreria.js"></script>
+        <script type="text/javascript" src="css/funciones.js"></script>
+        <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
+        <link rel="stylesheet" href="bootstrap/css/estilos.css">
+        <script type="text/javascript" src="css/sweetalert.js"></script>
+		<script type="text/javascript" src="css/sweetalert.min.js"></script>
+        <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 		<script>
 			function verUltimaPos(idcta, idc, filas, filtro)
 			{
@@ -116,6 +125,51 @@
         	</tr>	
 		</table>
  		<form name="form2" method="post" action="teso-buscanotasbancarias.php">
+            <section>
+                <div class="barra--titulo">
+                    <h4 class="barra--titulo__h4">Notas Bancarias</h4>
+                </div>
+            </section>
+            <section class="container--crear">
+                <div class="form-group">
+                    <div class="container row">
+                        <div class="col-2 subtitulos--label">
+                            <label for="" class="col-form-label label1">Num. Comprobante:</label>
+                        </div>
+                        <div class="col-1 container--crear__datos">
+                            <input type="text" name="numero" id="numero" class="form-control input__num" aria-describedby="basic-addon1" value="<?php echo @$_POST[numero]; ?>">
+                        </div>
+                        <div class="col-1 subtitulos--label subtitulos--label__fecha">
+                            <label for="" class="col-form-label label1">Fecha Ini:</label>
+                        </div>
+                        <div class="col-2 container--crear__datos container row">
+                            <div class="col-9">
+                                <input type="text" name="fechaini" value="<?php echo @$_POST[fechaini]; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                            </div>
+                            <div class="col-2 container--crear__datos--a">
+                                <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
+                            </div>
+                        </div>
+                        <div class="col-1 subtitulos--label subtitulos--label__fecha">
+                            <label for="" class="col-form-label label1">Fecha Final:</label>
+                        </div>
+                        <div class="col-2 container--crear__datos container row">
+                            <div class="col-9">
+                                <input type="text" name="fechafin" value="<?php echo @$_POST[fechafin]; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                            </div>
+                            <div class="col-2 container--crear__datos--a">
+                                <a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-primary" name="agregar" id="agregar" onClick="document.form2.submit()">
+                            <i class="fas fa-arrow-circle-down"></i>
+                            Buscar
+                            </button>
+                        </div>
+                    </div>  
+                </div>    
+            </section>
         	<?php
 				if($_GET[numpag]!="")
 				{
@@ -129,136 +183,123 @@
 				}
 				else{if($_POST[nummul]==""){$_POST[numres]=10;$_POST[numpos]=0;$_POST[nummul]=0;}}
 			?>
-			<table  class="inicio" align="center" >
-      	<tr >
-        <td class="titulos" colspan="6">:. Buscar Notas Bancarias </td>
-        <td width="139" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
-      </tr>
-      <tr >
-        <td width="162" class="saludo1">Numero Comprobante:</td>
-        <td width="179"><input name="numero" type="text" value="" size="15">
-        </td>
-         <td width="131" class="saludo1">Fecha Inicial: </td>
-    <td width="131" ><input name="fechaini" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
-        <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>          </td>
-  <td width="147" class="saludo1">Fecha Final: </td>
-    <td width="149" ><input name="fechafin" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">
-        <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>  </td>
-        
-        </tr>                       
-    </table>
             <input type="hidden" name="oculto" id="oculto" value="1">
          	<input type="hidden" name="var1" value=<?php echo $_POST[var1];?>>  
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
     		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
        		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/> 
-	<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
+	    <div class="subpantalla" style="height:66%; width:99.6%; overflow-x:hidden;" id="divdet">
       <?php
-$oculto=$_POST['oculto'];
-if($_POST[oculto]==2)
-	{
-		
-	 $linkbd=conectar_bd();	
-	 $sqlr="select * from tesonotasbancarias_cab where id_notaban=$_POST[var1]";
-	 $resp = mysql_query($sqlr,$linkbd);
-	 $row=mysql_fetch_row($resp);
-	 //********Comprobante contable en 000000000000
-	  $sqlr="update comprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=9";
-	  mysql_query($sqlr,$linkbd);
-	  $sqlr="update comprobante_det set estado='0' where id_comp='9 $row[0]'";
-	  mysql_query($sqlr,$linkbd);
-	 
-	 $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=20";
-	  mysql_query($sqlr,$linkbd);
-	  
-	 //******** RECIBO DE CAJA ANULAR 'N'	 
-	  $sqlr="update tesonotasbancarias_cab set estado='N' where id_notaban=$row[0]";
-	  mysql_query($sqlr,$linkbd);	  
-	  $sqlr="update tesonotasbancarias_det set estado='N' where id_notabancab=$row[0]";
-	  mysql_query($sqlr,$linkbd);
-	}
+        $oculto=$_POST['oculto'];
+        if($_POST[oculto]==2)
+	    {
+            $linkbd=conectar_bd();	
+            $sqlr="select * from tesonotasbancarias_cab where id_comp=$_POST[var1]";
+            $resp = mysql_query($sqlr,$linkbd);
+            $row=mysql_fetch_row($resp);
+            //********Comprobante contable en 000000000000
+            $sqlr="update comprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=9";
+            mysql_query($sqlr,$linkbd);
+            $sqlr="update comprobante_det set estado='0' where id_comp='9 $row[0]'";
+            mysql_query($sqlr,$linkbd);
+            
+            $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=20";
+            mysql_query($sqlr,$linkbd);
+            
+            //******** RECIBO DE CAJA ANULAR 'N'	 
+            $sqlr="update tesonotasbancarias_cab set estado='N' where id_comp=$row[0]";
+            mysql_query($sqlr,$linkbd);	  
+            $sqlr="update tesonotasbancarias_det set estado='N' where id_notabancab=$row[0]";
+            mysql_query($sqlr,$linkbd);
+	    }
 
-//if($_POST[oculto])
-//{
-$linkbd=conectar_bd();
-$crit1=" ";
-$crit2=" ";
-if ($_POST[numero]!="")
-$crit1=" and tesonotasbancarias_cab.id_notaban like '%".$_POST[numero]."%' ";
-if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
-{	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
-	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+        //if($_POST[oculto])
+        //{
+        $linkbd=conectar_bd();
+        $crit1=" ";
+        $crit2=" ";
+        if ($_POST[numero]!="")
+        $crit1=" and tesonotasbancarias_cab.id_comp like '%".$_POST[numero]."%' ";
+        if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
+        {	
+            ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+            $fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+            ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+            $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
-$crit2=" and tesonotasbancarias_cab.fecha between '$fechai' and '$fechaf'  ";
-}
+            $crit2=" and tesonotasbancarias_cab.fecha between '$fechai' and '$fechaf'  ";
+        }
 
-//sacar el consecutivo 
-//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-	$sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_notaban DESC";
-	$resp = mysql_query($sqlr,$linkbd);
-	$_POST[numtop]=mysql_num_rows($resp);
-    $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-	$cond2="";
-	if ($_POST[numres]!="-1"){ 
-		$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
-	}
+        //sacar el consecutivo 
+        //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
+        $sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_comp DESC";
+        $resp = mysql_query($sqlr,$linkbd);
+        $_POST[numtop]=mysql_num_rows($resp);
+        $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+        $cond2="";
+        if ($_POST[numres]!="-1"){ 
+            $cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+        }
 
-	$sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_notaban DESC $cond2";
-	$resp = mysql_query($sqlr,$linkbd);
-	$ntr = mysql_num_rows($resp);
-	$con=1;
-	$numcontrol=$_POST[nummul]+1;
-    if($nuncilumnas==$numcontrol)
-    {
-		$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-        $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-    }
-    else 
-    {
-		$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-        $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-    }
-    if($_POST[numpos]==0)
-    {
-        $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-		$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-    }
-    else
-    {
-        $imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-        $imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-    }
+        $sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_comp DESC $cond2";
+        $resp = mysql_query($sqlr,$linkbd);
+        $ntr = mysql_num_rows($resp);
+        $con=1;
+        $numcontrol=$_POST[nummul]+1;
+        if($nuncilumnas==$numcontrol)
+        {
+            $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
+            $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
+        }
+        else 
+        {
+            $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+            $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+        }
+        if($_POST[numpos]==0)
+        {
+            $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
+            $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+        }
+        else
+        {
+            $imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+            $imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+        }
 
-$con=1;
+        $con=1;
 
-echo "<table class='inicio' align='center' >
-	<tr>
-		<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
-		<td class='submenu'>
-			<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-				<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-				<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-				<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-				<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-				<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-				<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
-			</select>
-		</td>
-	</tr>
-	<tr>
-		<td colspan='7'>Notas Bancarias Encontrados: $ntr</td>
-	</tr>
-	<tr>
-		<td width='150' class='titulos2'>No Nota Bancaria</td>
-		<td class='titulos2'>Fecha</td>
-		<td class='titulos2'>Concepto Nota Bancaria</td>
-		<td class='titulos2'>Valor</td>
-		<td width='5%' class='titulos2'>Estado</td>
-		<td class='titulos2' width='5%'><center>Anular</td>
-		<td class='titulos2' width='5%'><center>Editar</td>
-	</tr>";		
+        echo "<table class='inicio' align='center' >
+            <tr>
+                <td width='96%' class='titulos'>.: Resultados Busqueda:</td>
+                <td class='submenu'>
+                    <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+                        <option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
+                        <option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
+                        <option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
+                        <option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
+                        <option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+                        <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td colspan='7'>Notas Bancarias Encontrados: $ntr</td>
+            </tr>
+            </table>
+            <table class='table table-striped table-hover'>
+            <thead class='bg-info'>
+                <tr>
+                    <th scope='col'>No Nota Bancaria</th>
+                    <th scope='col'>Fecha Costo</th>
+                    <th scope='col'>Concepto Nota Bancaria</th>
+                    <th scope='col'>Valor</th>
+                    <th scope='col'>Estado Banco</th>
+                    <th scope='col'>Anular</th>
+                    <th scope='col'>Editar</th>
+                </tr>
+            </thead>
+            <tbody>";		
 //echo "nr:".$nr;
 $iter='saludo1';
 $iter2='saludo2';
@@ -277,37 +318,38 @@ $filas=1;
 	}
 	else{$estilo="";}	
 	
-	$idcta="'".$row[0]."'";
+	$idcta="'".$row[1]."'";
 	$idc="'".$row[1]."'";
 	$numfil="'".$filas."'";
 	$filtro="'".$_POST[numero]."'";
-	 $sqlr="Select sum(valor) from tesonotasbancarias_det where id_notabancab=$row[0]";
+	 $sqlr="Select sum(valor) from tesonotasbancarias_det where id_notabancab=$row[1]";
 	 $resn=mysql_query($sqlr,$linkbd);
 	 $rn=mysql_fetch_row($resn);
-	echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $idc, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-		 <td>$row[0]</td>
-		 <td>$row[2]</td>
-		 <td>$row[5]</td>
-		 <td align='right'>".number_format($rn[0],0)."</td>
-		 <td style='text-align:center;'><img $imgsem style='width:18px' ></td>";
-	 if($row[4]=='S')
-		 echo "<td><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
-	 	 if($row[4]=='N')
-		  echo "<td></td>";	
-		  echo"<td style='text-align:center;'>
-			<a onClick=\"verUltimaPos($idcta, $idc, $numfil, $filtro)\" style='cursor:pointer;'>
-				<img src='imagenes/lupa02.png' style='width:18px' title='Editar'>
-			</a>
-		</td>
-	</tr>";
+    echo "
+            <tr class='font-weight-normal' onDblClick=\"verUltimaPos($idcta, $idc, $numfil, $filtro)\">
+                <td>$row[0]</td>
+                <td>$row[2]</td>
+                <td>$row[5]</td>
+                <td>".number_format($rn[0],0)."</td>
+                <td><img $imgsem style='width:18px' ></td>";
+                if($row[4]=='S')
+                echo "<td><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";		 
+                if($row[4]=='N')
+                echo "<td></td>";	
+                echo"<td>
+                    <a onClick=\"verUltimaPos($idcta, $idc, $numfil, $filtro)\" style='cursor:pointer;'>
+                        <img src='imagenes/lupa02.png' style='width:18px' title='Editar'>
+                    </a>
+                </td>
+            </tr>
+        ";
 	 $con+=1;
 	 $aux=$iter;
 	 $iter=$iter2;
 	 $iter2=$aux;
 	 $filas++;
  }
-echo"
+echo"</tbody>
 </table>
 <table class='inicio'>
 	<tr>
