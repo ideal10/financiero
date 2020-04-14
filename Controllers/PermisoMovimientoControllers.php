@@ -1,7 +1,7 @@
 <?php
 include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
 require_once (MODELS_PATH.'Permisos_movimientos.php');
-require_once (MODELS_PATH.'PermisosMovimientosInterface.php');
+require_once (INTERFACE_PATH.'PermisosMovimientosInterface.php');
 require_once (ROOT_PATH.'conexion.php');
 
 class PermisoMovimientoControllers implements PermisosMovimientosInterface
