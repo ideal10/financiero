@@ -327,7 +327,7 @@ $filas=1;
 	 $rn=mysql_fetch_row($resn);
     echo "
             <tr class='font-weight-normal' onDblClick=\"verUltimaPos($idcta, $idc, $numfil, $filtro)\">
-                <td>$row[0]</td>
+                <td>$row[1]</td>
                 <td>$row[2]</td>
                 <td>$row[5]</td>
                 <td>".number_format($rn[0],0)."</td>

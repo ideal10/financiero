@@ -270,7 +270,7 @@
                         </div>
                             <div>
                             <input type="hidden" id="nickusu" value="<?php echo$_SESSION['nickusu']?>">
-                            <input type="text" id="ccuenta_banca" name="ccuenta_banca">
+                            <input type="hidden" id="ccuenta_banca" name="ccuenta_banca">
                             <input type="hidden" id="tccuenta_banca" name="tccuenta_banca">
                         </div>
                     </div>
