@@ -12,7 +12,7 @@ function agregarDetalleGastoBancario()
 	var centroCosto = document.getElementById("cc").value;
 	var docBanco = document.getElementById("docBanco").value;
 	var banco = document.getElementById("cuentaBancaria").value;
-	var gastoBancario = document.getElementById("gatoBancario").value;
+	var gastoBancario = document.getElementById("gastoBancario").value;
 	var valor = document.getElementById("valor").value;
 	
 	if(centroCosto=='-1')
@@ -158,7 +158,7 @@ function guardarGastoBancario()
 								location.reload();
 							});
 						else {
-							swal("IDEAL10","No se pudo realizar la operación.", "error");
+							swal("IDEAL10","No se pudo realizar la operacion.", "error");
 						}
 					}
 				});
@@ -193,8 +193,27 @@ function editarNotasDetalles()
 function llenarTablaDetallesNotaBancaroa(dataDetalleNota)
 {
 	arrayResult = JSON.parse(dataDetalleNota);
-
-	console.log(arrayResult.length);
+	console.log(arrayResult);
+	for(var j=0; j<arrayResult.length; j++)
+	{
+		contador++;
+		document.getElementById("tablaGastosBancariosBody").innerHTML += `
+		<tr class="font-weight-normal" id="` + contador + `">
+			<td id="idTabla">`+contador+`</td>
+			<td id="idcentroCosto">`+arrayResult[j]['cc']+`</td>
+			<td id="iddocBanco">`+arrayResult[j]['gastoban']+`</td>
+			<td id="idbanco">`+arrayResult[j]['ncuentaban']+`</td>
+			<td id="idgastoBancario">`+arrayResult[j]['gastoban']+`</td>
+			<td id="idvalor">`+arrayResult[j]['valor']+`</td>
+			<td>` + `<button type="button" class="btn btn-primary" name="eliminar" id="eliminar" onClick="eliminarFila(` + contador + `)"><i class="fas fa-trash-alt"></i></button>` + `</td>
+		</tr>
+		`;
+		reordenarGastosBancarios();
+		habilitarDeshabilitarBuscaCuentaBanco();
+	}
+	document.getElementById("tccuenta_banca").value = arrayResult[0]['tercero'];
+	document.getElementById("cuentaBancaria").value = arrayResult[0]['ncuentaban'];
+	document.getElementById("ccuenta_banca").value = 1;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*
