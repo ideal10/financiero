@@ -1,3 +1,293 @@
+var contador = 0;
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////// INICIO DE GASTOS BANCARIOS////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+*/
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+function agregarDetalleGastoBancario()
+{
+	contador++;
+	var centroCosto = document.getElementById("cc").value;
+	var docBanco = document.getElementById("docBanco").value;
+	var banco = document.getElementById("cuentaBancaria").value;
+	var gastoBancario = document.getElementById("gatoBancario").value;
+	var valor = document.getElementById("valor").value;
+	
+	if(centroCosto=='-1')
+    {
+        swal("IDEAL","Falta seleccionar el centro costo", "error","ffff");
+    }
+    else if(docBanco=='')
+    {
+        swal("IDEAL","Falta digitar el documento banco.", "error","ffff");
+	}
+	else if(banco=='')
+    {
+        swal("IDEAL","Falta seleccionar el banco banco.", "error","ffff");
+	}
+	else if(gastoBancario=='-1')
+    {
+        swal("IDEAL","Falta seleccionar el gasto bancario.", "error","ffff");
+	}
+	else if(valor=='')
+    {
+        swal("IDEAL","Falta digitar el valor.", "error","ffff");
+	}
+	else
+	{
+		document.getElementById("tablaGastosBancariosBody").innerHTML += `
+		<tr class="font-weight-normal" id="` + contador + `">
+			<td id="idTabla">`+contador+`</td>
+			<td id="idcentroCosto">`+centroCosto+`</td>
+			<td id="iddocBanco">`+docBanco+`</td>
+			<td id="idbanco">`+banco+`</td>
+			<td id="idgastoBancario">`+gastoBancario+`</td>
+			<td id="idvalor">`+valor+`</td>
+			<td>` + `<button type="button" class="btn btn-primary" name="eliminar" id="eliminar" onClick="eliminarFila(` + contador + `)"><i class="fas fa-trash-alt"></i></button>` + `</td>
+		</tr>
+		`;
+		reordenarGastosBancarios();
+		habilitarDeshabilitarBuscaCuentaBanco();
+	}
+}
+
+function habilitarDeshabilitarBuscaCuentaBanco()
+{
+	var cantFilas = document.getElementById("tablaGastosBancarios").rows.length;
+	if(cantFilas>1)
+	{
+		document.getElementById('buscaCuenta').style.display = 'none';
+	}
+	else
+	{
+		document.getElementById('buscaCuenta').style.display = 'block';
+	}
+}
+
+function reordenarGastosBancarios()
+{
+    var num = 1;
+    $('#tablaGastosBancarios tbody tr').each(function(){
+        $(this).find('td').eq(0).text(num);
+        num++;
+	});
+}
+
+function eliminarFila(codigoFila)
+{
+	$('#tablaGastosBancarios tr#' + codigoFila).remove();
+    /*reordenar();
+	alert(codigoFila);
+	var table = document.getElementById("tablaGastosBancarios");
+	table.deleteRow(codigoFila);*/
+	reordenarGastosBancarios();
+	habilitarDeshabilitarBuscaCuentaBanco();
+}
+
+function guardarGastoBancario()
+{
+	var cantFilas = document.getElementById("tablaGastosBancarios").rows.length;
+	var datoCeldas = [];
+	for(var i=1;i<cantFilas;i++)
+	{
+		var datoCeldaPorCiclo = [];
+		for(var j=0; j<6;j++)
+		{
+			datoCelda = document.getElementById("tablaGastosBancarios").rows[i].cells[j].innerText;
+			datoCeldaPorCiclo.push(datoCelda);
+		}
+		datoCeldas.push(datoCeldaPorCiclo);
+	}
+
+	var numeroNota = document.getElementById("numeroNota").value;
+	var fecha = document.getElementById("fc_1198971545").value;
+	var concepto = document.getElementById("concepto").value;
+	var tipoMovimiento = document.getElementById("tipoMovimiento").value;
+	var nickusu = document.getElementById("nickusu").value;
+	var terceroBanco = document.getElementById("tccuenta_banca").value;
+	var cuentaContable = document.getElementById("ccuenta_banca").value;
+    if(fecha=='')
+    {
+		swal("IDEAL","Falta escoger una fecha.", "error","ffff");
+	}
+	else if(concepto=='')
+    {
+		swal("IDEAL","Falta digitar un concepto para la nota.", "error","ffff");
+	}
+	else if(cantFilas=='1')
+	{
+		swal("IDEAL","Falta informacion para guardar la nota", "error","ffff");
+	}
+	else
+	{
+		var parametros = {
+			"proceso": "GUARDAR_GASTO_BANCARIO",
+			"numeroNota": numeroNota,
+			"fecha": fecha,
+			"concepto": concepto,
+			"tipoMovimiento": tipoMovimiento,
+			"nickusu": nickusu,
+			"terceroBanco": terceroBanco,
+			"cuentaContable": cuentaContable,
+			"detalle": datoCeldas
+		};
+	
+		swal({ title: "Estas Seguro de Guardar?",
+			text: "Se guradara una nota bancaria!",
+			type: "warning",
+			showCancelButton: true,
+			confirmButtonText: 'Si, Estoy Seguro!',
+			cancelButtonText: "No, Cancelar!",
+			closeOnCancel: true },
+			function (isConfirm) {
+				if (isConfirm)
+				$.ajax({
+					data: parametros,
+					type: 'POST',
+					url: 'FunctionsAux/teso-funciones.php',
+					success: function (response) {
+						console.log(response);
+						if(response)
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, la nota bancaria se guardo.",
+								type: "success"
+							}, function (isConfirm) {
+								location.reload();
+							});
+						else {
+							swal("IDEAL10","No se pudo realizar la operación.", "error");
+						}
+					}
+				});
+			}
+		);
+		//var miDato = idTable.firstChild.nodeValue;
+	}
+}
+
+
+function editarNotasDetalles()
+{
+	var numeroNota = document.getElementById("numeroNota").value;
+	var parametros = {
+		"proceso": "DETALLES_GASTO_BANCARIO",
+		"numeroNota": numeroNota
+	};
+	$.ajax({
+		data: parametros,
+		type: 'POST',
+		url: 'FunctionsAux/teso-funciones.php',
+		success: function (response) {
+			if(response)
+				llenarTablaDetallesNotaBancaroa(response);
+			else {
+				swal("IDEAL10","No se pudo realizar la operación.", "error");
+			}
+		}
+	});
+}
+
+function llenarTablaDetallesNotaBancaroa(dataDetalleNota)
+{
+	arrayResult = JSON.parse(dataDetalleNota);
+
+	console.log(arrayResult.length);
+}
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/*
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////// FIN DE GASTOS BANCARIOS////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+*/
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+function agregarDetalleOtrosEgresos()
+{
+    contador++;
+    var retencionIngreso=$("#RetencionIngreso").val();
+    var valor=$("#valor").val();
+    var cc = $("#cc").val();
+    var fecha = $("#fc_1198971545").val();
+    if(retencionIngreso=='-1')
+    {
+        swal("IDEAL","Falta seleccionar retencion o ingreso", "error","ffff");
+    }
+    else if(valor=='')
+    {
+        swal("IDEAL","Falta digitar el valor.", "error","ffff");
+    }
+    else if(fecha=='')
+    {
+        swal("IDEAL","Falta digitar la Fecha.", "error","ffff");
+    }
+    else if(cc=='-1')
+    {
+        swal("IDEAL","Falta seleccionar el centro de costo.", "error","ffff");
+    }
+    else
+    {
+        var CuentaContable;
+        var arrayData = {};
+        arrayData['proceso'] = 'CUENTA_CONTABLE_RETENCION_INGRESOS';
+        arrayData['reteIng'] = retencionIngreso.substr(0,1);
+        arrayData['numReteIng'] = retencionIngreso.substr(2,3);
+        arrayData['cc'] = cc;
+        arrayData['fechaInicial'] = fecha;
+        var cuentaAjax = $.ajax({
+            data: arrayData,
+            type: 'POST',
+            url: 'teso-funciones.php',
+            global: false , 
+            async:false,
+            success: function (response) {
+                //CuentaContable = response;
+                return response;
+                /*if(response == 0)
+                    swal("IDEAL10","Transacción exitosa, importación de cuentas completada.","success","Excelente");
+                else if( response == 1)
+                    swal("IDEAL10","Transacción exitosa, se encontraron cuentas ya importadas.","warning","Excelente");
+                else{
+                    
+                    swal("IDEAL10","No se pudo realizar la importación, comuníquese a soporte.", "error","ffff");
+                }*/
+                
+            }
+            
+        }).responseText;
+
+        //console.log(cuentaAjax); // or... return jqxhr; 
+        CuentaContable = cuentaAjax;
+
+        var htmlTags = '<tr class="font-weight-normal" id="' + contador + '">' +
+                            '<td id="idTabla">' + contador + '</td>'+
+                            '<td id="RentencionIngresos">' + retencionIngreso + '</td>'+
+                            '<td id="cuentaContable">' + CuentaContable + '</td>'+
+                            '<td id="valor">' + valor + '</td>' +
+                            '<td>' + '<button type="button" class="btn btn-primary" name="eliminar" id="eliminar" onClick="eliminarDetalleOtrosEgresos(' + contador + ')"><i class="fas fa-trash-alt"></i> Eliminar</button>' + '</td>' +
+                        '</tr>';
+                $('#tablaOtrosEgresos tbody').append(htmlTags);
+        $("#valor").val('');
+        reordenar();
+    }
+}
+
+function eliminarDetalleOtrosEgresos(codigoFila)
+{
+    $('#tablaOtrosEgresos tr#' + codigoFila).remove();
+    reordenar();
+}
+
+function reordenar()
+{
+    var num = 1;
+    $('#tablaOtrosEgresos tbody tr').each(function(){
+        $(this).find('td').eq(0).text(num);
+        num++;
+    });
+}
+
 /** Agregar ceros a la izq */
 Number.prototype.zfill = function(size) {
     var numb = String(this);
