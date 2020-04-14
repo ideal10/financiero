@@ -119,7 +119,7 @@
                 <tr><?php menu_desplegable("teso");?></tr>
                 <tr>
                     <td colspan="3" class="cinta">
-                        <a href="teso-notasbancarias2.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
+                        <a href="teso-notasbancarias.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
                         <a href="#" onClick="guardarGastoBancario()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" />
                         </a>
                         <a href="teso-buscanotasbancarias.php" class="mgbt">
@@ -245,7 +245,7 @@
                                 <label for="" class="col-form-label label1">Gasto Bancario:</label>
                             </div>
                             <div class="col-4 container--crear__datos">
-                                <select name="gatoBancario" id="gatoBancario" class="form-control">
+                                <select name="gastoBancario" id="gastoBancario" class="form-control">
                                     <option value="-1">Seleccione...</option>
                                     <?php
                                         for($xx = 0; $xx < count($gastoBancos); $xx++)
@@ -270,7 +270,7 @@
                         </div>
                             <div>
                             <input type="hidden" id="nickusu" value="<?php echo$_SESSION['nickusu']?>">
-                            <input type="hidden" id="ccuenta_banca" name="ccuenta_banca">
+                            <input type="text" id="ccuenta_banca" name="ccuenta_banca">
                             <input type="hidden" id="tccuenta_banca" name="tccuenta_banca">
                         </div>
                     </div>
