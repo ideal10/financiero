@@ -10,7 +10,7 @@
         public function buscarCuentaPresupuestal($codigo, $vigencia)
         {
             $condiciones = ['codigo' => $codigo, 'vigencia' => $vigencia];
-            $this->cuentaPresupuestal = TesoGastosBancariosDet::where($condiciones)->get();
+            $this->cuentaPresupuestal = TesoGastosBancariosDet::where($condiciones)->first();
         }
 		
 		public function getcuentaPresupuestal()
