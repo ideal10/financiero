@@ -60,6 +60,7 @@
 								<li onClick="location.href='teso-reporteliquidacionpredial1.php'" style="cursor:pointer;">Reporte liquidacion predial 1.0 </li>
 								<li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
 								<li onClick="location.href='teso-reporteidentificados.php'" style="cursor:pointer;">Reporte de recaudos por clasificacion</li>
+								<li onClick="location.href='teso-reportebancos.php'" style="cursor:pointer;">Reporte de recaudo por Bancos</li>
 							</ol>
 						</td> 
 						
