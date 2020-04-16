@@ -748,7 +748,7 @@ session_start();
 					{
 						$_POST[fechacausa]=$ro["fechainicial"];
 					}
-					$sqlr="select * from conceptoscontables_det where codigo='$rowdes[4]' and modulo='$rowdes[5]' and cc='".$_POST[cc]."' and tipo='RI' and fechainicial='".$_POST[fechacausa]."'";
+					$sqlr="select * from conceptoscontables_det where codigo='$rowdes[4]' and modulo='$rowdes[5]' and cc='".$_POST[cc]."' and tipo='SR' and fechainicial='".$_POST[fechacausa]."'";
 					$rst=mysql_query($sqlr,$linkbd);
 					$row2=mysql_fetch_assoc($rst);
 					//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
