@@ -75,6 +75,10 @@ class NotasBancariasController
 
             $cuentaPresupuestal = buscaCuentaPresupuestalNotaBanco($gastoBancarioCodigo,$arrayFecha[0]);
             $cuentaConceptoGastoBancario = buscaCuentaContable($cuentaPresupuestal['concepto'],'GB',$data['detalle'][$j][1],4,$fechaListaParaGuardar);
+            if($cuentaConceptoGastoBancario["cuenta"] == '')
+			{
+				$cuentaConceptoGastoBancario["cuenta"]='';
+			}
       
             if($arrayGastosBancarios[0]=='G')
             {
