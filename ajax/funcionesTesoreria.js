@@ -155,7 +155,7 @@ function guardarGastoBancario()
 								text: "Transacción exitosa, la nota bancaria se guardo.",
 								type: "success"
 							}, function (isConfirm) {
-								location.reload();
+								document.location.href = "teso-editarnotasbancarias.php?idr="+numeroNota;
 							});
 						else {
 							swal("IDEAL10","No se pudo realizar la operacion.", "error");
@@ -194,7 +194,9 @@ function llenarTablaDetallesNotaBancaroa(dataDetalleNota)
 {
 	arrayResult = JSON.parse(dataDetalleNota);
 	console.log(arrayResult);
-	for(var j=0; j<arrayResult.length; j++)
+	var cantidad = arrayResult.length-1;
+
+	for(var j=0; j<cantidad; j++)
 	{
 		contador++;
 		document.getElementById("tablaGastosBancariosBody").innerHTML += `
@@ -213,7 +215,90 @@ function llenarTablaDetallesNotaBancaroa(dataDetalleNota)
 	}
 	document.getElementById("tccuenta_banca").value = arrayResult[0]['tercero'];
 	document.getElementById("cuentaBancaria").value = arrayResult[0]['ncuentaban'];
-	document.getElementById("ccuenta_banca").value = 1;
+	document.getElementById("ccuenta_banca").value = arrayResult[cantidad]['cuenta'];
+	document.getElementById("nbanco").value = arrayResult[cantidad]['razonsocial'];
+}
+
+function editarGastoBancario()
+{
+	var cantFilas = document.getElementById("tablaGastosBancarios").rows.length;
+	var datoCeldas = [];
+	for(var i=1;i<cantFilas;i++)
+	{
+		var datoCeldaPorCiclo = [];
+		for(var j=0; j<6;j++)
+		{
+			datoCelda = document.getElementById("tablaGastosBancarios").rows[i].cells[j].innerText;
+			datoCeldaPorCiclo.push(datoCelda);
+		}
+		datoCeldas.push(datoCeldaPorCiclo);
+	}
+
+	var numeroNota = document.getElementById("numeroNota").value;
+	var fecha = document.getElementById("fc_1198971545").value;
+	var concepto = document.getElementById("concepto").value;
+	var tipoMovimiento = document.getElementById("tipoMovimiento").value;
+	var nickusu = document.getElementById("nickusu").value;
+	var terceroBanco = document.getElementById("tccuenta_banca").value;
+	var cuentaContable = document.getElementById("ccuenta_banca").value;
+    if(fecha=='')
+    {
+		swal("IDEAL","Falta escoger una fecha.", "error","ffff");
+	}
+	else if(concepto=='')
+    {
+		swal("IDEAL","Falta digitar un concepto para la nota.", "error","ffff");
+	}
+	else if(cantFilas=='1')
+	{
+		swal("IDEAL","Falta informacion para guardar la nota", "error","ffff");
+	}
+	else
+	{
+		var parametros = {
+			"proceso": "EDITAR_GASTO_BANCARIO",
+			"numeroNota": numeroNota,
+			"fecha": fecha,
+			"concepto": concepto,
+			"tipoMovimiento": tipoMovimiento,
+			"nickusu": nickusu,
+			"terceroBanco": terceroBanco,
+			"cuentaContable": cuentaContable,
+			"detalle": datoCeldas
+		};
+	
+		swal({ title: "Estas Seguro de Guardar?",
+			text: "Se edita la nota bancaria!",
+			type: "warning",
+			showCancelButton: true,
+			confirmButtonText: 'Si, Estoy Seguro!',
+			cancelButtonText: "No, Cancelar!",
+			closeOnCancel: true },
+			function (isConfirm) {
+				if (isConfirm)
+				$.ajax({
+					data: parametros,
+					type: 'POST',
+					url: 'FunctionsAux/teso-funciones.php',
+					success: function (response) {
+						console.log(response);
+						if(response)
+							swal({
+								title: "IDEAL10",
+								text: "Transacción exitosa, la nota bancaria se edito.",
+								type: "success"
+							}, function (isConfirm) {
+								location.reload();
+							});
+						else {
+							swal("IDEAL10","No se pudo realizar la operacion.", "error");
+						}
+					}
+				});
+			}
+		);
+		//var miDato = idTable.firstChild.nodeValue;
+	}
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 /*

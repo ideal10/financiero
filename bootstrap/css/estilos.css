@@ -86,6 +86,26 @@
     width: 80%;
     text-align: center;
 }
+.input__num1
+{
+    width: 100%;
+    text-align: center;
+}
+.containerBotonAtras
+{
+    padding: 2px 0px;
+}
+
+.containerCenter
+{
+    padding-right: 2px;
+    padding-top: 2px;
+}
+.containerBotonAdelante
+{
+    padding: 2px 0px;
+}
+
 input[readonly]
 {
     background-color: #e7eeee !important;

@@ -37,8 +37,8 @@
 				var limreg=$('#numres').val();
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
-				numpag++;
-				location.href="teso-editanotasbancarias.php?idr="+idcta+"&dc="+idc+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+                numpag++;
+				location.href="teso-editarnotasbancarias.php?idr="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 		<script>
@@ -269,7 +269,9 @@
 
         $con=1;
 
-        echo "<table class='inicio' align='center' >
+        echo "
+            <div class='bg-white contenedor-tabla rounded overflow-auto'>
+            <table class='inicio' align='center' >
             <tr>
                 <td width='96%' class='titulos'>.: Resultados Busqueda:</td>
                 <td class='submenu'>
@@ -351,6 +353,7 @@ $filas=1;
  }
 echo"</tbody>
 </table>
+</div>
 <table class='inicio'>
 	<tr>
 		<td style='text-align:center;'>

@@ -63,6 +63,7 @@ function buscaCuentaPresupuestalNotaBanco($codigo,$vigencia)
     $cuentaPres = new GastoBancarioDetController();
     $cuentaPres->buscarCuentaPresupuestal($codigo,$vigencia);
     return $cuentaPres->getcuentaPresupuestal();
+	
 }
 
 function cambiarFormatoFecha($fecha)

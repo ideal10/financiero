@@ -8,6 +8,6 @@
 
 	class TesoNotasBancariasCab extends Model{
 		protected $table = 'tesonotasbancarias_cab';
-		protected $primaryKey = 'id_notaban';
+		protected $primaryKey = 'id_comp';
 		public $timestamps = false;
 	}
