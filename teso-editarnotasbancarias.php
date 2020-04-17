@@ -7,12 +7,12 @@
     require_once ('/controllers/Mod_Tesoreria/GastoBancarioController.php');
     require_once ('/controllers/Mod_Tesoreria/NotasBancariasController.php');
 
-    $scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
-    $numpag=$_GET['numpag'];
-    $limreg=$_GET['limreg'];
+    $scroll=@$_GET['scrtop'];
+	$totreg=@$_GET['totreg'];
+	$altura=@$_GET['altura'];
+	$filtro="'".@$_GET['filtro']."'";
+    $numpag=@$_GET['numpag'];
+    $limreg=@$_GET['limreg'];
     $scrtop=26*$totreg;
 		
     $mensaje='';
