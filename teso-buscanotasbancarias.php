@@ -198,18 +198,18 @@
             $resp = mysql_query($sqlr,$linkbd);
             $row=mysql_fetch_row($resp);
             //********Comprobante contable en 000000000000
-            $sqlr="update comprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=9";
+            $sqlr="update comprobante_cab set estado='0' where numerotipo=$row[1] AND tipo_comp=9";
             mysql_query($sqlr,$linkbd);
-            $sqlr="update comprobante_det set estado='0' where id_comp='9 $row[0]'";
+            $sqlr="update comprobante_det set estado='0' where id_comp='9 $row[1]'";
             mysql_query($sqlr,$linkbd);
             
-            $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=20";
+            $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[1] AND tipo_comp=20";
             mysql_query($sqlr,$linkbd);
             
             //******** RECIBO DE CAJA ANULAR 'N'	 
-            $sqlr="update tesonotasbancarias_cab set estado='N' where id_comp=$row[0]";
+            $sqlr="update tesonotasbancarias_cab set estado='N' where id_comp=$row[1]";
             mysql_query($sqlr,$linkbd);	  
-            $sqlr="update tesonotasbancarias_det set estado='N' where id_notabancab=$row[0]";
+            $sqlr="update tesonotasbancarias_det set estado='N' where id_notabancab=$row[1]";
             mysql_query($sqlr,$linkbd);
 	    }
 
@@ -335,7 +335,7 @@ $filas=1;
                 <td>".number_format($rn[0],0)."</td>
                 <td><img $imgsem style='width:18px' ></td>";
                 if($row[4]=='S')
-                echo "<td><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";		 
+                echo "<td><a href='#' onClick=eliminar($row[1])><img src='imagenes/anular.png'></a></td>";		 
                 if($row[4]=='N')
                 echo "<td></td>";	
                 echo"<td>
