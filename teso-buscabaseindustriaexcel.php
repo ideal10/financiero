@@ -67,7 +67,7 @@
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST[id][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST[cedulaNit][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", $_POST[nombre][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nombre][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", $_POST[estado][$xx], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
