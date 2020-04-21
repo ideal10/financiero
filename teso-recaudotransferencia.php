@@ -22,22 +22,19 @@ function verep(idfac)
 <script>
 //************* genera reporte ************
 //***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
+function genrep(idfac) {
+    document.form2.oculto.value = idfac;
+    document.form2.submit();
+}
 </script>
-<script>
-function buscacta(e)
- {
-if (document.form2.cuenta.value!="")
-{
- document.form2.bc.value='1';
- document.form2.submit();
- }
- }
-</script>
+    <script>
+        function buscacta(e) {
+            if (document.form2.cuenta.value != "") {
+                document.form2.bc.value = '1';
+                document.form2.submit();
+            }
+        }
+    </script>
 <script language="JavaScript1.2">
 function validar()
 {
