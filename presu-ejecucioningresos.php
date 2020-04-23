@@ -858,9 +858,9 @@
 			$numcuenta=strlen($cuenta);
 			
 			if(($numcuenta==1 || $numcuenta==2) && !is_numeric($cuenta)){
-				$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '%$cuenta%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
+				$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '%$cuenta%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND (vigencia=$vigencia or vigenciaf=$vigencia) AND (tipo='Auxiliar' OR tipo='auxiliar')";
 			}else{
-				$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar')";
+				$sql="SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '$cuenta%' AND estado='S' AND clasificacion  LIKE '%ingresos%' AND (vigencia=$vigencia or vigenciaf=$vigencia)  AND (tipo='Auxiliar' OR tipo='auxiliar')";
 			}
 			$result=mysql_query($sql,$linkbd);
 			$acumdisponibilidad=0.0;
