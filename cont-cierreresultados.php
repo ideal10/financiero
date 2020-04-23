@@ -1,4 +1,5 @@
 <?php
+    ini_set('max_execution_time',36000);
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
@@ -512,7 +513,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 		   					$i+=1;
 	  						echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[1]'>$rowc[1]</td><td >$rowc[2]</td><td><input type='hidden' name='terceros[]' value='$rowc[3]'>$rowc[3]</td><td><input type='hidden' name='ccos[]' value='$rowc[4]'>$rowc[4]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[5]'>$rowc[5]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[6]'>$rowc[6]</td></tr>";	 
 	   						$porcentaje = $i * 100 / $valortotal; 	
-	   						echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>";//llamo a la función JS(JavaScript) para actualizar el progreso
+	   						echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>";//llamo a la funciï¿½n JS(JavaScript) para actualizar el progreso
  							flush(); //con esta funcion hago que se muestre el resultado de inmediato y no espere a terminar todo el bucle con los 25 registros para recien mostrar el resultado
  							ob_flush(); 
 	  						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) values ('13 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','TRASLADO SALDO VIGENCIA $_POST[ages]','',$rowc[5],$rowc[6], '1',$_POST[ages],13,$maximo)";
@@ -522,7 +523,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
  					}
   					else
   					{
-	  					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición');</script>";
+	  					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la peticiï¿½n');</script>";
 						$e =mysql_error($respquery);
   					}   
 					echo "</table></div>";
@@ -553,7 +554,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 	  						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) values ('13 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','CIERRE DE CUENTAS DE RESULTADOS VIGENCIA $_POST[ages]','',$rowc[5],$rowc[6],'1',$_POST[ages],13,$maximo)";
 	  						mysql_query($sqlr,$linkbd); 
 	  						$porcentaje = $i * 100 / $valortotal; 	
-	   						echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la función JS(JavaScript) para actualizar el progreso
+	   						echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la funciï¿½n JS(JavaScript) para actualizar el progreso
  							flush(); //con esta funcion hago que se muestre el resultado de inmediato y no espere a terminar todo el bucle con los 25 registros para recien mostrar el resultado
  							ob_flush(); 
 	   					}
@@ -561,7 +562,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
   					}
   					else
   					{
-	  					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición');</script>";
+	  					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la peticiï¿½n');</script>";
 		 				$e =mysql_error($respquery);
   					}
 					echo "</table></div>";
