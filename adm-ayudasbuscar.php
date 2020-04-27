@@ -7,8 +7,8 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -123,10 +123,28 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="5">.: Buscar Ayuda</td>
+					<td class="titulos" colspan="7">.: Buscar Ayuda</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='adm-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
+					<td class="saludo1" style="width:2cm;" >Modulo:</td>
+					<td style="width:30%">
+						<select id="idmodulo" name="idmodulo" style="width:95%;text-transform:uppercase;">
+							<option value=''>Seleccione....</option>
+							<?php	
+								$sqlr="SELECT id_modulo,nombre FROM modulos ORDER BY id_modulo ASC";
+								$res=mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($res)) 
+								{
+									if(@ $_POST['idmodulo']==$row[0])
+									{
+										echo "<option style='text-transform:uppercase;' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else {echo "<option style='text-transform:uppercase;' value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
 					<td class="tamano01" style="width:3cm; height: 34px;">Descripci&oacute;n:</td>
 					<td style="width:30%;"><input type="search" style="width:100%; height:30px;" name="numero" id="numero" value="<?php echo @ $_POST['numero'];?>" /></td>
 					<td colspan="2" style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
@@ -142,14 +160,19 @@
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @ $_POST['nummul'];?>"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 				<?php
+					if (@ $_POST['idmodulo']!="")
+					{
+						if (@ $_POST['numero']!=""){$crit2="AND idmodulo = '".$_POST['idmodulo']."'";}
+						else {$crit2="WHERE idmodulo = '".$_POST['idmodulo']."'";}
+					}
 					if (@ $_POST['numero']!=""){$crit1="WHERE descripcion like '%".$_POST['numero']."%' ";}
 					else{$crit1=" ";}
 					$sqlr="
-					SELECT * FROM adm_ayuda $crit1";
+					SELECT * FROM adm_ayuda $crit1 $crit2";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-					$sqlr="SELECT * FROM adm_ayuda $crit1 GROUP BY idayuda DESC LIMIT ".$_POST['numpos'].",".$_POST['numres'];
+					$sqlr="SELECT * FROM adm_ayuda $crit1 $crit2 GROUP BY idayuda DESC LIMIT ".$_POST['numpos'].",".$_POST['numres'];
 					$resp = mysqli_query($linkbd,$sqlr);
 					$ntr = mysqli_num_rows($resp);
 					$con=1;
