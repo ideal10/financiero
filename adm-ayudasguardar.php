@@ -60,7 +60,7 @@
 			function funcionmensaje()
 			{
 				var idayu=document.form2.idayuda.value
-				document.location.href = "adm_ayudaseditar.php?doc=idayu";
+				document.location.href = "adm_ayudaseditar.php?doc="+idayu;
 			}
 			function respuestaconsulta(pregunta)
 			{
