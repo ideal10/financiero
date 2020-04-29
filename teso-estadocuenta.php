@@ -578,6 +578,7 @@
                     $tasaintdiaria=($_POST[tasamora]/100);
 					$cuentavigencias=0;
 					$valorAlumbrado=0;
+					$alumbrado = 0;
                     $co="zebra1";
                     $co2="zebra2";
                     $sqlrxx="
@@ -968,10 +969,14 @@
 					 			}
 								
 							}
-							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural' && $r[0]>'2016')
+							if($_POST[tcobroalumbrado]=='S' && $_POST[tipop]=='rural')
 							{
-								$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
-					  			$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
+								$alumbrado = 1;
+								if($r[0]>'2016')
+								{
+									$valorAlumbrado=round($base*($_POST[vcobroalumbrado]/1000),0);
+									$valoringresos+=round($base*($_POST[vcobroalumbrado]/1000),0);
+								}	
 							}
 							$otros+=$valoringresos;	
 							$ipredial = 0;
