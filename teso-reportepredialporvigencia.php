@@ -165,16 +165,16 @@ $vact=$_SESSION[vigencia];
 	  		if($_POST[oculto]==1){
 				$linkbd=conectar_bd();
 				if(empty($_POST[codcat]) || empty($_POST[codcatf]) ){
-					$sqlr="select tesopredios.cedulacatastral from tesopredios where !(tesopredios.estado='N') GROUP BY tesopredios.cedulacatastral";
+					$sqlr="select tesopredios.cedulacatastral, tesopredios.direccion from tesopredios where !(tesopredios.estado='N') GROUP BY tesopredios.cedulacatastral";
 				}else{
-					$sqlr="select tesopredios.cedulacatastral  from tesopredios where tesopredios.cedulacatastral between  '$_POST[codcat]' AND '$_POST[codcatf]' AND !(tesopredios.estado='N') GROUP BY tesopredios.cedulacatastral";
+					$sqlr="select tesopredios.cedulacatastral, tesopredios.direccion  from tesopredios where tesopredios.cedulacatastral between  '$_POST[codcat]' AND '$_POST[codcatf]' AND !(tesopredios.estado='N') GROUP BY tesopredios.cedulacatastral";
 				}
 				$res=mysql_query($sqlr,$linkbd);
 				$np=1;
 				$codcat="'".$row[0]."'";
 				$namearch="archivos/".$_SESSION[usuario]."reportepredios.csv";
 				$Descriptor1 = fopen($namearch,"w+"); 
-				fputs($Descriptor1,"Vigencia; cedula_catastral; Id.Tercero ; Tercero; Tipo; Predial; Interes Predial; Desc. Interes Predial; Sobretasa Bomberil; Int. Sobretasa Bomberil; Sobretasa Ambiental; Int. Sobretasa Ambiental; Descuentos; Valor total\r\n");
+				fputs($Descriptor1,"Vigencia; cedula_catastral; Id.Tercero ; Tercero; Direccion; Tipo; Predial; Interes Predial; Desc. Interes Predial; Sobretasa Bomberil; Int. Sobretasa Bomberil; Sobretasa Ambiental; Int. Sobretasa Ambiental; Descuentos; Valor total\r\n");
 				while ($row =mysql_fetch_row($res)){ 
 					$arregloFinal=generaReporteSinPagos($row[0],$vigencia);
 					$predial=0;
@@ -240,7 +240,7 @@ $vact=$_SESSION[vigencia];
 							<div id='detalle".$np."' style='display:none;padding-left: 10%'></div>
 						</td>
 					</tr>";	
-					fputs($Descriptor1,"".$rangovigencia[0].";'".$row[0]."';".$tercero.";".$ntercero.";".$tipo.";".$predial.";".$ipredial.";".$descipred.";".$bomberil.";".$ibomberil.";".$ambiental.";".$iambiental.";".$descuentos.";".$total."\r\n");					
+					fputs($Descriptor1,"".$rangovigencia[0].";'".$row[0]."';".$tercero.";".$ntercero.";".$row[1].";".$tipo.";".$predial.";".$ipredial.";".$descipred.";".$bomberil.";".$ibomberil.";".$ambiental.";".$iambiental.";".$descuentos.";".$total."\r\n");					
 					$np+=1;
 					}
 					
