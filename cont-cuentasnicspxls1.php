@@ -69,7 +69,7 @@
         ->setCellValueExplicit ("F$xx", $_POST[naturaleza][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
         $objPHPExcel->getActiveSheet()->getStyle("A$xx:F$xx")->applyFromArray($borders);
             
-		$i++;
+		$xx++;
     }
 		
 	//----Propiedades de la hoja 1
