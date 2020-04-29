@@ -96,7 +96,7 @@
 				var validacion02=document.getElementById('fc_1198971546').value;
 				if ((validacion01.trim()!='')&&(validacion02.trim()!=''))
 				{document.getElementById('oculto').value='3';document.form2.submit()}
-				else {despliegamodalm('visible','2',"Falta información para poder Generar Balance")}
+				else {despliegamodalm('visible','2',"Falta informaciï¿½n para poder Generar Balance")}
 			}
 			function generarbal1()
 			{
@@ -267,14 +267,25 @@
 						$inicial=0;
 						$saldant=0;
 						$compinicial=0;
-						*/
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+						
+						//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+						//$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+						$fecha=explode ("-" ,$_POST[fecha] );
+						$fechaf=$fecha[0]."-".$fecha[1]."-".$fecha[2];
 						$agetra=$fecha[3];
+
 						$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 						$f1=$fechafa2;	
 						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
-						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
+						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	*/
+
+						$fecha=explode ("-" ,$_POST[fecha] );
+						$fechaf=$fecha[0]."-".$fecha[1]."-".$fecha[2];
+						$agetra=$fecha[0];
+						$fechafa2=mktime(0,0,0,$fecha[1],$fecha[2],$fecha[0]);
+						$f1=$fechafa2;	
+						$fecha=explode ("-" ,$_POST[fecha2]);
+						$fechaf2=$fecha[0]."-".$fecha[1]."-".$fecha[2];	
 						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
  						//********** calcular saldo inicial ***********
 						$fechafa=$agetra."-01-01";
@@ -327,7 +338,9 @@
 							$compinicial=0;
 							$compini=0;
 							$saldoperant=0;
-							$sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$row[1]' and comprobante_det.cuenta between '$row[0]' and '$row[0]' and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+							$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.tercero='$row[1]' and comprobante_det.cuenta between '$row[0]' and '$row[0]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+							//$sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+							//echo $sqlr."<br>";
     						$res2=mysql_query($sqlr,$linkbd);
 							while($rowi =mysql_fetch_row($res2)){$saldoperant=$rowi[1];}
 							//***saldo comp inicial
