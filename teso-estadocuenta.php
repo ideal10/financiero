@@ -1077,7 +1077,7 @@
                             <input type='hidden' name='dinteres1[]' value='".($intereses[0]+0)."'/>
                             <input type='hidden' name='dimpuesto2[]' value='".($valoringreso[1]+0)."'/>
                             <input type='hidden' name='dinteres2[]' value='".($intereses[1]+0)."'/>";
-							if($valorAlumbrado>0)
+							if($alumbrado>0)
 							{
 								echo "<input type='hidden' name='dvalorAlumbrado[]' value='$valorAlumbrado'/>";
 							}
@@ -1096,7 +1096,7 @@
                                 <td style='text-align:right;'>$ ".number_format($intereses[0]+0,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($valoringreso[1]+0,2)."</td>
                                 <td style='text-align:right;'>$ ".number_format($intereses[1]+0,2)."</td>";
-								if($valorAlumbrado>0)
+								if($alumbrado>0)
 								{
 									echo "<td style='text-align:right;'>$ ".number_format($valorAlumbrado,2)."</td>";
 								}
