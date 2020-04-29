@@ -57,8 +57,8 @@
 	->setCellValue('E2', 'ESTADO')
 	->setCellValue('F2', 'NATURALEZA');
 	
-	$i=3;
-    for($xx=0; $xx<count($_POST[item]); $xx++)
+	$xx=3;
+    for($i=0; $i<count($_POST[item]); $i++)
     {
 		$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$xx", $_POST[item][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
