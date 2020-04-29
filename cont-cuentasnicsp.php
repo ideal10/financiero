@@ -67,7 +67,7 @@
 				}
 			}
 			function crearexcel(){
-				document.form2.action="cont-cuentasnicspxls.php";
+				document.form2.action="cont-cuentasnicspxls1.php";
 				document.form2.target="_BLANK";
 				document.form2.submit();
 				document.form2.action="";
