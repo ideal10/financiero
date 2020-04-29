@@ -72,14 +72,19 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Item'),utf8_encode('Cuenta'),'Descripción',utf8_encode('Tipo'),utf8_encode('Estado'),utf8_encode('Naturaleza')),NULL,'A3');
 
-
+	$x=3;
 	if (count($_POST[item])>0) {
 		for ($i=0; $i < count($_POST[item]); $i++) { 
-			$x=$i+4;
-			$objWorksheet->fromArray(array($_POST[item][$i],$_POST[cuenta][$i],$_POST[descripcion][$i],$_POST[tipo][$i],$_POST[estado][$i],$_POST[naturaleza][$i]),NULL,'A'.$x);
-			$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);			
-			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));
+
+			$objPHPExcel->setActiveSheetIndex(0)
+			->setCellValueExplicit ("A$xx", $_POST[item][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("B$xx", $_POST[cuenta][$i], PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("C$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[descripcion][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("D$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[tipo][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("E$xx", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[estado][$i]), PHPExcel_Cell_DataType :: TYPE_STRING)
+			->setCellValueExplicit ("F$xx", $_POST[naturaleza][$i], PHPExcel_Cell_DataType :: TYPE_STRING);
+			$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);
+
 		}
 
 	}
