@@ -296,6 +296,7 @@
 				AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons." ".$critcons2."
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
+				
 				$res=mysql_query($sqlr3,$linkbd);
 				while ($row =mysql_fetch_row($res)) 
 				{
@@ -320,6 +321,8 @@
 					AND comprobante_det.tipo_comp <> 102
 					AND comprobante_det.tipo_comp <> 104
 					AND comprobante_det.cuenta!=''
+					AND (comprobante_det.valdebito > 0
+					OR comprobante_det.valcredito > 0) 
 					AND comprobante_det.tipo_comp <> 7  $critcons $critcons2
 					AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
