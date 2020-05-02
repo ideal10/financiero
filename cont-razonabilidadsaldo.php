@@ -437,7 +437,7 @@
 					echo $row[4];echo "<br>";
 					echo $row[5];echo "<br>";
 					echo $row[6];echo "<br>"; // valor final */
-					$sql="SELECT naturaleza from cuentas WHERE cuenta='$row[1]' ";
+					$sql="SELECT naturaleza from cuentasnicps WHERE cuenta='$row[1]' ";
 					$res2=mysql_query($sql,$linkbd);
 					$ro=mysql_fetch_row($res2);
 					
@@ -458,8 +458,8 @@
 							$dif="";
 						}	
 					}
-					else{
-						
+					else
+					{
 						$var1=number_format($miles,0,",",".");
 						$var2=number_format($rowc[2],0,",",".");
 						if((strlen($row[1])==6)&& $row[6]<'-0.1' && ($ro[0]=='DEBITO' or $ro[0]=='debito')){
