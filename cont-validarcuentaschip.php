@@ -109,7 +109,7 @@
             <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo] ?>"> 
     		<table class="inicio" align="center"> 
       		<tr>
-        		<td class="titulos" colspan="10">Validar Cuentas CGR</td>
+        		<td class="titulos" colspan="10">Validar Cuentas CGN</td>
         		<td class="cerrar" style="width:7%;"><a href="cont-principal.php">&nbsp;Cerrar</a></td>
      		</tr>   
       		<tr>
@@ -199,7 +199,7 @@
                 	<input type="text" name="entidad" value="<?php echo $_POST[entidad]?>" style="width:100%;"  readonly></td>
                 <td colspan="2"> 
                 	
-                    <input type="button" name="valida" value="Validar CGR" onClick="validarchip()"> 
+                    <input type="button" name="valida" value="Validar CGN" onClick="validarchip()"> 
                     <input type="hidden" name="vchip" value="<?php echo $_POST[vchip]?>"  readonly>  
                     <input type="hidden" name="gbalance" value="<?php echo $_POST[gbalance]?>"  readonly>    			 
                         

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -41,13 +41,13 @@
  		<form name="form2" method="post" action="">
     		<table class="inicio">
       			<tr>
-        			<td class="titulos" colspan="2">.: Informes Contables CGR </td>
+        			<td class="titulos" colspan="2">.: Informes Contables CGN </td>
         			<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
 					<td width="70%" style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='cont-importacuentas.php'" style="cursor:pointer;">Importar Cuentas CGR</li>
-							<li onClick="location.href='cont-validarcuentaschip.php'" style="cursor:pointer;">Validar Cuentas CGR</li>
+							<li onClick="location.href='cont-importacuentas.php'" style="cursor:pointer;">Importar Cuentas CGN</li>
+							<li onClick="location.href='cont-validarcuentaschip.php'" style="cursor:pointer;">Validar Cuentas CGN</li>
 							<li onClick="location.href='cont-importarchip.php'" style="cursor:pointer;">Importar Saldos Trimestre Anterior</li>
 							<li onClick="location.href='cont-validarsaldos.php'" style="cursor:pointer;">Validar saldos Finales vs Saldos Iniciales</li>
 							<li onClick="location.href='cont-razonabilidadsaldo.php'" style="cursor:pointer;">Razonabilidad del Saldo</li>

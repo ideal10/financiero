@@ -70,7 +70,7 @@
 		<form action="cont-importarchip.php" method="post" enctype="multipart/form-data" name="form2">
 			<table  align="center" class="inicio" >
 				<tr >
-					<td class="titulos" colspan="7">.: Importar Cuentas CGR</td>
+					<td class="titulos" colspan="7">.: Importar Cuentas CGN</td>
 					<td width="7%" class="cerrar"><a href="cont-principal.php">X Cerrar</a></td>
 				</tr>   
 				<tr> 

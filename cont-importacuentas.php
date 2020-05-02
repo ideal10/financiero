@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: Ideal</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -69,7 +69,7 @@
 	<form action="cont-importacuentas.php" method="post" enctype="multipart/form-data" name="form2">
 		<table  align="center" class="inicio" >
 			<tr >
-				<td class="titulos" colspan="5">.: Importar Cuentas CGR</td>
+				<td class="titulos" colspan="5">.: Importar Cuentas CGN</td>
 				<td width="72" class="cerrar"><a href="cont-principal.php">X Cerrar</a></td>
 			</tr>   
 			<tr> 
