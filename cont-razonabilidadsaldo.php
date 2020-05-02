@@ -1,8 +1,9 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
-	require"validaciones.inc";
+	ini_set('max_execution_time',3600);
+	require "comun.inc";
+	require "funciones.inc";
+	require "validaciones.inc";
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
@@ -13,23 +14,17 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
-		
-
+		<script type="text/javascript" src="JQuery/jquery-1.12.0.min.js"></script> 
 		
 		<script>
-			function pdf()
-			{
-				document.form2.action="pdfvalidarchip.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
+			$(window).load(function () { $('#cargando').hide();});
+			
 			function excel()
 			{
 				document.form2.action="xlsvalidarchip.php";
@@ -37,36 +32,11 @@
 				document.form2.submit(); 
 			}
 			function validar(){document.form2.submit(); }
-			function validarchip(){document.form2.vchip.value=1;document.form2.submit();}
-			function next(){document.form2.pasos.value=parseFloat(document.form2.pasos.value)+1; document.form2.submit();}
 			function generar(){
 				document.form2.oculto.value=2;
 				document.form2.genbal.value=1;
 //				document.form2.gbalance.value=0;
 				document.form2.submit();
-			}
-			function guardarbalance(){document.form2.gbalance.value=1;document.form2.submit();}
-			function guardarchip(){document.form2.gchip.value=1; document.form2.submit();}
-			function cargarotro(){document.form2.cargabal.value=1; document.form2.submit();}
-			function checktodos()
-			{
-				cali=document.getElementsByName('ctes[]');
-				for (var i=0;i < cali.length;i++) 
-				{ 
-					if (document.getElementById("todoscte").checked == true)
-					{cali.item(i).checked = true;document.getElementById("todoscte").value=1;}
-					else{cali.item(i).checked = false;document.getElementById("todoscte").value=0;}
-				}	
-			}
-			function checktodosn()
-			{
-				cali=document.getElementsByName('nctes[]');
-				for (var i=0;i < cali.length;i++) 
-				{ 
-					if (document.getElementById("todoscten").checked == true) 
-					{cali.item(i).checked = true;document.getElementById("todoscten").value=1;	 }
-					else{cali.item(i).checked = false;document.getElementById("todoscten").value=0;}
-				}	
 			}
 			function direccionaCuentaGastos(row)
 			{
@@ -92,18 +62,26 @@
 					<a href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
 					<a href="#" onClick="excel()" class="mgbt"><img src="imagenes/csv.png" title="A Excel"></a>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
     	</table>
   		<form name="form2" action="cont-razonabilidadsaldo.php"  method="post" enctype="multipart/form-data" >
+		<div class="loading" id="divcarga"><span>Cargando...</span></div>
  			<?php
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
  				if($_POST[reglas]==1){$chkchip=" checked";}
  				else {$chkchip=" ";}
- 				if(!$_POST[oculto]){$_POST[pasos]=1;$_POST[oculto]=1;}
+				if(!$_POST[oculto])
+				{
+					$_POST[oculto]=1;
+					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+				}
+				if($_POST[oculto] == 1)
+				{
+					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+				}
    				$vact=$vigusu;  
 	  			//*** PASO 2		  
 				$sqlr="select *from configbasica where estado='S'";
@@ -113,10 +91,9 @@
   					$_POST[nitentidad]=$row[0];
   					$_POST[entidad]=$row[1];
 					$_POST[codent]=$row[8];
- 				 }
+ 				}
 	 		?> 
             <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
-            <input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST[pasos] ?>">
             <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo] ?>"> 
    		  <table class="inicio" align="center"> 
       		<tr>
@@ -126,17 +103,6 @@
       		<tr>
             	<td class="saludo3" style="width:6%;">Vigencia:</td>      
       			<td style="width:11%;">
-      				<?php
-      				
-	   					if($_POST[pasos]>1)
-	  	 				{
-					?>
-        			<input type="text" name="vigencias" value="<?php echo $_POST[vigencias]?>" style="width:98%;" readonly>
-        			<?php  
-		 				}	
-						else
-		 				{ 	  
-	   				?>
       				<select name="vigencias" id="vigencias" style="width:98%;">
      					<option value="">Sel..</option>
 						<?php	  
@@ -147,30 +113,9 @@
                             }
                         ?>
      				</select>
-      				<?php
-						}
-	 				?>
       			</td>
       			<td class="saludo3" style="width:6%;">Periodo:</td>
       			<td  style="width:14%;">
-      				<?php 
-	  					if($_POST[pasos]>1)
-	  	 				{
-							$sqlr="Select * from chip_periodos  where id=$_POST[periodos] ";		
-							$resp = mysql_query($sqlr,$linkbd);
-							while ($row =mysql_fetch_row($resp)) 
-		 					{
-		 						$_POST[nperiodo]=$row[0]; 
-								$_POST[periodo]=$row[1]; 
-								$_POST[cperiodo]=$row[2]; 			
-		 					}	 
-					?>
-        			<input type="hidden" name="periodos" value="<?php echo $_POST[periodos]?>">
-        			<?php  
-						}	
-						else
-		 				{ 	  
-	   				?>
        				<select name="periodos" id="periodos" onChange="validar()"  style="width:45%;" >
       					<option value="">Sel..</option>
 	  					<?php	  
@@ -189,9 +134,6 @@
 							}
 	 					?>
       				</select>
-      				<?php
-		 				}
-	  				?>
                     <input type="hidden" name="periodo" value="<?php echo $_POST[periodo]?>">
                     <input type="hidden" name="nperiodo" value="<?php echo $_POST[nperiodo]?>">
                     <input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo]?>"  style="width:45%;" readonly>
@@ -204,7 +146,7 @@
       		<tr>
             	<td class="saludo3">Nit:</td>
                 <td>
-                	<input type="hidden" name="nivel" value="4">
+                	<input type="hidden" name="nivel" value="3">
                     <input type="hidden" name="genbal"  value=" <?php echo $_POST[genbal]?>">
                     <input type="text" name="nitentidad" value="<?php echo $_POST[nitentidad]?>" style="width:98%;"readonly>
                	</td>
@@ -281,7 +223,8 @@
 						<td class='titulos2'  align='center'>Estado Saldo</td>
 					</tr>";
 				$linkbd=conectar_bd();
-    			$tam=$niveles[$_POST[nivel]]; // largor? 6
+				$tam=$niveles[$_POST[nivel]]; // largor? 6
+				
 				//echo $tam;
 				$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 				$sqlr2="select distinct cuenta,tipo,naturaleza from cuentas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
@@ -316,11 +259,12 @@
 				AND (   comprobante_det.valdebito > 0
 				OR comprobante_det.valcredito > 0)
 				AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
-				AND comprobante_det.tipo_comp <> 7 
-				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+				AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104
+				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 				AND comprobante_det.centrocosto like '%$_POST[cc]%'
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
+
 				//echo $sqlr3;
 				$res=mysql_query($sqlr3,$linkbd);
 				// echo $sqlr3;
@@ -330,6 +274,17 @@
 					$pctasb["$row[0]"][2]=$row[1];
 					$pctasb["$row[0]"][3]=$row[2];
 					$pctasb["$row[0]"][4]=$row[3];
+				}
+				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
+				$resTipoComp=mysql_query($sqlrTipoComp,$linkbd);
+				$rowTipoComp =mysql_fetch_row($resTipoComp);
+				if($rowTipoComp[0]!='')
+				{
+					$tipo_comp = 102;
+				}
+				else
+				{
+					$tipo_comp = 7;
 				}
 				//**** SALDO INICIAL ***
 				$sqlr3="SELECT DISTINCT
@@ -343,11 +298,12 @@
 				AND comprobante_cab.estado = 1
 				AND (   comprobante_det.valdebito > 0
 				OR comprobante_det.valcredito > 0)         
-				AND comprobante_det.tipo_comp = 7 
-				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
+				AND comprobante_det.tipo_comp = $tipo_comp 
+				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 		  		AND comprobante_det.centrocosto like '%$_POST[cc]%'
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
+
 				$res=mysql_query($sqlr3,$linkbd);
 				//echo $sqlr3;
 				while ($row =mysql_fetch_row($res)) 
@@ -356,32 +312,45 @@
 					$pctasb["$row[0]"][1]=$row[1];
 					$pctasb["$row[0]"][4]=$row[2];
 				}
-				//*******MOVIMIENTOS PREVIOS PERIODO
-				$sqlr3="SELECT DISTINCT
-				SUBSTR(comprobante_det.cuenta,1,$tam),
-				sum(comprobante_det.valdebito)-
-				sum(comprobante_det.valcredito),
-				comprobante_cab.fecha
-				FROM comprobante_det, comprobante_cab
-				WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-				AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-				AND comprobante_cab.estado = 1
-				AND (   comprobante_det.valdebito > 0
-				OR comprobante_det.valcredito > 0)
-				AND comprobante_det.tipo_comp <> 7 
-				AND comprobante_cab.fecha BETWEEN '' AND '$fechafa2'
-				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
-				AND comprobante_det.centrocosto like '%$_POST[cc]%'
-				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-				ORDER BY comprobante_det.cuenta";
-				
-				$res=mysql_query($sqlr3,$linkbd);
-				while ($row =mysql_fetch_row($res)) 
+
+				if($fechafa2>='2018-01-01')
 				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]+=$row[1]; 
-					$pctasb["$row[0]"][4]=$row[2];
-				} 
+					//*******MOVIMIENTOS PREVIOS PERIODO
+					$fecini='2018-01-01';
+					$sqlr3="SELECT DISTINCT
+					SUBSTR(comprobante_det.cuenta,1,$tam),
+					sum(comprobante_det.valdebito)-
+					sum(comprobante_det.valcredito),
+					comprobante_cab.fecha
+					FROM comprobante_det, comprobante_cab
+					WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+					AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+					AND comprobante_cab.estado = 1
+					AND comprobante_det.tipo_comp <> 100
+					AND comprobante_det.tipo_comp <> 101
+					AND comprobante_det.tipo_comp <> 103
+					AND comprobante_det.tipo_comp <> 102
+					AND comprobante_det.tipo_comp <> 104
+					AND comprobante_det.cuenta!=''
+					AND (   comprobante_det.valdebito > 0
+					OR comprobante_det.valcredito > 0)
+					AND comprobante_det.tipo_comp <> 7 
+					AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
+					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
+					AND comprobante_det.centrocosto like '%$_POST[cc]%'
+					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+					ORDER BY comprobante_det.cuenta";
+					$res=mysql_query($sqlr3,$linkbd);
+					while ($row =mysql_fetch_row($res)) 
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1]; 
+						$pctasb["$row[0]"][4]=$row[2];
+					}
+				}
+
+				
+				 
 				for ($y=0;$y<$_POST[nivel];$y++)
 				{ 
 					$lonc=count($pctasb);
@@ -412,7 +381,7 @@
 					if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
 					{
 						$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-						$nomc=existecuenta($pctasb[$k][0]);	 
+						$nomc=existecuentanicsp($pctasb[$k][0]);	 
 						$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.",".$pctasb[$k][4].")";
 						mysql_query($sqlr,$linkbd);
 						$i+=1;
@@ -477,7 +446,7 @@
 						$var1=number_format($miles,0,",",".");
 						$var2=number_format($rowc[2],0,",",".");
 						$sumvar=$var1 + $var2;
-						if((strlen($row[1])==8)&& $row[6]>'0.1' && ($ro[0]=='CREDITO' or $ro[0]=='credito')){
+						if((strlen($row[1])==6)&& $row[6]>'0.1' && ($ro[0]=='CREDITO' or $ro[0]=='credito')){
 							$estilo='background-color:yellow;';
 							$var1=str_replace(',','.',str_replace('.','',$var1));
 							$var2=str_replace(',','.',str_replace('.','',$var2));
@@ -493,7 +462,7 @@
 						
 						$var1=number_format($miles,0,",",".");
 						$var2=number_format($rowc[2],0,",",".");
-						if((strlen($row[1])==8)&& $row[6]<'-0.1' && ($ro[0]=='DEBITO' or $ro[0]=='debito')){
+						if((strlen($row[1])==6)&& $row[6]<'-0.1' && ($ro[0]=='DEBITO' or $ro[0]=='debito')){
 							$estilo='background-color:yellow;';
 							$var1=str_replace(',','.',str_replace('.','',$var1));
 							$var2=str_replace(',','.',str_replace('.','',$var2));
@@ -534,6 +503,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 					$co2=$aux;
 					$i=1+$i;
 				}
+				echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 				//$sqld="SELECT cuenta, count(*) as total FROM (SELECT cuenta FROM cuentasaldos UNION ALL SELECT cuenta FROM usr_session WHERE fecha BETWEEN '$fechaf1' AND '$fechaf2') as list GROUP BY cuenta HAVING total=1";
 				$sqld="SELECT cuenta, count(*) as total FROM ( SELECT cuenta FROM usr_session  NOT IN (SELECT cuenta FROM cuentasaldos)) as list GROUP BY cuenta HAVING total=1";
 				$resd=mysql_query($sqld, $linkbd);

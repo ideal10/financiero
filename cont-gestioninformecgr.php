@@ -51,7 +51,6 @@
 							<li onClick="location.href='cont-importarchip.php'" style="cursor:pointer;">Importar Saldos Trimestre Anterior</li>
 							<li onClick="location.href='cont-validarsaldos.php'" style="cursor:pointer;">Validar saldos Finales vs Saldos Iniciales</li>
 							<li onClick="location.href='cont-razonabilidadsaldo.php'" style="cursor:pointer;">Razonabilidad del Saldo</li>
-							<li onClick="location.href='cont-primertconsolidarbalances.php'" style="cursor:pointer;">PRIMER T. CGN2005_001_SALDOS_Y_MOVIMIENTOS</li>
 							<li onClick="location.href='cont-consolidarbalances.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS</li>
 							<li onClick="location.href='cont-var_trimestral.php'" style="cursor:pointer;">CGN2016_01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS</li>
 							<li onClick="location.href='cont-codigoscun.php'" style="cursor:pointer;">Codigo Unico Institucional CUIN</li>
