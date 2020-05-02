@@ -437,7 +437,7 @@
 					echo $row[4];echo "<br>";
 					echo $row[5];echo "<br>";
 					echo $row[6];echo "<br>"; // valor final */
-					$sql="SELECT naturaleza from cuentasnicps WHERE cuenta='$row[1]' ";
+					$sql="SELECT naturaleza from cuentasnicsp WHERE cuenta='$row[1]' ";
 					$res2=mysql_query($sql,$linkbd);
 					$ro=mysql_fetch_row($res2);
 					
