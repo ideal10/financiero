@@ -1,8 +1,8 @@
 <?php //V 1000 12/12/16 ?> 
 <!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -19,12 +19,16 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/funciones.js"></script>
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+		<script type="text/javascript" src="css/sweetalert.min.js"></script>
         <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
         <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 		<script>
         	function validar(formulario){
 				document.getElementById('oculto').value='7';
@@ -112,6 +116,21 @@
 						document.getElementById('oculto').value='2';
 						document.form2.submit();
 						break;
+					case "2":
+						document.getElementById('oculto').value='3';
+						document.form2.submit();
+						break;
+				}
+			}
+			function guardarEntidad()
+			{
+				if (document.getElementById('idEntidad').value!="")
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar Entidad Reciproca?','2');
+				}
+				else
+				{
+					despliegamodalm('visible','2','Falta escoger entidad reciproca');
 				}
 			}
         </script>
@@ -137,6 +156,21 @@
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta=document.getElementById('idtercero').value;
 				location.href="cont-buscaterceros.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+			}
+
+			function despliegamodal2(_valor,_nomve)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){
+					document.getElementById('ventana2').src="";
+					}
+				else 
+				{
+					switch(_nomve)
+					{
+						case "1":	document.getElementById('ventana2').src="entidadesReciprocas.php?objeto=idEntidad&nobjeto=entidad";break;
+					}
+				}
 			}
 		</script>
 		<?php titlepag();?>
@@ -247,6 +281,13 @@
 				$resp=mysql_query($sqlp,$linkbd);
 				$row=mysql_fetch_row($resp);
 				$prev=$row[0];
+			}
+			if($_POST[oculto]!='3')
+			{
+				$sqlr = "SELECT id_entidad FROM  entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
+				$resp=mysql_query($sqlr,$linkbd);
+				$row=mysql_fetch_row($resp);
+				$_POST[idEntidad]=$row[0];
 			}
  			?>
    	 		<table class="inicio" >
@@ -392,6 +433,23 @@
     		</table>
     		<input name="oculto" id="oculto" type="hidden" value="1">
             <input name="idtercero" id="idtercero" type="hidden" value="<?php echo $_POST[idtercero];?>"> </td>
+			<table class="inicio">
+				
+				<tr>
+        			<td class="titulos" colspan="5">.: Entidades Reciprocas</td>
+      			</tr>
+				<tr style="height:10px; width:100%; background-color:#ADF8D6;"><td colspan='5'></td></tr>
+				<tr>
+					<td style="width:10%;" class="saludo1">Id Entidad: </td> 
+					<td style="width:50%;" valign="middle" >
+						<input type="text" id="idEntidad" name="idEntidad" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscaNombreEntidad('idEntidad','entidad')" value="<?php echo $_POST[idEntidad]?>" onClick="document.getElementById('idEntidad').focus();document.getElementById('idEntidad').select();">
+						<a title="Entidades reciprocas" onClick="despliegamodal2('visible','1');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+						<input name="entidad" id="entidad" type="text" style="width:70%;" value="<?php echo $_POST[entidad]?>" readonly>
+					</td>
+					<td style="width:20%;"><em class="botonflecha" onClick="guardarEntidad()">Guardar Entidad</em></td> 
+				</tr>
+				<tr style="height:10px; width:100%; background-color:#ADF8D6 ;"><td colspan='5'></td></tr>
+			</table>
 			<?php
 				if(($_POST[oculto]=="")||($_POST[oculto]!="2")&&($_POST[oculto]!="7"))
 				{
@@ -441,8 +499,22 @@
 				if($_POST[oculto]=='2')
 				{
 					$sqlr="UPDATE terceros SET nombre1='$_POST[nombre1]',nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]',razonsocial='$_POST[razonsocial]',direccion='$_POST[direccion]',telefono='$_POST[telefono]', celular='$_POST[celular]',email='$_POST[email]',web='$_POST[web]',tipodoc=$_POST[tipodoc],cedulanit='$_POST[documento]', codver='$_POST[codver]',depto='$_POST[dpto]',mnpio='$_POST[mnpio]',persona=$_POST[persona],regimen=$_POST[regimen],  contribuyente='$_POST[contribuyente]',proveedor='$_POST[proveedor]',empleado='$_POST[empleado]',estado='$_POST[estado]' WHERE id_tercero=$_POST[idtercero]";
-  					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";}
+  					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";}
   					else{echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito');</script>";}
+				}
+				if($_POST[oculto]=='3')
+				{
+					$sqlr = "DELETE FROM entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
+					mysql_query($sqlr,$linkbd);
+
+					$sqlrInsert = "INSERT INTO entidadreciprocatercero (id_entidad, tercero) VALUES ($_POST[idEntidad], $_POST[documento])";
+					//echo $sqlrInsert;die;
+					if (!mysql_query($sqlrInsert,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";}
+  					else{echo "<script>despliegamodalm('visible','3','Se ha guardado con Exito');</script>";}
+				}
+				if($_POST[idEntidad]!='')
+				{
+					echo "<script>buscaNombreEntidad('idEntidad','entidad');</script>";
 				}
 			?>
             <script type="text/javascript">$('#apellido1,#apellido2,#nombre1,#nombre2').alphanum({allow: ''});</script>
@@ -452,6 +524,12 @@
             <script type="text/javascript">$('#web').alphanum({allow: ':._-/&@'});</script>
             <script type="text/javascript">$('#telefono,#celular').alphanum({allow: '-',allowSpace: true, allowLatin: false});</script>
             <script type="text/javascript">$('#documento').numeric({allowThouSep: false,allowDecSep: false,allowMinus: false});</script>
+			<div id="bgventanamodal2">
+                <div id="ventanamodal2">
+                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+                    </IFRAME>
+                </div>
+       	 	</div> 
  		</form>
 	</body>
 </html>

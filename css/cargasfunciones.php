@@ -43,4 +43,14 @@ if($_POST["NOMBRE_PROCESO"]=="ACTUALIZARESPONSABLEACTIVO")
         echo "0";
     }
 }
+
+if($_POST['NOMBRE_PROCESO']==='BUSCARENTIDAD')
+{
+    $id_entidad = $_POST['id_entidad'];
+    $sqlr = "SELECT nombre FROM codigoscun WHERE id_entidad='$id_entidad'";
+    $res = mysqli_query($conexion,$sqlr);
+    $r = mysqli_fetch_row($res);
+    
+    echo $r[0];
+}
 ?>

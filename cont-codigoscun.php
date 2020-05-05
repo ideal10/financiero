@@ -75,14 +75,14 @@
                     case 3:	$check3='checked';
                 }
 	?>
-	<div class="tabsic" style="height:68%; width:99.6%;"> 
+	<div class="tabsic" style="height:76%; width:99.6%;"> 
 			<div class="tab"> 
        		<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-			<label for="tab-1">Cuentas CUIN</label>
+			<label for="tab-1">Entidades</label>
 			<div class="content" width="100%" style="overflow-x:hidden;">
 				<table  align="center" class="inicio" >
 					<tr >
-						<td class="titulos" colspan="5">.: Importar Cuentas CGR</td>
+						<td class="titulos" colspan="5">.: Importar Cuentas CGN</td>
 						<td width="72" class="cerrar"><a href="cont-principal.php">X Cerrar</a></td>
 					</tr>   
 					<tr> 
@@ -96,7 +96,6 @@
 							<input type="button" name="protocolo" value="Descargar Protocolo Importacion" onClick="protocolofmt()" >
 						</td>
 						
-						<td><p style="font-size:95%">Fuente: www.contaduria.gov.co/wps/portal/internetes/home/internet/productos/finanzas-publicas/cuin</p></td>
 						
 					</tr>                  
 				</table>
@@ -138,8 +137,8 @@
 							if($archivo)
 							{
 								
-								//$sqlr="Delete from codigoscun";
-								//mysql_query($sqlr,$linkbd);
+								$sqlr="Delete from codigoscun";
+								mysql_query($sqlr,$linkbd);
 								$fich=$archivoF;
 								$contenido = fopen($fich,"r+"); 
 								$exito=0; 
@@ -163,7 +162,7 @@
 										$cv3=substr($datos[1],0,-2);
 										
 										
-										$consulta = "INSERT INTO codigoscun (id_entidad,nit,cv,nombre,depto,municipio,consecutivo) VALUES ('".trim($datos[0])."','".trim($cv3)."','".trim($cv2)."','".trim(ucfirst(strtolower($datos[3])))."','".trim($datos[4])."','".trim($datos[5])."','".trim($datos[6])."')";
+										$consulta = "INSERT INTO codigoscun (id_entidad,nit,cv,nombre,depto,municipio,consecutivo) VALUES ('".trim($datos[0])."','".trim($cv3)."','".trim($cv2)."','".trim(ucfirst(strtolower($datos[2])))."','".trim($datos[3])."','".trim($datos[4])."','".trim($datos[5])."')";
 										//echo $datos[0];
 										
 										//echo $consulta;
@@ -175,10 +174,10 @@
 											<td>".trim($datos[0])."</td>
 											<td>".trim($cv3)."</td>
 											<td>".trim($cv2)."</td>
-											<td>".trim(ucfirst(strtolower($datos[3])))."</td>
+											<td>".trim(ucfirst(strtolower($datos[2])))."</td>
+											<td>".trim($datos[3])."</td>
 											<td>".trim($datos[4])."</td>
 											<td>".trim($datos[5])."</td>
-											<td>".trim($datos[6])."</td>
 											
 											</tr>"; 
 										}
@@ -189,10 +188,10 @@
 											<td>".trim($datos[0])."</td>
 											<td>".trim($cv3)."</td>
 											<td>".trim($cv2)."</td>
-											<td>".trim(ucfirst(strtolower($datos[3])))."</td>
+											<td>".trim(ucfirst(strtolower($datos[2])))."</td>
+											<td>".trim($datos[3])."</td>
 											<td>".trim($datos[4])."</td>
 											<td>".trim($datos[5])."</td>
-											<td>".trim($datos[6])."</td>
 											
 											</tr>";
 											$exito+=1;
@@ -240,13 +239,6 @@
 					?> 
 					</div>
 				</div>
-			<div class="tab">
-       				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
-       				<label for="tab-2">Parametrizar Cuentas CUIN</label>
-       				<div class="content" style="overflow: scroll;"> 
-						
-					</div>
-			</div>
 		</div>
 	</form>
 </body>

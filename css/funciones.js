@@ -287,6 +287,39 @@ $.ajax({
 }
 }
 /** fin buscatercero */
+//****busca Entidad reciproca */
+function buscaNombreEntidad(idEntidad, entidad)
+{
+	var id_entidad=$('#'+idEntidad).val();
+ 	if(id_entidad!="")
+ 	{
+		var nombreproceso='BUSCARENTIDAD';
+		var parametros = {
+			"NOMBRE_PROCESO": nombreproceso,        
+			"id_entidad": id_entidad,        
+		};
+		$.ajax({
+			data: parametros,
+			type: 'POST',
+			url: 'css/cargasfunciones.php',
+			beforeSend: function () {        
+			},        
+			success: function (response) 
+			{
+				console.log(parametros);
+				if(response=="")
+				{
+					swal("SPID","Entidad No existe","warning");
+				}
+				else
+				{
+					$('#'+entidad).val(response);
+				}
+			}
+ 		});
+	}
+}
+/** fin buscar entidad */
 function actualizaresponsable(placa,tercero)
 {
 	//alert("i");
