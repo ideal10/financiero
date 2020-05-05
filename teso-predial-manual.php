@@ -1380,7 +1380,7 @@
                     {echo "<script>despliegamodalm('visible','2','No Se ha podido Liquidar el Predial');</script>";}
                     else
                     {
-                        $sqlrmanual = "INSERT INTO tesoliquidapredialmanual (idpredial) VALUES ('$_POST[numpredial]')"; 
+                        $sqlrmanual = "INSERT INTO tesoliquidapredialmanual (idpredial,user) VALUES ('$_POST[numpredial]','$user')"; 
                         mysql_query($sqlrmanual,$linkbd);
                         $idp=$_POST[numpredial]; 
                         echo "<input name='idpredial' value='$idp' type='hidden' >";
