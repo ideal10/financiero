@@ -54,8 +54,8 @@
 							<li onClick="location.href='cont-consolidarbalances.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS</li>
 							<li onClick="location.href='cont-var_trimestral.php'" style="cursor:pointer;">CGN2016_01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS</li>
 							<li onClick="location.href='cont-opereciprocas.php'" style="cursor:pointer;">CGN2005_002_OPERACIONES_RECIPROCAS</li>
-							<li onClick="location.href='cont-codigoscun.php'" style="cursor:pointer;">Codigo Unico Institucional CUIN</li>
-							<li onClick="location.href='cont-reportehomologacion.php'" style="cursor:pointer;">Homologacion Cuentas</li>
+							<li onClick="location.href='cont-codigoscun.php'" style="cursor:pointer;">Codigo Unico Entidad Reciproca</li>
+							<li onClick="location.href='cont-marcarcuentasreciprocas.php'" style="cursor:pointer;">Marcar cuentas entidad reciproca</li>
                         </ol>
 					</td>
 					<td width="33%" align="center"  >
