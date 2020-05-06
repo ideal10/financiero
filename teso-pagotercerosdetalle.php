@@ -582,7 +582,7 @@
 											$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
 											$rst=mysql_query($sqlr,$linkbd);
 											$row1=mysql_fetch_assoc($rst);
-											if($_POST[dntipoRet][$x] == 'C')
+											if($_POST[dntipoRet][$x] == 'C' || $_POST[retencion]=='t')
 											{
 												$_POST[mtdescuentos][]='R';
 												$_POST[mddesvalores][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
@@ -623,7 +623,7 @@
 										}
 										$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
 										$rowRete = view($sqlr);
-										//var_dump(count($rowRete));
+										//var_dump($sqlr);die;
 										for($xx = 0; $xx<count($rowRete); $xx++)
 										{
 											$rest = substr($rowRete[$xx]['tipoconce'],-2);
@@ -636,7 +636,7 @@
 											$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
 											$rst=mysql_query($sqlr,$linkbd);
 											$row1=mysql_fetch_assoc($rst);
-											if($_POST[dntipoRet][$x] == 'C')
+											if($_POST[dntipoRet][$x] == 'C' || $_POST[retencion]=='t')
 											{
 												$_POST[mtdescuentos][]='R';
 												$_POST[mddesvalores][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
