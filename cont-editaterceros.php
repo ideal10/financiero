@@ -34,6 +34,10 @@
 				document.getElementById('oculto').value='7';
 				document.form2.submit();
 			}
+			function validarR(formulario){
+				document.getElementById('bt').value='1';
+				document.form2.submit();
+			}
 			function guardar()
 			{
 				if (document.getElementById('persona').value!="-1")
@@ -282,12 +286,16 @@
 				$row=mysql_fetch_row($resp);
 				$prev=$row[0];
 			}
-			if($_POST[oculto]!='3')
+			$sqlr = "SELECT id_entidad FROM entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
+			$resp = mysql_query($sqlr,$linkbd);
+			$row = mysql_num_rows($resp);
+			if(($_POST[persona]=='1' && $_POST[bt]) || $row > 0 )
 			{
-				$sqlr = "SELECT id_entidad FROM  entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
-				$resp=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($resp);
-				$_POST[idEntidad]=$row[0];
+				$sqlrEntidadReciproca = "SELECT id_entidad, nombre FROM codigoscun WHERE nit='$_POST[documento]'";
+				$respEntidadReciproca = mysql_query($sqlrEntidadReciproca,$linkbd);
+				$rowEntidadReciproca = mysql_fetch_row($respEntidadReciproca);
+				$_POST[idEntidad] = $rowEntidadReciproca[0];
+				$_POST[entidad] = $rowEntidadReciproca[1];
 			}
  			?>
    	 		<table class="inicio" >
@@ -345,8 +353,17 @@
                     <td class="saludo1">.: Documento:</td>
         			<td>
 	        	    	<a onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $prev; ?>)"  style='cursor:pointer;'><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
-                    	<input type="text" name="documento" id="documento"  onBlur="codigover()" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[documento]?>" style="width:50%" readonly/>&nbsp;-&nbsp;<input type="text" name="codver"  id="codver" size="1" maxlength="1" value="<?php echo $_POST[codver]?>" readonly/>
+                    	<input type="text" name="documento" id="documento"  onBlur="validarR()" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[documento]?>" style="width:30%" readonly/>&nbsp;-&nbsp;<input type="text" name="codver"  id="codver" size="1" maxlength="1" value="<?php echo $_POST[codver]?>" readonly/>
 	    	            <a onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $totreg; ?>, <?php echo $next; ?>)"  style='cursor:pointer;'><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+						<?php 
+						if($_POST[idEntidad] != '')
+						{
+						?>
+							<label for="idEntidad">Reciproca:</label>
+							<input type="text" id="idEntidad" name="idEntidad" value="<?php echo $_POST[idEntidad] ?>" style="width:30%" readonly>
+						<?php
+						}
+						?>
 						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
                  	</td>
@@ -363,6 +380,20 @@
 					<td class="saludo1">.: Segundo Nombre:</td>
         			<td><input type="text"  name="nombre2" id="nombre2"  value="<?php echo $_POST[nombre2]?>" style="width:100%;"  onKeyUp="return tabular(event,this)"/></td>
 	  			</tr>
+				<?php 
+				if($_POST[idEntidad] != '')
+				{
+				?>
+					<tr>
+						<td class="saludo1">.: Entidad Reciproca:</td>
+						<td colspan="3">
+							<input type="text" id="entidad" name="entidad" value="<?php echo $_POST[entidad] ?>" style="width:100%;" readonly>
+						</td>
+						
+					</tr>
+				<?php
+				}
+				?>
 	   			<tr>
        			 	<td class="saludo1">.: Razon Social:</td>
         			<td colspan="3"><input type="text" name="razonsocial" id="razonsocial" value="<?php echo $_POST[razonsocial]?>" style="width:100%;" onKeyUp="return tabular(event,this)"></td>	
@@ -433,23 +464,7 @@
     		</table>
     		<input name="oculto" id="oculto" type="hidden" value="1">
             <input name="idtercero" id="idtercero" type="hidden" value="<?php echo $_POST[idtercero];?>"> </td>
-			<table class="inicio">
-				
-				<tr>
-        			<td class="titulos" colspan="5">.: Entidades Reciprocas</td>
-      			</tr>
-				<tr style="height:10px; width:100%; background-color:#ADF8D6;"><td colspan='5'></td></tr>
-				<tr>
-					<td style="width:10%;" class="saludo1">Id Entidad: </td> 
-					<td style="width:50%;" valign="middle" >
-						<input type="text" id="idEntidad" name="idEntidad" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscaNombreEntidad('idEntidad','entidad')" value="<?php echo $_POST[idEntidad]?>" onClick="document.getElementById('idEntidad').focus();document.getElementById('idEntidad').select();">
-						<a title="Entidades reciprocas" onClick="despliegamodal2('visible','1');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-						<input name="entidad" id="entidad" type="text" style="width:70%;" value="<?php echo $_POST[entidad]?>" readonly>
-					</td>
-					<td style="width:20%;"><em class="botonflecha" onClick="guardarEntidad()">Guardar Entidad</em></td> 
-				</tr>
-				<tr style="height:10px; width:100%; background-color:#ADF8D6 ;"><td colspan='5'></td></tr>
-			</table>
+			<input type="hidden" name="bt" id="bt" value="0"/>
 			<?php
 				if(($_POST[oculto]=="")||($_POST[oculto]!="2")&&($_POST[oculto]!="7"))
 				{
@@ -500,17 +515,15 @@
 				{
 					$sqlr="UPDATE terceros SET nombre1='$_POST[nombre1]',nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]',razonsocial='$_POST[razonsocial]',direccion='$_POST[direccion]',telefono='$_POST[telefono]', celular='$_POST[celular]',email='$_POST[email]',web='$_POST[web]',tipodoc=$_POST[tipodoc],cedulanit='$_POST[documento]', codver='$_POST[codver]',depto='$_POST[dpto]',mnpio='$_POST[mnpio]',persona=$_POST[persona],regimen=$_POST[regimen],  contribuyente='$_POST[contribuyente]',proveedor='$_POST[proveedor]',empleado='$_POST[empleado]',estado='$_POST[estado]' WHERE id_tercero=$_POST[idtercero]";
   					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";}
-  					else{echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito');</script>";}
-				}
-				if($_POST[oculto]=='3')
-				{
-					$sqlr = "DELETE FROM entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
-					mysql_query($sqlr,$linkbd);
-
-					$sqlrInsert = "INSERT INTO entidadreciprocatercero (id_entidad, tercero) VALUES ($_POST[idEntidad], $_POST[documento])";
-					//echo $sqlrInsert;die;
-					if (!mysql_query($sqlrInsert,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";}
-  					else{echo "<script>despliegamodalm('visible','3','Se ha guardado con Exito');</script>";}
+					else
+					{
+						$sqlr = "DELETE FROM entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
+						mysql_query($sqlr,$linkbd);
+						
+						$sqlrInsert = "INSERT INTO entidadreciprocatercero (id_entidad, tercero) VALUES ($_POST[idEntidad], $_POST[documento])";
+						mysql_query($sqlrInsert,$linkbd);
+						echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito');</script>";
+					}
 				}
 				if($_POST[idEntidad]!='')
 				{

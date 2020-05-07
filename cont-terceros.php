@@ -129,7 +129,18 @@
                 </IFRAME>
             </div>
         </div>
+		
  		<form name="form2" method="post" action="">
+		 	<?php 
+			if($_POST[persona]=='1')
+			{
+				$sqlrEntidadReciproca = "SELECT id_entidad, nombre FROM codigoscun WHERE nit='$_POST[documento]'";
+				$respEntidadReciproca = mysql_query($sqlrEntidadReciproca,$linkbd);
+				$rowEntidadReciproca = mysql_fetch_row($respEntidadReciproca);
+				$_POST[idEntidad] = $rowEntidadReciproca[0];
+				$_POST[entidad] = $rowEntidadReciproca[1];
+			}
+			?>
     		<table class="inicio" align="center" width="80%" >
                 <tr>
                     <td class="titulos" colspan="5">.: Agregar Terceros</td>
@@ -183,7 +194,18 @@
 						</select>
         			</td>
         			<td class="saludo1">.: Documento:</td>
-        			<td><input type="text" name="documento" id="documento" value="<?php echo $_POST[documento]?>" onBlur="buscater(event)"  onKeyUp="return tabular(event,this)" style="width:35%;"/>&nbsp;-&nbsp;<input type="text" name="codver" id="codver" value="<?php echo $_POST[codver]?>" style="width:6%;" readonly/></td>
+        			<td>
+						<input type="text" name="documento" id="documento" value="<?php echo $_POST[documento]?>" onBlur="buscater(event)"  onKeyUp="return tabular(event,this)" style="width:35%;"/>&nbsp;-&nbsp;<input type="text" name="codver" id="codver" value="<?php echo $_POST[codver]?>" style="width:6%;" readonly/>
+						<?php 
+						if($_POST[idEntidad] != '')
+						{
+						?>
+							<label for="idEntidad">Reciproca:</label>
+							<input type="text" id="idEntidad" name="idEntidad" value="<?php echo $_POST[idEntidad] ?>" readonly>
+						<?php
+						}
+						?>
+					</td>
 		   		</tr>
 		 		<tr>
         			<td class="saludo1">.: Primer Apellido:</td>
@@ -197,6 +219,20 @@
 					<td class="saludo1">.: Segundo Nombre:</td>
         			<td><input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST[nombre2]?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
 	  			</tr>
+				<?php 
+				if($_POST[idEntidad] != '')
+				{
+				?>
+					<tr>
+						<td class="saludo1">.: Entidad Reciproca:</td>
+						<td colspan="3">
+							<input type="text" id="entidad" name="entidad" value="<?php echo $_POST[entidad] ?>" style="width:100%;" readonly>
+						</td>
+						
+					</tr>
+				<?php
+				}
+				?>
 	   			<tr>
         			<td class="saludo1">.: Razon Social:</td>
         			<td colspan="3"><input type="text" name="razonsocial" id="razonsocial"  value="<?php echo $_POST[razonsocial]?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>	
@@ -276,6 +312,8 @@
 			  				</script>";
 			  		}
 					else{echo"<script>codigover()</script>";}
+					
+					//var_dump($_POST[entidad]);die;
 			 	}	
 				$valor=$_POST[persona];
 				switch ($valor) 
@@ -319,9 +357,15 @@
   					if (!mysql_query($sqlr,$linkbd))
 					{
 						$e =mysql_error(mysql_query($sqlr,$linkbd));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
-  					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
+					else 
+					{
+						$sqlrInsert = "INSERT INTO entidadreciprocatercero (id_entidad, tercero) VALUES ($_POST[idEntidad], $_POST[documento])";
+						//echo $sqlrInsert;die;
+						mysql_query($sqlrInsert,$linkbd);
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					}
  				}
 			?>
             <script type="text/javascript">$('#apellido1,#apellido2,#nombre1,#nombre2').alphanum({allow: ''});</script>
