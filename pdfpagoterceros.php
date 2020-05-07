@@ -1,6 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
+	require "funciones.inc";
 	session_start();
    date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
@@ -266,41 +267,56 @@ $pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
 		$pdf->Cell(44,4,'$'.$_POST[mddesvalores2][$x],'',1,'R',1);				
 		$con=$con+1;
 	}
-	$pdf->ln(8);
+	//$pdf->ln(8);
 	$linkbd=conectar_bd();
-	$sqlr="select *from configbasica where estado='S'";
+	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='25' and vigencia='".$_POST[vigencia]."'";
 	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res))
- 	{
-		$nit=$row[0];
-		$rs=$row[1];
-		$nalca=$row[6];
+	while($row=mysql_fetch_assoc($res))
+	{
+		if($row["id_cargo"]=='0')
+		{
+			$_POST[ppto][]=buscatercero($_POST[tercero]);
+			$_POST[nomcargo][]='BENEFICIARIO';
+		}
+		else
+		{
+			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
+			$res1=mysql_query($sqlr1,$linkbd);
+			$row1=mysql_fetch_row($res1);
+			$_POST[ppto][]=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",buscatercero($row1[0]));
+			$_POST[nomcargo][]=$row1[1];
+		}
 	}
-	$sqlr="select *from  tesoparametros where estado='S'";
-	$res=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($res)){$teso=$row[4];}
-	$pdf->ln(32);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(50);	
-	$pdf->Cell(80,4,strtoupper($nalca),'T',1,'C');
-	$pdf->Cell(50);
-	$pdf->Cell(80,4,'ALCALDE '.strtoupper($rs),'',1,'C');
-	$pdf->ln(29);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(50);
-	$pdf->Cell(80,4,''.strtoupper($teso),'T',1,'C');
-	$pdf->Cell(50);
-	$pdf->Cell(80,4,'JEFE TESORERIA','',1,'C');
-	$pdf->ln(29);
-	$pdf->Cell(50);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(80,4,''.strtoupper($_POST[ntercero]).' CC/NIT '.$_POST[tercero],'T',1,'C');
-	$pdf->Cell(50);
-	$pdf->SetFont('times','B',9);
-	$pdf->Cell(80,4,'BENEFICIARIO','',1,'C');
-	$pdf->SetFont('times','',10);
-	$pdf->cell(25);
-	$pdf->Cell(55,4,'',0,1,'L'); 
+	for($x=0;$x<count($_POST[ppto]);$x++)
+	{
+		$pdf->ln(16);
+		$v=$pdf->gety();
+		if($v>=251){ 
+			$pdf->AddPage();
+			$pdf->ln(20);
+			$v=$pdf->gety();
+		}
+		$pdf->setFont('times','B',8);
+		if (($x%2)==0) {
+			if(isset($_POST[ppto][$x+1])){
+				$pdf->Line(17,$v,107,$v);
+				$pdf->Line(112,$v,202,$v);
+				$v2=$pdf->gety();
+				$pdf->Cell(104,4,''.$_POST[ppto][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->SetY($v2);
+				$pdf->Cell(295,4,''.$_POST[ppto][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x+1]),0,1,'C',false,0,0,false,'T','C');
+			}else{
+				$pdf->Line(50,$v,160,$v);
+				$pdf->Cell(190,4,''.$_POST[ppto][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+			}
+			$v3=$pdf->gety();
+		}
+		$pdf->SetY($v3);
+		$pdf->SetFont('helvetica','',7);
+	}
 	$pdf->Output();
 ?> 
 
