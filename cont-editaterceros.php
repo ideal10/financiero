@@ -142,6 +142,11 @@
 			function adelante(scrtop, numpag, limreg, filtro, totreg, next){
 				document.getElementById('oculto').value='1';
 				document.getElementById('idtercero').value=next;
+				if(document.getElementById('idEntidad'))
+				{
+					document.getElementById('idEntidad').value='';
+					document.getElementById('entidad').value='';
+				}
 				var idcta=document.getElementById('idtercero').value;
 				totreg++;
 				document.form2.action="cont-editaterceros.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
@@ -152,6 +157,12 @@
 			function atrasc(scrtop, numpag, limreg, filtro, totreg, prev){
 				document.getElementById('oculto').value='1';
 				document.getElementById('idtercero').value=prev;
+				if(document.getElementById('idEntidad'))
+				{
+					document.getElementById('idEntidad').value='';
+					document.getElementById('entidad').value='';
+				}
+				
 				var idcta=document.getElementById('idtercero').value;
 				totreg--;
 				document.form2.action="cont-editaterceros.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
