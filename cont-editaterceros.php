@@ -145,6 +145,7 @@
 				var idcta=document.getElementById('idtercero').value;
 				totreg++;
 				document.form2.action="cont-editaterceros.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&totreg="+totreg+"&filtro="+filtro;
+				
 				document.form2.submit();
 			}
 		
@@ -222,6 +223,7 @@
 			$_POST[maximo]=$r[0];
 			if($_POST[oculto]=="")
 			{
+
 				if ($_POST[codrec]!="" || $_GET[idter]!="")
 				{
 					if($_POST[codrec]!=""){$sqlr="select *from terceros where id_tercero='$_POST[codrec]'";}
@@ -289,6 +291,8 @@
 			$sqlr = "SELECT id_entidad FROM entidadreciprocatercero WHERE tercero = '$_POST[documento]'";
 			$resp = mysql_query($sqlr,$linkbd);
 			$row = mysql_num_rows($resp);
+			//echo $row;
+			
 			if(($_POST[persona]=='1' && $_POST[bt]) || $row > 0 )
 			{
 				$sqlrEntidadReciproca = "SELECT id_entidad, nombre FROM codigoscun WHERE nit='$_POST[documento]'";
