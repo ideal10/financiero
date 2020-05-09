@@ -9,6 +9,11 @@
     width: 280px !important;
     padding-right: 26px !important;
 }
+.select
+{
+    font-size: 8pt;   
+    font-family : verdana,arial,helvetica; 
+}
 .navmenu li:hover ul.subsmenu
 {
 	height: auto;
@@ -31,7 +36,7 @@
 }
 .subtitulos--label__movimiento
 {
-    padding: 2px;
+    padding: 1.5px;
 }
 .subtitulos--label
 {
@@ -60,6 +65,22 @@
     height: 26px;
     width: 96%;
 }
+.label23
+{
+    font-weight: bold;
+    background: rgb(211, 231, 253);
+    border-radius: 6px 4px 8px / 4px 6px;
+    font-size: 12.8px;
+    margin-left: 20px;
+    padding: 2px 14px;
+    height: 26px;
+    width: 96%;
+}
+.labelLarge
+{
+    width: 100%;
+    padding-right: 0px;
+}
 .movimiento
 {
     margin-bottom: -14px;
@@ -80,6 +101,10 @@
 .container--crear__datos
 {
     padding: 1px 0px;
+}
+.container--crear__datos_1
+{
+    width: 90%;
 }
 .input__num
 {

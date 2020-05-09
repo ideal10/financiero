@@ -147,7 +147,7 @@
                         </div>
 
                         <div class="col-3 container--crear__datos">
-                            <select name="tipoMovimiento" id="tipoMovimiento" class="form-control" onChange="document.form2.submit();" disabled>
+                            <select name="tipoMovimiento" id="tipoMovimiento" class="form-control select" onChange="document.form2.submit();">
                                 <?php
                                 for($x=0; $x<count($movimientos); $x++)
                                 {
@@ -187,9 +187,9 @@
                                 </div>
                             </div>
                             <div class="col-2 subtitulos--label">
-                                <label for="" class="col-form-label label1">Centro de costo:</label>
+                                <label for="" class="col-form-label label23">Centro de costo:</label>
                             </div>
-                            <div class="col-2 container--crear__datos">
+                            <div class="col-2 container--crear__datos label23">
                                 <select name="cc" id="cc" class="form-control">
                                     <option value="-1">Seleccione...</option>
                                     <?php
@@ -236,7 +236,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-7">
+                            <div class="col-7 labelLarge">
                                 <input type="text" name="nbanco" id="nbanco" class="form-control" value="<?php echo @$_POST[nbanco]; ?>" readonly>
                             </div>
                         </div>
