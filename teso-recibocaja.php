@@ -465,41 +465,6 @@
 								$_POST['dvalores'][]=$_POST['vcobrorecibo'];
 							}
 							$_POST['trec']='PREDIAL';
-							if($_POST['tipo']=='1')
-							{
-								$sqlr="select tesoacuerdopredial_det.vigencia from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=".$_POST['idrecaudo']." AND tesoacuerdopredial.idacuerdo=tesoacuerdopredial_det.idacuerdo AND tesoacuerdopredial.estado='S' AND (tesoacuerdopredial.cuotas-tesoacuerdopredial.cuota_pagada)>0";
-								$res = view($sqlr);
-								$sqlr = str_replace('tesoacuerdopredial_det.vigencia', '*', $sqlr);
-								//OBTENER VALOR DE LA COUTA
-								$sql = "SELECT * FROM tesoacuerdopredial_pagos T1 WHERE T1.idacuerdo=".$_POST['idrecaudo']." AND T1.cuota=".$_POST['cuotas'];
-								$dat = view($sql);
-								//VALOR DE LOS INGRESOS
-								$dvalor = round($dat[0]['valor_pago']/count($res),2);
-								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-								foreach ($res as $key => $row)
-								{
-									$vig = $row['vigencia'];
-									if($vig==$vigusu)
-									{
-										$sqlr2 = "select * from tesoingresos where codigo='01'";
-										$row2 = view($sqlr2);
-										$_POST['dcoding'][]=$row2[0]['codigo'];
-										$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;
-										$_POST['dvalores'][]=$dvalor;
-									}
-									else
-									{
-										$sqlr2="select * from tesoingresos where codigo='03'";
-										$row2 = view($sqlr2); 
-										$_POST['dcoding'][]=$row2[0]['codigo'];
-										$_POST['dncoding'][]=$row2[0]['nombre']." ".$vig;
-										$_POST['dvalores'][]=$dvalor;
-									}
-								}
-								$res=mysql_query($sqlr,$linkbd);
-							}
-							else
-							{
 								$sqlr="select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial = ".$_POST['idrecaudo']." and estado ='S'  and 1=".$_POST['tiporec'];
 								$res=mysql_query($sqlr,$linkbd);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
@@ -525,7 +490,7 @@
 										$_POST['dvalores'][]=$row[11];
 									}
 								}
-							}
+							
 						}break;
 						case 2: //***********INDUSTRIA Y COMERCIO
 						{
@@ -683,54 +648,26 @@
 									else
 									{
 										$concecc=mysql_insert_id();
-										if (@$_POST['tipo']=='1') {
-											$sqlr="UPDATE tesoacuerdopredial SET recibo=CONCAT(recibo,',','$concecc') WHERE idacuerdo=".$_POST['idrecaudo'];
-											mysql_query($sqlr,$linkbd);
-										}
 									}
 									//************ insercion de cabecera recaudos ************
 									echo "<input type='hidden' name='concec' value='$concecc'>";
 									//marca;
 									echo "<script>
-											despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
-											document.form2.vguardar.value='1';
-											
-										</script>";
+										despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
+										document.form2.vguardar.value='1';
+										
+									</script>";
+								
+									$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
+									mysql_query($sqlr,$linkbd);
+									$sqlr="Select *from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo'];
+									$resq=mysql_query($sqlr,$linkbd);
+									while($rq=mysql_fetch_row($resq))
+									{
+										$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo'].") AND vigencia=$rq[1]";
+										mysql_query($sqlr2,$linkbd);
+									}
 									
-									if(@$_POST['tipo']=='1')
-									{
-										$cuotas=intval($_POST['cuotas']);
-										$totcuotas=intval($_POST['tcuotas']);
-										if(($totcuotas-$cuotas)==0)
-										{
-											$sqlr="update tesoacuerdopredial set cuota_pagada=cuota_pagada+1, abono=abono+".$_POST['totalc'].",estado='P' WHERE idacuerdo=".$_POST['idrecaudo'];
-											mysql_query($sqlr,$linkbd);
-											$sqlrp="Select tesoacuerdopredial_det.vigencia,tesoacuerdopredial.codcatastral from tesoacuerdopredial_det,tesoacuerdopredial where tesoacuerdopredial_det.idacuerdo=".$_POST['idrecaudo']." AND tesoacuerdopredial_det.idacuerdo=tesoacuerdopredial.idacuerdo";
-											$resq=mysql_query($sqlrp,$linkbd);
-											while($rq=mysql_fetch_row($resq))
-											{
-												$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral='".$rq[1]."' AND vigencia='".$rq[0]."' ";
-												mysql_query($sqlr2,$linkbd);
-											}
-										}
-										else
-										{
-											$sqlr="update tesoacuerdopredial set cuota_pagada=cuota_pagada+1,abono=abono+".$_POST['totalc']." WHERE idacuerdo=".$_POST['idrecaudo'];
-											mysql_query($sqlr,$linkbd);
-										}
-									}
-									else
-									{
-										$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
-										mysql_query($sqlr,$linkbd);
-										$sqlr="Select *from tesoliquidapredial_det where idpredial=".$_POST['idrecaudo'];
-										$resq=mysql_query($sqlr,$linkbd);
-										while($rq=mysql_fetch_row($resq))
-										{
-											$sqlr2="update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=".$_POST['idrecaudo'].") AND vigencia=$rq[1]";
-											mysql_query($sqlr2,$linkbd);
-										}
-									}
 									echo"
 									<script>
 										document.form2.numero.value='';
@@ -834,20 +771,13 @@
 														$re=mysql_query($sq,$linkbd);
 														while($ro=mysql_fetch_assoc($re))
 														{$_POST['fechacausa']=$ro["fechainicial"];}
-														if($_POST['tipo']=='1')
-														{
-															$valorcred=round($row[2]*$dat[0]['porcentaje_valor'],2);
-															$valordeb=round($row[2]*$dat[0]['porcentaje_valor'],2);
-														}
-														else
-														{
-															$valorcred=$row[4];
-															$valordeb=$row[4];
-														}
+														
+														$valorcred=$row[4];
+														$valordeb=$row[4];
+														
 														if($valorcred>0)
 														{
-															if($_POST['tipo']=='1'){$vi=$valordeb-$descpredial;}
-															else{$vi=$row[4]-$descpredial;}
+															$vi=$row[4]-$descpredial;
 															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
@@ -1001,8 +931,7 @@
 														
 														if($valorcred>0)
 														{
-															if($_POST['tipo']=='1'){$vi=$valordeb-$descpredial;}
-															else{$vi=$row[6]-$descpredial;}
+															$vi=$row[6]-$descpredial;
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
