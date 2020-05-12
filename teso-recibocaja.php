@@ -652,11 +652,11 @@
 									//************ insercion de cabecera recaudos ************
 									echo "<input type='hidden' name='concec' value='$concecc'>";
 									//marca;
-									echo "<script>
+									/*echo "<script>
 										despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
 										document.form2.vguardar.value='1';
 										
-									</script>";
+									</script>";*/
 								
 									$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
 									mysql_query($sqlr,$linkbd);
@@ -1594,14 +1594,14 @@
 															//****creacion documento presupuesto ingresos
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
 																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor, vigencia,tipo,ingreso) values('$rowi[6]',$concecc,$vi,'$vigusu','N','P03')";
 																	mysql_query($sqlr,$linkbd);
 																	$sqlr="";
 																}
 															}
-															echo "$numreg ";
+															//echo "$numreg ";
 															if($numreg==0 )
 															{
 																if($vi>0 && $rowi[6]!="")
