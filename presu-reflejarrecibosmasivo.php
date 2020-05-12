@@ -777,7 +777,7 @@
 										}
 										if($vig==$vigusu) //*************VIGENCIA ACTUAL *****************
 										{	
-											$sqlr2="select * from tesoingresos_det where codigo='01' AND MODULO='4' and vigencia=$vigusu";
+											$sqlr2="select * from tesoingresos_det where codigo='01' AND MODULO='4' and vigencia=$vigusu group by concepto";
 											$res2=mysql_query($sqlr2,$linkbd);
 											
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
@@ -809,14 +809,14 @@
 																$vi=$row[4]-$descpredial;
 															}	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -852,14 +852,14 @@
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='$rowi[6]' and vigencia='$vigusu'";
 															mysql_query($sqlr,$linkbd);	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='02' AND vigencia='$vigusu'";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='02' AND vigencia='$vigusu'";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -897,14 +897,14 @@
 															}
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -939,14 +939,14 @@
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P02' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -981,15 +981,15 @@
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	
 															  //****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P04' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P04' AND vigencia=$vigusu";
 															//echo $sql;
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1022,14 +1022,14 @@
 																$vi=$row[9];
 															}
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P07' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P07' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1045,46 +1045,44 @@
 														}
 													}break; 	
 													case 'P18': 
+													{
+														$siAlumbrado=0;
+														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+														$resDesc = mysql_query($sqlrDesc,$linkbd);
+														while ($rowDesc =mysql_fetch_assoc($resDesc))
 														{
-															
-															$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
-															$resca=mysql_query($sqlca,$linkbd);
-															while ($rowca =mysql_fetch_row($resca)) 
-															{
-																$cobroalumbrado=$rowca[0];
-																$vcobroalumbrado=$rowca[1];
-																$tcobroalumbrado=$rowca[2];
-															}
-															if($tcobroalumbrado=='S' && $tipopre=='rural')
-															{ 
-																$vi=round($row[2]*($vcobroalumbrado/1000),0);
-																if($vi>0)
-																{	
-																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-																	//****creacion documento presupuesto ingresos
-																	$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='01' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
-																	$resul=mysql_query($sql,$linkbd);
-																	$numreg=mysql_num_rows($resul);
-																	while($rowp = mysql_fetch_row($resul))
+															$siAlumbrado = $rowDesc['val_alumbrado'];
+														}
+														if($siAlumbrado>0)
+														{
+															$vi=round($siAlumbrado,0);
+															if($vi>0)
+															{	
+																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
+																//****creacion documento presupuesto ingresos
+																$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
+																$resul=mysql_query($sql,$linkbd);
+																$numreg=mysql_num_rows($resul);
+																while($rowp = mysql_fetch_row($resul))
+																{
+																	if($rowp[0]!="" && $vi>0)
 																	{
-																		if($rowp[0]!=$rowi[6] && $vi>0)
-																		{
-																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
-																			mysql_query($sqlr,$linkbd);	
-																		}
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																		mysql_query($sqlr,$linkbd);	
 																	}
-																	if($numreg==0 )
-																	{
-																		if($vi>0)
-																		{
-																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
-																			mysql_query($sqlr,$linkbd);
-																		}
-																	}
-																	//************ FIN MODIFICACION PPTAL	
 																}
+																if($numreg==0 )
+																{
+																	if($vi>0)
+																	{
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																		mysql_query($sqlr,$linkbd);
+																	}
+																}
+																//************ FIN MODIFICACION PPTAL	
 															}
-														}break;
+														}
+													}break;
 												}
 											}
 											if($_POST[tipo]=='1'){
@@ -1105,7 +1103,7 @@
 												$tasadesc=$row[10]/($row[4]+$row[6]);
 											}
 
-											$sqlr2="select * from tesoingresos_det where codigo='03' AND MODULO='4' and vigencia=$vigusu";
+											$sqlr2="select * from tesoingresos_det where codigo='03' AND MODULO='4' and vigencia=$vigusu group by concepto";
 											$res2=mysql_query($sqlr2,$linkbd);				 
 											//****** $cuentacb   ES LA CUENTA CAJA O BANCO
 											while($rowi =mysql_fetch_row($res2))
@@ -1135,14 +1133,14 @@
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P03' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);
 																}
 															}
@@ -1177,14 +1175,14 @@
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P06' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P06' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1213,14 +1211,14 @@
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$vi=$valordeb;
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1278,14 +1276,14 @@
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$vi=$valordeb-$valdescuento;
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P02' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P02' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'$vigusu')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1313,14 +1311,14 @@
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$vi=$valordeb;
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P04' AND vigencia='$vigusu'";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P04' AND vigencia='$vigusu'";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1353,14 +1351,14 @@
 																$vi=$row[6];
 															}	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P05' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P05' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1393,14 +1391,14 @@
 															$vi=$valordeb;
 	
 															//****creacion documento presupuesto ingresos
-															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P07' AND vigencia=$vigusu";
+															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P07' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
-																if($rowp[0]!=$rowi[6] && $vi>0)
+																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1416,45 +1414,44 @@
 														}
 													}break;  
 													case 'P18': 
+													{
+														$siAlumbrado=0;
+														$sqlrDesc = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$row[0]' AND vigencia=$vig ORDER BY vigencia ASC";
+														$resDesc = mysql_query($sqlrDesc,$linkbd);
+														while ($rowDesc =mysql_fetch_assoc($resDesc))
 														{
-															$sqlca="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
-															$resca=mysql_query($sqlca,$linkbd);
-															while ($rowca =mysql_fetch_row($resca)) 
-															{
-																$cobroalumbrado=$rowca[0];
-																$vcobroalumbrado=$rowca[1];
-																$tcobroalumbrado=$rowca[2];
-															}
-															if($tcobroalumbrado=='S' && $tipopre=='rural')
-															{
-																$vi=round($row[2]*($vcobroalumbrado/1000),0);
-																if($vi>0)
-																{			
-																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-																	//****creacion documento presupuesto ingresos
-																	$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso='03' AND cod_ingreso IN (01,03) AND tipo NOT LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
-																	$resul=mysql_query($sql,$linkbd);
-																	$numreg=mysql_num_rows($resul);
-																	while($rowp = mysql_fetch_row($resul))
+															$siAlumbrado = $rowDesc['val_alumbrado'];
+														}
+														if($siAlumbrado>0)
+														{
+															$vi=round($siAlumbrado,0);
+															if($vi>0)
+															{		
+																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
+																//****creacion documento presupuesto ingresos
+																$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P18' AND vigencia=$vigusu";
+																$resul=mysql_query($sql,$linkbd);
+																$numreg=mysql_num_rows($resul);
+																while($rowp = mysql_fetch_row($resul))
+																{
+																	if($rowp[0]!="" && $vi>0)
 																	{
-																		if($rowp[0]!=$rowi[6] && $vi>0)
-																		{
-																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
-																			mysql_query($sqlr,$linkbd);	
-																		}
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																		mysql_query($sqlr,$linkbd);	
 																	}
-																	if($numreg==0 )
-																	{
-																		if($vi>0)
-																		{
-																			$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
-																			mysql_query($sqlr,$linkbd);	
-																		}
-																	}
-																	//************ FIN MODIFICACION PPTAL	
 																}
+																if($numreg==0 )
+																{
+																	if($vi>0)
+																	{
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																		mysql_query($sqlr,$linkbd);	
+																	}
+																}
+																//************ FIN MODIFICACION PPTAL	
 															}
-														}break;
+														}
+													}break;
 												} 
 											}
 											/*if($_POST[tipo]=='1'){
