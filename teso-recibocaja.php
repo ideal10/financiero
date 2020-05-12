@@ -652,11 +652,11 @@
 									//************ insercion de cabecera recaudos ************
 									echo "<input type='hidden' name='concec' value='$concecc'>";
 									//marca;
-									/*echo "<script>
+									echo "<script>
 										despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
 										document.form2.vguardar.value='1';
 										
-									</script>";*/
+									</script>";
 								
 									$sqlr="update tesoliquidapredial set estado='P' WHERE idpredial=".$_POST['idrecaudo'];
 									mysql_query($sqlr,$linkbd);
