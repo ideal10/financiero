@@ -1443,10 +1443,15 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							$nfuente=buscafuenteppto($r[2],$_POST[vigencia]);
 							$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 							$_POST[drecursos][]=$cdfuente;
-							$_POST[dnrecursos][]=$nfuente;				 
+							$_POST[dnrecursos][]=$nfuente;
 						}
 					}
 				}
+				$sqlrT = "SELECT cc, tercero FROM tesoordenpago WHERE id_orden=$_POST[cxp] AND tipo_mov='201'";
+				$resT=mysql_query($sqlrT,$linkbd);
+				$rowT = mysql_fetch_row($resT);
+				$_POST[ccR] = $rowT[0];
+				$_POST[terceroR] = $rowT[1];
 			?>
 			<table class="inicio">
 				<tr><td colspan="8" class="titulos">Detalle Orden de Pago</td></tr>                  
@@ -1502,6 +1507,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
 					<input type='hidden' name='totalc' value='$_POST[totalc]'/>
 					<input type='hidden' name='letras' value='$_POST[letras]'/>
+					<input type='hidden' name='ccR' value='$_POST[ccR]'/>
+					<input type='hidden' name='terceroR' value='$_POST[terceroR]'/>
 					<tr class='$iter' style='text-align:right;'>
 						<td colspan='3'>Total:</td>
 						<td>$ $_POST[totalcf]</td>
@@ -1527,6 +1534,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 			{
 	 			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 				$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+				$vigenciaReversion = $fecha[3];
 				$bloq=bloqueos($_SESSION[cedulausu],$fechaf);
 				$query="SELECT conta_pago FROM tesoparametros";
 				$resultado=mysql_query($query,$linkbd);
@@ -2041,8 +2049,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						
 						//$sqlr="insert into tesoordenpago_cab_r (id_orden,id_rp,vigencia,detalle,fecha,fecha_doc,user) values ('$_POST[cxp]','$_POST[rp]','$_POST[vigencia]','$_POST[descripcion]','$fechaf','$gfecha','".$_SESSION['nickusu']."')";	
 
-						$sqlr="insert into tesoordenpago(id_orden,fecha,vigencia,id_rp,conceptorden,user,tipo_mov,estado) values ('$_POST[cxp]','$fechaf','$_POST[vigencia]','$_POST[rp]','$_POST[descripcion]','".$_SESSION['nickusu']."','401','R')";
-						
+						$sqlr="insert into tesoordenpago(id_orden,fecha,vigencia,id_rp,cc,tercero,conceptorden,user,tipo_mov,estado) values ('$_POST[cxp]','$fechaf','$vigenciaReversion','$_POST[rp]','$_POST[ccR]','$_POST[terceroR]','$_POST[descripcion]','".$_SESSION['nickusu']."','401','R')";
 						mysql_query($sqlr,$linkbd);						
 						
 						for($x=0;$x<count($_POST[dcuentas]);$x++)
