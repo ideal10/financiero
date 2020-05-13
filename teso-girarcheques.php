@@ -756,7 +756,7 @@
 					<td class="titulos" colspan="6">.: Documento a Reversar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:10%;">N�mero Egreso:</td>
+					<td class="saludo1" style="width:10%;">Numero Egreso:</td>
 					<td style="width:10%;">
 						<input type="hidden" name="egresoo" id="egresoo" value="<?php echo $_POST[egresoo]?>">
 						<input type="text" name="egreso" id="egreso" value="<?php echo $_POST[egreso]; ?>" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="validar2()" readonly>
@@ -773,7 +773,7 @@
 					</td>
 				</tr>	
 				<tr>
-					<td class="saludo1">N� CxP</td>
+					<td class="saludo1">No CxP</td>
 					<td><input type="text" name="orden" id="orden" value="<?php echo $_POST[orden];?>" readonly></td>
 					<td class="saludo1">Valor Egreso</td>
 					<td><input type="text" name="valoregreso" id="valoregreso" value="<?php echo $_POST[valoregreso];?>" readonly></td>
