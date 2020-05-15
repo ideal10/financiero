@@ -55,6 +55,7 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(135,5,'Desde: '.$_POST[fecha].' Hasta:'.$_POST[fecha2],0,0,'C');
 	$this->SetFillColor(245,245,245);
 	$this->SetY(45);
+	
 	$this->SetFont('Arial','B',9);
     $this->Cell(0.1);
 	$this->Cell(24,5,'Saldo Inicial:',0,0,'L',1);
@@ -83,10 +84,17 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(24,5,'(+)Creditos NC:',0,0,'L',1);
     $this->SetFont('Arial','',8);	
 	$this->Cell(35,6,'$ '.number_format($_POST[crednc],2,".",","),0,1,'L',0);
+
 	$this->SetFont('Arial','B',9);
-	$this->Cell(24,5,'Extracto:',0,0,'L',1);
+	$this->Cell(30,5,'Extracto digitado:',0,0,'L',1);
     $this->SetFont('Arial','',8);
-	$this->Cell(30,6,'$ '.number_format($_POST[extracto],2),0,1,'L',0);
+	 $this->Cell(0.1);
+	$this->Cell(39,6,'$ '.number_format($_POST[extractofis],2),0,0,'L',0);
+	$this->SetFont('Arial','B',9);
+	$this->Cell(32,5,'Extracto Calculado:',0,0,'L',1);
+    $this->SetFont('Arial','',8);
+	$this->Cell(35,6,'$ '.number_format($_POST[extracto],2,".",","),0,0,'L',0);
+
 	$this->ln(10);	
 //********************************************************************************************************************************
 	$this->line(10.1,69,209,69);
