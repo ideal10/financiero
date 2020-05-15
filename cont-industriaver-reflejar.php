@@ -759,7 +759,7 @@
 											}
 										}
 									}break; 
-									case 'P11111111'://RETENCIONES INDUSTRIA Y COMERCIO 
+									case 'P11'://RETENCIONES INDUSTRIA Y COMERCIO 
 									{ 
 										if(@$_POST['retenciones']>0)
 										{
