@@ -202,7 +202,7 @@
 							$sqlr2="INSERT INTO adm_ayuda_det (iddet,idayuda,tipo,nomarchivo,estado) VALUES ('$idayudadet', '".$_POST['idayuda']."','D','$nomar','S')";
 							mysqli_query($linkbd,$sqlr2);
 							$sqlr="UPDATE adm_ayuda_det SET estado='N' WHERE iddet = '".$_POST['iddoc1']."'";
-							mysqli_query($linkbd,$sqlr2);
+							mysqli_query($linkbd,$sqlr);
 							echo"
 							<script>
 								document.getElementById('nomarchdoc').value='$nomar';
@@ -222,7 +222,7 @@
 							$sqlr2="INSERT INTO adm_ayuda_det (iddet,idayuda,tipo,nomarchivo,estado) VALUES ('$idayudadet', '".$_POST['idayuda']."','V','$nomar','S')";
 							mysqli_query($linkbd,$sqlr2);
 							$sqlr="UPDATE adm_ayuda_det SET estado='N' WHERE iddet = '".$_POST['idvid1']."'";
-							mysqli_query($linkbd,$sqlr2);
+							mysqli_query($linkbd,$sqlr);
 							echo"
 							<script>
 								document.getElementById('nomarchvid').value='$nomar';
