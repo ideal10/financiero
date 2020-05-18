@@ -227,6 +227,7 @@
 			{
 				$_POST[contador]=0;
 			}
+			
 			if($_POST[oculto]=="" || $_POST[tipomovimiento]=="101")
 			{
 				$_POST[tipomovimiento]="101";
@@ -328,20 +329,33 @@
 							<img src="imagenes/calendario04.png" align="absmiddle" style="width:20px; cursor:pointer" border="0">
 						</a>          
 					</td>
-					<td style="width:10%;" class="saludo1">Automatico:          </td>
-					<td style="width:10%;">
-						<input type="hidden" id="contador" name="contador"  value="<?php echo $_POST[contador]; ?>" >
-						<input type="hidden" id="oculto" name="oculto"  value="<?php echo $_POST[oculto]; ?>">
-						<input type="hidden" id="oculto12" name="oculto12"  value="<?php echo $_POST[oculto12]; ?>">
-						<input type="hidden" name="estado"  value="<?php echo $_POST[estado]; ?>" >
-						<?php 
-						$valuees="ACTIVO";
-						$stylest="width:100%; background-color:#0CD02A ;color:#fff; text-align:center;";	
-						echo "<input type='hidden' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";		
-						?>
-						<input type='range' name='manual' id="manual" value='<?php echo $_POST[manual]?>' min ='0' max='1' step ='1' style='background: <?php echo $coloracti; ?>; width:100%;position: relative;float: left;' onChange='validar()'/></td>
-					</td>
+					<input type="hidden" id="oculto" name="oculto"  value="<?php echo $_POST[oculto]; ?>">
 					<?php
+					if($_POST[tipomovimiento]=="101")
+					{
+						?>
+						<td style="width:10%;" class="saludo1">Automatico:          </td>
+						<td style="width:10%;">
+							<input type="hidden" id="contador" name="contador"  value="<?php echo $_POST[contador]; ?>" >
+							
+							<input type="hidden" id="oculto12" name="oculto12"  value="<?php echo $_POST[oculto12]; ?>">
+							<input type="hidden" name="estado"  value="<?php echo $_POST[estado]; ?>" >
+							<?php 
+							$valuees="ACTIVO";
+							$stylest="width:100%; background-color:#0CD02A ;color:#fff; text-align:center;";	
+							echo "<input type='hidden' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";		
+							?>
+							<input type='range' name='manual' id="manual" value='<?php echo $_POST[manual]?>' min ='0' max='1' step ='1' style='background: <?php echo $coloracti; ?>; width:100%;position: relative;float: left;' onChange='validar()'/></td>
+						</td>
+						<?php
+					}
+					else
+					{
+						?>
+						<td></td>	
+						<td></td>
+						<?php
+					}
 					if($_POST[tipomovimiento]=="101" && $_POST[manual]!="0")
 					{
 					?>
@@ -479,51 +493,46 @@
 								<script>
 									jQuery(function($){ $('#valores$i').autoNumeric('init');});
 								</script>";
-								$sqlre="SELECT MIN(saldo) FROM pptoregalias_det WHERE recibo='$row[3]' AND rubro='$row[2]' ";
+								$sqlre="SELECT * FROM pptoregalias_det WHERE liquidacion='$row[0]'";
 								$resrep=mysql_query($sqlre,$linkbd);
 								$numreg=mysql_num_rows($resrep);
-								$saldos=mysql_fetch_row($resrep);
-								if($numreg>0 && $saldos[0]!=0)
-								{
-									$valfinal=$saldos[0];
-								}
-								else
+								if($numreg==0)
 								{
 									$valfinal=$row[4];
+
+									echo "<tr class='$estilo'>";
+									$habilita="readonly";
+									$check="";
+									if(!empty($_POST[chkrecibo][$i]))
+									{
+										$habilita="";
+										$check="CHECKED";
+									}
+									$aux=$row[4];
+									if(empty($_POST[valores][$i]))
+									{
+										$_POST[valores][$i]=$valfinal;
+									}else
+									{
+										$_POST[valores][$i]=limpiarnum($_POST[valores][$i]);
+									}
+									$total+=limpiarnum($_POST[valores][$i]);
+									$sqlr = "SELECT TID.cuentapres FROM tesoingresos_det AS TID WHERE TID.codigo = '$row[5]' AND TID.vigencia='$_POST[vigencia]' ";
+									$resI = mysql_query($sqlr,$linkbd);
+									$rowI = mysql_fetch_row($resI);
+									echo "<td><input type='checkbox' name='chkrecibo[$i]' id='chkrecibo[$i]' onChange='cambiar(this)' $check/> </td>";
+									echo "<td><input type='hidden' name='liquidaciones[]' value='".$row[0]."' />$row[0]</td>";
+									echo "<td><input type='hidden' name='conceptos[]' value='".$row[2]."' />$row[2]</td>";
+									echo "<td><input type='hidden' name='fechas[]' value='".$row[1]."' />$row[1]</td>";
+									echo "<td><input type='hidden' name='ingresos[]' value='".$row[3]."' />$row[3]</td>";
+									echo "<td><input type='hidden' name='cuentas[]' value='".$rowI[0]."' /> $rowI[0]</td>";
+									echo "<td><input type='hidden' name='totalval[]' value='".$valfinal."' /> <input type='hidden' name='dvalores[]' id='dvalores$i' value='".$_POST[dvalores][$i]."'/> <input type='text' name='valores[]' id='valores$i' value='".$_POST[valores][$i]."' data-a-sign='$' data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp=\"sinpuntitos('dvalores$i','valores$i');\" onBlur='verificasaldo($i)' $habilita/></td>";
+									echo "</tr>";
+									$aux=$estilo;
+									$estilo=$estilo1;
+									$estilo1=$aux;
+									$i++;
 								}
-							
-								echo "<tr class='$estilo'>";
-								$habilita="readonly";
-								$check="";
-								if(!empty($_POST[chkrecibo][$i]))
-								{
-									$habilita="";
-									$check="CHECKED";
-								}
-								$aux=$row[4];
-								if(empty($_POST[valores][$i]))
-								{
-									$_POST[valores][$i]=$valfinal;
-								}else
-								{
-									$_POST[valores][$i]=limpiarnum($_POST[valores][$i]);
-								}
-								$total+=limpiarnum($_POST[valores][$i]);
-								$sqlr = "SELECT TID.cuentapres FROM tesoingresos_det AS TID WHERE TID.codigo = '$row[5]' AND TID.vigencia='$_POST[vigencia]' ";
-								$resI = mysql_query($sqlr,$linkbd);
-								$rowI = mysql_fetch_row($resI);
-								echo "<td><input type='checkbox' name='chkrecibo[$i]' id='chkrecibo[$i]' onChange='cambiar(this)' $check/> </td>";
-								echo "<td><input type='hidden' name='liquidaciones[]' value='".$row[0]."' />$row[0]</td>";
-								echo "<td><input type='hidden' name='conceptos[]' value='".$row[2]."' />$row[2]</td>";
-								echo "<td><input type='hidden' name='fechas[]' value='".$row[1]."' />$row[1]</td>";
-								echo "<td><input type='hidden' name='ingresos[]' value='".$row[3]."' />$row[3]</td>";
-								echo "<td><input type='hidden' name='cuentas[]' value='".$rowI[0]."' /> $rowI[0]</td>";
-								echo "<td><input type='hidden' name='totalval[]' value='".$valfinal."' /> <input type='hidden' name='dvalores[]' id='dvalores$i' value='".$_POST[dvalores][$i]."'/> <input type='text' name='valores[]' id='valores$i' value='".$_POST[valores][$i]."' data-a-sign='$' data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp=\"sinpuntitos('dvalores$i','valores$i');\" onBlur='verificasaldo($i)' $habilita/></td>";
-								echo "</tr>";
-								$aux=$estilo;
-								$estilo=$estilo1;
-								$estilo1=$aux;
-								$i++;
 							}
 							$co="saludo1a";
 							$co2="saludo2";
