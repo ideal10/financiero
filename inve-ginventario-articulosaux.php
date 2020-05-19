@@ -107,7 +107,7 @@
 						while($rowcc = mysql_fetch_row($rescc))
 						{*/
 							$totalreserva=0;
-							$disponible=totalinventario2($codart);
+							$disponible=totalinventarioConRutina($codart);
 							if($disponible>0)
 							{
 								echo"

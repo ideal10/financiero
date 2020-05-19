@@ -4465,7 +4465,14 @@ function totalinventario($codpro,$bodega='',$cc='')
 	$total=$sumentradas-$sumsalidas;
 	return $total;
 }
-
+function totalinventarioConRutina($articulo,$bodega='%',$cc='%')
+{
+	global $linkbd;
+	$sqlr = "select fx_alm_cantbodegadisponible('$articulo','$bodega','$cc')";
+	$result=mysql_query($sqlr, $linkbd);			
+	$row=mysql_fetch_array($result);
+	return $row[0];
+}
 function totalinventario1($codpro,$bodega='',$cc='')
 {
 	global $linkbd;
