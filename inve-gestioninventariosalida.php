@@ -433,7 +433,7 @@
 				var articulo = document.getElementById("codigoarticulo").value;
 				var cantidadSalida = parseInt(document.getElementById("cbodegasalida").value);
 				var bodega = document.getElementById("bodega").value;
-				var um = document.getElementById("unidadmedidabodega").value;
+				var um = document.getElementById("unidadmedidaart").value;
 				var cantidadBodega = parseInt(document.getElementById("cbodega").value);
 				var cc = document.getElementById("cc").value;
 				var cuentacont = document.getElementById("cuenta").val;
@@ -2637,7 +2637,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								</td>
 								<td width='50%'>
 									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:70%; text-transform:uppercase' readonly/>
-									<em class='botonflecha' onClick='agregararticulo()' style='float:rigth;'>Agregar Articulo</em>
+									
 								</td>
 							</tr>
 						</table>
@@ -2660,7 +2660,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td class="saludo1" style="width:4cm;">.: Bodega:</td>
 								<td>
 									<input type="hidden" name="nombodega" id="nombodega" value="<?php echo $_POST[nombodega]; ?>"/>
-									<select name="bodega" id="bodega" onChange="validar()" style="width:100%">
+									<select name="bodega" id="bodega" style="width:100%">
 										<option value="-1">Seleccione ....</option>
 										<?php
 										$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
@@ -2700,28 +2700,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								</td>
 								<td class="saludo1">.: Cantidad Salida:</td>
 								<td ><input type="text" name="cbodegasalida" id="cbodegasalida" value="<?php echo $_POST[cbodegasalida];?>" onKeyPress="javascript:return solonumerossinpuntos(event)" style="width:100%;"/></td>
-								<td class="saludo1">.: Unidad de Medida:</td>
-								<td>
-									<select id="unidadmedidabodega" name="unidadmedidabodega" style="width: 100%" > 
-									<?php
-									$c=0;
-									$sqlr="SELECT unidad FROM almarticulos_det WHERE articulo='$_POST[codigoarticulo]' ORDER BY principal DESC, unidad ASC";
-									$resp = mysql_query($sqlr,$linkbd);
-									while ($row =mysql_fetch_row($resp)){
-										$i=$row[0];
-										if($i==$_POST[unidadmedidabodega]){
-											$_POST[unidadmedidabodega]=$row[0];
-											echo"<option value='".$row[0]."' SELECTED>".$row[0]."</option>"; 
-										}
-										else{
-											echo"<option value='".$row[0]."'>".$row[0]."</option>"; 
-										}
-									}   
-									?>
-									</select>
-								</td>
+
 								<td class="saludo1" style="width:3.6cm;">.: Conceptos Contables:</td>
-								<td ><select id="cuenta" name="cuenta" onChange="validar()" style="width:100%">
+								<td ><select id="cuenta" name="cuenta" style="width:100%">
 									<option value="">Seleccione...</option>
 									<?php
 									$sqlm="SELECT * FROM conceptoscontables WHERE almacen='S' AND modulo=3 ORDER BY codigo";
@@ -2741,6 +2722,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								</select>
 								<input type="hidden" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>" >
 								</td>
+								<td colspan="2"><center><em class='botonflecha' onClick="agregararticulo();" style='float:rigth;'>Agregar articulo</em></center></td>
 							</tr>
 
 						</table>
@@ -2805,7 +2787,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								if($_POST[agregadet]=='1'){
 									//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS
 									$cantmp = str_replace('.','',$_POST[cbodegasalida]);
-									$disponible = totalinventario2($_POST[codigoarticulo]);
+									$disponible = totalinventario1($_POST[codigoarticulo]);
 									$fact = almconsulta_factorarticulo($_POST[codigoarticulo],$_POST[unidadmedidaart]);
 									$numcon = $cantmp/$fact;
 									if($numcon>$disponible)
@@ -2817,7 +2799,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										
 										$numart=0; $posicion=-1; $numbod=0;
 										//DEFINIR DISPONIBILIDAD DEL TOTAL DE PRODUCTOS POR BODEGA
-										$disponible = totalinventario2($_POST[codigoarticulo]);
+										$disponible = totalinventario1($_POST[codigoarticulo]);
 										$totbod=$disponible;
 										$numbod=$cantmp/$fact;
 
@@ -2858,7 +2840,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 													$_POST[reservad][]=$_POST[cbodega];
 													//$_POST[unidadd][]=$_POST[unidadmedidaart];
 													$_POST[cantidadd][]=($_POST[cbodegasalida]/$fact)*$f;
-													$_POST[undadd][]=$_POST[unidadmedidabodega];
+													$_POST[undadd][]=$_POST[unidadmedidaart];
 													$_POST[codbodd][]=$_POST[bodega];
 													$_POST[bodegad][]=$_POST[nombodega];
 													$_POST[agcuen][]=$_POST[cuenta];
@@ -2885,7 +2867,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 												document.getElementById('cbodega').value='';
 												document.getElementById('codigounspsc').value='';
 												document.getElementById('narticulo').value='';
-												document.getElementById('unidadmedidabodega').value='';
 												document.getElementById('unidadmedidaart').value='';
 												document.getElementById('codigoarticulo').value='';
 											</script>";
