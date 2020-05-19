@@ -23,7 +23,7 @@
 				parent.document.getElementById('codigounspsc').value=opc3;
 				parent.document.getElementById('cbodega').value=opc4;
 				parent.document.getElementById('unidadmedidaart').value=opc5;
-				parent.document.form2.submit();
+				//parent.document.form2.submit();
 				parent.despliegamodal2('hidden');
 			} 
 		</script> 
