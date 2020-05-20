@@ -53,13 +53,13 @@
 					$crit2=" ";
 					
 					if ($_POST[nombre]!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND terceros='sgr' ";
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND tipoIngreso='sgr' ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-                    $sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND terceros='sgr' ORDER BY codigo $cond2";
+                    $sqlr="SELECT * FROM tesoingresos WHERE estado='S' AND tipoIngreso='sgr' ORDER BY codigo $cond2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
