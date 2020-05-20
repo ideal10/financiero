@@ -523,7 +523,10 @@
 							$restem1=$totalica-$_POST['retenciones'];
 							//echo "$sumtop=".$_POST['industria']."+".$_POST['avisos']."+".$_POST['bomberil']."-".$_POST['descuenindus']."-".$_POST['descuenaviso']."-".$_POST['descuenbombe']."-".$_POST['antivigant']."-".$_POST['retenciones']."+".$_POST['sanciones'].";";
 							//echo "$sumtop $totalica $totalbombe $totalavisos $restem1";
-							if ($restem1>=0){$totalica=$restem1;}
+							if ($restem1>=0)
+							{
+								//$totalica=$restem1;
+							}
 							else
 							{
 								$totalica=0;
@@ -628,13 +631,15 @@
 											{
 												if($row2[6]=='S')
 												{
-													$valordeb=$_POST['industria'];
+													//$valordeb=$_POST['industria'];
+													$valordeb=$totalica;
 													$valorcred=0;
 													$cuentaindustria=$row2[4];
 												}
 												else
 												{
-													$valorcred=$_POST['industria'];
+													//$valorcred=$_POST['industria'];
+													$valorcred=$totalica;
 													$valordeb=0;
 												}
 												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Industria y Comercio ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
@@ -854,7 +859,7 @@
 											}
 										}
 									}break;
-									case 'P14'://descuento industria y comercio
+									case 'P1433'://descuento industria y comercio
 									{
 										if($_POST['descuenindus']>0)
 										{

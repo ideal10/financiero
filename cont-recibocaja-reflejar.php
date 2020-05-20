@@ -1919,8 +1919,9 @@
 											{$descuenbombe=$row[3]*($row[13]/100);}
 											else{$descuenbombe=0;}
 										}
-									}echo "$industria+$indinteres+$sanciones-$descuenindus";
-									$totalica01=$industria+$indinteres+$sanciones-$descuenindus;
+									}
+									//$totalica01=$industria+$indinteres+$sanciones-$descuenindus;
+									$totalica01=$industria+$indinteres+$sanciones;
 									$totalica=$industria+$indinteres+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor;
 									$totalbombe=$bomberil-$descuenbombe+$interesesbom;
 									$totalavisos=$avisos-$descuenaviso+$interesesavi;
@@ -1949,6 +1950,7 @@
 														if($numcc==''){$numcc=$row2[5];}
 														$valorcred=$totalica01;
 														$cuentaica=$row2[4];
+														$cuentaindustria=$row2[4];
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
 														mysql_query($sqlr,$linkbd);
 														if($_POST['cuentabanco']==$row2[4])
@@ -2261,12 +2263,36 @@
 													}
 												}
 											}break;
-											
+											case 'P14'://descuento industria y comercio
+											{
+												if($descuenindus>0)
+												{
+													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial<='$fechaf')";
+													$res2=mysql_query($sqlr2,$linkbd);
+													while($row2=mysql_fetch_row($res2))
+													{
+														if($row2[3]=='N')
+														{
+															if($row2[6]=='S')
+															{
+																$valordeb=0;
+																$valorcred=$descuenindus;
+																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$row2[4]', '".$_POST['tercero']."','$row2[5]','Descuento Industria y Comercio ".$_POST['ageliquida']."','', '$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
+																mysql_query($sqlr,$linkbd);
+																$valordeb=$descuenindus;
+																$valorcred=0;
+																$sqlry="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc', '$cuentaindustria','".$_POST['tercero']."','$row2[5]','Descuento Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
+																mysql_query($sqlry,$linkbd);
+															}
+														}
+													}
+												}
+											}break;
 										}
 									}
 								}
 								//**************Ajuste de redondeo******************
-								$diferenciatotal=$_POST['valorecaudo']-$valorcuentabanco;
+								$diferenciatotal=$_POST['valorecaudo']-$valorcuentabanco+$descuenindus;
 								if($diferenciatotal!=0)
 								{
 									$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
