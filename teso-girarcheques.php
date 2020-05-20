@@ -341,6 +341,7 @@
                                 <td style="width:16%">
                                 	<input type="hidden" name="cuentapagar" value="<?php echo $_POST[cuentapagar]?>" >
 									<input type="hidden" name="medioDePago" value="<?php echo $_POST[medioDePago]?>" > 
+									<input type="hidden" name="entidadAdministradora" id="entidadAdministradora" value="<?php echo $_POST[entidadAdministradora]?>" > 
                                     <input type="text" name="egreso" id="egreso" value="<?php echo $_POST[egreso]?>" onKeyUp="return tabular(event,this)" onBlur="buscarp(event)" style="width:56%" readonly >
                                     <input type="text" name="vigencia" value="<?php echo $_POST[vigencia]?>" onKeyUp="return tabular(event,this)" style="width:22%;" readonly>
                               	</td>
@@ -1085,38 +1086,56 @@
 									$totdes=$valorades-$valopb;
 									if($_POST[codingreso]!='')
 									{
-										$sqlri="Select * from tesoingresos_det where codigo='".$_POST[codingreso]."' and vigencia='$vigegreso'";
-										$resi=mysql_query($sqlri,$linkbd);
-										while($rowi=mysql_fetch_row($resi))
+										if($_POST[entidadAdministradora] == 'S')
 										{
-											//**** busqueda concepto contable*****
-											$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-											$re=mysql_query($sq,$linkbd);
-											while($ro=mysql_fetch_assoc($re))
+											//$sqlri="Select * from tesoingresos_det where codigo='".$_POST[codingreso]."' and vigencia='$vigegreso'";
+											$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
+											$resi=mysql_query($sqlri,$linkbd);
+											$rowi=mysql_fetch_row($resi);
+											if($totdes>0)
 											{
-												$_POST[fechacausa]=$ro["fechainicial"];
-											} 
-											$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-											$resc=mysql_query($sqlrc,$linkbd);	  
-											while($rowc=mysql_fetch_row($resc))
+												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$rowi[2]."','".$_POST[tercero]."' ,'$cc' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$totdes.",'1' ,'".$_POST[vigenciaop]."')";
+												//echo "5 $sqlr </br>";										
+												mysql_query($sqlr,$linkbd);
+											}
+											
+										}
+										else
+										{
+											$sqlri="Select * from tesoingresos_det where codigo='".$_POST[codingreso]."' and vigencia='$vigegreso'";
+											$resi=mysql_query($sqlri,$linkbd);
+											while($rowi=mysql_fetch_row($resi))
 											{
-												if($cc==$rowc[5])
+												//**** busqueda concepto contable*****
+												$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+												$re=mysql_query($sq,$linkbd);
+												while($ro=mysql_fetch_assoc($re))
 												{
-													if($rowc[3]=='N')
-													{				
-														if($rowc[6]=='S')
-														{
-															if($totdes>0)
+													$_POST[fechacausa]=$ro["fechainicial"];
+												} 
+												$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+												$resc=mysql_query($sqlrc,$linkbd);	  
+												while($rowc=mysql_fetch_row($resc))
+												{
+													if($cc==$rowc[5])
+													{
+														if($rowc[3]=='N')
+														{				
+															if($rowc[6]=='S')
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$rowc[4]."','".$_POST[tercero]."' ,'$cc' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$totdes.",'1' ,'".$_POST[vigenciaop]."')";
-																//echo "5 $sqlr </br>";										
-																mysql_query($sqlr,$linkbd);
-															}
-														}  
-													}			   
+																if($totdes>0)
+																{
+																	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','".$rowc[4]."','".$_POST[tercero]."' ,'$cc' , 'Pago Banco ".$ncppto."','$_POST[cheque]  $_POST[ntransfe]',0,".$totdes.",'1' ,'".$_POST[vigenciaop]."')";
+																	//echo "5 $sqlr </br>";										
+																	mysql_query($sqlr,$linkbd);
+																}
+															}  
+														}			   
+													}
 												}
 											}
 										}
+										
 									}
 									else
 									{

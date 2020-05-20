@@ -17,8 +17,12 @@
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc,objeto,nobjeto,nfoco)
+			function ponprefijo(pref,opc,objeto,nobjeto,nfoco,entidadAdm = '')
 			{ 
+				if(entidadAdm!='')
+				{
+					parent.document.getElementById('entidadAdministradora').value =entidadAdm ;
+				}
 				parent.document.getElementById(''+objeto).value =pref ;
             	parent.document.getElementById(''+nobjeto).value =opc ;
 				if (nfoco!=''){parent.document.getElementById(''+nfoco).focus() ;}
@@ -69,10 +73,12 @@
 					$crit1=" ";
 					$crit2=" ";
 					$union = " ";
+					$conEntidadAdminsitradora = 0;
 					if(isset($_GET['show'])){
 					      $crit1.="AND codigo NOT IN (01,02,03)";
 					  }
 					if(isset($_GET['medioDePago'])){
+						$conEntidadAdminsitradora = 1;
 						$crit1.=" AND tipoIngreso IN ('educacion','salud','SGR') ";
 						$union = "UNION SELECT * FROM tesomediodepago WHERE estado='S'";
 					}
@@ -80,13 +86,13 @@
 					{
 						$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";
 					}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 ";
+					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' $crit1 $union ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 $cond2 ";
+					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' $crit1 $union $cond2 ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
@@ -135,11 +141,23 @@
 						</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$entidadAdm = '';
 					while ($row =mysql_fetch_row($resp)) 
 					{
+						if($conEntidadAdminsitradora == 1)
+						{
+							if($row[3]=='S')
+							{
+								$entidadAdm = 'N';
+							}
+							else
+							{
+								$entidadAdm = 'S';
+							}
+						}
 						$ncc=$row[1];
 						echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$_POST[tobjeto]','$_POST[tnobjeto]', '$_POST[tnfoco]')\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc','$_POST[tobjeto]','$_POST[tnobjeto]', '$_POST[tnfoco]','$entidadAdm')\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td>$con</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>
