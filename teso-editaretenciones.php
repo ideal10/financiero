@@ -486,40 +486,32 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					<td></td>
 					<td></td>
 				</tr>
-				<?php 
-					//echo $_POST[tercero]."hola";
-					if($_POST[terceros]!='1')
-					{
-				?>
-					<tr>
-						<td style="width:15%;" class="saludo1">Concepto Contable SGR:</td>
-						<td style="width:25%;">
-							<select name="conceptosgr" id="conceptosgr" style="width:100%;">
-								<option value="-1">Seleccione ....</option>
-									<?php
-										$sqlr="Select * from conceptoscontables where modulo='4' and tipo='SR' order by codigo";
-										$resp = mysql_query($sqlr,$linkbd);
-										while ($row =mysql_fetch_row($resp)) 
+				<tr>
+					<td style="width:15%;" class="saludo1">Concepto Contable SGR:</td>
+					<td style="width:25%;">
+						<select name="conceptosgr" id="conceptosgr" style="width:100%;">
+							<option value="-1">Seleccione ....</option>
+								<?php
+									$sqlr="Select * from conceptoscontables where modulo='4' and tipo='SR' order by codigo";
+									$resp = mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($resp)) 
+									{
+										$i=$row[0];
+										echo "<option value=$row[0] ";
+										if($i==$_POST[conceptosgr])
 										{
-											$i=$row[0];
-											echo "<option value=$row[0] ";
-											if($i==$_POST[conceptosgr])
-											{
-												echo "SELECTED";
-												$_POST[nconceptosgr]=$row[0]." - ".$row[3]." - ".$row[1];
-											}
-											echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
-										}			
-									?>
-							</select>
-							<input id="nconceptosgr" name="nconceptosgr" type="hidden" value="<?php echo $_POST[nconceptosgr]?>" >
-						</td>
-						<td></td>
-						<td></td>
-					</tr>
-				<?php
-					}
-				?>	
+											echo "SELECTED";
+											$_POST[nconceptosgr]=$row[0]." - ".$row[3]." - ".$row[1];
+										}
+										echo " >".$row[0]." - ".$row[3]." - ".$row[1]."</option>";	  
+									}			
+								?>
+						</select>
+						<input id="nconceptosgr" name="nconceptosgr" type="hidden" value="<?php echo $_POST[nconceptosgr]?>" >
+					</td>
+					<td></td>
+					<td></td>
+				</tr>
 			 	<tr>
 			 		<td style="width:10%;" class="saludo1">Cuenta presupuestal: </td> 
 					<td style="width:50%;" colspan="3" valign="middle" >

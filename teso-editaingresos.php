@@ -219,13 +219,22 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				while ($row =mysql_fetch_row($resp)){	 
 					$_POST[codigo]=$row[0];
 				 	$_POST[nombre]=$row[1]; 	
-				 	$_POST[tipo]=$row[2];
-					$_POST[terceros]=$row[4];
-					if($_POST[terceros] != '1' && $_POST[terceros] != 'N' && $_POST[terceros] != 'D' && $_POST[terceros] != 'M')
-						$_POST[regalias] = $row[4];
+					 $_POST[tipo]=$row[2];
+					if($row[4]!='')
+					{
+						$_POST[terceros]="1";
+					}
+					
+					$_POST[destinoIng]=$row[4];
+					$_POST[regalias] = $row[5];
+					//if($_POST[terceros] != '1' && $_POST[terceros] != 'N' && $_POST[terceros] != 'D' && $_POST[terceros] != 'M')
+						
 				}	 
 			}
-
+			if($_POST[oculto]=="7" && $_POST[terceros]=="on")
+			{
+				$_POST[terceros]=1;
+			}
  			if(($_POST[oculto]!="2")&&($_POST[oculto]!="6")&&($_POST[oculto]!="7"))
  			{
 				unset($_POST[dcuentas]);
@@ -249,7 +258,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				}
 				
 				//$sqlr="select  distinct *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]'  group by tesoingresos_det.id_det ORDER BY  tesoingresos_det.id_det desc";
-				 $sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				 $sqlr="select tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto  from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
 				//echo $sqlr;
 				$cont=0;
 				//echo "v:".count($_POST[dcuentas]);
@@ -259,37 +268,37 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				 $sqlri="insert into tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  select distinct codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' from tesoingresos_det where tesoingresos_det.codigo='$_POST[codigo]' and vigencia=$vigusu-1 order by vigencia desc ";
 				//  echo $sqlri;
 				 mysql_query($sqlri,$linkbd);
-				 $sqlr="select *from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				 $sqlr="select tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto from tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo where   tesoingresos_det.modulo=4 and tesoingresos.codigo='$_POST[codigo]' and vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
 				 $resp = mysql_query($sqlr,$linkbd);
 				}
-
+				//echo $sqlr;
 				while ($row =mysql_fetch_row($resp)){	
 					/* $_POST[codigo]=$row[0];
 					$_POST[nombre]=$row[1]; 	
 					$_POST[tipo]=$row[2];
 					$_POST[terceros]=$row[4];*/
-					$sql="SELECT tipo FROM tesoingresos_tipo WHERE cod_ingreso='$row[0]' AND concepto='$row[7]' AND cuentapres='$row[11]' AND vigencia='$vigusu' ORDER BY cuentapres";
+					$sql="SELECT tipo FROM tesoingresos_tipo WHERE cod_ingreso='$row[1]' AND concepto='$row[4]' AND cuentapres='$row[2]' AND vigencia='$vigusu' ORDER BY cuentapres";
 					$res=mysql_query($sql,$linkbd);
 					$fila=mysql_fetch_row($res);
 					$_POST[tipos][]=$fila[0];
 					//echo $sql;
-					$sqlr1="Select * from conceptoscontables  where modulo='4' and tipo='C' and codigo ='$row[7]' ";
+					$sqlr1="Select * from conceptoscontables  where modulo='4' and tipo='C' and codigo ='$row[4]' ";
 					//echo $sqlr1;
 					$resp1 = mysql_query($sqlr1,$linkbd);
 					$row1 =mysql_fetch_row($resp1);
-					if ($row[2]=='C'){ 
-						$_POST[dcuentas][$cont]=$row[11];
-						$_POST[dncuentas][$cont]=buscacuentapres($row[11],1);
-						$_POST[dvalores][$cont]=$row[10];	
+					if ($row[0]=='C'){ 
+						$_POST[dcuentas][$cont]=$row[2];
+						$_POST[dncuentas][$cont]=buscacuentapres($row[2],1);
+						$_POST[dvalores][$cont]=$row[3];	
 						$_POST[dnconceptos][$cont]=$row1[0]." ".$row1[1];
 						$_POST[dconceptos][$cont]=$row1[0];
 					}
 			
-					if($row[2]=='S'){
-						$_POST[cuenta]=$row[11];
-						$_POST[ncuenta]=buscacuentapres($row[11],1);
-						$_POST[valor]=$row[10];			 
-						$_POST[concecont]=$row[7];
+					if($row[0]=='S'){
+						$_POST[cuenta]=$row[2];
+						$_POST[ncuenta]=buscacuentapres($row[2],1);
+						$_POST[valor]=$row[3];			 
+						$_POST[concecont]=$row[4];
 					}
 				$cont=$cont+1; 
 				}
@@ -332,13 +341,13 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				 ?>
  
 			    <table class="inicio" align="center" >
-			      	<tr >
+			      	<tr>
 			        	<td class="titulos" colspan="12">.: Editar Ingresos</td>
 			        	<td width="112" class="cerrar" >
 			        		<a href="teso-principal.php">Cerrar</a>
 			        	</td>
 			      	</tr>
-			      	<tr >
+			      	<tr>
 				  	<td width="" class="saludo1">Codigo:        </td>
 			        <td style="width:10%">
 				        <a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)">
@@ -352,15 +361,18 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
 			       	</td>
-			        <td width="" class="saludo1">Nombre Ingreso:        </td>
-			        <td width="">
-			        	<input name="nombre" type="text" value="<?php echo $_POST[nombre]?>" size="80" onKeyUp="return tabular(event,this)">        
+			        <td style="width:10%" class="saludo1">Nombre Ingreso:        </td>
+			        <td style="width:40%" colspan="5">
+			        	<input name="nombre" type="text" style="width:100%" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)">        
 			        </td>
 					<td class="saludo1">Precio Venta:</td>
 					<td>
 						<input id="precio" name="precio" type="text" value="<?php echo $_POST[precio]?>" onKeyUp="return tabular(event,this)" size="8" onKeyPress="javascript:return solonumeros(event)" >
 					</td>
-			        <td width="" class="saludo1">Tipo:        </td>
+			       
+			    </tr> 
+				<tr>
+				<td width="" class="saludo1">Tipo:</td>
 			        <td>
 			        	<select name="tipo" id="tipo" onChange="validar()" >
 							<option value="S" <?php if($_POST[tipo]=='S') echo "SELECTED"?>>Simple</option>
@@ -376,22 +388,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						</div>
 					</td>
 					<?php
-					if($_POST[terceros]=="")
-					{
-						?>
-						<td  style="width:10%;" class="saludo1">Tipo Ingreso:</td>
-						<td>
-							<select name="regalias" id="regalias" onChange="validar()">
-								<option value="normal" <?php if($_POST[regalias]=='normal') echo "SELECTED"?>>Normal</option>
-								<option value="sgr" <?php if($_POST[regalias]=='sgr') echo "SELECTED"?>>SGR</option>
-								<option value="sgp" <?php if($_POST[regalias]=='sgp') echo "SELECTED"?>>SGP</option>
-								<option value="salud" <?php if($_POST[regalias]=='salud') echo "SELECTED"?>>Salud ssf</option>
-								<option value="educacion" <?php if($_POST[regalias]=='educacion') echo "SELECTED"?>>Educacion ssf</option>
-							</select>
-						</td>
-						<?php 
-					}
-					else
+					if($_POST[terceros]!="")
 					{
 						?>
 						<td  style="width:10%;" class="saludo1">Destino:</td>
@@ -403,10 +400,20 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								<option value="M" <?php if($_POST[destinoIng]=='M') echo "SELECTED"?>>Municipal</option>            
 							</select>
 						</td>	
-						<?php
+						<?php 
 					}
 					?>
-			    </tr> 
+					<td  style="width:10%;" class="saludo1">Tipo Ingreso:</td>
+					<td>
+						<select name="regalias" id="regalias" onChange="validar()">
+							<option value="normal" <?php if($_POST[regalias]=='normal') echo "SELECTED"?>>Normal</option>
+							<option value="sgr" <?php if($_POST[regalias]=='sgr') echo "SELECTED"?>>SGR</option>
+							<option value="sgp" <?php if($_POST[regalias]=='sgp') echo "SELECTED"?>>SGP</option>
+							<option value="salud" <?php if($_POST[regalias]=='salud') echo "SELECTED"?>>Salud ssf</option>
+							<option value="educacion" <?php if($_POST[regalias]=='educacion') echo "SELECTED"?>>Educacion ssf</option>
+						</select>
+					</td>
+				</tr>
 			</table>
 	   	<?php
 		   	if($_POST[tipo]=='S') //***** SIMPLE
@@ -450,7 +457,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	  			<input type="hidden" value="" name="bc" id="bc">
 	  			<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input name="ncuenta" type="text" style="width:59%;" value="<?php echo $_POST[ncuenta]?>" readonly>
-			</td>           
+			</td>
 	  		<td></td>
 			<td></td>	
 	  		
@@ -692,15 +699,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						else
 							$dest=1;
 						if($_POST[terceros]!=''){
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$dest' where codigo = '$_POST[codigo]'";
+							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$dest',tipoIngreso='$_POST[regalias]' where codigo = '$_POST[codigo]'";
 						}
 						else
 						{
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='' where codigo = '$_POST[codigo]'";
-						}
-						if($_POST[regalias]!='normal' && $_POST[terceros]=='')
-						{
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$_POST[regalias]' where codigo = '$_POST[codigo]'";
+							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='',tipoIngreso='$_POST[regalias]' where codigo = '$_POST[codigo]'";
 						}
 						
 					 	//echo "sqlr:".$sqlr;
@@ -753,7 +756,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								}
  		 						else
   								{
- 			 						//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Detalle del Ingreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
+ 			 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Detalle del Ingreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 									//****
 	  	 						}
   							}

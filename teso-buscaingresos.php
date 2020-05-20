@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -327,19 +327,19 @@
 	                                <td style='text-align:center;$fondo'>
 	                                	$change
 									</td>";
-									if($row[4]=='salud')
+									if($row[5]=='salud')
 									{
 										$tipoIngreso = 'SALUD';
 									}
-									elseif ($row[4]=='sgr') 
+									elseif ($row[5]=='sgr') 
 									{
 										$tipoIngreso = 'SGR';
 									}
-									elseif ($row[4]=='sgp') 
+									elseif ($row[5]=='sgp') 
 									{
 										$tipoIngreso = 'SGP';
 									}
-									elseif ($row[4]=='educacion') 
+									elseif ($row[5]=='educacion') 
 									{
 										$tipoIngreso = 'EDUCACION';
 									}

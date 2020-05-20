@@ -68,20 +68,25 @@
 				<?php
 					$crit1=" ";
 					$crit2=" ";
+					$union = " ";
 					if(isset($_GET['show'])){
 					      $crit1.="AND codigo NOT IN (01,02,03)";
 					  }
 					if(isset($_GET['medioDePago'])){
-						$crit1.=" AND terceros IN ('educacion','salud','SGR') ";
+						$crit1.=" AND tipoIngreso IN ('educacion','salud','SGR') ";
+						$union = "UNION SELECT * FROM tesomediodepago WHERE estado='S'";
 					}
-					if ($_POST[nombre]!=""){$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1";
+					if ($_POST[nombre]!="")
+					{
+						$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";
+					}
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 ORDER BY codigo $cond2";
+					$sqlr="SELECT * FROM tesoingresos WHERE estado='S' $crit1 $cond2 ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))

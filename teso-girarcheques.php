@@ -367,7 +367,7 @@
 										$_POST[tipop]='';
 										//echo "<td style='width:2.8cm;'></td><td style='width:14%'></td>";
 										?>
-										<td class="saludo1" style="width:10%;">Ingreso:</td>
+										<td class="saludo1" style="width:10%;">Medio de pago:</td>
 										<td style="width:5%;">
 											<input type="text" id="codingreso" name="codingreso" value="<?php echo $_POST[codingreso]?>"  onKeyUp="return tabular(event,this)" onBlur="buscaing(event)" style="width:80%;" readonly>&nbsp;<a onClick="despliegamodal2('visible','5');" title="Listado de Ingresos"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a>
 											<input type="hidden" value="0" name="bin">
@@ -888,40 +888,85 @@
 											$valordes=0;
 											while($rowdes=mysql_fetch_assoc($resdes))
 											{
+												$valordes=0;
+												$val2=0;
+												$val2=$rowdes['porcentaje'];
+												if($_POST[iva]>0 && $rowdes['terceros']==1)
+												{
+													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);
+												}
+												else
+												{
+													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);
+												}	
+												$valopb+=$valordes;
+
 												$codigoRetencion=0;
 												$rest=0;
-												$val2=0;
+												
 												$codigoCausa=0;
-												if ($_POST[medioDePago]!='1' && ($rowdes['terceros']!='1' || $rowdes['tipo']=='C'))
+												if ($_POST[medioDePago]!='1')
 												{
-													$codigoRetencion = $rowdes['conceptosgr'];
-													$codigoCausa = $rowdes['conceptocausa'];
-													if($codigoCausa == '-1' )
+													//concepto contable //********************************************* */
+													$rest=substr($rowdes['tipoconce'],0,2);
+													$sq="select fechainicial from conceptoscontables_det where codigo='".$rowdes['conceptocausa']."' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+													$re=mysql_query($sq,$linkbd);
+													while($ro=mysql_fetch_assoc($re))
 													{
-														if($codigoRetencion == "-1")
-														{
-															$rest=substr($rowdes['tipoconce'],-2);
-															$codigoRetencion = $rowdes['conceptoingreso'];
-															$val2=$rowdes['porcentaje'];
-															//echo "$rest - $val2 <br>";
-														}
-														else
-														{
-															$rest='SR';
-															$codigoRetencion = $rowdes['conceptosgr'];
-															$val2=$rowdes['porcentaje'];
-														}
+														$_POST[fechacausa]=$ro["fechainicial"];
 													}
-													elseif($rowdes['tipo'] == 'S')
+													$sqlr="select * from conceptoscontables_det where codigo='".$rowdes['conceptocausa']."' and modulo='".$rowdes['modulo']."' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";	
+													//echo $sqlr." hoal <br>";
+													$rst=mysql_query($sqlr,$linkbd);
+													$row1=mysql_fetch_assoc($rst);
+													if($row1['cuenta']!='' && $valordes>0)
 													{
-														$codigoRetencion = $rowdes['conceptoingreso'];
-														$rest=substr($rowdes['tipoconce'],-2);
-														$val2=$rowdes['porcentaje'];
+														//echo "Hola 5  ";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$rw['cc']."' , 'Descuento ".$gdndescuentos[$x]."','',".$valordes.",0,'1' ,'".$vigegreso."')";
+														mysql_query($sqlr,$linkbd);
 													}
-													else
+
+													//concepto contable //********************************************* */
+													$rest=substr($rowdes['tipoconce'],-2);
+													$sq="select fechainicial from conceptoscontables_det where codigo='".$rowdes['conceptoingreso']."' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+													$re=mysql_query($sq,$linkbd);
+													while($ro=mysql_fetch_assoc($re))
 													{
-														continue;
+														$_POST[fechacausa]=$ro["fechainicial"];
 													}
+													$sqlr="select * from conceptoscontables_det where codigo='".$rowdes['conceptoingreso']."' and modulo='".$rowdes['modulo']."' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";	
+													//echo $sqlr." hoal <br>";
+													$rst=mysql_query($sqlr,$linkbd);
+													$row1=mysql_fetch_assoc($rst);
+													if($row1['cuenta']!='' && $valordes>0)
+													{
+														//echo "Hola 5  ";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$rw['cc']."' , 'Descuento ".$gdndescuentos[$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+														mysql_query($sqlr,$linkbd);
+													}
+
+													//concepto contable //********************************************* */
+													$rest="SR";
+													$sq="select fechainicial from conceptoscontables_det where codigo='".$rowdes['conceptosgr']."' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+													$re=mysql_query($sq,$linkbd);
+													while($ro=mysql_fetch_assoc($re))
+													{
+														$_POST[fechacausa]=$ro["fechainicial"];
+													}
+													$sqlr="select * from conceptoscontables_det where codigo='".$rowdes['conceptosgr']."' and modulo='".$rowdes['modulo']."' and cc='".$rw['cc']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";	
+													//echo $sqlr." hoal <br>";
+													$rst=mysql_query($sqlr,$linkbd);
+													$row1=mysql_fetch_assoc($rst);
+													if($row1['cuenta']!='' && $valordes>0)
+													{
+														//echo "Hola 5  ";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$rw['cc']."' , 'Descuento ".$gdndescuentos[$x]."','',0,".$valordes.",'1' ,'".$vigegreso."')";
+														mysql_query($sqlr,$linkbd);
+													}
+
+													
+
+													continue;
 												}
 												else
 												{
@@ -933,16 +978,7 @@
 														$val2=$rowdes['porcentaje'];
 													}
 												}
-												$valordes=0;
-												if($_POST[iva]>0 && $rowdes['terceros']==1)
-												{
-													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);
-												}
-												else
-												{
-													$valordes=round(($rw['base']*$rowdes['retencion']/100)*($val2/100),0);
-												}	
-												$valopb+=$valordes;
+												
 												
 												$sq="select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='".$rowdes['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 												$re=mysql_query($sq,$linkbd);
@@ -1028,7 +1064,6 @@
 											$resc = mysql_query($sqlr,$linkbd);
 											while($rowc=mysql_fetch_row($resc))
 											{
-												
 												$valneto=$row2[4];
 												if($opcion=="1"){
 													$valneto-=generaRetenciones($_POST[orden],$row2[4]);

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -166,10 +166,13 @@
 		$_POST[valortraslados]=0;		 		  			 
 		$_POST[valor]=0;	
 		$_POST[precio]=0;	
-		$sqlr="SELECT codigo FROM tesoingresos WHERE codigo NOT REGEXP  '^[a-z]' ORDER BY codigo DESC LIMIT 0,1";
+		$sqlr="SELECT codigo FROM tesoingresos WHERE codigo NOT REGEXP  '^[a-z]' ORDER BY codigo DESC";
 		$res=mysql_query($sqlr,$linkbd);
-		$row=mysql_fetch_row($res);
-		$_POST[codigo]=$row[0]+1;
+		while($row=mysql_fetch_row($res))
+		{
+			$numIngreso[]=$row[0];
+		}
+		$_POST[codigo]=max($numIngreso)+1;
 		if(strlen($_POST[codigo])==1)
 		{
 		   $_POST[codigo]='0'.$_POST[codigo];
@@ -475,9 +478,9 @@
 				 //echo "sqlr:".$sqlr;
 				  	if (!mysql_query($sqlr,$linkbd))
 					{
-					 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+					 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 						//	 $e =mysql_error($respquery);
-					 	echo "Ocurrió el siguiente problema:<br>";
+					 	echo "Ocurriï¿½ el siguiente problema:<br>";
 				  	 	//echo htmlentities($e['message']);
 				  	 	echo "<pre>";
 				     	///echo htmlentities($e['sqltext']);
@@ -501,9 +504,9 @@
 					 		//echo "sqlr:".$sqlr;
 					  		if (!mysql_query($sqlr,$linkbd))
 					  		{
-								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 								//	 $e =mysql_error($respquery);
-								echo "Ocurrió el siguiente problema:<br>";
+								echo "Ocurriï¿½ el siguiente problema:<br>";
 							  	 //echo htmlentities($e['message']);
 							  	echo "<pre>";
 							     ///echo htmlentities($e['sqltext']);
@@ -527,9 +530,9 @@
 					 			//echo "sqlr:".$sqlr;
 					  			if (!mysql_query($sqlr,$linkbd))
 					  			{
-									echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+									echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 									//	 $e =mysql_error($respquery);
-	 								echo "Ocurrió el siguiente problema:<br>";
+	 								echo "Ocurriï¿½ el siguiente problema:<br>";
   	 								//echo htmlentities($e['message']);
   	 								echo "<pre>";
      								///echo htmlentities($e['sqltext']);

@@ -418,7 +418,7 @@
 						$sqlr="select max(numerotipo) from comprobante_cab where tipo_comp='28' ";
 						$res=mysql_query($sqlr,$linkbd);
 						while($r=mysql_fetch_row($res)){$consec=$r[0];}
-	 					$consec+=1;
+	 					$consec=$_POST[idcomp];
 						//***cabecera comprobante
 						if($_POST[causacion]=='2'){$_POST[concepto]="ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$_POST[concepto];}
 				 		$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,28,'$fechaf','".strtoupper($_POST[concepto])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
@@ -462,7 +462,7 @@
 													$valordeb=0;
 			   									}
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('28 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
-												mysql_query($sqlr,$linkbd);			   
+												mysql_query($sqlr,$linkbd);
 			  								}			   
 										}
 		 							}
@@ -482,7 +482,9 @@
 	 							$e =mysql_error(mysql_query($sqlr,$linkbd));
                         		echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n: $e');</script>";
 							}
-  							else{echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo con Exito');</script>";}
+  							else{
+								  echo"<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo con Exito');</script>";
+								}
 						}	 
 	  				}
 	   				else {echo"<script>despliegamodalm('visible','2','Ya Existe un Recibo con este numero');</script>";}
