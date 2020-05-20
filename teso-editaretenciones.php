@@ -876,7 +876,7 @@ if($_POST[oculto]=='2')
 		$sumaTotal='100';
 		$sumaT='100';
 	}
-	if ($sumaTotal=='100' and $sumaT=='100')
+	if ($sumaTotal=='100')
 	{
 		$linkbd=conectar_bd();
 		if ($_POST[nombre]!="")
