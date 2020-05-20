@@ -1797,36 +1797,36 @@
 									$cajas="";
 									$cbancos=$_POST[banco];
 								}
-		 						//******parte para el recaudo del cobro por recibo de caja
-		 						for($x=0;$x<count($_POST[dcoding]);$x++)
-		 						{
+								//******parte para el recaudo del cobro por recibo de caja
+								for($x=0;$x<count($_POST[dcoding]);$x++)
+								{
 									if($_POST[dcoding][$x]==$_POST[cobrorecibo])
-		 							{
-		 								//***** BUSQUEDA INGRESO ********
+									{
+										//***** BUSQUEDA INGRESO ********
 										$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia='$vigusu'";
-	 									$resi=mysql_query($sqlri,$linkbd);
+										$resi=mysql_query($sqlri,$linkbd);
 										while($rowi=mysql_fetch_row($resi))
-		 								{
-	    									//**** busqueda cuenta presupuestal*****
+										{
+											//**** busqueda cuenta presupuestal*****
 											//busqueda concepto contable
 											$sqlrc="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial<='$fechaf')";
-	 	 									$resc=mysql_query($sqlrc,$linkbd);	  
+											$resc=mysql_query($sqlrc,$linkbd);
 											while($rowc=mysql_fetch_row($resc))
-		 									{
-			  									$porce=$rowi[5];
+											{
+												$porce=$rowi[5];
 												if($rowc[7]=='S')
-			 									{				 
+												{
 													$valorcred=$_POST[dvalores][$x]*($porce/100);
 													$valordeb=0;
 													if($rowc[3]=='N')
-			    									{
-			   											//*****inserta del concepto contable  
-			   											//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
-			 											$sqlrpto="SELECT * FROM pptocuentas WHERE estado='S' AND cuenta='$rowi[6]' AND vigencia = '$vigusu'";
-		 												$respto=mysql_query($sqlrpto,$linkbd);	  
+													{
+														//*****inserta del concepto contable  
+														//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
+														$sqlrpto="SELECT * FROM pptocuentas WHERE estado='S' AND cuenta='$rowi[6]' AND vigencia = '$vigusu'";
+														$respto=mysql_query($sqlrpto,$linkbd);	  
 														$rowpto=mysql_fetch_row($respto);
 														$vi=$_POST[dvalores][$x]*($porce/100);
-			  											//****creacion documento presupuesto ingresos
+														//****creacion documento presupuesto ingresos
 														//************ FIN MODIFICACION PPTAL
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','','$valordeb','$valorcred','1','$_POST[vigencia]')";
 														mysql_query($sqlr,$linkbd);
@@ -1919,7 +1919,7 @@
 											{$descuenbombe=$row[3]*($row[13]/100);}
 											else{$descuenbombe=0;}
 										}
-									}
+									}echo "$industria+$indinteres+$sanciones-$descuenindus";
 									$totalica01=$industria+$indinteres+$sanciones-$descuenindus;
 									$totalica=$industria+$indinteres+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor;
 									$totalbombe=$bomberil-$descuenbombe+$interesesbom;
@@ -1931,83 +1931,88 @@
 										$totalavisos=$totalavisos/$ncuotas;
 									}
 									$valorcred=$valordeb=$saldo01=$auxreten=$auxsaldoafavor=$auxantivigant=0;
+									$numcc='';
 									$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$_POST[dcoding][$x]."' AND vigencia='$vigusu' ORDER BY concepto ASC";
 									$res=mysql_query($sqlri,$linkbd);
 									while($row=mysql_fetch_row($res))
 									{
 										switch($row[2])
-										{
+										{ 
 											case '04': //*****industria
 											{
-												$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
-												$res2=mysql_query($sqlr2,$linkbd);
-												while($row2=mysql_fetch_row($res2))
+												if($totalica01>0)
 												{
-													$numcc=$row2[5];
-													if($row2[3]=='N')
+													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
+													$res2=mysql_query($sqlr2,$linkbd);
+													while($row2=mysql_fetch_row($res2))
 													{
-														if($row2[6]=='S')
-														{	
-															$valorcred=$totalica01;$cuentaica=$row2[4];
-															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
+														if($numcc==''){$numcc=$row2[5];}
+														$valorcred=$totalica01;
+														$cuentaica=$row2[4];
+														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
+														mysql_query($sqlr,$linkbd);
+														if($_POST['cuentabanco']==$row2[4])
+														{
+															$valorcuentabanco=$valorcuentabanco+(0-$valorcred);
+														}
+														//********** CAJA O BANCO
+														$auxica=$totalica01;
+														if($retenciones>0)//si hay retencion 
+														{
+															$cuentacbr=buscanumcuenta('P11',$fechaf);
+															$auxica=$auxica-$retenciones;
+															if($auxica>=0){$valordeb=$retenciones;$auxreten=0;}
+															else{$valordeb=$retenciones+$auxica;$auxreten=abs($auxica);}
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Retención Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
 															mysql_query($sqlr,$linkbd);
-															if($_POST['cuentabanco']==$row2[4])
+															if($_POST['cuentabanco']==$cuentacbr)
 															{
-																$valorcuentabanco=$valorcuentabanco+(0-$valorcred);
-															}
-															//********** CAJA O BANCO
-															$auxica=$totalica01;
-															if($retenciones>0)//si hay retencion 
-															{
-																$cuentacbr=buscanumcuenta('P11',$fechaf);
-																$auxica=$auxica-$retenciones;
-																if($auxica>=0){$valordeb=$retenciones;$auxreten=0;}
-																else{$valordeb=$retenciones+$auxica;$auxreten=abs($auxica);}
-																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Retenciï¿½n Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-																mysql_query($sqlr,$linkbd);
-																if($_POST['cuentabanco']==$cuentacbr)
-																{
-																	$valorcuentabanco=$valorcuentabanco+($valordeb-0);
-																}
-															}
-															if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
-															{
-																$cuentacbr=buscanumcuenta('P13',$fechaf);
-																$auxica=$auxica-$saldoafavor;
-																if($auxica>=0){$valordeb=$saldoafavor;$auxsaldoafavor=0;}
-																else{$valordeb=$saldoafavor+$auxica;$auxsaldoafavor=abs($auxica);}
-																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-																mysql_query($sqlr,$linkbd);
-																if($_POST['cuentabanco']==$cuentacbr)
-																{
-																	$valorcuentabanco=$valorcuentabanco+($valordeb-0);
-																}
-															}
-															if($antivigant>0 && $auxica>0)//si hay saldo vigencia Anterior
-															{
-																$cuentacbr=buscanumcuenta('P13',$fechaf);
-																$auxica=$auxica-$antivigant;
-																if($auxica>=0){$valordeb=$antivigant;$auxantivigant=0;}
-																else{$valordeb=$antivigant+$auxica;$auxantivigant=abs($auxica);}
-																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-																mysql_query($sqlr,$linkbd);
-																if($_POST['cuentabanco']==$cuentacbr)
-																{
-																	$valorcuentabanco=$valorcuentabanco+($valordeb-0);
-																}
-															}
-															if($auxica>0)//si queda saldo ICA lo toma del banco
-															{
-																$valordeb=$auxica;
-																$cuentacbr=$cuentacb;
-																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-																mysql_query($sqlr,$linkbd);
-																if($_POST['cuentabanco']==$cuentacbr)
-																{
-																	$valorcuentabanco=$valorcuentabanco+($valordeb-0);
-																}
+																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
 															}
 														}
+														if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
+														{
+															$cuentacbr=buscanumcuenta('P13',$fechaf);
+															$auxica=$auxica-$saldoafavor;
+															if($auxica>=0){$valordeb=$saldoafavor;$auxsaldoafavor=0;}
+															else{$valordeb=$saldoafavor+$auxica;$auxsaldoafavor=abs($auxica);}
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+															mysql_query($sqlr,$linkbd);
+															if($_POST['cuentabanco']==$cuentacbr)
+															{
+																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
+															}
+														}
+														if($antivigant>0 && $auxica>0)//si hay saldo vigencia Anterior
+														{
+															$cuentacbr=buscanumcuenta('P13',$fechaf);
+															$auxica=$auxica-$antivigant;
+															if($auxica>=0){$valordeb=$antivigant;$auxantivigant=0;}
+															else{$valordeb=$antivigant+$auxica;$auxantivigant=abs($auxica);}
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+															mysql_query($sqlr,$linkbd);
+															if($_POST['cuentabanco']==$cuentacbr)
+															{
+																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
+															}
+														}
+														if($auxica>0)//si queda saldo ICA lo toma del banco
+														{
+															$valordeb=$auxica;
+															$cuentacbr=$cuentacb;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+															mysql_query($sqlr,$linkbd);
+															if($_POST['cuentabanco']==$cuentacbr)
+															{
+																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
+															}
+														}
+													}
+													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND credito='S' AND fechainicial<='$fechaf')";
+													$res2=mysql_query($sqlr2,$linkbd);
+													while($row2=mysql_fetch_row($res2))
+													{
+														
 													}
 												}
 											}break;
@@ -2019,13 +2024,14 @@
 													$res2=mysql_query($sqlr2,$linkbd);
 													while($row2=mysql_fetch_row($res2))
 													{
+														if($numcc==''){$numcc=$row2[5];}
 														if($row2[3]=='N')
 														{
 															if($row2[6]=='S')
-															{				 
+															{
 																$valordeb=0;
 																$valorcred=$totalavisos;
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[ageliquida]','','0', '$valorcred','1', '$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','".$_POST['tercero']."','$row2[5]','Avisos y Tableros ".$_POST['ageliquida']."','','0', '$valorcred','1', '".$_POST['vigencia']."')";
 																mysql_query($sqlr,$linkbd);
 																if($_POST['cuentabanco']==$row2[4])
 																{
@@ -2094,7 +2100,7 @@
 														}
 													}
 												}
-											}break;	
+											}break;
 											case '06': //*********bomberil ********
 											{
 												if($bomberil>0)
@@ -2103,6 +2109,7 @@
 													$res2=mysql_query($sqlr2,$linkbd);
 													while($row2=mysql_fetch_row($res2))
 													{
+														if($numcc==''){$numcc=$row2[5];}
 														if($row2[3]=='N')
 														{
 															if($row2[6]=='S')
@@ -2254,6 +2261,7 @@
 													}
 												}
 											}break;
+											
 										}
 									}
 								}
