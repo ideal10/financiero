@@ -1665,6 +1665,18 @@ function buscaingreso($cuenta)
 	return $nombre;
 }
 //***
+//*****busca ingreso tesoreria
+function buscaEntidadAdministradora($id)
+{
+	$linkbd=conectar_v7();
+	$co=0;
+	$sqlr="SELECT * FROM tesomediodepago WHERE id='$id'";
+	$res=mysqli_query($linkbd,$sqlr);
+	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
+	if ($co>0){$nombre=$valor2;}
+	else {$nombre="";}
+	return $nombre;
+}
 function buscaingresoconpes($cuenta)
 {
 	$datin=datosiniciales();
