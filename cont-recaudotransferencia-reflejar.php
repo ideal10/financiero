@@ -174,7 +174,10 @@
 						$_POST[totalc]=$total;
 						$_POST[dvalores][$cont]=$row[16];
 						$_POST[estadoc]=$row[10];
-						$_POST[medioDePagosgr]=$row[12];
+						if($_POST[oculto]!='2')
+						{
+							$_POST[medioDePagosgr]=$row[12];
+						}
 						$cont=$cont+1;		
 					}
 					$sqlr="select distinct *from tesorecaudotransferencialiquidar where tesorecaudotransferencialiquidar.id_recaudo = $_POST[liquidacion]";	
@@ -304,7 +307,7 @@
 						</td>
 						<td style="width:8%;" class="saludo1">Medio de Pago:</td>
 							<td style="width:10%;">
-								<select name="medioDePagosgr" id="medioDePagosgr" style="width:100%;" disabled>
+								<select name="medioDePagosgr" id="medioDePagosgr" style="width:100%;">
 									<option value="">No contabiliza </option>
 									<?php
 										$linkbd=conectar_bd();
