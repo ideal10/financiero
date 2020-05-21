@@ -311,7 +311,7 @@
 									<option value="">No contabiliza </option>
 									<?php
 										$linkbd=conectar_bd();
-										$sqlr="select *from tesomediodepago where estado='S' and id='$_POST[medioDePagosgr]'";
+										$sqlr="select *from tesomediodepago where estado='S'";
 										$res=mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($res)) 
 										{
@@ -442,6 +442,9 @@
 				}
 				elseif($_POST[medioDePagosgr]!='')
 				{
+					$sqlr = "UPDATE tesorecaudotransferencia SET mediopago='$_POST[medioDePagosgr]' WHERE id_recaudo=$_POST[idcomp]";
+					mysql_query($sqlr,$linkbd);
+
 					for($x=0;$x<count($_POST[dcoding]);$x++)
 					{
 						//***** BUSQUEDA INGRESO ********
@@ -492,7 +495,11 @@
 						}
 					}
 				}
-
+				else
+				{
+					$sqlr = "UPDATE tesorecaudotransferencia SET mediopago='' WHERE id_recaudo=$_POST[idcomp]";
+					mysql_query($sqlr,$linkbd);
+				}
 				//************ insercion de cabecera recaudos ************
 	//************** insercion de consignaciones **************
 	echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha reflejado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
