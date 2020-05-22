@@ -892,6 +892,7 @@ function generaReporteSinPagos($codcatastral,$vigusu1)
 					$fechaini=mktime(0,0,0,1,1,$r[0]);
 					$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 					$difecha=$fechafin-$fechaini;
+					$vigenciacobro=$fecha[3];
 					$diasd=$difecha/(24*60*60);
 					$diasd=floor($diasd);
 					$totalintereses=0;
