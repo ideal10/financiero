@@ -191,7 +191,7 @@ if($_POST[oculto]=="")
 	  <td colspan="1"><select name="ingreso" id="ingreso" >
 				  <option value="-1">Seleccione ....</option>
 					<?php
-					 $sqlr="Select * from tesoingresos  where estado='S' and terceros='sgp' order by codigo";
+					 $sqlr="Select * from tesoingresos  where estado='S' and tipoIngreso='sgp' order by codigo";
 		 		$resp = mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($resp)) 
 				{
