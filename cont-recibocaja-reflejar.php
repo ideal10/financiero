@@ -1941,7 +1941,7 @@
 										{ 
 											case '04': //*****industria
 											{
-												if($totalica01>0)
+												if(($totalica01-$retenciones)>0)
 												{
 													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 													$res2=mysql_query($sqlr2,$linkbd);
