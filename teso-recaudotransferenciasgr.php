@@ -459,7 +459,7 @@ session_start();
 									<td>
 										<input type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" name="agregadet"/>
 									</td>
-									<td width="15%" class="saludo1">Retencones Propias:</td>
+									<td width="15%" class="saludo1">Retenciones Propias:</td>
 									<td> 
 										<div class="c1">
 											<input type="checkbox" id="retencionesPropias" name="retencionesPropias"  onChange="validafinalizar(this)" <?php if($_POST[retencionesPropias]!=""){echo "checked"; } ?> />
