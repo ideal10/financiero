@@ -238,7 +238,7 @@
 							//***************************************************************************************
 							//$sqlr="select T2.codigocatastral,T2.avaluo,T1.direccion,T1.documento,T1.tipopredio,T1.estratos from tesopredios as T1, tesoprediosavaluos as T2 where  NOT EXIST (SELECT * FROM comprobante_det as T3 WHERE T3.detalle like  '%T2.codigocatastral %') ";
 
-						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos,h.idpredial FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' and h.estado='P' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
+						$sqlr=	"SELECT f.codigocatastral,f.avaluo,g.direccion,g.documento,g.tipopredio,f.estratos FROM tesoprediosavaluos as f,tesopredios as g, tesoliquidapredial as h WHERE f.vigencia=$_POST[vigencias] AND f.codigocatastral=g.cedulacatastral AND h.fecha between '$_POST[fecha]' and '$_POST[fechaf]' AND h.codigocatastral=f.codigocatastral group by f.codigocatastral";
 							$res=mysql_query($sqlr,$linkbd);
 							$np=0;
 							$tpredial=0;
@@ -253,20 +253,17 @@
 									$row2=mysql_fetch_row($res2);
 									$base=$row[1];
 									$predial=$base*($row2[0]/1000);
-									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia='".$_POST[vigencias]."' and concepto='03' order by concepto";
+									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
 									//echo $sqlr2;
 									$res3=mysql_query($sqlr2,$linkbd);
 									$r3=mysql_fetch_row($res3);
 									$bomberil=ceil($predial*($r3[5]/100));
-									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia='".$_POST[vigencias]."' and concepto='02' order by concepto";
+									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by concepto";
 									//echo $sqlr2;
 									$res3=mysql_query($sqlr2,$linkbd);
 									$r3=mysql_fetch_row($res3);
 									$ambiental=ceil($predial*($r3[5]/100));
-									$sqlr3 = "SELECT id_recibos FROM tesoreciboscaja WHERE id_recaudo='$row[6]' AND tipo='1' AND estado='S' AND teso-recaudotransferencialiquidar.phpfecha between '$_POST[fecha]' and '$_POST[fechaf]'";
-									$res4=mysql_query($sqlr3,$linkbd);
-									$r4=mysql_fetch_row($res4);
-									if($predial>0 && $bomberil>0 && $ambiental>0 && $r4[0]!='')
+									if($predial>0 && $bomberil>0 && $ambiental>0)
 									{
 										echo "<tr class='saludo3'>
 														<td>$row[0]</td>
