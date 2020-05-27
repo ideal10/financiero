@@ -1933,6 +1933,7 @@
 									}
 									$valorcred=$valordeb=$saldo01=$auxreten=$auxsaldoafavor=$auxantivigant=0;
 									$numcc='';
+									$restem1=$restem2=$restem3=0;
 									$sqlri="SELECT * FROM tesoingresos_det WHERE codigo='".$_POST[dcoding][$x]."' AND vigencia='$vigusu' ORDER BY concepto ASC";
 									$res=mysql_query($sqlri,$linkbd);
 									while($row=mysql_fetch_row($res))
@@ -1941,7 +1942,8 @@
 										{ 
 											case '04': //*****industria
 											{
-												if(($totalica01-$retenciones)>0)
+												$restem1=$totalica01-$retenciones;
+												if($restem1>0)
 												{
 													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 													$res2=mysql_query($sqlr2,$linkbd);
@@ -2020,7 +2022,13 @@
 											}break;
 											case '05'://************avisos
 											{
-												if($avisos>0)
+												if($restem1<0)
+												{
+													$restem2=$totalavisos+$restem1;
+													if($restem2>0){$avisosaux=$restem2;}
+													else{$avisosaux=0;}echo $avisosaux;
+												}
+												if($avisosaux>0)
 												{
 													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 													$res2=mysql_query($sqlr2,$linkbd);
@@ -2032,7 +2040,7 @@
 															if($row2[6]=='S')
 															{
 																$valordeb=0;
-																$valorcred=$totalavisos;
+																$valorcred=$avisosaux;
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','".$_POST['tercero']."','$row2[5]','Avisos y Tableros ".$_POST['ageliquida']."','','0', '$valorcred','1', '".$_POST['vigencia']."')";
 																mysql_query($sqlr,$linkbd);
 																if($_POST['cuentabanco']==$row2[4])
@@ -2040,7 +2048,7 @@
 																	$valorcuentabanco=$valorcuentabanco+(0-$valorcred);
 																}
 																//********** CAJA O BANCO
-																$auxavisos=$totalavisos;
+																$auxavisos=$avisosaux;
 																if($retenciones>0 && $auxreten>0)//si hay retencion 
 																{
 																	$reteavi=$auxreten;

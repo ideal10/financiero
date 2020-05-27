@@ -529,17 +529,19 @@
 							}
 							else
 							{
-								$totalica=0;
+								//$totalica=0;
 								if($totalavisos>0)
 								{
-									$restem2=$totalavisos+$totalica-$_POST['retenciones'];
+									//$restem2=$totalavisos+$totalica-$_POST['retenciones'];
+									$restem2=$totalavisos-$restem1;
 									if($restem2>0){$totalavisos=$restem2;}
 									else
 									{
 										$totalavisos=0;
 										if($totalbombe>0)
 										{
-											$restem3=$totalbombe+$totalavisos+$totalica-$_POST['retenciones'];
+											//$restem3=$totalbombe+$totalavisos+$totalica-$_POST['retenciones'];
+											$restem3=$totalbombe-$restem2;
 											if($restem3>0){$totalbombe=$restem3;}
 											else{$totalbombe=0;}
 										}
