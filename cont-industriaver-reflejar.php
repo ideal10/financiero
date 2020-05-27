@@ -516,33 +516,45 @@
 						}
 						else
 						{
-							$sumtop=$_POST['industria']+$_POST['avisos']+$_POST['bomberil']-$_POST['descuenindus']-$_POST['descuenaviso']-$_POST['descuenbombe']-$_POST['antivigant']-$_POST['retenciones']+$_POST['sanciones'];
+							$sumtop= $_POST['industria']+$_POST['avisos']+$_POST['bomberil']-$_POST['descuenindus']- $_POST['descuenaviso']- $_POST['descuenbombe']-$_POST['antivigant']-$_POST['retenciones']+ $_POST['sanciones'];
 							$totalica=$_POST['industria']+$_POST['antivigact']-$_POST['descuenindus'];
 							$totalbombe=$_POST['bomberil']-$_POST['descuenbombe'];
 							$totalavisos=$_POST['avisos']-$_POST['descuenaviso'];
+							$totalretencionica=$totalretencionavisos=$totalretencionbomberil=0;
 							$restem1=$totalica-$_POST['retenciones'];
 							//echo "$sumtop=".$_POST['industria']."+".$_POST['avisos']."+".$_POST['bomberil']."-".$_POST['descuenindus']."-".$_POST['descuenaviso']."-".$_POST['descuenbombe']."-".$_POST['antivigant']."-".$_POST['retenciones']."+".$_POST['sanciones'].";";
 							//echo "$sumtop $totalica $totalbombe $totalavisos $restem1";
 							if ($restem1>=0)
 							{
 								//$totalica=$restem1;
+								$totalretencionica=$_POST['retenciones'];
 							}
 							else
 							{
 								//$totalica=0;
+								$totalretencionica=$totalica;
 								if($totalavisos>0)
 								{
 									//$restem2=$totalavisos+$totalica-$_POST['retenciones'];
-									$restem2=$totalavisos-$restem1;
-									if($restem2>0){$totalavisos=$restem2;}
+									$restem2=$totalavisos+$restem1;
+									if($restem2>=0)
+									{
+										$totalavisos=$restem2;
+										$totalretencionavisos=$_POST['retenciones']-$totalica;
+									}
 									else
 									{
-										$totalavisos=0;
+										//$totalavisos=0;
+										$totalretencionavisos=$totalica+$totalavisos;
 										if($totalbombe>0)
 										{
 											//$restem3=$totalbombe+$totalavisos+$totalica-$_POST['retenciones'];
-											$restem3=$totalbombe-$restem2;
-											if($restem3>0){$totalbombe=$restem3;}
+											$restem3=$totalbombe+$restem2;
+											if($restem3>0)
+											{
+												$totalbombe=$restem3;
+												$totalretencionbomberil=$_POST['retenciones']-$totalica-$totalavisos;
+											}
 											else{$totalbombe=0;}
 										}
 									}
@@ -655,8 +667,8 @@
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Anticipo vigencia Anterior','','0','$desindustriant','1','".$_POST['vigencia']."')";
 														mysql_query($sqlr,$linkbd);	 
 													}
-													if(@$_POST['retenciones']>0)//retenciones
-													{$cuenta_retencion=$row2[4];}
+													if($totalretencionica>0)//retenciones
+													{$cuenta_retencionica=$row2[4];}
 												}
 											}
 										}
@@ -684,6 +696,12 @@
 													}
 													$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
 													mysql_query($sqlr,$linkbd);
+													if($row2[6]=='S')
+													{
+
+														if($totalretencionavisos>0)//retenciones
+														{$cuenta_retencionavisos=$row2[4];}
+													}
 												}
 											}
 										}
@@ -711,6 +729,12 @@
 													}
 													$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Bomberil ".$_POST['ageliquida']."', '','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
 													mysql_query($sqlr,$linkbd);
+													if($row2[6]=='S')
+													{
+
+														if($totalretencionbomberil>0)//retenciones
+														{$cuenta_retencionbomberil=$row2[4];}
+													}
 												}
 											}
 										}
@@ -778,14 +802,39 @@
 												{
 													if($row2[6]=='S')
 													{
-														$valordeb=$_POST['retenciones'];
-														$valorcred=0;
-														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
-														$valordeb=0;
-														$valorcred=$_POST['retenciones'];
-														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencion','".$_POST['tercero']."','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
-														mysql_query($sqlr,$linkbd);
+														if($totalretencionica>0)
+														{
+															$valordeb=$totalretencionica;
+															$valorcred=0;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+															$valordeb=0;
+															$valorcred=$totalretencionica;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencionica','".$_POST['tercero']."','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+														}
+														if($totalretencionavisos>0)
+														{
+															$valordeb=$totalretencionavisos;
+															$valorcred=0;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones Avisos y Tableros','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+															$valordeb=0;
+															$valorcred=$totalretencionavisos;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencionavisos','".$_POST['tercero']."','$row2[5]','Retenciones Avisos y Tableros','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+														}
+														if($totalretencionbomberil>0)
+														{
+															$valordeb=$totalretencionbomberil;
+															$valorcred=0;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."','$row2[5]','Retenciones bomberil','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+															$valordeb=0;
+															$valorcred=$totalretencionbomberil;
+															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 ".$_POST['idcomp']."', '$cuenta_retencionbomberil','".$_POST['tercero']."','$row2[5]','Retenciones Bomberil','','$valordeb','$valorcred', '1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+														}
 													}
 													
 												}
