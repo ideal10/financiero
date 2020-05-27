@@ -137,6 +137,7 @@
 								break;
 				}
 			}
+			jQuery(function($){ $('#valorvl').autoNumeric('init');});
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -270,7 +271,7 @@
                     <td class="saludo1" >Valor:</td>
                     <td>
                     	<input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>"/>
-                        <input type="text" name="valorvl" id="valorvl" data-v-min='0' onKeyUp="sinpuntitos2('valor','valorvl');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='text-align:right; width:60%;' style=""/>
+                        <input type="text" name="valorvl" id="valorvl" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valor','valorvl');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='text-align:right; width:60%;' style=""/>
                    		<input type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" name="agregadet"/>
                   	</td>
               	</tr>
