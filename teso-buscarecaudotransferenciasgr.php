@@ -200,7 +200,7 @@ $crit2=" and tesorecaudotransferenciasgr.concepto like '%".$_POST[nombre]."%'  "
 
 //sacar el consecutivo 
 //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-	$sqlr="select *from tesorecaudotransferenciasgr where tesorecaudotransferenciasgr.id_RECAUDO>-1 ".$crit1.$crit2." order by tesorecaudotransferenciasgr.id_RECAUDO desc";
+	$sqlr="select *from tesorecaudotransferenciasgr where tesorecaudotransferenciasgr.id_RECAUDO>-1 and tesorecaudotransferenciasgr.tipo_mov='101' ".$crit1.$crit2." order by tesorecaudotransferenciasgr.id_RECAUDO desc ";
 
 // echo "<div><div>sqlr:".$sqlr."</div></div>";
 $resp = mysql_query($sqlr,$linkbd);
@@ -238,6 +238,7 @@ $iter2='zebra2';
 	$nter=buscatercero($row[7]);
 	if($row[10]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	}			  
 	if($row[10]=='N'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulado'";}	
+	if($row[10]=='R'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Reversado'";}
 	 
 	echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
 			<td>$row[0]</td>
@@ -250,7 +251,7 @@ $iter2='zebra2';
 			</td>";
 	 	 if($row[10]=='S')
 		 echo "<td><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
-	 	 if($row[10]=='N')
+	 	 if($row[10]=='N' || $row[10]=='R')
 		 echo "<td></td>";	 
 	 echo "<td><a href='teso-editarecaudotransferenciasgr.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
 	 $con+=1;

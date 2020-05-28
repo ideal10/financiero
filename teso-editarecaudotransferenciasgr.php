@@ -228,7 +228,7 @@ session_start();
                 if(!$_POST[oculto])
                 {
                     $linkbd=conectar_bd();
-	                $sqlr="select distinct *from tesorecaudotransferenciasgr, tesorecaudotransferenciasgr_det   where	  tesorecaudotransferenciasgr.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferenciasgr.ID_recaudo=tesorecaudotransferenciasgr_det.ID_recaudo and tesorecaudotransferenciasgr_det.id_recaudo=$_GET[idrecaudo]";	
+	                $sqlr="select distinct *from tesorecaudotransferenciasgr, tesorecaudotransferenciasgr_det   where	  tesorecaudotransferenciasgr.id_recaudo=$_GET[idrecaudo]  AND tesorecaudotransferenciasgr.ID_recaudo=tesorecaudotransferenciasgr_det.ID_recaudo and tesorecaudotransferenciasgr_det.id_recaudo=$_GET[idrecaudo] and tesorecaudotransferenciasgr.tipo_mov='101'";	
                     $res=mysql_query($sqlr,$linkbd);
                     $cont=0;
                     $_POST[idcomp]=$_GET[idrecaudo];
@@ -242,16 +242,16 @@ session_start();
                         //echo "hola".$_POST[fecha];
                         $_POST[cc]=$row[8];
                         $_POST[liquidacion]=$row[1];
-                        $_POST[dcoding][$cont]=$row[13];
+                        $_POST[dcoding][$cont]=$row[14];
                         $_POST[banco]=$row[3];
                         $_POST[dnbanco]=buscatercero($row[4]);
-                        $_POST[dncoding][$cont]=buscaingreso($row[13]);
+                        $_POST[dncoding][$cont]=buscaingreso($row[14]);
                         $_POST[tercero]=$row[7];
                         $_POST[ntercero]=buscatercero($row[7]);
                         $_POST[concepto]=$row[5];
-                        $total=$total+$row[14];
+                        $total=$total+$row[15];
                         $_POST[totalc]=$total;
-                        $_POST[dvalores][$cont]=$row[14];
+                        $_POST[dvalores][$cont]=$row[15];
                         $_POST[estadoc]=$row[10];
                         $cont=$cont+1;
 	                }
@@ -269,7 +269,7 @@ session_start();
                         $_POST[fecha]=$p3."/".$p2."/".$p1;	
                         $_POST[cc]=$row[8];
                         $_POST[dcoding][$cont]=$row[13];*/
-                        $_POST[banco]=$row[16];		 
+                        $_POST[banco]=$row[18];		 
                         $_POST[dnbanco]=buscatercero($row[4]);		 
                         /*$_POST[dncoding][$cont]=buscaingreso($row[13]);
                         $_POST[tercero]=$row[7];
@@ -375,6 +375,9 @@ session_start();
                                         }else if($_POST[estadoc]=="P"){
                                             $valuees="PAGO";
                                             $stylest="width:80%; background-color:#0404B4; color:white; text-align:center;";
+                                        }else if($_POST[estadoc]=="R"){
+                                            $valuees="REVERSADO";
+                                            $stylest="width:80%; background-color:#FF0000; color:white; text-align:center;";
                                         }
                                         echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
                                     ?>
