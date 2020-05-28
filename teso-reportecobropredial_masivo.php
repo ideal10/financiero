@@ -479,7 +479,7 @@
   				  			<option value="rural" <?php if($_POST[tipop]=='rural') echo "SELECTED"?>>Rural</option>
 				 		</select>
                     </td>
-					<td class="saludo1" style='width:10%'>Cantidad A�os Deuda:</td>
+					<td class="saludo1" style='width:10%'>Cantidad vigencias Deuda:</td>
                 	<td>
                     	<select name="anosdeuda" style="width: 65%">
        						<option value="">Seleccione ...</option>
@@ -492,7 +492,12 @@
 							<option value="7" <?php if($_POST[anosdeuda]=='7') echo "SELECTED"?> >7</option>
 							<option value="8" <?php if($_POST[anosdeuda]=='8') echo "SELECTED"?> >8</option>
 							<option value="9" <?php if($_POST[anosdeuda]=='9') echo "SELECTED"?> >9</option>
-							<option value="10" <?php if($_POST[anosdeuda]=='10') echo "SELECTED"?> >10</option>
+							<option value="11" <?php if($_POST[anosdeuda]=='11') echo "SELECTED"?> >11</option>
+							<option value="12" <?php if($_POST[anosdeuda]=='12') echo "SELECTED"?> >12</option>
+							<option value="13" <?php if($_POST[anosdeuda]=='13') echo "SELECTED"?> >13</option>
+							<option value="14" <?php if($_POST[anosdeuda]=='14') echo "SELECTED"?> >14</option>
+							<option value="15" <?php if($_POST[anosdeuda]=='15') echo "SELECTED"?> >15</option>
+							<option value="16" <?php if($_POST[anosdeuda]=='16') echo "SELECTED"?> >16</option>
 				 		</select>
                     </td>
 					<td class="saludo1" style='width:10%'>Vigencia Limite</td>
@@ -686,6 +691,7 @@
 									$fechaini=mktime(0,0,0,1,1,$r[0]);
 									$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 									$difecha=$fechafin-$fechaini;
+									$vigenciacobro=$fecha[3];
 									$diasd=$difecha/(24*60*60);
 									$diasd=floor($diasd);
 									$totalintereses=0; 
@@ -729,6 +735,7 @@
 									$fechaini=mktime(0,0,0,1,1,$r[0]);
 									$fechafin=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 									$difecha=$fechafin-$fechaini;
+									$vigenciacobro=$fecha[3];
 									$diasd=$difecha/(24*60*60);
 									$diasd=floor($diasd);
 									$totalintereses=0; 
