@@ -361,7 +361,7 @@
                                     $fechaf2 = "2019-12-$totaldias";
                                     break;
                             }
-                            $arregloFinal = generaReporteIngresos($pctas[$x], $pctasvig1[$pctas[$x]], $pctasvig1[$pctas[$x]] . "-01-01", $fechaf2);
+                            $arregloFinal = generaReporteIngresos($pctas[$x], $pctasvig1[$pctas[$x]], $pctasvig1[$pctas[$x]] . "-01-01", $fechaf2,"S");
                             $pi = $arregloFinal[0];
                             $adicion = $arregloFinal[1];
                             $reduccion = $arregloFinal[2];

@@ -13,7 +13,7 @@ function generaSuperavit($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$row=mysql_fetch_row($result);
 	return $row[0];
 }
-function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
+function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2,$agregado = ''){
 	$ejecucionxcuenta=Array();
 	global $linkbd;
 	$queryPresupuesto="SELECT valor,vigencia FROM pptocuentaspptoinicial WHERE cuenta='$numCuenta' AND vigencia=$vigencia";
@@ -77,6 +77,13 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2){
 	$ejecucionxcuenta[6]=$ejecucionxcuenta[4]+$ejecucionxcuenta[5];
 	$ejecucionxcuenta[7]=$supertavitdef;
 	$ejecucionxcuenta[8]=$totentDisponibilidad;
+	if($agregado=="S")
+	{
+		$arreglo=generaReporteExternoIngreso($numCuenta,$vigencia,$fechaf,$fechaf2);
+		$ejecucionxcuenta[0]=$arreglo[0];  //INICIAL
+		$ejecucionxcuenta[1]=$arreglo[1];  //ADICION
+		$ejecucionxcuenta[2]=$arreglo[2];  //REDUCCION
+	}
 
 	return $ejecucionxcuenta;
 
@@ -147,7 +154,10 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$row=mysql_fetch_row($result);
 	$totrsp=$row[0];
 
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas;
+	$arreglo=generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
+	$valorRecaudadoEntidadExterna = $arreglo[3]; 
+
+	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $valorRecaudadoEntidadExterna;
 	return $total;
 	}
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
@@ -173,6 +183,21 @@ while ($row = mysql_fetch_row($res)){
 	$ejecucionxcuenta[14]=$row[17];  //trimestre
 }
 return $ejecucionxcuenta;
+}
+function generaReporteExternoIngreso($cuenta,$vigencia,$f1,$f2)
+{
+	global $linkbd;
+	$ejecucionxcuenta=Array();
+	$sqlr = "SELECT * FROM entidadesing WHERE  vigencia='$vigencia' AND cuenta='$cuenta' AND trimestre=(SELECT MAX(ent.trimestre) FROM  entidadesgastos ent WHERE ent.vigencia='$vigencia' ) AND fecha between '$f1' AND '$f2'";
+	
+	$res=mysql_query($sqlr,$linkbd);
+	while ($row = mysql_fetch_row($res)){
+		$ejecucionxcuenta[0]=$row[1];  //Inicial
+		$ejecucionxcuenta[1]=$row[2];  //Adicion
+		$ejecucionxcuenta[2]=$row[4];  //Reduccion
+		$ejecucionxcuenta[3]=$row[7];  //Reduccion
+	}
+	return $ejecucionxcuenta;
 }
 function generaReporteGastos($numCuenta,$vigencia,$fechaf,$fechaf2,$regalias,$vigenciari,$vigenciarf,$agregado){
 	global $linkbd;

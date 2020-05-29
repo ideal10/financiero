@@ -36,9 +36,8 @@
   		<form name="form1" action="" method="post">
   			<?php
   				$_POST[tobjeto]=$_GET[objeto];
-  				$_POST[tnobjeto]=$_GET[nobjeto];
-  				$_POST[fecha]=$_GET[fecha];
-  				$ano=date("Y", strtotime($_POST[fecha]));
+                $_POST[tnobjeto]=$_GET[nobjeto];
+                
   			?>
             <table class="inicio" style="width:99.6%;">
    				<tr>
@@ -70,55 +69,27 @@
 					<?php
                         $crit1="";
                         $crit2="";
-                        if ($ano>='2018')
+                        $cond=" where tabla.cuenta like'%".$_POST[numero]."%' or tabla.nombre like '%".strtoupper($_POST[numero])."%'";
+                        $sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $cond ORDER BY 1";
+                        $resp = mysql_query($sqlr,$linkbd);
+                        $ntr = mysql_num_rows($resp);
+                        $i=1;
+                        $co='saludo1a';
+                        $co2='saludo2';
+                        while ($r =mysql_fetch_row($resp)) 
                         {
-                            $cond=" where tabla.cuenta like'%".$_POST[numero]."%' or tabla.nombre like '%".strtoupper($_POST[numero])."%'";
-                            $sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $cond ORDER BY 1";
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
-                            $i=1;
-                            $co='saludo1a';
-                            $co2='saludo2';	
-                            while ($r =mysql_fetch_row($resp)) 
-                            {			
-                                if ($r[5]=='Auxiliar'){echo "<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";} 
-                                else {echo "<tr class='$co'>";} 
-                                echo "
-                                    <td>$i</td>
-                                    <td>$r[0]</td>
-                                    <td>$r[1]</td>
-                                    <td>$r[5]</td>
-                                    <td style='text-align:center;'>$r[6]</td></tr>";
-                                $aux=$co;
-                                $co=$co2;
-                                $co2=$aux;
-                                $i=1+$i;
-                            }
-                        }	
-                        else
-                        {
-                            $cond=" cuenta like'%".$_POST[numero]."%' or nombre like '%".strtoupper($_POST[numero])."%'";
-                            $sqlr="SELECT distinct * from cuentas where".$cond." order by cuenta";
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
-                            $i=1;
-                            $co='saludo1a';
-                            $co2='saludo2';	
-                            while ($r =mysql_fetch_row($resp)) 
-                            {			
-                                if ($r[5]=='Auxiliar'){echo "<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";} 
-                                else {echo "<tr class='$co'>";}
-                                echo "
-                                    <td>$i</td>
-                                    <td>$r[0]</td>
-                                    <td>$r[1]</td>
-                                    <td>$r[5]</td>
-                                    <td style='text-align:center;'>$r[6]</td></tr>";
-                                $aux=$co;
-                                $co=$co2;
-                                $co2=$aux;
-                                $i=1+$i;
-                            }
+                            if ($r[5]=='Auxiliar'){echo "<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";} 
+                            else {echo "<tr class='$co'>";} 
+                            echo "
+                                <td>$i</td>
+                                <td>$r[0]</td>
+                                <td>$r[1]</td>
+                                <td>$r[5]</td>
+                                <td style='text-align:center;'>$r[6]</td></tr>";
+                            $aux=$co;
+                            $co=$co2;
+                            $co2=$aux;
+                            $i=1+$i;
                         }
                     ?>
 				</table>

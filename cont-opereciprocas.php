@@ -91,7 +91,15 @@
   					$_POST[nitentidad]=$row[0];
   					$_POST[entidad]=$row[1];
 					$_POST[codent]=$row[8];
- 				 }
+				}
+				if ($_POST[manual]=="0") 
+				{
+					$coloracti="#C00";
+				}
+				else
+				{
+					$coloracti="#0F0";
+				}
 	 		?> 
             <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
             <input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST[pasos] ?>">
@@ -179,6 +187,19 @@
                 <td></td>
       			<td class="saludo3" style="width:11%;">Codigo Entidad</td>
                 <td><input name="codent" id="codent" type="text" value="<?php echo $_POST[codent]?>"></td>
+				<td style="width:10%;" class="saludo1">Automatico:</td>
+				<td style="width:10%;">
+					<input type="hidden" id="contador" name="contador"  value="<?php echo $_POST[contador]; ?>" >
+					
+					<input type="hidden" id="oculto12" name="oculto12"  value="<?php echo $_POST[oculto12]; ?>">
+					<input type="hidden" name="estado"  value="<?php echo $_POST[estado]; ?>" >
+					<?php 
+					$valuees="ACTIVO";
+					$stylest="width:100%; background-color:#0CD02A ;color:#fff; text-align:center;";	
+					echo "<input type='hidden' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";		
+					?>
+					<input type='range' name='manual' id="manual" value='<?php echo $_POST[manual]?>' min ='0' max='1' step ='1' style='background: <?php echo $coloracti; ?>; width:100%;position: relative;float: left;' onChange='validar()'/></td>
+				</td>
          	</tr>
       		<tr>
             	<td class="saludo3">Nit:</td>
@@ -190,7 +211,7 @@
                 <td class="saludo3">Entidad:</td>
                 <td colspan="3">
                 	<input type="text" name="entidad" value="<?php echo $_POST[entidad]?>" style="width:100%;"  readonly></td>
-                <td colspan="2"> 
+                <td colspan="4"> 
                 	<input type="button" name="genera" value=" Generar " onClick="generar()">
                     <input type="hidden" name="vchip" value="<?php echo $_POST[vchip]?>"  readonly>  
                     <input type="hidden" name="gbalance" value="<?php echo $_POST[gbalance]?>"  readonly>    
@@ -207,147 +228,119 @@
 				$niveles=array();
 				if($_POST[genbal]==1 && $_POST[gbalance]==0 )
 				{	
- 					//**** para sacar la consulta del balance se necesitan estos datos ********
-  					//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
-					$oculto=$_POST['oculto'];
-					if($_POST[oculto])
+					if($_POST[manual]==1)
 					{
-						$_POST[cuenta1]='1';
-						$_POST[cuenta2]='9999999999999';
-						$horaini=date('h:i:s');		
-  						
-  						$sqlr="Select * from nivelesctas  where estado='S' order by id_nivel";
-						$resp = mysql_query($sqlr,$linkbd);
-						while ($row =mysql_fetch_row($resp)){$niveles[]=$row[4];}
-						/*
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
-						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$f1=$fechafa2;	
-						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$fechafa=$vigusu."-01-01";
-						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
-						$mes1=substr($_POST[periodo],1,2);
-						$mes2=substr($_POST[periodo],3,2);
-						$_POST[fecha]='01'.'/'.$mes1.'/'.$_POST[vigencias];
-						$_POST[fecha2]=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST[vigencias];	
-						//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-						$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
-						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
-						$f1=$fechafa2;	
-						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	
-						$fechafa=$_POST[vigencias]."-01-01";
-						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
-						//Borrar el balance de prueba anterior
-						$sqlr2="select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
-						$resn=mysql_query($sqlr2,$linkbd);
-						$rown=mysql_fetch_row($resn);
-						$nivmax=$rown[0];
-						$dignivmax=$rown[1];
-						//continuar**** creacion balance de prueba
-						//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
-						//$Descriptor1 = fopen($namearch,"w+"); 
-						//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
-  						echo "<table class='inicio' >
-								<tr>
-									<td colspan='6' class='titulos'>Balance de Prueba</td>
+						//**** para sacar la consulta del balance se necesitan estos datos ********
+						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+						$oculto=$_POST['oculto'];
+						if($_POST[oculto])
+						{
+							$_POST[cuenta1]='1';
+							$_POST[cuenta2]='9999999999999';
+							$horaini=date('h:i:s');		
+							
+							$sqlr="Select * from nivelesctas  where estado='S' order by id_nivel";
+							$resp = mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($resp)){$niveles[]=$row[4];}
+							/*
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+							$f1=$fechafa2;	
+							$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+							$fechafa=$vigusu."-01-01";
+							$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
+							$mes1=substr($_POST[periodo],1,2);
+							$mes2=substr($_POST[periodo],3,2);
+							$_POST[fecha]='01'.'/'.$mes1.'/'.$_POST[vigencias];
+							$_POST[fecha2]=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST[vigencias];	
+							//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+							$f1=$fechafa2;	
+							$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	
+							$fechafa=$_POST[vigencias]."-01-01";
+							$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
+							//Borrar el balance de prueba anterior
+							$sqlr2="select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
+							$resn=mysql_query($sqlr2,$linkbd);
+							$rown=mysql_fetch_row($resn);
+							$nivmax=$rown[0];
+							$dignivmax=$rown[1];
+							//continuar**** creacion balance de prueba
+							//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
+							//$Descriptor1 = fopen($namearch,"w+"); 
+							//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
+							echo "<table class='inicio' >
+									<tr>
+										<td colspan='6' class='titulos'>Balance de Prueba</td>
+									</tr>";
+							echo "<tr>
+										<td class='titulos2'>Codigo</td>
+										<td class='titulos2'>Cuenta</td>
+										<td class='titulos2'>Codio Entidad</td>
+										<td class='titulos2'>Saldo Final</td>
 								</tr>";
-  						echo "<tr>
-									<td class='titulos2'>Codigo</td>
-									<td class='titulos2'>Cuenta</td>
-									<td class='titulos2'>Codio Entidad</td>
-									<td class='titulos2'>Saldo Final</td>
-							</tr>";
-    					$tam=$niveles[$_POST[nivel]-1];
-						$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
-						$sqlr2="select distinct cuenta,tipo from cuentas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
-						$rescta=mysql_query($sqlr2,$linkbd);
-						$i=0;
-						//echo $sqlr2;
-						$pctas=array();
-						$pctasb[]=array();
-						while ($row =mysql_fetch_row($rescta)) 
-						{
-							$pctas[]=$row[0];
-							$pctasb["$row[0]"][0]=$row[0];
-						  	$pctasb["$row[0]"][1]=0;
-						  	$pctasb["$row[0]"][2]=0;
-						  	$pctasb["$row[0]"][3]=0;
-						  	$pctasb["$row[0]"][4]=0;
-						}
-						mysql_free_result($rescta);
-						$tam=$niveles[$_POST[nivel]-1];
-						//echo "tc:".count($pctas);
-						//******MOVIMIENTOS PERIODO
-						$sqlr3="SELECT DISTINCT
-						SUBSTR(comprobante_det.cuenta,1,$tam),
-						sum(comprobante_det.valdebito),
-						sum(comprobante_det.valcredito),
-						entidadreciprocatercero.id_entidad
-						FROM comprobante_det, comprobante_cab, entidadreciprocatercero
-						WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-						AND comprobante_cab.estado = 1
-						AND entidadreciprocatercero.tercero = comprobante_det.tercero
-						AND (comprobante_det.valdebito > 0
-						OR comprobante_det.valcredito > 0)
-						AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
-						AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
-						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
-						AND comprobante_det.centrocosto like '%$_POST[cc]%'
-						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-						ORDER BY comprobante_det.cuenta";
-						//echo $sqlr3;
-						$res=mysql_query($sqlr3,$linkbd);
-						while ($row =mysql_fetch_row($res))
-						{
-							$pctasb["$row[0]"][0]=$row[0];
-							$pctasb["$row[0]"][2]=$row[1];
-							$pctasb["$row[0]"][3]=$row[2];
-							$pctasb["$row[0]"][4]=$row[3];
-						}
-						
-						//**** SALDO INICIAL ***
-						$sqlr3="SELECT DISTINCT
-						SUBSTR(comprobante_det.cuenta,1,$tam),
-						sum(comprobante_det.valdebito)-
-						sum(comprobante_det.valcredito),
-						entidadreciprocatercero.id_entidad
-						FROM comprobante_det, comprobante_cab, entidadreciprocatercero
-						WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-						AND comprobante_cab.estado = 1
-						AND entidadreciprocatercero.tercero = comprobante_det.tercero
-						AND (comprobante_det.valdebito > 0
-						OR comprobante_det.valcredito > 0)         
-						AND comprobante_det.tipo_comp = 102 
-						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'   
-						AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons."
-						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-						ORDER BY comprobante_det.cuenta";
-						$res=mysql_query($sqlr3,$linkbd);
-						//echo $sqlr3;
-						while ($row =mysql_fetch_row($res)) 
-						{
-							$pctasb["$row[0]"][0]=$row[0];
-							$pctasb["$row[0]"][1]=$row[1];
-							$pctasb["$row[0]"][4]=$row[2];
-						}
- 
-						//*******MOVIMIENTOS PREVIOS PERIODO
-						if($fechafa2>='2018-01-01')
-						{
-							$fecini='2018-01-01';
+							$tam=$niveles[$_POST[nivel]-1];
+							$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
+							$sqlr2="select distinct cuenta,tipo from cuentas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";
+							$rescta=mysql_query($sqlr2,$linkbd);
+							$i=0;
+							//echo $sqlr2;
+							$pctas=array();
+							$pctasb[]=array();
+							while ($row =mysql_fetch_row($rescta)) 
+							{
+								$pctas[]=$row[0];
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]=0;
+								$pctasb["$row[0]"][2]=0;
+								$pctasb["$row[0]"][3]=0;
+								$pctasb["$row[0]"][4]=0;
+							}
+							mysql_free_result($rescta);
+							$tam=$niveles[$_POST[nivel]-1];
+							//echo "tc:".count($pctas);
+							//******MOVIMIENTOS PERIODO
+							$sqlr3="SELECT DISTINCT
+							SUBSTR(comprobante_det.cuenta,1,$tam),
+							sum(comprobante_det.valdebito),
+							sum(comprobante_det.valcredito),
+							entidadreciprocatercero.id_entidad
+							FROM comprobante_det, comprobante_cab, entidadreciprocatercero
+							WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+							AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+							AND comprobante_cab.estado = 1
+							AND entidadreciprocatercero.tercero = comprobante_det.tercero
+							AND (comprobante_det.valdebito > 0
+							OR comprobante_det.valcredito > 0)
+							AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+							AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
+							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
+							AND comprobante_det.centrocosto like '%$_POST[cc]%'
+							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+							ORDER BY comprobante_det.cuenta";
+							//echo $sqlr3;
+							$res=mysql_query($sqlr3,$linkbd);
+							while ($row =mysql_fetch_row($res))
+							{
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][2]=$row[1];
+								$pctasb["$row[0]"][3]=$row[2];
+								$pctasb["$row[0]"][4]=$row[3];
+							}
+							
+							//**** SALDO INICIAL ***
 							$sqlr3="SELECT DISTINCT
 							SUBSTR(comprobante_det.cuenta,1,$tam),
 							sum(comprobante_det.valdebito)-
@@ -359,159 +352,503 @@
 							AND comprobante_cab.estado = 1
 							AND entidadreciprocatercero.tercero = comprobante_det.tercero
 							AND (comprobante_det.valdebito > 0
+							OR comprobante_det.valcredito > 0)         
+							AND comprobante_det.tipo_comp = 102 
+							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'   
+							AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons."
+							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+							ORDER BY comprobante_det.cuenta";
+							$res=mysql_query($sqlr3,$linkbd);
+							//echo $sqlr3;
+							while ($row =mysql_fetch_row($res)) 
+							{
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]=$row[1];
+								$pctasb["$row[0]"][4]=$row[2];
+							}
+	
+							//*******MOVIMIENTOS PREVIOS PERIODO
+							if($fechafa2>='2018-01-01')
+							{
+								$fecini='2018-01-01';
+								$sqlr3="SELECT DISTINCT
+								SUBSTR(comprobante_det.cuenta,1,$tam),
+								sum(comprobante_det.valdebito)-
+								sum(comprobante_det.valcredito),
+								entidadreciprocatercero.id_entidad
+								FROM comprobante_det, comprobante_cab, entidadreciprocatercero
+								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+								AND comprobante_cab.estado = 1
+								AND entidadreciprocatercero.tercero = comprobante_det.tercero
+								AND (comprobante_det.valdebito > 0
+								OR comprobante_det.valcredito > 0)
+								AND comprobante_det.tipo_comp <> 100
+								AND comprobante_det.tipo_comp <> 101
+								AND comprobante_det.tipo_comp <> 103
+								AND comprobante_det.tipo_comp <> 104
+								AND comprobante_det.tipo_comp <> 102
+								AND comprobante_det.tipo_comp <> 7  ".$critcons."  
+								AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+								AND comprobante_det.centrocosto like '%$_POST[cc]%'
+								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+								ORDER BY comprobante_det.cuenta";
+								//echo $sqlr3;
+								$res=mysql_query($sqlr3,$linkbd);
+								//  sort($pctasb[]);
+								while ($row = mysql_fetch_row($res)) 
+								{
+									$pctasb["$row[0]"][0]=$row[0];
+									$pctasb["$row[0]"][1]+=$row[1]; 
+									$pctasb["$row[0]"][4]=$row[2];
+								} 
+							} 
+	
+							//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
+					
+							for ($y=0;$y<$_POST[nivel];$y++)
+							{
+								$lonc=count($pctasb);
+								//foreach($pctasb as $k => $valores )
+								$k=0;
+								// echo "lonc:".$lonc;
+								//   while($k<$lonc)
+								foreach($pctasb as $k => $valores )
+								{
+									if (strlen($pctasb[$k][0])>=$niveles[$y-1])
+									{ 
+										$ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
+										if($ncuenta!='')
+										{
+											$pctasb["$ncuenta"][0]=$ncuenta;
+											$pctasb["$ncuenta"][1]+=$pctasb[$k][1];
+											$pctasb["$ncuenta"][2]+=$pctasb[$k][2];
+											$pctasb["$ncuenta"][3]+=$pctasb[$k][3];
+										
+											//echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
+										}
+									}
+									$k++;
+								}
+							}
+							$sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicial double,debito double,credito double,saldofinal double,entidaReciproca varchar(100))";
+							mysql_query($sqlr,$linkbd);
+							$i=1;
+							foreach($pctasb as $k => $valores )
+							{
+								if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
+								{
+									$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
+									$nomc=existecuentanicsp($pctasb[$k][0]);	 
+									
+									$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal,entidaReciproca) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
+									mysql_query($sqlr,$linkbd);
+									//echo "<br>".$sqlr;
+									$i+=1;
+								}
+								//echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
+							}
+							$sqlr="select *from usr_session order by cuenta";
+							$res=mysql_query($sqlr,$linkbd);
+							$_POST[tsaldoant]=0;
+							$_POST[tdebito]=0;
+							$_POST[tcredito]=0;
+							$_POST[tsaldofinal]=0;
+							$cuentachipno=array();
+							$namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
+							$Descriptor1 = fopen($namearch,"w+"); 
+
+							fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
+							$co='saludo1a';
+							$co2='saludo2';
+							while($row=mysql_fetch_row($res))
+							{
+								if(strlen($row[1])==6)
+								{
+									$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
+									$reschip=mysql_query($sqlrchip,$linkbd);
+									$rowchip=mysql_fetch_row($reschip);
+									if($rowchip[0]==0)
+									{
+										$cuentachipno[]=$row[1];
+										// $ncuentachipno[]=buscacuenta($row[1]);		 
+									}
+								}
+								$negrilla="style='font-weight:bold'";
+								if (strlen($row[1])==($dignivmax))
+								{
+									// $negrilla=" "; 
+									//$_POST[tsaldoant]+=$row[3];
+									//$_POST[tdebito]+=$row[4];
+									//$_POST[tcredito]+=$row[5];
+								}
+								if($niveles[$_POST[nivel]-1]==strlen($row[1]))
+								{
+									$negrilla=" ";  
+									$_POST[tsaldoant]+=$row[3];
+									$_POST[tdebito]+=$row[4];
+									$_POST[tcredito]+=$row[5];			  
+									$_POST[tsaldofinal]+=$row[6];			  	
+								}
+								echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								onMouseOut=\"this.style.backgroundColor=anterior\" >
+								<td $negrilla>$row[1]</td>
+								<td $negrilla>$row[2]</td>
+								<td $negrilla>$row[7]</td>
+								<td $negrilla align='right'>".number_format($row[6],2,".",",")."";
+								echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
+								<input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
+								<input type='hidden' name='dsaldoant[]' value= '".round($row[3],2)."'> 
+								<input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
+								<input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
+								<input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
+								<input type='hidden' name='dEntidad[]' value= '".$row[7]."'>
+								</td>
+								</tr>" ;	 
+								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
+								$aux=$co;
+								$co=$co2;
+								$co2=$aux;
+								$i=1+$i;
+							}
+							fclose($Descriptor1);
+							echo "<tr class='$co'>
+							<td colspan='3'>
+							</td>
+							<td class='$co' align='right'>".number_format($_POST[tsaldofinal],2,".",",")."
+								<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
+							</td>
+							</tr>";  
+							$horafin=date('h:i:s');	
+							echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
+						}
+						?> 
+						<?php
+						if ($_POST[vchip]==1)
+						{
+							?>
+							<div class="inicio"> 
+							<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
+							<?php
+						}
+						?>
+					</div>
+					<?php
+
+					}
+					else
+					{
+						//**** para sacar la consulta del balance se necesitan estos datos ********
+						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
+						$oculto=$_POST['oculto'];
+						if($_POST[oculto])
+						{
+							$_POST[cuenta1]='1';
+							$_POST[cuenta2]='9999999999999';
+							$horaini=date('h:i:s');		
+							
+							$sqlr="Select * from nivelesctas  where estado='S' order by id_nivel";
+							$resp = mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($resp)){$niveles[]=$row[4];}
+							/*
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+							$f1=$fechafa2;	
+							$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+							$fechafa=$vigusu."-01-01";
+							$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
+							$mes1=substr($_POST[periodo],1,2);
+							$mes2=substr($_POST[periodo],3,2);
+							$_POST[fecha]='01'.'/'.$mes1.'/'.$_POST[vigencias];
+							$_POST[fecha2]=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST[vigencias];	
+							//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf1=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+							$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
+							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+							$fechafa2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
+							$f1=$fechafa2;	
+							$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	
+							$fechafa=$_POST[vigencias]."-01-01";
+							$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));
+							//Borrar el balance de prueba anterior
+							$sqlr2="select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
+							$resn=mysql_query($sqlr2,$linkbd);
+							$rown=mysql_fetch_row($resn);
+							$nivmax=$rown[0];
+							$dignivmax=$rown[1];
+							//continuar**** creacion balance de prueba
+							//$namearch="archivos/".$_SESSION[usuario]."balanceprueba.csv";
+							//$Descriptor1 = fopen($namearch,"w+"); 
+							//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
+							echo "<table class='inicio' >
+									<tr>
+										<td colspan='6' class='titulos'>Balance de Prueba</td>
+									</tr>";
+							echo "<tr>
+										<td class='titulos2'>Codigo</td>
+										<td class='titulos2'>Cuenta</td>
+										<td class='titulos2'>Codio Entidad</td>
+										<td class='titulos2'>Saldo Final</td>
+								</tr>";
+							$tam=$niveles[$_POST[nivel]-1];
+							$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
+							$sqlr2="select distinct cuenta from cuentasreciprocas where estado ='S' and length(cuenta)=$tam ".$crit1." group by cuenta order by cuenta ";
+							$rescta=mysql_query($sqlr2,$linkbd);
+							$i=0;
+							//echo $sqlr2;
+							$pctas=array();
+							$pctasb[]=array();
+							while ($row =mysql_fetch_row($rescta)) 
+							{
+								$pctas[]=$row[0];
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]=0;
+								$pctasb["$row[0]"][2]=0;
+								$pctasb["$row[0]"][3]=0;
+								$pctasb["$row[0]"][4]=0;
+							}
+							mysql_free_result($rescta);
+							$tam=$niveles[$_POST[nivel]-1];
+							//echo "tc:".count($pctas);
+							//******MOVIMIENTOS PERIODO
+							$sqlr3="SELECT DISTINCT
+							SUBSTR(comprobante_det.cuenta,1,$tam),
+							sum(comprobante_det.valdebito),
+							sum(comprobante_det.valcredito),
+							entidadreciprocatercero.id_entidad
+							FROM comprobante_det, comprobante_cab, entidadreciprocatercero,cuentasreciprocas
+							WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+							AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+							AND cuentasreciprocas.cuenta = comprobante_det.cuenta
+							AND comprobante_cab.estado = 1
+							AND entidadreciprocatercero.tercero = comprobante_det.tercero
+							AND (comprobante_det.valdebito > 0
 							OR comprobante_det.valcredito > 0)
-							AND comprobante_det.tipo_comp <> 100
-							AND comprobante_det.tipo_comp <> 101
-							AND comprobante_det.tipo_comp <> 103
-							AND comprobante_det.tipo_comp <> 104
-							AND comprobante_det.tipo_comp <> 102
-							AND comprobante_det.tipo_comp <> 7  ".$critcons."  
-							AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
-							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+							AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+							AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 ".$critcons." ".$critconscierre."
+							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
 							AND comprobante_det.centrocosto like '%$_POST[cc]%'
 							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 							ORDER BY comprobante_det.cuenta";
 							//echo $sqlr3;
 							$res=mysql_query($sqlr3,$linkbd);
-							//  sort($pctasb[]);
-							while ($row = mysql_fetch_row($res)) 
+							while ($row =mysql_fetch_row($res))
 							{
 								$pctasb["$row[0]"][0]=$row[0];
-								$pctasb["$row[0]"][1]+=$row[1]; 
+								$pctasb["$row[0]"][2]=$row[1];
+								$pctasb["$row[0]"][3]=$row[2];
+								$pctasb["$row[0]"][4]=$row[3];
+							}
+							
+							//**** SALDO INICIAL ***
+							$sqlr3="SELECT DISTINCT
+							SUBSTR(comprobante_det.cuenta,1,$tam),
+							sum(comprobante_det.valdebito)-
+							sum(comprobante_det.valcredito),
+							entidadreciprocatercero.id_entidad
+							FROM comprobante_det, comprobante_cab, entidadreciprocatercero,cuentasreciprocas
+							WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+							AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+							AND cuentasreciprocas.cuenta = comprobante_det.cuenta
+							AND comprobante_cab.estado = 1
+							AND entidadreciprocatercero.tercero = comprobante_det.tercero
+							AND (comprobante_det.valdebito > 0
+							OR comprobante_det.valcredito > 0)         
+							AND comprobante_det.tipo_comp = 102 
+							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'   
+							AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons."
+							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+							ORDER BY comprobante_det.cuenta";
+							$res=mysql_query($sqlr3,$linkbd);
+							//echo $sqlr3;
+							while ($row =mysql_fetch_row($res)) 
+							{
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]=$row[1];
 								$pctasb["$row[0]"][4]=$row[2];
+							}
+	
+							//*******MOVIMIENTOS PREVIOS PERIODO
+							if($fechafa2>='2018-01-01')
+							{
+								$fecini='2018-01-01';
+								$sqlr3="SELECT DISTINCT
+								SUBSTR(comprobante_det.cuenta,1,$tam),
+								sum(comprobante_det.valdebito)-
+								sum(comprobante_det.valcredito),
+								entidadreciprocatercero.id_entidad
+								FROM comprobante_det, comprobante_cab, entidadreciprocatercero,cuentasreciprocas
+								WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+								AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+								AND cuentasreciprocas.cuenta = comprobante_det.cuenta
+								AND comprobante_cab.estado = 1
+								AND entidadreciprocatercero.tercero = comprobante_det.tercero
+								AND (comprobante_det.valdebito > 0
+								OR comprobante_det.valcredito > 0)
+								AND comprobante_det.tipo_comp <> 100
+								AND comprobante_det.tipo_comp <> 101
+								AND comprobante_det.tipo_comp <> 103
+								AND comprobante_det.tipo_comp <> 104
+								AND comprobante_det.tipo_comp <> 102
+								AND comprobante_det.tipo_comp <> 7  ".$critcons."  
+								AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
+								AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+								AND comprobante_det.centrocosto like '%$_POST[cc]%'
+								GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+								ORDER BY comprobante_det.cuenta";
+								//echo $sqlr3;
+								$res=mysql_query($sqlr3,$linkbd);
+								//  sort($pctasb[]);
+								while ($row = mysql_fetch_row($res)) 
+								{
+									$pctasb["$row[0]"][0]=$row[0];
+									$pctasb["$row[0]"][1]+=$row[1]; 
+									$pctasb["$row[0]"][4]=$row[2];
+								} 
 							} 
-						} 
- 
-						//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
-				
-						for ($y=0;$y<$_POST[nivel];$y++)
-						{
-							$lonc=count($pctasb);
-							//foreach($pctasb as $k => $valores )
-							$k=0;
-  							// echo "lonc:".$lonc;
-							//   while($k<$lonc)
+	
+							//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
+					
+							for ($y=0;$y<$_POST[nivel];$y++)
+							{
+								$lonc=count($pctasb);
+								//foreach($pctasb as $k => $valores )
+								$k=0;
+								// echo "lonc:".$lonc;
+								//   while($k<$lonc)
+								foreach($pctasb as $k => $valores )
+								{
+									if (strlen($pctasb[$k][0])>=$niveles[$y-1])
+									{ 
+										$ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
+										if($ncuenta!='')
+										{
+											$pctasb["$ncuenta"][0]=$ncuenta;
+											$pctasb["$ncuenta"][1]+=$pctasb[$k][1];
+											$pctasb["$ncuenta"][2]+=$pctasb[$k][2];
+											$pctasb["$ncuenta"][3]+=$pctasb[$k][3];
+										
+											//echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
+										}
+									}
+									$k++;
+								}
+							}
+							$sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicial double,debito double,credito double,saldofinal double,entidaReciproca varchar(100))";
+							mysql_query($sqlr,$linkbd);
+							$i=1;
 							foreach($pctasb as $k => $valores )
 							{
-								if (strlen($pctasb[$k][0])>=$niveles[$y-1])
-								{ 
-									$ncuenta=substr($pctasb[$k][0],0,$niveles[$y-1]);
-									if($ncuenta!='')
-									{
-										$pctasb["$ncuenta"][0]=$ncuenta;
-										$pctasb["$ncuenta"][1]+=$pctasb[$k][1];
-										$pctasb["$ncuenta"][2]+=$pctasb[$k][2];
-										$pctasb["$ncuenta"][3]+=$pctasb[$k][3];
+								if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
+								{
+									$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
+									$nomc=existecuentanicsp($pctasb[$k][0]);	 
 									
-										//echo "<br>N:".$niveles[$y-1]." : cuenta:".$k." NC:".$ncuenta."  ".$pctasb["$ncuenta"][1]."  ".$pctasb["$ncuenta"][2]."  ".$pctasb["$ncuenta"][3];	
+									$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal,entidaReciproca) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
+									mysql_query($sqlr,$linkbd);
+									//echo "<br>".$sqlr;
+									$i+=1;
+								}
+								//echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
+							}
+							$sqlr="select *from usr_session order by cuenta";
+							$res=mysql_query($sqlr,$linkbd);
+							$_POST[tsaldoant]=0;
+							$_POST[tdebito]=0;
+							$_POST[tcredito]=0;
+							$_POST[tsaldofinal]=0;
+							$cuentachipno=array();
+							$namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
+							$Descriptor1 = fopen($namearch,"w+"); 
+
+							fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
+							$co='saludo1a';
+							$co2='saludo2';
+							while($row=mysql_fetch_row($res))
+							{
+								if(strlen($row[1])==6)
+								{
+									$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
+									$reschip=mysql_query($sqlrchip,$linkbd);
+									$rowchip=mysql_fetch_row($reschip);
+									if($rowchip[0]==0)
+									{
+										$cuentachipno[]=$row[1];
+										// $ncuentachipno[]=buscacuenta($row[1]);		 
 									}
 								}
-								$k++;
-							}
- 						}
- 						$sqlr="create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),saldoinicial double,debito double,credito double,saldofinal double,entidaReciproca varchar(100))";
-						mysql_query($sqlr,$linkbd);
-						$i=1;
-						foreach($pctasb as $k => $valores )
-						{
-							if(($pctasb[$k][1]<0 || $pctasb[$k][1]>0) || ($pctasb[$k][2]<0 || $pctasb[$k][2]>0) || ($pctasb[$k][3]<0 || $pctasb[$k][3]>0))
-							{
-								$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
-								$nomc=existecuentanicsp($pctasb[$k][0]);	 
-								
-								$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal,entidaReciproca) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
-								mysql_query($sqlr,$linkbd);
-								//echo "<br>".$sqlr;
-								$i+=1;
-							}
-							//echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
-						}
-						$sqlr="select *from usr_session order by cuenta";
-						$res=mysql_query($sqlr,$linkbd);
-						$_POST[tsaldoant]=0;
-						$_POST[tdebito]=0;
-						$_POST[tcredito]=0;
-						$_POST[tsaldofinal]=0;
-						$cuentachipno=array();
-						$namearch="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv";
-						$Descriptor1 = fopen($namearch,"w+"); 
-
-						fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
-						$co='saludo1a';
-						$co2='saludo2';
-						while($row=mysql_fetch_row($res))
-						{
-							if(strlen($row[1])==6)
-							{
-								$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
-								$reschip=mysql_query($sqlrchip,$linkbd);
-								$rowchip=mysql_fetch_row($reschip);
-								if($rowchip[0]==0)
+								$negrilla="style='font-weight:bold'";
+								if (strlen($row[1])==($dignivmax))
 								{
-									$cuentachipno[]=$row[1];
-									// $ncuentachipno[]=buscacuenta($row[1]);		 
+									// $negrilla=" "; 
+									//$_POST[tsaldoant]+=$row[3];
+									//$_POST[tdebito]+=$row[4];
+									//$_POST[tcredito]+=$row[5];
 								}
+								if($niveles[$_POST[nivel]-1]==strlen($row[1]))
+								{
+									$negrilla=" ";  
+									$_POST[tsaldoant]+=$row[3];
+									$_POST[tdebito]+=$row[4];
+									$_POST[tcredito]+=$row[5];			  
+									$_POST[tsaldofinal]+=$row[6];			  	
+								}
+								echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								onMouseOut=\"this.style.backgroundColor=anterior\" >
+								<td $negrilla>$row[1]</td>
+								<td $negrilla>$row[2]</td>
+								<td $negrilla>$row[7]</td>
+								<td $negrilla align='right'>".number_format($row[6],2,".",",")."";
+								echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
+								<input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
+								<input type='hidden' name='dsaldoant[]' value= '".round($row[3],2)."'> 
+								<input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
+								<input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
+								<input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
+								<input type='hidden' name='dEntidad[]' value= '".$row[7]."'>
+								</td>
+								</tr>" ;	 
+								fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
+								$aux=$co;
+								$co=$co2;
+								$co2=$aux;
+								$i=1+$i;
 							}
-							$negrilla="style='font-weight:bold'";
-							if (strlen($row[1])==($dignivmax))
-							{
-								// $negrilla=" "; 
-								//$_POST[tsaldoant]+=$row[3];
-								//$_POST[tdebito]+=$row[4];
-								//$_POST[tcredito]+=$row[5];
-							}
-	 						if($niveles[$_POST[nivel]-1]==strlen($row[1]))
-							{
-								$negrilla=" ";  
-								$_POST[tsaldoant]+=$row[3];
-								$_POST[tdebito]+=$row[4];
-								$_POST[tcredito]+=$row[5];			  
-								$_POST[tsaldofinal]+=$row[6];			  	
-							}
-							echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-							onMouseOut=\"this.style.backgroundColor=anterior\" >
-							<td $negrilla>$row[1]</td>
-							<td $negrilla>$row[2]</td>
-							<td $negrilla>$row[7]</td>
-							<td $negrilla align='right'>".number_format($row[6],2,".",",")."";
-							echo "<input type='hidden' name='dcuentas[]' value= '".$row[1]."'> 
-							<input type='hidden' name='dncuentas[]' value= '".$row[2]."'>
-							<input type='hidden' name='dsaldoant[]' value= '".round($row[3],2)."'> 
-							<input type='hidden' name='ddebitos[]' value= '".round($row[4],2)."'> 
-							<input type='hidden' name='dcreditos[]' value= '".round($row[5],2)."'>
-							<input type='hidden' name='dsaldo[]' value= '".round($row[6],2)."'>
-							<input type='hidden' name='dEntidad[]' value= '".$row[7]."'>
+							fclose($Descriptor1);
+							echo "<tr class='$co'>
+							<td colspan='3'>
 							</td>
-							</tr>" ;	 
-	  						fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","")."\r\n");
-							$aux=$co;
-							$co=$co2;
-							$co2=$aux;
-							$i=1+$i;
+							<td class='$co' align='right'>".number_format($_POST[tsaldofinal],2,".",",")."
+								<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
+							</td>
+							</tr>";  
+							$horafin=date('h:i:s');	
+							echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 						}
-						fclose($Descriptor1);
-  						echo "<tr class='$co'>
-						<td colspan='3'>
-						</td>
-						<td class='$co' align='right'>".number_format($_POST[tsaldofinal],2,".",",")."
-							<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
-						</td>
-						</tr>";  
-						$horafin=date('h:i:s');	
-						echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
-					}
-					?> 
-					<?php
-					if ($_POST[vchip]==1)
-					{
-						?>
-						<div class="inicio"> 
-						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
+						?> 
 						<?php
+						if ($_POST[vchip]==1)
+						{
+							?>
+							<div class="inicio"> 
+							<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
+							<?php
+						}
+						?>
+					</div>
+					<?php
 					}
-					?>
-				</div>
- 				<?php
+ 					
      		}
 			if($_POST[gbalance]==1 && $_POST[gchip]!='1' )
 			{

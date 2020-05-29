@@ -279,7 +279,8 @@ $cuentanp=array();
 	$adicion=0;
 	$pdef=0;
 	$reduccion=0;
-	$arregloIngresos=generaReporteIngresos($pctas[$x],$vigusu,$fechai,$fechaf);
+	$arregloIngresos=generaReporteIngresos($pctas[$x],$vigusu,$fechai,$fechaf,"S");
+	
 	$pini=$arregloIngresos[0];
 	$adicion=$arregloIngresos[1];
 	$reduccion=$arregloIngresos[2];
