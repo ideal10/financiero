@@ -159,7 +159,7 @@
 			<?php
 				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 				$vigencia=$vigusu;
-				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+				$sqlr="SELECT cuentacaja FROM tesoparametros";
 				$res=mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($res)){$_POST[cuentacaja]=$row[0];}
 				if(!$_POST[oculto])
@@ -515,7 +515,7 @@
 										{
 											$porce=$rowi[5];
 											if($rowc[6]=='S')
-											{				 
+											{
 												$valorcred=$_POST[dvalores][$x]*($porce/100);
 												$valordeb=0;
 						

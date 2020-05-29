@@ -158,7 +158,7 @@
 					$check1="checked";
 					$fec=date("d/m/Y");
 					$_POST[vigencia]=$vigencia;
-					$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+					$sqlr="SELECT cuentacaja FROM tesoparametros";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)){$_POST[cuentacaja]=$row[0];}
 					$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='$vigusu' and  tipo='S'";
