@@ -551,7 +551,7 @@ if ($_POST[vchip]==1)
 	  if($_POST[gbalance]==1)
 	 {
 	  ?>      	
-      <div class="subpantalla"> 	
+      <div class="subpantalla" style="height:100%;"> 	
       <table class="inicio">
       <tr><td class="titulos" colspan="8">CLASIFICAR CUENTAS</td></tr>
       <tr><td class="titulos2">CUENTA</td><td class="titulos2">NOMBRE</td><td class="titulos2">SALDO INICIAL</td><td class="titulos2">DEBITOS</td><td class="titulos2">CREDITOS</td>
@@ -703,9 +703,6 @@ if ($_POST[vchip]==1)
 			}
 			fclose($namearch);
 		}
-		?> 
-		<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>
-		<?php
 	}
 }
   ?>
