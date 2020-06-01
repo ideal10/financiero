@@ -365,15 +365,15 @@ ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha3],$fecha);
   
  $nr="1";
  
-$sqlr="update tesodescuentoincentivo set ingreso='$_POST[ingreso]',valordesc1='$_POST[porcentaje1]',valordesc2='$_POST[porcentaje2]',valordesc3='$_POST[porcentaje3]',estado='S',vigencia='$_SESSION[vigencia]',fechaini1='$fecini',fechaini2='$fechaf1',fechaini3='$fechaf2',fechafin1='$fechaf1',fechafin2='$fechaf2',fechafin3='$fechaf3',cuenta='$_POST[cuenta]',codigo='$_POST[codigo]',nombre='$_POST[nombre]' where tesodescuentoincentivo.id='$_POST[id]'";
+$sqlr="update tesodescuentoincentivo set ingreso='$_POST[ingreso]',valordesc1='$_POST[porcentaje1]',valordesc2='$_POST[porcentaje2]',valordesc3='$_POST[porcentaje3]',estado='S',fechaini1='$fecini',fechaini2='$fechaf1',fechaini3='$fechaf2',fechafin1='$fechaf1',fechafin2='$fechaf2',fechafin3='$fechaf3',cuenta='$_POST[cuenta]',codigo='$_POST[codigo]',nombre='$_POST[nombre]' where tesodescuentoincentivo.id='$_POST[id]'";
  
 
 
   if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);
