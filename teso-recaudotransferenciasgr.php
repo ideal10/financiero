@@ -912,7 +912,7 @@ session_start();
 
 						if($_POST[tiporet]!='M')
 						{
-							$sqlSelectRetention = "SELECT TRD.conceptocausa, TRD.conceptosgr FROM tesoretenciones  AS TR, tesoretenciones_det AS TRD WHERE TR.destino='$_POST[tiporet]' AND TR.id=TRD.codigo AND TR.estado='S' AND TR.tipo='S' LIMIT 1";
+							$sqlSelectRetention = "SELECT TRD.conceptocausa, TRD.conceptosgr FROM tesoretenciones  AS TR, tesoretenciones_det AS TRD WHERE TR.destino='$_POST[tiporet]' AND TR.id=TRD.codigo AND TR.estado='S' AND TRD.conceptocausa!='-1' AND TRD.conceptocausa!='-1' AND TR.tipo='S' LIMIT 1";
 							$resConsult = mysql_query($sqlSelectRetention,$linkbd);
 							$rowRetention = mysql_fetch_row($resConsult);
 
