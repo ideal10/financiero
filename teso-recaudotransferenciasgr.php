@@ -596,7 +596,7 @@ session_start();
 								<select name="retencion"  onKeyUp="return tabular(event,this)">
 									<option value="">Seleccione ...</option>
 									<?php
-										$sqlr="select *from tesoretenciones where estado='S' and terceros!='1'";
+										$sqlr="select *from tesoretenciones where estado='S' and (terceros!='1' or tipo='C') ";
 										$res=mysql_query($sqlr,$linkbd);
 										while ($row =mysql_fetch_row($res)) 
 										{
@@ -966,45 +966,49 @@ session_start();
 					$valordes=0;
 					while($rowdes=mysql_fetch_row($resdes))
 					{
-						$nomDescuento=$_POST[dndescuentos][$x];
-						$valordes=$_POST[ddesvalores][$x];
-						$sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-						$re=mysql_query($sq,$linkbd);
-						while($ro=mysql_fetch_assoc($re))
+						if($rowdes[10]!='M')
 						{
-							$_POST[fechacausa]=$ro["fechainicial"];
-						}
-						$sqlr="select * from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and cc='".$_POST[cc]."' and tipo='RE' and fechainicial='".$_POST[fechacausa]."'";
-						$rst=mysql_query($sqlr,$linkbd);
-						$row1=mysql_fetch_assoc($rst);
-						//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
-						if($row1['cuenta']!='' && $valordes>0)
-						{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $consec','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$_POST[vigencia]."')";
+							$nomDescuento=$_POST[dndescuentos][$x];
+							$valordes=$_POST[ddesvalores][$x];
+							$sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+							$re=mysql_query($sq,$linkbd);
+							while($ro=mysql_fetch_assoc($re))
+							{
+								$_POST[fechacausa]=$ro["fechainicial"];
+							}
+							$sqlr="select * from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and cc='".$_POST[cc]."' and tipo='RE' and fechainicial='".$_POST[fechacausa]."'";
+							$rst=mysql_query($sqlr,$linkbd);
+							$row1=mysql_fetch_assoc($rst);
+							//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
+							if($row1['cuenta']!='' && $valordes>0)
+							{
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $consec','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$_POST[vigencia]."')";
+								mysql_query($sqlr,$linkbd);
+							}
+							
+							$sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+							$re=mysql_query($sq,$linkbd);
+							while($ro=mysql_fetch_assoc($re))
+							{
+								$_POST[fechacausa]=$ro["fechainicial"];
+							}
+							$sqlr="select * from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and cc='".$_POST[cc]."' and tipo='SR' and fechainicial='".$_POST[fechacausa]."'";
+							$rst=mysql_query($sqlr,$linkbd);
+							$row2=mysql_fetch_assoc($rst);
+							//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
+							if($row2['cuenta']!='' && $valordes>0)
+							{
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $consec','".$row2['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',".$valordes.",0,'1' ,'".$_POST[vigencia]."')";
+								mysql_query($sqlr,$linkbd);
+								
+							}
+							$sqlr3="SELECT *FROM tesoretenciones_det_presu WHERE cod_presu='".$rowdes[2]."' AND vigencia='$_POST[vigencia]'";
+							$res3=mysql_query($sqlr3,$linkbd);
+							$row3=mysql_fetch_assoc($res3);
+							$sqlr="insert into pptoingtranpptosgr (cuenta,idrecibo,valor,vigencia) values('".$row3['cuentapres']."',$idrec,'".$_POST[ddesvalores][$x]."','".$_POST[vigencia]."')";
 							mysql_query($sqlr,$linkbd);
 						}
 						
-						$sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-						$re=mysql_query($sq,$linkbd);
-						while($ro=mysql_fetch_assoc($re))
-						{
-							$_POST[fechacausa]=$ro["fechainicial"];
-						}
-						$sqlr="select * from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and cc='".$_POST[cc]."' and tipo='SR' and fechainicial='".$_POST[fechacausa]."'";
-						$rst=mysql_query($sqlr,$linkbd);
-						$row2=mysql_fetch_assoc($rst);
-						//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
-						if($row2['cuenta']!='' && $valordes>0)
-						{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $consec','".$row2['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',".$valordes.",0,'1' ,'".$_POST[vigencia]."')";
-							mysql_query($sqlr,$linkbd);
-							
-						}
-						$sqlr3="SELECT *FROM tesoretenciones_det_presu WHERE cod_presu='".$rowdes[2]."' AND vigencia='$_POST[vigencia]'";
-						$res3=mysql_query($sqlr3,$linkbd);
-						$row3=mysql_fetch_assoc($res3);
-						$sqlr="insert into pptoingtranpptosgr (cuenta,idrecibo,valor,vigencia) values('".$row3['cuentapres']."',$idrec,'".$_POST[ddesvalores][$x]."','".$_POST[vigencia]."')";
-						mysql_query($sqlr,$linkbd);
 					}
 				}
 				
