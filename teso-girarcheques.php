@@ -999,7 +999,17 @@
 												//	echo $sqlr."<br>";
 													mysql_query($sqlr,$linkbd);
 												}
-												if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1'  && $rowdes['terceros']!=1)
+
+												$realizaCausacion = 0;
+												if($rowdes['tipo']=='C' && $rowdes['destino']=='M')
+												{
+													$realizaCausacion = 1;
+												}
+												else if($owdes['terceros']!=1)
+												{
+													$realizaCausacion = 1;
+												}
+												if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1'  && $realizaCausacion==1)
 												{
 													//concepto contable //********************************************* */
 													$rest=substr($rowdes['tipoconce'],0,2);

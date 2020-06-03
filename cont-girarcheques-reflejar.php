@@ -986,7 +986,16 @@ if($_POST[oculto]=='2')
 												mysql_query($sqlr,$linkbd);
 											}
 											//cuenta puente
-											if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1' && $rowdes['terceros']!=1)
+											$realizaCausacion = 0;
+											if($rowdes['tipo']=='C' && $rowdes['destino']=='M')
+											{
+												$realizaCausacion = 1;
+											}
+											else if($rowdes['terceros']!=1)
+											{
+												$realizaCausacion = 1;
+											}
+											if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1' && $realizaCausacion == 1)
 											{
 												//concepto contable //********************************************* */
 												$rest=substr($rowdes['tipoconce'],0,2);
