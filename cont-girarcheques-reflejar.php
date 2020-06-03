@@ -985,15 +985,16 @@ if($_POST[oculto]=='2')
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$row2[3]."' , 'Descuento ".$rowdes['nombre']."','',0,".$valordes.",'1' ,'".$_POST[vigencia2]."')";
 												mysql_query($sqlr,$linkbd);
 											}
-											//cuenta puente
+
+
 											$realizaCausacion = 0;
 											
 											if($rowdes['terceros']!=1 || $rowdes['tipo']=='C')
 											{
 												$realizaCausacion = 1;
-
+												echo "aqui no pasa <br>";
 												if($rowdes['destino']!='M')
-												{
+												{echo "aqui pasa";
 													$realizaCausacion = 0;
 												}
 											}
