@@ -988,7 +988,7 @@ if($_POST[oculto]=='2')
 
 
 											$realizaCausacion = 0;
-											
+											echo "aqui no pasa   ".$rowdes['codigo'].$rowdes['destino']." <br> ";
 											if($rowdes['terceros']!=1 || $rowdes['tipo']=='C')
 											{
 												$realizaCausacion = 1;
