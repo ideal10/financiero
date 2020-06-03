@@ -872,7 +872,7 @@ if($_POST[oculto]=='2')
 									//echo count($_POST[ddesvalores])."hola<br>";
 									for($x=0;$x<count($_POST[ddesvalores]);$x++)
 									{
-										$sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$_POST[codigos][$x]."'";
+										$sqlr="select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$_POST[codigos][$x]."'";
 										$resdes=mysql_query($sqlr);
 										while($rowdes=mysql_fetch_assoc($resdes))
 										{
@@ -985,16 +985,15 @@ if($_POST[oculto]=='2')
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$row2[3]."' , 'Descuento ".$rowdes['nombre']."','',0,".$valordes.",'1' ,'".$_POST[vigencia2]."')";
 												mysql_query($sqlr,$linkbd);
 											}
-
-
+											
 											$realizaCausacion = 0;
-											echo "aqui no pasa   ".$rowdes['codigo'].$rowdes['destino']." <br> ";
+											
 											if($rowdes['terceros']!=1 || $rowdes['tipo']=='C')
 											{
 												$realizaCausacion = 1;
-												echo "aqui no pasa   ".$rowdes['codigo'].$rowdes['destino']." <br> ";
+
 												if($rowdes['destino']!='M')
-												{echo "aqui pasa";
+												{
 													$realizaCausacion = 0;
 												}
 											}

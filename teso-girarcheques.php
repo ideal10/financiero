@@ -883,7 +883,7 @@
 									{
 										for($x=0;$x<$_POST[contrete];$x++)
 										{
-											$sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$gddescuentos[$x]."'";
+											$sqlr="select * from tesoretenciones,tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='".$gddescuentos[$x]."'";
 											//echo $sqlr."<br>";
 											$resdes=mysql_query($sqlr);
 											$valordes=0;
