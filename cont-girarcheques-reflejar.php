@@ -992,7 +992,7 @@ if($_POST[oculto]=='2')
 											{
 												$realizaCausacion = 1;
 
-												if($rowdes['destino']!='M')
+												if($rowdes['destino']!='M' && $rowdes['tipo']=='C')
 												{
 													$realizaCausacion = 0;
 												}
