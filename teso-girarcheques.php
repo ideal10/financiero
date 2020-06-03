@@ -1001,13 +1001,13 @@
 												}
 
 												$realizaCausacion = 0;
-												if($rowdes['tipo']=='C' && $rowdes['destino']=='M')
+												if($owdes['terceros']!=1)
 												{
 													$realizaCausacion = 1;
-												}
-												else if($owdes['terceros']!=1)
-												{
-													$realizaCausacion = 1;
+													if($rowdes['tipo']=='C' && $rowdes['destino']!='M')
+													{
+														$realizaCausacion = 0;
+													}
 												}
 												if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1'  && $realizaCausacion==1)
 												{

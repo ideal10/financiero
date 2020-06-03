@@ -987,13 +987,15 @@ if($_POST[oculto]=='2')
 											}
 											//cuenta puente
 											$realizaCausacion = 0;
-											if($rowdes['tipo']=='C' && $rowdes['destino']=='M')
+											
+											if($rowdes['terceros']!=1)
 											{
 												$realizaCausacion = 1;
-											}
-											else if($rowdes['terceros']!=1)
-											{
-												$realizaCausacion = 1;
+
+												if($rowdes['tipo']=='C' && $rowdes['destino']!='M')
+												{
+													$realizaCausacion = 0;
+												}
 											}
 											if($rowdes['conceptocausa']!='-1' && $_POST[medioDePago]=='1' && $realizaCausacion == 1)
 											{
