@@ -1001,10 +1001,11 @@
 												}
 
 												$realizaCausacion = 0;
-												if($owdes['terceros']!=1)
+												if($rowdes['terceros']!=1 || $rowdes['tipo']=='C')
 												{
 													$realizaCausacion = 1;
-													if($rowdes['tipo']=='C' && $rowdes['destino']!='M')
+
+													if($rowdes['destino']!='M')
 													{
 														$realizaCausacion = 0;
 													}
