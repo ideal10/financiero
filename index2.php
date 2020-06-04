@@ -26,6 +26,7 @@
 				background-size:cover !important;
 				margin: 0 !important;
 			}
+			
 			.marquee1
 			{
 				font-size:12;
