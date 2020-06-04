@@ -691,7 +691,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 												$sqlr="select * from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial='".$_POST[fechacausa]."'";
 												$rst=mysql_query($sqlr,$linkbd);
 												$row1=mysql_fetch_assoc($rst);
-												if($_POST[dntipoRet][$x] == 'C')
+												if($rowRete[$xx]['tipo'] == 'C')
 												{
 													$_POST[mtdescuentos][]='R';
 													$_POST[mddesvalores][]=$row[1]*($rowRete[$xx]['porcentaje']/100);
