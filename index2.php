@@ -22,7 +22,7 @@
 		<style>
 			body
 			{
-				background:url(imagenes/aguacolor03.jpg);
+				background:url(imagenes/FONDOAGUA-NEW-1.jpg);
 				background-size:cover !important;
 				margin: 0 !important;
 			}
@@ -93,7 +93,7 @@
 					$_POST['basesfun']=str_replace('DB_NAME=','',$contenido[1]); 
 				}
 			?>
-			<div  style="margin: 15px auto; padding-bottom: 30px; padding-top:30px; padding-left: 250px; padding-right: 250px;   width:35%; list-style: outside none none; border-color: white;border-radius: 50%; border-style: none none solid; box-shadow: 0 0px 5px 5px white inset;background-color: hsla(120,25%,65%,0.86)">
+			<div  style="margin: 15px auto; padding-bottom: 30px; padding-top:30px; padding-left: 250px; padding-right: 250px;   width:35%;   ">
 				<div><img src="imagenes/FONDO-2.png" align="absmiddle" style="width:100%; margin-bottom:10px; margin-top: 50px;"></div>
 				<table class="inicio"  style=" padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
