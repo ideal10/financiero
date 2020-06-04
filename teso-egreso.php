@@ -1123,13 +1123,23 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
        			<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
        			<label for="tab-2">Retenciones</label>
        			<div class="content" style="overflow-x:hidden;"> 
+				   <?php
+				   if ($_POST[manual]=="0") 
+				   {
+					   $coloracti="#C00";
+				   }
+				   else
+				   {
+					   $coloracti="#0F0";
+				   }
+				   ?>
 	   				<table class="inicio" align="center" >
       					<tr >
-        					<td class="titulos" colspan="8">Retenciones</td>
+        					<td class="titulos" colspan="10">Retenciones</td>
                             <td class="cerrar" style="width:7%;"><a href="teso-principal.php">&nbsp;Cerrar</a></td>
      	 				</tr>
 						<tr>
-                        	<td class="saludo1">Retencion y Descuento:</td>
+                        	<td class="saludo1" style="width:12%;">Retencion y Descuento:</td>
 							<td>
 								<select name="retencion"  onChange="validar()" onKeyUp="return tabular(event,this)">
 									<option value="">Seleccione ...</option>
@@ -1145,8 +1155,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						  						$_POST[nretencion]=$row[1]." - ".$row[2];
 						  						if($_POST[porcentaje]>0)
 						   						{
-						  							if($row[7]!='1'){$_POST[vporcentaje]=round(($_POST[base]*$_POST[porcentaje])/100);}
-						   							else {$_POST[vporcentaje]=round(($_POST[iva]*$_POST[porcentaje])/100); }
+													if($_POST[manual]!="0")
+													{
+														if($row[7]!='1'){$_POST[vporcentaje]=round(($_POST[base]*$_POST[porcentaje])/100);}
+														else {$_POST[vporcentaje]=round(($_POST[iva]*$_POST[porcentaje])/100); }
+														$ro='readonly';
+													}
 						  						}
 												else
 												{
@@ -1161,11 +1175,27 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
    								</select>
                                 <input type="hidden" value="<?php echo $_POST[nretencion]?>" name="nretencion">
 							</td>
-                            <td class="saludo1">%</td>
-                            <td><input id="porcentaje" name="porcentaje" type="text" size="5" value="<?php echo $_POST[porcentaje]?>" readonly>%</td>
-							<td class="saludo1">Valor:</td><td><input class='inputnum' id="vporcentaje" name="vporcentaje" type="text" size="10" value="<?php echo $_POST[vporcentaje]?>" <?php echo $ro; ?>></td>
-                            <td class="saludo1">Total Descuentos:</td>
-                            <td>
+                            <td style="width:8%;" class="saludo1">Automatico:</td>
+							<td style="width:10%;">
+								<input type="hidden" id="contador" name="contador"  value="<?php echo $_POST[contador]; ?>" >
+								
+								<input type="hidden" id="oculto12" name="oculto12"  value="<?php echo $_POST[oculto12]; ?>">
+								<input type="hidden" name="estado"  value="<?php echo $_POST[estado]; ?>" >
+								<?php 
+								$valuees="ACTIVO";
+								$stylest="width:100%; background-color:#0CD02A ;color:#fff; text-align:center;";	
+								echo "<input type='hidden' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";		
+								?>
+								<input type='range' name='manual' id="manual" value='<?php echo $_POST[manual]?>' min ='0' max='1' step ='1' style='background: <?php echo $coloracti; ?>; width:100%;position: relative;float: left;' onChange='validar()'/></td>
+							</td>
+                            <td style="width:6%;"><input id="porcentaje" name="porcentaje" type="text" size="5" value="<?php echo $_POST[porcentaje]?>" readonly>%</td>
+
+							<td class="saludo1" style="width:4%;">Valor:</td>
+							<td>
+								<input class='inputnum' id="vporcentaje" name="vporcentaje" type="text" size="10" value="<?php echo $_POST[vporcentaje]?>" <?php echo $ro; ?>>
+							</td>
+                            <td class="saludo1" style="width:8%;">Total Descuentos:</td>
+                            <td style="width:15%;">
                             	<input class='inputnum' id="totaldes" name="totaldes" type="text" size="10" value="<?php echo $_POST[totaldes]?>" readonly>
         						<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" ><input type="hidden" value="0" name="agregadetdes">
                          	</td>
@@ -1181,10 +1211,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 		 						unset($_POST[dndescuentos][$posi]);
 		 						unset($_POST[dporcentajes][$posi]);
 		 						unset($_POST[ddesvalores][$posi]);
+		 						unset($_POST[dmanual][$posi]);
 		 						$_POST[ddescuentos]= array_values($_POST[ddescuentos]); 
 		 						$_POST[dndescuentos]= array_values($_POST[dndescuentos]); 
 		 						$_POST[dporcentajes]= array_values($_POST[dporcentajes]); 
 		 						$_POST[ddesvalores]= array_values($_POST[ddesvalores]); 		 
+		 						$_POST[dmanual]= array_values($_POST[dmanual]); 		 
 		 					}	 
 		 					if ($_POST[agregadetdes]=='1')
 		 					{
@@ -1192,6 +1224,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								$_POST[dndescuentos][]=$_POST[nretencion];
 								$_POST[dporcentajes][]=$_POST[porcentaje];
 		 						$_POST[ddesvalores][]=$_POST[vporcentaje];
+		 						$_POST[dmanual][]=$_POST[manual];
 		 						$_POST[agregadetdes]='0';
 		 						echo"
 		 						<script>
@@ -1218,6 +1251,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								<input type='hidden' name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' >
 								<input type='hidden' name='dporcentajes[]' value='".$_POST[dporcentajes][$x]."'>
 								<input type='hidden' name='ddesvalores[]' value='".($_POST[ddesvalores][$x])."'>
+								<input type='hidden' name='dmanual[]' value='".($_POST[dmanual][$x])."'>
 								<tr>
 									<td class='saludo2'>".$_POST[dndescuentos][$x]."</td>
 		 							<td class='saludo2'>".$_POST[dporcentajes][$x]."</td>
@@ -1973,8 +2007,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							//****** RETENCIONES ORDEN DE PAGO 
 							for($x=0;$x<count($_POST[ddescuentos]);$x++)
 							{
-
-									$sqlr="insert into tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto) values ('".$_POST[ddescuentos][$x]."',$idorden,'".$_POST[dporcentajes][$x]."',".$_POST[ddesvalores][$x].",'S','$causacion','$estado')";
+								$sqlr="insert into tesoordenpago_retenciones_manual_automatico (id_orden,id_retencion,automatico) values ($idorden,'".$_POST[ddescuentos][$x]."','".$_POST[dmanual][$x]."')";
+								mysql_query($sqlr,$linkbd);
+								
+								$sqlr="insert into tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto) values ('".$_POST[ddescuentos][$x]."',$idorden,'".$_POST[dporcentajes][$x]."',".$_POST[ddesvalores][$x].",'S','$causacion','$estado')";
+								
 								
 								if (!mysql_query($sqlr,$linkbd))
 								{
