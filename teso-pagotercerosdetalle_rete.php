@@ -671,12 +671,16 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 											$crit ='';
 											if($_POST[dntipoRet][$x] == 'C')
 											{
-												$crit = "AND destino='".$_POST[dntipoRetencion][$x]."' AND conceptoingreso!= '-1'";
+												$crit = "AND destino='".$_POST[dntipoRetencion][$x]."'";
 											}
-											$sqlr="select *from tesoretenciones_det where codigo='$row[0]' $crit";
+											$sqlr="select *from tesoretenciones_det, tesoretenciones where tesoretenciones.codigo='$row[0]' AND tesoretenciones.id=tesoretenciones_det.codigo $crit";
 											$rowRete = view($sqlr);
 											for($xx = 0; $xx<count($rowRete); $xx++)
 											{
+												if($rowRete[$xx]['tipo'] == 'C' && $rowRete[$xx]['destino'] != $_POST[dntipoRetencion][$x])
+												{
+													continue;
+												}
 												$rest = substr($rowRete[$xx]['tipoconce'],-2);
 												$sq="select fechainicial from conceptoscontables_det where codigo='".$rowRete[$xx]['conceptoingreso']."' and modulo='".$rowRete[$xx]['modulo']."' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 												$re=mysql_query($sq,$linkbd);
