@@ -419,11 +419,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								if($_POST[retencion]=='t')
 								{
 									?>
-									<select name="tipoDestino" id="tipoDestino">
+									<select name="tiporet" id="tiporet">
 										<option value="" >Seleccione...</option>        
-										<option value="N" <?php if($_POST[tipoDestino]=='N') echo "SELECTED"?>>Nacional</option>
-										<option value="D" <?php if($_POST[tipoDestino]=='D') echo "SELECTED"?>>Departamental</option>
-										<option value="M" <?php if($_POST[tipoDestino]=='M') echo "SELECTED"?>>Municipal</option>            
+										<option value="N" <?php if($_POST[tiporet]=='N') echo "SELECTED"?>>Nacional</option>
+										<option value="D" <?php if($_POST[tiporet]=='D') echo "SELECTED"?>>Departamental</option>
+										<option value="M" <?php if($_POST[tiporet]=='M') echo "SELECTED"?>>Municipal</option>            
 									</select>
 									<?php
 								}
@@ -473,10 +473,12 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 									for($x=0;$x<count($reten);$x++)
 									{
 										// echo "f:".$k;
-										if($rdestino[$x]==$_POST[tipoDestino])
+										if($rdestino[$x]==$_POST[tiporet])
 										{
 											$_POST[ddescuentos][]=$reten[$x];
-											$_POST[dndescuentos][]=$nreten[$x];		
+											$_POST[dndescuentos][]=$nreten[$x];
+											$_POST[dntipoRetencion][]=$_POST[tiporet];
+											$_POST[dntipoRet][]=$_POST[tipoRetencion];		
 										}
 									}
 									$_POST[agregadetdes]='0';
@@ -671,12 +673,13 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 											$crit ='';
 											if($_POST[dntipoRet][$x] == 'C')
 											{
-												$crit = "AND destino='".$_POST[dntipoRetencion][$x]."'";
+												$crit = "AND tesoretenciones_det.destino='".$_POST[dntipoRetencion][$x]."'";
 											}
-											$sqlr="select *from tesoretenciones_det, tesoretenciones where tesoretenciones.codigo='$row[0]' AND tesoretenciones.id=tesoretenciones_det.codigo $crit";
+											$sqlr="select *from tesoretenciones, tesoretenciones_det  where tesoretenciones_det.codigo='$row[0]' AND tesoretenciones.id=tesoretenciones_det.codigo $crit";
 											$rowRete = view($sqlr);
 											for($xx = 0; $xx<count($rowRete); $xx++)
 											{
+												
 												if($rowRete[$xx]['tipo'] == 'C' && $rowRete[$xx]['destino'] != $_POST[dntipoRetencion][$x])
 												{
 													continue;
