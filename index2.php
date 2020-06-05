@@ -26,7 +26,7 @@
 				background-size:cover !important;
 				margin: 0 !important;
 			}
-			
+
 			.marquee1
 			{
 				font-size:12;
@@ -98,15 +98,15 @@
 				<div><img src="imagenes/FONDO-2.png" align="absmiddle" style="width:100%; margin-bottom:10px; margin-top: 50px;"></div>
 				<table class="inicio"  style=" padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
-						<td style="border-bottom:#222 thin dotted; background-color:rgba(44,231,47,1.00); color:#FFFFFF; width:100%" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
+						<td style="border-bottom:#222 thin dotted; background-color:rgba(44, 198, 219); color:#FFFFFF; width:100%" colspan="3"><image src='imagenes/llaves.png' style=" height:40%; width:12%; "> Inicio de Sesion :.</td>	
 					</tr>
 					<tr>
-						<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/usuario_on.png' style=" height:20%; width:60%;"></td>
+						<td style="border-bottom:#222 thin dotted; background-color: rgba(75, 231, 89); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/usuario_on.png' style=" height:20%; width:60%;"></td>
 						<td style="border-bottom:#222 thin dotted; background-color: #eeeeee;"> Usuario :.</td> 
 						<td style="border-bottom:#222 thin dotted; text-align:center"><input type="text" name="user" id="user" value="<?php echo @$_POST['user'];?>" style="width:65%; height:90%"/></td>
 					</tr>
 					<tr>
-						<td style="border-bottom:#222 thin dotted; background-color: rgba(80,179,0,1.00); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/candado.png' style=" height:16%; width:50%;"></td> <td style="border-bottom:#222 thin dotted; background-color: #CCCCCC;">Contrase&ntilde;a :.</td>
+						<td style="border-bottom:#222 thin dotted; background-color: rgba(75, 231, 89); text-align:center; width:10%; height:20%" colspan="1"><image src='imagenes/candado.png' style=" height:16%; width:50%;"></td> <td style="border-bottom:#222 thin dotted; background-color: #CCCCCC;">Contrase&ntilde;a :.</td>
 						<td style=" text-align:center;border-bottom:#222 thin dotted;"><input type="password" name="pass" id="pass" value="<?php echo @$_POST['pass'];?>" style="width:65%; height:90%" /></td>
 					</tr>
 					<tr>
