@@ -183,13 +183,13 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("teso");?></tr>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
 				<a onClick="location.href='teso-exogena1001.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><?php echo $mtrguardar;?>
 				<a onClick="location.href='teso-buscaexogena1001.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-				<a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+				<a class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<a class="mgbt" onClick="pdf()"><img src="imagenes/print.png" title="imprimir" style="width:29px;height:25px;"></a>
 				<a class="mgbt" onClick="location.href='<?php echo "archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv"; ?>'" ><img src="imagenes/csv.png" title="csv" style="width:26px;height:25px;"/></a><?php echo $mtrexcell;?><a onClick="location.href='teso-formatoexogena.php'"  class="mgbt"><img src="imagenes/iratras.png" title="Retornar"></a></td>
        		</tr>	
@@ -307,15 +307,26 @@
 					}
 					//sacar el consecutivo 
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-					$sqlr="SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
-					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
+					$query="SELECT conta_pago FROM tesoparametros";
+					$resultado=mysql_query($query,$linkbd);
+					$arreglo=mysql_fetch_row($resultado);
+					$opcion=$arreglo[0];
+					if($opcion=='1')
+					{
+						$sqlr="SELECT * FROM tesoordenpago WHERE tesoordenpago.id_orden>-1 $crit1 $crit2 $crit3 AND YEAR(tesoordenpago.fecha) = '$_POST[vigencias]' AND tesoordenpago.estado!='R' ORDER BY tesoordenpago.id_orden DESC";
+					}
+					else
+					{
+						$sqlr="SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
+					}
+					//$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
 					$sqlr3="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_PAGO>-1 $crit5 $crit8 $crit11 AND YEAR(tesopagoterceros.fecha)='$_POST[vigencias]' and estado='S' order by tesopagoterceros.id_PAGO DESC";
 					$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 $crit6 $crit9 $crit12 AND YEAR(tesopagotercerosvigant.fecha)='$_POST[vigencias]' and estado='S' order by tesopagotercerosvigant.id_PAGO DESC";
 					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
-					$resp2 = mysql_query($sqlr2,$linkbd);
-					$ntr2 = mysql_num_rows($resp2);
+					//$resp2 = mysql_query($sqlr2,$linkbd);
+					//$ntr2 = mysql_num_rows($resp2);
 					$resp3 = mysql_query($sqlr3,$linkbd);
 					$ntr3 = mysql_num_rows($resp3);
 					$resp4 = mysql_query($sqlr4,$linkbd);
@@ -383,7 +394,7 @@
 						$iter2=$aux;
   						fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
  					}
- 					while ($row2 =mysql_fetch_row($resp2)) 
+ 					/*while ($row2 =mysql_fetch_row($resp2)) 
  					{
 						 if($row2[18]=='01' || $row2[18]=='N')
 						 {
@@ -431,7 +442,7 @@
 						   $iter2=$aux;
 						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row2[5],2,".","").";".$row2[6].";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
 						 }
-					}
+					}*/
 					while ($row3 =mysql_fetch_row($resp3)) 
 					{
 	 					$ntr=buscatercero($row3[1]);

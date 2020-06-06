@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -27,14 +27,15 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("teso");?></tr>
+            <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+            <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
 				<a class="mgbt1"><img src="imagenes/add2.png" /></a>
 				<a class="mgbt1"><img src="imagenes/guardad.png" style="width:24px;"/></a>
 				<a class="mgbt1"><img src="imagenes/buscad.png"/></a>
-				<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+				<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+				<a onClick="location.href='teso-gestionexogena.php'"  class="mgbt"><img src="imagenes/iratras.png" title="Retornar"></a></td>
         	</tr>
         </table>
  		<form name="form2" method="post" action="">
