@@ -14,7 +14,7 @@
 		<script>
 			function validar(){document.form2.submit();}
 			function buscaref(){document.form2.oculto.value=2;document.form2.submit();}
-			function ponprefijo(opc1,opc2,opc3,opc4,opc5)
+			function ponprefijo(opc1,opc2,opc3,opc4,opc5,opc6)
 			{
 				parent.document.getElementById('docum').value=opc1;	
 				parent.document.getElementById('codigoarticulo').value=opc1;	
@@ -23,6 +23,7 @@
 				parent.document.getElementById('codigounspsc').value=opc3;
 				parent.document.getElementById('cbodega').value=opc4;
 				parent.document.getElementById('unidadmedidaart').value=opc5;
+				parent.document.getElementById('nombodega').value=opc6;
 				//parent.document.form2.submit();
 				parent.despliegamodal2('hidden');
 			} 
@@ -36,6 +37,10 @@
 					$_POST[numpos]=0;
 					$_POST[numres]=10;
 					$_POST[nummul]=0;
+				}
+				if($_GET[bodega])
+				{
+					$_POST[bodega] = $_GET[bodega];
 				}
 			?>
  			<table  class="inicio ancho" style="width:99.4%;" >
@@ -57,6 +62,7 @@
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
        		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
          	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+         	<input type="hidden" name="bodega" id="bodega" value="<?php echo $_POST[bodega];?>"/>
             <div class="subpantallac" style="height:87%; width:99.1%; overflow-x:hidden;">
 			<?php
  					$co='saludo1a';
@@ -107,22 +113,25 @@
 						while($rowcc = mysql_fetch_row($rescc))
 						{*/
 							$totalreserva=0;
-							$disponible=totalinventarioConRutina($codart);
+							$disponible=totalinventarioConRutina($codart,$_POST[bodega]);
+							$ponePrefijo = '';
 							if($disponible>0)
 							{
+								$ponePrefijo = "\"ponprefijo('$row[3]$row[0]','$row[1]','$row[2]','$disponible','$unprinart',)\"";
+							}
 								echo"
-								<tr class='$co' onClick=\"ponprefijo('$row[3]$row[0]','$row[1]','$row[2]','$disponible','$unprinart')\" style='text-transform:uppercase'>
+								<tr class='$co' onClick=$ponePrefijo style='text-transform:uppercase'>
 									<td>$row[3]$row[0]</td>
 									<td>$row[1]</td>
 									<td>$grupinv</td>
 									<td style='text-align:right;'>".number_format($disponible,2,'.',',')."</td>
 									<td>$unprinart</td>
-									<td>$rowcc[0]</td>
+									<td>$_POST[bodega]</td>
 								</tr>";
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
-							}
+							
 						//}
   					}
  					echo"

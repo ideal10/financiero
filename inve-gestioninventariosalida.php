@@ -29,7 +29,7 @@
 						case "5":	document.getElementById('ventana2').src="inve-ginventario-articulos.php?bodega="+document.getElementById('salbod').value;break;
 						case "6":	document.getElementById('ventana2').src="inve-ginventario-traslados.php?bodega="+document.getElementById('recbod').value;break;
 						case "7":	document.getElementById('ventana2').src="inve-ginventario-artdonaciones.php";break;
-						case "8":	document.getElementById('ventana2').src="inve-ginventario-articulosaux.php";break;
+						case "8":	document.getElementById('ventana2').src="inve-ginventario-articulosaux.php?bodega="+document.getElementById('bodega').value;break;
 						case "9":	document.getElementById('ventana2').src="inve-ventana-ajustesalida.php";break;
 						case "10":	document.getElementById('ventana2').src="inve-ventana-articulos.php";break;
 						case "11":	document.getElementById('ventana2').src="inve-ventana-reserva.php";break;
@@ -2629,9 +2629,31 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}break;
 					case 6://SALIDA DIRECTA
 					{
+						?>
+						<td class="saludo1" style="width:6%;">.: Bodega:</td>
+						<td style="width:15%">
+							<input type="hidden" name="nombodega" id="nombodega" value="<?php echo $_POST[nombodega]; ?>"/>
+							<select name="bodega" id="bodega" style="width:100%">
+								<?php
+								$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
+								$resp = mysql_query($sqlr,$linkbd);
+								while($row =mysql_fetch_row($resp)) {
+									$i=$row[0];
+									echo "<option value=$row[0] ";
+									if($i==$_POST[bodega]){
+										$_POST[nombodega] = $row[0]." - ".$row[1];
+										echo "SELECTED";
+										$_POST[bodega]=$row[0];
+									}
+									echo " >".$row[0]." - ".$row[1]."</option>";	  
+								}   
+								?>
+							</select>
+						</td>
+						<?php
 						echo"
 								<td class='saludo1' style='width:6%;'>Articulo</td>
-								<td style='width:12%;'>
+								<td style='width:15%;'>
 									<input type='text' name='docum' id='docum' value='$_POST[docum]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur=\"guiabuscar('2');reiniciar();\" style='width:80%'/>&nbsp;
 									<img src='imagenes/find02.png' onClick=\"despliegamodal2('visible','8');reiniciar();\" class='icobut' title='Lista de Reservas'/>
 								</td>
@@ -2653,31 +2675,10 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							<tr>
 								<td class="saludo1" style="width:3.6cm;">.: C&oacute;digo Articulo:</td>
 								<td style="width:9%;"><input type="text" name="codigoarticulo" id="codigoarticulo" value="<?php echo $_POST[codigoarticulo]?>" style="width:100%;" readonly/></td>
-								<td class="saludo1" style="width:3.1cm;">.: UNSPSC:</td>
-								<td style="width:8%;"><input type="text" name="codigounspsc" id="codigounspsc" value="<?php echo $_POST[codigounspsc]?>" style="width:100%;" readonly/></td>
+								<input type="hidden" name="codigounspsc" id="codigounspsc" value="<?php echo $_POST[codigounspsc]?>" style="width:100%;" readonly/>
 								<td class="saludo1" style="width:4cm;">.: Nombre Articulo:</td>
-								<td><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo]?>" style="width:100%;text-transform:uppercase" readonly/></td>
-								<td class="saludo1" style="width:4cm;">.: Bodega:</td>
-								<td>
-									<input type="hidden" name="nombodega" id="nombodega" value="<?php echo $_POST[nombodega]; ?>"/>
-									<select name="bodega" id="bodega" style="width:100%">
-										<option value="-1">Seleccione ....</option>
-										<?php
-										$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
-										$resp = mysql_query($sqlr,$linkbd);
-										while($row =mysql_fetch_row($resp)) {
-											$i=$row[0];
-											echo "<option value=$row[0] ";
-											if($i==$_POST[bodega]){
-												$_POST[nombodega] = $row[0]." - ".$row[1];
-												echo "SELECTED";
-												$_POST[bodega]=$row[0];
-											}
-											echo " >".$row[0]." - ".$row[1]."</option>";	  
-										}   
-										?>
-									</select>
-								</td>
+								<td colspan="3"><input type="text" name="narticulo" id="narticulo" value="<?php echo $_POST[narticulo]?>" style="width:100%;text-transform:uppercase" readonly/></td>
+								
 								<td class="saludo1" style="width:3.2cm;">.: Centro de Costo:</td>
 								<td style="width:10%;">
 									<select name="cc" id="cc"  style="width:100%;text-align:right;">
@@ -2733,7 +2734,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td class="titulos" colspan="13">Detalle Gesti&oacute;n Inventario - Salida</td>
 								</tr>
 								<tr class="centrartext">
-									<td class="titulos2">Codigo UNSPSC</td>
 									<td class="titulos2">Codigo Articulo</td>
 									<td class="titulos2">Nombre Articulo</td>
 									<td class="titulos2">Cantidad en Bodega</td>
@@ -2860,7 +2860,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 												document.getElementById('agregadet').value='0';
 												document.getElementById('contad').value=".count($_POST[codinard]).";
 												document.getElementById('cbodegasalida').value='0';
-												document.getElementById('bodega').value='-1';
 												document.getElementById('cuenta').value='';
 												document.getElementById('docum').value='';
 												document.getElementById('ndocum').value='';
@@ -2919,14 +2918,13 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 									$valtotall = $valtotf*$valor_unit;
 									echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\">
-										<td style='width:10%'>
-											<input class='inpnovisibles' name='codunsd[]' id='codunsd' value='".$_POST[codunsd][$x]."' type='text' style='width:100%' readonly>
 										";
-										echo"</td> 
+										echo"
 										<td  style='width:10%'>
 											<input class='inpnovisibles' name='codinard[]' value='".$_POST[codinard][$x]."' type='text'  style='width:100%' readonly>
+											<input class='inpnovisibles' name='codunsd[]' id='codunsd' value='".$_POST[codunsd][$x]."' type='hidden' style='width:100%' readonly>
 										</td> 
-										<td  style='width:15%'>
+										<td  style='width:25%'>
 											<input class='inpnovisibles' name='nomartd[]' value='".$_POST[nomartd][$x]."' type='text' style='width:100%' readonly>
 										</td>
 										<td style='width:5%'>
