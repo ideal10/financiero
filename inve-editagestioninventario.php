@@ -222,22 +222,6 @@
             </td>
 		</tr>
 		<tr>
-			<td class="saludo1a">Comunidad:</td>
-			<td>
-            	<input type="text" name="comunidad"  style="width:100%;" value="<?php echo $_POST[comunidad];?>">
-           	</td>
-			   <td class="saludo1a">cedula:</td>
-			<td>
-				<input type="text" name="cedula"  style="width:100%;" value="<?php echo $_POST[cedula];?>">
-			</td>
-			<td class="saludo1a">Nombre:</td>
-			<td>
-            	<input type="text" name="nomb"  style="width:100%;" value="<?php echo $_POST[nomb];?>">
-           	</td>
-			   </td>
-			
-		</tr>
-		<tr>
 			
 			</td>
 				<td class="saludo1a">Cargo:</td>

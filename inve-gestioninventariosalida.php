@@ -120,6 +120,15 @@
 						document.getElementById('busqueda').value='';
 					}
 				}
+				if(_opc==6)
+				{
+					if(document.getElementById('docum').value!=""){
+						document.getElementById('busqueda').value='6';
+					}
+					else{
+						document.getElementById('busqueda').value='';
+					}
+				}
 				document.form2.submit();
 			}
 			function buscarDocum(codoc, nomdoc, coduns, numcan, vtotal, valunit)
@@ -697,19 +706,19 @@
     			</tr>
       			<tr>
 					<td class="saludo1" width="5%" style="font-weight: bold">Consecutivo:</td>
-          			<td valign="middle"  width="8%">
+          			<td valign="middle"  width="4%">
                         <input type='hidden' name='nombod' id='nombod' value="<?php echo $_POST[nombod]?>" > 
                         <input type='hidden' value='<?php echo $_POST[agregadet] ?>' id='agregadet' name='agregadet'>
                         <input type="hidden" value="<?php echo $_POST[verart]?>" name="verart" id="verart">	
                         <input type="hidden" name="busqueda" id="busqueda" value="<?php echo $_POST[busqueda]?>"> 
             			<input type="text" id="numero" name="numero"  style="width:100%; text-align:center" value="<?php echo $_POST[numero] ?>" readonly>
          			</td>
-          			<td class="saludo1" style="width:10%;font-weight: bold"  >Fecha Registro:</td>
+          			<td class="saludo1" style="width:7%;font-weight: bold"  >Fecha Registro:</td>
           			<td style="width:9%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut"/><input type="hidden" name="chacuerdo" value="1"></td>
-		 			<td class="saludo1" width="8%" style="font-weight: bold">Descripci&oacute;n:</td>
-          			<td valign="middle"  width="25%"><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>"/></td>
-	   				<td class="saludo1" width="14%" style="font-weight: bold">Tipo de Movimiento: </td>
-          			<td colspan="1"  valign="middle"  width="14%">
+		 			<td class="saludo1" width="6%" style="font-weight: bold">Descripci&oacute;n:</td>
+          			<td valign="middle"  width="40%"><input type="text" id="nombre" name="nombre" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[nombre]?>"/></td>
+	   				<td class="saludo1" width="10%" style="font-weight: bold">Tipo de Movimiento: </td>
+          			<td colspan="1"  valign="middle"  width="8%">
                         <select name="tipomov" id="tipomov" onChange="validar()"  style="width:100%;" >
                             <option value="-1">Seleccione ....</option>
                             <option value="2" <?php if($_POST[tipomov]=='2') echo "SELECTED"; ?>>1 - Salida</option>
@@ -2629,6 +2638,36 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}break;
 					case 6://SALIDA DIRECTA
 					{
+						if($_POST[busqueda]!="")
+						{
+							if($_POST[busqueda]=="6")
+							{
+								$disponible=totalinventarioConRutina($_POST[docum],$_POST[bodega]);
+								
+								if($disponible>0)
+								{
+									$sqlr="SELECT * FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo) LIKE '%$_POST[docum]%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
+									$resp=mysql_query($sqlr,$linkbd);
+									$row=mysql_fetch_row($resp);
+									$unprinart=almconculta_um_principal($_POST[docum]);
+
+									$_POST[codigoarticulo] = $_POST[docum];
+									$_POST[ndocum] = $row[1];
+									$_POST[narticulo] = $row[1];
+									$_POST[codigounspsc] = $row[2];
+									$_POST[cbodega] = $disponible;
+									$_POST[unidadmedidaart] = $unprinart;
+								}
+								else
+								{
+									echo"
+									<script>
+										document.getElementById('valfocus').value='1';
+										despliegamodalm('visible','2','Código del Documento Incorrecto o no tiene disponibilidades en bodega');
+									</script>";
+								}
+							}
+						}
 						?>
 						<td class="saludo1" style="width:6%;">.: Bodega:</td>
 						<td style="width:15%">
@@ -2654,11 +2693,11 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						echo"
 								<td class='saludo1' style='width:6%;'>Articulo</td>
 								<td style='width:15%;'>
-									<input type='text' name='docum' id='docum' value='$_POST[docum]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur=\"guiabuscar('2');reiniciar();\" style='width:80%'/>&nbsp;
+									<input type='text' name='docum' id='docum' value='$_POST[docum]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur=\"guiabuscar('6');reiniciar();\" style='width:80%'/>&nbsp;
 									<img src='imagenes/find02.png' onClick=\"despliegamodal2('visible','8');reiniciar();\" class='icobut' title='Lista de Reservas'/>
 								</td>
 								<td width='50%'>
-									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:70%; text-transform:uppercase' readonly/>
+									<input type='text' name='ndocum' id='ndocum' value='$_POST[ndocum]' style='width:100%; text-transform:uppercase' readonly/>
 									
 								</td>
 							</tr>
