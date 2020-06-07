@@ -445,7 +445,7 @@
 				var um = document.getElementById("unidadmedidaart").value;
 				var cantidadBodega = parseInt(document.getElementById("cbodega").value);
 				var cc = document.getElementById("cc").value;
-				var cuentacont = document.getElementById("cuenta").val;
+				var cuentacont = document.getElementById("cuenta").value;
 				if(articulo && cantidadSalida > 0 && bodega!="-1" && um!="-1" && cc!="" && cuentacont!=""){
 					if(cantidadBodega>=cantidadSalida){
 						document.form2.agregadet.value=1;
@@ -2638,10 +2638,15 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}break;
 					case 6://SALIDA DIRECTA
 					{
+						
 						if($_POST[busqueda]!="")
 						{
 							if($_POST[busqueda]=="6")
 							{
+								if($_POST[bodega]=='')
+								{
+									$_POST[bodega]=$_POST[bodegaParaBuscar];
+								}
 								$disponible=totalinventarioConRutina($_POST[docum],$_POST[bodega]);
 								
 								if($disponible>0)
@@ -2657,12 +2662,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 									$_POST[codigounspsc] = $row[2];
 									$_POST[cbodega] = $disponible;
 									$_POST[unidadmedidaart] = $unprinart;
+									$_POST[disableBodega] = 'disabled';
+									echo"
+									<script>
+										document.getElementById('busqueda').value='';
+									</script>";
 								}
 								else
 								{
 									echo"
 									<script>
-										document.getElementById('valfocus').value='1';
 										despliegamodalm('visible','2','Código del Documento Incorrecto o no tiene disponibilidades en bodega');
 									</script>";
 								}
@@ -2671,8 +2680,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						?>
 						<td class="saludo1" style="width:6%;">.: Bodega:</td>
 						<td style="width:15%">
-							<input type="hidden" name="nombodega" id="nombodega" value="<?php echo $_POST[nombodega]; ?>"/>
-							<select name="bodega" id="bodega" style="width:100%">
+							
+							<input type="hidden" name="disableBodega" id="disableBodega" value="<?php echo $_POST[disableBodega]; ?>"/>
+							<select name="bodega" id="bodega" style="width:100%" <?php echo $_POST[disableBodega]; ?>>
 								<?php
 								$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
 								$resp = mysql_query($sqlr,$linkbd);
@@ -2688,10 +2698,12 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								}   
 								?>
 							</select>
+							<input type="hidden" name="nombodega" id="nombodega" value="<?php echo $_POST[nombodega]; ?>"/>
+							<input type="hidden" name="bodegaParaBuscar" id="bodegaParaBuscar" value="<?php echo $_POST[bodega]; ?>"/>
 						</td>
 						<?php
 						echo"
-								<td class='saludo1' style='width:6%;'>Articulo</td>
+								<td class='saludo1' style='width:6%;'>Articulo:</td>
 								<td style='width:15%;'>
 									<input type='text' name='docum' id='docum' value='$_POST[docum]' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)' onBlur=\"guiabuscar('6');reiniciar();\" style='width:80%'/>&nbsp;
 									<img src='imagenes/find02.png' onClick=\"despliegamodal2('visible','8');reiniciar();\" class='icobut' title='Lista de Reservas'/>
@@ -2907,6 +2919,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 												document.getElementById('narticulo').value='';
 												document.getElementById('unidadmedidaart').value='';
 												document.getElementById('codigoarticulo').value='';
+												document.getElementById('bodega').disabled='';
+												document.getElementById('disableBodega').value='';
 											</script>";
 										}
 										else{

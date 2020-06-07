@@ -24,6 +24,7 @@
 				parent.document.getElementById('cbodega').value=opc4;
 				parent.document.getElementById('unidadmedidaart').value=opc5;
 				parent.document.getElementById('nombodega').value=opc6;
+				parent.document.getElementById('bodega').disabled=true;
 				//parent.document.form2.submit();
 				parent.despliegamodal2('hidden');
 			} 
@@ -112,12 +113,17 @@
 						$rescc=mysql_query($sqlcc,$linkbd);
 						while($rowcc = mysql_fetch_row($rescc))
 						{*/
+							$nombreBodega = '';
+							$sqlrBodegas="SELECT * FROM almbodegas WHERE estado='S' AND id_cc = '$_POST[bodega]' ORDER BY id_cc";
+							$respBodegas = mysql_query($sqlrBodegas,$linkbd);
+							$rowBodegas =mysql_fetch_row($respBodegas);
+							$nombreBodega = $rowBodegas[0]." - ".$rowBodegas[1];;
 							$totalreserva=0;
 							$disponible=totalinventarioConRutina($codart,$_POST[bodega]);
 							$ponePrefijo = '';
 							if($disponible>0)
 							{
-								$ponePrefijo = "\"ponprefijo('$row[3]$row[0]','$row[1]','$row[2]','$disponible','$unprinart',)\"";
+								$ponePrefijo = "\"ponprefijo('$row[3]$row[0]','$row[1]','$row[2]','$disponible','$unprinart','$nombreBodega')\"";
 							}
 								echo"
 								<tr class='$co' onClick=$ponePrefijo style='text-transform:uppercase'>
