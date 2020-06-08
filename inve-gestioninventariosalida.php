@@ -449,6 +449,7 @@
 				if(articulo && cantidadSalida > 0 && bodega!="-1" && um!="-1" && cc!="" && cuentacont!=""){
 					if(cantidadBodega>=cantidadSalida){
 						document.form2.agregadet.value=1;
+						document.form2.codbod.value=bodega;
 						document.form2.submit();
 					}else{
 						despliegamodalm('visible','2','La cantidad de articulos que salen no puede ser mayor que la cantidad en existencia');
@@ -549,7 +550,7 @@
 				}
 				console.log(id);
 				//if(validacion01!='-1' && validacion02!='-1' && validacion03.trim()!='' && validacion04.trim()!='')
-				if(validacion01!='-1' && validacion02!='-1' && validacion04.trim()!=''&& id != '' )
+				if(validacion01!='-1' && validacion02!='-1' && validacion04.trim()!='' )
 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1','0');}
 				else
 				{
