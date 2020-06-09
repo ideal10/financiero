@@ -361,38 +361,77 @@
 					$iter2='zebra22';
 					while ($row =mysql_fetch_row($resp)) 
 					{
-						$ntr=buscatercero($row[11]);
-	 					//**busca retenciones en la fuente ***
-						$sqlr="select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
-						$respret=mysql_query($sqlr,$linkbd);
-						$rowret =mysql_fetch_row($respret);
-						$valret=0;
-						$valret+=$rowret[0];
-						$sqlr="select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
-						$respret=mysql_query($sqlr,$linkbd);
-						$rowret =mysql_fetch_row($respret);
-						$valretiva=0;
-						$valretiva+=$rowret[0];
-	 					//***
-	 					echo "
-						<tr class='$iter'>
-							<td ><input type='text' name='conexogena[]' value='' size='4'></td>
-							<td ><input type='hidden' name='egresos[]' value='$row[0]'>$row[0]</td>
-							<td ><input type='hidden' name='ordenes[]' value='$row[2]'>$row[2]</td>
-							<td ><input type='hidden' name='terceros[]' value='$row[11]'>$row[11]</td>
-							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
-							<td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
-							<td ><input type='hidden' name='valoresb[]' value='$row[5]'>".number_format($row[5],2)."</td>
-							<td ><input type='hidden' name='valores[]' value='$valret'>".number_format($valret,2)."</td>
-							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
-							<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>".strtoupper("EGRESOS ".$row[8])."</td>
-							<td ><input type='hidden' name='estados[]' value='EG'>".strtoupper($row[13])."</td>
-						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-  						fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
+						if($opcion==1)
+						{
+							$ntr=buscatercero($row[6]);
+							 //**busca retenciones en la fuente ***
+							$sqlr="select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+							$respret=mysql_query($sqlr,$linkbd);
+							$rowret =mysql_fetch_row($respret);
+							$valret=0;
+							$valret+=$rowret[0];
+							$sqlr="select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+							$respret=mysql_query($sqlr,$linkbd);
+							$rowret =mysql_fetch_row($respret);
+							$valretiva=0;
+							$valretiva+=$rowret[0];
+							 //***
+							 echo "
+							<tr class='$iter'>
+								<td ><input type='text' name='conexogena[]' value='' size='4'></td>
+								<td ><input type='hidden' name='egresos[]' value='$row[0]'>0</td>
+								<td ><input type='hidden' name='ordenes[]' value='$row[0]'>$row[0]</td>
+								<td ><input type='hidden' name='terceros[]' value='$row[6]'>$row[6]</td>
+								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
+								<td ><input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
+								<td ><input type='hidden' name='valoresb[]' value='$row[5]'>".number_format($row[10],2)."</td>
+								<td ><input type='hidden' name='valores[]' value='$valret'>".number_format($valret,2)."</td>
+								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
+								<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>".strtoupper("CXP ".$row[7])."</td>
+								<td ><input type='hidden' name='estados[]' value='EG'>".strtoupper($row[13])."</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							  fputs($Descriptor1,"0;".$row[0].";".$row[6].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
+						}
+						else
+						{
+
+							$ntr=buscatercero($row[11]);
+							 //**busca retenciones en la fuente ***
+							$sqlr="select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+							$respret=mysql_query($sqlr,$linkbd);
+							$rowret =mysql_fetch_row($respret);
+							$valret=0;
+							$valret+=$rowret[0];
+							$sqlr="select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+							$respret=mysql_query($sqlr,$linkbd);
+							$rowret =mysql_fetch_row($respret);
+							$valretiva=0;
+							$valretiva+=$rowret[0];
+							 //***
+							 echo "
+							<tr class='$iter'>
+								<td ><input type='text' name='conexogena[]' value='' size='4'></td>
+								<td ><input type='hidden' name='egresos[]' value='$row[0]'>$row[0]</td>
+								<td ><input type='hidden' name='ordenes[]' value='$row[2]'>$row[2]</td>
+								<td ><input type='hidden' name='terceros[]' value='$row[11]'>$row[11]</td>
+								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
+								<td ><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
+								<td ><input type='hidden' name='valoresb[]' value='$row[5]'>".number_format($row[5],2)."</td>
+								<td ><input type='hidden' name='valores[]' value='$valret'>".number_format($valret,2)."</td>
+								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
+								<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>".strtoupper("EGRESOS ".$row[8])."</td>
+								<td ><input type='hidden' name='estados[]' value='EG'>".strtoupper($row[13])."</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							  fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
+						}
  					}
  					/*while ($row2 =mysql_fetch_row($resp2)) 
  					{
