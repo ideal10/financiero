@@ -332,7 +332,7 @@
 							$rowDep = view($sqlrDep);
 
 							//var_dump($rowDep);
-							$valordep = $rowDep[0]["SUM(valdep)"];
+							$valordep = $rowDep[0]["SUM(valcredito)"];
 							@$valorcorrec=$row[$con-1]['valorcorrec'];
 							$valoract=$row[$con-1]['valor'];
 							$valdepmen=$row[$con-1]['valdepmen'];
