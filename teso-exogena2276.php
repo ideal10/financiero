@@ -89,6 +89,12 @@
 					document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";
 				}
 			}
+			function despliegamodal3(_valor,pos)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				else {document.getElementById('ventana2').src="cont-codigosinternosexogena-ventana.php?pos="+pos;}
+			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -302,7 +308,7 @@
 					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
 					$resp2 = mysql_query($sqlr2,$linkbd);
 					$ntr2 = mysql_num_rows($resp2);
-					$con=1;
+					$con=0;
 					$namearch="archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv";
 					$namearch2="archivos/fmt1001_".$_POST[vigencias].".csv";
 					$Descriptor1 = fopen($namearch,"w+"); 
@@ -312,11 +318,12 @@
 					fputs($Descriptor2,"Concepto;Tipo de documento;N�mero identificaci�n del informado;DV;Primer apellido del informado;Segundo apellido del informado;Primer nombre del informado;Otros nombres del informado;Raz�n social informado;Direcci�n;C�digo dpto;C�digo mcp;Pa�s de residencia o domicilio;Pago o abono en cuenta deducible;Pago o abono en cuenta no deducible;Iva mayor valor del costo o gasto deducible;Iva mayor valor del costo o gasto no deducible;Retenci�n en la fuente practicada en renta;Retenci�n en la fuente asumida en renta;Retenci�n en la fuente practicada IVA r�gimen com�n;Retenci�n en la fuente asumida  IVA r�gimen simplificado;Retenci�n en la fuente practicada IVA no domiciliados;Retenci�n en la fuente practicadas CREE;Retenci�n en la fuente asumidas CREE\r\n");
 					echo "
 					<table class='inicio' align='center' >
-						<tr><td colspan='11' class='titulos'>.: Resultados Busqueda:</td></tr>
-						<tr><td colspan='11' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td></tr>
+						<tr><td colspan='12' class='titulos'>.: Resultados Busqueda:</td></tr>
+						<tr><td colspan='12' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td></tr>
 						<tr>
 							<td  class='titulos2'>CONCEPTO</td>
 							<td  class='titulos2'>EGRESO</td>
+							<td  class='titulos2'>TIPO</td>
 							<td  class='titulos2'>ORDEN</td>
 							<td class='titulos2'>DOC TERCERO</td>
 							<td class='titulos2'>TERCERO</td>
@@ -333,22 +340,28 @@
 					
  					while ($row2 =mysql_fetch_row($resp2)) 
  					{
+						$valorExogena = '';
+						 if($row2[18]=='01')
+						 {
+							$valorExogena = '101';
+						 }
 						 if($row2[18]=='01' || $row2[18]=='N')
 						 {
 							$ntr=buscatercero($row2[11]);
 							echo "
 							<tr class='$iter'>
-							<td ><input type='text' name='conexogena[]' value='' size='4'></td>
-							<td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
-							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
-							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
-							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
-							<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-							<td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format(calculavalordevengado($row2[0]),2)."</td>
-							<td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
-							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
-							<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
-							<td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
+							<td ><input type='text' name='conexogena[$con]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
+							<td ><input type='hidden' name='egresos[$con]' value='$row2[0]' >$row2[0]</td>
+							<td ><input type='hidden' name='tipo[$con]' value='$row2[18]'>$row2[18]</td>
+							<td ><input type='hidden' name='ordenes[$con]' value='$row2[2]'>$row2[2]</td>
+							<td ><input type='hidden' name='terceros[$con]' value='$row2[11]'>$row2[11]</td>
+							<td ><input type='hidden' name='nterceros[$con]' value='$ntr'>$ntr</td>
+							<td ><input type='hidden' name='fechas[$con]' value='$row2[3]'>$row2[3]</td>
+							<td ><input type='hidden' name='valoresb[$con]' value='$row2[5]'>".number_format(calculavalordevengado($row2[0]),2)."</td>
+							<td ><input type='hidden' name='valores[$con]' value='$row2[6]'>".number_format($row2[6],2)."</td>
+							<td ><input type='hidden' name='valoresiv[$con]' value='$valretiva'>".number_format($valretiva,2)."</td>
+							<td ><input type='hidden' name='conceptos[$con]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
+							<td ><input type='hidden' name='estados[$con]' value='EN'>".strtoupper($row2[13])."</td>
 							</tr>";
 							$con+=1;
 							$aux=$iter;
@@ -361,17 +374,18 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							  <tr class='$iter'>
-							 <td ><input type='text' name='conexogena[]' value='' size='4'></td>
-							 <td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
-							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
-							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
-							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
-							 <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-							 <td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."</td>
-							 <td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
-							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
-							 <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
-							 <td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
+							 <td ><input type='text' name='conexogena[$con]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
+							 <td ><input type='hidden' name='egresos[$con]' value='$row2[0]' >$row2[0]</td>
+							 <td ><input type='hidden' name='tipo[$con]' value='$row2[18]'>$row2[18]</td>
+							 <td ><input type='hidden' name='ordenes[$con]' value='$row2[2]'>$row2[2]</td>
+							 <td ><input type='hidden' name='terceros[$con]' value='$row2[11]'>$row2[11]</td>
+							 <td ><input type='hidden' name='nterceros[$con]' value='$ntr'>$ntr</td>
+							 <td ><input type='hidden' name='fechas[$con]' value='$row2[3]'>$row2[3]</td>
+							 <td ><input type='hidden' name='valoresb[$con]' value='$row2[5]'>".number_format($row2[5],2)."</td>
+							 <td ><input type='hidden' name='valores[$con]' value='$row2[6]'>".number_format($row2[6],2)."</td>
+							 <td ><input type='hidden' name='valoresiv[$con]' value='$valretiva'>".number_format($valretiva,2)."</td>
+							 <td ><input type='hidden' name='conceptos[$con]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
+							 <td ><input type='hidden' name='estados[$con]' value='EN'>".strtoupper($row2[13])."</td>
 							 </tr>";
 						   $con+=1;
 						   $aux=$iter;
@@ -397,7 +411,7 @@
 						$conta=count($_POST[conexogena]);
 	 					for($x=0;$x<$conta;$x++)
 	 					{
-	  						$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($id,'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."')";
+	  						$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre, tipo) values ($id,'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."', '".$_POST[tipo][$x]."')";
 	 						mysql_query($sqlr,$linkbd);
 							//  echo "<br>".$sqlr;
 	 					}
