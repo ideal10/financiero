@@ -20,7 +20,7 @@
 		<script>
 			var anterior;
 			function ponprefijo(pref,pos)
-            {alert();
+            {
 				parent.document.getElementsByName('conexogena[]').item(pos).value = pref;
 				parent.despliegamodal3("hidden");
 			} 
