@@ -38,18 +38,17 @@
 				<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
 			</tr>
 			<tr>
-				<td colspan="4" class="titulos2" >:&middot; Por Descripcion </td>
+				<td colspan="5" class="titulos2" >:&middot; Por Descripcion </td>
 			</tr>
-			<tr >
-				<td class="saludo1" >:&middot; Codigo:</td>
-				<td  colspan="3"><input name="numero" type="text" size="30" >
+			<tr>
+				<td class="saludo1" style="width:10%;">:&middot; Codigo:</td>
+				<td  style="width:50%;">
+                    <input name="numero" style="width:100%;" type="text" >
 					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST[tipo]?>" >
 					<input type="hidden" name="oculto" id="oculto" value="1" >
-					<input type="submit" name="Submit" value="Buscar" >
+					
 				</td>
-			</tr>
-			<tr >
-				<td colspan="4" align="center">&nbsp;</td>
+                <td style="width:10px;"><input type="submit" name="Submit" value="Buscar" ></td>
 			</tr>
 		</table>
 		<div class="subpantalla" style="height:73.5%; width:99.6%; overflow-x:hidden;">
@@ -77,7 +76,7 @@
                 while ($r =mysql_fetch_row($resp)) 
                 {
                     echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
-                    if ($r[2]=='Auxiliar'){echo" onClick=\"javascript:ponprefijo('$r[1]','$_POST[posicion]')\"";} 
+                    echo" onClick=\"javascript:ponprefijo('$r[1]','$_POST[posicion]')\"";
                     echo"><td>$i</td>
                     <td >$r[1]</td>
                     <td>".ucwords(strtolower($r[2]))."</td>
