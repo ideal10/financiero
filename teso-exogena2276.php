@@ -208,7 +208,7 @@
 					$_POST[btexcell]="";
 					$_POST[btguardar]="";
 				}
-				$sqlr="select max(id_exo) from exogena_cab";
+				$sqlr="select max(id_exo) from exogena_cab_2276";
 			 	$resp=mysql_query($sqlr,$linkbd);
 			 	$row=mysql_fetch_row($resp);
 			 	$_POST[idexo]=$row[0]+1;
@@ -338,7 +338,7 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							<tr class='$iter'>
-							<td ><input type='text' name='conexogena[]' value='5001' size='4'></td>
+							<td ><input type='text' name='conexogena[]' value='' size='4'></td>
 							<td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
 							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
 							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
@@ -361,7 +361,7 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							  <tr class='$iter'>
-							 <td ><input type='text' name='conexogena[]' value='5001' size='4'></td>
+							 <td ><input type='text' name='conexogena[]' value='' size='4'></td>
 							 <td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
 							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
 							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
@@ -387,8 +387,8 @@
 				{
 					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-					$idtabla=selconsecutivo('exogena_cab','id_exo');
-					$sqlr="insert into exogena_cab (id_exo,fecha,vigencia,descripcion,estado) values ('$idtabla','$fechaf','$_POST[vigencias]', '$_POST[concepto]','S')";
+					$idtabla=selconsecutivo('exogena_cab_2276','id_exo');
+					$sqlr="insert into exogena_cab_2276 (id_exo,fecha,vigencia,descripcion,estado) values ('$idtabla','$fechaf','$_POST[vigencias]', '$_POST[concepto]','S')";
 					if(mysql_query($sqlr,$linkbd))
 					{
 						//$id=mysql_insert_id($linkbd);
@@ -397,14 +397,14 @@
 						$conta=count($_POST[conexogena]);
 	 					for($x=0;$x<$conta;$x++)
 	 					{
-	  						$sqlr="insert into exogena_det (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($id,'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."')";
+	  						$sqlr="insert into exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($id,'".$_POST[conexogena][$x]."','".$_POST[egresos][$x]."','".$_POST[ordenes][$x]."','".$_POST[fechas][$x]."','".$_POST[terceros][$x]."','".$_POST[conceptos][$x]."','".$_POST[valoresb][$x]."','".$_POST[valores][$x]."','".$_POST[valoresiv][$x]."','".$_POST[estados][$x]."')";
 	 						mysql_query($sqlr,$linkbd);
 							//  echo "<br>".$sqlr;
 	 					}
 	  					if($_POST[oculto]==3)
 	   					{
 	   						// $sqlr="select distinct * from exogena_det where id_exo=$id group by concepto,tercero order by concepto,tercero";
-	    					$sqlr="select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
+	    					$sqlr="select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det_2276 where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
 							$resp=mysql_query($sqlr,$linkbd);
 							while($row=mysql_fetch_row($resp))
 							{

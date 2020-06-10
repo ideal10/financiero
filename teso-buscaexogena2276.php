@@ -137,18 +137,18 @@
 					
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[numero]!=""){$crit1=" and exogena_cab.id_exo like '%$_POST[numero]%' ";}
-					if ($_POST[nombre]!=""){$crit2=" and exogena_cab.descripcion like '%$_POST[nombre]%'  ";}
+					if ($_POST[numero]!=""){$crit1=" and exogena_cab_2276.id_exo like '%$_POST[numero]%' ";}
+					if ($_POST[nombre]!=""){$crit2=" and exogena_cab_2276.descripcion like '%$_POST[nombre]%'  ";}
 					//sacar el consecutivo 
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-					$sqlr="select *from exogena_cab where exogena_cab.id_exo>-1 $crit1 $crit2 order by exogena_cab.id_exo DESC";
+					$sqlr="select *from exogena_cab_2276 where exogena_cab_2276.id_exo>-1 $crit1 $crit2 order by exogena_cab_2276.id_exo DESC";
 					$resp1 = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp1);
 					$_POST[numtop]=mysql_num_rows($resp1);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]"; }
-					$sqlr="select *from exogena_cab where exogena_cab.id_exo>-1 $crit1 $crit2 order by exogena_cab.id_exo DESC $cond2";
+					$sqlr="select *from exogena_cab_2276 where exogena_cab_2276.id_exo>-1 $crit1 $crit2 order by exogena_cab_2276.id_exo DESC $cond2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$con=1;
 					$numcontrol=$_POST[nummul]+1;
