@@ -328,7 +328,7 @@
 							$fechareg=$row[$con-1]['fechact'];			
 							$meses=diferenciamesesfechas($fechareg,$fechacorte);
 							$valordep=0;
-							$sqlrDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE numacti='".$row[$con-1]['placa']."'";
+							$sqlrDep = "SELECT SUM(valcredito) FROM comprobante_det WHERE (tipo_comp='22' OR tipo_comp='78') numacti='".$row[$con-1]['placa']."'";
 							$rowDep = view($sqlrDep);
 
 							//var_dump($rowDep);
