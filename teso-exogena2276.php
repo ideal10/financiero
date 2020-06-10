@@ -350,18 +350,18 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							<tr class='$iter'>
-							<td ><input type='text' name='conexogena[$con]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
-							<td ><input type='hidden' name='egresos[$con]' value='$row2[0]' >$row2[0]</td>
-							<td ><input type='hidden' name='tipo[$con]' value='$row2[18]'>$row2[18]</td>
-							<td ><input type='hidden' name='ordenes[$con]' value='$row2[2]'>$row2[2]</td>
-							<td ><input type='hidden' name='terceros[$con]' value='$row2[11]'>$row2[11]</td>
-							<td ><input type='hidden' name='nterceros[$con]' value='$ntr'>$ntr</td>
-							<td ><input type='hidden' name='fechas[$con]' value='$row2[3]'>$row2[3]</td>
-							<td ><input type='hidden' name='valoresb[$con]' value='$row2[5]'>".number_format(calculavalordevengado($row2[0]),2)."</td>
-							<td ><input type='hidden' name='valores[$con]' value='$row2[6]'>".number_format($row2[6],2)."</td>
-							<td ><input type='hidden' name='valoresiv[$con]' value='$valretiva'>".number_format($valretiva,2)."</td>
-							<td ><input type='hidden' name='conceptos[$con]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
-							<td ><input type='hidden' name='estados[$con]' value='EN'>".strtoupper($row2[13])."</td>
+							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
+							<td ><input type='hidden' name='egresos[]' value='$row2[0]' >$row2[0]</td>
+							<td ><input type='hidden' name='tipo[]' value='$row2[18]'>$row2[18]</td>
+							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
+							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
+							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
+							<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
+							<td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format(calculavalordevengado($row2[0]),2)."</td>
+							<td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
+							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
+							<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
+							<td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
 							</tr>";
 							$con+=1;
 							$aux=$iter;
@@ -374,18 +374,18 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							  <tr class='$iter'>
-							 <td ><input type='text' name='conexogena[$con]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
-							 <td ><input type='hidden' name='egresos[$con]' value='$row2[0]' >$row2[0]</td>
-							 <td ><input type='hidden' name='tipo[$con]' value='$row2[18]'>$row2[18]</td>
-							 <td ><input type='hidden' name='ordenes[$con]' value='$row2[2]'>$row2[2]</td>
-							 <td ><input type='hidden' name='terceros[$con]' value='$row2[11]'>$row2[11]</td>
-							 <td ><input type='hidden' name='nterceros[$con]' value='$ntr'>$ntr</td>
-							 <td ><input type='hidden' name='fechas[$con]' value='$row2[3]'>$row2[3]</td>
-							 <td ><input type='hidden' name='valoresb[$con]' value='$row2[5]'>".number_format($row2[5],2)."</td>
-							 <td ><input type='hidden' name='valores[$con]' value='$row2[6]'>".number_format($row2[6],2)."</td>
-							 <td ><input type='hidden' name='valoresiv[$con]' value='$valretiva'>".number_format($valretiva,2)."</td>
-							 <td ><input type='hidden' name='conceptos[$con]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
-							 <td ><input type='hidden' name='estados[$con]' value='EN'>".strtoupper($row2[13])."</td>
+							 <td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
+							 <td ><input type='hidden' name='egresos[]' value='$row2[0]' >$row2[0]</td>
+							 <td ><input type='hidden' name='tipo[]' value='$row2[18]'>$row2[18]</td>
+							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
+							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
+							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
+							 <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
+							 <td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."</td>
+							 <td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
+							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
+							 <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
+							 <td ><input type='hidden' name='estados[]' value='EN'>".strtoupper($row2[13])."</td>
 							 </tr>";
 						   $con+=1;
 						   $aux=$iter;
