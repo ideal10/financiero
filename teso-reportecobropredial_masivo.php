@@ -1036,7 +1036,7 @@
 												$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
 											}
 											$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
-											$totalpagar=round($totalpredial- round($tdescuentos,0),0);
+											$totalpagar=round($totalpredial,0);
 											//echo "total predial: $r[0] $r[1] - $totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);"."::::";
 											$otros=0;
 											$ch=esta_en_array($_POST[dselvigencias], $r[0]);
