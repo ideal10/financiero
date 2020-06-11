@@ -1033,7 +1033,7 @@
 							$descipred=0;
 											if($r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
 											{
-												$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
+												//$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
 											}
 											$totalpredial=round($predial+$otros+$totalintereses-$descipred+$ipredial,0);
 											$totalpagar=round($totalpredial,0);
