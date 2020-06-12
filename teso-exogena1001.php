@@ -450,7 +450,7 @@
 							<tr class='$iter'>
 							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4'></td>
 							<td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
-							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
+							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[18]</td>
 							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
