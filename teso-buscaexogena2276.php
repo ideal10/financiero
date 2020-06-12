@@ -77,7 +77,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a class="mgbt" onClick="archivocsv();"><img src="imagenes/csv.png" style="width:29px;height:25px;" title="csv"></a>
-					<a onClick="location.href='teso-2276.php'" class="mgbt"><img src="imagenes/iratras.png" title="Retornar"></a>
+					<a onClick="location.href='teso-formatoexogena.php'" class="mgbt"><img src="imagenes/iratras.png" title="Retornar"></a>
 				</td>
          	</tr>
      	</table>	
