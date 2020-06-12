@@ -18,70 +18,827 @@
       ),
     );
 	// Agregar Informacion
+	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det_2276 where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
+	$res=mysql_query($sqlr,$linkbd);
+	$xy=4;
+	while ($row = mysql_fetch_row($res))
+	{
+		$_POST[nomina][]=$row[3];
+		if($row[0] == '101')
+		{
+			$_POST[pagoSalarios][]=$row[2];
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '102')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=$row[2];
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '103')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=$row[2];
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '104')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=$row[2];
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '105')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=$row[2];
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '106')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=$row[2];
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '107')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=$row[2];
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '108')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=$row[2];
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '109')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=$row[2];
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '110')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=$row[2];
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '111')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=$row[2];
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '112')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=$row[2];
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '113')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=$row[2];
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '114')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=$row[2];
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '115')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=$row[2];
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '116')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=$row[2];
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '117')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=$row[2];
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '118')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[2];
+			$_POST[terceros1][] = $row[1];
+		}
+		
+	}
 	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
 	{
 		$_POST[nomina][]=$row[3];
-		if($row[0] == '5001')
+		if($row[0] == '101')
 		{
-			$_POST[salarios][]=$row[2];
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=0;
-			$_POST[otrospagos][]=0;
+			$_POST[pagoSalarios][]=$row[2];
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
 			$_POST[terceros1][] = $row[1];
 		}
-		if($row[0] == '5055')
+		else if($row[0] == '102')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=$row[2];
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=0;
-			$_POST[otrospagos][]=0;
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=$row[2];
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
 			$_POST[terceros1][] = $row[1];
 		}
-		if($row[0] == '5090')
+		else if($row[0] == '103')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=$row[2];
-			$_POST[prestaciones][]=0;
-			$_POST[otrospagos][]=0;
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=$row[2];
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
 			$_POST[terceros1][] = $row[1];
 		}
-		if($row[0] == '5091')
+		else if($row[0] == '104')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=$row[2];
-			$_POST[otrospagos][]=0;
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=$row[2];
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
 			$_POST[terceros1][] = $row[1];
 		}
-		if($row[0] == '5092')
+		else if($row[0] == '105')
 		{
-			$_POST[salarios][]=0;
-			$_POST[viaticos][]=0;
-			$_POST[cesantias][]=0;
-			$_POST[prestaciones][]=0;
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=$row[2];
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '106')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=$row[2];
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '107')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=$row[2];
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '108')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=$row[2];
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '109')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=$row[2];
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '110')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
 			$_POST[otrosPagos][]=$row[2];
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
 			$_POST[terceros1][] = $row[1];
 		}
+		else if($row[0] == '111')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=$row[2];
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '112')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=$row[2];
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '113')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=$row[2];
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '114')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=$row[2];
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '115')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=$row[2];
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '116')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=$row[2];
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '117')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=$row[2];
+			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[terceros1][] = $row[1];
+		}
+		else if($row[0] == '118')
+		{
+			$_POST[pagoSalarios][]=0;
+			$_POST[eclesiasticos][]=0;
+			$_POST[honorario][]=0;
+			$_POST[pagoPorServicio][]=0;
+			$_POST[pagoPorComisiones][]=0;
+			$_POST[pagoPorPrestasionesSociales][]=0;
+			$_POST[pagoPorViaticos][]=0;
+			$_POST[pagoPorRepresentacion][]=0;
+			$_POST[pagoPorCompensaciones][]=0;
+			$_POST[otrosPagos][]=0;
+			$_POST[bonosElectronicos][]=0;
+			$_POST[interesesCesantias][]=0;
+			$_POST[pensionesJubilacion][]=0;
+			$_POST[aportesSalud][]=0;
+			$_POST[aportesPensiones][]=0;
+			$_POST[aportesPensionesVoluntarios][]=0;
+			$_POST[cuentasAFC][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[2];
+			$_POST[terceros1][] = $row[1];
+		}
+		
 	}
 	$max = MAX($_POST[nomina]);
 	$min = MIN($_POST[nomina]);
-	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),salarios double,viaticos double,cesantias double,prestaciones double,otrospagos double,nomina int(11))";
+	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),pagoSalarios double,eclesiasticos double,honorario double,pagoPorServicio double,pagoPorComisiones double,pagoPorPrestasionesSociales double,pagoPorViaticos double,pagoPorRepresentacion double,pagoPorCompensaciones double,otrosPagos double,bonosElectronicos double,interesesCesantias double,pensionesJubilacion double,aportesSalud double,aportesPensiones double,aportesPensionesVoluntarios double,cuentasAFC double,retencionesFuenteRentas double,nomina int(11))";
 	mysql_query($sqlr,$linkbd);
     for($x = 0 ; $x < count($_POST[salarios]) ; $x++)
     {
 
-		$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";
+		//$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";
+		$sqlr="insert into exogena2276 (id,tercero,pagoSalarios,eclesiasticos,honorario,pagoPorServicio,pagoPorComisiones,pagoPorPrestasionesSociales,pagoPorViaticos,pagoPorRepresentacion,pagoPorCompensaciones,otrosPagos,bonosElectronicos,interesesCesantias,pensionesJubilacion,aportesSalud,aportesPensiones,aportesPensionesVoluntarios,cuentasAFC,retencionesFuenteRentas,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[pagoSalarios][$x]."','".$_POST[eclesiasticos][$x]."','".$_POST[honorario][$x]."','".$_POST[pagoPorServicio][$x]."','".$_POST[pagoPorComisiones][$x]."','".$_POST[pagoPorPrestasionesSociales][$x]."','".$_POST[pagoPorViaticos][$x]."','".$_POST[pagoPorRepresentacion][$x]."','".$_POST[pagoPorCompensaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[bonosElectronicos][$x]."','".$_POST[interesesCesantias][$x]."','".$_POST[pensionesJubilacion][$x]."','".$_POST[aportesSalud][$x]."','".$_POST[aportesPensiones][$x]."','".$_POST[aportesPensionesVoluntarios][$x]."','".$_POST[cuentasAFC][$x]."','".$_POST[retencionesFuenteRentas][$x]."','".$_POST[nomina][$x]."')";
 		//echo "hola".$_POST[terceros1][$x];
 		mysql_query($sqlr,$linkbd);
 	}
-	$sqlrExogena = "select tercero,sum(salarios),sum(viaticos),sum(cesantias),sum(prestaciones),sum(otrospagos),nomina from exogena2276 group by tercero order by tercero";
+	$sqlrExogena = "select tercero,sum(pagoSalarios),sum(eclesiasticos),sum(honorario),sum(pagoPorServicio),sum(pagoPorComisiones),sum(pagoPorPrestasionesSociales),sum(pagoPorViaticos),sum(pagoPorRepresentacion),sum(pagoPorCompensaciones),sum(otrosPagos),sum(bonosElectronicos),sum(interesesCesantias),sum(pensionesJubilacion),sum(aportesSalud),sum(aportesPensiones),sum(aportesPensionesVoluntarios),sum(cuentasAFC),sum(retencionesFuenteRentas),nomina from exogena2276 group by tercero order by tercero";
 	$resExogena=mysql_query($sqlrExogena,$linkbd);
 	//echo "hola".$sqlrExogena;
 	while($row=mysql_fetch_row($resExogena))
@@ -128,23 +885,23 @@
 		->setCellValueExplicit ("I".$xy, utf8_encode($rowt[15]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("J".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("K".$xy, utf8_encode(round($row[1])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, utf8_encode(round($row[5])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("V".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("W".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("X".$xy, round($salud), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Y".$xy, round($pension), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Z".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("AA".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("AB".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("L".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("M".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("N".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("O".$xy, utf8_encode(round($row[5])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, utf8_encode(round($row[6])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[7])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("R".$xy, utf8_encode(round($row[8])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("S".$xy, utf8_encode(round($row[9])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, utf8_encode(round($row[10])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, utf8_encode(round($row[11])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("V".$xy, utf8_encode(round($row[12])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("W".$xy, utf8_encode(round($row[13])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("X".$xy, utf8_encode(round($row[14])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Y".$xy, utf8_encode(round($row[15])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Z".$xy, utf8_encode(round($row[16])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("AA".$xy, utf8_encode(round($row[17])), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("AB".$xy, utf8_encode(round($row[18])), PHPExcel_Cell_DataType :: TYPE_STRING);
 		$xy++;
 	}
 	
