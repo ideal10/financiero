@@ -121,6 +121,12 @@
 					}
 				}
 			}
+			function despliegamodal3(_valor,pos)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				else {document.getElementById('ventana2').src="cont-codigosinternosexogena-ventana.php?pos="+pos;}
+			}
 			function funcionmensaje()
 			{
 				//var numdocar=document.getElementById('idcomp').value;
@@ -319,7 +325,7 @@
 					{
 						$sqlr="SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
 					}
-					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('01','02','03', '04', '05', '06', '07', '08', '09', '10', '11', '12') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
+					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('01','02','03', '04', '05', '06', '07', '08', '09', '10', '11', '12', 'DS') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
 
 					$sqlr3="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_PAGO>-1 $crit5 $crit8 $crit11 AND YEAR(tesopagoterceros.fecha)='$_POST[vigencias]' and estado='S' order by tesopagoterceros.id_PAGO DESC";
 					$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 $crit6 $crit9 $crit12 AND YEAR(tesopagotercerosvigant.fecha)='$_POST[vigencias]' AND and estado='S' order by tesopagotercerosvigant.id_PAGO DESC";
@@ -448,7 +454,7 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							<tr class='$iter'>
-							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4'></td>
+							<td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
 							<td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
 							<td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[18]</td>
 							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
@@ -471,9 +477,9 @@
 							$ntr=buscatercero($row2[11]);
 							echo "
 							  <tr class='$iter'>
-							 <td ><input type='text' name='conexogena[]' value='$valorExogena' size='4'></td>
+							 <td ><input type='text' name='conexogena[]' value='$valorExogena' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
 							 <td ><input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]</td>
-							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]</td>
+							 <td ><input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[18]</td>
 							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							 <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>

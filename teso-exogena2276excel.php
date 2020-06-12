@@ -422,7 +422,7 @@
 		}
 		
 	}
-	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero"; 
+	$sqlr="SELECT distinct ED.concepto,ED.tercero,sum(ED.valor),ED.id_cxp FROM exogena_det AS ED, exogena_cab AS E WHERE E.vigencia = '$_POST[vigencias]' AND E.id_exo=ED.id_exo AND E.estado='S' group by ED.concepto,ED.tercero order by ED.tercero"; 
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
