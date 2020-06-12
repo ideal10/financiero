@@ -422,7 +422,7 @@
 		}
 		
 	}
-	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
+	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero"; 
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
@@ -830,7 +830,7 @@
 	$min = MIN($_POST[nomina]);
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),pagoSalarios double,eclesiasticos double,honorario double,pagoPorServicio double,pagoPorComisiones double,pagoPorPrestasionesSociales double,pagoPorViaticos double,pagoPorRepresentacion double,pagoPorCompensaciones double,otrosPagos double,bonosElectronicos double,interesesCesantias double,pensionesJubilacion double,aportesSalud double,aportesPensiones double,aportesPensionesVoluntarios double,cuentasAFC double,retencionesFuenteRentas double,nomina int(11))";
 	mysql_query($sqlr,$linkbd);
-    for($x = 0 ; $x < count($_POST[salarios]) ; $x++)
+    for($x = 0 ; $x < count($_POST[pagoSalarios]) ; $x++)
     {
 
 		//$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";
