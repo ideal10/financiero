@@ -304,7 +304,7 @@
 					}
 					//sacar el consecutivo
                     
-					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('DS','SR','SE', 'PR', 'F', 'PE') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.tercero DESC";
+					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('DS','SR', 'PR', 'F') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.tercero DESC";
 					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
 					$resp2 = mysql_query($sqlr2,$linkbd);
 					$ntr2 = mysql_num_rows($resp2);
