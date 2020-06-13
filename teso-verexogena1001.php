@@ -262,7 +262,7 @@
 						//$ntr=buscatercero($row[11]);
 						echo "
 						<tr class='$iter'>
-							<td ><input type='text' name='conexogena[$x]' value='".$_POST[conexogena][$x]."' size='4' onDblClick='despliegamodal3(\"visible\",$con)'></td>
+							<td ><input type='text' name='conexogena[$x]' value='".$_POST[conexogena][$x]."' size='4' onDblClick='despliegamodal3(\"visible\",$x)'></td>
 							<td ><input type='hidden' name='egresos[$x]' value='".$_POST[egresos][$x]."'>".$_POST[egresos][$x]."</td>
 							<td ><input type='hidden' name='ordenes[$x]' value='".$_POST[ordenes][$x]."'>".$_POST[ordenes][$x]."</td>
 							<td ><input type='hidden' name='terceros[$x]' value='".$_POST[terceros][$x]."'>".$_POST[terceros][$x]."</td>
