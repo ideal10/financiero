@@ -392,10 +392,10 @@
 								<td ><input type='hidden' name='terceros[]' value='$row[6]'>$row[6]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
-								<td ><input type='hidden' name='valoresb[]' value='$row[5]'>".number_format($row[10],2)."</td>
+								<td ><input type='hidden' name='valoresb[]' value='$row[10]'>".number_format($row[10],2)."</td>
 								<td ><input type='hidden' name='valores[]' value='$valret'>".number_format($valret,2)."</td>
 								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
-								<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[8]'>".strtoupper("CXP ".$row[7])."</td>
+								<td ><input type='hidden' name='conceptos[]' value='EGRESOS $row[7]'>".strtoupper("CXP ".$row[7])."</td>
 								<td ><input type='hidden' name='estados[]' value='EG'>".strtoupper($row[13])."</td>
 							</tr>";
 							$con+=1;
