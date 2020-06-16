@@ -339,7 +339,7 @@
 					//$ntr3 = mysql_num_rows($resp3);
 					$resp4 = mysql_query($sqlr4,$linkbd);
 					$ntr4 = mysql_num_rows($resp4);
-					$con=1;
+					$con=0;
 					$namearch="archivos/".$_SESSION[usuario]."-reporteegresosexogena.csv";
 					$namearch2="archivos/fmt1001_".$_POST[vigencias].".csv";
 					$Descriptor1 = fopen($namearch,"w+"); 

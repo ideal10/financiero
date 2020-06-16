@@ -262,17 +262,17 @@
 						//$ntr=buscatercero($row[11]);
 						echo "
 						<tr class='$iter'>
-							<td ><input type='text' name='conexogena[$x]' value='".$_POST[conexogena][$x]."' size='4' onDblClick='despliegamodal3(\"visible\",$x)'></td>
-							<td ><input type='hidden' name='egresos[$x]' value='".$_POST[egresos][$x]."'>".$_POST[egresos][$x]."</td>
-							<td ><input type='hidden' name='ordenes[$x]' value='".$_POST[ordenes][$x]."'>".$_POST[ordenes][$x]."</td>
-							<td ><input type='hidden' name='terceros[$x]' value='".$_POST[terceros][$x]."'>".$_POST[terceros][$x]."</td>
-							<td ><input type='hidden' name='nterceros[$x]' value='".$_POST[nterceros][$x]."'>".$_POST[nterceros][$x]."</td>
-							<td ><input type='hidden' name='fechas[$x]' value='".$_POST[fechas][$x]."'>".$_POST[fechas][$x]."</td>
-							<td ><input type='hidden' name='valoresb[$x]' value='".$_POST[valoresb][$x]."'>".number_format($_POST[valoresb][$x],2)."</td>
-							<td ><input type='hidden' name='valores[$x]' value='".$_POST[valores][$x]."'>".number_format($_POST[valores][$x],2)."</td>
-							<td ><input type='hidden' name='valoresiv[$x]' value='".$_POST[valoresiv][$x]."'>".number_format($_POST[valoresiv][$x],2)."</td>
-							<td ><input type='hidden' name='conceptos[$x]' value='".$_POST[conceptos][$x]."'>".strtoupper($_POST[conceptos][$x])."</td>
-							<td ><input type='hidden' name='estados[$x]' value='".$_POST[estados][$x]."'>".strtoupper($_POST[estados][$x])."</td>
+							<td ><input type='text' name='conexogena[]' value='".$_POST[conexogena][$x]."' size='4' onDblClick='despliegamodal3(\"visible\",$x)'></td>
+							<td ><input type='hidden' name='egresos[]' value='".$_POST[egresos][$x]."'>".$_POST[egresos][$x]."</td>
+							<td ><input type='hidden' name='ordenes[]' value='".$_POST[ordenes][$x]."'>".$_POST[ordenes][$x]."</td>
+							<td ><input type='hidden' name='terceros[]' value='".$_POST[terceros][$x]."'>".$_POST[terceros][$x]."</td>
+							<td ><input type='hidden' name='nterceros[]' value='".$_POST[nterceros][$x]."'>".$_POST[nterceros][$x]."</td>
+							<td ><input type='hidden' name='fechas[]' value='".$_POST[fechas][$x]."'>".$_POST[fechas][$x]."</td>
+							<td ><input type='hidden' name='valoresb[]' value='".$_POST[valoresb][$x]."'>".number_format($_POST[valoresb][$x],2)."</td>
+							<td ><input type='hidden' name='valores[]' value='".$_POST[valores][$x]."'>".number_format($_POST[valores][$x],2)."</td>
+							<td ><input type='hidden' name='valoresiv[]' value='".$_POST[valoresiv][$x]."'>".number_format($_POST[valoresiv][$x],2)."</td>
+							<td ><input type='hidden' name='conceptos[]' value='".$_POST[conceptos][$x]."'>".strtoupper($_POST[conceptos][$x])."</td>
+							<td ><input type='hidden' name='estados[]' value='".$_POST[estados][$x]."'>".strtoupper($_POST[estados][$x])."</td>
 						</tr>";
 						//fputs($Descriptor1,$row4[0].";".$row4[0].";".$row4[1].";".$ntr.";".$row4[10].";".$row4[3]."; ".number_format($row4[5],2,".","")."; ".number_format($row4[5],2,".","").";".strtoupper("PAGO VIG ANTERIOR".$row4[7]).";".strtoupper($row4[9])."\r\n");
   						$aux=$iter;
