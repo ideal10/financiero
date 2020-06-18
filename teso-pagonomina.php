@@ -239,7 +239,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapagonomina.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapagonomina.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/></td>
 			</tr>		  
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -1762,6 +1762,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 										<input type='hidden' name='deccs[]' value='".$_POST[dccs][$jp]."'/>
 										<input type='hidden' name='derecursos[]' value='".$_POST[drecursos][$jp]."'/>
 										<input type='hidden' name='devalores[]' value='".$_POST[dvalores][$jp]."'>
+										<input type='hidden' name='salariodevengado[]' value='".$_POST[dvalores][$jp]."'/>
 										<tr class='$iter'>		
 											<td>$nid-".$_POST[tdet][$jp]." ".$_POST[iddescuento][$jp]."</td>
 											<td>".$_POST[dcuentas][$jp]."</td>
