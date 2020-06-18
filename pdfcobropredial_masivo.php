@@ -312,9 +312,12 @@ QUINTO: NOTIFICASE de conformidad con lo dispuesto en los artículos 431 y subsi
 		$pdf->SetFont('Times','B',10);
 		$pdf->MultiCell(200,4," \n \n \n NOTIFIQUESE Y CUMPLASE  \n \n ",0,'L');	
 		$pdf->SetFont('Times','B',10);
+		$pdf->ln(12);
 		$pdf->MultiCell(200,4," \n ".strtoupper($teso)." \n SECRETARIA HACIENDA MUNICIPAL",0,'C');	
 		//$pdf->ln(4);
 		$pdf->SetFont('times','',8);
+		$posy3=$pdf->GetY();
+		$pdf->Image('imagenes/firma_jein.jpg' , 80 ,$posy3-40, 60 ,30,'jpg');
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
 		
 
