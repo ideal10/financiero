@@ -33,8 +33,8 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea Desactivar Código Interno','1');}
-				else{despliegamodalm('visible','4','Desea Activar Código Interno','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea Desactivar Cï¿½digo Interno','1');}
+				else{despliegamodalm('visible','4','Desea Activar Cï¿½digo Interno','2');}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -104,7 +104,7 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='cont-contexoconceptosagregar.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='cont-menuclasifcontable.php'"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='cont-menuclasifcontable.php'"/></td>
 			</tr>	
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -135,19 +135,7 @@
 				}
 					if($_POST[oculto]==""){$_POST[cambioestado]=$_POST[nocambioestado]="";}
 					//*****************************************************************
-					if($_POST[cambioestado]!="")
-					{
-						if($_POST[cambioestado]=="1")
-						{
-							$sqlr="UPDATE contexoconceptos SET estado='S' WHERE idnum='$_POST[idestado]'";
-							mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-						}
-						else 
-						{
-							$sqlr="UPDATE contexoconceptos SET estado='N' WHERE idnum='$_POST[idestado]'";
-							mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
-						}
-					}
+					
 					//*****************************************************************
 					if($_POST[nocambioestado]!="")
 					{
@@ -182,13 +170,13 @@
 					{
 						$crit1="";
 						if ($_POST[nombre]!=""){$crit1="WHERE nombre LIKE '%$_POST[nombre]%'";}
-						$sqlr="SELECT * FROM contexoconceptos $crit1";
+						$sqlr="SELECT * FROM contcodigosinternos UNION SELECT * FROM contexoconceptosdian $crit1";
 						$resp = mysql_query($sqlr,$linkbd);
 						$_POST[numtop]=mysql_num_rows($resp);
 						$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 						$cond2="";
 						if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-						$sqlr="SELECT * FROM contexoconceptos  $crit1 ORDER BY idnum $cond2";
+						$sqlr="SELECT * FROM contcodigosinternos UNION SELECT * FROM contexoconceptosdian  $crit1 $cond2";
 						$resp = mysql_query($sqlr,$linkbd);
 						$con=1;
 						$numcontrol=$_POST[nummul]+1;
@@ -252,7 +240,7 @@
 								else {$estilo="";}
 							}
 							else {$estilo="";}
-							$idcta="$row[0]";
+							$idcta="$row[1]";
 							$numfil="$filas";
 							$filtro="$_POST[nombre]";
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos('$idcta', '$numfil', '$filtro')\" style='text-transform:uppercase; $estilo'>

@@ -29,7 +29,7 @@
 			{
 				if(document.getElementById('ncuentap').value!="" && document.getElementById('nconcepto').value!="")
 				{document.form2.agregadet.value=1;document.form2.submit();}
- 				else {despliegamodalm('visible','2','Falta información para poder Agregar Detalle');}
+ 				else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Detalle');}
 			}
 			function eliminar(variable)
 			{
@@ -147,13 +147,45 @@
 			{
 				if ($_POST['codrec']!="" || $_GET['idr']!="")
 				{
-					if($_POST['codrec']!=""){$sqlr="SELECT * FROM contexoconceptos WHERE idnum='".$_POST['codrec']."'";}
-					else{$sqlr="SELECT * FROM contexoconceptos WHERE idnum ='".$_GET['idr']."'";}
+					if($_POST['codrec']!="")
+					{
+						$sqlr="SELECT * FROM contcodigosinternos WHERE codigo='".$_POST['codrec']."'";
+
+					}
+					else
+					{
+						$sqlr="SELECT * FROM contcodigosinternos WHERE codigo ='".$_GET['idr']."'";
+					}
 				}
-				else{$sqlr="SELECT * FROM contexoconceptos ORDER BY idnum DESC";}
+				else
+				{
+					$sqlr="SELECT * FROM contcodigosinternos ORDER BY codigo DESC";
+				}
 				$res=mysql_query($sqlr,$linkbd);
 				$row=mysql_fetch_row($res);
-				$_POST['idnum']=$row[0];
+				if($row == '')
+				{
+					if ($_POST['codrec']!="" || $_GET['idr']!="")
+					{
+						if($_POST['codrec']!="")
+						{
+							$sqlr="SELECT * FROM contexoconceptosdian WHERE codigo='".$_POST['codrec']."'";
+
+						}
+						else
+						{
+							$sqlr="SELECT * FROM contexoconceptosdian WHERE codigo ='".$_GET['idr']."'";
+						}
+					}
+					else
+					{
+						$sqlr="SELECT * FROM contexoconceptosdian ORDER BY codigo DESC";
+					}
+					$res=mysql_query($sqlr,$linkbd);
+					$row=mysql_fetch_row($res);
+				}
+				
+				$_POST['idnum']=$row[1];
 				$_POST['codigo']=$row[1];
 				$_POST['nombre']=$row[2];
 				if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")&&($_POST['oculto']!="1"))
@@ -193,7 +225,7 @@
 					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" maxlength="5" style="width:35%;height:35px!important;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
 					<input type="hidden" name="codrec" id="codrec" value="<?php echo @ $_POST['codrec']?>"/>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+					<td><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02" readonly/></td>
 				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
@@ -309,10 +341,15 @@
 				{
 					if ($_POST['nombre']!="")
 					{
-						$sqlr="UPDATE contexoconceptos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
+						$sqlrDelete = "DELETE FROM contexoconceptos WHERE codigo='".$_POST['idnum']."'";
+						mysql_query($sqlrDelete,$linkbd);
+						$sqlr="INSERT INTO contexoconceptos (idnum,codigo,nombre,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','S')";
+
+						//$sqlr="UPDATE contexoconceptos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
+
 						if (!mysql_query($sqlr,$linkbd))
 						{
-							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la petición');</script>";
+							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la peticiï¿½n');</script>";
 						}
 						else
 						{
@@ -324,7 +361,7 @@
 								$sqlr="INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST['dcodigo'][$x]."','".$_POST['dncuentas'][$x]."', '".$_POST['dconceptos'][$x]."','S')";
 								if (!mysql_query($sqlr,$linkbd))
 								{
-									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petición');</script>";
+									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la peticiï¿½n');</script>";
 								}
 								else{echo "<script>despliegamodalm('visible','3','Se ha almacenado la Variable con Exito');</script>";}
 							}//***** fin del for	
