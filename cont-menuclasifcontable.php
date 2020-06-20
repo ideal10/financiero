@@ -38,10 +38,10 @@
 				<tr>
 				<td class='saludo1' width='70%'>
 					<ol id="lista2">
-						<li onClick="location.href='cont-codigosintbuscar.php'" style="cursor:pointer">C&oacute;digos Internos</li>
+						<li onClick="location.href='cont-codigosint1001buscar.php'" style="cursor:pointer">Columnas 1001-N</li>
 						<li onClick="location.href='cont-contexoconceptosdianbuscar.php'" style="cursor:pointer">Conceptos DIAN</li>
-						<li onClick="location.href='cont-contexoconceptosbuscar.php'" style="cursor:pointer">Marcar cuentas</li>
 						<li onClick="location.href='cont-contexoformatosbuscar.php'" style="cursor:pointer">Formatos</li>
+						<li onClick="location.href='cont-contexoconceptosbuscar.php'" style="cursor:pointer">Marcar cuentas</li>
 						<li onClick="location.href='#'" style="cursor:pointer">Generar Reportes</li>
 					</ol>
 				</td> 
