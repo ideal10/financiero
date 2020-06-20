@@ -131,6 +131,9 @@
 			{
 				//var numdocar=document.getElementById('idcomp').value;
 				//document.location.href = "teso-exogena1001.php";
+				alert();
+				var _cons=document.getElementById('idexo').value;
+				document.location.href = "teso-verexogena1001.php?idexo="+_cons;
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -325,7 +328,7 @@
 					{
 						$sqlr="SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
 					}
-					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('01','02','03', '04', '05', '06', '07', '08', '09', '10', '11', '12', 'DS') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
+					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('01','02','03', '04', '05', '06', '07', '08', '09', '10', '11', '12','13','14','15','16','17','18','19','20', 'DS') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
 
 					//$sqlr3="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_PAGO>-1 $crit5 $crit8 $crit11 AND YEAR(tesopagoterceros.fecha)='$_POST[vigencias]' and estado='S' order by tesopagoterceros.id_PAGO DESC";
 
@@ -557,7 +560,7 @@
 					{
 						//$id=mysql_insert_id($linkbd);
 						$id=$idtabla;
-	 					echo"<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
+	 					echo"<script>despliegamodalm('visible','1','Se ha almacenado La Exogena con Exito');</script>";
 						$conta=count($_POST[conexogena]);
 	 					for($x=0;$x<$conta;$x++)
 	 					{
