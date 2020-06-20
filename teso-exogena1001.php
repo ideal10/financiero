@@ -131,7 +131,6 @@
 			{
 				//var numdocar=document.getElementById('idcomp').value;
 				//document.location.href = "teso-exogena1001.php";
-				alert();
 				var _cons=document.getElementById('idexo').value;
 				document.location.href = "teso-verexogena1001.php?idexo="+_cons;
 			}
