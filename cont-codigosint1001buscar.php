@@ -104,7 +104,7 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='cont-codigosint1001.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='cont-menuclasifcontable.php'"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='cont-menuclasifcontable.php'"/></td>
 			</tr>	
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -112,7 +112,7 @@
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action="cont-codigosint1001buscar.php">
+		<form name="form2" method="post" action="cont-contexoformatosbuscar.php">
 			<?php
 				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 				if($_GET[numpag]!="")
@@ -139,12 +139,12 @@
 					{
 						if($_POST[cambioestado]=="1")
 						{
-							$sqlr="UPDATE contcodigosinternos1001 SET estado='S' WHERE idnum='$_POST[idestado]'";
+							$sqlr="UPDATE contexoformatos SET estado='S' WHERE idnum='$_POST[idestado]'";
 							mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
 						}
 						else 
 						{
-							$sqlr="UPDATE contcodigosinternos1001 SET estado='N' WHERE idnum='$_POST[idestado]'";
+							$sqlr="UPDATE contexoformatos SET estado='N' WHERE idnum='$_POST[idestado]'";
 							mysql_fetch_row(mysql_query($sqlr,$linkbd)); 
 						}
 					}
@@ -158,7 +158,7 @@
 			?>
 			<table  class="inicio" align="center" >
 				<tr>
-					<td class="titulos" colspan="5">:. Buscar C&oacute;digos Internos 1001 - N</td>
+					<td class="titulos" colspan="5">:. Buscar Formatos - Columna</td>
 					<td style="width:7%"><label class="boton02" onClick="location.href='cont-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr style="height: 35px;">
@@ -182,13 +182,13 @@
 					{
 						$crit1="";
 						if ($_POST[nombre]!=""){$crit1="WHERE nombre LIKE '%$_POST[nombre]%'";}
-						$sqlr="SELECT * FROM contcodigosinternos1001 $crit1";
+						$sqlr="SELECT * FROM contexoformatos $crit1";
 						$resp = mysql_query($sqlr,$linkbd);
 						$_POST[numtop]=mysql_num_rows($resp);
 						$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 						$cond2="";
 						if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-						$sqlr="SELECT * FROM contcodigosinternos1001  $crit1 ORDER BY idnum $cond2";
+						$sqlr="SELECT * FROM contexoformatos  $crit1 ORDER BY idnum $cond2";
 						$resp = mysql_query($sqlr,$linkbd);
 						$con=1;
 						$numcontrol=$_POST[nummul]+1;
@@ -233,15 +233,15 @@
 								<td class='titulos2' style='width:5%;'>Codigo</td>
 								<td class='titulos2'>Nombre</td>
 								<td class='titulos2' colspan='2' style='text-align:center;width:7%;'>Estado</td>
-								<td class='titulos2' style='width:5%;'>Asignados</td>
-							</tr>";	
+								<td class='titulos2' style='width:5%;'>Conceptos</td>
+							</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$filas=1;
 						while ($row =mysql_fetch_row($resp)) 
 						{
 							$con2=$con+ $_POST[numpos];
-							$sqlr2="SELECT * FROM contcodigosinternos1001_det WHERE estado='S' AND idnum='$row[0]'";
+							$sqlr2="SELECT * FROM contexoformatos_det WHERE estado='S' AND idnum='$row[0]'";
 							$resp2 = mysql_query($sqlr2,$linkbd);
 							$concep=mysql_num_rows($resp2);
 							if($row[3]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";$coloracti="#0F0";$_POST[lswitch1][$row[0]]=0;}
@@ -260,7 +260,7 @@
 									<td class='icoop'>$row[1]</td>
 									<td class='icoop'>$row[2]</td>
 									 <td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-									 <td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
+									 <td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%'  readonly/></td>
 									<td class='icoop' style='text-align:center;'>$concep</td>
 								</tr>";
 

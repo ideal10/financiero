@@ -155,7 +155,7 @@
 				{
 					if ($_POST['nombre']!="")
 					{
-						$_POST['idnum']=$_POST['codigo']=selconsecutivo('contexoconceptosdian','idnum');
+						$_POST['idnum']=selconsecutivo('contexoconceptosdian','idnum');
 						$sqlr="INSERT INTO contexoconceptosdian (idnum,codigo,nombre,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','S')";
 						if (!mysql_query($sqlr,$linkbd))
 						{

@@ -48,7 +48,7 @@
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 				else 
-				{document.getElementById('ventana2').src="contcodigosint-ventana01.php";}
+				{document.getElementById('ventana2').src="contconceptos-ventana01.php";}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -74,7 +74,7 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "cont-codigosint1001.php";}
+			function funcionmensaje(){document.location.href = "";}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -92,7 +92,7 @@
 				actual=parseFloat(actual)+1;
 				if(actual<=parseFloat(maximo))
 				{
-					if(actual<10){actual="0"+actual;}
+					//if(actual<10){actual="0"+actual;}
 					location.href="cont-codigosint1001editar.php?idr=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
@@ -103,7 +103,7 @@
 				actual=parseFloat(actual)-1;
 				if(actual>=parseFloat(minimo))
 				{
-					if(actual<10){actual="0"+actual;}
+					//if(actual<10){actual="0"+actual;}
 					location.href="cont-codigosint1001editar.php?idr=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
@@ -127,7 +127,7 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='cont-codigosint1001.php'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar"  onClick="location.href='cont-codigosint1001buscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar"  onClick="location.href='cont-codigosint1001buscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -137,8 +137,14 @@
 			</div>
 		</div>
 		<?php
-			if ($_GET['idr']!=""){echo "<script>document.getElementById('codrec').value=".$_GET['idr'].";</script>";}
-			$sqlr="SELECT MIN(idnum), MAX(idnum) FROM contcodigosinternos1001 ORDER BY idnum";
+			if ($_GET['idr']!="")
+			{
+				$sqlr="SELECT idnum FROM contexoformatos WHERE codigo='".$_GET['idr']."'";
+				$res=mysql_query($sqlr,$linkbd);
+				$r=mysql_fetch_row($res);
+				echo "<script>document.getElementById('codrec').value=$r;</script>";
+			}
+			$sqlr="SELECT MIN(idnum), MAX(idnum) FROM contexoformatos ORDER BY idnum";
 			$res=mysql_query($sqlr,$linkbd);
 			$r=mysql_fetch_row($res);
 			$_POST['minimo']=$r[0];
@@ -147,10 +153,13 @@
 			{
 				if ($_POST['codrec']!="" || $_GET['idr']!="")
 				{
-					if($_POST['codrec']!=""){$sqlr="SELECT * FROM contcodigosinternos1001 WHERE idnum='".$_POST['codrec']."'";}
-					else{$sqlr="SELECT * FROM contcodigosinternos1001 WHERE idnum ='".$_GET['idr']."'";}
+					if($_POST['codrec']!=""){$sqlr="SELECT * FROM contexoformatos WHERE idnum='".$_POST['codrec']."'";}
+					else
+					{
+						$sqlr="SELECT * FROM contexoformatos WHERE idnum ='".$_GET['idr']."'";
+					}
 				}
-				else{$sqlr="SELECT * FROM contcodigosinternos1001 ORDER BY idnum DESC";}
+				else{$sqlr="SELECT * FROM contexoformatos ORDER BY idnum DESC";}
 				$res=mysql_query($sqlr,$linkbd);
 				$row=mysql_fetch_row($res);
 				$_POST['idnum']=$row[0];
@@ -158,26 +167,25 @@
 				$_POST['nombre']=$row[2];
 				if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")&&($_POST['oculto']!="1"))
 				{
-					$sqlr="SELECT * FROM contcodigosinternos1001_det WHERE idnum='".$_POST['idnum']."'";
+					$sqlr="SELECT * FROM contexoformatos_det WHERE idnum='".$_POST['idnum']."'";
 					$cont=0;
 					unset($_POST['dcodigo']);
 					unset($_POST['dncuentas']);
-					unset($_POST['dconceptos']);
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
 						$_POST['dcodigo'][$cont]=$row[2];
 						$_POST['dncuentas'][$cont]=$row[3];
-						$_POST['dconceptos'][$cont]=$row[4];
 						$cont=$cont+1;
 					}
-					$sqlr="SELECT * FROM contcodigosinternos1001 WHERE idnum='".$_POST['idnum']."'";
+					$sqlr="SELECT * FROM contexoformatos WHERE idnum='".$_POST['idnum']."'";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
 						$_POST['codigo']=$row[1];
 						$_POST['nombre']=$row[2];
 					}
+					$_POST['cuentap'] = count($_POST['dcodigo']) + 1;
 				}
 			}
 		?>
@@ -185,7 +193,7 @@
 			<input type="hidden" name="valfocus" id="valfocus" value="1"/>
 			<table class="inicio" align="center" >
 				<tr >
-					<td class="titulos" colspan="4">.: Agregar C&oacute;digos Internos 1001 - N</td>
+					<td class="titulos" colspan="4">.: Editar Formatos - columna</td>
 					<td style="width:7%"><label class="boton02" onClick="location.href='cont-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr style="height: 35px;">
@@ -193,7 +201,7 @@
 					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" maxlength="5" style="width:35%;height:35px!important;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
 					<input type="hidden" name="codrec" id="codrec" value="<?php echo @ $_POST['codrec']?>"/>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+					<td><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02" readonly/></td>
 				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
@@ -201,15 +209,14 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="idnum" id="idnum" id="" value="<?php echo @ $_POST['idnum'];?>"/>
 			<table class="inicio">
-				<tr><td colspan="6" class="titulos">Agregar Variable de Pago</td></tr>
+				<tr><td colspan="6" class="titulos">Agregar Columna</td></tr>
 				<tr style="height: 35px;">
-					<td class="tamano01" style="width:15%;">Varible de Pago: </td>
-					<td colspan="1"  valign="middle" style="width:15%;"><input type="text" id="cuentap" name="cuentap" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['cuentap']?>" style="background-color:#40f3ff;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');"/></td>
-					<td><input type="text" name="ncuentap" id="ncuentap" value="<?php echo @ $_POST['ncuentap'];?>" style="width:100%;height:35px!important;" class="tamano02" readonly/></td>
+					<td class="tamano01" style="width:15%;">Columna: </td>
+					<td colspan="1"  valign="middle" style="width:15%;"><input type="text" id="cuentap" name="cuentap" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['cuentap']?>" style="width:98%;height:35px!important;" title="Digitar el codigo de la columna" readonly/></td>
+					<td><input type="text" name="ncuentap" id="ncuentap" value="<?php echo @ $_POST['ncuentap'];?>" style="width:100%;height:35px!important;" class="tamano02"/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="agregardetalle()">Agregar</em></td>
 					<input type="hidden" name="agregadet" value="0"/>
 					<input type="hidden" name="bcp" id="bcp" value=""/>
-					<input type="hidden" name="nconcepto" id="nconcepto" value="<?php echo @ $_POST['nconcepto'];?>"/>
 				</tr>
 			</table>
 			<?php
@@ -234,12 +241,11 @@
 			?>
 			<div class="subpantalla" style="height:40.5%; width:99.5%;overflow-x:hidden;">
 				<table class="inicio">
-					<tr><td class="titulos" colspan="7">Detalle C&oacute;digo - Variable de Pago</td></tr>
+					<tr><td class="titulos" colspan="7">Detalle Formato - Columna</td></tr>
 					<tr>
 						<td class="titulos2" style="width:5%;">Item</td>
-						<td class="titulos2" style="width:15%;">Cod. Variable</td>
-						<td class="titulos2">Nombre Variable</td>
-						<td class="titulos2" style="width:10%;">Concepto Contable</td>
+						<td class="titulos2" style="width:15%;">Codigo columna</td>
+						<td class="titulos2">Nombre columna</td>
 						<td class="titulos2" style="width:3%;text-align:center;"><img src="imagenes/del.png"/></td>
 					</tr>
 					<input type='hidden' name='elimina' id='elimina'>
@@ -249,23 +255,26 @@
 							$posi=$_POST['elimina'];
 							unset($_POST['dcodigo'][$posi]);
 							unset($_POST['dncuentas'][$posi]);
-							unset($_POST['dconceptos'][$posi]);
 							$_POST['dcodigo']= array_values($_POST['dcodigo']);
 							$_POST['dncuentas']= array_values($_POST['dncuentas']);
-							$_POST['dconceptos']= array_values($_POST['dconceptos']);
+							$cod = count($_POST['dcodigo']) + 1;
+							echo"
+								<script>
+									document.form2.cuentap.value=\"$cod\";
+								</script>";
+
 						}
 						if ($_POST['agregadet']=='1')
 						{
 							$_POST['dcodigo'][]=$_POST['cuentap'];
 							$_POST['dncuentas'][]=$_POST['ncuentap'];
-							$_POST['dconceptos'][]=$_POST['nconcepto'];
 							$_POST['agregadet']=0;
+							$cod = count($_POST['dcodigo']) + 1;
 							echo"
 								<script>
-									document.form2.cuentap.value='';
+									document.form2.cuentap.value=\"$cod\";
 									document.form2.ncuentap.value='';
-									document.form2.nconcepto.value='';
-							</script>";
+								</script>";
 						}
 						$iter='saludo1a';
 						$iter2='saludo2';
@@ -276,13 +285,21 @@
 							echo "
 							<input type='hidden' name='dcodigo[]' value='".$_POST[dcodigo][$x]."'/>
 							<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
-							<input type='hidden' name='dconceptos[]' value='".$_POST[dconceptos][$x]."'/>
 							<tr class='$iter'>
 								<td>".($x+1)."</td>
 								<td>".$_POST[dcodigo][$x]."</td>
-								<td>".$_POST[dncuentas][$x]."</td>
-								<td>".$_POST[dconceptos][$x]."</td>
-								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>
+								<td>".$_POST[dncuentas][$x]."</td>";
+								if($x == $cdtll-1)
+								{
+									echo "<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>";
+
+								}
+								else
+								{
+									echo "<td></td>";
+
+								}
+								echo "
 							</tr>";
 							$aux=$iter;
 							$iter=$iter2;
@@ -299,26 +316,19 @@
 				{
 					if ($_POST['nombre']!="")
 					{
-						$sqlr="UPDATE contcodigosinternos1001 SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
-						if (!mysql_query($sqlr,$linkbd))
-						{
-							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos1001, No se pudo ejecutar la petici�n');</script>";
-						}
-						else
-						{
-							$sqlr="DELETE FROM contcodigosinternos1001_det WHERE idnum='".$_POST['idnum']."'";
+							$sqlr="DELETE FROM contexoformatos_det WHERE idnum='".$_POST['idnum']."'";
 							mysql_query($sqlr,$linkbd);
 							for($x=0;$x<count($_POST['dcodigo']);$x++)
 							{
-								$niddet=selconsecutivo('contcodigosinternos1001_det','iddet');
-								$sqlr="INSERT INTO contcodigosinternos1001_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST[dcodigo][$x]."','".$_POST[dncuentas][$x]."', '".$_POST[dconceptos][$x]."','S')";
+								$niddet=selconsecutivo('contexoformatos_det','iddet');
+								$sqlr="INSERT INTO contexoformatos_det (iddet,idnum,concepto,nombre,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST[dcodigo][$x]."','".$_POST[dncuentas][$x]."','S')";
 								if (!mysql_query($sqlr,$linkbd))
 								{
-									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos1001_det, No se pudo ejecutar la petici�n');</script>";
+									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petici�n');</script>";
 								}
 								else{echo "<script>despliegamodalm('visible','3','Se ha almacenado la Variable con Exito');</script>";}
 							}//***** fin del for	
-						}
+						
 					}
 					else {echo "<script>despliegamodalm('visible','2','Falta informacion para Crear la Variable');</script>";}
 				}
