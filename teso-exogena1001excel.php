@@ -25,41 +25,47 @@
 		//echo $row[0]."<br>";
 		if($row[0] != '5001' && $row[0] != '5055' && $row[0] != '5090' && $row[0] != '5091' && $row[0] != '5092' && $row[0] != '5093')
 		{
-			$sqlrt="select * from terceros where cedulanit='$row[1]'";
-			$rest=mysql_query($sqlrt,$linkbd);
-			$rowt=mysql_fetch_row($rest);
-			$filbor="A".$xy.":T".$xy;
-			$objPHPExcel-> getActiveSheet ()
-					-> getStyle ($filbor)
-			-> getFont ()
-			-> setBold ( false ) 
-					-> setName ('Arial') 
-					-> setSize ( 10 ) 
-			-> getColor ()
-			-> setRGB ('000000');
-			$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
-			$objPHPExcel->setActiveSheetIndex(0)
-			->setCellValueExplicit ("A".$xy, utf8_encode($row[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("B".$xy, utf8_encode($rowt[11]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("C".$xy, utf8_encode($rowt[12]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("D".$xy, utf8_encode($rowt[3]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("E".$xy, utf8_encode($rowt[4]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("F".$xy, utf8_encode($rowt[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("G".$xy, utf8_encode($rowt[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("H".$xy, utf8_encode($rowt[5]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("I".$xy, utf8_encode($rowt[6]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("J".$xy, utf8_encode($rowt[14]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("K".$xy, utf8_encode($rowt[15]), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("L".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("N".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("P".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("S".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING);
-			$xy++;
+			$sqlrCodigo = "SELECT codigo FROM contcodigosinternos WHERE codigo='$row[0]'";
+			$resCodigo=mysql_query($sqlrCodigo,$linkbd);
+			$rowCodigo = mysql_fetch_row($resCodigo);
+			if($rowCodigo[0]=='')
+			{
+				$sqlrt="select * from terceros where cedulanit='$row[1]'";
+				$rest=mysql_query($sqlrt,$linkbd);
+				$rowt=mysql_fetch_row($rest);
+				$filbor="A".$xy.":T".$xy;
+				$objPHPExcel-> getActiveSheet ()
+						-> getStyle ($filbor)
+				-> getFont ()
+				-> setBold ( false ) 
+						-> setName ('Arial') 
+						-> setSize ( 10 ) 
+				-> getColor ()
+				-> setRGB ('000000');
+				$objPHPExcel->getActiveSheet()->getStyle($filbor)->applyFromArray($borders);
+				$objPHPExcel->setActiveSheetIndex(0)
+				->setCellValueExplicit ("A".$xy, utf8_encode($row[0]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B".$xy, utf8_encode($rowt[11]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C".$xy, utf8_encode($rowt[12]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("D".$xy, utf8_encode($rowt[3]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("E".$xy, utf8_encode($rowt[4]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("F".$xy, utf8_encode($rowt[1]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G".$xy, utf8_encode($rowt[2]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("H".$xy, utf8_encode($rowt[5]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("I".$xy, utf8_encode($rowt[6]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("J".$xy, utf8_encode($rowt[14]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("K".$xy, utf8_encode($rowt[15]), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("L".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("N".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("P".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("S".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING);
+				$xy++;
+			}
 		}
 			
 	}
