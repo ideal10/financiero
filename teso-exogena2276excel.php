@@ -422,7 +422,7 @@
 		}
 		
 	}
-	$sqlr="SELECT distinct ED.concepto,ED.tercero,sum(ED.valor),ED.id_cxp FROM exogena_det AS ED, exogena_cab AS E WHERE E.vigencia = '$_POST[vigencias]' AND E.id_exo=ED.id_exo AND E.estado='S' group by ED.concepto,ED.tercero order by ED.tercero"; 
+	$sqlr="SELECT distinct ED.concepto,ED.tercero,sum(ED.valor),ED.id_cxp,sum(ED.retefte) FROM exogena_det AS ED, exogena_cab AS E WHERE E.vigencia = '$_POST[vigencias]' AND E.id_exo=ED.id_exo AND E.estado='S' group by ED.concepto,ED.tercero order by ED.tercero"; 
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
@@ -447,7 +447,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '102')
@@ -469,7 +469,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '103')
@@ -491,7 +491,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '104')
@@ -513,7 +513,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '105')
@@ -535,7 +535,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '106')
@@ -557,7 +557,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '107')
@@ -579,7 +579,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '108')
@@ -601,7 +601,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '109')
@@ -623,7 +623,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '110')
@@ -645,7 +645,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '111')
@@ -667,7 +667,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '112')
@@ -689,7 +689,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '113')
@@ -711,7 +711,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '114')
@@ -733,7 +733,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '115')
@@ -755,7 +755,7 @@
 			$_POST[aportesPensiones][]=$row[2];
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '116')
@@ -777,7 +777,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=$row[2];
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '117')
@@ -799,7 +799,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=$row[2];
-			$_POST[retencionesFuenteRentas][]=0;
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		else if($row[0] == '118')
@@ -821,7 +821,7 @@
 			$_POST[aportesPensiones][]=0;
 			$_POST[aportesPensionesVoluntarios][]=0;
 			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=$row[2];
+			$_POST[retencionesFuenteRentas][]=$row[4];
 			$_POST[terceros1][] = $row[1];
 		}
 		
