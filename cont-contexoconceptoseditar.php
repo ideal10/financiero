@@ -127,7 +127,7 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href=cont-contexoconceptosagregar.php'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar"  onClick="location.href='cont-contexoconceptosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" onClick="location.href=cont-contexoconceptosagregar.php'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar"  onClick="location.href='cont-contexoconceptosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -175,12 +175,26 @@
 					unset($_POST['dcodigo']);
 					unset($_POST['dncuentas']);
 					unset($_POST['dconceptos']);
+					unset($_POST['dconceptoDian']);
+					unset($_POST['dcolumna']);
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
+						$sqlrDian="Select * from contexoconceptosdian_det where estado='S' AND iddet='$row[5]'";
+						$respDian = mysql_query($sqlrDian,$linkbd);
+						$rowDian =mysql_fetch_row($respDian);
+
+						$sqlrColumna="Select * from contexoformatos_det where estado='S' AND iddet='$row[6]'";
+						$respColumna = mysql_query($sqlrColumna,$linkbd);
+						$rowColumna =mysql_fetch_row($respColumna);
+
 						$_POST['dcodigo'][$cont]=$row[2];
 						$_POST['dncuentas'][$cont]=$row[3];
 						$_POST['dconceptos'][$cont]=$row[4];
+						$_POST['dconceptoDian'][$cont]=$row[5];
+						$_POST['dnconceptoDian'][$cont]=$rowDian[2]." - ".$rowDian[3];
+						$_POST['dcolumna'][$cont]=$row[6];
+						$_POST['dncolumna'][$cont]=$rowColumna[2]." - ".$rowColumna[3];
 						$cont=$cont+1;
 					}
 					$sqlr="SELECT * FROM contexoconceptos WHERE idnum='".$_POST['idnum']."'";
@@ -401,7 +415,7 @@
 						for($x=0;$x<count($_POST['dcodigo']);$x++)
 						{
 							$niddet=selconsecutivo('contexoconceptos_det','iddet');
-							$sqlr="INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,concepto,columna,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST['dcodigo'][$x]."','".$_POST['dncuentas'][$x]."', '".$_POST['dconceptos'][$x]."','".$_POST['dconceptodian'][$x]."','".$_POST['dcolumna'][$x]."','S')";
+							$sqlr="INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,concepto,columna,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST['dcodigo'][$x]."','".$_POST['dncuentas'][$x]."', '".$_POST['dconceptos'][$x]."','".$_POST['dconceptoDian'][$x]."','".$_POST['dcolumna'][$x]."','S')";
 							if (!mysql_query($sqlr,$linkbd))
 							{
 								echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petici�n');</script>";
