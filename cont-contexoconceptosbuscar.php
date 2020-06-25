@@ -104,7 +104,7 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='cont-menuclasifcontable.php'"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add2.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='cont-menuclasifcontable.php'"/></td>
 			</tr>	
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -170,13 +170,13 @@
 					{
 						$crit1="";
 						if ($_POST[nombre]!=""){$crit1="WHERE nombre LIKE '%$_POST[nombre]%'";}
-						$sqlr="SELECT * FROM contcodigosinternos UNION SELECT * FROM contexoconceptosdian $crit1";
+						$sqlr="SELECT * FROM contexoformatos $crit1";
 						$resp = mysql_query($sqlr,$linkbd);
 						$_POST[numtop]=mysql_num_rows($resp);
 						$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 						$cond2="";
 						if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-						$sqlr="SELECT * FROM contcodigosinternos UNION SELECT * FROM contexoconceptosdian  $crit1 $cond2";
+						$sqlr="SELECT * FROM contexoformatos $crit1 $cond2";
 						$resp = mysql_query($sqlr,$linkbd);
 						$con=1;
 						$numcontrol=$_POST[nummul]+1;
@@ -248,7 +248,7 @@
 									<td class='icoop'>$row[1]</td>
 									<td class='icoop'>$row[2]</td>
 									 <td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-									 <td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"".$row[0]."\",\"".$_POST[lswitch1][$row[0]]."\")' /></td>
+									 <td><input type='range' name='lswitch1[]' value='".$_POST[lswitch1][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' /></td>
 									<td class='icoop' style='text-align:center;'>$concep</td>
 								</tr>";
 

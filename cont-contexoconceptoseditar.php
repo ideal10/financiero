@@ -149,43 +149,23 @@
 				{
 					if($_POST['codrec']!="")
 					{
-						$sqlr="SELECT * FROM contcodigosinternos WHERE codigo='".$_POST['codrec']."'";
+						$sqlr="SELECT * FROM contexoformatos WHERE codigo='".$_POST['codrec']."'";
 
 					}
 					else
 					{
-						$sqlr="SELECT * FROM contcodigosinternos WHERE codigo ='".$_GET['idr']."'";
+						$sqlr="SELECT * FROM contexoformatos WHERE codigo ='".$_GET['idr']."'";
 					}
 				}
 				else
 				{
-					$sqlr="SELECT * FROM contcodigosinternos ORDER BY codigo DESC";
+					$sqlr="SELECT * FROM contexoformatos ORDER BY codigo DESC";
 				}
 				$res=mysql_query($sqlr,$linkbd);
 				$row=mysql_fetch_row($res);
-				if($row == '')
-				{
-					if ($_POST['codrec']!="" || $_GET['idr']!="")
-					{
-						if($_POST['codrec']!="")
-						{
-							$sqlr="SELECT * FROM contexoconceptosdian WHERE codigo='".$_POST['codrec']."'";
-
-						}
-						else
-						{
-							$sqlr="SELECT * FROM contexoconceptosdian WHERE codigo ='".$_GET['idr']."'";
-						}
-					}
-					else
-					{
-						$sqlr="SELECT * FROM contexoconceptosdian ORDER BY codigo DESC";
-					}
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
-				}
 				
-				$_POST['idnum']=$row[1];
+				
+				$_POST['idnum']=$row[0];
 				$_POST['codigo']=$row[1];
 				$_POST['nombre']=$row[2];
 				if(($_POST['oculto']!="2")&&($_POST['oculto']!="6")&&($_POST['oculto']!="7")&&($_POST['oculto']!="1"))
@@ -233,11 +213,12 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="idnum" id="idnum" id="" value="<?php echo @ $_POST['idnum'];?>"/>
 			<table class="inicio">
-				<tr><td colspan="6" class="titulos">Agregar Cuenta</td></tr>
+				<tr><td colspan="7" class="titulos">Agregar Cuenta</td></tr>
 				<tr style="height: 35px;">
 					<td class="tamano01" style="width:10%;">Cuenta: </td>
-					<td colspan="1"  valign="middle" style="width:15%;"><input type="text" id="cuentap" name="cuentap" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['cuentap']?>" style="background-color:#40f3ff;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');"/></td>
-					<td><input type="text" name="ncuentap" id="ncuentap" value="<?php echo @ $_POST['ncuentap'];?>" style="width:100%;height:35px!important;" class="tamano02" readonly/></td>
+					<td colspan="1"  valign="middle" style="width:15%;">
+					<input type="text" id="cuentap" name="cuentap" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['cuentap']?>" style="background-color:#40f3ff;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');"/></td>
+					<td colspan="4"><input type="text" name="ncuentap" id="ncuentap" value="<?php echo @ $_POST['ncuentap'];?>" style="width:100%;height:35px!important;" class="tamano02" readonly/></td>
 				</tr>
 				<tr style="height: 35px;">
 					<td class="tamano01">Tipo Cuenta: </td>
@@ -248,6 +229,50 @@
 							<option value="DEBITO" <?php if(@$_POST['nconcepto']=='DEBITO'){echo"SELECTED";}?>>DEBITO</option>
 							<option value="SALDO FINAL" <?php if(@$_POST['nconcepto']=='SALDO FINAL'){echo"SELECTED";}?>>SALDO FINAL</option>
 						</select>
+					</td>
+					<td class="tamano01">Concepto DIAN: </td>
+					<td>
+						<select name="conceptoDian" id="conceptoDian" style="width:98%;height: 35px;">
+							<option value='' <?php if(@$_POST['conceptoDian']==''){echo"SELECTED";}?>>Seleccione ....</option>
+							<?php
+								$sqlr="Select * from contexoconceptosdian_det where estado='S' AND idnum='$_POST[idnum]' order by concepto";
+								$resp = mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($resp))
+								{
+									$i=$row[0];
+									echo "<option value=$row[0] ";
+									if($i==$_POST[conceptoDian])
+									{
+										echo "SELECTED";
+										$_POST[nconceptoDian]=$row[2]." - ".$row[3];
+									}
+									echo " >".$row[2]." - ".$row[3]."</option>";	  
+								}		
+							?>
+						</select>
+						<input id="nconceptoDian" name="nconceptoDian" type="hidden" value="<?php echo $_POST[nconceptoDian]?>" >
+					</td>
+					<td class="tamano01">Columnas: </td>
+					<td>
+						<select name="columna" id="columna" style="width:98%;height: 35px;">
+							<option value='' <?php if(@$_POST['columna']==''){echo"SELECTED";}?>>Seleccione ....</option>
+							<?php
+								$sqlr="Select * from contexoformatos_det where estado='S' AND idnum='$_POST[idnum]' order by concepto";
+								$resp = mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($resp))
+								{
+									$i=$row[0];
+									echo "<option value=$row[0] ";
+									if($i==$_POST[columna])
+									{
+										echo "SELECTED";
+										$_POST[ncolumna]=$row[2]." - ".$row[3];
+									}
+									echo " >".$row[2]." - ".$row[3]."</option>";	  
+								}		
+							?>
+						</select>
+						<input id="ncolumna" name="ncolumna" type="hidden" value="<?php echo $_POST[ncolumna]?>" >
 					</td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="agregardetalle()">Agregar</em></td>
 				</tr>
@@ -281,6 +306,8 @@
 						<td class="titulos2" style="width:5%;">Item</td>
 						<td class="titulos2" style="width:15%;">Cuenta</td>
 						<td class="titulos2">Descripci&oacute;n</td>
+						<td class="titulos2">Concepto DIAN</td>
+						<td class="titulos2">Columnas</td>
 						<td class="titulos2" style="width:10%;">Tipo Cuenta</td>
 						<td class="titulos2" style="width:3%;text-align:center;"><img src="imagenes/del.png"/></td>
 					</tr>
@@ -291,21 +318,37 @@
 							$posi=$_POST['elimina'];
 							unset($_POST['dcodigo'][$posi]);
 							unset($_POST['dncuentas'][$posi]);
+							unset($_POST['dconceptoDian'][$posi]);
+							unset($_POST['dnconceptoDian'][$posi]);
+							unset($_POST['dcolumna'][$posi]);
+							unset($_POST['dncolumna'][$posi]);
 							unset($_POST['dconceptos'][$posi]);
 							$_POST['dcodigo']= array_values($_POST['dcodigo']);
 							$_POST['dncuentas']= array_values($_POST['dncuentas']);
+							$_POST['dconceptoDian']= array_values($_POST['dconceptoDian']);
+							$_POST['dnconceptoDian']= array_values($_POST['dnconceptoDian']);
+							$_POST['dcolumna']= array_values($_POST['dcolumna']);
+							$_POST['dncolumna']= array_values($_POST['dncolumna']);
 							$_POST['dconceptos']= array_values($_POST['dconceptos']);
 						}
 						if ($_POST['agregadet']=='1')
 						{
 							$_POST['dcodigo'][]=$_POST['cuentap'];
 							$_POST['dncuentas'][]=$_POST['ncuentap'];
+							$_POST['dconceptoDian'][]=$_POST['conceptoDian'];
+							$_POST['dnconceptoDian'][]=$_POST['nconceptoDian'];
+							$_POST['dcolumna'][]=$_POST['columna'];
+							$_POST['dncolumna'][]=$_POST['ncolumna'];
 							$_POST['dconceptos'][]=$_POST['nconcepto'];
 							$_POST['agregadet']=0;
 							echo"
 								<script>
 									document.form2.cuentap.value='';
 									document.form2.ncuentap.value='';
+									document.form2.conceptoDian.value='';
+									document.form2.nconceptoDian.value='';
+									document.form2.columna.value='';
+									document.form2.ncolumna.value='';
 									document.form2.nconcepto.value='';
 							</script>";
 						}
@@ -318,11 +361,17 @@
 							echo "
 							<input type='hidden' name='dcodigo[]' value='".$_POST['dcodigo'][$x]."'/>
 							<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
+							<input type='hidden' name='dconceptoDian[]' value='".$_POST['dconceptoDian'][$x]."'/>
+							<input type='hidden' name='dnconceptoDian[]' value='".$_POST['dnconceptoDian'][$x]."'/>
+							<input type='hidden' name='dcolumna[]' value='".$_POST['dcolumna'][$x]."'/>
+							<input type='hidden' name='dncolumna[]' value='".$_POST['dncolumna'][$x]."'/>
 							<input type='hidden' name='dconceptos[]' value='".$_POST['dconceptos'][$x]."'/>
 							<tr class='$iter'>
 								<td>".($x+1)."</td>
 								<td>".$_POST['dcodigo'][$x]."</td>
 								<td>".$_POST['dncuentas'][$x]."</td>
+								<td>".$_POST['dnconceptoDian'][$x]."</td>
+								<td>".$_POST['dncolumna'][$x]."</td>
 								<td>".$_POST['dconceptos'][$x]."</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>
 							</tr>";
@@ -341,31 +390,25 @@
 				{
 					if ($_POST['nombre']!="")
 					{
-						$sqlrDelete = "DELETE FROM contexoconceptos WHERE codigo='".$_POST['idnum']."'";
-						mysql_query($sqlrDelete,$linkbd);
-						$sqlr="INSERT INTO contexoconceptos (idnum,codigo,nombre,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','S')";
+						//$sqlrDelete = "DELETE FROM contexoconceptos WHERE codigo='".$_POST['idnum']."'";
+						//mysql_query($sqlrDelete,$linkbd);
+						//$sqlr="INSERT INTO contexoconceptos (idnum,codigo,nombre,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','S')";
 
 						//$sqlr="UPDATE contexoconceptos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
 
-						if (!mysql_query($sqlr,$linkbd))
+						$sqlr="DELETE FROM contexoconceptos_det WHERE idnum='".$_POST['idnum']."'";
+						mysql_query($sqlr,$linkbd);
+						for($x=0;$x<count($_POST['dcodigo']);$x++)
 						{
-							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la petici�n');</script>";
-						}
-						else
-						{
-							$sqlr="DELETE FROM contexoconceptos_det WHERE idnum='".$_POST['idnum']."'";
-							mysql_query($sqlr,$linkbd);
-							for($x=0;$x<count($_POST['dcodigo']);$x++)
+							$niddet=selconsecutivo('contexoconceptos_det','iddet');
+							$sqlr="INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,concepto,columna,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST['dcodigo'][$x]."','".$_POST['dncuentas'][$x]."', '".$_POST['dconceptos'][$x]."','".$_POST['dconceptodian'][$x]."','".$_POST['dcolumna'][$x]."','S')";
+							if (!mysql_query($sqlr,$linkbd))
 							{
-								$niddet=selconsecutivo('contexoconceptos_det','iddet');
-								$sqlr="INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST['dcodigo'][$x]."','".$_POST['dncuentas'][$x]."', '".$_POST['dconceptos'][$x]."','S')";
-								if (!mysql_query($sqlr,$linkbd))
-								{
-									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petici�n');</script>";
-								}
-								else{echo "<script>despliegamodalm('visible','3','Se ha almacenado la Variable con Exito');</script>";}
-							}//***** fin del for	
-						}
+								echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petici�n');</script>";
+							}
+							else{echo "<script>despliegamodalm('visible','3','Se ha almacenado la Variable con Exito');</script>";}
+						}//***** fin del for	
+						
 					}
 					else {echo "<script>despliegamodalm('visible','2','Falta informacion para Crear la Variable');</script>";}
 				}

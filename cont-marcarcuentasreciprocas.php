@@ -42,8 +42,12 @@
 		{
 			if(document.form2.cuenta.value!="")
 			{
+				var cuentasAgregadas = document.getElementsByClassName("dcuentas");
+				console.log(cuentasAgregadas);
+
 				document.form2.agregadet.value=1;
-				document.form2.submit();
+				document.form2.oculto.value=9;
+				//document.form2.submit();
 			}
 			else 
 			{
@@ -80,10 +84,13 @@
 
 		function validar3(formulario)
 		{
-			document.form2.action="cont-marcarcuentasreciprocas.php";
-			document.form2.ncuen.value=1;
-			document.form2.defecto.value='1';
-			document.form2.submit();
+			if(document.form2.cuenta.value!="")
+			{
+				document.form2.action="cont-marcarcuentasreciprocas.php";
+				document.form2.ncuen.value=1;
+				document.form2.defecto.value='1';
+				document.form2.submit();
+			}
 		}
 
 		function guardar()
@@ -162,8 +169,6 @@
 				{
 					unset($_POST[dcuentas]);
 					unset($_POST[dncuentas]);
-					unset($_POST[cuenta]);
-					unset($_POST[ncuenta]);
 					$sqlr="SELECT cuenta FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
 					$res=mysql_query($sqlr,$linkbd); 
 					$cont=0;
@@ -185,8 +190,8 @@
 				<tr>
 					<td class="saludo1" style="width:8%">Cuenta: </td>
           			<td style="width:15%" valign="middle" >
-						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST[cuenta]?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="validar3()">
-						<input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
+						<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST[cuenta]?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="validar3()" ondblclick="despliegamodal2('visible',1);">
+						<input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>" >
 						<input type="hidden" name="ncuen" value="<?php echo $_POST[ncuen]; ?>" />
 					</td>
 					<td>
@@ -219,7 +224,11 @@
 		 			{
 						$_POST[dcuentas][]=$_POST[cuenta];
 						$_POST[dncuentas][]=$_POST[ncuenta];
-						
+						echo "
+							<script>
+								document.form2.cuenta.value='';
+								document.form2.ncuenta.value='';
+							</script>";
 		 				$_POST[agregadet]=0;
 		 			}
 		 			$iter='saludo1a';
@@ -227,8 +236,8 @@
 		 			for ($x=0;$x< count($_POST[dcuentas]);$x++)
 		 			{
 						echo "<tr class='$iter'>
-							<td><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
-							<td><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
+							<td><input name='dcuentas[]' id='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' size='8' readonly class='inpnovisibles'></td>
+							<td><input name='dncuentas[]' id='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='70' readonly class='inpnovisibles'></td>
 							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 						</tr>";
 						$aux=$iter;
