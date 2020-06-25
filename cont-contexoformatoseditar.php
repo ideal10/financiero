@@ -184,6 +184,7 @@
 					{
 						$_POST['codigo']=$row[1];
 						$_POST['nombre']=$row[2];
+						$_POST['monto']=$row[4];
 					}
 				}
 			}
@@ -192,7 +193,7 @@
 			<input type="hidden" name="valfocus" id="valfocus" value="1"/>
 			<table class="inicio" align="center" >
 				<tr >
-					<td class="titulos" colspan="4">.: Editar Formatos</td>
+					<td class="titulos" colspan="6">.: Editar Formatos</td>
 					<td style="width:7%"><label class="boton02" onClick="location.href='cont-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr style="height: 35px;">
@@ -200,7 +201,12 @@
 					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" maxlength="5" style="width:35%;height:35px!important;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
 					<input type="hidden" name="codrec" id="codrec" value="<?php echo @ $_POST['codrec']?>"/>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+
+					<td style="width:40%"><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+
+					<td class="tamano01" style="width:10%">Monto minimo:</td>
+
+					<td ><input type="text" name="monto" id="monto" value="<?php echo @ $_POST['monto'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
 				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
@@ -215,7 +221,7 @@
 				{
 					if ($_POST['nombre']!="")
 					{
-						$sqlr="UPDATE contexoformatos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
+						$sqlr="UPDATE contexoformatos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."', monto='".$_POST['monto']."' WHERE idnum = '".$_POST['idnum']."'";
 						if (!mysql_query($sqlr,$linkbd))
 						{
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la petici�n');</script>";

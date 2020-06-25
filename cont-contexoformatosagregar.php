@@ -142,7 +142,9 @@
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" maxlength="5" style="width:98%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02" onBlur="buscacodigos(event)"/></td>
 					<td class="tamano01" style="width:4cm;">Nombre:</td>
-					<td colspan="7"><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+					<td style="width:40%"><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+					<td class="tamano01" style="width:10%">Monto minimo:</td>
+					<td ><input type="text" name="monto" id="monto" value="<?php echo @ $_POST['monto'];?>" style="width:100%;height:35px!important;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -157,7 +159,7 @@
 					{
 						
 						$_POST['idnum']=selconsecutivo('contexoformatos','idnum');
-						$sqlr="INSERT INTO contexoformatos (idnum,codigo,nombre,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','S')";
+						$sqlr="INSERT INTO contexoformatos (idnum,codigo,nombre,monto,estado) VALUES ('".$_POST['idnum']."','".$_POST['codigo']."','".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."','".$_POST['monto']."','S')";
 						if (!mysql_query($sqlr,$linkbd))
 						{
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables, No se pudo ejecutar la petici�n');</script>";
