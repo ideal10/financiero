@@ -42,7 +42,7 @@
 						<li onClick="location.href='cont-contexoconceptosdianbuscar.php'" style="cursor:pointer">Conceptos DIAN</li>
 						<li onClick="location.href='cont-codigosint1001buscar.php'" style="cursor:pointer">Columnas 1001-N</li>
 						<li onClick="location.href='cont-contexoconceptosbuscar.php'" style="cursor:pointer">Marcar cuentas</li>
-						<li onClick="location.href='#'" style="cursor:pointer">Generar Reportes</li>
+						<li onClick="location.href='cont-generareportebuscar.php'" style="cursor:pointer">Generar Reportes</li>
 					</ol>
 				</td> 
 				<td colspan="2" rowspan="1" style="background:url(imagenes/dian.png); background-repeat:no-repeat; background-position:center; background-size: 100% 100%"></td>
