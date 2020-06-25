@@ -253,36 +253,73 @@
 					</tr>
 					<input type='hidden' name='elimina' id='elimina'>
 					<?php
-						if ($_POST['oculto']=='6')
-						{ 
-							$posi=$_POST['elimina'];
-							unset($_POST['dcodigo'][$posi]);
-							unset($_POST['dncuentas'][$posi]);
-							$_POST['dcodigo']= array_values($_POST['dcodigo']);
-							$_POST['dncuentas']= array_values($_POST['dncuentas']);
-
-						}
-						if ($_POST['agregadet']=='1')
-						{
-							$_POST['dcodigo'][]=$_POST['cuentap'];
-							$_POST['dncuentas'][]=$_POST['ncuentap'];
-							$_POST['agregadet']=0;
-							echo"
-								<script>
-									document.form2.cuentap.value='';
-									document.form2.ncuentap.value='';
-								</script>";
-						}
 						$iter='saludo1a';
 						$iter2='saludo2';
-						$cdtll=count($_POST['dcodigo']);
-						$_POST['condeta']=$cdtll;
-						for ($x=0;$x< $cdtll;$x++)
+						$_POST[fecha]='2019-01-01';
+						$_POST[fecha2]='2019-12-31';
+						if($_POST[consolidado]=='1'){$critcons=" ";}
+						else {$critcons=" and comprobante_det.tipo_comp <> 19 ";}
+
+						$sqlrCuentas = "SELECT cuenta,tipo,concepto,columna FROM contexoconceptos_det WHERE idnum='".$_POST['idnum']."'";
+						$respCuentas = mysql_query($sqlrCuentas,$linkbd);
+						while ($rowCuentas =mysql_fetch_row($respCuentas))
 						{
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
+							$sqlr="select distinct comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito), comprobante_cab.fecha  from comprobante_cab,comprobante_det where comprobante_det.cuenta = '".$rowCuentas[0]."' and  comprobante_cab.fecha between 	'".$_POST[fecha]."' and '".$_POST[fecha2]."' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' ".$critcons." AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+							$res=mysql_query($sqlr,$linkbd);
+							$cuentainicial='';
+							while($row=mysql_fetch_row($res))
+							{
+								$saldo = 0;
+								if($rowCuentas[1] == 'SALDO FINAL')
+								{
+									$saldo = $row[1] - $row[2];
+								}
+								else if($rowCuentas[1] == 'DEBITO')
+								{
+									$saldo = $row[1];
+								}
+								else
+								{
+									$saldo = $row[2];
+								}
+								$nombreTercero ='';
+
+								$nombreTercero = buscatercero($row[0]);
+								$sqlrConcepto = "SELECT concepto FROM contexoconceptosdian_det WHERE iddet='".$rowCuentas[2]."'";
+								$respConcepto = mysql_query($sqlrConcepto,$linkbd);
+								$rowConcepto =mysql_fetch_row($respConcepto);
+
+								echo "
+								<tr class='$iter'>
+									<td ><input type='text' name='conexogena[]' value='".$rowConcepto[0]."' size='4' readonly></td>
+									<td ><input type='hidden' name='rubros[]' value='".$rowCuentas[0]."'>".$rowCuentas[0]."</td>
+									<td ><input type='hidden' name='terceros[]' value='".$row[0]."'>".$row[0]."</td>
+									<td ><input type='hidden' name='nterceros[]' value='".$nombreTercero."'>".$nombreTercero."</td>
+									<td ><input type='hidden' name='fechas[]' value='".$row[3]."'>".$row[3]."</td>";
+
+									$sqlrColumna = "SELECT concepto FROM contexoformatos_det WHERE idnum='".$_POST['idnum']."'";
+									$respColumna = mysql_query($sqlrColumna,$linkbd);
+									while ($rowColumna =mysql_fetch_row($respColumna))
+									{
+										if($rowColumna[0] == $rowCuentas[3])
+										{
+											echo "<td ><input type='hidden' name='valoresb[]' value='".$saldo."'>".number_format($saldo,2)."</td>";
+										}
+										else
+										{
+											echo "<td ><input type='hidden' name='valoresb[]' value='0'>".number_format(0,2)."</td>";
+										}
+									}
+
+									echo "
+								</tr>";
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+							}
 						}
+
+						
 					?>
 					<tr></tr>
 				</table>	
