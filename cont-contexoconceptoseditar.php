@@ -244,8 +244,8 @@
 							<option value="SALDO FINAL" <?php if(@$_POST['nconcepto']=='SALDO FINAL'){echo"SELECTED";}?>>SALDO FINAL</option>
 						</select>
 					</td>
-					<td class="tamano01">Concepto DIAN: </td>
-					<td>
+					<td class="tamano01" style="width:10%">Concepto DIAN: </td>
+					<td style="width:20%">
 						<select name="conceptoDian" id="conceptoDian" style="width:98%;height: 35px;">
 							<option value='' <?php if(@$_POST['conceptoDian']==''){echo"SELECTED";}?>>Seleccione ....</option>
 							<?php
@@ -266,8 +266,8 @@
 						</select>
 						<input id="nconceptoDian" name="nconceptoDian" type="hidden" value="<?php echo $_POST[nconceptoDian]?>" >
 					</td>
-					<td class="tamano01">Columnas: </td>
-					<td>
+					<td class="tamano01" style="width:10%">Columnas: </td>
+					<td style="width:20%">
 						<select name="columna" id="columna" style="width:98%;height: 35px;">
 							<option value='' <?php if(@$_POST['columna']==''){echo"SELECTED";}?>>Seleccione ....</option>
 							<?php
