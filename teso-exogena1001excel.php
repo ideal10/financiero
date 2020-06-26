@@ -53,14 +53,14 @@
 			->setCellValueExplicit ("J".$xy, utf8_encode($rowt[14]), PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("K".$xy, utf8_encode($rowt[15]), PHPExcel_Cell_DataType :: TYPE_STRING)
 			->setCellValueExplicit ("L".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("N".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("P".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("S".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
-			->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING);
+			->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("N".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("O".$xy, "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("P".$xy, "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("S".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+			->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 			$xy++;
 		}
 		
