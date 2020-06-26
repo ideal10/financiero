@@ -18,7 +18,7 @@
       ),
     );
 	// Agregar Informacion
-	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det_2276 where id_exo='$_POST[idexo]' group by concepto,tercero order by concepto,tercero";
+	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det_2276 where id_exo='$_POST[idexo]'  group by concepto,tercero order by concepto,tercero";
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
@@ -884,24 +884,24 @@
 		->setCellValueExplicit ("H".$xy, utf8_encode($rowt[14]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("I".$xy, utf8_encode($rowt[15]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("J".$xy, "169", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K".$xy, utf8_encode(round($row[1])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("L".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("N".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("O".$xy, utf8_encode(round($row[5])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, utf8_encode(round($row[6])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[7])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("R".$xy, utf8_encode(round($row[8])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("S".$xy, utf8_encode(round($row[9])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, utf8_encode(round($row[10])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, utf8_encode(round($row[11])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("V".$xy, utf8_encode(round($row[12])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("W".$xy, utf8_encode(round($row[13])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("X".$xy, utf8_encode(round($row[14])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Y".$xy, utf8_encode(round($row[15])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Z".$xy, utf8_encode(round($row[16])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("AA".$xy, utf8_encode(round($row[17])), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("AB".$xy, utf8_encode(round($row[18])), PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("K".$xy, utf8_encode(round($row[1])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L".$xy, utf8_encode(round($row[2])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M".$xy, utf8_encode(round($row[3])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N".$xy, utf8_encode(round($row[4])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O".$xy, utf8_encode(round($row[5])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P".$xy, utf8_encode(round($row[6])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q".$xy, utf8_encode(round($row[7])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("R".$xy, utf8_encode(round($row[8])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("S".$xy, utf8_encode(round($row[9])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("T".$xy, utf8_encode(round($row[10])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("U".$xy, utf8_encode(round($row[11])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("V".$xy, utf8_encode(round($row[12])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("W".$xy, utf8_encode(round($row[13])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("X".$xy, utf8_encode(round($row[14])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Y".$xy, utf8_encode(round($row[15])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Z".$xy, utf8_encode(round($row[16])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AA".$xy, utf8_encode(round($row[17])), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("AB".$xy, utf8_encode(round($row[18])), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$xy++;
 	}
 	
