@@ -422,7 +422,7 @@
 			$_POST[terceros1][] = $row[1];
 		}
 
-		$sqlrNomina = "select tipo,valor from humnomina_saludpension where id_nom>='$row[4]' and id_nom<=$row[5] and empleado='$row[0]'";
+		$sqlrNomina = "select tipo,valor from humnomina_saludpension where id_nom>='$row[4]' and id_nom<=$row[5] and empleado='$row[1]'";
 			//echo $sqlrNomina."<br>";
 			$restNomina = mysql_query($sqlrNomina,$linkbd);
 			$salud = 0;
