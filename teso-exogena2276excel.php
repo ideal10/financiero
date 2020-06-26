@@ -854,7 +854,7 @@
 			{
 				$salud = $salud + $rowtNomina[1];
 			}
-			if ($rowtNomina[0]=='PE' || $rowtNomina[0]=='FS')
+			if ($rowtNomina[0]=='PE')
 			{
 				$pension = $pension + $rowtNomina[1];
 			}
