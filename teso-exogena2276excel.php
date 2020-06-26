@@ -16,15 +16,14 @@
           'color' => array('argb' => 'FF000000'),
         )
       ),
-	);
-	
+    );
 	// Agregar Informacion
-	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp, MIN(id_cxp), MAX(id_cxp) from exogena_det_2276 where id_exo='$_POST[idexo]' AND tipo!='SE' AND tipo!='PE' group by concepto,tercero order by concepto,tercero";
+	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det_2276 where id_exo='$_POST[idexo]' AND tipo!='SE' AND tipo!='PE' group by concepto,tercero order by concepto,tercero";
 	$res=mysql_query($sqlr,$linkbd);
 	$xy=4;
 	while ($row = mysql_fetch_row($res))
 	{
-		//$_POST[nomina][]=$row[3];
+		$_POST[nomina][]=$row[3];
 		if($row[0] == '101')
 		{
 			$_POST[pagoSalarios][]=$row[2];
@@ -421,43 +420,6 @@
 			$_POST[retencionesFuenteRentas][]=$row[2];
 			$_POST[terceros1][] = $row[1];
 		}
-
-		$sqlrNomina = "select tipo,valor from humnomina_saludpension where id_nom>='$row[4]' and id_nom<=$row[5] and empleado='$row[1]'";
-			//echo $sqlrNomina."<br>";
-			$restNomina = mysql_query($sqlrNomina,$linkbd);
-			$salud = 0;
-			$pension = 0;
-			while($rowtNomina = mysql_fetch_row($restNomina))
-			{
-				if($rowtNomina[0]=='SE')
-				{
-					$salud = $salud + $rowtNomina[1];
-				}
-				if ($rowtNomina[0]=='PE' || $rowtNomina[0]=='FS')
-				{
-					$pension = $pension + $rowtNomina[1];
-				}
-			}
-
-			$_POST[pagoSalarios][]=0;
-			$_POST[eclesiasticos][]=0;
-			$_POST[honorario][]=0;
-			$_POST[pagoPorServicio][]=0;
-			$_POST[pagoPorComisiones][]=0;
-			$_POST[pagoPorPrestasionesSociales][]=0;
-			$_POST[pagoPorViaticos][]=0;
-			$_POST[pagoPorRepresentacion][]=0;
-			$_POST[pagoPorCompensaciones][]=0;
-			$_POST[otrosPagos][]=0;
-			$_POST[bonosElectronicos][]=0;
-			$_POST[interesesCesantias][]=0;
-			$_POST[pensionesJubilacion][]=0;
-			$_POST[aportesSalud][]=$salud;
-			$_POST[aportesPensiones][]=$pension;
-			$_POST[aportesPensionesVoluntarios][]=0;
-			$_POST[cuentasAFC][]=0;
-			$_POST[retencionesFuenteRentas][]=0;
-			$_POST[terceros1][] = $row[1];
 		
 	}
 	$sqlr="SELECT distinct ED.concepto,ED.tercero,sum(ED.valor),ED.id_cxp,sum(ED.retefte) FROM exogena_det AS ED, exogena_cab AS E WHERE E.vigencia = '$_POST[vigencias]' AND E.id_exo=ED.id_exo AND E.estado='S' group by ED.concepto,ED.tercero order by ED.tercero"; 
@@ -864,7 +826,8 @@
 		}
 		
 	}
-	
+	$max = MAX($_POST[nomina]);
+	$min = MIN($_POST[nomina]);
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),pagoSalarios double,eclesiasticos double,honorario double,pagoPorServicio double,pagoPorComisiones double,pagoPorPrestasionesSociales double,pagoPorViaticos double,pagoPorRepresentacion double,pagoPorCompensaciones double,otrosPagos double,bonosElectronicos double,interesesCesantias double,pensionesJubilacion double,aportesSalud double,aportesPensiones double,aportesPensionesVoluntarios double,cuentasAFC double,retencionesFuenteRentas double,nomina int(11))";
 	mysql_query($sqlr,$linkbd);
     for($x = 0 ; $x < count($_POST[pagoSalarios]) ; $x++)
@@ -896,6 +859,8 @@
 				$pension = $pension + $rowtNomina[1];
 			}
 		}
+		$row[14] = $row[14] + $salud;
+		$row[15] = $row[15] + $pension;
 		$sqlrt="select * from terceros where cedulanit='$row[0]'";
 		//echo $sqlrt." - ".$_POST[terceros1][$x];
 		$rest=mysql_query($sqlrt,$linkbd);
