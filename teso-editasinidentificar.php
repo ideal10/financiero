@@ -266,6 +266,7 @@
 									$rescu = mysql_query($sqlcu,$linkbd);
 									$rowcu =mysql_fetch_row($rescu);
 									$_POST[nbanco]=$rowcu[1];
+									$_POST[banco]=$rowcu[2];
 									$_POST[ter]=$rowcu[5];
 									
 								}
@@ -708,7 +709,7 @@
 										  	$porce=$rowi[5];	
 										 	if($_POST[cc]==$rowc[5])
 										 	{
-												if($rowc[6]=='S')
+												if($rowc[7]=='S')
 										  		{			
 										  			$valorcred=$_POST[dvalores][$x]*($porce/100);
 													//echo "-Valor:".$_POST[dvalores][$x];
