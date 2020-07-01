@@ -133,9 +133,10 @@
 	  			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 				if(!$_POST[oculto])
 				{
-					$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+					$sqlr="select cuentacaja from tesoparametros";
 					$res=mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($res)) {$_POST[cuentacaja]=$row[0];}
+
 					$sqlr="SELECT * FROM tesoconsignaciones_cab, tesoconsignaciones,terceros,tesobancosctas WHERE	tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.ncuentaban= tesoconsignaciones.ncuentaban and tesobancosctas.estado='S'
  and tesoconsignaciones_cab.id_consignacion=$_GET[idr]  AND tesoconsignaciones_cab.ID_CONSIGNACION=tesoconsignaciones.ID_CONSIGNACIONCAB";
 					$res=mysql_query($sqlr,$linkbd);

@@ -113,9 +113,9 @@
 	  			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 				if(!$_POST[oculto])
 				{
-					$sqlr="select *from cuentacaja where estado='S'";
+					$sqlr="select cuentacaja from tesoparametros";
 					$res=mysql_query($sqlr,$linkbd);
-					while ($row =mysql_fetch_row($res)){$_POST[cuentacaja]=$row[1];}
+					while ($row =mysql_fetch_row($res)){$_POST[cuentacaja]=$row[0];}
 					$sqlr="select max(id_consignacion) from tesoconsignaciones_cab";
 					$res=mysql_query($sqlr,$linkbd);
 					$consec=0;
@@ -145,7 +145,7 @@
                     
         		</tr>
         		<tr>
-        	  		<td class="saludo1">N° Consignaci&oacute;n:</td>
+        	  		<td class="saludo1">Nï¿½ Consignaci&oacute;n:</td>
         			<td ><input type="text" name="numero" id="numero"  value="<?php echo $_POST[numero]?>" onKeyUp="return tabular(event,this)" style="width:90%;"></td>
 					<td class="saludo1">Cuenta Bancaria:</td>
 	  				<td>
@@ -333,7 +333,7 @@
 							$sqlr="insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago, cheque,valor,estado) values($idconsig,'$fechaf','".$_POST[dconsig][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','E','',".$_POST[dvalores][$x].",'S')";	  
 							if (!mysql_query($sqlr,$linkbd))
 							{
-	 							echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+	 							echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";
 							}
   							else
   		 					{echo "<script>despliegamodalm('visible','1','Se ha almacenado la Consignacion con Exito');</script>";}
