@@ -54,7 +54,7 @@
 			function guardar()
 			{
 				if (document.form2.fecha.value!=''){despliegamodalm('visible','4','Esta Seguro de Reflejar','1');}
-  				else{despliegamodalm('visible','2','Faltan datos para poder Reflejar');}
+				else{despliegamodalm('visible','2','Faltan datos para poder Reflejar');}
 			}
 			function adelante()
 			{
@@ -645,15 +645,15 @@
 											{
 												if($row2[6]=='S')
 												{
-													//$valordeb=$_POST['industria'];
-													$valordeb=$totalica;
+													$valordeb=$_POST['industria'];
+													//$valordeb=$totalica;
 													$valorcred=0;
 													$cuentaindustria=$row2[4];
 												}
 												else
 												{
-													//$valorcred=$_POST['industria'];
-													$valorcred=$totalica;
+													$valorcred=$_POST['industria'];
+													//$valorcred=$totalica;
 													$valordeb=0;
 												}
 												$sqlr="INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Industria y Comercio ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
@@ -765,7 +765,7 @@
 											}
 										}
 									}break;
-									case 'P10'://descuentos sobretasa bomberil
+									/*case 'P10'://descuentos sobretasa bomberil
 									{
 										if(@ $_POST['descuenbombe']>0)
 										{
@@ -789,7 +789,7 @@
 												}
 											}
 										}
-									}break; 
+									}break; */
 									case 'P11'://RETENCIONES INDUSTRIA Y COMERCIO 
 									{ 
 										if(@$_POST['retenciones']>0)
@@ -910,7 +910,7 @@
 											}
 										}
 									}break;
-									case 'P1433'://descuento industria y comercio
+									/*case 'P14'://descuento industria y comercio
 									{
 										if($_POST['descuenindus']>0)
 										{
@@ -934,7 +934,7 @@
 												}
 											}
 										}
-									}break;
+									}break;*/
 									case 'P15'://descuento avisos y tableros
 									{
 										if(@ $_POST['descuenaviso']>0)
