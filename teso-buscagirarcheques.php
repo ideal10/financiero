@@ -193,7 +193,7 @@
 						{
 							if(!empty($_POST[fecha]) && !empty($_POST[fecha2]))
 							{
-								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201'"; 
+								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201' ORDER BY id_egreso DESC $cond2"; 
 							}
 						}
 						$resp = mysql_query($sqlr,$linkbd);
