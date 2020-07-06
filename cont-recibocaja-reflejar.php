@@ -812,7 +812,7 @@
 													//$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi, '$vigusu')";
 													//mysql_query($sqlr,$linkbd);	
 													//************ FIN MODIFICACION PPTAL
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','','".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 													mysql_query($sqlr,$linkbd);
 													//***cuenta caja o banco
 													if($_POST[modorec]=='caja')
@@ -829,7 +829,7 @@
 													}
 													//$valordeb=$_POST[dvalores][$x]*($porce/100);
 													//$valorcred=0;
-													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','',$valorcred,'0','1','$_POST[vigencia]')";
+													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso ".strtoupper($_POST[dncoding][$x])."','','".round($valorcred,2)."','0','1','$_POST[vigencia]')";
 													mysql_query($sqlr,$linkbd);
 												}
 											}
@@ -904,10 +904,10 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=round($valorcred-$descpredial,2);
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','$valordeb','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Vigente $vig','','".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -940,10 +940,10 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','','".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Ambiental $vig','','$valordeb','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Ambiental $vig','','".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//*******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *******
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -979,10 +979,10 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=round($valorcred-$descpredial,2);
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '$valordeb','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//*********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1015,7 +1015,7 @@
 														{
 															if($valordeb>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Descuento Pronto Pago Bomberil $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Descuento Pronto Pago Bomberil $vig','','".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
@@ -1048,7 +1048,7 @@
 														{
 															if($valordeb>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pronto Pago Predial $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pronto Pago Predial $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1081,12 +1081,12 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Predial $vig','','$valordeb', '$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Predial $vig','','".round($valordeb,2)."', '".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Intereses Predial $vig','','$valordeb', '0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Intereses Predial $vig','','".round($valordeb,2)."', '0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','$valorcred','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','".round($valorcred,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
@@ -1102,7 +1102,7 @@
 													{
 														if($_POST[tipo]=='1'){$valorcred=($row[3]/$_POST[tcuotas]);}
 														else{$valorcred=$row[5];}
-														$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','0','$valorcred','1','$_POST[vigencia]')";
+														$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Predial $vig','','0','".round($valorcred,2)."','1','$_POST[vigencia]')";
 														mysql_query($sqlr,$linkbd);
 													}
 												}
@@ -1126,12 +1126,12 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','','$valordeb','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Intereses Sobretasa Bomberil $vig','','".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobretasa Bomberil $vig','','$valorcred','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobretasa Bomberil $vig','','".round($valorcred,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='".$rowi[6]."' and vigencia=$vigusu";
@@ -1147,7 +1147,7 @@
 													{
 														if($_POST[tipo]=='1'){$valorcred=($row[6]/$_POST[tcuotas]);}
 														else{$valorcred=$row[7];}
-														$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobretasa Bomberil $vig','','0','$valorcred','1','$_POST[vigencia]')";
+														$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobretasa Bomberil $vig','','0','".round($valorcred,2)."','1','$_POST[vigencia]')";
 														mysql_query($sqlr,$linkbd);
 													}
 												}
@@ -1171,10 +1171,10 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','','$valordeb','$valorcred','1',''$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','','".round($valordeb,2)."','".round($valorcred,2)."','1',''$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','','$valordeb','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Ingreso Sobtretasa Bomberil Otras Vigencias $vig','','".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1207,10 +1207,10 @@
 														{
 															if($valorcred>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','$valordeb','0','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]','Intereses Sobtretasa Ambiental $vig','','".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
@@ -1248,7 +1248,7 @@
 													}
 													if($rowc[3]=='N')
 													{
-														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Sobtretasa Ambiental $vig','','$valordeb', '$valorcred', '1','$_POST[vigencia]')";
+														$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Sobtretasa Ambiental $vig','','".round($valordeb,2)."', '".round($valorcred,2)."', '1','$_POST[vigencia]')";
 														mysql_query($sqlr,$linkbd);					
 													}
 												}
@@ -1282,10 +1282,10 @@
 															{
 																if($valorcred>0)
 																{
-																	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado P�blico $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado P�blico $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																	mysql_query($sqlr,$linkbd);
 																	$valordeb=$valorcred;
-																	$sqlr="insert into comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado P�blico $vig','', '$valordeb','0','1','$_POST[vigencia]')";
+																	$sqlr="insert into comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc', '$cuentacb','$_POST[tercero]', '$rowc[5]', 'Ingreso Impuesto sobre el Servicio de Alumbrado P�blico $vig','', '".round($valordeb,2)."','0','1','$_POST[vigencia]')";
 																	mysql_query($sqlr,$linkbd);
 																	//*******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *******
 																	$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1309,7 +1309,7 @@
 	 							}
 		 						else  ///***********OTRAS VIGENCIAS ***********
 	   	 						{	
-									
+									$tasadesc=$row[10];
 									$idcomp=$_POST[idcomp];	
 		  							$sqlr="update tesoreciboscaja set id_comp=$idcomp WHERE id_recaudo=$_POST[idrecaudo] and tipo='1'";
 		  							mysql_query($sqlr,$linkbd);
@@ -1342,10 +1342,10 @@
 				    									{
 				 	 										if($valorcred>0)
 					  										{						
-				 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','$valordeb','$valorcred','1','$_POST[vigencia]')";
+				 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
-																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','$valordeb',0,'1','$_POST[vigencia]')";
+																$valordeb=$valorcred-$tasadesc;
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Impuesto Predial Otras Vigencias $vig','','".round($valordeb,2)."',0,'1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$sq="select fechainicial from conceptoscontables_det where codigo='P01' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 																$re=mysql_query($sq,$linkbd);
@@ -1354,7 +1354,7 @@
 																$resc=mysql_query($sqlrc,$linkbd);	  
 																while($rowc=mysql_fetch_row($resc))
 																{
-																	$sqlrdes="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pago Predial $vig','', '$desc','0','1','$_POST[vigencia]')";
+																	$sqlrdes="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pago Predial $vig','', '".round($desc,2)."','0','1','$_POST[vigencia]')";
 																	mysql_query($sqlrdes,$linkbd);
 																}
 						  										//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
@@ -1388,10 +1388,10 @@
 				    									{
 				 	 										if($valorcred>0)
 					  										{						
-				 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+				 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred;
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '$valordeb',0,'1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Ambiental $vig','', '".round($valordeb,2)."',0,'1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 							  									//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 													$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
@@ -1424,10 +1424,10 @@
 				    									{
 				 	 										if($valorcred>0)
 					  										{						
-				 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+				 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																$valordeb=$valorcred-$tasadesc*$valorcred;
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','','$valordeb',0,'1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$rowc[5]','Ingreso Sobretasa Bomberil $vig','','".round($valordeb,2)."',0,'1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 							 									//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 			 													$sqlrpto="Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
@@ -1460,7 +1460,7 @@
 														{
 															if($valordeb>0)
 															{
-																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pronto Pago $vig','', '$valordeb','$valorcred','1','$_POST[vigencia]')";
+																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pronto Pago $vig','', '".round($valordeb,2)."','".round($valorcred,2)."','1','$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 															}
 														}
