@@ -228,7 +228,7 @@
                     $_POST[compcont]=$r[1];
                     $consec=$r[0];	  
                     $_POST[rp]=$r[4];
-                    $_POST[estado]=$r[13];                    
+                    $_POST[estado]=$r[13];
 					$_POST[estadoc]=$r[3];
 					$_POST[medioDePago]	= $r[19];
 					if($_POST[medioDePago]=='')
@@ -361,7 +361,7 @@
 				                    	$stylest="width:100%; background-color:#FF0000; color:white; text-align:center;";
 				                    }
 
-				                    echo "<td><input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly /></td>";
+				                    echo "<td><input type='text' name='estado1' id='estado1' value='$valuees' style='$stylest' readonly /></td>";
                   				?>
             
         						<td style="width:3.1cm;" colspan="2">

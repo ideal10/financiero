@@ -9,9 +9,9 @@
 	{
 		public function Header() 
 		{
-			if ($_POST[estadoc]=='R'){$this->Image('imagenes/anulado.jpg',30,15,150,80);}
+			if ($_POST[estado]=='R'){$this->Image('imagenes/reversado02.png',75,41.5,50,15);}
 			$linkbd=conectar_bd();
-			$sqlr="select *from configbasica where estado='S'";
+			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysql_query($sqlr,$linkbd);
 			while($row=mysql_fetch_row($res))
