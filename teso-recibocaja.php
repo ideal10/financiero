@@ -1597,7 +1597,7 @@
 														
 														if($valorcred>0)
 														{
-															$vi=$row[4];
+															$vi=$row[4]-$tasadesc;
 															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);

@@ -1100,7 +1100,7 @@
 											if($_POST[tipo]=='1'){
 												$tasadesc=round(($row[9]*$dat[0][porcentaje_valor])/(($row[2]*$dat[0][porcentaje_valor])+($row[5]*$dat[0][porcentaje_valor])),2);
 											}else{
-												$tasadesc=$row[10]/($row[4]+$row[6]);
+												$tasadesc=$row[10];
 											}
 
 											$sqlr2="select * from tesoingresos_det where codigo='03' AND MODULO='4' and vigencia=$vigusu group by concepto";
@@ -1128,7 +1128,7 @@
 															if($_POST[tipo]=='1'){
 																$vi=$valordeb;
 															}else{
-																$vi=$row[4];
+																$vi=$row[4]-$tasadesc;
 															}
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	

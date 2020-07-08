@@ -1421,7 +1421,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 										}
 										else
 										{
-											$tasadesc=$row[10]/($row[4]+$row[6]);
+											$tasadesc=$row[10];
 										}
 										$idcomp=mysql_insert_id();
 										$sqlr="update tesoreciboscaja set id_comp=$idcomp WHERE id_recaudo=$_POST[idrecaudo] and tipo='1'";
@@ -1452,7 +1452,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 														if($_POST[tipo]=='1'){
 															$vi=$valordeb;
 														}else{
-															$vi=$row[4];
+															$vi=$row[4]-$tasadesc;
 														}
 														$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 														mysql_query($sqlr,$linkbd);	
