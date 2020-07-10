@@ -707,7 +707,7 @@ $check3='checked';
 		 			<input name='dtdescuentos[]' value='".$_POST[dtdescuentos][$x]."' type='hidden'>
 		 			<input name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."' type='text' size='100' readonly>
 					<input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'>
-					<input name='dcon[]' value='".$vcont."' type='text' size='20' readonly>
+					<input name='dcon[]' value='".$vcont."' type='hidden' size='20' readonly>
 		 		</td>
 		 		<td class='saludo2'><input name='dfvalores[]' value='".$_POST[dfvalores][$x]."' type='text' size='20' readonly>
 		 			<input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>
