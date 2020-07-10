@@ -657,7 +657,11 @@ $check3='checked';
 		<?php
 		 }
 		  ?>
-		<tr><td class="titulos">Retenciones e Ingresos</td><td class="titulos">Contable</td><td class="titulos">Valor</td><td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='eliminad' id='eliminad'></td></tr>
+		<tr>
+			<td class="titulos">Retenciones e Ingresos</td>
+			<td class="titulos">Valor</td>
+			<td class="titulos2"><img src="imagenes/del.png" ><input type='hidden' name='eliminad' id='eliminad'></td>
+		</tr>
       	<?php
 		$totalpagar=0;
 		$linkbd=conectar_bd();
@@ -702,10 +706,8 @@ $check3='checked';
 		 		<td class='saludo2'>
 		 			<input name='dtdescuentos[]' value='".$_POST[dtdescuentos][$x]."' type='hidden'>
 		 			<input name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."' type='text' size='100' readonly>
-		 			<input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'>
-		 		</td>
-		 		<td class='saludo2'>
-		 			<input name='dcon[]' value='".$_POST[dcontable][$x]."' type='text' size='20' readonly>
+					<input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'>
+					<input name='dcon[]' value='".$vcont."' type='hidden' size='20' readonly>
 		 		</td>
 		 		<td class='saludo2'><input name='dfvalores[]' value='".$_POST[dfvalores][$x]."' type='text' size='20' readonly>
 		 			<input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>
@@ -720,8 +722,6 @@ $check3='checked';
         $resultado = convertir($totalpagar);
 		$_POST[letras]=$resultado." PESOS M/CTE";
 		 echo "<tr>
-		 		<td>
-		 		</td>
 		 		<td>Total:</td>
 		 		<td class='saludo2'>
 		 			<input type='hidden' name='totalpago2' value='$totalpagar' >
@@ -791,6 +791,8 @@ if($_POST[oculto]=='2')
 		
 	$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'$estado')";
 	mysql_query($sqlr,$linkbd);
+
+
 	//echo "<br>C:".count($_POST[mddescuentos]);
 	for ($x=0;$x<count($_POST[ddescuentos]);$x++)
 	 {		
