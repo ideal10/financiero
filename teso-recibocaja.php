@@ -175,7 +175,7 @@
 				else{$tipo="urbano";}
 				return $tipo;
 			} 
-			$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+			$sqlr="select cuentacaja from tesoparametros";
 			$res=mysql_query($sqlr,$linkbd);
 			while ($row =mysql_fetch_row($res)){ $_POST['cuentacaja']=$row[0];}
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
@@ -185,7 +185,7 @@
 				$fec=date("d/m/Y");
 				$_POST['fecha']=$fec; 
 				$_POST['vigesistem']=$_POST[vigencia]=date("Y");
-				$sqlr="select valor_inicial from dominios where nombre_dominio='CUENTA_CAJA'";
+				$sqlr="select cuentacaja from tesoparametros";
 				$res=mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($res)) {$_POST['cuentacaja']=$row[0];}
 				$sqlr="SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor= '".$_POST['vigencia']."' AND  tipo='S'";
