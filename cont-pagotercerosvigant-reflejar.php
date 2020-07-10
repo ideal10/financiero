@@ -674,7 +674,7 @@ $check3='checked';
 				$res2=mysql_query($sqlr,$linkbd);	
 				while($row2=mysql_fetch_row($res2)){
 					$rest=substr($row2[6],-2);
-					$sq="select fechainicial from conceptoscontables_det where codigo='$row2[10]' and modulo='$row2[5]' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+					$sq="select fechainicial from conceptoscontables_det where codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 					$re=mysql_query($sq,$linkbd);
 					while($ro=mysql_fetch_assoc($re))
 					{
@@ -707,7 +707,7 @@ $check3='checked';
 		 			<input name='dtdescuentos[]' value='".$_POST[dtdescuentos][$x]."' type='hidden'>
 		 			<input name='dndescuentos[]' value='".$_POST[dndescuentos][$x]."' type='text' size='100' readonly>
 					<input name='ddescuentos[]' value='".$_POST[ddescuentos][$x]."' type='hidden'>
-					<input name='dcon[]' value='".$vcont."' type='hidden' size='20' readonly>
+					<input name='dcon[]' value='".$vcont."' type='text' size='20' readonly>
 		 		</td>
 		 		<td class='saludo2'><input name='dfvalores[]' value='".$_POST[dfvalores][$x]."' type='text' size='20' readonly>
 		 			<input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>
