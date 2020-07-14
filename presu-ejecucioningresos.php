@@ -685,15 +685,15 @@
 					echo "<input type='hidden' name='nomcuenta[]' id='nomcuenta[]' value='".$nombreCuenta."' />";
 					echo "<input type='hidden' name='fuente[]' id='fuente[]' value='".$fuenteCuenta."' />";
 					echo "<input type='hidden' name='pdcuenta[]' id='pdcuenta[]' value='".$disponibilidad."' />";
-					echo "<input type='hidden' name='picuenta[]' id='picuenta[]' value='".$presupuestoInicial."' />";
-					echo "<input type='hidden' name='padcuenta[]' id='padcuenta[]' value='".$adicion."' />";
-					echo "<input type='hidden' name='psvcuenta[]' id='psvcuenta[]' value='".$superavit."' />";
-					echo "<input type='hidden' name='predcuenta[]' id='predcuenta[]' value='".$reduccion."' />";
-					echo "<input type='hidden' name='pdefcuenta[]' id='pdefcuenta[]' value='".$presupuestoDefinitivo."' />";
-					echo "<input type='hidden' name='vantcuenta[]' id='vantcuenta[]' value='".$ingresos_ant."' />";
-					echo "<input type='hidden' name='vmescuenta[]' id='vmescuenta[]' value='".$ingresos_mes."' />";
-					echo "<input type='hidden' name='vtotcuenta[]' id='vtotcuenta[]' value='".$ingresos_tot."' />";
-					echo "<input type='hidden' name='vsalcuenta[]' id='vsalcuenta[]' value='".$saldo_ing."' />";
+					echo "<input type='hidden' name='picuenta[]' id='picuenta[]' value='".round($presupuestoInicial,2)."' />";
+					echo "<input type='hidden' name='padcuenta[]' id='padcuenta[]' value='".round($adicion,2)."' />";
+					echo "<input type='hidden' name='psvcuenta[]' id='psvcuenta[]' value='".round($superavit,2)."' />";
+					echo "<input type='hidden' name='predcuenta[]' id='predcuenta[]' value='".round($reduccion,2)."' />";
+					echo "<input type='hidden' name='pdefcuenta[]' id='pdefcuenta[]' value='".round($presupuestoDefinitivo,2)."' />";
+					echo "<input type='hidden' name='vantcuenta[]' id='vantcuenta[]' value='".round($ingresos_ant,2)."' />";
+					echo "<input type='hidden' name='vmescuenta[]' id='vmescuenta[]' value='".round($ingresos_mes,2)."' />";
+					echo "<input type='hidden' name='vtotcuenta[]' id='vtotcuenta[]' value='".round($ingresos_tot,2)."' />";
+					echo "<input type='hidden' name='vsalcuenta[]' id='vsalcuenta[]' value='".round($saldo_ing,2)."' />";
 					echo "<input type='hidden' name='vporcuenta[]' id='vporcuenta[]' value='".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2)."' />";
 					echo "<input type='hidden' name='tcodcuenta[]' id='tcodcuenta[]' value='".$tipo."' />";
 			
