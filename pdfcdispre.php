@@ -18,10 +18,20 @@
 			$this->RoundedRect(10, 10, 190, 31, 2.5,''); //Borde del encabezado
 			$this->Cell(48,31,'','R',0,'L'); //Linea que separa el encabazado verticalmente
 			$this->SetY(10);
-			$this->SetX(58);
 			$this->SetFont('helvetica','B',12);
-			$this->Cell(142,15,"$rs",0,0,'C'); 
-			$this->SetY(16);
+			if(strlen($rs)<40)
+			{
+				$this->SetX(58);
+				$this->Cell(142,15,"$rs",0,0,'C');
+				$this->SetY(16);
+			}
+			else
+			{
+				$this->Cell(71);
+				$this->MultiCell(100,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
+				$this->SetY(18);
+			}
+			
 			$this->SetX(58);
 			$this->SetFont('helvetica','B',11);
 			$this->Cell(142,10,"$nit",0,0,'C');

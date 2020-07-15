@@ -31,10 +31,22 @@
 			}
 			$this->Cell(149,31,$mov,0,1,'C'); 
 			$this->SetY(10);
-			$this->Cell(50.1);
+			
 			$this->SetFont('helvetica','B',14);
-			$this->Cell(149,15,"$rs",0,0,'C'); 
-			$this->SetY(10);
+			if(strlen($rs)<40)
+			{
+				$this->Cell(50.1);
+				$this->Cell(149,15,"$rs",0,0,'C');
+				$this->SetY(10);
+			}
+			else
+			{
+				$this->Cell(74.1);
+				$this->MultiCell(100,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
+				$this->SetY(12);
+			}
+			//$this->MultiCell(149,15,$rs,0,'C',false,1,'','',true,4,false,true,19,'T',false);
+			
 			$this->Cell(50.1);
 			$this->SetFont('helvetica','B',10);
 			$this->Cell(149,25,"$nit",0,0,'C'); 
