@@ -129,7 +129,7 @@ var fechadocumento=document.form2.fecha.value;
 var nuevaFecha=fechadocumento.split("/");
 var fechaCompara=nuevaFecha[2]+"-"+nuevaFecha[1]+"-"+nuevaFecha[0];
 var restric=document.form2.restric.value;
-if(restric!=1){
+//if(restric!=1){
 	if((Date.parse(fechabloqueo)) > (Date.parse(fechaCompara))){
 	despliegamodalm('visible','2','Fecha de documento menor que fecha de bloqueo');
 }else{
@@ -155,9 +155,6 @@ if(restric!=1){
 	}
 	
 	
-}
-}else{
-	despliegamodalm('visible','2','Algunos rubros sobrepasan el saldo permitido');
 }
 
 
