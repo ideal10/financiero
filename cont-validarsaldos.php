@@ -272,7 +272,7 @@
 					while ($row =mysql_fetch_row($rescta)) 
 					{
 						$pctas[]=$row[0];
-						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][0]=0;
 						$pctasb["$row[0]"][1]=0;
 						$pctasb["$row[0]"][2]=0;
 						$pctasb["$row[0]"][3]=0;
