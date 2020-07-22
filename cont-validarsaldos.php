@@ -264,7 +264,7 @@
 					$linkbd=conectar_bd();
 					$tam=$niveles[$_POST['nivel']-1];
 					$crit1=" and left(cuenta,$tam)>='".$_POST['cuenta1']."' and left(cuenta,$tam)<='".$_POST['cuenta2']."'";
-					$sqlr2="select distinct cuenta,tipo from cuentasnicsp where estado ='S' and length(cuenta)='$tam' ".$crit1." group by cuenta,tipo order by cuenta ";
+					$sqlr2="select distinct cuenta from cuentasaldos where trimestre='$trimchip' and vigencia='$vigchip' order by cuenta ";
 					$rescta=mysql_query($sqlr2,$linkbd);
 					$i=0;
 					$pctas=array();
@@ -272,7 +272,7 @@
 					while ($row =mysql_fetch_row($rescta)) 
 					{
 						$pctas[]=$row[0];
-						$pctasb["$row[0]"][0]=0;
+						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]=0;
 						$pctasb["$row[0]"][2]=0;
 						$pctasb["$row[0]"][3]=0;
