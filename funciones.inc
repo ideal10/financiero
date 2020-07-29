@@ -80,9 +80,9 @@ function generaReporteIngresos($numCuenta,$vigencia,$fechaf,$fechaf2,$agregado =
 	if($agregado=="S")
 	{
 		$arreglo=generaReporteExternoIngreso($numCuenta,$vigencia,$fechaf,$fechaf2);
-		$ejecucionxcuenta[0]=$arreglo[0];  //INICIAL
-		$ejecucionxcuenta[1]=$arreglo[1];  //ADICION
-		$ejecucionxcuenta[2]=$arreglo[2];  //REDUCCION
+		$ejecucionxcuenta[0]+=$arreglo[0];  //INICIAL
+		$ejecucionxcuenta[1]+=$arreglo[1];  //ADICION
+		$ejecucionxcuenta[2]+=$arreglo[2];  //REDUCCION
 	}
 
 	return $ejecucionxcuenta;

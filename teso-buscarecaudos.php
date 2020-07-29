@@ -124,6 +124,8 @@
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE tesorecaudos SET estado='N' WHERE id_recaudo=$row[0]";
 						mysqli_query($linkbd,$sqlr);
+
+						echo "<script>";
 					}
 					if(@$_POST['oculto']==10)
 					{
@@ -199,8 +201,9 @@
 							$iter2=$aux;
 						}
 						fclose($Descriptor1);
-						echo "<script>document.getElementById('divcarga').style.display='none';</script>";
+						
 					}
+					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 				?>
 			</div>
 			<input type="hidden" name="numtop" id="numtop" value="<?php echo @$_POST['numtop'];?>" />
