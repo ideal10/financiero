@@ -1963,15 +1963,11 @@ function buscanominaparafiscal_estado($nomina,$codigo,$tercero,$cc,$sector)
 
 function buscavariablepago($codigo,$cc)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$linkbd=conectar_v7();
 	$co=0;
 	$sqlr="select * from  humvariables_det where codigo='$codigo' and cc='$cc'  and estado='S'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[7];}
+	$res=mysqli_query($linkbd,$sqlr);
+	while($r=mysqli_fetch_row($res)){$valor=$r[7];}
 	return $valor;
 }
 function buscabanco($cuenta)
