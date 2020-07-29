@@ -186,11 +186,12 @@ document.form2.target="";
 		echo " >".$x."</option>";	    
 		}
 	  ?>
-      </select></td>
-      <td  class="saludo1">Inicial:</td>
-      <td><input type="date" name="fecha1" value="<?php echo $_POST[fecha1]?>"></td>
-      <td  class="saludo1">Final:</td>
-      <td><input type="date" name="fecha2" value="<?php echo $_POST[fecha2]?>"></td>
+      </select>
+	  </td>
+	  	<td class="tamano03">
+	  		<input type="checkbox" name="ica" id="ica" class="defaultcheckbox"  <?php if(!empty($_POST[ica])){echo "CHECKED"; }?>/> ICA
+		</td>
+
       <td>
  <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input type="hidden" value="1" name="oculto"></td></tr>                 
     </table>   
@@ -231,13 +232,18 @@ $cond=" and tesoegresos.fecha between '$_POST[fecha1]' and '$_POST[fecha2]' ";
 //	$sqlr="select tesoegresos.id_egreso, tesoegresos.id_orden, tesoegresos.tercero, tesoegresos.fecha, tesoegresos.valortotal, tesoegresos.concepto, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor from tesoegresos, tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoegresos.TERCERO='$_POST[tercero]' AND YEAR(tesoegresos.FECHA) = '$_POST[vigencias]' AND tesoegresos.ESTADO='S' and tesoordenpago.id_orden=tesoegresos.id_orden and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]' ".$cond." order by tesoegresos.id_egreso DESC";
 
 //consulta sin las retenciones
+$crit = "";
+if(!empty($_POST[ica]))
+{
+	$crit = " AND tesoretenciones.id = '16' ";
+}
 $query="SELECT conta_pago FROM tesoparametros";
 $resultado=mysql_query($query,$linkbd);
 $arreglo=mysql_fetch_row($resultado);
 $opcion=$arreglo[0];
 if($opcion=='1')
 {
-	$sqlr="select tesoordenpago.id_orden, tesoordenpago.id_orden, tesoordenpago.tercero, tesoordenpago.fecha, tesoordenpago.valorpagar, tesoordenpago.conceptorden, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor from tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoordenpago.tercero='$_POST[tercero]' AND YEAR(tesoordenpago.FECHA) = '$_POST[vigencias]' AND (tesoordenpago.estado!='R' or tesoordenpago.estado!='N') and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]' ".$cond." order by tesoordenpago.id_orden DESC";
+	$sqlr="select tesoordenpago.id_orden, tesoordenpago.id_orden, tesoordenpago.tercero, tesoordenpago.fecha, tesoordenpago.valorpagar, tesoordenpago.conceptorden, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor from tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoordenpago.tercero='$_POST[tercero]' AND YEAR(tesoordenpago.FECHA) = '$_POST[vigencias]' AND (tesoordenpago.estado!='R' or tesoordenpago.estado!='N') and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  ".$cond.$crit." order by tesoordenpago.id_orden DESC";
 }
 else
 {
