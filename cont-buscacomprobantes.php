@@ -142,7 +142,7 @@
 			}
 			function duplicarcomp()
 			{
-				valor=parseFloat(document.form2.diferencia.value);
+				valor=Math.round(parseFloat(document.form2.diferencia.value));
 				if (valor==0 && document.form2.fecha.value!='')
 					{despliegamodalm('visible','4','Esta Seguro de Duplicar el Comprobante','3');}
 				else 
