@@ -72,7 +72,10 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><a href="descargartxt.php?id=<?php echo $_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a><?php } ?>
+					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a>
+					
+					<a href="descargartxt.php?id=SALDOS_Y_MOVIMIENTOS.txt"&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/cgn.png" style="width: 40px; height: 40px;" title="contraloria general de la nacion"></a>
+					<?php } ?>
 					<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
@@ -627,7 +630,7 @@ if ($_POST[vchip]==1)
 	<?php
 	if($_POST[gchip]=='1')
 	{
-		$namearch2="archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].txt";
+		$namearch2="archivos/SALDOS_Y_MOVIMIENTOS.txt";
 		$Descriptor2 = fopen($namearch2,"w+");
 		fputs($Descriptor2,"S\t".$_POST[codent]."\t".$_POST[periodo]."\t".$_POST[vigencias]."\tCGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
 
