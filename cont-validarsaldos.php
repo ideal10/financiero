@@ -325,6 +325,7 @@
 					AND comprobante_det.centrocosto like '%$_POST[cc]%'
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
+					
 					$res=mysql_query($sqlr3,$linkbd);
 					while ($row =mysql_fetch_row($res)) 
 					{
@@ -397,13 +398,14 @@
 							$saldofinal=$pctasb[$k][1]+$pctasb[$k][2]-$pctasb[$k][3];
 							//$nomc=existecuenta($pctasb[$k][0]);	 
 							//if($nomc=="")
+							//echo $pctasb[$k][0]."<br>";
 							$nomc=existecuentanicsp($pctasb[$k][0]);	
-							$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."',".$pctasb[$k][1].",".$pctasb[$k][2].",".$pctasb[$k][3].",".$saldofinal.",".$pctasb[$k][4].")";
+							$sqlr="insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal, fecha) values($i,'".$pctasb[$k][0]."','".$nomc."','".$pctasb[$k][1]."','".$pctasb[$k][2]."','".$pctasb[$k][3]."','".$saldofinal."','".$pctasb[$k][4]."')";
 							mysql_query($sqlr,$linkbd);
 							$i+=1;
-						//echo "<br>cuenta:".$k."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
+						//echo "<br>cuenta:".$pctasb[$k][0]."  ".$pctasb[$k][1]."  ".$pctasb[$k][2]."  ".$pctasb[$k][3];	
 					}
-					$sqlr="select *from usr_session order by cuenta";
+					$sqlr="select id,cuenta, nombrecuenta, sum(saldoinicial), sum(debito), sum(credito), sum(saldofinal), fecha from usr_session group by cuenta order by cuenta";
 					$res=mysql_query($sqlr,$linkbd);
 					$_POST[tsaldoant]=0;
 					$_POST[tdebito]=0;
@@ -413,8 +415,9 @@
 					$co='saludo1a';
 					$co2='saludo2';
 					while($row=mysql_fetch_row($res))
-					{	  
-						if(strlen($row[1])==6)
+					{
+						
+						if(strlen($row[1])==6 || strlen($row[1])==7)
 						{
 							$sqlrchip="select count(*) from chipcuentas where cuenta=$row[1]";
 							$reschip=mysql_query($sqlrchip,$linkbd);
@@ -425,7 +428,8 @@
 							}
 						}
 						$negrilla="style='font-weight:bold'";
-						if($niveles[$_POST[nivel]-1]==strlen($row[1]))
+						//echo $row[1]."<br>";
+						if($niveles[$_POST[nivel]-1]==strlen($row[1]) || strlen($row[1]) == 7)
 						{
 							$negrilla=" ";  
 							$_POST[tsaldoant]+=$row[3];
@@ -434,6 +438,7 @@
 							$_POST[tsaldofinal]+=$row[6];
 						}
 						$sqlc="select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
+						
 						$resc=mysql_query($sqlc, $linkbd);
 						$rowc=mysql_fetch_array($resc);
 						//$miles=$row[3]/1000;
@@ -442,16 +447,16 @@
 						$var2=number_format($rowc[2],0,",",".");
 						$var1=str_replace(',','.',str_replace('.','',$var1));
 						$var2=str_replace(',','.',str_replace('.','',$var2));
-						if((strlen($row[1])==6)&&(round($var1,0)!=round($var2,0))){
+						if((strlen($row[1])==6 || strlen($row[1])==7)&&(round($var1,2)!=round($var2,2))){
 							$estilo='background-color:yellow;';
 
-							if((round($var1,0)<0 && round($var2,0)>0) || (round($var1,0)>0 && round($var2,0)<0))
+							if((round($var1,2)<0 && round($var2,2)>0) || (round($var1,2)>0 && round($var2,2)<0))
 							{
-								$dif=round($var1,0)+round($var2,0);
+								$dif=round($var1,2)+round($var2,2);
 							}
 							else
 							{
-								$dif=round($var1,0)-round($var2,0);
+								$dif=round($var1,2)-round($var2,2);
 							}
 						}
 						/*if((strlen($row[1])==6)&&(round($var1,0)!=round($var2,0)))
