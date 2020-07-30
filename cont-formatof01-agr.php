@@ -292,77 +292,112 @@
 						//echo "tc:".count($pctas);
 						//******MOVIMIENTOS PERIODO
 						$sqlr3="SELECT DISTINCT
-          SUBSTR(comprobante_det.cuenta,1,$tam),
-          sum(comprobante_det.valdebito),
-          sum(comprobante_det.valcredito)
-     FROM comprobante_det, comprobante_cab
-    WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-          AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-          AND comprobante_cab.estado = 1
-          AND (   comprobante_det.valdebito > 0
-               OR comprobante_det.valcredito > 0)
-		    AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
-          AND comprobante_det.tipo_comp <> 7 
-          AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
-		  		  AND comprobante_det.centrocosto like '%$_POST[cc]%'
-		  GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-   ORDER BY comprobante_det.cuenta";
-   $res=mysql_query($sqlr3,$linkbd);
-  // echo $sqlr3;
-while ($row =mysql_fetch_row($res)) 
- {
-  $pctasb["$row[0]"][0]=$row[0];
-  $pctasb["$row[0]"][2]=$row[1];
-  $pctasb["$row[0]"][3]=$row[2];
- }
+						SUBSTR(comprobante_det.cuenta,1,$tam),
+						sum(comprobante_det.valdebito),
+						sum(comprobante_det.valcredito)
+						FROM comprobante_det, comprobante_cab
+						WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+						AND comprobante_cab.estado = 1
+						AND (   comprobante_det.valdebito > 0
+						OR comprobante_det.valcredito > 0)
+						AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
+						AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103
+						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+						AND comprobante_det.centrocosto like '%$_POST[cc]%'
+						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+						ORDER BY comprobante_det.cuenta";
+						$res=mysql_query($sqlr3,$linkbd);
+						// echo $sqlr3;
+						while ($row =mysql_fetch_row($res)) 
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][2]=$row[1];
+							$pctasb["$row[0]"][3]=$row[2];
+						}
 //**** SALDO INICIAL ***
-$sqlr3="SELECT DISTINCT
-          SUBSTR(comprobante_det.cuenta,1,$tam),
-          sum(comprobante_det.valdebito)-
-          sum(comprobante_det.valcredito)
-     FROM comprobante_det, comprobante_cab
-    WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-          AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-          AND comprobante_cab.estado = 1
-          AND (   comprobante_det.valdebito > 0
-               OR comprobante_det.valcredito > 0)         
-          AND comprobante_det.tipo_comp = 7 
-          AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
-		  		  AND comprobante_det.centrocosto like '%$_POST[cc]%'
-		  GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-   ORDER BY comprobante_det.cuenta";
-   $res=mysql_query($sqlr3,$linkbd);
-  // echo $sqlr3;
-while ($row =mysql_fetch_row($res)) 
- {
-  $pctasb["$row[0]"][0]=$row[0];
-   $pctasb["$row[0]"][1]=$row[1];
- }
+						$sqlr3="SELECT DISTINCT
+						SUBSTR(comprobante_det.cuenta,1,$tam),
+						sum(comprobante_det.valdebito)-
+						sum(comprobante_det.valcredito)
+						FROM comprobante_det, comprobante_cab
+						WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+						AND comprobante_cab.estado = 1
+						AND (   comprobante_det.valdebito > 0
+						OR comprobante_det.valcredito > 0)         
+						AND comprobante_det.tipo_comp = 102 
+						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'      
+						AND comprobante_det.centrocosto like '%$_POST[cc]%'
+						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+						ORDER BY comprobante_det.cuenta";
+
+						$res=mysql_query($sqlr3,$linkbd);
+						// echo $sqlr3;
+						while ($row =mysql_fetch_row($res)) 
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]=$row[1];
+						}
 //*******MOVIMIENTOS PREVIOS PERIODO
-$sqlr3="SELECT DISTINCT
-          SUBSTR(comprobante_det.cuenta,1,$tam),
-          sum(comprobante_det.valdebito)-
-          sum(comprobante_det.valcredito)
-     FROM comprobante_det, comprobante_cab
-    WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-          AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-          AND comprobante_cab.estado = 1
-          AND (   comprobante_det.valdebito > 0
-               OR comprobante_det.valcredito > 0)
-          AND comprobante_det.tipo_comp <> 7 
-		   AND comprobante_cab.fecha BETWEEN '' AND '$fechafa2'
-          AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
-		  AND comprobante_det.centrocosto like '%$_POST[cc]%'
-		  GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
-   ORDER BY comprobante_det.cuenta";
-   $res=mysql_query($sqlr3,$linkbd);
- //  echo $sqlr3;
- //  sort($pctasb[]);
-while ($row =mysql_fetch_row($res)) 
- {
-  $pctasb["$row[0]"][0]=$row[0];
-  $pctasb["$row[0]"][1]+=$row[1]; 
- } 
+						//*******MOVIMIENTOS PREVIOS PERIODO
+						if($fechafa2>='2018-01-01')
+						{
+							$fecini='2018-01-01';
+							$sqlr3="SELECT DISTINCT
+							SUBSTR(comprobante_det.cuenta,1,$tam),
+							sum(comprobante_det.valdebito)-
+							sum(comprobante_det.valcredito)
+							FROM comprobante_det, comprobante_cab
+							WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+							AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+							AND comprobante_cab.estado = 1
+							AND (comprobante_det.valdebito > 0
+							OR comprobante_det.valcredito > 0)
+							AND comprobante_det.tipo_comp <> 100
+							AND comprobante_det.tipo_comp <> 101
+							AND comprobante_det.tipo_comp <> 103
+							AND comprobante_det.tipo_comp <> 104
+							AND comprobante_det.tipo_comp <> 102
+							AND comprobante_det.tipo_comp <> 7  ".$critcons."  
+							AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
+							AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		 
+							AND comprobante_det.centrocosto like '%$_POST[cc]%'
+							GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+							ORDER BY comprobante_det.cuenta";
+							//echo $sqlr3;
+							$res=mysql_query($sqlr3,$linkbd);
+							//  sort($pctasb[]);
+							while ($row =mysql_fetch_row($res)) 
+							{
+								$pctasb["$row[0]"][0]=$row[0];
+								$pctasb["$row[0]"][1]+=$row[1]; 
+							} 
+						}
+						/*$sqlr3="SELECT DISTINCT
+						SUBSTR(comprobante_det.cuenta,1,$tam),
+						sum(comprobante_det.valdebito)-
+						sum(comprobante_det.valcredito)
+						FROM comprobante_det, comprobante_cab
+						WHERE     comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+						AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+						AND comprobante_cab.estado = 1
+						AND (   comprobante_det.valdebito > 0
+						OR comprobante_det.valcredito > 0)
+						AND comprobante_det.tipo_comp <> 7 
+						AND comprobante_cab.fecha BETWEEN '' AND '$fechafa2'
+						AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'		
+						AND comprobante_det.centrocosto like '%$_POST[cc]%'
+						GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
+						ORDER BY comprobante_det.cuenta";
+						$res=mysql_query($sqlr3,$linkbd);
+						//  echo $sqlr3;
+						//  sort($pctasb[]);
+						while ($row =mysql_fetch_row($res)) 
+						{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1]; 
+						} */
  for ($y=0;$y<$_POST[nivel];$y++)
  { 
    $lonc=count($pctasb);
