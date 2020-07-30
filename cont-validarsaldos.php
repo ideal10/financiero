@@ -443,8 +443,8 @@
 						$rowc=mysql_fetch_array($resc);
 						//$miles=$row[3]/1000;
 						$miles=$row[3];
-						$var1=number_format($miles,0,",",".");
-						$var2=number_format($rowc[2],0,",",".");
+						$var1=number_format(round($miles,2),2,",",".");
+						$var2=number_format(round($rowc[2],2),2,",",".");
 						$var1=str_replace(',','.',str_replace('.','',$var1));
 						$var2=str_replace(',','.',str_replace('.','',$var2));
 						if((strlen($row[1])==6 || strlen($row[1])==7)&&(round($var1,2)!=round($var2,2))){
@@ -475,6 +475,7 @@
 						$rowc[2]=abs($rowc[2]); 
 						$rowc[2]=$rowc[2]*$signo;
 						$dif=$dif*$signo;
+						
 						echo "<tr class='$co' style='text-transform:uppercase; $estilo'  >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
