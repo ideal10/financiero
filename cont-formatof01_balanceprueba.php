@@ -138,7 +138,7 @@
 				<td style="width:5%;"><input name="cuenta2" type="text" id="cuenta2" style="width:45%;" value="<?php echo $_POST[cuenta2]; ?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9" onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
 	  			<td style="width:15%;">
 	 				<input type="button" style="width:30%;" name="generar" value="Generar" onClick="generabalance()" >
-					<input type="hidden" name="nivel" value="4">
+					<input type="hidden" name="nivel" value="5">
 					<input type="hidden" name="consolidado" value="4">
 	 			</td>
     		</tr>  
@@ -155,6 +155,13 @@
 			$_POST[consolidado]='1';
 			if($_POST[genera]=='2')
 			{	 
+				if($_POST[cuenta1] == ''){
+					$_POST[cuenta1]='1';
+				}
+				if($_POST[cuenta2] == ''){
+					$_POST[cuenta2]='9999999999999';
+				}
+				
 				if($_POST[consolidado]=='1'){$critcons=" ";$_POST[cc]="";}
 				if($_POST[consolidado]!='1')
 				{
@@ -201,7 +208,7 @@
 				//$Descriptor1 = fopen($namearch,"w+"); 
 				//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
   				echo "<table class='inicio' ><tr><td colspan='6' class='titulos'>Balance de Prueba</td></tr>";
-  				echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final</td></tr>";
+				echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final</td></tr>";
     			$tam=$niveles[$_POST[nivel]-1];
 				$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 				$sqlr2="select distinct cuenta,tipo from cuentas where estado ='S'  and length(cuenta)=$tam ".$crit1." group by cuenta,tipo order by cuenta ";

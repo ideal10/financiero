@@ -72,7 +72,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
+					<?php if($_POST[gchip]=='1'){?><a href="<?php echo "archivos/FORMATO_".$_POST[vigencias].$_POST[periodo]."_FO1_AGR.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
 					<a href="cont-contraloriadpto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>
@@ -80,9 +80,10 @@
   		<form name="form2" action="cont-formatof01-agr.php"  method="post" enctype="multipart/form-data" >
  			<?php
  				$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
- 				if($_POST[reglas]==1){$chkchip=" checked";}
+ 				
+				if(!$_POST[oculto]){$_POST[pasos]=1;$_POST[oculto]=1;$_POST[reglas]=1;}
+				if($_POST[reglas]==1){$chkchip=" checked";}
  				else {$chkchip=" ";}
- 				if(!$_POST[oculto]){$_POST[pasos]=1;$_POST[oculto]=1;}
    				$vact=$vigusu;    
 	  			//*** PASO 2		  
 				$sqlr="select *from configbasica where estado='S'";
@@ -173,7 +174,7 @@
                     <input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo]?>"  style="width:45%;" readonly>
       			</td>
       			<td class="saludo1" style="width:15%;">
-                	<span style=" vertical-align:middle; width:10px"> Reglas Chip (Signos)&nbsp;
+					<span style=" vertical-align:middle; width:10px"> Reglas Chip (Signos)&nbsp;
       					<input type="checkbox" name="reglas" id="reglas" class="defaultcheckbox" value="1" <?php echo $chkchip?>>
                   	</span>
                	</td>
@@ -569,7 +570,7 @@ if ($_POST[vchip]==1)
 	  if($_POST[gbalance]==1)
 	 {
 	  ?>      	
-      <div class="subpantalla"> 	
+      <div class="subpantalla" style="height:100%;"> 	
       <table class="inicio">
       <tr><td class="titulos" colspan="8">CLASIFICAR CUENTAS</td></tr>
       <tr><td class="titulos2">CUENTA</td><td class="titulos2">NOMBRE</td><td class="titulos2">SALDO INICIAL</td><td class="titulos2">DEBITOS</td><td class="titulos2">CREDITOS</td>
