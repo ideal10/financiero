@@ -1,5 +1,5 @@
 <?php
-	header("content-disposition: attachment;filename=FORMATO_ANIOMES_F01_AGR_ANEXO6_BALANCEDEPRUEBA.xls");
+	header("content-disposition: attachment;filename=formato_202006_f01_agr_balancedeprueba.xls");
 	header("Content-Type: application/vnd.ms-excel");
 	header("Expires: 0");
 	header("Cache-Control: must-revalidate, post-check=0, pre-check=0");

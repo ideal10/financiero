@@ -704,8 +704,7 @@ if ($_POST[vchip]==1)
 		  }
 		  fclose($namearch);
 		 }
-		?> 
-	<div class='inicio'>FORMATO_ANIO_MES_F01_AGR da Click <a href="<?php echo "archivos/FORMATO_$_POST[vigencias]$_POST[periodo]_FO1_AGR.csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>
+		?>
 	  <?php
 		 }
 	 }
