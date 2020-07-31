@@ -663,7 +663,7 @@ if ($_POST[vchip]==1)
 			$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($_POST[cuentac][$x],0,2));
 			$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($_POST[cuentac][$x],0,1));
 		   $ch=esta_en_array($_POST[ctes], $_POST[cuentac][$x]);
-		   $sq="SELECT nombre FROM cuentas WHERE cuenta='".$_POST[cuentac][$x]."'";
+		   $sq="SELECT nombre FROM cuentasnicsp WHERE cuenta='".$_POST[cuentac][$x]."'";
 		   $resc=mysql_query($sq,$linkbd);
 		   $rowc=mysql_fetch_row($resc);
 		   $saldoinicial=$_POST[saldoinic][$x];
