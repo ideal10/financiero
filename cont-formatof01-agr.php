@@ -597,7 +597,7 @@ if ($_POST[vchip]==1)
 	  
 	  while($rowc=mysql_fetch_row($resc))
 	   {
-		   $ncta=existecuenta($rowc[0]);		   
+		   $ncta=existecuentanicsp($rowc[0]);		   
 	  echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[0]'>$rowc[0]</td><td >$ncta</td><td><input type='hidden' name='saldoinic[]' value='$rowc[1]'>$rowc[1]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[2]'>$rowc[2]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[3]'>$rowc[3]</td><td ><input type='hidden' name='saldofinc[]' value='$rowc[4]'>$rowc[4]</td>";
 	  $chk='';
 	  $chk2='';
