@@ -603,7 +603,20 @@ if ($_POST[vchip]==1)
 	  $chk2='';
 	  if(strlen($rowc[0])==6)
 	  {
-		  $ch=esta_en_array($_POST[ctes], $rowc[0]);
+		$noCorrienteDosDigitos = [16,17,18,27];
+		$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+		$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($rowc[0],0,2));
+		$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($rowc[0],0,1));
+		if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
+		{
+			$chk2="checked";
+		}
+		else
+		{
+			$chk="checked";
+		}
+
+		 /* $ch=esta_en_array($_POST[ctes], $rowc[0]);
 			if($ch==1)
 			 {
 			 $chk="checked";
@@ -612,7 +625,7 @@ if ($_POST[vchip]==1)
 			if($ch2==1)
 			 {
 			 $chk2="checked";
-			 }	  
+			 }	*/  
  	  $totalsalini+=$rowc[1]; 
 	  $totaldeb+=$rowc[2]; 	  
 	  $totalcred+=$rowc[3]; 
@@ -644,6 +657,10 @@ if ($_POST[vchip]==1)
 			$chk="";  
 		    $chk2="";
 			$salfinal=0;
+			$noCorrienteDosDigitos = [16,17,18,27];
+			$noCorrienteUnDigito = [3,4,5,6,7,8,9];
+			$estaEnArrayNocorrienteDosDigitos = esta_en_array($noCorrienteDosDigitos,substr($_POST[cuentac][$x],0,2));
+			$estaEnArrayNocorrienteUnDigito = esta_en_array($noCorrienteUnDigito,substr($_POST[cuentac][$x],0,1));
 		   $ch=esta_en_array($_POST[ctes], $_POST[cuentac][$x]);
 		   $sq="SELECT nombre FROM cuentas WHERE cuenta='".$_POST[cuentac][$x]."'";
 		   $resc=mysql_query($sq,$linkbd);
@@ -666,16 +683,17 @@ if ($_POST[vchip]==1)
 						$salfinal=$salfinal;
 				   }
 			 }		
-			if($ch==1)
+			 if($estaEnArrayNocorrienteDosDigitos == 1 || $estaEnArrayNocorrienteUnDigito == 1)
 			 {				
 			$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
 	  		 fputs($Descriptor1,"".$ncuentas.";".$rowc[0].";".round($saldoinicial).";".round($debitos).";". round($creditos).";".round($salfinal).";0\r\n");
 			 $chk="checked";
 			 //echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
 			 }
-		  $ch2=esta_en_array($_POST[nctes], $_POST[cuentac][$x]);
-			if($ch2==1)
-			 {
+		 // $ch2=esta_en_array($_POST[nctes], $_POST[cuentac][$x]);
+			//if($ch2==1)
+			else
+			{
 			//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000; 
 			$ncuentas=substr($_POST[cuentac][$x],0,1).".".substr($_POST[cuentac][$x],1,1).".".substr($_POST[cuentac][$x],2,2).".".substr($_POST[cuentac][$x],4,2); 
 			  fputs($Descriptor1,"".$ncuentas.";".$rowc[0].";".round($saldoinicial).";". round($debitos).";". round($creditos).";0;".round($salfinal).";\r\n");
