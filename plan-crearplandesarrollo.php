@@ -100,11 +100,11 @@
             ?>
   			<table  class="inicio" align="center">
                 <tr>
-                    <td class="titulos" colspan="4">Creación Plan de Desarrollo</td>  
+                    <td class="titulos" colspan="4">Creaciï¿½n Plan de Desarrollo</td>  
                     <td class="cerrar"><a href="plan-principal.php">Cerrar</a></td>
                 </tr>
   				<tr>
-                	<td class="saludo1" style='width:20%'>Tipo de Creación</td>
+                	<td class="saludo1" style='width:20%'>Tipo de Creaciï¿½n</td>
   					<td> 
   	   					<select id="tipo" name="tipo"  onChange="validar()" >
                             <option value="">Seleccione....</option>
@@ -191,8 +191,12 @@
 					$sqlp="select codigo from presuplandesarrollo where padre='' AND vigencia='$_POST[vigenciai]' AND vigenciaf='$_POST[vigenciaf]' order by codigo desc";
 					$resp=mysql_query($sqlp,$linkbd);
 					if(mysql_num_rows($resp)!=0){
-						$wp=mysql_fetch_array($resp);
-						$_POST[padre]=$wp[0]+1;
+						$consecutivo=[];
+						while($wp=mysql_fetch_array($resp))
+						{
+							$consecutivo[] += $wp[0];
+						}
+						$_POST[padre]=max($consecutivo)+1;
 						$_POST[consecutivo]="";
 					}
 					else{
@@ -240,7 +244,7 @@
 								$sqlr="INSERT INTO presuplandesarrollo (codigo, nombre, padre, vigencia, vigenciaf,prioridad, nivel, id) VALUES ('$elemento','$descrip','','$_POST[vigenciai]','$_POST[vigenciaf]','','$_POST[orden]', $mxa)";
 							if (!mysql_query($sqlr,$linkbd))
 							{
-								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b><img src='imagenes\alert.png'> </b></font></p>Ocurrió el siguiente problema:<br><pre></pre>$sqlr</center></td></tr></table>";
+								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b><img src='imagenes\alert.png'> </b></font></p>Ocurriï¿½ el siguiente problema:<br><pre></pre>$sqlr</center></td></tr></table>";
 							}
 							else
 							{
