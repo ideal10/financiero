@@ -260,7 +260,7 @@
 							$mrecep
 							<td style='text-align:right;'>$numradi&nbsp;</td>
 							<td style='text-align:center'>$fecha</td>
-							<td style='text-align:right;'>".number_format($row[4],0,'','.')."</td>
+							<td style='text-align:right;'>$nundocu</td>
 							<td>$nomsoli</td>
 							<td>$descrip</td>
 							<td>$row1[0]</td>
