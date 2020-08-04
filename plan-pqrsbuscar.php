@@ -209,7 +209,7 @@
 						}
 						else
 						{
-							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[4]'";
+							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[3]'";
 							$rester=mysql_query($sqlter,$linkbd);
 							$rowter = mysql_fetch_row($rester);
 							$nomsoli=$rowter[0];
