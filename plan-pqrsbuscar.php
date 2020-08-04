@@ -202,7 +202,19 @@
 										<td title='Pagina WEB' style='text-align:center'>X</td>";
 						}
 						$numradi=substr($row[3],4);
-						$nomsoli=buscatercero($row[4]);
+						if($row[4]!='')
+						{
+							$nomsoli=buscatercero($row[4]);
+							$nundocu=number_format($row[4],0,'','.');
+						}
+						else
+						{
+							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[4]'";
+							$rester=mysql_query($sqlter,$linkbd);
+							$rowter = mysql_fetch_row($rester);
+							$nomsoli=$rowter[0];
+							$nundocu="Sin Documento";
+						}
 						$descrip=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[5]);
 						$sql="SELECT estado,fechares,usuariocon,respuesta,proceso FROM planacresponsables WHERE codradicacion='$row[3]'";
 						$res=mysql_query($sql,$linkbd);
