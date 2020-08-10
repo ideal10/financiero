@@ -35,6 +35,27 @@
 				</tr>
 				<tr><td colspan="10" class="titulos2" >:&middot; Por Descripci&oacute;n </td></tr>
 				<tr>
+					<td class="tamano01" style="width:2.5cm">Dependencia:</td>
+					<td colspan="3">
+						<select name="dependencias" id="dependencias" onKeyUp="return tabular(event,this)" style="width:100%;text-transform:uppercase" class="tamano02">
+							<option value="" <?php if($_POST[dependencias]=='') {echo "SELECTED";$_POST[nomdep]="";}?>>- Todas</option>
+							<?php
+								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
+								$resp = mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($resp)) 
+								{
+									if("$row[0]"==$_POST[dependencias])
+									{
+										echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
+										$_POST[nomdep]="Dependencia: $row[1]";
+									}
+									else {echo "<option value='$row[0]'>- $row[1]</option>";}	  
+								}
+							?>
+						</select>
+					</td>
+				</tr>
+				<tr>
 					<td class="tamano01" style="width:3cm">:&middot; Tipo PQR:</td>
 					<td class="tamano02" style="width:12%">
 						<select name="tipopqr" id="tipopqr" class="tamano02" style="width:100%">
@@ -82,8 +103,12 @@
 						if($crit2!=''){$crit3="AND T1.fechar between '$f1' AND '$f2'";}
 						else {$crit3="WHERE T1.fechar between '$f1' AND '$f2'";}
 					}
-					
-					$sqlr="SELECT T1.fechar,T2.clasificacion,T1.mrecepcion,T1.numeror,T1.idtercero,T1.descripcionr FROM planacradicacion AS T1 INNER JOIN plantiporadicacion AS T2 ON T2.codigo=T1.tipor AND T2.clasificacion <> 'N' $crit1 $crit2 $crit3 ORDER BY T1.numeror";
+					if($_POST[dependencias]!="")
+					{
+						$cond2="AND EXISTS(SELECT TB3.estado FROM planacresponsables TB3, planaccargos TB4 WHERE T1.numeror=TB3.codradicacion AND TB4.codcargo=TB3.codcargo AND TB4.dependencia='$_POST[dependencias]' AND TB3.codigo=(SELECT MAX(TB5.codigo) FROM planacresponsables TB5 WHERE TB3.codradicacion=TB5.codradicacion))";
+					}
+					else {$cond2='';}
+					$sqlr="SELECT T1.fechar,T2.clasificacion,T1.mrecepcion,T1.numeror,T1.idtercero,T1.descripcionr FROM planacradicacion AS T1 INNER JOIN plantiporadicacion AS T2 ON T2.codigo=T1.tipor AND T2.clasificacion <> 'N' $cond2 $crit1 $crit2 $crit3 ORDER BY T1.numeror";
 					$resp=mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$conta=1;
