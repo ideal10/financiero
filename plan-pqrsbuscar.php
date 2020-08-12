@@ -241,7 +241,7 @@
 							$nundocu="Sin Documento";
 						}
 						$descrip=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[5]);
-						$sql="SELECT estado,fechares,usuariocon,respuesta,proceso FROM planacresponsables WHERE codradicacion='$row[3]'";
+						$sql="SELECT estado,fechares,usuariocon,respuesta,proceso FROM planacresponsables WHERE codradicacion='$row[3]' AND fechares <> '' ORDER BY fechares DESC";
 						$res=mysql_query($sql,$linkbd);
 						$numres=mysql_num_rows($res);
 						$connumres=1;
@@ -290,7 +290,7 @@
 							<td>$descrip</td>
 							<td>$row1[0]</td>
 							<td>$nproceso</td>
-							<td>$respuesta</td>
+							<td>".str_replace("&lt;br/&gt;"," ",$respuesta)."</td>
 							<td style='text-align:center'>$fechares</td>
 						</tr>";
 						$aux=$iter;
