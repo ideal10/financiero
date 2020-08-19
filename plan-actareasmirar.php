@@ -68,7 +68,10 @@
 					$ruta="informacion/documentosradicados/responsables/R".$_POST[oculres];
 					if(!file_exists($ruta))
 					{mkdir ($ruta);}//Se ha creado el directorio en la ruta para los Responsables
-					else {eliminarDir("responsables/R".$_POST[oculres]);mkdir ($ruta);}// " ya existe el directorio en la ruta ";
+					else 
+					{
+						//eliminarDir("responsables/R".$_POST[oculres]);mkdir ($ruta);
+					}// " ya existe el directorio en la ruta ";
 					$_POST[rutaad]=$ruta."/";
 					$sqlr="SELECT codigobarras,estado,estado2 FROM planacradicacion WHERE numeror ='$_POST[oculid]'";
 					$row = mysql_fetch_row(mysql_query($sqlr,$linkbd));
@@ -78,7 +81,10 @@
 					$rutara='informacion/documentosradicados/'.$_POST[oculrad];
 					if(!file_exists($rutara))
 					{mkdir ($rutara);}//Se ha creado el directorio en la ruta para la Radicacion
-					else {eliminarDir($_POST[oculrad]);mkdir ($rutara);}// " ya existe el directorio en la ruta ";
+					else 
+					{
+						//eliminarDir($_POST[oculrad]);mkdir ($rutara);
+					}// " ya existe el directorio en la ruta ";
 					$_POST[rutara]=$ruta."/";
 					$nomarccomp=$_POST[oculrad].'.zip';
 					copy(($rutara.'.zip'),($nomarccomp));
