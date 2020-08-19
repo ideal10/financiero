@@ -492,7 +492,7 @@
 										
 										}			
 									?> 
-							</select> 
+							</select>
 							<input type="hidden" name="scdp" id="scdp" value="<?php echo $_POST[scdp]; ?>" >
 						</td>
 						<td class="saludo1">Fecha CDP:</td>
@@ -750,7 +750,7 @@
 								$sqlr="insert into pptorp_almacen (id_rp,destino,vigencia) values ('$_POST[numero]','".$_POST[destcompra]."','$_POST[vigencia]')";
 								mysql_query($sqlr,$linkbd);
 								//************** modificacion del presupuesto **************
-								$sqlr="insert into pptorp (vigencia,consvigencia,fecha,idcdp,estado,tercero,valor,saldo,contrato,tipo_mov,detalle,user) values('$_POST[vigencia]','$_POST[numero]','$fechaf','$_POST[numerocdp]','S','$_POST[tercero]','$_POST[valorrp]','$_POST[valorrp]','$_POST[ncontrato]','201','$_POST[objetorp]','".$_SESSION['nickusu']."')";
+								$sqlr="insert into pptorp (vigencia,consvigencia,fecha,idcdp,estado,tercero,valor,saldo,contrato,vigenciacdp,tipo_mov,detalle,user) values('$_POST[vigencia]','$_POST[numero]','$fechaf','$_POST[numerocdp]','S','$_POST[tercero]','$_POST[valorrp]','$_POST[valorrp]','$_POST[ncontrato]','$_POST[vigencia]','201','$_POST[objetorp]','".$_SESSION['nickusu']."')";
 								if (!mysql_query($sqlr,$linkbd))
 								{
 									$e =mysql_error(mysql_query($sqlr,$linkbd));
