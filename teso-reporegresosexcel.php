@@ -96,10 +96,8 @@
 	if($_GET[tercero]!='')
 		$crit1=" and tesoegresos.id_egreso like '%".$_GET[tercero]."%' ";
 	$cont=4;
-	$sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1.$crit2.$crit3.$crit20." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
-	$sqlr2="select *from tesoegresosnomina where tesoegresosnomina.id_egreso>-1 ".$crit4.$crit7.$crit10.$crit21." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresosnomina.id_egreso DESC";
-	$sqlr3="select *from tesopagoterceros where tesopagoterceros.id_PAGO>-1 ".$crit5.$crit8.$crit11." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagoterceros.id_PAGO DESC";
-	$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 ".$crit6.$crit9.$crit12." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagotercerosvigant.id_PAGO DESC";
+	$sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
+	
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp)) 
 	{
@@ -121,69 +119,7 @@
 		
 		$cont=$cont+1;	
 	}
-	$resp = mysql_query($sqlr2,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
-	{
-		$ntr=buscatercero($row[11]);
-		$objWorksheet->fromArray(array($row[0],$row[2],$row[11],utf8_encode($ntr),date('d-m-Y',strtotime($row[3])),$row[10],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS ".$row[8]),$row[13]),NULL,"A$cont");
-		$objPHPExcel->getActiveSheet()->getStyle("A$cont:K$cont")->applyFromArray($borders);
-		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
-		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-		
-		$objPHPExcel->getActiveSheet()->getStyle('A3:K3')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A4:K4')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('J:K')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('F3:H3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A:K')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel-> getActiveSheet()-> getStyle ("A3:K3")-> getFont ()-> setBold ( true );
-		
-		$cont=$cont+1;	
-	}
-	$resp = mysql_query($sqlr3,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
-	{
-		$ntr=buscatercero($row[1]);
-		$objWorksheet->fromArray(array($row[0],$row[0],$row[1],utf8_encode($ntr),date('d-m-Y',strtotime($row[10])),0,number_format($row[5],2),number_format($row[5],2),number_format(0,2),strtoupper("PAGO TERCEROS ".$row[7]),$row[9]),NULL,"A$cont");
-		$objPHPExcel->getActiveSheet()->getStyle("A$cont:K$cont")->applyFromArray($borders);
-		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
-		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-		
-		$objPHPExcel->getActiveSheet()->getStyle('A3:K3')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A4:K4')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('J:K')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('F3:H3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A:K')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel-> getActiveSheet()-> getStyle ("A3:K3")-> getFont ()-> setBold ( true );
-		
-		$cont=$cont+1;	
-	}
-	$resp = mysql_query($sqlr4,$linkbd);
-	while ($row =mysql_fetch_row($resp)) 
-	{
-		$ntr=buscatercero($row[1]);
-		$objWorksheet->fromArray(array($row[0],$row[0],$row[1],utf8_encode($ntr),date('d-m-Y',strtotime($row[10])),0,number_format($row[5],2),number_format($row[5],2),number_format(0,2),strtoupper("PAGO VIG ANTERIOR ".$row[7]),$row[9]),NULL,"A$cont");
-		$objPHPExcel->getActiveSheet()->getStyle("A$cont:K$cont")->applyFromArray($borders);
-		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
-		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-		
-		$objPHPExcel->getActiveSheet()->getStyle('A3:K3')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A4:K4')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('J:K')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('F3:H3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A:K')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-		$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-		$objPHPExcel-> getActiveSheet()-> getStyle ("A3:K3")-> getFont ()-> setBold ( true );
-		
-		$cont=$cont+1;	
-	}
+	
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja
 	$objPHPExcel->setActiveSheetIndex(0);// Establecer la hoja activa, para que cuando se abra el documento se muestre primero.
 	// --------Cerrar--------

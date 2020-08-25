@@ -211,46 +211,31 @@ $crit21="";
 if ($_POST[tercero]!="")
 {
 $crit3=" and tesoegresos.tercero like '%".$_POST[tercero]."%' ";
-$crit4=" and tesoegresosnomina.tercero like '%".$_POST[tercero]."%' ";
-$crit5=" and tesopagoterceros.tercero like '%".$_POST[tercero]."%' ";
-$crit6=" and tesopagotercerosvigant.tercero like '%".$_POST[tercero]."%' ";
+
 }
 if ($_POST[numero]!="")
 {
 $crit1=" and tesoegresos.id_egreso like '%".$_POST[numero]."%' ";
-$crit7=" and tesoegresosnomina.id_egreso like '%".$_POST[numero]."%' ";
-$crit8=" and tesopagoterceros.id_PAGO like '%".$_POST[numero]."%' ";
-$crit9=" and tesopagotercerosvigant.id_PAGO like '%".$_POST[numero]."%' ";
+
 }
 
 if(!empty($_POST[chkret])){
   $crit20=" and tesoegresos.retenciones>0";
-  $crit21=" and tesoegresosnomina.retenciones>0";
 }
 
 
 if ($_POST[nombre]!="")
 {
-$crit2=" and tesoegresos.concepto like '%".$_POST[nombre]."%'  ";
-$crit10=" and tesoegresosnomina.concepto like '%".$_POST[nombre]."%'  ";
-$crit11=" and tesopagoterceros.concepto like '%".$_POST[nombre]."%'  ";
-$crit12=" and tesopagotercerosvigant.concepto like '%".$_POST[nombre]."%'  ";
+	$crit2=" and tesoegresos.concepto like '%".$_POST[nombre]."%'  ";
 }
 //sacar el consecutivo 
 //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 	$sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1.$crit2.$crit3.$crit20." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
-	$sqlr2="select *from tesoegresosnomina where tesoegresosnomina.id_egreso>-1 ".$crit4.$crit7.$crit10.$crit21." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresosnomina.id_egreso DESC";
-	$sqlr3="select *from tesopagoterceros where tesopagoterceros.id_PAGO>-1 ".$crit5.$crit8.$crit11." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagoterceros.id_PAGO DESC";
-	$sqlr4="select *from tesopagotercerosvigant where tesopagotercerosvigant.id_PAGO>-1 ".$crit6.$crit9.$crit12." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesopagotercerosvigant.id_PAGO DESC";
+	
 //echo "<div><div>sqlr:".$sqlr."</div></div>";
 $resp = mysql_query($sqlr,$linkbd);
 $ntr = mysql_num_rows($resp);
-$resp2 = mysql_query($sqlr2,$linkbd);
-$ntr2 = mysql_num_rows($resp2);
-$resp3 = mysql_query($sqlr3,$linkbd);
-$ntr3 = mysql_num_rows($resp3);
-$resp4 = mysql_query($sqlr4,$linkbd);
-$ntr4 = mysql_num_rows($resp4);
+
 $con=1;
 
 echo "<table class='inicio' align='center' >
@@ -258,7 +243,7 @@ echo "<table class='inicio' align='center' >
 	<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
   </tr>
   <tr>
-	<td colspan='11' class='saludo3'>Pagos Encontrados: ".($ntr+$ntr2+$ntr3+$ntr4)."</td>
+	<td colspan='11' class='saludo3'>Pagos Encontrados: ".($ntr)."</td>
   </tr>
   <tr>
 	<td  class='titulos2'>Egreso</td>
@@ -318,137 +303,7 @@ $iter2='saludo2';
 	 $iter=$iter2;
 	 $iter2=$aux;
  }
- while ($row2 =mysql_fetch_row($resp2)) 
- {
-	 $ntr=buscatercero($row2[11]);
-	 echo "<tr class='$iter'>
-	  <td >
-		<input type='hidden' name='egresos[]' value='$row2[0]'>$row2[0]
-	  </td>
-	  <td >
-		<input type='hidden' name='ordenes[]' value='$row2[2]'>$row2[2]
-	  </td>
-	  <td >
-		<input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]
-	  </td>
-	  <td >
-		<input type='hidden' name='nterceros[]' value='$ntr'>$ntr
-	  </td>
-	  <td >
-		<input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]
-	  </td>
-	  <td >
-		<input type='hidden' name='cheques[]' value='$row2[10]'>$row2[10]
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format($row2[5],2)."
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='valores[]' value='$row2[7]'>".number_format($row2[7],2)."
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='retenciones[]' value='$row2[6]'>".number_format($row2[6],2)."
-	  </td>
-	  <td >
-		<input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."
-	  </td>
-	  <td >
-		<input type='hidden' name='estados[]' value='$row2[13]'>".strtoupper($row2[13])."
-	  </td>
-	</tr>";
-	 $con+=1;
-	 $aux=$iter;
-	 $iter=$iter2;
-	 $iter2=$aux;
- }
- if(($crit20=="")&&($crit21=="")){
- while ($row3 =mysql_fetch_row($resp3)) 
- {
-	 $ntr=buscatercero($row3[1]);
-	 echo "<tr class='$iter'>
-	  <td >
-		<input type='hidden' name='egresos[]' value='$row3[0]'>$row3[0]
-	  </td>
-	  <td >
-		<input type='hidden' name='ordenes[]' value='$row3[0]'>$row3[0]
-	  </td>
-	  <td >
-		<input type='hidden' name='terceros[]' value='$row3[1]'>$row3[1]
-	  </td>
-	  <td >
-		<input type='hidden' name='nterceros[]' value='$ntr'>$ntr
-	  </td>
-	  <td >
-		<input type='hidden' name='fechas[]' value='$row3[10]'>$row3[10]
-	  </td>
-	  <td >
-		<input type='hidden' name='fechas[]' value='$row3[3]'>$row3[3]
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='valoresb[]' value='$row3[5]'>".number_format($row3[5],2)."
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='valores[]' value='$row3[5]'>".number_format($row3[5],2)."
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='retenciones[]' value='0'>".number_format('0',2)."
-	  </td>
-	  <td >
-		<input type='hidden' name='conceptos[]' value='PAGO TERCEROS $row3[7]'>".strtoupper("PAGO TERCEROS".$row3[7])."
-	  </td>
-	  <td >
-		<input type='hidden' name='estados[]' value='$row3[9]'>".strtoupper($row3[9])."
-	  </td>
-	</tr>";
-	 $con+=1;
-	 $aux=$iter;
-	 $iter=$iter2;
-	 $iter2=$aux;
- }
-  while ($row4 =mysql_fetch_row($resp4)) 
- {
-	 $ntr=buscatercero($row4[1]);
-	 echo "<tr class='$iter'>
-	  <td >
-		<input type='hidden' name='egresos[]' value='$row4[0]'>$row4[0]
-	  </td>
-	  <td >
-		<input type='hidden' name='ordenes[]' value='$row4[0]'>$row4[0]
-	  </td>
-	  <td >
-		<input type='hidden' name='terceros[]' value='$row4[1]'>$row4[1]
-	  </td>
-	  <td >
-		<input type='hidden' name='nterceros[]' value='$ntr'>$ntr
-	  </td>
-	  <td >
-		<input type='hidden' name='fechas[]' value='$row4[10]'>$row4[10]
-	  </td>
-	  <td >
-		<input type='hidden' name='fechas[]' value='$row4[3]'>$row4[3]
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='valoresb[]' value='$row3[5]'>".number_format($row3[5],2)."
-	  </td>
-	  <td align='right'>
-		<input type='hidden' name='valores[]' value='$row4[5]'>".number_format($row4[5],2)."
-	  </td>
-	  <td align='right' >
-		<input type='hidden' name='retenciones[]' value='0'>".number_format('0',2)."
-	  </td>
-	  <td >
-		<input type='hidden' name='conceptos[]' value='PAGO VIG ANTERIOR $row4[7]'>".strtoupper("PAGO VIG ANTERIOR".$row4[7])."
-	  </td>
-	  <td >
-		<input type='hidden' name='estados[]' value='$row4[9]'>".strtoupper($row4[9])."
-	  </td>
-	</tr>";	
-	 $con+=1;
-	 $aux=$iter;
-	 $iter=$iter2;
-	 $iter2=$aux;
- }
- }
+ 
 echo"</table>";
 }
 ?></div></form>
