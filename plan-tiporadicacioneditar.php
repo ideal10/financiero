@@ -1,16 +1,19 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); 
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 	$filtro=$_GET['filtro'];
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -73,7 +76,7 @@
 						case "3":
 							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
 						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -82,7 +85,7 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	
+					case "1":
 						document.getElementById('oculto').value='2';
 						document.form2.submit();break;
 				}
@@ -101,21 +104,23 @@
 			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
 				var maximo=document.getElementById('maximo').value;
-				var actual=document.getElementById('codrec').value;
+				var actual=document.getElementById('codid').value;
 				actual++;
 				if(parseFloat(maximo)>=parseFloat(actual))
 				{
-					document.location.href = "plan-tiporadicacioneditar.php?idtradica="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+					var nider=document.getElementsByName('valorid[]').item(actual-1).value;
+					document.location.href = "plan-tiporadicacioneditar.php?idtradica="+nider+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
 				var minimo=document.getElementById('minimo').value;
-				var actual=document.getElementById('codrec').value;
+			 	var actual=document.getElementById('codid').value;
 				actual--;
 				if(parseFloat(minimo)<=parseFloat(actual))
 				{
-					document.location.href = "plan-tiporadicacioneditar.php?idtradica="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+					var nider=document.getElementsByName('valorid[]').item(actual-1).value;
+					document.location.href = "plan-tiporadicacioneditar.php?idtradica="+nider+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 			function iratras(scrtop, numpag, limreg, filtro)
@@ -139,8 +144,8 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-			$numpag=$_GET[numpag];
-			$limreg=$_GET[limreg];
+			$numpag= $_GET['numpag'];
+			$limreg= $_GET['limreg'];
 			$scrtop=26*$totreg;
 		?>
 		<table>
@@ -154,33 +159,39 @@
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
-		</div>	
+		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				if ($_GET[idtradica]!="")
+				if (@ $_GET['idtradica']!="")
 				{
-					$_POST[codrec]=$_GET[idtradica];
-					$sqlr="SELECT MIN(codigo), MAX(codigo) FROM plantiporadicacion WHERE radotar='RA' ORDER BY codigo";
-					$res=mysql_query($sqlr,$linkbd);
-					$r=mysql_fetch_row($res);
-					$_POST[minimo]=$r[0];
-					$_POST[maximo]=$r[1];
+					$conv=0;
+					$_POST['codrec']=$_GET['idtradica'];
+					$_POST['minimo']=1;
+					$sqlr="SELECT codigo FROM plantiporadicacion WHERE radotar='RA' ORDER BY codigo";
+					$res=mysqli_query($linkbd,$sqlr);
+					$_POST['maximo']=mysqli_num_rows($res);
+					while ($row=mysqli_fetch_row($res))
+					{
+						echo"<input type='hidden' name='valorid[]' value='$row[0]'/>";
+						$conv++;
+						if($_GET['idtradica']==$row[0]){$_POST['codid']=$conv;}
+					}
 				}
-				if($_POST[oculto]=="")
+				if(@ $_POST['oculto']=="")
 				{
-					$sqlr="SELECT * FROM plantiporadicacion WHERE codigo='$_POST[codrec]'";
-					$res=mysql_query($sqlr,$linkbd);
-					$row = mysql_fetch_row($res);
-					$_POST[granombre]=$row[1];
-					$_POST[gradescr]=$row[2];
-					$_POST[gratiempo]=$row[3];
-					$_POST[tipcal]=$row[4];
-					$_POST[rrespuesta]=$row[5];
-					$_POST[readjunto]=$row[6];
-					$_POST[tipopqr]=$row[11];
-					$_POST[swestado]=$row[7];
-					if ($_POST[rrespuesta]!='S'){$_POST[vrespuesta]="readonly";}
-					else {$_POST[vrespuesta]="";}
+					$sqlr="SELECT * FROM plantiporadicacion WHERE codigo='".$_POST['codrec']."'";
+					$res=mysqli_query($linkbd,$sqlr);
+					$row = mysqli_fetch_row($res);
+					$_POST['granombre']=$row[1];
+					$_POST['gradescr']=$row[2];
+					$_POST['gratiempo']=$row[3];
+					$_POST['tipcal']=$row[4];
+					$_POST['rrespuesta']=$row[5];
+					$_POST['readjunto']=$row[6];
+					$_POST['tipopqr']=$row[11];
+					$_POST['swestado']=$row[7];
+					if (@ $_POST['rrespuesta']!='S'){$_POST['vrespuesta']="readonly";}
+					else {$_POST['vrespuesta']="";}
 				}
 			?>
 			<table class="inicio" >
@@ -190,32 +201,32 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2.5cm">:&middot; C&oacute;digo:</td>
-					<td style="width:10%"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$prev'";?>)" class="icobut"/>&nbsp;<input type="text" name="codrec" id="codrec" value="<?php echo $_POST[codrec]?>" style="width:35%">&nbsp;<img src="imagenes/next.png" title="siguiente" onClick="adelante(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$next'";?>)" class="icobut"/></td>
+					<td style="width:10%"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop','$numpag','$limreg','$filtro'";?>)" class="icobut"/>&nbsp;<input type="text" name="codid" id="codid" value="<?php echo @ $_POST['codid']?>" style="width:35%"/>&nbsp;<img src="imagenes/next.png" title="siguiente" onClick="adelante(<?php echo "'$scrtop','$numpag','$limreg','$filtro'";?>)" class="icobut"/><input type="hidden" name="codrec" id="codrec" value="<?php echo @ $_POST['codrec']?>"/></td>
 					<td class="saludo1" style="width:1cm;">:&middot; Nombre:</td>
-					<td ><input type="text" name="granombre" id="granombre" style="width:100%" value="<?php echo $_POST[granombre];?>"/> </td>
+					<td ><input type="text" name="granombre" id="granombre" style="width:100%" value="<?php echo @ $_POST['granombre'];?>"/> </td>
 					<td class="saludo1" style="width:4cm">:&middot;Requiere Respuesta:</td>
 					<td style="width:7%">
 						<select name="rrespuesta" id="rrespuesta" style="width:100%" onChange="valrrespuesta()">
-							<option value="S" <?php if($_POST[rrespuesta]=="S"){echo "SELECTED ";}?>>SI</option>
-							<option value="N" <?php if($_POST[rrespuesta]=="N"){echo "SELECTED ";}?>>NO</option>
+							<option value="S" <?php if(@ $_POST['rrespuesta']=="S"){echo "SELECTED ";}?>>SI</option>
+							<option value="N" <?php if(@ $_POST['rrespuesta']=="N"){echo "SELECTED ";}?>>NO</option>
 						</select>
-						<input type="hidden" id="vrespuesta" name="vrespuesta" value="<?php echo $_POST[vrespuesta];?>"/>
+						<input type="hidden" id="vrespuesta" name="vrespuesta" value="<?php echo @ $_POST['vrespuesta'];?>"/>
 					</td>
 					<td class="saludo1" style="width:4cm">:&middot; Tiempo de Respuesta:</td>
-					<td ><input type="text"name="gratiempo" id="gratiempo" style="width:100%" value="<?php echo $_POST[gratiempo];?>" <?php echo $_POST[vrespuesta];?>/></td>
+					<td ><input type="text"name="gratiempo" id="gratiempo" style="width:100%" value="<?php echo @ $_POST['gratiempo'];?>" <?php echo @ $_POST['vrespuesta'];?>/></td>
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:2.5cm">:&middot; Descripci&oacute;n:</td>
-					<td colspan="3" style="width:40%"><input type="text" name="gradescr" id="gradescr" style="width:100%" value="<?php echo $_POST[gradescr];?>"/></td>
+					<td colspan="3" style="width:40%"><input type="text" name="gradescr" id="gradescr" style="width:100%" value="<?php echo @ $_POST['gradescr'];?>"/></td>
 					<td class="saludo1" >:&middot; Tipo de D&iacute;as:</td>
 					<td>
 						<select name="tipcal" id="tipcal" style="width:100%">
 							<option value="N" <?php if($_POST[tipcal]=="N"){echo "SELECTED ";}?>>....</option>
 							<?php
-								if($_POST[vrespuesta]=="")
+								if(@ $_POST['vrespuesta']=="")
 								{
-									echo"<option value='H' "; if($_POST[tipcal]=="H"){echo "SELECTED ";}echo">Habiles</option>";
-									echo"<option value='C' "; if($_POST[tipcal]=="C"){echo "SELECTED ";}echo">Calendario</option>";
+									echo"<option value='H' "; if(@ $_POST['tipcal']=="H"){echo "SELECTED ";}echo">Habiles</option>";
+									echo"<option value='C' "; if(@ $_POST['tipcal']=="C"){echo "SELECTED ";}echo">Calendario</option>";
 								}
 							?>
 						</select>
@@ -223,8 +234,8 @@
 					<td class="saludo1" style="width:4cm">:&middot; Requiere Adjunto:</td>
 					<td>
 						<select name="readjunto" id="readjunto" style="width:100%">
-							<option value="S" <?php if($_POST[readjunto]=="S"){echo "SELECTED ";}?>>SI</option>
-							<option value="N" <?php if($_POST[readjunto]=="N"){echo "SELECTED ";}?>>NO</option>
+							<option value="S" <?php if(@ $_POST['readjunto']=="S"){echo "SELECTED ";}?>>SI</option>
+							<option value="N" <?php if(@ $_POST['readjunto']=="N"){echo "SELECTED ";}?>>NO</option>
 						</select>
 					</td>
 				</tr>
@@ -232,19 +243,19 @@
 					<td class="saludo1" style="width:2cm;">:&middot; Tipo PQR:</td>
 					<td>
 						<select name="tipopqr" id="tipopqr" style="width:100%">
-							<option value="N" <?php if($_POST[tipopqr]=="N"){echo "SELECTED ";}?>>N - Ninguno</option>
-							<option value="P" <?php if($_POST[tipopqr]=="P"){echo "SELECTED ";}?>>P - Petici&oacute;n</option>
-							<option value="Q" <?php if($_POST[tipopqr]=="Q"){echo "SELECTED ";}?>>Q - Queja</option>
-							<option value="R" <?php if($_POST[tipopqr]=="R"){echo "SELECTED ";}?>>R - Reclamo</option>
-							<option value="S" <?php if($_POST[tipopqr]=="S"){echo "SELECTED ";}?>>S - Sugerencia</option>
-							<option value="D" <?php if($_POST[tipopqr]=="D"){echo "SELECTED ";}?>>D - Denuncia</option>
-							<option value="F" <?php if($_POST[tipopqr]=="F"){echo "SELECTED ";}?>>F - Felicitaci&oacute;n</option>
+							<option value="N" <?php if(@ $_POST['tipopqr']=="N"){echo "SELECTED ";}?>>N - Ninguno</option>
+							<option value="P" <?php if(@ $_POST['tipopqr']=="P"){echo "SELECTED ";}?>>P - Petici&oacute;n</option>
+							<option value="Q" <?php if(@ $_POST['tipopqr']=="Q"){echo "SELECTED ";}?>>Q - Queja</option>
+							<option value="R" <?php if(@ $_POST['tipopqr']=="R"){echo "SELECTED ";}?>>R - Reclamo</option>
+							<option value="S" <?php if(@ $_POST['tipopqr']=="S"){echo "SELECTED ";}?>>S - Sugerencia</option>
+							<option value="D" <?php if(@ $_POST['tipopqr']=="D"){echo "SELECTED ";}?>>D - Denuncia</option>
+							<option value="F" <?php if(@ $_POST['tipopqr']=="F"){echo "SELECTED ";}?>>F - Felicitaci&oacute;n</option>
 						</select>
 					</td>
 					<td class="saludo1" >:&middot; Estado:</td>
 					<td >
 						<div class="swestado">
-							<input type="checkbox" name="swestado" class="swestado-checkbox" id="idswestado" value="<?php echo $_POST[swestado];?>" <?php if($_POST[swestado]=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
+							<input type="checkbox" name="swestado" class="swestado-checkbox" id="idswestado" value="<?php echo @ $_POST['swestado'];?>" <?php if(@ $_POST['swestado']=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
 							<label class="swestado-label" for="idswestado">
 								<span class="swestado-inner"></span>
 								<span class="swestado-switch"></span>
@@ -253,17 +264,17 @@
 					</td>
 				</tr>
 			</table>
-			<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
-			<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
+			<input type="hidden" value="<?php echo @ $_POST['maximo']?>" name="maximo" id="maximo">
+			<input type="hidden" value="<?php echo @ $_POST['minimo']?>" name="minimo" id="minimo">
 			<input type="hidden" id="oculto" name="oculto" value="1">
-    		<?php
-				if ($_POST[oculto]== 2)
+			<?php
+				if (@ $_POST['oculto']== 2)
 				{
-					if($_POST[swestado]==''){$vestado='N';}
+					if(@ $_POST['swestado']==''){$vestado='N';}
 					else {$vestado='S';}
-					$sqlr = "UPDATE plantiporadicacion SET nombre='$_POST[granombre]',descripcion='$_POST[gradescr]',dias='$_POST[gratiempo]', tdias='$_POST[tipcal]',slectura='$_POST[rrespuesta]',adjunto='$_POST[readjunto]',estado='$vestado',clasificacion='$_POST[tipopqr]' WHERE codigo='$_POST[codrec]'";
-					if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2',''Error no se modifico El Tipo de Radicaci\xf3n');</script>";}
-					else {echo"<script>despliegamodalm('visible','3','Se Modifico con Exito El Tipo de Radicaci\xf3n');</script>";}
+					$sqlr = "UPDATE plantiporadicacion SET nombre='".$_POST['granombre']."',descripcion='".$_POST['gradescr']."', dias='".$_POST['gratiempo']."',tdias='".$_POST['tipcal']."',slectura='".$_POST['rrespuesta']."', adjunto='".$_POST['readjunto']."', estado='".$vestado."',clasificacion='".$_POST['tipopqr']."' WHERE codigo='".$_POST['codrec']."'";
+					if (!mysqli_query($linkbd,$sqlr)){echo"<script>despliegamodalm('visible','2',''Error no se modifico El Tipo de Radicación');</script>";}
+					else {echo"<script>despliegamodalm('visible','3','Se Modifico con Exito El Tipo de Radicación');</script>";}
 				}
 			?>
 		</form>
