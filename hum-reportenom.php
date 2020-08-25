@@ -7,8 +7,8 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -111,15 +111,21 @@
 					<input name="oculto2" type="hidden" value="0">
 				</tr>
 			</table>
+			
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden">
 				<?php
-					if(@$_POST['oculto'] == '1')
+					
+					if(@ $_POST['oculto'] == '1')
 					{
+						$sqlfc="SELECT fecha FROM humnomina WHERE id_nom = '".$_POST['nnomina']."'";
+						$rowfc =mysqli_fetch_row(mysqli_query($linkbd,$sqlfc));
+						$fecha=$rowfc[0];
+						echo "<input type='hidden' name='fecha' value='$rowfc[0]'/>";
 						$con=1;
 						$iter='zebra1';
 						$iter2='zebra2';
-						$_POST['totaldevini']=$_POST['totalauxalim']=$_POST['totalauxtra']=$_POST['totalhorex']=$_POST['totaldevtot']=0;
-						$_POST['totalsalud']=$_POST['totalpension']=$_POST['totalfondosolida']=$_POST['totalotrasreducciones']=0;
+						$_POST['totaldevini']=$_POST['totalauxalim']=$_POST['totalauxtra']=$_POST['totalhorex']= $_POST['totaldevtot']=0;
+						$_POST['totalsalud']=$_POST['totalpension']= $_POST['totalfondosolida']=$_POST['totalotrasreducciones']=0;
 						$_POST['totaldeductot']=$_POST['totalnetopago']=$_POST['totalretef']=0;
 						$sqlr="SELECT * FROM humnomina WHERE id_nom = ".$_POST['nnomina']."";
 						$resp = mysqli_query($linkbd,$sqlr);
@@ -133,16 +139,16 @@
 							<tr><td colspan='19' class='titulos'>.: Resultados Busqueda: $ntr Empleados</td></tr>
 							<tr>
 								<td class='titulos2'>Id</td>
-								<td class='titulos2' >SECTOR</td>
+								<td class='titulos2'>SECTOR</td>
 								<td class='titulos2' >EMPLEADO</td>
-								<td class='titulos2' width='2%'>Doc Id</td>
+								<td class='titulos2'>Doc Id</td>
 								<td class='titulos2' >SAL BAS</td>
 								<td class='titulos2' >DIAS LIQ</td>
 								<td class='titulos2' >Dias Novedad</td>
 								<td class='titulos2' >DEVENGADO</td>
 								<td class='titulos2' >AUX ALIM</td>
 								<td class='titulos2' >AUX TRAN</td>
-								<td class='titulos2' >HORAS EXTRAS</td>
+								<td class='titulos2' >Otros Pagos</td>
 								<td class='titulos2' >TOT DEV</td>
 								<td class='titulos2' >SALUD</td>
 								<td class='titulos2' >PENSION</td>
@@ -155,7 +161,8 @@
 						while ($rowt =mysqli_fetch_row($respt))
 						{
 							$empleado=buscatercero($rowt[1]);
-							$diasla=$diasnov=$pagosubali=$devenfun=0;
+							$diasla=$diasnov=$pagosubali=0;
+							$devenfun=$rowt[4];
 							$sqldl="SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario='$rowt[19]' AND tipopago='01'";
 							$resdl = mysqli_query($linkbd,$sqldl);
 							while ($rowdl =mysqli_fetch_row($resdl))
@@ -166,15 +173,38 @@
 							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='07'";
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub);
-							if($rowsub[0]!='')
+							if(@ $rowsub[0]!='')
 							{
 								$pagosubali=$rowsub[0];
-								$devenfun=$rowt[4]-$rowsub[0];
+								$devenfun=$devenfun-$rowsub[0]; 
 							}
 							else
 							{
 								$pagosubali=$rowt[6];
-								$devenfun=$rowt[4];
+							}
+							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='08'";
+							$ressub = mysqli_query($linkbd,$sqlsub);
+							$rowsub =mysqli_fetch_row($ressub);
+							if(@ $rowsub[0]!='')
+							{
+								$pagosubtrans=$rowsub[0];
+								$devenfun=$devenfun-$rowsub[0];
+							}
+							else
+							{
+								$pagosubtrans=$rowt[6];
+							}
+							$sqlsub="SELECT SUM(totaldev) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '07' AND tipopago <> '08'" ;
+							$ressub = mysqli_query($linkbd,$sqlsub);
+							$rowsub =mysqli_fetch_row($ressub2);
+							if(@ $rowsub[0]!='')
+							{
+								$pagosotros=$rowsub[0];
+								$devenfun=$devenfun-$rowsub[0];
+							}
+							else
+							{
+								$pagosotros=$rowt[6];
 							}
 							$sqlrn="select fondopensionestipo from terceros_nomina where cedulanit='$rowt[1]' ";
 							$rown =mysqli_fetch_row(mysqli_query($linkbd,$sqlrn));
@@ -190,8 +220,8 @@
 								<td style='font-size:10px;'>$diasnov</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($devenfun,0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($pagosubali,0)."</td>
-								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[7],0)."</td>
-								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[8],0)."</td>
+								<td style='text-align:right;font-size:10px;'>$".number_format($pagosubtrans,0)."</td>
+								<td style='text-align:right;font-size:10px;'>$".number_format($pagosotros,0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[9],0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[10],0)."</td>
 								<td style='text-align:right;font-size:10px;'>$".number_format($rowt[12],0)."</td>
@@ -208,8 +238,8 @@
 								<input type='hidden' name='basico[]' value='".$rowt[2]."'/>
 								<input type='hidden' name='deveng[]' value='$devenfun'/>
 								<input type='hidden' name='auxali[]' value='$pagosubali'/>
-								<input type='hidden' name='auxtrans[]' value='".$rowt[7]."'/>
-								<input type='hidden' name='horas_ex[]' value='".$rowt[8]."'/>
+								<input type='hidden' name='auxtrans[]' value='$pagosubtrans'/>
+								<input type='hidden' name='horas_ex[]' value='$pagosotros'/>
 								<input type='hidden' name='totaldev[]' value='".$rowt[9]."'/>
 								<input type='hidden' name='ibc[]' value='".$rowt[5]."'/>
 								<input type='hidden' name='salud[]' value='".$rowt[10]."'/>
