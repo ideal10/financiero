@@ -96,7 +96,8 @@
 	if($_GET[tercero]!='')
 		$crit1=" and tesoegresos.id_egreso like '%".$_GET[tercero]."%' ";
 	$cont=4;
-	$sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
+    $sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
+    
 	
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp)) 

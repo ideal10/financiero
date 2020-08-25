@@ -228,6 +228,7 @@ if ($_POST[nombre]!="")
 {
 	$crit2=" and tesoegresos.concepto like '%".$_POST[nombre]."%'  ";
 }
+
 //sacar el consecutivo 
 //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 	$sqlr="select *from tesoegresos where tesoegresos.id_egreso>-1 ".$crit1.$crit2.$crit3.$crit20." AND FECHA BETWEEN '$fechaf' AND '$fechaf2' order by tesoegresos.id_egreso DESC";
