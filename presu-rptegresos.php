@@ -139,7 +139,7 @@ document.form2.target="";
 </tr>	
 </table>
 <tr><td colspan="3" class="tablaprin"> 
- <form name="form2" method="post" action="presu-rptegresos1.php">
+ <form name="form2" method="post" action="presu-rptegresos.php">
  <?php
  if($_POST[bc]=='1')
 			{
