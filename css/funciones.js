@@ -1,4 +1,4 @@
-function verDetalle(id, tipocom, numtipo, vigencia){
+function verDetalle(id, tipocom, vigencia, tipomov){
 	if($('#detalle'+id).css('display')=='none'){
 		$('#detalle'+id).css('display','block');
 		$('#img'+id).attr('src','imagenes/minus.gif');
@@ -8,7 +8,23 @@ function verDetalle(id, tipocom, numtipo, vigencia){
 		$('#img'+id).attr('src','imagenes/plus.gif');
 	}
 	var toLoad= 'ws/detalle_egresos.php';
-	$.post(toLoad,{tipocom:tipocom, numtipo:numtipo, vigencia:vigencia},function (data){
+	$.post(toLoad,{tipocom:tipocom, vigencia:vigencia, tipomov:tipomov},function (data){
+		$('#detalle'+id).html(data.detalle);
+		return false;
+	},'json');
+}
+
+function verDetallerp(id, tipocom, vigencia, tipomov){
+	if($('#detalle'+id).css('display')=='none'){
+		$('#detalle'+id).css('display','block');
+		$('#img'+id).attr('src','imagenes/minus.gif');
+	}
+	else{
+		$('#detalle'+id).css('display','none');
+		$('#img'+id).attr('src','imagenes/plus.gif');
+	}
+	var toLoad= 'ws/detalle_rp.php';
+	$.post(toLoad,{tipocom:tipocom, vigencia:vigencia, tipomov:tipomov},function (data){
 		$('#detalle'+id).html(data.detalle);
 		return false;
 	},'json');

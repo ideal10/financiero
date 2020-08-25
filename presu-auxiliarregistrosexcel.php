@@ -1,73 +1,112 @@
-<?php //V 1000 12/12/16 ?> 
-<?php  
-header("content-disposition: attachment;filename=auxiliarregistros.xls");
-header("Content-Type: application/vnd.ms-excel");
-header("Expires: 0");
-header("Cache-Control: must-revalidate, post-check=0, pre-check=0");
-require('comun.inc');
-require('funciones.inc');
-//session_start();
-  date_default_timezone_set("America/Bogota");
-$linkbd=conectar_bd();
-$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-$sqlr="select *from configbasica where estado='S'";
-//echo $sqlr;
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_row($res)){
-	$nit=$row[0];
-  	$rs=$row[1];
-}
-echo "<table bordercolor=#333333 border=1 >
-	<tr>
-		<td colspan='10' style='color:#000000; font-weight:bold;background-color:#cccccc' align='center'>$rs - $nit</td>
-	</tr>
-	<tr>
-		<td colspan='10' style='color:#000000; font-weight:bold;background-color:#ccddee' align='center' >
-			AUXILIAR DE REGISTROS - Periodo: $_POST[fechaini] - $_POST[fechafin]
-		</td>
-	</tr>";
-  echo"<tr>
-  		<td style='color:#000000; font-weight:bold;background-color:#0066FF'>FECHA</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>TIPO COMPROBANTE</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>NO COMPROBANTE</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>VIGENCIA</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>RUBRO</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>NOMBRE RUBRO</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>TERCERO</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>NOMBRE TERCERO</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>DETALLE</td>
-		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>VALOR</td>
-	</tr>";
-	$crit1="";
-	if($_POST[estado]!="-1")
-		$crit1=" AND estado='$_POST[estado]'";
-	$sqlr="SELECT pptocomprobante_cab.fecha, pptocomprobante_cab.tipo_comp, pptotipo_comprobante.nombre, pptocomprobante_cab.numerotipo, pptocomprobante_cab.vigencia FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.id_tipo='7'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' and pptocomprobante_cab.vigencia=$vigusu  ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
-	$resp = mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($resp)){
-		$sqld="SELECT pptocomprobante_det.cuenta, pptocuentas.nombre, pptocomprobante_det.tercero, pptocomprobante_det.detalle, pptocomprobante_det.valdebito FROM pptocomprobante_det INNER JOIN pptocuentas ON pptocomprobante_det.cuenta=pptocuentas.cuenta WHERE pptocomprobante_det.vigencia='$row[4]' AND pptocomprobante_det.tipo_comp='$row[1]' AND pptocomprobante_det.numerotipo='$row[3]' ";
-		$resd=mysql_query($sqld,$linkbd);
-		while($rowd =mysql_fetch_row($resd)){
-			$sqlr="select pptorp.tercero,pptocdp.objeto from pptorp,pptocdp where pptorp.vigencia=$row[4] and pptorp.consvigencia=$row[3] and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia=$vigusu";
-			//echo $sqlr;
-			$resrp=mysql_query($sqlr,$linkbd);
-			$rowrp =mysql_fetch_row($resrp);
-			$terrp=$rowrp[0];
-	  		echo"<tr>
-				<td>$row[0]</td>
-				<td>$row[1] - $row[2]</td>
-				<td>$row[3]</td>
-				<td>$row[4]</td>
-				<td>$rowd[0]</td>
-				<td>$rowd[1]</td>
-				<td>$terrp</td>
-				<td>".buscatercero($terrp)."</td>
-				<td>$rowrp[1]</td>
-				<td>$rowd[4]</td>
-			</tr>";
-		}
-	}
-echo"</table>";
-?> 
-
-
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+    require_once 'PHPExcel/Classes/PHPExcel.php';
+    require "comun.inc";
+	require "funciones.inc";
+    ini_set('max_execution_time',36000);
+    $nombreTitulo = "Auxiliar de registros";
+	$objPHPExcel = new PHPExcel();
+	//----Propiedades----
+	$objPHPExcel->getProperties()
+		->setCreator("IDEAL")
+		->setLastModifiedBy("IDEAL")
+		->setTitle("$nombreTitulo")
+		->setSubject("Presupuesto")
+		->setDescription("Presupuesto")
+		->setKeywords("Presupuesto")
+        ->setCategory("Libros");
+    
+    $conexion = conectar_v7();
+    $sqlr="select *from configbasica where estado='S'";
+    $res=mysqli_query($conexion,$sqlr);
+    while($row=mysqli_fetch_row($res))
+    {
+        $nit=$row[0];
+        $rs=$row[1];
+    }
+    //PARTE VARIABLES PERSONALIZADAS PHP
+    $abecedario=array("A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z");
+    $letra = intval($_POST[cantColum1])-1;
+    // FIN VARIABLES PERSONALIZADAS
+	//----Cuerpo de Documento----
 	
+
+	$objPHPExcel->getActiveSheet()->mergeCells("A1:$abecedario[$letra]1");
+    $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', $rs." - ".$nit);
+
+    $objPHPExcel->getActiveSheet()->mergeCells("A2:$abecedario[$letra]2");
+    $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE COMPROMISOS - Periodo: '.$_POST[fechai].' - '.$_POST[fechaf]);
+    
+
+	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1:A2')->getFont();
+	$objFont->setName('Courier New');
+	$objFont->setSize(15);
+	$objFont->setBold(true);
+	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
+	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1:A2')->getAlignment(); 
+	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
+	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+	$objPHPExcel-> getActiveSheet ()
+		-> getStyle ("A3:$abecedario[$letra]3")
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
+	$objPHPExcel-> getActiveSheet ()
+		-> getStyle ("A1:A2")	
+		-> getFill ()
+		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+		-> getStartColor ()
+		-> setRGB ('A6E5F3');
+	$borders = array(
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+				'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
+    $objPHPExcel->getActiveSheet()->getStyle("A3:$abecedario[$letra]3")->applyFromArray($borders);
+    
+    for($x=0; $x<=$letra;$x++)
+    {
+        $nombre = "titulo_".$x;
+        $objPHPExcel->setActiveSheetIndex(0)->setCellValue("$abecedario[$x]3", $_POST[$nombre][0]);
+    }
+    $i=4;
+	for($ii=0;$ii<count($_POST['registro_0']);$ii++)
+	{
+        for($x=0; $x<=$letra;$x++)
+        {
+            $nombre_registro = "registro_".$x;
+			$objPHPExcel->setActiveSheetIndex(0)->setCellValueExplicit("$abecedario[$x]$i",iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[$nombre_registro][$ii]) , PHPExcel_Cell_DataType :: TYPE_STRING);
+            $objPHPExcel->getActiveSheet()->getStyle("A$i:$abecedario[$x]$i")->applyFromArray($borders);
+        }
+		$i++;
+	}
+    //----Propiedades de la hoja 1
+    for($x=0; $x<=$letra;$x++)
+    {
+        if($abecedario[$x] == 'G')
+        {
+            $objPHPExcel->getActiveSheet()->getColumnDimension("$abecedario[$x]")->setWidth('80');
+        }
+        else
+        {
+            $objPHPExcel->getActiveSheet()->getColumnDimension("$abecedario[$x]")->setAutoSize(true);
+        }
+    }
+	$objPHPExcel->getActiveSheet()->setTitle('IDEAL');
+	$objPHPExcel->setActiveSheetIndex(0);
+
+//----Guardar documento----
+header('Content-Type: application/vnd.ms-excel');
+header('Content-Disposition: attachment;filename="Auxiliar_compromisos".xlsx"');
+header('Cache-Control: max-age=0');
+ 
+$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
+$objWriter->save('php://output');
+exit;
+
+?>

@@ -9,7 +9,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<title>:: IDEAL 10</title>
 
 <script>
 //************* ver reporte ************

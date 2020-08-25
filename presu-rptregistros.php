@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Presupuesto</title>
+		<title>:: IDEAL 10</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -59,37 +59,21 @@
 	}
 //************* genera reporte ************
 	function pdf(){
-		var validacion01=document.getElementById('fechaini').value;
-		var validacion02=document.getElementById('fechafin').value;
-		if(validacion01!='' && validacion02!=''){
-			document.form2.action="pdfrptregistros.php";
+			document.form2.action="pdfrptdisponibilidad.php";
 			document.form2.target="_BLANK";
 			document.form2.submit(); 
 			document.form2.action="";
 			document.form2.target="";
-		}
-		else{
-			document.form2.fechaini.focus();
-			document.form2.fechaini.select();
-			despliegamodalm('visible','2','Faltan Datos para Generar el Reporte');
-		}
+		
 	}
 //************* genera reporte ************
 	function excell(){
-		var validacion01=document.getElementById('fechaini').value;
-		var validacion02=document.getElementById('fechafin').value;
-		if(validacion01!='' && validacion02!=''){
-			document.form2.action="presu-auxiliarregistrosexcel.php";
+			document.form2.action="presu-auxiliarregistrosexcel3.php";
 			document.form2.target="_BLANK";
 			document.form2.submit(); 
 			document.form2.action="";
 			document.form2.target="";
-		}
-		else{
-			document.form2.fechaini.focus();
-			document.form2.fechaini.select();
-			despliegamodalm('visible','2','Faltan Datos para Generar el Reporte');
-		}
+		
 	}
 //***************************************
 	function validar(formulario){
@@ -106,7 +90,8 @@
         <tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
         <tr><?php menu_desplegable("presu");?></tr>
     <tr>
-      <td colspan="3" class="cinta"><a href="presu-rp.php" class="mgbt"><img src="imagenes/add2.png" title="Nuevo"/></a> <a class="mgbt"><img src="imagenes/guardad.png" /></a> <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/buscad.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  title="Buscar" /></a> <a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png"  title="excel"></a> <a href="presu-librosppto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td></tr>	
+      <td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add2.png" title="Nuevo"/></a> <a class="mgbt"><img src="imagenes/guardad.png" /></a> <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/buscad.png" title="Buscar" /></a> <a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  title="Buscar" /></a> <a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png"  title="excel"></a> <a href="presu-librosppto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td></tr>	
+	  
       </table>
 
 <div id="bgventanamodalm" class="bgventanamodalm">
@@ -125,34 +110,13 @@
     	<tr>
     		<td class="saludo1" style="width:10%">Fecha Inicial: </td>
     		<td style="width:15%">
-            	<input name="fechaini" type="date" id="fechaini" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" style="width:70%">
+                <input name="fechaini" type="text" id="fc_1198971545" title="YYYY-MM-DD" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971545');" class="icobut" />
           	</td>
   			<td class="saludo1" style="width:10%">Fecha Final: </td>
     		<td style="width:15%">
-            	<input name="fechafin" type="date" id="fechafin" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this)" style="width:70%" >
+                <input name="fechafin" type="text" id="fc_1198971546" title="YYYY-MM-DD" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width:70%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"  onClick="displayCalendarFor('fc_1198971546');" class="icobut" />
 			</td>
-    		<td class="saludo1" style="width:10%">Estado: </td>
-    		<td style="width:20%">
-            	<select name="estado" id="estado">
-					<?php
-					if($_POST[estado]=='1'){
-						echo "<option value='-1'>Todos</option>";
-						echo "<option value='1' SELECTED>APROBADOS</option>";
-						echo "<option value='0'>ANULADOS</option>";
-					}
-					elseif($_POST[estado]=='2'){
-						echo "<option value='-1'>Todos</option>";
-						echo "<option value='1'>APROBADOS</option>";
-						echo "<option value='0' SELECTED>ANULADOS</option>";
-					}
-					else{
-						echo "<option value='-1' SELECTED>Todos</option>";
-						echo "<option value='1'>APROBADOS</option>";
-						echo "<option value='0'>ANULADOS</option>";
-					}
-					?>
-        		</select>
-          	</td>
+    		
     		<td style="width:13%">
             	<input type="button" name="buscar" value="Buscar" onClick="validar()">
             </td>
@@ -164,14 +128,15 @@
  
   <div class="subpantallac5" style="height:67%; width:99.6%; overflow-x:hidden;">
       <?php
-	  $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-	  $oculto=$_POST['oculto'];
+	   $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
+		$oculto=$_POST['oculto'];
 		if($_POST[oculto]){
 			if(($_POST[fechaini]!="")&&($_POST[fechafin]!="")){
 				$crit1="";
 				if($_POST[estado]!="-1")
 					$crit1=" AND estado='$_POST[estado]'";
-				$sqlr="SELECT pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, pptocomprobante_cab.vigencia, pptotipo_comprobante.nombre FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.id_tipo='7'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' and pptocomprobante_cab.vigencia=$vigusu  ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
+				//$sqlr="SELECT pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, pptocomprobante_cab.vigencia, pptotipo_comprobante.nombre FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.id_tipo='6'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
+				$sqlr = "SELECT pptorp.consvigencia, pptorp.fecha, pptorp.detalle, pptorp.vigencia, pptorp.estado, pptorp.tipo_mov FROM pptorp WHERE pptorp.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptorp.fecha, pptorp.consvigencia";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
 				echo"<table class='inicio' align='center' width='80%'>
@@ -183,38 +148,47 @@
 					</tr>
 					<tr>
 						<td class='titulos2'><img src='imagenes/plus.gif'></td>
-						<td class='titulos2'>Tipo Comprobante</td>
+						<td class='titulos2' style='width:10%'>Tipo Comprobante</td>
 						<td class='titulos2'>No.</td>
-						<td class='titulos2'>Fecha</td>
+						<td class='titulos2' style='width:8%'>Fecha</td>
 						<td class='titulos2'>Concepto</td>
 						<td class='titulos2'>Vigencia</td>
 						<td class='titulos2'>Valor</td>
+						<td class='titulos2'>Estado</td>
 					</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$con=1;
 					while ($row =mysql_fetch_row($resp)){
-						$sqlr="select tercero from pptorp where vigencia=$row[4] and consvigencia=$row[1]";
-						//echo $sqlr;
-						$resrp=mysql_query($sqlr,$linkbd);
-						$rowrp =mysql_fetch_row($resrp);
-						$terrp=$rowrp[0];
-						$nterrp=buscatercero($terrp);
-						$sqld="SELECT SUM(valdebito) FROM pptocomprobante_det WHERE vigencia='$row[4]' AND tipo_comp='$row[0]' AND numerotipo='$row[1]'";
+						$sqld="SELECT SUM(valor) FROM pptorp_detalle WHERE vigencia='$row[3]' AND consvigencia='$row[0]' AND tipo_mov='$row[5]'";
 						$resd=mysql_query($sqld, $linkbd);
 						$rowd =mysql_fetch_row($resd);
+						$estado = '';
+						if($row[4] == 'N')
+						{
+							$estado = 'ANULADO';
+						}
+						else if($row[4] == 'R')
+						{
+							$estado = 'REVERSADO';
+						}
+						else
+						{
+							$estado = 'ACTIVO';
+						}
 		 				echo "<tr>
 							<td class='titulos2'>
-								<a onClick='verDetalle($con, $row[0], $row[1], $row[4])' style='cursor:pointer;'>
+								<a onClick='verDetalle($con, $row[0], $row[3], $row[5])' style='cursor:pointer;'>
 									<img id='img".$con."' src='imagenes/plus.gif'>
 								</a>
 							</td>
-							<td class='$iter'>$row[0] - $row[5]</td>
+							<td class='$iter'>Compromiso</td>
+							<td class='$iter'>$row[0]</td>
 							<td class='$iter'>$row[1]</td>
 							<td class='$iter'>$row[2]</td>
 							<td class='$iter'>$row[3]</td>
-							<td class='$iter'>$row[4]</td>
 							<td class='$iter' align='right'>".number_format($rowd[0],2)."</td>
+							<td class='$iter'>$estado</td>
 						</tr>
 						<tr>
 							<td align='center'></td>
