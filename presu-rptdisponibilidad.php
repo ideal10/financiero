@@ -132,28 +132,7 @@
     		<td style="width:15%">
             	<input name="fechafin" type="date" id="fechafin" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this)" style="width:70%" >
 			</td>
-    		<td class="saludo1" style="width:10%">Estado: </td>
-    		<td style="width:20%">
-            	<select name="estado" id="estado">
-					<?php
-					if($_POST[estado]=='1'){
-						echo "<option value='-1'>Todos</option>";
-						echo "<option value='1' SELECTED>APROBADOS</option>";
-						echo "<option value='0'>ANULADOS</option>";
-					}
-					elseif($_POST[estado]=='2'){
-						echo "<option value='-1'>Todos</option>";
-						echo "<option value='1'>APROBADOS</option>";
-						echo "<option value='0' SELECTED>ANULADOS</option>";
-					}
-					else{
-						echo "<option value='-1' SELECTED>Todos</option>";
-						echo "<option value='1'>APROBADOS</option>";
-						echo "<option value='0'>ANULADOS</option>";
-					}
-					?>
-        		</select>
-          	</td>
+    		
     		<td style="width:13%">
             	<input type="button" name="buscar" value="Buscar" onClick="validar()">
             </td>
@@ -172,7 +151,8 @@
 				$crit1="";
 				if($_POST[estado]!="-1")
 					$crit1=" AND estado='$_POST[estado]'";
-				$sqlr="SELECT pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, pptocomprobante_cab.vigencia, pptotipo_comprobante.nombre FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.id_tipo='6'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
+				//$sqlr="SELECT pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, pptocomprobante_cab.vigencia, pptotipo_comprobante.nombre FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.id_tipo='6'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
+				$sqlr = "SELECT pptocdp.consvigencia, pptocdp.fecha, pptocdp.objeto, pptocdp.vigencia, pptocdp.estado, pptocdp.tipo_mov FROM pptocdp WHERE pptocdp.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocdp.fecha, pptocdp.consvigencia";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
 				echo"<table class='inicio' align='center' width='80%'>
@@ -184,32 +164,47 @@
 					</tr>
 					<tr>
 						<td class='titulos2'><img src='imagenes/plus.gif'></td>
-						<td class='titulos2'>Tipo Comprobante</td>
+						<td class='titulos2' style='width:10%'>Tipo Comprobante</td>
 						<td class='titulos2'>No.</td>
-						<td class='titulos2'>Fecha</td>
+						<td class='titulos2' style='width:8%'>Fecha</td>
 						<td class='titulos2'>Concepto</td>
 						<td class='titulos2'>Vigencia</td>
 						<td class='titulos2'>Valor</td>
+						<td class='titulos2'>Estado</td>
 					</tr>";	
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$con=1;
 					while ($row =mysql_fetch_row($resp)){
-						$sqld="SELECT SUM(valdebito) FROM pptocomprobante_det WHERE vigencia='$row[4]' AND tipo_comp='$row[0]' AND numerotipo='$row[1]'";
+						$sqld="SELECT SUM(valor) FROM pptocdp_detalle WHERE vigencia='$row[3]' AND consvigencia='$row[0]' AND tipo_mov='$row[5]'";
 						$resd=mysql_query($sqld, $linkbd);
 						$rowd =mysql_fetch_row($resd);
+						$estado = '';
+						if($row[4] == 'N')
+						{
+							$estado = 'ANULADO';
+						}
+						else if($row[4] == 'R')
+						{
+							$estado = 'REVERSADO';
+						}
+						else
+						{
+							$estado = 'ACTIVO';
+						}
 		 				echo "<tr>
 							<td class='titulos2'>
-								<a onClick='verDetalle($con, $row[0], $row[1], $row[4])' style='cursor:pointer;'>
+								<a onClick='verDetalle($con, $row[0], $row[3], $row[5])' style='cursor:pointer;'>
 									<img id='img".$con."' src='imagenes/plus.gif'>
 								</a>
 							</td>
-							<td class='$iter'>$row[0] - $row[5]</td>
+							<td class='$iter'>Disponibilidad</td>
+							<td class='$iter'>$row[0]</td>
 							<td class='$iter'>$row[1]</td>
 							<td class='$iter'>$row[2]</td>
 							<td class='$iter'>$row[3]</td>
-							<td class='$iter'>$row[4]</td>
 							<td class='$iter' align='right'>".number_format($rowd[0],2)."</td>
+							<td class='$iter'>$estado</td>
 						</tr>
 						<tr>
 							<td align='center'></td>

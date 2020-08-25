@@ -41,8 +41,7 @@
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
 							<li onClick="location.href='presu-rptdisponibilidad.php'" style="cursor:pointer;">Auxiliar Disponibilidades</li>
-                            <li onClick="location.href='presu-rptregistros.php'" style="cursor:pointer;">Auxiliar Registros</li>
-                            <li onClick="location.href='ayuda.html'" style="cursor:pointer;">Auxiliar Apropiaciones</li>
+                            <li onClick="location.href='presu-rptregistros.php'" style="cursor:pointer;">Auxiliar Registros</li>	
                             <li onClick="location.href='presu-rptcp.php'" style="cursor:pointer;">Auxiliar Cuentas por Pagar</li>
                             <li onClick="location.href='presu-rptegresos.php'" style="cursor:pointer;">Auxiliar Egresos</li>
                             <li onClick="location.href='presu-auxiliaringresos.php'" style="cursor:pointer;">Auxiliar Ingresos</li>
