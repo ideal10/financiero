@@ -298,7 +298,7 @@
                         $compinicial=0;
                         $compini=0;
                         if(($fechaf <= $fechafa and $fechaf2 > $fechafa) && (substr($fechaf,0,4)==$agetra))
-                        {   
+                        { 
                             $sqlr="SELECT comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof FROM comprobante_cab,comprobante_det where comprobante_det.cuenta = '$row12[0]' and  comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='102' $condicioninic $critcons $critcons2 AND comprobante_det.cuenta!='' GROUP BY comprobante_det.cuenta  ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det ";
                             //echo $sqlr;
                             $res=mysql_query($sqlr,$linkbd);
@@ -306,7 +306,7 @@
                             $compini=$row[1];
                         }
 
-                        $sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row12[0]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons $critcons2 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+                        $sqlr="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row12[0]' and  comprobante_cab.fecha between '' and '$fechafa2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101' and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and  comprobante_cab.estado='1'  $critcons12 $critcons3 AND comprobante_det.centrocosto like '%$_POST[cc]%' and comprobante_det.cuenta!='' order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
                         $res=mysql_query($sqlr,$linkbd);
                         $saldoperant=0;	
                         while ($row =mysql_fetch_row($res)){$saldoperant=$row[1];}
@@ -316,7 +316,11 @@
                         $nc=buscacuenta($row12[0]);
                         
                             if($_POST[consolidado]=='1'){$critcons=" ";}
-                            else{$critcons=" and det.tipo_comp <> 19 ";}
+                            else
+                            {
+                                $critcons=" and det.tipo_comp <> 19 ";
+                                $critcons12=" and comprobante_det.tipo_comp <> 19 ";
+                            }
                             if($_POST[consolidado]!='1')
                             {
                                 $critcons2="";
@@ -326,7 +330,11 @@
                                     $sqlrcc="select id_cc from centrocosto where entidad='N'";
                                     $rescc=mysql_query($sqlrcc,$linkbd);
                                     while($rowcc=mysql_fetch_row($rescc))
-                                    { $critcons2.=" and det.centrocosto <> '$rowcc[0]' ";}
+                                    { 
+                                        $critcons2.=" and det.centrocosto <> '$rowcc[0]' "; 
+                                        $critcons3.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";
+                                    
+                                    }
                                 }	 
                             }
                             if($_POST[resumido]==1)
