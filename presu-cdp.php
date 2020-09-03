@@ -324,7 +324,7 @@
 			  		//echo $_POST[cuenta].'  '.$vigenciai.'   '.$vigusu.'<br>';
 			  		$vsal=generaSaldo($_POST[cuenta],$vigenciai,$vigusu);
 			  		//echo '------------->'.$vsal.'<br>';
-			  		$_POST[saldo]=$vsal;
+			  		$_POST[saldo]=round($vsal,2);
 			  		$_POST[calculado]="$".number_format(generaSaldo($_POST[cuenta],$vigenciai,$vigusu),2,',','.');
 			  		$ind=substr($_POST[cuenta],0,1);
 			  		//$reg=substr($_POST[cuenta],0,1);					  	
