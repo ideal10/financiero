@@ -345,7 +345,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(10,4,utf8_decode('AÑO'),0,0,'C');
 		$pdf->Cell(15,4,utf8_decode('CONCEPTO'),0,0,'C');
 		$pdf->Cell(25,4,utf8_decode('AVALÚO'),0,0,'C');
-		$pdf->Cell(10,4,utf8_decode('TASA'),0,0,'C');
+		$pdf->Cell(10,4,utf8_decode('TARIFA'),0,0,'C');
 		$pdf->Cell(25,4,utf8_decode('IMPUESTO'),0,0,'C');
 		$pdf->Cell(16,4,utf8_decode('INTERESES'),0,0,'C');
 		$pdf->Cell(16,4,utf8_decode('SOBRETASA'),0,0,'C');
