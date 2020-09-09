@@ -89,7 +89,7 @@
              	</tr>                    
 			</table>  
     		<div class="subpantallap" style="height:65%; width:99.7%;">
-				<?php	  
+				<?php	 
                     if($_POST[oculto])
                     {
 						$vigenciaAnt = $_POST[vigencias]-1;
