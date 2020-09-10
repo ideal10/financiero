@@ -250,7 +250,7 @@
 				if(@$_POST['oculto']=="")
 				{	
 					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-					$sqlr="SELECT max(numeror) FROM planacradicacion WHERE tipot='0' AND YEAR(FECHAR)='$vigusu'";
+					$sqlr="SELECT max(numeror) FROM planacradicacion WHERE tipot='RA' AND YEAR(FECHAR)='$vigusu'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 					if ($mx==Null || $mx ==0)
