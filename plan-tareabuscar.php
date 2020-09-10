@@ -237,7 +237,7 @@
 					switch ($_POST[proceso])
 					{
 						case '':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='TR' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE usuarior='".$_SESSION['cedulausu'].'" AND TB1.tipot='TR' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'LN':
 						case 'LS':	
 							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='TR' AND (TB1.estado='LS' OR TB1.estado='LN') $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
