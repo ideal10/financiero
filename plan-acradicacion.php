@@ -63,7 +63,13 @@
 				else {document.getElementById('ventana2').src="plan-acresponsables.php";}
 			}
 			function buscares(e)
-				{if (document.form2.responsable.value!=""){document.form2.bres.value='1';document.form2.submit();}}
+			{
+				if (document.form2.responsable.value!="")
+				{
+					document.form2.bres.value='1';
+					document.form2.submit();
+				}
+			}
 			function numradicado(d)
 			{
 				var diab=d.getDate();
@@ -102,7 +108,7 @@
 				despliegamodalm('visible','4','Seguro de Eliminar este Responsable','2');
 			}
 			function agregardocumento()
-			{
+			{alert('1');
 				if(document.form2.nomarch.value!="")
 				{
 					document.getElementById('banmlg').value=parseInt(document.getElementById('banmlg').value)+1;
@@ -188,7 +194,9 @@
 				*/
 			}
 			function funcionmensaje()
-			{document.location.href = "plan-acradicacionmodificar.php?id="+document.getElementById('nradicadot').value;}
+			{
+				document.location.href = "plan-acradicacionmodificar.php?id="+document.getElementById('nradicadot').value;
+			}
 			function camarcori(doc){document.getElementById('mararcori').value=doc;}
 			function verificacheck(nomcheck)
 			{
@@ -211,14 +219,13 @@
 			titlepag();
 			function eliminarDir($carpeta)
 			{
-				$carpeta2="informacion/documentosradicados/".$carpeta;
+				/*$carpeta2="informacion/documentosradicados/".$carpeta;
 				foreach(glob($carpeta2 . "/*") as $archivos_carpeta)
 				{
-					//echo $archivos_carpeta;
 					if (is_dir($archivos_carpeta)){eliminarDir($archivos_carpeta);}
 					else{unlink($archivos_carpeta);}
 				}
-				rmdir($carpeta2);
+				rmdir($carpeta2);*/
 			}
 		?>
 	</head>
@@ -267,7 +274,7 @@
 					$ruta="informacion/documentosradicados/".$_POST['nradicado'];
 					if(!file_exists(@$ruta))
 					{@ mkdir (@$ruta);}//Se ha creado el directorio en la ruta
-					else {eliminarDir(@$_POST['nradicado']);mkdir (@$ruta);}// " ya existe el directorio en la ruta ";
+					//else {eliminarDir(@$_POST['nradicado']);mkdir (@$ruta);}// " ya existe el directorio en la ruta ";
 					$_POST['rutaad']=$ruta."/";
 					$_POST['banmlg']=0;
 					$_POST['ban01']=0;
@@ -340,7 +347,7 @@
 				if (@$_POST['agregamlg']=='1')
 				{
 					$_POST['nomarchivo'][]=$_POST['nomarch'];
-					$_POST['nomarch']="";	
+					$_POST['nomarch']="";
 					$_POST['agregamlg']='0';
 				}
 				//******Eliminar Archivo de la Lista*****************************************
@@ -650,51 +657,65 @@
 				//archivos
 				if (@ is_uploaded_file($_FILES['plantillaad']['tmp_name'])) 
 				{
-					echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
 					copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'].$_FILES['plantillaad']['name']);
+					if (file_exists($_POST['rutaad'].$_FILES['plantillaad']['name']))
+					{
+						echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
+					}
+					else 
+					{
+						echo"<script>despliegamodalm('visible','2','No Se pudo cargar el archivo, favor intentar de nuevo');</script>";
+					}
 				}
 				//guarda la informacion de la Radicación*********************************
 				if (@$_POST['oculto']=="1")
 				{	
-					$vallecesc="LN";
-					$xconta=count(@$_POST['docres']);
-					for($x=0;$x<$xconta;$x++){if($_POST[lecesc][$x]=="E"){$vallecesc="AN";}}
-					$nomarchivoad=$_POST['codbarras'].".zip";
-					$cadtrad=explode("-",$_POST['tradicacion']);
-					$_POST['modestado']="";
-					$descripcion=$_POST['raddescri'];
-					//guarda la informacion general de la radicacion********************************************************
-					$sqlr = "INSERT INTO planacradicacion (numeror,codigobarras,fechar,horar,usuarior,tipor,fechalimite,idtercero, descripcionr,tescrito,ttelefono,temail,telefonot,celulart,direcciont,emailt,documento,numeromod,nfolios,narchivosad,estado,tipot,estado2,mrecepcion) VALUES ('".$_POST['nradicadot']."','".$_POST['codbarras']."', '".$_POST['fecharado']."','".$_POST['horarado']."','".$_SESSION['cedulausu']."','$cadtrad[0]', '".$_POST['fechareso']."','".$_POST['tercero']."','".addslashes($descripcion)."','".$_POST['trescrito']."', '".$_POST['trtelefono']."','".$_POST['trcorreo']."','".$_POST['ntelefono']."','".$_POST['ncelular']."', '".$_POST['ndirecc']."','".$_POST['ncorreoe']."','$nomarchivoad','0','".$_POST['contarch']."', '".$_POST['mararcori']."', '$vallecesc','0','0','".$_POST['mdrece']."')";
-					$res=(mysqli_query($linkbd,$sqlr));
-					if(@$_POST['tercero']=="")
-					{
-						$sqlr = "INSERT INTO planradicacionsindoc(numeror,nombre,direccion,email,telefono,celular) VALUES ('".$_POST['nradicadot']."','".$_POST['ntercero']."','".$_POST['ndirecc']."','".$_POST['ncorreoe']."', '".$_POST['ntelefono']."','".$_POST['ncelular']."')";
-						$res=(mysqli_query($linkbd,$sqlr));
-					}
-					//guarda Los responsables********************************************************************************
-					$xconta=count($_POST['docres']);
-					for($x=0;$x<$xconta;$x++)
-					{
-						if($_POST['lecesc'][$x]=="E"){$vallecesc="AN";}
-						else{$vallecesc="LN";}
-						$numid=selconsecutivo('planacresponsables','codigo');
-						$sqlr = "INSERT INTO planacresponsables (codigo,codradicacion,fechasig,fechares,usuarioasig,usuariocon,estado,archivos, respuesta,codcargo,consulta,idhistory,horasig,horresp) VALUES ('$numid','".$_POST['nradicadot']."', '".$_POST['fecharado']."','','".$_SESSION['cedulausu']."','".$_POST['docres'][$x]."', '$vallecesc','','','".$_POST['recargo'][$x]."','','0','".$_POST['horarado']."','')";
-						mysqli_query($linkbd,$sqlr);
-					}
 					//guarda Los archivos y crear .zip***********************************************************************
+					$nomdirarchivo="informacion/documentosradicados/".$_POST['codbarras'].".zip";
 					comprimir($_POST['rutaad'],($_POST['codbarras'].".zip"));
-					copy(($_POST['codbarras'].".zip"),("informacion/documentosradicados/".$_POST['codbarras'].".zip"));
-					eliminarDir($_POST['codbarras']);
-					unlink($_POST['codbarras'].".zip");
-					$yconta=count($_POST['nomarchivo']);
-					for($y=0;$y<$yconta;$y++)
+					copy(($_POST['codbarras'].".zip"),($nomdirarchivo));
+					if (file_exists($nomdirarchivo))
 					{
-						$numid=selconsecutivo('planacarchivosad','idarchivoad');
-						$sqlr = "INSERT INTO planacarchivosad (idarchivoad,idradicacion,nomarchivo) VALUES ('$numid','".$_POST['nradicadot']."','".$_POST['nomarchivo'][$y]."')";
-						mysqli_query($linkbd,$sqlr);
+						$vallecesc="LN";
+						$xconta=count(@$_POST['docres']);
+						for($x=0;$x<$xconta;$x++){if($_POST[lecesc][$x]=="E"){$vallecesc="AN";}}
+						$nomarchivoad=$_POST['codbarras'].".zip";
+						$cadtrad=explode("-",$_POST['tradicacion']);
+						$_POST['modestado']="";
+						$descripcion=$_POST['raddescri'];
+						//guarda la informacion general de la radicacion***************************************************
+						$sqlr = "INSERT INTO planacradicacion (numeror,codigobarras,fechar,horar,usuarior,tipor,fechalimite,idtercero, descripcionr,tescrito,ttelefono,temail,telefonot,celulart,direcciont,emailt,documento,numeromod,nfolios,narchivosad,estado,tipot,estado2,mrecepcion) VALUES ('".$_POST['nradicadot']."','".$_POST['codbarras']."', '".$_POST['fecharado']."','".$_POST['horarado']."','".$_SESSION['cedulausu']."','$cadtrad[0]', '".$_POST['fechareso']."','".$_POST['tercero']."','".addslashes($descripcion)."','".$_POST['trescrito']."', '".$_POST['trtelefono']."','".$_POST['trcorreo']."','".$_POST['ntelefono']."','".$_POST['ncelular']."', '".$_POST['ndirecc']."','".$_POST['ncorreoe']."','$nomarchivoad','0','".$_POST['contarch']."', '".$_POST['mararcori']."', '$vallecesc','RA','0','".$_POST['mdrece']."')";
+						$res=(mysqli_query($linkbd,$sqlr));
+						if(@$_POST['tercero']=="")
+						{
+							$sqlr = "INSERT INTO planradicacionsindoc(numeror,nombre,direccion,email,telefono,celular) VALUES ('".$_POST['nradicadot']."','".$_POST['ntercero']."','".$_POST['ndirecc']."','".$_POST['ncorreoe']."', '".$_POST['ntelefono']."','".$_POST['ncelular']."')";
+							$res=(mysqli_query($linkbd,$sqlr));
+						}
+						//guarda Los responsables********************************************************************************
+						$xconta=count($_POST['docres']);
+						for($x=0;$x<$xconta;$x++)
+						{
+							if($_POST['lecesc'][$x]=="E"){$vallecesc="AN";}
+							else{$vallecesc="LN";}
+							$numid=selconsecutivo('planacresponsables','codigo');
+							$sqlr = "INSERT INTO planacresponsables (codigo,codradicacion,fechasig,fechares,usuarioasig,usuariocon,estado,archivos, respuesta,codcargo,consulta,idhistory,horasig,horresp) VALUES ('$numid','".$_POST['nradicadot']."', '".$_POST['fecharado']."','','".$_SESSION['cedulausu']."','".$_POST['docres'][$x]."', '$vallecesc','','','".$_POST['recargo'][$x]."','','0','".$_POST['horarado']."','')";
+							mysqli_query($linkbd,$sqlr);
+						}
+						//guarda los nombres de los archivos ***************************************************
+						$yconta=count($_POST['nomarchivo']);
+						for($y=0;$y<$yconta;$y++)
+						{
+							$numid=selconsecutivo('planacarchivosad','idarchivoad');
+							$sqlr = "INSERT INTO planacarchivosad (idarchivoad,idradicacion,nomarchivo) VALUES ('$numid','".$_POST['nradicadot']."','".$_POST['nomarchivo'][$y]."')";
+							mysqli_query($linkbd,$sqlr);
+						}
+						$_POST['oculto']="0";
+						echo"<script>despliegamodalm('visible','1','Se Guardo con Exito La Radicaci\xf3n');</script>";
 					}
-					$_POST['oculto']="0";
-					echo"<script>despliegamodalm('visible','1','Se Guardo con Exito La Radicaci\xf3n');</script>";
+					else
+					{
+						echo"<script>despliegamodalm('visible','2','No Se pudo guardar los archivos, favor intentar guardar de nuevo');</script>";
+					}
 				}
 			?>
 			<script>document.getElementById('contadjuntos').value="<?php echo count($_POST['nomarchivo']);?>";</script>

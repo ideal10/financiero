@@ -2,8 +2,9 @@
 <?php
 	require_once "comun.inc";
 	require_once "funciones.inc";
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_bd();
 	$radicado=$_POST['radicado'];
+	$tipor=$_POST['tipor'];
 	$tabla="<table class='inicio'>
 	<tr style='text-align:center;'>
 		<td class='titulos2' colspan='2'>Asignación</td>
@@ -27,7 +28,7 @@
 		WHEN 'AR' THEN 'Redirigido'
 		WHEN 'CS' THEN 'Consulta Contestada'
 		WHEN 'CN' THEN 'Consulta Sin Contestar'
-	END nestado, fechasig, fechares, usuarioasig,usuariocon,estado,horasig,horresp FROM planacresponsables WHERE codradicacion='$radicado'";
+	END nestado, fechasig, fechares, usuarioasig,usuariocon,estado,horasig,horresp,codigo FROM planacresponsables WHERE codradicacion='$radicado' AND tipot='$tipor'";
 	$result=mysql_query($sql, $linkbd);
 	while($row=mysql_fetch_array($result)){
 		$usuasig=buscatercero($row[3]);
@@ -41,7 +42,7 @@
 		if($row[7]!='00:00:00'){$horares=date('h:i:s a',strtotime($row[7]));}
 		else{$horares=$row[7];}
 		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' >
+onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onClick=\"modaltareas('visible','$row[8]')\" >
 			<td>$fecharad</td>
 			<td>$horarad</td>
 			<td>$fechares</td>
