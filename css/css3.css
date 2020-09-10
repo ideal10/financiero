@@ -444,6 +444,31 @@ div.upload input
 	margin-left: -350px;
 	box-shadow: 10px 10px 0px rgba(21,21,21,0.43);
 }
+.bgventanamodalm3
+{
+	background-image: url(../imagenes/bgModal.png);
+	position: fixed;
+	z-index: 98;
+	height: 100%;
+	width: 100%;
+	left: 0px;
+	top: 0px;
+	visibility: hidden;
+				}
+.ventanamodalm3
+{
+	background-color: #CCC;
+	border: 10px ridge rgba(145,177,211,1.00);
+	position: absolute;
+	z-index: 99;
+	height: 600px;
+	width: 700px;
+	left: 50%;
+	top: 20%;
+	margin-top: -120px;
+	margin-left: -350px;
+	box-shadow: 10px 10px 0px rgba(21,21,21,0.43);
+}
 .defaultradio{display:block !important; }
 
 .defaultcheckbox
