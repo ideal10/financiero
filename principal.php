@@ -215,7 +215,6 @@
 				</td>
 			</tr>
 			<?php //***Tareas***
-				//$sqlr="SELECT res.fechasig,res.codigo,res.codradicacion,rad.descripcionr,rad.numeror,rad.tipot FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=rad.codigobarras AND res.estado='AN' AND res.usuariocon = '".$_SESSION['cedulausu']."' ORDER BY res.codigo ASC";
 				$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
 				$res=mysqli_query($linkbd,$sqlr);
 				while ($rowEmp = mysqli_fetch_row($res))
@@ -229,7 +228,7 @@
 					echo"
 					<script>
 					{
-					 	infecha[contarmen]= '$fechamen';
+						infecha[contarmen]= '$fechamen';
 						indescripc[contarmen]='$desevento';
 						idtarea[contarmen]='$idtarea';
 						pagtarea[contarmen]='$idpag';
@@ -298,7 +297,7 @@
 										<script>
 											for(var xx=0;xx<contarmen;xx++)
 											{
-												document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'&tipoe=AN&tiporad='+tiptarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,30)+'...(ver mas)</label></a></div><br>');
+												document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'&tipoe=AN&tiporad='+tiptarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,100)+'...(ver mas)</label></a></div><br>');
 											}
 										</script>
 									</marquee>
