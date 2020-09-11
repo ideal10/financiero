@@ -64,7 +64,7 @@
 				{
 					$_POST[oculid]=$_GET[id];
 					$_POST[estrad]=$_GET[esra];
-					$sqlr="SELECT * FROM planacradicacion WHERE numeror = '$_POST[oculid]' AND tipot='0'";
+					$sqlr="SELECT * FROM planacradicacion WHERE numeror = '$_POST[oculid]' AND tipot='TR'";
 					$row = mysql_fetch_row(mysql_query($sqlr,$linkbd));
 					$_POST[nradicado]=$row[1];
 					$_POST[fecharad]=date("d-m-Y",strtotime($row[2]));

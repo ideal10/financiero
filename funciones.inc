@@ -2424,21 +2424,17 @@ function buscaparanom($parametro)
 //**** busca responsable
 function buscaresponsable($cuenta)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$linkbd=conectar_v7();
 	$co=0;
 	$sqlr="SELECT t.*, pt.* FROM terceros t, planestructura_terceros pt WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pt.cedulanit='".$cuenta."'";
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res))
+	$res=mysqli_query($linkbd,$sqlr);
+	while($r=mysqli_fetch_row($res))
 	{
-	  	if ($r[16]=='1'){$ntercero=$r[5];}
-   		else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
-	 	$valor=$r[12];
-	 	$valor2=$ntercero;
-	 	$co+=1;
+		if ($r[16]=='1'){$ntercero=$r[5];}
+		else {$ntercero=$r[3].' '.$r[4].' '.$r[1].' '.$r[2];}
+		$valor=$r[12];
+		$valor2=$ntercero;
+		$co+=1;
 	}
 	if ($co>0){$nombre=$valor2;}
 	else {$nombre="";}
@@ -4196,6 +4192,7 @@ function paginasnuevas($modulo)
 		case "adm":		$pagina="mypop=window.open('../spid.php?pagina=adm-principal.php','','');mypop.focus();";break;
 		case "presu":	$pagina="mypop=window.open('../spid.php?pagina=presu-principal.php','','');mypop.focus();";break;
 		case "contra":	$pagina="mypop=window.open('../spid.php?pagina=contra-principal.php','','');mypop.focus();";break;
+		case "serv":	$pagina="mypop=window.open('../spid.php?pagina=serv-principal.php','','');mypop.focus();";break;
 	}
 	return $pagina;
 }
@@ -4795,5 +4792,58 @@ function nombrefuncionario($codigo)
 			}
 		}
 		return $firmas;
+	}
+	class zipplan
+	{
+		public static function zipcrear($ruta,$nombre,$archivos,$tipo)
+		{
+			$rutadestino="informacion/documentosradicados/$tipo/$nombre";
+			$rutadestinozip="informacion/documentosradicados/$tipo/$nombre.zip";
+			mkdir($rutadestino, 0777);
+			$yconta=count($archivos);
+			for($y=0;$y<$yconta;$y++)
+			{
+				$nomarch=$ruta.$archivos[$y];
+				$nuevoarch=$rutadestino.'/'.$archivos[$y];
+				copy($nomarch, $nuevoarch);
+			}
+			$zip = new ZipArchive();
+			$zip->open($rutadestinozip, ZipArchive::CREATE);
+			for($y=0;$y<$yconta;$y++)
+			{
+				$nuevoarch=$rutadestino.'/'.$archivos[$y];
+				$zip->addFile($nuevoarch);
+			}
+			$zip->close();
+		}
+		public static function zipcrear2($ruta,$nombre,$archivos,$tipo)
+		{
+			$rutadestino="informacion/documentosradicados/responsables/$tipo/$nombre";
+			$rutadestinozip="informacion/documentosradicados/responsables/$tipo/$nombre.zip";
+			mkdir($rutadestino, 0777);
+			$yconta=count($archivos);
+			for($y=0;$y<$yconta;$y++)
+			{
+				$nomarch=$ruta.$archivos[$y];
+				$nuevoarch=$rutadestino.'/'.$archivos[$y];
+				copy($nomarch, $nuevoarch);
+			}
+			$zip = new ZipArchive();
+			$zip->open($rutadestinozip, ZipArchive::CREATE);
+			for($y=0;$y<$yconta;$y++)
+			{
+				$nuevoarch=$rutadestino.'/'.$archivos[$y];
+				$zip->addFile($nuevoarch);
+			}
+			$zip->close();
+		}
+		public static function zipdesc($nombre,$tipo)
+		{
+			$nomarchivo="C:/xampp/htdocs/financiero";
+			$zip = new ZipArchive();
+			$zip->open('', ZipArchive::CREATE);
+			$zip->extractTo($_SERVER['DOCUMENT_ROOT']);
+			$zip->close();
+		}
 	}
 ?>

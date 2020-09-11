@@ -673,7 +673,7 @@ function sinpuntitos(_val1,_val2)
 	}
 	 
  }
- function detallesdocradi(id, radicado)
+ function detallesdocradi(id, radicado, tipor)
  {
 	if($('#detalle'+id).css('display')=='none')
 	{
@@ -686,7 +686,7 @@ function sinpuntitos(_val1,_val2)
 		$('#img'+id).attr('src','imagenes/plus.gif');
 	}
 	var toLoad= 'plan-acdetallesdocradi.php';
-	$.post(toLoad,{radicado:radicado},function (data){
+	$.post(toLoad,{radicado:radicado,tipor:tipor},function (data){
 		$('#detalle'+id).html(data.detalle);
 		return false;
 	},'json');
