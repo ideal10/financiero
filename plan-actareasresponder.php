@@ -348,7 +348,7 @@
 								$res2=mysqli_query($linkbd,$sqlr2);
 								$row2 = mysqli_fetch_row($res2);
 								$trtipo=$row2[0];
-								$sqlr2="SELECT usuarioasig,usuariocon,fechasig,consulta FROM planacresponsables WHERE codigo='".$_POST['oculres']."'";
+								$sqlr2="SELECT usuarioasig,usuariocon,fechasig,consulta,proceso FROM planacresponsables WHERE codigo='".$_POST['oculres']."'";
 								$res2=mysqli_query($linkbd,$sqlr2);
 								$row2 = mysqli_fetch_row($res2);
 								$trasig=buscaresponsable($row2[0]);
@@ -390,6 +390,7 @@
 								$_POST['ncelular']=$row[13];
 								$_POST['asigpor']=$trasig;
 								$_POST['fecasig']=$row2[2];
+								$_POST['vactividad']=$row2[4];
 								$_POST['nresponsable1']=$trcont;
 								if($row2[3]!=''){$_POST['nsolicitud']=$row2[3];}
 								else {$_POST['nsolicitud']='Responder Radicación';}
@@ -420,6 +421,10 @@
 								<tr>
 									<td class="tamano01" >:&middot; Descripci&oacute;n:</td>
 									<td colspan="5"><input type="text" id="raddescri" name="raddescri"  style="width:100%;text-transform:uppercase;" value="<?php echo @ $_POST['raddescri']?>" class="tamano02" readonly/></td>
+								</tr>
+								<tr>
+									<td class="tamano01" >:&middot;Actividad:</td>
+									<td colspan="5"><input type="text" id="vactividad" name="vactividad"  style="width:100%;text-transform:uppercase;" value="<?php echo @ $_POST['vactividad']?>" class="tamano02" readonly/></td>
 								</tr>
 								<tr>
 									<td class="tamano01" style="width:3cm">:&middot; Respuesta:</td>
