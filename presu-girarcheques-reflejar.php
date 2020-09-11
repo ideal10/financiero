@@ -311,6 +311,7 @@ switch($_POST[tabgroup1]){
 		$_POST[totaldes]=number_format($_POST[retenciones],2);
 		$_POST[valorpagar]=$_POST[valororden]-$_POST[retenciones];
 		$_POST[bop]="";
+		$_POST[medio_pago] = $row[19];
 	}
 	else{
 		$_POST[cdp]="";
@@ -382,6 +383,7 @@ switch($_POST[tabgroup1]){
                     	<td class="saludo1">Concepto:</td>
                         <td colspan="5">
                         	<input name="concepto" type="text" value="<?php echo $_POST[concepto]?>" style="width:100%;" readonly>
+							<input name="medio_pago" type="text" value="<?php echo $_POST[medio_pago]?>" style="width:100%;" readonly>
                        	</td>
                   	</tr>           
       				<?php 
@@ -644,89 +646,47 @@ switch($_POST[tabgroup1]){
 	  	//*****hacer la afectacion presupuestal
 		$ideg=$_POST[egreso];
 
-		if($opcion=="2"){
-
-	    $elimina="delete from pptoretencionpago where idrecibo=$ideg";
-		mysql_query($elimina,$linkbd);
-		$reten=str_replace(".00","",$_POST[totaldes]);
-		$reten=str_replace(",","",$reten);
-	 	mysql_query($sqlr,$linkbd);
-				
-		for($x=0;$x<count($_POST[ddescuentos]);$x++)
-		{																		 			 
-			$valorp=$valorp-round($_POST[valororden]*$_POST[dporcentajes][$x]/1000,2);
-  	 		
-			$sqlr="select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='".$_POST[ddescuentos][$x]."'";
-			$resdes=mysql_query($sqlr);	
-			$valordes=0;
-			while($rowdes=mysql_fetch_assoc($resdes))
-			{							  
-				
-       			if($_POST[iva]>0 && $rowdes['tercero']==1)
-				{
-					$valordes=round($_POST[ddesvalores][$x]*($rowdes['porcentaje']/100),0);
-				
-				}
-				else
-				{
-					$valordes=round(($_POST[ddesvalores][$x])*($rowdes['porcentaje']/100),0);
-		
-				}
-	   			if($rowdes['cuentapres']!="")
-				{
-					$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."',$ideg,$valordes,'$_POST[vigencia]','egreso')";
-					mysql_query($sql,$linkbd); 	
-				}
-			}							  
-		}
-		}
-		
-		if($_POST[estado]=='S'){$estadof=1;}
-		if($_POST[estado]=='N'){$estadof=0;}
-		if(($_POST[estado]=='R')){$estadof=1;$tm='401';$estadoff=2;}
-		if($_POST[estado]=='C'){$estadof=4;}
-				
-		// echo $sqlr."<br>";				  		
-		$sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";		  
-		$resp2 = mysql_query($sqlr,$linkbd);
-		while($row2=mysql_fetch_row($resp2))
+		if($opcion=="2")
 		{
-	  		$vi=$row2[4];
-			if($vi>0)
+			$elimina="delete from pptoretencionpago where idrecibo=$ideg";
+			mysql_query($elimina,$linkbd);
+			$reten=str_replace(".00","",$_POST[totaldes]);
+			$reten=str_replace(",","",$reten);
+			mysql_query($sqlr,$linkbd);
+			
+			if($_POST[medio_pago]!='2')
 			{
-				$sqlr="delete from pptocomprobante_det where numerotipo='$_POST[orden]' and tipo_comp=8 and valdebito=0 and cuenta='".$row2[2]."' and tipomovimiento='201' and doc_receptor=$ideg";
-				// echo $sqlr."<br>";
-				mysql_query($sqlr,$linkbd);	
-				$sqlr="delete from pptocomprobante_det where numerotipo='$_POST[orden]' and tipo_comp=8 and valdebito=0 and tipomovimiento='201' and doc_receptor=0";
-				// echo $sqlr."<br>";
-				mysql_query($sqlr,$linkbd);	
-				$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$row2[2]."','".$_POST[tercero]."','EGRESO ',".$vi.",0,$estadof,'$_POST[vigenciaop]',11,'$ideg','201','','','$fechaf')";
-	 	  		mysql_query($sqlr,$linkbd); 
-				// echo $sqlr."<br>";
-				$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$row2[2]."','".$_POST[tercero]."','EGRESO',0,".$vi.",$estadof,'$_POST[vigenciaop]',8,'$_POST[orden]','201','','$ideg','$fechaf')";
-	 	  		mysql_query($sqlr,$linkbd); 
-				// echo $sqlr."<br>";
+				for($x=0;$x<count($_POST[ddescuentos]);$x++)
+				{												 			 
+					$valorp=$valorp-round($_POST[valororden]*$_POST[dporcentajes][$x]/1000,2);
+					
+					$sqlr="select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='".$_POST[ddescuentos][$x]."'";
+					$resdes=mysql_query($sqlr);	
+					$valordes=0;
+					while($rowdes=mysql_fetch_assoc($resdes))
+					{							  
+						
+						if($_POST[iva]>0 && $rowdes['tercero']==1)
+						{
+							$valordes=round($_POST[ddesvalores][$x]*($rowdes['porcentaje']/100),0);
+						
+						}
+						else
+						{
+							$valordes=round(($_POST[ddesvalores][$x])*($rowdes['porcentaje']/100),0);
 				
-				if($_POST[estado]=='R'){
-					$sqlr="select valor from tesoegresos_det_r where id_egreso=$consec and vigencia=$_POST[vigenciaop] and cuenta='".$row2[2]."'";
-					$res=mysql_query($sqlr,$linkbd);
-					$valor=mysql_fetch_row($res);
-					// echo $sqlr;
-					$sqlr="delete from pptocomprobante_det where numerotipo='$_POST[orden]' and tipo_comp=7 and valcredito=0 and cuenta='".$row2[2]."' and doc_receptor='$ideg' and tipomovimiento=$tm and valcredito='".$vi."'";
-					mysql_query($sqlr,$linkbd);
-														
-					
-					$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia, tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$row2[2]."','$_POST[tercero]',EGRESO,0,".$valor[0].",$estadoff,'$_POST[vigenciaop]',11,'$ideg',$tm,'','','$_POST[fecha]')";
-					// echo $sqlr."<br>";
-					mysql_query($sqlr,$linkbd); 
-					
-					$sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia, tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$row2[2]."','$_POST[tercero]',EGRESO,".$valor[0].",0,$estadoff,'$_POST[vigenciaop]',8,'$_POST[orden]',$tm,'','$ideg','$_POST[fecha]')";
-					// echo $sqlr."<br>";
-					mysql_query($sqlr,$linkbd);
+						}
+						if($rowdes['cuentapres']!="")
+						{
+							$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."',$ideg,$valordes,'$_POST[vigencia]','egreso')";
+							mysql_query($sql,$linkbd); 	
+						}
+					}							  
 				}
 			}
-					//echo "<br>$sqlr";
+			
 		}
+		
 		echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";		
 	}//************ FIN DE IF OCULTO************
 ?>	

@@ -188,11 +188,11 @@
 					$opcion=$arreglo[0];
 					if($opcion == "2")
 					{
-						$sqlr = "SELECT TE.id_egreso, TE.id_orden, TE.concepto, TE.vigencia FROM tesoegresos TE WHERE TE.estado = 'S' $queryDate ORDER BY TE.id_egreso DESC";
+						$sqlr = "SELECT TE.id_egreso, TE.id_orden, TE.concepto, TE.vigencia FROM tesoegresos TE, tesoordenpago TEO WHERE TE.estado = 'S' AND TE.id_orden=TEO.id_orden AND TEO.medio_pago!='2' $queryDate ORDER BY TE.id_egreso DESC";
 					}
 					else
 					{
-						$sqlr = "SELECT TE.id_orden, TE.estado, TE.conceptorden, TE.vigencia FROM tesoordenpago TE WHERE TE.estado != 'N' $queryDate ORDER BY TE.id_orden DESC";
+						$sqlr = "SELECT TE.id_orden, TE.estado, TE.conceptorden, TE.vigencia FROM tesoordenpago TE WHERE TE.estado != 'N' AND  TE.medio_pago != '2' $queryDate ORDER BY TE.id_orden DESC";
 					}
                     //echo $sqlr;
 					$resp=mysql_query($sqlr,$linkbd);
