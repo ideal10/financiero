@@ -121,6 +121,7 @@
 		<script language="javascript">
 			var infecha= new Array();
 			var idtarea= new Array();
+			var tiptarea= new Array();
 			var pagtarea= new Array();
 			var inhorain= new Array();
 			var inevento= new Array();
@@ -173,13 +174,14 @@
 							<td><a href="<?php echo @$_SESSION['linkmod'][7];?>" ><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
 						</tr>
 						<tr>
-						<td><a href="<?php echo @$_SESSION['linkmod'][4];?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
+							<td><a href="<?php echo @$_SESSION['linkmod'][4];?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
+							<td><a href="<?php echo @$_SESSION['linkmod'][6];?>" ><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
 							<td><a href="<?php echo @$_SESSION['linkmod'][5];?>" ><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
 						</tr>
 						<tr>
-							<td><a href="<?php echo @$_SESSION['linkmod'][6];?>" ><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][10];?>" title="Archivo"><img src="imagenes/mantenimiento.png"  onMouseOut="src='imagenes/mantenimiento.png'" onMouseOver="src='imagenes/mantenimiento2.png'"></a></td>
+							
+							<td><a href="<?php echo @$_SESSION['linkmod'][10];?>" title="Archivo"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
+							<td><a href="<?php echo @$_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
 							<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
 						</tr>
 					</table>
@@ -213,19 +215,17 @@
 				</td>
 			</tr>
 			<?php //***Tareas***
-				$sqlr="SELECT res.fechasig,res.codigo,res.codradicacion,rad.descripcionr,rad.numeror FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=codigobarras AND res.estado='A' AND res.usuariocon = '".$_SESSION['cedulausu']."' ORDER BY res.codigo ASC";
+				//$sqlr="SELECT res.fechasig,res.codigo,res.codradicacion,rad.descripcionr,rad.numeror,rad.tipot FROM planacresponsables res, planacradicacion rad WHERE res.codradicacion=rad.codigobarras AND res.estado='AN' AND res.usuariocon = '".$_SESSION['cedulausu']."' ORDER BY res.codigo ASC";
+				$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
 				$res=mysqli_query($linkbd,$sqlr);
 				while ($rowEmp = mysqli_fetch_row($res))
 				{
 					$fechamen=$rowEmp[0];
 					$rescod=$rowEmp[1]-1;
 					$idtarea=$rowEmp[1];
-					$idpag=$rowEmp[4];
-					$sqlr2="SELECT respuesta FROM planacresponsables WHERE codradicacion='$rowEmp[2]' AND codigo='$rescod'";
-					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
-					if (($row2[0]!="") && ($row2[0]!=NULL) && ($rescod!=0)){$desevento=$row2[0];}
-					else {$desevento=$rowEmp[3];}
+					$idpag=$rowEmp[2];
+					$tipotarea=$rowEmp[4];
+					$desevento=$rowEmp[3];
 					echo"
 					<script>
 					{
@@ -233,6 +233,7 @@
 						indescripc[contarmen]='$desevento';
 						idtarea[contarmen]='$idtarea';
 						pagtarea[contarmen]='$idpag';
+						tiptarea[contarmen]='$tipotarea';
 						contarmen++;
 					}
 					</script>";
@@ -297,7 +298,7 @@
 										<script>
 											for(var xx=0;xx<contarmen;xx++)
 											{
-												document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,30)+'...(ver mas)</label></a></div><br>');
+												document.write('<div class="mmensajes"><a class="letmar" id="letmar" href="#" onClick="mypop=window.open(\'plan-actareasresponder.php?idradicado='+pagtarea[xx]+'&idresponsable='+idtarea[xx]+'&tipoe=AN&tiporad='+tiptarea[xx]+'\',\'\',\'\');mypop.focus();" onMouseOver="document.getElementById(\'cmarquesina\').stop()" onMouseOut="document.getElementById(\'cmarquesina\').start()"><label>:&middot </label>'+infecha[xx]+'<label> &middot:</label><br><label style="font-size:12px; font-weight: normal;" >&nbsp;&nbsp;&nbsp;'+indescripc[xx].substring(0,30)+'...(ver mas)</label></a></div><br>');
 											}
 										</script>
 									</marquee>
