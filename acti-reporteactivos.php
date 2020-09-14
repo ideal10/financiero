@@ -1,4 +1,5 @@
 <?php
+	ini_set('max_execution_time',3600);
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
