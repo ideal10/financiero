@@ -291,7 +291,7 @@
 							<td>
 								<div class="cmarquesina" >
 									<img src="imagenes\tareas.png">
-									<a href="#" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: Tareas Spid ::: </a>
+									<a href="plan-actareasbusca.php" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: Tareas Spid ::: </a>
 									<label class="etiq1">(<script>document.write(contarmen);</script>)</label><br>
 									<marquee  id="cmarquesina"  direction="up" scrollamount="2" scrolldelay="100" height="60">
 										<script>
