@@ -214,12 +214,12 @@
 					<td class='titulos' colspan='9'>:: Lista de Tareas Asignadas</td>
 					<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+								<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+								<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+								<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+								<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 				</tr>
