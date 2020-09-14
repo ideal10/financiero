@@ -255,7 +255,7 @@
 							$paginar="onClick='location.href=\"plan-actareasresponder.php?idradicado=$row[1]&idresponsable=$row[0]&tipoe=$row[6]&tiporad=$row[10]\"'";
 							$paginav="onClick='location.href=\"plan-actareasmirar.php?idradicado=$row[1]&idresponsable=$row[0]\"'";
 							$paginam="onClick='location.href=\"plan-actareasmodificar.php?idradicado=$row[1]&idresponsable=$row[0]\"'";
-						}
+						};
 						switch($row[20])
 						{
 							case "AC":	
@@ -264,7 +264,7 @@
 											$imgcon="<img src='imagenes/confirm3.png' style='height:20px;' title='Concluida'>";
 											$fecha01=explode('-',date('d-m-Y',strtotime($row[3])));
 											$fecha01g=gregoriantojd($fecha01[1],$fecha01[0],$fecha01[2]);
-											$fecha02=explode('-',date('d-m-Y',strtotime($row[16])));
+											$fecha02=explode('-',date('d-m-Y',strtotime($row[17])));
 											$fecha02g=gregoriantojd($fecha02[1],$fecha02[0],$fecha02[2]);
 											if($fecha02g<=$fecha01g)
 											{$imgtar="<img src='imagenes/sema_rojoON.jpg' style='height:20px;' title='Vencida'/>";}
