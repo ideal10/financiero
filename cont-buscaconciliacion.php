@@ -131,28 +131,35 @@
 							//echo $sqlr1."<br>";
 							$resp1=mysql_query($sqlr1,$linkbd);
 							$row1 =mysql_fetch_row($resp1);
-							$val=$row1[1];
+							$val=round($row1[1],2);
 							$dif=$val-$row1[2];
+							$dif=round($dif,2);
 							$dif=abs($dif);
+							
+							if($dif<=1)
+							{
+								$dif=0;
+							}
+							
 							$sqlrbook="select  comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$row[1]' and  comprobante_cab.fecha between '' and '$ffecha' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo and  comprobante_cab.estado='1' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det,comprobante_cab.fecha";
 							$resbook=mysql_query($sqlrbook,$linkbd);
 							$saldoperant=0;	
 							while ($rowbook =mysql_fetch_row($resbook)){$saldoperant=$rowbook[1];}
 							$saldoperant=round($saldoperant,2);
 							
-							if($dif==0 && $val!=0){
+							if($dif<1 && $val!=0){
 								$sem1="src='imagenes/sema_verdeON.jpg' title='Conciliado'";
 								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
 								$sem3="src='imagenes/sema_rojoOFF.jpg' title='Sin Conciliar'";
 								$estado="Conciliado";
 							}
-							if($dif>0){
+							if($dif>1){
 								$sem1="src='imagenes/sema_verdeOFF.jpg' title='Conciliado'";
 								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
 								$sem3="src='imagenes/sema_rojoON.jpg' title='Sin Conciliar'";
 								$estado="Sin Conciliar";
 							}
-							if(($dif>0) and ($dif<10000) ){
+							if(($dif>1) and ($dif<10000) ){
 								$sem1="src='imagenes/sema_verdeOFF.jpg' title='Conciliado'";
 								$sem2="src='imagenes/sema_amarilloON.jpg' title='En Conciliacion'";
 								$sem3="src='imagenes/sema_rojoOFF.jpg' title='Sin Conciliar'";
@@ -165,7 +172,7 @@
 								$estado="Por Conciliar";
 								$row1[2]=0;
 							}
-							if($dif==0 && $val==0 && $row1[2]==0 && $saldoperant==0){
+							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0){
 								$sem1="src='imagenes/sema_verdeON.jpg' title='Conciliado'";
 								$sem2="src='imagenes/sema_amarilloOFF.jpg' title='En Conciliacion'";
 								$sem3="src='imagenes/sema_rojoOFF.jpg' title='Sin Conciliar'";
