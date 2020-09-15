@@ -226,17 +226,17 @@
 					switch ($_POST[proceso])
 					{
 						case '':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'LN':
 						case 'LS':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND (TB1.estado='LS' OR TB1.estado='LN') $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'AC':
 						case 'AN':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado='$_POST[proceso]' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado='$_POST[proceso]' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'AV':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='0' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond2 $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond2 $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
 						case 'DL': 
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='0' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 					}
 					if ($_POST[oculto]=="3" || $_POST[oculto]=="10")
 					{

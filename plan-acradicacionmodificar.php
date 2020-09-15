@@ -1,5 +1,5 @@
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require 'comun.inc';
 	require 'funciones.inc';
@@ -250,12 +250,12 @@
 		</div>
 		<form name="form2" id="form2" method="post" enctype="multipart/form-data">
 			<?php
-			if (@ $_POST['oculto']=="")
+				if (@ $_POST['oculto']=="")
 				{
 					$_POST['oculid']=$_GET['id'];
 					$_POST['ban01']=0;
 					$_POST['banmlg']=0;
-					$sqlr="SELECT * FROM planacradicacion WHERE numeror = '".$_POST['oculid']."'";
+					$sqlr="SELECT * FROM planacradicacion WHERE numeror = '".$_POST['oculid']."' AND tipot='RA'";
 					$row = mysql_fetch_row(mysql_query($sqlr,$linkbd));
 					$_POST['nradicado']=$row[1];
 					$_POST['codbarras']=$row[1];
@@ -336,16 +336,17 @@
 						else{$_POST['estfun'][]="S";}
 						$_POST['horres']=$_POST['horres']." ".$rowre[0];
 					}
-					$ruta="informacion/documentosradicados/".$_POST['nradicado'];
-					$nomarccomp=$_POST['codbarras'].".zip";
-					copy(($ruta.".zip"),($nomarccomp));
-					$zip = new ZipArchive;
-					if ($zip->open($nomarccomp) === TRUE) 
+					$ruta="informacion/documentosradicados/temp/RA/".$_POST['nradicado'];
+					if(!file_exists($ruta))
+					{mkdir ($ruta);}
+					$rutaorigen="informacion/documentosradicados/RA/".$_POST['nradicado'];
+					$yconta=count($_POST['nomarchivo']);
+					for($y=0;$y<$yconta;$y++)
 					{
-						$zip->extractTo(getcwd()."/");
-						$zip->close();
-					} 	
-					unlink($nomarccomp);
+						$nomarch=$rutaorigen.$_POST['nomarchivo'][$y];
+						$nuevoarch=$ruta.'/'.$_POST['nomarchivo'][$y];
+						copy($nomarch, $nuevoarch);
+					}
 					$_POST['rutaad']=$ruta."/";
 					$_POST['modestado']="";
 					$_POST['tabgroup1']=1;
@@ -739,10 +740,10 @@
 				//modificar la informacion de la Radicación**************************
 				if (@ $_POST['oculto'] == "1")
 				{
-					$nomdirarchivo="informacion/documentosradicados/".$_POST['codbarras'].".zip";
+					/*$nomdirarchivo="informacion/documentosradicados/".$_POST['codbarras'].".zip";
 					comprimir($_POST['rutaad'],($_POST['codbarras'].".zip"));
 					copy(($_POST['codbarras'].".zip"),($nomdirarchivo));
-					if (file_exists($nomdirarchivo))
+					if (file_exists($nomdirarchivo))*/
 					{
 						$vallecesc="LN";
 						$xconta=count($_POST['docres']);
@@ -787,10 +788,10 @@
 						$_POST['oculto']="0";
 						echo"<script>despliegamodalm('visible','1','Se Modifico con Exito La Radicaci\xf3n');</script>";
 					}
-					else
+					/*else
 					{
 						echo"<script>despliegamodalm('visible','2','No Se pudo guardar los archivos, favor intentar guardar de nuevo');</script>";
-					}
+					}*/
 				}
 			?>
 			<script>document.getElementById('contadjuntos').value="<?php echo count($_POST['nomarchivo']);?>";</script>
