@@ -247,13 +247,13 @@
 						if($row[10]=='1')
 						{
 							$paginar="onClick='location.href=\"plan-tareasresponder.php?idradicado=$row[1]&idresponsable=$row[0]&tipoe=$row[6]&tiporad=$row[10]\"'";
-							$paginav="onClick='location.href=\"plan-tareasremirar.php?idradicado=$row[1]&idresponsable=$row[0]\"'";
+							$paginav="onClick='location.href=\"plan-tareasremirar.php?idradicado=$row[1]&idresponsable=$row[0]&tipoe=$row[6]&tiporad=$row[10]\"'";
 							$paginam="onClick='location.href=\"plan-tareasremodificar.php?idradicado=$row[1]&idresponsable=$row[0]\"'";
 						}
 						else
 						{
 							$paginar="onClick='location.href=\"plan-actareasresponder.php?idradicado=$row[1]&idresponsable=$row[0]&tipoe=$row[6]&tiporad=$row[10]\"'";
-							$paginav="onClick='location.href=\"plan-actareasmirar.php?idradicado=$row[1]&idresponsable=$row[0]\"'";
+							$paginav="onClick='location.href=\"plan-actareasmirar.php?idradicado=$row[1]&idresponsable=$row[0]&tipoe=$row[6]&tiporad=$row[10]\"'";
 							$paginam="onClick='location.href=\"plan-actareasmodificar.php?idradicado=$row[1]&idresponsable=$row[0]\"'";
 						};
 						switch($row[20])
