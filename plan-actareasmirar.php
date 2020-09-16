@@ -76,7 +76,6 @@
 					$_POST['esttra']=$row[1];
 					$_POST['estrad']=$row[2];
 					$rutara='informacion/documentosradicados/'.$_POST['oculrad'];
-					
 					$fechalec=date("Y-m-d");
 					$sqllec="UPDATE planacresponsables SET estado='LS', fechares='$fechalec' WHERE estado='LN' AND codigo='".$_POST['oculres']."'";
 					$reslec=mysqli_query($linkbd,$sqllec);
