@@ -816,7 +816,7 @@
 			<input type="hidden" name="estrad" id="estrad" value="<?php echo @ $_POST['estrad']?>">
 			<?php
 				//archivos
-				if (is_uploaded_file($_FILES['plantillaad']['tmp_name']))
+				if (is_uploaded_file(@ $_FILES['plantillaad']['tmp_name']))
 				{
 					echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
 					copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'].$_FILES['plantillaad']['name']);
@@ -826,7 +826,7 @@
 				{
 					//Guardar Usuarios*********************************************************************************
 					$fecharado=date("Y-m-d");
-					$xconta=count($_POST['docres']);
+					$xconta=count(@ $_POST['docres']);
 					$horain=date('H:i:s');
 					for($x=0;$x<$xconta;$x++)
 					{	
@@ -865,7 +865,7 @@
 					$_POST['oculto']=="0";
 					if(@ $_POST['estrad']==0)
 					{
-						$sqlr="UPDATE planacradicacion SET estado2='2' WHERE numeror='".$_POST['oculid']."'";
+						$sqlr="UPDATE planacradicacion SET estado2='2' WHERE numeror='".$_POST['oculid']."' AND tipot='".$_POST['tiprad']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>despliegamodalm('visible','1','Se Contesto con Exito La Solicitud');</script>";
@@ -884,47 +884,47 @@
 						else{$vallecesc="AR";}
 						$conhis=selconsecutivohres($_POST['oculid']);
 						$numid=selconsecutivo('planacresponsables','codigo');
-						$sqlr = "INSERT INTO planacresponsables (codigo,codradicacion,fechasig,fechares,usuarioasig,usuariocon, estado,archivos,respuesta,codcargo,tipot,consulta,idhistory,horasig,horresp,proceso) VALUES ('$numid','$_POST[oculid]','$fecharado','', '$_SESSION[cedulausu]','".$_POST[docres][$x]."','$vallecesc','','','".$_POST[recargo][$x]."','0','$contex','$conhis','$horain','','')";
+						$sqlr = "INSERT INTO planacresponsables (codigo,codradicacion,fechasig,fechares,usuarioasig,usuariocon, estado,archivos,respuesta,codcargo,tipot,consulta,idhistory,horasig,horresp,proceso) VALUES ('$numid','".$_POST['oculid']."','$fecharado','', '".$_SESSION['cedulausu']."','".$_POST['docres'][$x]."','$vallecesc','','','".$_POST['recargo'][$x]."','".$_POST['tiprad']."','$contex', '$conhis', '$horain','','')";
 						mysqli_query($linkbd,$sqlr);
 					}
 					$fechares=date("Y-m-d");
-					$conhis=selconsecutivohres($_POST[oculid]);
-					$sqlr="UPDATE planacresponsables SET estado='AC', fechares='$fechares', respuesta='$contex', idhistory='$conhis', horresp='$horain' WHERE codigo='$_POST[oculres]'";
+					$conhis=selconsecutivohres($_POST['oculid']);
+					$sqlr="UPDATE planacresponsables SET estado='AC', fechares='$fechares', respuesta='$contex', idhistory='$conhis', horresp='$horain' WHERE codigo='".$_POST['oculres']."'";
 					$res=(mysqli_query($linkbd,$sqlr));
 					
-					$sqlr="UPDATE planacradicacion SET archivos='$numid', narchivosad='$_POST[mararcori2]' WHERE numeror='$_POST[oculid]'"; 
+					$sqlr="UPDATE planacradicacion SET archivos='$numid', narchivosad='".$_POST['mararcori2']."' WHERE numeror='".$_POST['oculid']."' AND tipot='".$_POST['tiprad']."'"; 
 					$res=(mysqli_query($linkbd,$sqlr));
-					$_POST[oculto]=="0";	
-					if($_POST[estrad]==0)
+					$_POST['oculto']=="0";
+					if(@ $_POST['estrad']==0)
 					{
-						$sqlr="UPDATE planacradicacion SET estado2='2' WHERE numeror='$_POST[oculid]'";
+						$sqlr="UPDATE planacradicacion SET estado2='2' WHERE numeror='".$_POST['oculid']."' AND tipot='".$_POST['tiprad']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>despliegamodalm('visible','1','Se Redirigi\xf3 con Exito La Solicitud');</script>";
 				}
 				//Consultar********************************************************************************
- 				if($_POST[oculto]=="3")
+ 				if(@ $_POST['oculto']=="3")
 				{
 					$fecharado=date("Y-m-d");
 					$horain=date('H:i:s');
-					$xconta=count($_POST[docres]);
+					$xconta=count(@ $_POST['docres']);
 					$contex=preg_replace("/\n/","&lt;br/&gt;",$_POST["textresp"]);
 					for($x=0;$x<$xconta;$x++)
 					{	
-						if($_POST[lecesc][$x]=="LN"){$vallecesc="LN";}
+						if($_POST['lecesc'][$x]=="LN"){$vallecesc="LN";}
 						else{$vallecesc="CN";}
-						$conhis=selconsecutivohres($_POST[oculid]);
+						$conhis=selconsecutivohres($_POST['oculid']);
 						$numid=selconsecutivo('planacresponsables','codigo');
-						$sqlr = "INSERT INTO planacresponsables (codigo,codradicacion,fechasig,fechares,usuarioasig,usuariocon, estado,archivos,respuesta,codcargo,tipot,consulta,idhistory,horasig,horresp) VALUES ('$numid','$_POST[oculid]','$fecharado','','$_SESSION[cedulausu]','".$_POST[docres][$x]."','$vallecesc','','','".$_POST[recargo][$x]."','0','$contex','$conhis','$horain','')";
+						$sqlr = "INSERT INTO planacresponsables (codigo,codradicacion,fechasig,fechares,usuarioasig,usuariocon, estado,archivos,respuesta,codcargo,tipot,consulta,idhistory,horasig,horresp) VALUES ('$numid','".$_POST['oculid']."','$fecharado','','".$_SESSION['cedulausu']."','".$_POST['docres'][$x]."','$vallecesc','','','".$_POST['recargo'][$x]."','".$_POST['tiprad']."','$contex','$conhis','$horain','')";
 						mysqli_query($linkbd,$sqlr);
 					}
-					$conhis=selconsecutivohres($_POST[oculid]);
-					$sqlr="UPDATE planacresponsables SET respuesta='Realizo Consulta', idhistory='$conhis', horresp='$horain' WHERE codigo='$_POST[oculres]'";
+					$conhis=selconsecutivohres($_POST['oculid']);
+					$sqlr="UPDATE planacresponsables SET respuesta='Realizo Consulta', idhistory='$conhis', horresp='$horain' WHERE codigo='".$_POST['oculres']."'";
 					$res=(mysqli_query($linkbd,$sqlr));
-					$_POST[oculto]=="0";
-					if($_POST[estrad]==0)
+					$_POST['oculto']=="0";
+					if(@ $_POST['estrad']==0)
 					{
-						$sqlr="UPDATE planacradicacion SET estado2='2' WHERE numeror='$_POST[oculid]'";
+						$sqlr="UPDATE planacradicacion SET estado2='2' WHERE numeror='".$_POST['oculid']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>despliegamodalm('visible','1','Se envi\xf3 la Consulta con Exito');</script>";
