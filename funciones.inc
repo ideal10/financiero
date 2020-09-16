@@ -4057,21 +4057,17 @@ function selconsecutivodomi($campo,$domi)
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
 	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio='$domi'";
-    $resp = mysql_query($sqlr,$conexion);
-    while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
+	$resp = mysql_query($sqlr,$conexion);
+	while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
 	$mx=$mx+1;
 	return $mx;
 }
 function selconsecutivohres($campo)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$linkbd=conectar_v7();
 	$sqlr="SELECT MAX(CONVERT(idhistory, SIGNED INTEGER)) FROM planacresponsables WHERE codradicacion='$campo'";
-    $resp = mysql_query($sqlr,$conexion);
-    while ($row =mysql_fetch_row($resp)){$mx=$row[0];}
+	$resp = mysqli_query($linkbd,$sqlr);
+	while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
 	$mx=$mx+1;
 	return $mx;
 }
