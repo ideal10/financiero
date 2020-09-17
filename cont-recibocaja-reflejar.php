@@ -857,7 +857,7 @@
 								$rowd==mysql_fetch_row($res);
 								$tasadesc=($rowd[6]/100);
 								$sqlr="select *from tesoliquidapredial_det where idpredial=$_POST[idrecaudo] and estado ='S' and 1=$_POST[tiporec]";
-							}echo $sqlr;
+							}
 							$res=mysql_query($sqlr,$linkbd);
 							//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 							while ($row =mysql_fetch_row($res)) 
@@ -921,7 +921,7 @@
 													}
 												}
 											}break;
-											case '02': //Ingreso Sobretasa Ambiental
+											case '02': //Ingreso Sobretasa Ambiental echo 
 											{
 												$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 												$re=mysql_query($sq,$linkbd);
