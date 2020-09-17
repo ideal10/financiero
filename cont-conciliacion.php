@@ -297,7 +297,7 @@
                     while ($row =mysql_fetch_row($res))
 					{
 					 $_POST[extractofis]=$row[1];
-					 $_POST[difextracto]=$row[3];
+					 $_POST[difextracto]=round($row[3],2);
 					}
                     if($fechaf <= $fechafa and $fechaf2 > $fechafa)
                     {
