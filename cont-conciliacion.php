@@ -131,7 +131,7 @@
 				document.form2.debnc.value=(sumancd); 
 				document.form2.crednc.value=Math.round((sumancc),2);       
 				document.form2.extracto.value=Math.round((saldofinal+sumancc-sumancd));     
-				document.form2.difextracto.value=document.form2.extractofis.value-document.form2.extracto.value;
+				document.form2.difextracto.value=Math.round((document.form2.extractofis.value-document.form2.extracto.value),2);
 			}
 			function pdf()
 			{
