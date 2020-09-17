@@ -966,7 +966,7 @@ session_start();
 					$valordes=0;
 					while($rowdes=mysql_fetch_row($resdes))
 					{
-						if($rowdes[10]!='M')
+						if($rowdes[10]!='D' && $rowdes[10]!='N')
 						{
 							$nomDescuento=$_POST[dndescuentos][$x];
 							$valordes=$_POST[ddesvalores][$x];
