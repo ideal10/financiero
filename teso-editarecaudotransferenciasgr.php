@@ -521,6 +521,72 @@ session_start();
         				</table>
 	    	        </div>
 		        </div>
+                <div class="tab">
+       			<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
+       			<label for="tab-3">Afectacion Presupuestal</label>
+       				<div class="content" style="overflow-x:hidden;"> 
+         				<table class="inicio" style="overflow:scroll">
+         					<tr><td class="titulos" colspan="4">Detalle Comprobantes</td></tr>
+        					<tr>
+                            	<td class="titulos2" style="width:15%">Cuenta</td>
+                                <td class="titulos2">Nombre Cuenta</td>
+                                <td class="titulos2" style="width:15%">Valor</td>
+                                <td class="titulos2" style="width:30%"></td>
+                         	</tr>
+                            <input type="hidden" id="totaldes" name="totaldes" value="<?php echo $_POST[totaldes]?>" readonly>
+							
+      						<?php
+							
+									$totaldes=0;
+									$_POST[dcuenta]=array();
+									$_POST[ncuenta]=array();
+									$_POST[rvalor]=array();
+									$sqlr="select *from pptoingtranpptosgr where idrecibo=$_POST[idcomp] and vigencia='".$_POST[vigencia]."' and cuenta!=''";
+									//echo $sqlr;
+									$resd=mysql_query($sqlr,$linkbd);
+									
+									$iter='saludo1a';
+									$iter2='saludo2';
+									$cr=0;
+									$iter='saludo1a';
+                                    $iter2='saludo2';
+                                    $var2 = 0;
+									while($rowd=mysql_fetch_row($resd))
+									{
+								    	$nresult=buscacuentapres($rowd[1],$rowd[4]);
+										echo "
+										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
+										<input type='hidden' name='ncuenta[]' value='$nresult'/>
+										<input type='hidden' name='rvalor[]' value='".number_format($rowd[3],2)."'/>
+										<tr class=$iter>
+											<td class='icoop'>$rowd[1]</td>
+											<td class='icoop'>$nresult</td>
+											<td class='icoop' style='text-align:right;'>".number_format($rowd[3],2)."</td>
+											<td></td>
+                                        </tr>";
+                                        
+										$var2=$rowd[3];
+										$var2=$var2;
+										$cuentavar2=$cuentavar2+$var2;
+										$_POST[vartot]=number_format($cuentavar2,2,".",",");
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux;
+									 }
+									echo "
+										<input type='hidden' name='vartot' id='vartot' value='$_POST[vartot]'/>
+										<tr >
+											<td ></td>
+											<td style='text-align:left;'>Total:</td>
+											<td class='icoop' style='text-align:right;'>$_POST[vartot]</td>
+										 </tr>";
+								
+							?>
+							<input type='hidden' name='contrete' value="<?php echo $_POST[contrete] ?>" />
+        				</table>
+						
+	   				</div>
+  			 	</div> 
 	        </div> 
             <?php
             //***** busca tercero

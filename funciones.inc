@@ -122,6 +122,11 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$result=mysql_query($queryrecatrans,$linkbd);
 	$row=mysql_fetch_row($result);
 	$totrecatrans=$row[0];
+	/////////////////////// YA!!
+	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$cuenta' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.cuenta";
+	$result=mysql_query($queryrecatrans,$linkbd);
+	$row=mysql_fetch_row($result);
+	$totrecatransgr=$row[0];
 	////////////////////// YA!!
 	$queryretencionE="SELECT SUM(prc.valor) FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$cuenta' AND prc.vigencia=$vigencia AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND trc.fecha between '$fechaf' AND '$fechaf2' AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') GROUP BY prc.cuenta";
 	$result=mysql_query($queryretencionE,$linkbd);
@@ -157,7 +162,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$arreglo=generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
 	$valorRecaudadoEntidadExterna = $arreglo[3]; 
 
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $valorRecaudadoEntidadExterna;
+	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransg+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $valorRecaudadoEntidadExterna;
 	return $total;
 	}
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){

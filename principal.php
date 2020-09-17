@@ -77,7 +77,7 @@
 			//$linkset[$x]="";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($roww=mysqli_fetch_row($res)){ @$_SESSION['linkmod'][$roww[1]].=$roww[2];}
-			//verificación de tipo de caracteres
+			//verificaciï¿½n de tipo de caracteres
 			$sqlr="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
 			$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 			$_SESSION['VERCARPHPINI']=$row[0];
@@ -216,26 +216,29 @@
 			</tr>
 			<?php //***Tareas***
 				$sqlr="SELECT fechasig,codigo,codradicacion,proceso,tipot FROM planacresponsables WHERE estado='AN' AND usuariocon = '".$_SESSION['cedulausu']."' ORDER BY codigo ASC;";
-				$res=mysqli_query($linkbd,$sqlr);
-				while ($rowEmp = mysqli_fetch_row($res))
+				if($res=mysqli_query($linkbd,$sqlr))
 				{
-					$fechamen=$rowEmp[0];
-					$rescod=$rowEmp[1]-1;
-					$idtarea=$rowEmp[1];
-					$idpag=$rowEmp[2];
-					$tipotarea=$rowEmp[4];
-					$desevento=$rowEmp[3];
-					echo"
-					<script>
+					while ($rowEmp = mysqli_fetch_row($res))
 					{
-						infecha[contarmen]= '$fechamen';
-						indescripc[contarmen]='$desevento';
-						idtarea[contarmen]='$idtarea';
-						pagtarea[contarmen]='$idpag';
-						tiptarea[contarmen]='$tipotarea';
-						contarmen++;
+						$fechamen=$rowEmp[0];
+						$rescod=$rowEmp[1]-1;
+						$idtarea=$rowEmp[1];
+						$idpag=$rowEmp[2];
+						$tipotarea=$rowEmp[4];
+						$desevento=$rowEmp[3];
+						echo"
+						<script>
+						{
+							infecha[contarmen]= '$fechamen';
+							indescripc[contarmen]='$desevento';
+							idtarea[contarmen]='$idtarea';
+							pagtarea[contarmen]='$idpag';
+							tiptarea[contarmen]='$tipotarea';
+							contarmen++;
+						}
+						</script>";
 					}
-					</script>";
+
 				}
 				$sqlr="SELECT * FROM agenda WHERE fechaevento>=CURDATE() AND usrecibe='".$_SESSION['cedulausu']."'";
 				$res=mysqli_query($linkbd,$sqlr);

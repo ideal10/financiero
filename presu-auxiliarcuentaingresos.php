@@ -591,6 +591,22 @@
 				$sumaTotal+=$row[4];
 			}
 
+			$queryrecatrans="SELECT titp.id_recaudo,titp.vigencia,titp.fecha,SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$_POST[cuenta]' AND pitp.vigencia=$_POST[valor] AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.idrecibo";
+			//echo $queryrecatrans;
+			$result=mysql_query($queryrecatrans,$linkbd);
+			while($row = mysql_fetch_row($result)){
+				echo "<tr class='zebra1'>";
+				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Recaudo Transferencia' />RECAUDO TRANSFERENCIA SGR</td>";
+				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
+				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
+				echo "<td><input type='hidden' name='tliq[]' id='tliq[]' value='Recaudo transferencia SGR' />$row[0] - RECAUDO TRANSFERENCIA SGR</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$".number_format($row[3],2,',','.')."</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$".number_format(0,2,',','.')."</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$".number_format($row[3],2,',','.')."</td>";
+				echo "</tr>";
+				$sumaTotal+=$row[3];
+			}
+
 
 			$querysuperavit="SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
