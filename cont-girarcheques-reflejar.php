@@ -836,7 +836,7 @@ if($_POST[oculto]=='2')
 						$valneto=$row2[4];
 						$orden=$_POST[orden];
 						if($opcion=="1"){
-							//$valneto-=generaRetenciones($orden,$row2[4]);
+							$valneto-=generaRetenciones($orden,$row2[4]);
 							$valneto = $_POST[valorpagar];
 						}
 						$sq="select fechainicial from conceptoscontables_det where codigo='$rowp[0]' and modulo='3' and cc='$row2[3]' and tipo='P' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
