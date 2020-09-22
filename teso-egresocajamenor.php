@@ -862,7 +862,7 @@ if($_POST[oculto]=='2')
 	 		}
 	 		$consec+=1;
 			//***cabecera comprobante SSF GASTO
-	 		$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,35,'$fechaf','$_POST[detallegreso]',0,$_POST[totalc],$_POST[totalc],0,'1')";
+	 		$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,37,'$fechaf','$_POST[detallegreso]',0,$_POST[totalc],$_POST[totalc],0,'1')";
 			mysql_query($sqlr,$linkbd);
 			//echo "<br>$sqlr ";
 			$_POST[idcomp]=$idcomp;
@@ -875,10 +875,10 @@ if($_POST[oculto]=='2')
 					if($_POST[dcuentas][$x]==$_POST[rubros][$y])  
 					{
 						//CONTABILIZACION
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('35 $consec','$_POST[banco]','".$_POST[tercero]."','".$_POST[cc]."','Egreso caja menor ".$_POST[dncuentas][$x]."','',0,".$_POST[dvalores][$x].",'1','".$vigusu."')";
-					//	echo $sqlr;
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','$_POST[banco]','".$_POST[tercero]."','".$_POST[cc]."','Egreso caja menor ".$_POST[dncuentas][$x]."','',0,".$_POST[dvalores][$x].",'1','".$vigusu."')";
+						echo $sqlr;
 						mysql_query($sqlr,$linkbd);
-						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('35 $consec','$rowCajaMenor[0]','".$_POST[tercero]."','".$_POST[cc]."','Egreso caja menor ".$_POST[dncuentas][$x]."','',".$_POST[dvalores][$x].",0,'1','".$vigusu."')";
+						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','$rowCajaMenor[0]','".$_POST[tercero]."','".$_POST[cc]."','Egreso caja menor ".$_POST[dncuentas][$x]."','',".$_POST[dvalores][$x].",0,'1','".$vigusu."')";
 						mysql_query($sqlr,$linkbd);
 					}
 				}
@@ -886,23 +886,23 @@ if($_POST[oculto]=='2')
 			//**************FIN DE CONTABILIDAD	
 			//**************PPTO AFECTAR LAS CUENTAS PPTALES
 		 	for ($y=0;$y<count($_POST[rubros]);$y++)
-		  {
+		  	{
 				for($x=0;$x<count($_POST[dcuentas]);$x++)
 		 		{
-		  		if($_POST[dcuentas][$x]==$_POST[rubros][$y])
-			  	{
-						if($_POST[tipoegreso]=='reintegro')
-						{
-							$sqlr2="update pptorp_detalle set saldo=saldo-".$_POST[dvalores][$x]." where cuenta='".$_POST[dcuentas][$x]."' and consvigencia=".$_POST[rp]." and vigencia=".$vigusu;
-							$res2=mysql_query($sqlr2,$linkbd); 
-							//****creacion documento presupuesto ingresos
-							$sqlr="insert into pptoegresocajamenor (cuenta,idegreso,valor,vigencia) values('".$_POST[dcuentas][$x]."',$consec,".$_POST[dvalores][$x].",'".$vigusu."')";
-							mysql_query($sqlr,$linkbd);	
-							//	echo "<br>$sqlr2";
-						}
-						
-			  	}
-		  	}
+					if($_POST[dcuentas][$x]==$_POST[rubros][$y])
+					{
+							if($_POST[tipoegreso]=='reintegro')
+							{
+								$sqlr2="update pptorp_detalle set saldo=saldo-".$_POST[dvalores][$x]." where cuenta='".$_POST[dcuentas][$x]."' and consvigencia=".$_POST[rp]." and vigencia=".$vigusu;
+								$res2=mysql_query($sqlr2,$linkbd); 
+								//****creacion documento presupuesto ingresos
+								$sqlr="insert into pptoegresocajamenor (cuenta,idegreso,valor,vigencia) values('".$_POST[dcuentas][$x]."',$consec,".$_POST[dvalores][$x].",'".$vigusu."')";
+								mysql_query($sqlr,$linkbd);	
+								//	echo "<br>$sqlr2";
+							}
+							
+					}
+				}
 		 	}
 			 //***ACTUALIZACION  DEL REGISTRO
 			if($_POST[tipoegreso]=='reintegro')

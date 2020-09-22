@@ -323,7 +323,7 @@
                         if (!mysql_query($sqlr,$linkbd)){echo"<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor');</script>";}
                         else
                         {
-                            $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[codigo],36,'$fechaf','$_POST[objeto]',0,$_POST[total],$_POST[total],0,'1')";
+                            $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[codigo],38,'$fechaf','$_POST[objeto]',0,$_POST[total],$_POST[total],0,'1')";
                             mysql_query($sqlr,$linkbd);
                             for($x=0;$x<count($_POST[atercero]);$x++)
                             {
@@ -341,12 +341,12 @@
                                             $ncuent=buscacuenta($ctacon);								  
                                             if ($_POST[avalor][$x]>0 && $ncuent!='')
                                             {
-                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $_POST[codigo]','".$ctacon."','".$_POST[atercero][$x]."','".$_POST[acc][$x]."','".$_POST[adetalle][$x]."','','".$_POST[avalor][$x]."',0,'1','".$vigencia."')";
+                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('38 $_POST[codigo]','".$ctacon."','".$_POST[atercero][$x]."','".$_POST[acc][$x]."','".$_POST[adetalle][$x]."','','".$_POST[avalor][$x]."',0,'1','".$vigencia."')";
                                                 mysql_query($sqlr,$linkbd);
                                             }
                                         }
                                     }
-                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $_POST[codigo]','$rowCajaMenor[0]','".$_POST[atercero][$x]."','".$_POST[acc][$x]."','".$_POST[adetalle][$x]."','',0,'".$_POST[avalor][$x]."','1','".$vigencia."')";
+                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('38 $_POST[codigo]','$rowCajaMenor[0]','".$_POST[atercero][$x]."','".$_POST[acc][$x]."','".$_POST[adetalle][$x]."','',0,'".$_POST[avalor][$x]."','1','".$vigencia."')";
                                     mysql_query($sqlr,$linkbd);
                                 }
                             }
