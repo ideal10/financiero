@@ -97,6 +97,7 @@
 					<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 					<a href="teso-buscaracuerdo.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a>
 					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-gestioncajamenor.php'" class="mgbt"/>
 				</td>
         	</tr>
     	</table>
