@@ -329,8 +329,6 @@ $vigencia=$vigusu;
                         <input type="hidden" id="comp" name="comp" value="<?php echo $_POST[comp]?>" >
                         <input name="oculto" type="hidden" id="oculto" value="1" >
                    	</td>
-					   <td class="titulos2">RP</td>
-					   <td class="titulos2">Rubro</td>
              	</tr>
 				<?php 		
 				if($_POST[elimina]!=''){ 
