@@ -258,7 +258,7 @@ $vigencia=$vigusu;
  		$cont=0;
  		$resp = mysql_query($sqlr,$linkbd);
 		while ($row =mysql_fetch_row($resp)){	 
-			$_POST[idcomp]=$row[0];
+			$_POST[idcomp]=$row[1];
 		 	$_POST[concepto]=$row[5]; 
 		 	$_POST[fecha]=$row[2]; 		 	
 		  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
