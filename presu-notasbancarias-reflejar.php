@@ -210,8 +210,8 @@ $vigencia=$vigusu;
 			}
 			$res=mysql_query($sqlr,$linkbd);
 			$r=mysql_fetch_row($res);
-	 		$_POST[ncomp]=$r[0];
-	 		$_POST[idcomp]=$r[0];
+	 		$_POST[ncomp]=$r[1];
+	 		$_POST[idcomp]=$r[1];
 		}
 		$_POST[dccs]= array(); 
 		$_POST[ddocban]= array(); 
