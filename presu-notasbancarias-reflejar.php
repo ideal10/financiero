@@ -234,7 +234,7 @@ $vigencia=$vigusu;
 		$_POST[dvalores]= array(); 
 		$_POST[drps]= array(); 
 		$_POST[drubros]= array(); 
-		$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_comp=$_POST[idcomp]";
+		$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_comp=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_comp=$_POST[idcomp]";
  		$cont=0;
  		$resp = mysql_query($sqlr,$linkbd);
 		while ($row =mysql_fetch_row($resp)){	 
@@ -262,7 +262,7 @@ $vigencia=$vigusu;
 			 $_POST[drubros][]=$row[20];
 		 	$cont=$cont+1;
 		} 
-	 	$sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
+	 	$sqlr="select *from tesonotasbancarias_cab where tesonotasbancarias_cab.id_comp=$_POST[idcomp]";
 		$_POST[ids]=$_GET[is];
 		//echo $sqlr;
  		$cont=0;
@@ -460,7 +460,7 @@ else
 $esta=0;
 $consec=$_POST[idcomp];
 $nrev=0;
-$sql="SELECT tesonotasbancarias_cab.tipo_mov from tesonotasbancarias_cab  where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
+$sql="SELECT tesonotasbancarias_cab.tipo_mov from tesonotasbancarias_cab  where tesonotasbancarias_cab.id_comp=$_POST[idcomp]";
 $res=mysql_query($sql,$linkbd);								
 	while ($row =mysql_fetch_row($res)) 
 	{
