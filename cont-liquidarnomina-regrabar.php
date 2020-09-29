@@ -1,21 +1,22 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
 	require"comun.inc";
 	require"funciones.inc";
+	require"funciones_nomina.inc";
 	sesion();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 7200);
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Gestion Humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -23,14 +24,14 @@
 			function guardar()
 			{
 				if (document.form2.tperiodo.value!='' && document.form2.periodo.value!='')
-  				{
+				{
 					if (confirm("Esta Seguro de Guardar"))
-  					{
-  						document.form2.oculto.value=2;
-  						document.form2.submit();
-  					}
-  				}
-  				else { alert('Faltan datos para completar el registro');}
+					{
+						document.form2.oculto.value=2;
+						document.form2.submit();
+					}
+				}
+				else { alert('Faltan datos para completar el registro');}
 			}
 			function validar(formulario)
 			{
@@ -43,13 +44,13 @@
 				vvigencias=document.getElementsByName('empleados[]');
 				vtabla=document.getElementById('fila'+indice);
 				clase=vtabla.className;
-				 if(vvigencias.item(posicion).checked){vtabla.style.backgroundColor='#3399bb';}
-				 else
-				 {
+				if(vvigencias.item(posicion).checked){vtabla.style.backgroundColor='#3399bb';}
+				else
+				{
 					e=vvigencias.item(posicion).value;
 					document.getElementById('fila'+e).style.backgroundColor='#ffffff';
-				 }
-	 			sumarconc();
+				}
+				sumarconc();
  			}
 			function excell()
 			{
@@ -74,109 +75,109 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
- 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
- 			<tr><?php menu_desplegable("cont");?></tr>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-regrabar.php'" title="Nuevo" class='mgbt'/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" class='mgbt1'/><img src="imagenes/nv.png" title="Nueva Ventana" class='mgbt' onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"/><img src="imagenes/reflejar1.png" title="Reflejar" class='mgbt' onClick="guardar()"/><img src="imagenes/printd.png" class='mgbt1'/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'/><img src="imagenes/iratras.png" title="Retornar" onClick="location.href='cont-reflejardocs.php'" class='mgbt'/></td>
-         	</tr>	
-  		</table>
- 		<form name="form2" method="post" action="">
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-regrabar.php'" title="Nuevo" class='mgbt'/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" class='mgbt1'/><img src="imagenes/nv.png" title="Nueva Ventana" class='mgbt' onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"/><img src="imagenes/reflejar1.png" title="Reflejar" class='mgbt' onClick="guardar()"/><img src="imagenes/printd.png" class='mgbt1'/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'/><img src="imagenes/iratras.png" title="Retornar" onClick="location.href='cont-reflejardocs.php'" class='mgbt'/></td>
+			</tr>
+		</table>
+		<form name="form2" method="post" action="">
 			<?php
-                $pf[]=array();
-                $pfcp=array();	
-            ?>
+				$pf[]=array();
+				$pfcp=array();
+			?>
 			<table  class="inicio" align="center" >
-      		<tr>
-        		<td class="titulos" colspan="10">:: Buscar Liquidaciones</td>
-                <td class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
-      		</tr>
-      		<tr>
-                <td class="saludo1">No Liquidacion</td>
-                <td>
-                	<select name="idliq" id="idliq" onChange="validar()" >
-				  		<option value="-1">Sel ...</option>
+			<tr>
+				<td class="titulos" colspan="10">:: Buscar Liquidaciones</td>
+				<td class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
+			</tr>
+			<tr>
+				<td class="saludo1">No Liquidacion</td>
+				<td>
+					<select name="idliq" id="idliq" onChange="validar()" >
+						<option value="-1">Sel ...</option>
 						<?php
 							$sqlr="SELECT * FROM humnomina T1, humnomina_aprobado T2 WHERE T1.id_nom=T2.id_nom AND T2.estado='S' ORDER BY T1.id_nom DESC";
-		 		 			$resp = mysql_query($sqlr,$linkbd);
-				 			while ($row =mysql_fetch_row($resp)) 
-				 			{
-				 				if($row[0]==$_POST[idliq])
-			 	 				{
-				  					echo "<option value='$row[0]' SELECTED>$row[0]</option>";
+							$resp = mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($resp)) 
+							{
+								if($row[0]==$_POST[idliq])
+								{
+									echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 									$_POST[tperiodo]=$row[2];	
 									$_POST[periodo]=$row[3];
 									$_POST[cc]=$row[6];
 									$_POST[diasperiodo]=$row[4];				  
-				  					ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1],$fecha);
-				  					$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
-				  					$_POST[fecha]=$fechaf;
+									ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1],$fecha);
+									$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
+									$_POST[fecha]=$fechaf;
 									$_POST[fechafi]=$row[1];
 									$_POST[vigenomi]=$row[7];
-				 				}
-				 				else {echo "<option value='$row[0]'>$row[0]</option>";}	  
-			     			}   
+								}
+								else {echo "<option value='$row[0]'>$row[0]</option>";}
+							}
 						?>
-		  			</select>
-            	</td>
-                <td class="saludo1">Fecha</td>
-                <td><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-                <td class="saludo1">RP</td> 
-                <td>
-      				<select name="rp" id="rp" onChange="validar()" >
-				  		<option value="-1">Sel ...</option>
-				 		<?php
-				 			$sqlr="Select humnom_rp.consvigencia, pptorp.valor, pptorp.idcdp, humnom_rp.vigencia  from humnom_rp inner join pptorp on humnom_rp.consvigencia=pptorp.consvigencia  where humnom_rp.estado='S' and humnom_rp.vigencia='$_POST[vigenomi]' and pptorp.vigencia='$_POST[vigenomi]'";
-		 					$resp = mysql_query($sqlr,$linkbd);
-				 			while ($row =mysql_fetch_row($resp)) 
-				 			{
-				 				if($row[0]==$_POST[rp])
-			 	  				{
-				 					echo "<option value='$row[0]' SELECTED>$row[0]</option>";
+					</select>
+				</td>
+				<td class="saludo1">Fecha</td>
+				<td><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td class="saludo1">RP</td> 
+				<td>
+					<select name="rp" id="rp" onChange="validar()" >
+						<option value="-1">Sel ...</option>
+						<?php
+							$sqlr="Select humnom_rp.consvigencia, pptorp.valor, pptorp.idcdp, humnom_rp.vigencia  from humnom_rp inner join pptorp on humnom_rp.consvigencia=pptorp.consvigencia  where humnom_rp.estado='S' and humnom_rp.vigencia='$_POST[vigenomi]' and pptorp.vigencia='$_POST[vigenomi]'";
+							$resp = mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($resp)) 
+							{
+								if($row[0]==$_POST[rp])
+								{
+									echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 									$_POST[rp]=$row[0];	
-								  	$_POST[valorp]=$row[1];
-								  	$_POST[hvalorp]=$row[1];
-								  	$_POST[cdp]=$row[2];				  
-				 				}
-				 	  			else {echo "<option value='$row[0]'>$row[0]</option>";}
-			     			}   
+									$_POST[valorp]=$row[1];
+									$_POST[hvalorp]=$row[1];
+									$_POST[cdp]=$row[2];
+								}
+								else {echo "<option value='$row[0]'>$row[0]</option>";}
+							}
 						?>
-		 			</select>
-      				<input type="hidden" value="<?php echo $_POST[hvalorp]?>" name="hvalorp"/>
-     				<input type="text" value="<?php echo number_format($_POST[valorp],2)?>" name="valorp" size="14" readonly/>
-               	</td>
-                <td class="saludo1" style="width:3cm">Causacion Contable:</td>
+					</select>
+					<input type="hidden" value="<?php echo $_POST[hvalorp]?>" name="hvalorp"/>
+					<input type="text" value="<?php echo number_format($_POST[valorp],2)?>" name="valorp" size="14" readonly/>
+				</td>
+				<td class="saludo1" style="width:3cm">Causacion Contable:</td>
 				<td >
 					<select name="causacion" id="causacion" onKeyUp="return tabular(event,this)">
 						<option value="1" <?php if($_POST[causacion]=='1') echo "selected" ?> >Si</option>
 						<option value="2" <?php if($_POST[causacion]=='2') echo "selected" ?> >No</option>
 					</select>
 				</td>
-          	</tr>
-            <tr>
-	 			<td class="saludo1">Detalle RP:</td>
-	  			<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST[detallecdp]?>" size="50" readonly></td>
-     			<td class="saludo1">Tercero:</td>
-          		<td ><input id="tercero" type="text" name="tercero" size="10" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" ><input type="hidden" value="0" name="bt"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
-          		<td colspan="6"><input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" size="80" readonly></td>
-          	</tr>
-	  		<tr>
-            	<td class="saludo1">Valor RP:</td>
-                <td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST[valorrp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
-                <td class="saludo1">Saldo:</td>
-                <td><input type="text" id="saldorp" name="saldorp"  value="<?php echo $_POST[saldorp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
-	  			<td class="saludo1" >Valor a Pagar:</td>
-                <td><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="15" readonly></td>
+			</tr>
+			<tr>
+				<td class="saludo1">Detalle RP:</td>
+				<td colspan="3"><input type="text" id="detallecdp" name="detallecdp" value="<?php echo $_POST[detallecdp]?>" size="50" readonly></td>
+				<td class="saludo1">Tercero:</td>
+				<td ><input id="tercero" type="text" name="tercero" size="10" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" ><input type="hidden" value="0" name="bt"><a href="#" onClick="mypop=window.open('terceros-ventana.php','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=900,height=500px');mypop.focus();"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+				<td colspan="6"><input id="ntercero" name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" size="80" readonly></td>
+			</tr>
+			<tr>
+				<td class="saludo1">Valor RP:</td>
+				<td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST[valorrp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
+				<td class="saludo1">Saldo:</td>
+				<td><input type="text" id="saldorp" name="saldorp"  value="<?php echo $_POST[saldorp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
+				<td class="saludo1" >Valor a Pagar:</td>
+				<td><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="15" readonly></td>
 				<td class="saludo1" >CDP:</td>
-	 			<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp]?>" size="10" readonly></td>
-     		</tr>
-      		<tr>
-        		<td class="saludo1">Periodo Liquidar:</td>
-        		<?php
+				<td><input type="text" id="cdp" name="cdp" value="<?php echo $_POST[cdp]?>" size="10" readonly></td>
+			</tr>
+			<tr>
+				<td class="saludo1">Periodo Liquidar:</td>
+				<?php
 					if(!$_POST[oculto])
 					{
-	 					$_POST[diast]=array();
-	 					$_POST[devengado]=array();
-	 					$_POST[empleados]=array();		 		
+						$_POST[diast]=array();
+						$_POST[devengado]=array();
+						$_POST[empleados]=array();
 					}
 					$sqlr="select * from admfiscales where vigencia='$_POST[vigenomi]'";
 					$resp = mysql_query($sqlr,$linkbd);
@@ -193,136 +194,136 @@
 						$_POST[sena]=$row[11];
 						$_POST[esap]=$row[14];
 						$_POST[iti]=$row[12];
-			 		}
+					}
 				?>
 				<td>
 					<?php
 						$sqlr="select sueldo, cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador, pension_empleado,sub_alimentacion,aux_transporte,prima_navidad  from humparametrosliquida ";
 						$resp = mysql_query($sqlr,$linkbd);
 						while ($row =mysql_fetch_row($resp)) 
-						{					 
+						{
 							$_POST[psalmin]=$row[0];
 							$_POST[pcajacomp]=$row[1];
 							$_POST[picbf]=$row[2];
 							$_POST[psena]=$row[3];
 							$_POST[piti]=$row[4];
 							$_POST[pesap]=$row[5];
-					 		$_POST[parp]=$row[6];
-							$_POST[psalud_empleador]=$row[7];		
+							$_POST[parp]=$row[6];
+							$_POST[psalud_empleador]=$row[7];
 							$_POST[psalud_empleado]=$row[8];
 							$_POST[ppension_empleador]=$row[9];
 							$_POST[ppension_empleado]=$row[10];
 							$_POST[palim]=$row[11];
-							$_POST[ptransp]=$row[12];		
-							$_POST[pbfsol]=$_POST[ppension_empleado];	
-							$_POST[tprimanav]=$row[13];		 
-				 		}
-					?>	 
-                    <input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST[cajacomp]?>" >
-                    <input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST[icbf]?>" >
-                    <input type="hidden" id="sena" name="sena" value="<?php echo $_POST[sena]?>" >
-                    <input type="hidden" id="esap" name="esap" value="<?php echo $_POST[esap]?>" >
-                    <input type="hidden" id="iti" name="iti" value="<?php echo $_POST[iti]?>" >           
-                    <input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST[btrans]?>" >
-                    <input type="hidden" id="balim" name="balim" value="<?php echo $_POST[balim]?>" >
-                    <input type="hidden" id="bfsol" name="bfsol" value="<?php echo $_POST[bfsol]?>" >
-                    <input type="hidden" id="transp" name="transp" value="<?php echo $_POST[transp]?>" >
-                    <input type="hidden" id="alim" name="alim" value="<?php echo $_POST[alim]?>" >
-                    <input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST[salmin]?>" >  
-                    <input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo $_POST[tprimanav]?>" >    
-		 			<input type="hidden" id="pcajacomp" name="pcajacomp" value="<?php echo $_POST[pcajacomp]?>" >
-                    <input type="hidden" id="picbf" name="picbf" value="<?php echo $_POST[picbf]?>" >
-                    <input type="hidden" id="psena" name="psena" value="<?php echo $_POST[psena]?>" >
-                    <input type="hidden" id="pesap" name="pesap" value="<?php echo $_POST[pesap]?>" >
-                    <input type="hidden" id="piti" name="piti" value="<?php echo $_POST[piti]?>" >           
-                    <input type="hidden" id="psalud_empleado" name="psalud_empleado" value="<?php echo $_POST[psalud_empleado]?>" >
-                    <input type="hidden" id="psalud_empleador" name="psalud_empleador" value="<?php echo $_POST[psalud_empleador]?>" >
-                    <input type="hidden" id="ppension_empleador" name="ppension_empleador" value="<?php echo $_POST[ppension_empleador]?>" >
-                    <input type="hidden" id="ppension_empleado" name="ppension_empleado" value="<?php echo $_POST[ppension_empleado]?>" >
-                    <input type="hidden" id="pbfsol" name="pbfsol" value="<?php echo $_POST[pbfsol]?>" >
-                    <input type="hidden" id="ptransp" name="ptransp" value="<?php echo $_POST[ptransp]?>" >
-                    <input type="hidden" id="palim" name="palim" value="<?php echo $_POST[palim]?>" >
-		 			<input type="hidden" id="psalmin" name="psalmin" value="<?php echo $_POST[psalmin]?>" >  
-		 			<input type="hidden" id="parp" name="parp" value="<?php echo $_POST[parp]?>"/>  	
-                    <input type="hidden" id="vigenomi" name="vigenomi" value="<?php echo $_POST[vigenomi]?>"/>  	
-                    <input type="hidden" id="fechafi" name="fechafi" value="<?php echo $_POST[fechafi]?>"/>
+							$_POST[ptransp]=$row[12];
+							$_POST[pbfsol]=$_POST[ppension_empleado];
+							$_POST[tprimanav]=$row[13];
+						}
+					?>
+					<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST[cajacomp]?>" >
+					<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST[icbf]?>" >
+					<input type="hidden" id="sena" name="sena" value="<?php echo $_POST[sena]?>" >
+					<input type="hidden" id="esap" name="esap" value="<?php echo $_POST[esap]?>" >
+					<input type="hidden" id="iti" name="iti" value="<?php echo $_POST[iti]?>" >
+					<input type="hidden" id="btrans" name="btrans" value="<?php echo $_POST[btrans]?>" >
+					<input type="hidden" id="balim" name="balim" value="<?php echo $_POST[balim]?>" >
+					<input type="hidden" id="bfsol" name="bfsol" value="<?php echo $_POST[bfsol]?>" >
+					<input type="hidden" id="transp" name="transp" value="<?php echo $_POST[transp]?>" >
+					<input type="hidden" id="alim" name="alim" value="<?php echo $_POST[alim]?>" >
+					<input type="hidden" id="salmin" name="salmin" value="<?php echo $_POST[salmin]?>" >  
+					<input type="hidden" id="tprimanav" name="tprimanav" value="<?php echo $_POST[tprimanav]?>" >
+					<input type="hidden" id="pcajacomp" name="pcajacomp" value="<?php echo $_POST[pcajacomp]?>" >
+					<input type="hidden" id="picbf" name="picbf" value="<?php echo $_POST[picbf]?>" >
+					<input type="hidden" id="psena" name="psena" value="<?php echo $_POST[psena]?>" >
+					<input type="hidden" id="pesap" name="pesap" value="<?php echo $_POST[pesap]?>" >
+					<input type="hidden" id="piti" name="piti" value="<?php echo $_POST[piti]?>" >
+					<input type="hidden" id="psalud_empleado" name="psalud_empleado" value="<?php echo $_POST[psalud_empleado]?>" >
+					<input type="hidden" id="psalud_empleador" name="psalud_empleador" value="<?php echo $_POST[psalud_empleador]?>" >
+					<input type="hidden" id="ppension_empleador" name="ppension_empleador" value="<?php echo $_POST[ppension_empleador]?>" >
+					<input type="hidden" id="ppension_empleado" name="ppension_empleado" value="<?php echo $_POST[ppension_empleado]?>" >
+					<input type="hidden" id="pbfsol" name="pbfsol" value="<?php echo $_POST[pbfsol]?>" >
+					<input type="hidden" id="ptransp" name="ptransp" value="<?php echo $_POST[ptransp]?>" >
+					<input type="hidden" id="palim" name="palim" value="<?php echo $_POST[palim]?>" >
+					<input type="hidden" id="psalmin" name="psalmin" value="<?php echo $_POST[psalmin]?>" >
+					<input type="hidden" id="parp" name="parp" value="<?php echo $_POST[parp]?>"/>
+					<input type="hidden" id="vigenomi" name="vigenomi" value="<?php echo $_POST[vigenomi]?>"/>
+					<input type="hidden" id="fechafi" name="fechafi" value="<?php echo $_POST[fechafi]?>"/>
 					<select name="tperiodo" id="tperiodo" onChange="validar()" >
-				  		<option value="-1">Seleccione ....</option>
+						<option value="-1">Seleccione ....</option>
 						<?php
-					 		$sqlr="Select * from humperiodos  where estado='S'";
-		 					$resp = mysql_query($sqlr,$linkbd);
+							$sqlr="Select * from humperiodos  where estado='S'";
+							$resp = mysql_query($sqlr,$linkbd);
 							while ($row =mysql_fetch_row($resp)) 
 							{
 								if($row[0]==$_POST[tperiodo])
-			 					{
-				 					echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-				 					$_POST[tperiodonom]=$row[1];
-				 					$_POST[diasperiodo]=$row[2];
-				 				}
-								else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}	  
-			     			}   
+								{
+									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									$_POST[tperiodonom]=$row[1];
+									$_POST[diasperiodo]=$row[2];
+								}
+								else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+							}
 						?>
-		  			</select>
-                    <input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom]?>" >
-                    <input name="cperiodo" type="hidden" value="">
-              	</td>
-        		<td class="saludo1">Dias:</td>
-        		<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo]?>" size="5" readonly></td>
-                <input name="oculto" type="hidden" value="1">
-          		<td class="saludo1">CC:</td>
-         		<td>
-          			<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
-                        <option value='' <?php if(''==$_POST[cc]) echo "SELECTED"?>>Todos</option>
-                        <?php
-                            $sqlr="select *from centrocosto where estado='S'";
-                            $res=mysql_query($sqlr,$linkbd);
-                            while ($row =mysql_fetch_row($res)) 
-                            {
-                                if($row[0]==$_POST[cc]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
-                                else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-                            }	 	
-                        ?>
-   					</select>
-          		</td>
-          		<td class="saludo1" colspan="1">Mes:</td>
-          		<td>
-                	<select name="periodo" id="periodo" onChange="validar()"  >
-				  		<option value="-1">Seleccione ....</option>
+					</select>
+					<input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom]?>" >
+					<input name="cperiodo" type="hidden" value="">
+				</td>
+				<td class="saludo1">Dias:</td>
+				<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo]?>" size="5" readonly></td>
+				<input name="oculto" type="hidden" value="1">
+				<td class="saludo1">CC:</td>
+				<td>
+					<select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
+						<option value='' <?php if(''==$_POST[cc]) echo "SELECTED"?>>Todos</option>
+						<?php
+							$sqlr="select *from centrocosto where estado='S'";
+							$res=mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($res)) 
+							{
+								if($row[0]==$_POST[cc]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+								else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+							}	 	
+						?>
+					</select>
+				</td>
+				<td class="saludo1" colspan="1">Mes:</td>
+				<td>
+					<select name="periodo" id="periodo" onChange="validar()"  >
+						<option value="-1">Seleccione ....</option>
 						<?php
 							$sqlr="Select * from meses where estado='S' ";
-		 					$resp = mysql_query($sqlr,$linkbd);
-							while ($row =mysql_fetch_row($resp)) 
+							$resp = mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($resp))
 							{
 								if($row[0]==$_POST[periodo])
-			 					{
+								{
 									echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-				 					$_POST[periodonom]=$row[1];
-				 					$_POST[periodonom]=$row[2];
-				 				}
+									$_POST[periodonom]=$row[1];
+									$_POST[periodonom]=$row[2];
+								}
 								else {echo "<option value='$row[0]'>$row[1]</option>";}
-			     			}   
+							}
 						?>
-		  			</select> 
-		  			<?php 
-		  				if($_POST[tperiodo]=='1'){echo"  <input type='hidden' name='mesnum' value='1'>";}  
-		 				if($_POST[tperiodo]=='2')
+					</select>
+					<?php 
+						if($_POST[tperiodo]=='1'){echo"  <input type='hidden' name='mesnum' value='1'>";}  
+						if($_POST[tperiodo]=='2')
 						{
 							echo "
-                            <select name='mesnum' id='mesnum'>
-          						<option value='1'"; if($_POST[mesnum]=='1'){echo "selected";} echo">1 Quincena</option>
-          						<option value='2'"; if($_POST[mesnum]=='2'){echo "selected";} echo">2 Quincena</option>
-        					</select>";
+							<select name='mesnum' id='mesnum'>
+								<option value='1'"; if($_POST[mesnum]=='1'){echo "selected";} echo">1 Quincena</option>
+								<option value='2'"; if($_POST[mesnum]=='2'){echo "selected";} echo">2 Quincena</option>
+							</select>";
 						}
-		   			?>
-           		</td>
-       		</tr>                       
-    	</table>    
+					?>
+				</td>
+			</tr>
+		</table>
 		<div class="subpantalla">
 			<?php
 				$listacuentas=array();
 				$listanombrecuentas=array();
 				$listaterceros=array();	
-				$listanombreterceros=array();	
+				$listanombreterceros=array();
 				$listaccs=array();
 				$listadetalles=array();
 				$listadebitos=array();
@@ -333,7 +334,7 @@
 				$listainstecnicos[]=array();
 				$listaesap[]=array();
 				$listatipo[]=array();
-                $crit1=$crit2=" ";
+				$crit1=$crit2=" ";
 				$con=1;
 				$sqlr="SELECT mes,vigencia FROM humnomina WHERE id_nom='$_POST[idliq]'";
 				$resp = mysql_query($sqlr,$linkbd);
@@ -341,8 +342,8 @@
 				$mesnnomina=$row[0];
 				$meslnomina=mesletras($row[0]);
 				$vigenomina=$row[1]; 
-                echo "
-                <table class='inicio'>
+				echo "
+				<table class='inicio'>
 					<tr><td colspan='89' class='titulos'>.: Detalles Comprobantes</td></tr>
 					<tr>
 						<td class='titulos2'>ITEM</td>
@@ -356,27 +357,18 @@
 						<td class='titulos2'>VLR. CREDITO</td>
 					</tr>";
 				$iter="zebra1";
-				$iter2="zebra2";	
-				$sqlr="SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension),SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp), SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap),tipofondopension,prima_navi,cc,tipopago,SUM(retefte) FROM humnomina_det WHERE id_nom='$_POST[idliq]' GROUP BY idfuncionario, tipopago ORDER BY tipopago"; 
+				$iter2="zebra2";
+				$sqlr="SELECT cedulanit,SUM(devendias),SUM(auxalim),SUM(auxtran),SUM(salud),SUM(saludemp),SUM(pension),SUM(pensionemp),SUM(fondosolid),SUM(otrasdeduc),SUM(arp), SUM(cajacf),SUM(sena),SUM(icbf),SUM(instecnicos),SUM(esap),tipofondopension,prima_navi,cc,tipopago,SUM(retefte) FROM humnomina_det WHERE id_nom='$_POST[idliq]' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc"; 
 				$resp = mysql_query($sqlr,$linkbd);
 				while ($row =mysql_fetch_row($resp)) 
 				{
 					$ccosto=$row[18]; 
 					$empleado=buscatercero($row[0]);
-					if($row[1]!=0)//Salarios
+					if($row[1]!=0)//tipo de pago (Salarios, Subsidios, primas .....)
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrcp="SELECT DISTINCT concepto FROM humvariables_det WHERE modulo=2 AND codigo='$row[19]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]')  ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito salario empleado
+						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 						$resdes = mysql_query($sqlrdes,$linkbd);
@@ -396,8 +388,8 @@
 						</tr>";
 						$listacuentas[]=$ctacont;
 						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
+						$listaterceros[]=$row[0];
+						$listanombreterceros[]=$empleado;
 						$listaccs[]=$row[18];
 						$listadetalles[]="$nomceunta Mes $meslnomina";
 						$listadebitos[]=$row[1];
@@ -408,6 +400,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito salario empleado
+						$ctaconcepto=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -423,8 +416,8 @@
 						</tr>";
 						$listacuentas[]=$ctaconcepto;
 						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
+						$listaterceros[]=$row[0];
+						$listanombreterceros[]=$empleado;
 						$listaccs[]=$row[18];
 						$listadetalles[]="$nomceunta Mes $meslnomina";
 						$listadebitos[]=0;
@@ -435,164 +428,11 @@
 						$iter2=$aux;
 						$con+=1;
 					}
-					if($row[2]!=0)//Auxilio Alimentacion
-					{
-						$ctaconcepto=$ctacont='';
-						$sqlrcp="SELECT DISTINCT concepto FROM humvariables_det WHERE modulo=2 AND codigo='$_POST[palim]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito"; 
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
-						//Cuenta debito auxilio alimentacion
-						$nresul=buscacuenta($ctacont);
-						echo "
-						<tr class='$iter' >
-							<td>$con</td>
-							<td>$ctacont</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Causación Aux Alimentacion Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[2],0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-						</tr>";
-						$listacuentas[]=$ctacont;
-						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
-						$listaccs[]=$row[18];
-						$listadetalles[]="Causación Aux Alimentacion Mes $meslnomina";
-						$listadebitos[]=$row[2];
-						$listacreditos[]=0;
-						$listatipo[]="AA<->DB";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con+=1;
-						//Cuenta credito auxilio alimentacion
-						$nresul=buscacuenta($ctaconcepto);
-						echo "
-						<tr class='$iter'>
-							<td>$con</td>
-							<td>$ctaconcepto</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Causación Aux Alimentacion Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[2],0)."</td>
-						</tr>";
-						$listacuentas[]=$ctaconcepto;
-						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
-						$listaccs[]=$row[18];
-						$listadetalles[]="Causación Aux Alimentacion Mes $meslnomina";
-						$listadebitos[]=0;
-						$listacreditos[]=$row[2];
-						$listatipo[]="AA<->CR";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con+=1;
-					}
-					if($row[3]!=0)//Auxilio transporte
-					{
-						$ctaconcepto=$ctacont='';
-						$sqlrcp="SELECT DISTINCT concepto FROM humvariables_det WHERE modulo=2 AND codigo='$_POST[palim]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
-						//Cuenta debito auxilio transporte
-						$nresul=buscacuenta($ctacont);
-						echo "
-						<tr class='$iter' >
-							<td>$con</td>
-							<td>$ctacont</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Causación Aux Transporte Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[3],0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-						</tr>";
-						$listacuentas[]=$ctacont;
-						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
-						$listaccs[]=$row[18];
-						$listadetalles[]="Causación Aux Transporte Mes $meslnomina";
-						$listadebitos[]=$row[3];
-						$listacreditos[]=0;
-						$listatipo[]="AT<->DB";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con+=1;
-						//Cuenta credito auxilio transporte
-						$nresul=buscacuenta($ctaconcepto);
-						echo "
-						<tr class='$iter'>
-							<td>$con</td>
-							<td>$ctaconcepto</td>
-							<td>$nresul</td>
-							<td>$row[0]</td>
-							<td>$empleado</td>
-							<td>$row[18]</td>
-							<td>Causación Aux transporte Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[3],0)."</td>
-						</tr>";
-						$listacuentas[]=$ctaconcepto;
-						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
-						$listaccs[]=$row[18];
-						$listadetalles[]="Causación Aux transporte Mes $meslnomina";
-						$listadebitos[]=0;
-						$listacreditos[]=$row[3];
-						$listatipo[]="AT<->CR";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con+=1;
-					}
 					if($row[4]!=0)//Salud Empleado
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$_POST[psalud_empleado]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-						}
-						$sqlrxx="SELECT DISTINCT concepto FROM humvariables_det WHERE modulo=2 AND codigo='$row[19]' AND CC='$row[18]' AND vigencia='$vigenomina'"; 
-						$respxx=mysql_query($sqlrxx,$linkbd);
-						$rowxx =mysql_fetch_row($respxx);
-						$sqlrxy="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowxx[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]')  ORDER BY credito";
-						$respxy = mysql_query($sqlrxy,$linkbd);
-						while ($rowxy =mysql_fetch_row($respxy)) 
-						{
-							if($rowxy[2]=='S'){$ctacont=$rowxy[0];}
-						}
 						//Cuenta debito salud empleado
+						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -620,6 +460,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito salud empleado
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($_POST['psalud_empleado'],$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						$epsnit=buscadatofuncionario($row[0],'NUMEPS');
 						$epsnom=buscadatofuncionario($row[0],'NOMEPS');
@@ -652,24 +493,7 @@
 					if($row[6]!=0)//Pension Empleado
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$_POST[ppension_empleado]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-						}
-						$sqlrxx="SELECT DISTINCT concepto FROM humvariables_det WHERE modulo=2 AND codigo='$row[19]' AND CC='$row[18]' AND vigencia='$vigenomina'"; 
-						$respxx=mysql_query($sqlrxx,$linkbd);
-						$rowxx =mysql_fetch_row($respxx);
-						$sqlrxy="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowxx[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]')  ORDER BY credito";
-						$respxy = mysql_query($sqlrxy,$linkbd);
-						while ($rowxy =mysql_fetch_row($respxy)) 
-						{
-							if($rowxy[2]=='S'){$ctacont=$rowxy[0];}
-						}
+						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						//Cuenta debito pension empleado
 						$nresul=buscacuenta($ctacont);
 						echo "
@@ -686,8 +510,8 @@
 						</tr>";
 						$listacuentas[]=$ctacont;
 						$listanombrecuentas[]=$nresul;
-						$listaterceros[]=$row[0];	
-						$listanombreterceros[]=$empleado;	
+						$listaterceros[]=$row[0];
+						$listanombreterceros[]=$empleado;
 						$listaccs[]=$row[18];
 						$listadetalles[]="Aporte Pension Empleado Mes $meslnomina";
 						$listadebitos[]=$row[6];
@@ -699,6 +523,7 @@
 						$con+=1;
 						
 						//Cuenta credito pension empleado
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($_POST['ppension_empleado'],$ccosto, $vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
@@ -731,17 +556,8 @@
 					if($row[8]!=0)//Fondo Solidaridad
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$_POST[pbfsol]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito fondo solidaridad
+						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -769,6 +585,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito fondo solidaridad
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($_POST['pbfsol'],$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
@@ -801,37 +618,34 @@
 					if($row[9]!=0)//Otras Deducciones
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrd1="SELECT T1.valor,T2.id_retencion FROM humnominaretenemp T1, humretenempleados T2 WHERE T1.id_nom='$_POST[idliq]' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='DS'";
+						$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp T1, humretenempleados T2 WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='DS' AND T2.tipopago='".$row[19]."'";
 						$respd1=mysql_query($sqlrd1,$linkbd);
 						while ($rowd1=mysql_fetch_row($respd1))
 						{
-							$sqlrcu="SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta,T2.debito,T2.credito FROM humvariablesretenciones T1,humvariablesretenciones_det T2 WHERE T1.codigo='$rowd1[1]' AND T1.codigo=T2.codigo AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.fechainicial<='$_POST[fechafi]')";
-							$respcu = mysql_query($sqlrcu,$linkbd);
-							while ($rowcu =mysql_fetch_row($respcu)) 
-							{
-								if($rowcu[4]=='S'){$ctaconcepto=$rowcu[2];$docbenefi=$rowcu[1];}
-								if($rowcu[3]=='S'){$ctacont=$rowcu[2];}	
-								$nomdescu=ucwords(strtolower($rowcu[0])); 
-							}
-							
-							//Cuenta debito otras deducciones
+							//debito
+							$ctaconcepto=$ctacont='';
+							$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 							$nresul=buscacuenta($ctacont);
+							$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
+							$resdes = mysql_query($sqlrdes,$linkbd);
+							$rowdes =mysql_fetch_row($resdes);
+							$nomceunta=ucwords(strtolower($rowdes[0]));
 							echo "
-							<tr class='$iter'>
+							<tr class='$iter' >
 								<td>$con</td>
 								<td>$ctacont</td>
 								<td>$nresul</td>
 								<td>$row[0]</td>
 								<td>$empleado</td>
 								<td>$row[18]</td>
-								<td>Decuento $nomdescu Mes $meslnomina</td>
+								<td>Descuento $nomceunta Mes $meslnomina </td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($rowd1[0],0)."</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							</tr>";
 							$listacuentas[]=$ctacont;
 							$listanombrecuentas[]=$nresul;
-							$listaterceros[]=$row[0];	
-							$listanombreterceros[]=$empleado;	
+							$listaterceros[]=$row[0];
+							$listanombreterceros[]=$empleado;
 							$listaccs[]=$row[18];
 							$listadetalles[]="Decuento $nomdescu Mes $meslnomina";
 							$listadebitos[]=$rowd1[0];
@@ -841,6 +655,15 @@
 							$iter=$iter2;
 							$iter2=$aux;
 							$con+=1;
+							//credito
+							$sqlrcu="SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.fechainicial<='".$_POST['fechafi']."')";
+							$respcu = mysql_query($sqlrcu,$linkbd);
+							while ($rowcu =mysql_fetch_row($respcu)) 
+							{
+								$ctaconcepto=$rowcu[2];
+								$docbenefi=$rowcu[1];
+								$nomdescu=ucwords(strtolower($rowcu[0])); 
+							}
 							//Cuenta credito otras deducciones
 							$nresul=buscacuenta($ctaconcepto);
 							$nombenefi=buscatercero($docbenefi);
@@ -858,8 +681,8 @@
 							</tr>";
 							$listacuentas[]=$ctaconcepto;
 							$listanombrecuentas[]=$nresul;
-							$listaterceros[]=$docbenefi;	
-							$listanombreterceros[]=$nombenefi;	
+							$listaterceros[]=$docbenefi;
+							$listanombreterceros[]=$nombenefi;
 							$listaccs[]=$row[18];
 							$listadetalles[]="Decuento $nomdescu Mes $meslnomina";
 							$listadebitos[]=0;
@@ -876,18 +699,8 @@
 						$ctaconcepto=$ctacont='';
 						$epsnit=buscadatofuncionario($row[0],'NUMEPS');
 						$epsnom=buscadatofuncionario($row[0],'NOMEPS');
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$_POST[psalud_empleador]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
-						
 						//Cuenta debito salud empleador
+						$ctacont=cuentascontables::cuentadebito_parafiscales($_POST['psalud_empleador'],$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -915,6 +728,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito salud empleador
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($_POST['psalud_empleador'],$ccosto, $vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -947,17 +761,8 @@
 						$ctaconcepto=$ctacont='';
 						$epsnit=buscadatofuncionario($row[0],'NUMAFP');
 						$epsnom=buscadatofuncionario($row[0],'NOMAFP');
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$_POST[ppension_empleador]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito pension empleador
+						$ctacont=cuentascontables::cuentadebito_parafiscales($_POST['ppension_empleador'],$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -985,6 +790,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito pension empleador
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($_POST['ppension_empleador'],$ccosto ,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1011,23 +817,14 @@
 						$iter=$iter2;
 						$iter2=$aux;
 						$con+=1;
-					}	
+					}
 					if($row[10]!=0)//ARL
 					{
 						$ctaconcepto=$ctacont='';
 						$epsnit=buscadatofuncionario($row[0],'NUMARL');
 						$epsnom=buscadatofuncionario($row[0],'NOMARL');
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$_POST[parp]' AND CC='$row[18]' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$row[18]' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito ARL empleador
+						$ctacont=cuentascontables::cuentadebito_parafiscales($_POST['parp'],$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1055,6 +852,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito ARL empleado
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($_POST['parp'],$ccosto ,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1081,17 +879,17 @@
 						$iter=$iter2;
 						$iter2=$aux;
 						$con+=1;
-					}	
+					}
 					//COFREM
 					if($row[11]!=0){$listacajacf[$row[18]][]=$row[11];}
 					//SENA
-					if($row[12]!=0){$listasena[$row[18]][]=$row[12];}	
+					if($row[12]!=0){$listasena[$row[18]][]=$row[12];}
 					//ICBF
-					if($row[13]!=0){$listaicbf[$row[18]][]=$row[13];}	
+					if($row[13]!=0){$listaicbf[$row[18]][]=$row[13];}
 					//INSTITUTOS TEC
-					if($row[14]!=0){$listainstecnicos[$row[18]][]=$row[14];}	
+					if($row[14]!=0){$listainstecnicos[$row[18]][]=$row[14];}
 					//ESAP
-					if($row[15]!=0){$listaesap[$row[18]][]=$row[15];}	
+					if($row[15]!=0){$listaesap[$row[18]][]=$row[15];}
 					if($row[20]!=0)//Retenciones
 					{
 						$ctaconcepto=$ctacont='';
@@ -1106,12 +904,13 @@
 							$respcu = mysql_query($sqlrcu,$linkbd);
 							while ($rowcu =mysql_fetch_row($respcu)) 
 							{
-								if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];$docbenefi=$rowcu[1];}
-								if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	
+								$ctaconcepto=$rowcu[0];
+								$docbenefi=$rowcu[1];
 								$nomdescu=ucwords(strtolower($rowcu[0])); 
 							}
 							
 							//Cuenta debito otras deducciones
+							$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 							$nresul=buscacuenta($ctacont);
 							echo "
 							<tr class='$iter'>
@@ -1185,17 +984,8 @@
 						$nomparafiscal=buscatercero($_POST[cajacomp]);
 						$nitparafiscal=$_POST[cajacomp];
  						$valparafiscal=$totalcajacf;
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$parafiscal' AND CC='$ccosto' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito Caja de compensación familiar
+						$ctacont=cuentascontables::cuentadebito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1223,6 +1013,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Caja de compensación familiar
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1255,19 +1046,10 @@
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST[picbf];
 						$nomparafiscal=buscatercero($_POST[icbf]);
- 						$nitparafiscal=$_POST[icbf];
- 						$valparafiscal=$totalicbf;
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$parafiscal' AND CC='$ccosto' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
+						$nitparafiscal=$_POST[icbf];
+						$valparafiscal=$totalicbf;
 						//Cuenta debito ICBF
+						$ctacont=cuentascontables::cuentadebito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1295,6 +1077,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito ICBF
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1329,17 +1112,8 @@
 						$nitparafiscal=$_POST[sena];
 						$nomparafiscal=buscatercero($_POST[sena]);
 						$valparafiscal=$totalsena;
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$parafiscal' AND CC='$ccosto' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito SENA
+						$ctacont=cuentascontables::cuentadebito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1367,6 +1141,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito ICBF
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1401,17 +1176,8 @@
 						$nitparafiscal=$_POST[iti];
 						$nomparafiscal=buscatercero($_POST[iti]);
 						$valparafiscal=$totalinstecnicos;
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$parafiscal' AND CC='$ccosto' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito Inst tecnicos 
+						$ctacont=cuentascontables::cuentadebito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1439,6 +1205,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Inst tecnicos 
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1473,17 +1240,8 @@
   						$nitparafiscal=$_POST[esap];
   						$nomparafiscal=buscatercero($_POST[esap]);
 						$valparafiscal=$totalesap;
-						$sqlrcp="SELECT DISTINCT concepto FROM humparafiscales_det WHERE codigo='$parafiscal' AND CC='$ccosto' AND vigencia='$vigenomina'";
-						$respcp=mysql_query($sqlrcp,$linkbd);
-						$rowcp =mysql_fetch_row($respcp);
-						$sqlrcu="SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '$_POST[fechafi]' AND modulo='2' AND tipo='H' AND CC='$ccosto' AND tipocuenta='N' AND codigo='$rowcp[0]') ORDER BY credito";
-						$respcu = mysql_query($sqlrcu,$linkbd);
-						while ($rowcu =mysql_fetch_row($respcu)) 
-						{
-							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
-							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
-						}
 						//Cuenta debito ESAP
+						$ctacont=cuentascontables::cuentadebito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1511,6 +1269,7 @@
 						$iter2=$aux;
 						$con+=1;
 						//Cuenta credito Inst tecnicos 
+						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
