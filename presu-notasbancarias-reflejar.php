@@ -192,21 +192,21 @@ $vigencia=$vigusu;
 		<?php
 		if($_GET[idr]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";}
 		if(!$_POST[oculto]){
-			$sqlr="select MAX(tesonotasbancarias_cab.id_notaban) from tesonotasbancarias_cab ";
+			$sqlr="select MAX(tesonotasbancarias_cab.id_comp) from tesonotasbancarias_cab ";
 			$res=mysql_query($sqlr,$linkbd);
 			$r=mysql_fetch_row($res);
 	 		$_POST[maximo]=$r[0];
 
 			if ($_POST[codrec]!="" || $_GET[idr]!=""){
 				if($_POST[codrec]!=""){
-					$sqlr="select * from tesonotasbancarias_cab where id_notaban='$_POST[codrec]'";
+					$sqlr="select * from tesonotasbancarias_cab where id_comp='$_POST[codrec]'";
 				}
 				else{
-					$sqlr="select * from tesonotasbancarias_cab where id_notaban='$_GET[idr]'";
+					$sqlr="select * from tesonotasbancarias_cab where id_comp='$_GET[idr]'";
 				}
 			}
 			else{
-				$sqlr="select MAX(tesonotasbancarias_cab.id_notaban) from tesonotasbancarias_cab ";
+				$sqlr="select MAX(tesonotasbancarias_cab.id_comp) from tesonotasbancarias_cab ";
 			}
 			$res=mysql_query($sqlr,$linkbd);
 			$r=mysql_fetch_row($res);
@@ -228,23 +228,23 @@ $vigencia=$vigusu;
  		$cont=0;
  		$resp = mysql_query($sqlr,$linkbd);
 		while ($row =mysql_fetch_row($resp)){	 
-			$_POST[idcomp]=$row[0];
+			$_POST[idcomp]=$row[1];
 		 	$_POST[concepto]=$row[5]; 
 		 	$_POST[estadoc]=$row[4]; 
 		 	$_POST[fecha]=$row[2]; 	
 		  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
 			$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	 		$_POST[fecha]=$fechaf;
-			 $_POST[dccs][]=$row[12];
-			 $_POST[ddocban][]=$row[11];
-			 $_POST[dcts][]=$row[14];
-	 $ctaconban=buscabancocn($row[13],$row[14]);
+			 $_POST[dccs][]=$row[11];
+			 $_POST[ddocban][]=$row[10];
+			 $_POST[dcts][]=$row[13];
+	 $ctaconban=buscabancocn($row[12],$row[13]);
 			 $_POST[dbancos][]=$ctaconban;
-			  $_POST[dgbancarios][]=$row[15];
-				$_POST[dngbancarios][]=$row[15]." - ".buscagastoban($row[15]);
-			  $_POST[dnbancos][]=buscatercero($row[14]);
-			 $_POST[dcbs][]=$row[13];		 
-			 $_POST[dvalores][]=$row[17];		
+			  $_POST[dgbancarios][]=$row[14];
+				$_POST[dngbancarios][]=$row[14]." - ".buscagastoban($row[14]);
+			  $_POST[dnbancos][]=buscatercero($row[13]);
+			 $_POST[dcbs][]=$row[12];		 
+			 $_POST[dvalores][]=$row[16];		
 			 $_POST[cuenta]=$row[11];
 			 $_POST[ncuenta]=buscacuentapres($row[11],2);
 			 $_POST[vigencia]=$row[3];
@@ -468,6 +468,8 @@ $res=mysql_query($sql,$linkbd);
 
 	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 	 $sqlr="delete from pptocomprobante_det where tipo_comp=20 and numerotipo=$_POST[idcomp] ";
+	 mysql_query($sqlr,$linkbd);
+	 $sqlr="delete from pptonotasbanppto where idrecibo=$consec";
 	 mysql_query($sqlr,$linkbd);
 	
 //	echo "$sqlr <br>";
