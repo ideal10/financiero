@@ -200,18 +200,28 @@ $vigencia=$vigusu;
 			if ($_POST[codrec]!="" || $_GET[idr]!=""){
 				if($_POST[codrec]!=""){
 					$sqlr="select * from tesonotasbancarias_cab where id_comp='$_POST[codrec]'";
+					$res=mysql_query($sqlr,$linkbd);
+					$r=mysql_fetch_row($res);
+					$_POST[ncomp]=$r[1];
+	 				$_POST[idcomp]=$r[1];
 				}
 				else{
 					$sqlr="select * from tesonotasbancarias_cab where id_comp='$_GET[idr]'";
+					$res=mysql_query($sqlr,$linkbd);
+					$r=mysql_fetch_row($res);
+					$_POST[ncomp]=$r[1];
+	 				$_POST[idcomp]=$r[1];
 				}
 			}
 			else{
 				$sqlr="select MAX(tesonotasbancarias_cab.id_comp) from tesonotasbancarias_cab ";
+				$res=mysql_query($sqlr,$linkbd);
+				$r=mysql_fetch_row($res);
+				$_POST[ncomp]=$r[0];
+				$_POST[idcomp]=$r[0];
 			}
-			$res=mysql_query($sqlr,$linkbd);
-			$r=mysql_fetch_row($res);
-	 		$_POST[ncomp]=$r[1];
-	 		$_POST[idcomp]=$r[1];
+			
+	 		
 		}
 		$_POST[dccs]= array(); 
 		$_POST[ddocban]= array(); 
