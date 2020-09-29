@@ -486,7 +486,7 @@ $res=mysql_query($sql,$linkbd);
 	 {	 
 	 //** Busca  Gastos Bancarios ****
 	$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
-	//echo "$sqlr";
+	echo "$sqlr";
 	$res=mysql_query($sqlr,$linkbd);
 	while($r=mysql_fetch_row($res))
 	 {
