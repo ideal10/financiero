@@ -234,7 +234,7 @@ $vigencia=$vigusu;
 		$_POST[dvalores]= array(); 
 		$_POST[drps]= array(); 
 		$_POST[drubros]= array(); 
-		$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_notaban=$_POST[idcomp]";
+		$sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab where tesonotasbancarias_cab.id_comp=$_POST[idcomp]";
  		$cont=0;
  		$resp = mysql_query($sqlr,$linkbd);
 		while ($row =mysql_fetch_row($resp)){	 
