@@ -558,7 +558,7 @@
 				$sumaTotal+=$row[4];
 			}
 
-			$querynotasban="SELECT tnp.id_notaban,tnp.id_comp,tnp.vigencia,tnp.fecha,SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$_POST[cuenta]' AND pnb.vigencia=$_POST[valor] AND tnp.id_notaban=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$_POST[valor] AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY tnp.id_notaban";
+			$querynotasban="SELECT tnp.id_comp,tnp.id_comp,tnp.vigencia,tnp.fecha,SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$_POST[cuenta]' AND pnb.vigencia=$_POST[valor] AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$_POST[valor] AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY tnp.id_comp";
 			//echo $querynotasban;
 			$result=mysql_query($querynotasban,$linkbd);
 			while($row = mysql_fetch_row($result)){
