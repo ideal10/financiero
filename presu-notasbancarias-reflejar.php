@@ -486,7 +486,7 @@ $res=mysql_query($sql,$linkbd);
 	 {	 
 	 //** Busca  Gastos Bancarios ****
 	$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
-	echo "$sqlr";
+	//echo "$sqlr";
 	$res=mysql_query($sqlr,$linkbd);
 	while($r=mysql_fetch_row($res))
 	 {
@@ -500,7 +500,7 @@ $res=mysql_query($sql,$linkbd);
 				  if($nrev<2)
 				  {
 				$sqlr="insert into pptonotasbanppto  (cuenta,idrecibo,valor,vigencia,rp) values ('".$_POST[drubros][$x]."',$consec,".$_POST[dvalores][$x].",'".$_POST[vigencia]."','".$_POST[drps][$x]."')";				
-				mysql_query($sqlr,$linkbd);
+				mysql_query($sqlr,$linkbd);echo $sqlr;
 				 $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$r[5]."','".$_POST[dcts][$x]."','NOTAS BANCARIAS',".$_POST[dvalores][$x].",0,$esta,'$_POST[vigencia]',20,'$consec',1,'','','$fechaf')";
 				  mysql_query($sqlr,$linkbd); 
 				  }	
