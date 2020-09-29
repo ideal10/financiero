@@ -465,7 +465,7 @@ $res=mysql_query($sql,$linkbd);
 	while ($row =mysql_fetch_row($res)) 
 	{
 	 $nrev+=1;									
-	}
+	}echo $nrev;
  $sqlr="delete from pptocomprobante_cab where tipo_comp=20 and numerotipo=$_POST[idcomp] ";
 	 mysql_query($sqlr,$linkbd);
 	//echo $sqlr;
