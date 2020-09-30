@@ -190,7 +190,7 @@
 					if ($_POST[numres]!="-1"){ 
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
-					$sqlr="SELECT * FROM usuarios WHERE cc-usu <>'900633164' $crit1 ORDER BY nom_usu ".$cond2;
+					$sqlr="SELECT * FROM usuarios WHERE cc_usu <> '900633164' $crit1 ORDER BY nom_usu ".$cond2;
 					$resp = mysql_query($sqlr,$linkbd);
 					$i=1;
 					$numcontrol=$_POST[nummul]+1;	
