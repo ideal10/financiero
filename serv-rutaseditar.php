@@ -207,7 +207,6 @@
 			<?php
 				if(@ $_POST['oculto']=="")
 				{
-					
 					$sqlr="SELECT MIN(id), MAX(id) FROM srvrutas";
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);

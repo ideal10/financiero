@@ -240,7 +240,7 @@
 							$_POST['idbar']= array_values($_POST['idbar']);
 							$_POST['nbarrio']= array_values($_POST['nbarrio']);
 							$_POST['elimina']='';
-						}	 
+						}
 						if (@ $_POST['oculto']=='4')//agregar un barrio
 						{
 							$_POST['idbar'][]=$_POST['idbarrio'];
@@ -265,7 +265,7 @@
 								<td style='text-align:right;'>".($x+1)."&nbsp;</td>
 								<td style='text-align:right;'>".$_POST['idbar'][$x]."&nbsp;</td>
 								<td>&nbsp;".$_POST['nbarrio'][$x]."</td>
-								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'>
+								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
 							$aux=$co;
 							$co=$co2;
