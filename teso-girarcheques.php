@@ -1081,7 +1081,7 @@
 													$valneto-=generaRetenciones($_POST[orden],$row2[4]);
 												}
 							
-												if($rowc[3]=='N')
+												if($rowc[3]=='N' && $valneto > 0)
 												{
 													$ncppto=buscacuentapres($row2[2],2);
 													$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','$rowc[4]','$_POST[tercero]','$row2[3]','Pago $ncppto','','$valneto',0,'1' ,'$vigegreso')";
