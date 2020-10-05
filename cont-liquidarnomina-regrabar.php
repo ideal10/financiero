@@ -432,7 +432,7 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito salud empleado
-						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+						$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -493,7 +493,7 @@
 					if($row[6]!=0)//Pension Empleado
 					{
 						$ctaconcepto=$ctacont='';
-						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+						$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						//Cuenta debito pension empleado
 						$nresul=buscacuenta($ctacont);
 						echo "
@@ -557,7 +557,7 @@
 					{
 						$ctaconcepto=$ctacont='';
 						//Cuenta debito fondo solidaridad
-						$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+						$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -910,7 +910,7 @@
 							}
 							
 							//Cuenta debito otras deducciones
-							$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+							$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 							$nresul=buscacuenta($ctacont);
 							echo "
 							<tr class='$iter'>
