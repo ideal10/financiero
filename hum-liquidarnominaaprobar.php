@@ -644,7 +644,7 @@
 							{
 								$ctaconcepto=$ctacont='';
 								//Cuenta debito salud empleado
-								$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+								$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -682,7 +682,7 @@
 							{
 								$ctaconcepto=$ctacont='';
 								//Cuenta debito pension empleado
-								$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+								$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -720,7 +720,7 @@
 							{
 								$ctaconcepto=$ctacont='';
 								//Cuenta debito fondo solidaridad
-								$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+								$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 								$nresul=buscacuenta($ctacont);
 								$listacuentas[]=$ctacont;
 								$listanombrecuentas[]=$nresul;
@@ -770,7 +770,7 @@
 										$nomdescu=ucwords(strtolower($rowcu[0])); 
 									}
 									//Cuenta debito otras deducciones
-									$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+									$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 									$nresul=buscacuenta($ctacont);
 									$listacuentas[]=$ctacont;
 									$listanombrecuentas[]=$nresul;
@@ -938,7 +938,7 @@
 										$nomdescu=ucwords(strtolower($rowcu[0])); 
 									}
 									//Cuenta debito otras deducciones
-									$ctacont=cuentascontables::cuentadebito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
+									$ctacont=cuentascontables::cuentacredito_tipomov($row[19],$ccosto,$vigenomina,$_POST['fechafi']);
 									$nresul=buscacuenta($ctacont);
 									$listacuentas[]=$ctacont;
 									$listanombrecuentas[]=$nresul;
