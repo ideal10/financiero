@@ -825,7 +825,8 @@ if($_POST[oculto]=='2')
 			   $sqlr="select cc,vigencia FROM tesoordenpago WHERE id_orden=$_POST[orden] and tipo_mov='201'  ";
 			   $result=mysql_query($sqlr,$linkbd);
 			   $centro=mysql_fetch_array($result);
-		       $sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] and tipo_mov='201' ";
+			   $sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] and tipo_mov='201' ";
+			   //echo $sqlr;
 				$resp2 = mysql_query($sqlr,$linkbd);
 				while($row2=mysql_fetch_row($resp2))
 				{
@@ -833,11 +834,14 @@ if($_POST[oculto]=='2')
 					$resp = mysql_query($sqlr,$linkbd);
 					while($rowp=mysql_fetch_row($resp))
 					{
+						
+						//echo $row2[4]."<br>	";
 						$valneto=$row2[4];
+						//echo $valneto."<br>	";
 						$orden=$_POST[orden];
 						if($opcion=="1"){
 							$valneto-=generaRetenciones($orden,$row2[4]);
-							$valneto = $_POST[valorpagar];
+							//$valneto = $_POST[valorpagar];
 						}
 						$sq="select fechainicial from conceptoscontables_det where codigo='$rowp[0]' and modulo='3' and cc='$row2[3]' and tipo='P' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 						
@@ -847,11 +851,11 @@ if($_POST[oculto]=='2')
 							$_POST[fechacausa]=$ro["fechainicial"];
 						}
 						$sqlr="select * from conceptoscontables_det where codigo='$rowp[0]' and modulo='3' and cc='$row2[3]' and tipo='P' and fechainicial='".$_POST[fechacausa]."'";
-						//echo $sqlr;
+						//echo $sqlr." --> ".$valneto."<br>";
 						$resc = mysql_query($sqlr,$linkbd);
 						while($rowc=mysql_fetch_row($resc))
 						{
-							if($rowc[3]=='N')
+							if($rowc[3]=='N' && $valneto > 0)
 							{
 								$ncppto=buscacuentaprescxp($row2[2],$_POST[vigenciaop]);
 								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','$rowc[4]','$_POST[tercero]','$row2[3]','Pago $ncppto','','$valneto',0,'1' ,'$vigusu')";
