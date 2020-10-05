@@ -4,7 +4,6 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -139,7 +138,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-barrios.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-barriosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>

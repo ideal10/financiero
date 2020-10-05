@@ -183,6 +183,11 @@
 					<td></td>
 				</tr>
 				<tr>
+					<td class="saludo1">.: Tercero:</td>
+					<td style="width:15%;"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscar('1')" value="<?php echo @$_POST['tercero']?>" style="width:80%">&nbsp;<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"/></td>
+					<td style="width:50%;" colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%" readonly></td>
+				</tr>
+				<tr>
 					<td class="tamano01" style="width:2cm;">Dpto: </td>
 					<td>
 						<select name="dpto" id="dpto" onChange="document.form2.submit();" style="width:100%;">
@@ -214,9 +219,8 @@
 						</select>
 					</td>
 					<td class="tamano01">Prefijo:</td>
-					<td><input type="text" name="codprefijo" id="codprefijo" value="<?php echo @ $_POST['dpto'].$_POST['mnpio'];?>" style="width:80%;" readonly/></td>
-					<td class="tamano01">C&oacute;digo Catastral:</td>
-					<td><input type="text" name="codcatas" id="codcatas" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codcatas'];?>" style="width:100%;height:30px;"/></td>
+					<td><input type="text" name="codprefijo" id="codprefijo" value="<?php echo @ $_POST['dpto'].$_POST['mnpio'];?>" style="width:100%;" readonly/></td>
+					
 				</tr>
 				<tr>
 					<td class="tamano01">Barrio:</td>
@@ -253,7 +257,7 @@
 									else {echo "<option value='$row[0]'>$row[1]</option>no";}
 								}
 							?>
-						</datalist>
+						</select>
 					</td>
 					<td class="tamano01">Zona:</td>
 					<td>
@@ -271,8 +275,30 @@
 									else {echo "<option value='$row[0]'>$row[1]</option>no";}
 								}
 							?>
-						</datalist>
+						</select>
 					</td>
+				</tr>
+				<tr>
+					<td class="tamano01">Estrato:</td>
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+					<td class="tamano01">C&oacute;digo Catastral:</td>
+					<td><input type="text" name="codcatas" id="codcatas" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codcatas'];?>" style="width:100%;height:30px;"/></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
