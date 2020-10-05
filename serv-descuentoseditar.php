@@ -147,7 +147,7 @@
 				if(actual<=parseFloat(maximo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-descuentosneditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-descuentoseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
