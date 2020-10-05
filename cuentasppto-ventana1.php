@@ -19,12 +19,11 @@
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc){ 
-				parent.document.form2.cuenta.value =pref  ;
-				parent.document.form2.ncuenta.value =opc ;
+			function ponprefijo(pref,opc)
+			{
+				parent.document.form2.cuenta.value =pref;
+				parent.document.form2.ncuenta.value =opc;
 				parent.document.form2.cuenta.focus();
-			//	opener.document.form2.tercero.select();
-				//window.close() ;
 				parent.despliegamodal2("hidden");
 			} 
 		</script> 

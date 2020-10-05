@@ -180,7 +180,7 @@
   			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
 					$crit1="";
-					if ($_POST[nombre]!=""){$crit1="WHERE concat_ws(' ', nom_usu, cc_usu) LIKE '%$_POST[nombre]%'";}
+					if ($_POST[nombre]!=""){$crit1="concat_ws(' ', nom_usu, cc_usu) LIKE '%$_POST[nombre]%'";}
 					$sqlr="SELECT * FROM usuarios $crit1";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
@@ -190,7 +190,7 @@
 					if ($_POST[numres]!="-1"){ 
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
-					$sqlr="SELECT * FROM usuarios $crit1 ORDER BY nom_usu ".$cond2;
+					$sqlr="SELECT * FROM usuarios WHERE cc_usu <> '900633164' $crit1 ORDER BY nom_usu ".$cond2;
 					$resp = mysql_query($sqlr,$linkbd);
 					$i=1;
 					$numcontrol=$_POST[nummul]+1;	
