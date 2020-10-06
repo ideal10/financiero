@@ -188,7 +188,6 @@
 					<td style="width:15%;"><input  type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
 					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
-					
 				</tr>
 				<tr>
 					<td class="tamano01">Cuenta Presupuestal:</td> 

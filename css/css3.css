@@ -3488,6 +3488,7 @@ input[type='date'][readonly]
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
 }
+
 .sombra01
 {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -3504,3 +3505,19 @@ input[type='date'][readonly]
 	border-radius: 1px;
 }
 .sombra01:hover{background: linear-gradient(#8A8A8A , #40b3ff 70%, #8A8A8A );}
+.colordobleclik
+{
+	cursor:pointer;
+	background-color:hsla(43,100%,65%,1.00);
+	opacity: 0.9;
+	transition: all 0.5s ease;
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
+}
+.colordobleclik:hover
+{
+	cursor:pointer;
+	border: 1px solid #40b3ff;
+	opacity: 1;
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
+	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
+}
