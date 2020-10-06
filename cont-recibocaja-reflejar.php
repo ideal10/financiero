@@ -1265,7 +1265,13 @@
 												}
 												if($tcobroalumbrado=='S' && $tipopre=='rural')
 												{
-													$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
+													$rowcAlumbrado = 0;
+													//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
+													$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='".$_POST[idrecaudo]."'";
+													$rescAlumbrado = mysql_query($sqlrAlumbrado,$linkbd);	  
+													$rowcAlumbrado = mysql_fetch_row($rescAlumbrado);
+													$valorAlumbrado = $rowcAlumbrado[0];
+													
 													$sq="select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 													$re=mysql_query($sq,$linkbd);
 													while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
