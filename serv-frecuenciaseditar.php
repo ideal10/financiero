@@ -135,7 +135,7 @@
 				document.form2.submit();
 			}
 			function iratras(scrtop, numpag, limreg, filtro)
-			{alert();
+			{
 				var idcta=document.getElementById('codban').value;
 				location.href="serv-frecuenciasbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
