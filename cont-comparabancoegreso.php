@@ -85,19 +85,21 @@
                            <td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
                                 </tr>
 						 <tr class='titulos ' style='text-align:center;'>
-								<td ></td>
-                                <td ></td>
-                                <td ></td>
-								<td >Tesoreria</td>
-								<td colspan='2' >Contabilidad</td>
+								<td style='width:7%;'></td>
+                                <td style='width:7%;'></td>
+                                <td style='width:7%;'></td>
+                                <td style='width:32%;'></td>
+								<td style='width:3%;'>Tesoreria</td>
+								<td colspan='2' style='width:9%;'>Contabilidad</td>
 							</tr>
 							<tr class='titulos' style='text-align:center;'>
-                                <td id='col1'>Id Recaudo</td>
-                                <td id='col1'>Fecha</td>
-								<td id='col2'>Concepto</td>
-								<td id='col3'>Valor Total</td>
-								<td id='col6'>Valor Total</td>
-								<td id='col7'>Diferencia</td>
+                                <td id='col1' style='width:7%;'>Id Recaudo</td>
+                                <td id='col1' style='width:7%;'>Fecha</td>
+                                <td id='col1' style='width:7%;'>Medio de pago</td>
+								<td id='col2' style='width:31%;'>Concepto</td>
+								<td id='col3' style='width:3%;'>Valor Total</td>
+								<td id='col6' style='width:4.5%;'>Valor Total</td>
+								<td id='col7' style='width:4.5%;'>Diferencia</td>
 							</tr>	</table>
 </div>";
 		?>
@@ -117,7 +119,7 @@
 								$queryDate="AND T.fecha>='".$fechaInicial."' and T.fecha<='".$fechaFinal."'";
 							}
 						}
-						$sqlr="select T.id_egreso, T.valorpago, T.estado,T.concepto,T.fecha from tesoegresos T where T.tipo_mov='201' $queryDate ";
+						$sqlr="select T.id_egreso, T.valorpago, T.estado,T.concepto,T.fecha, T.id_orden from tesoegresos T where T.tipo_mov='201' $queryDate ";
 						$resp=mysql_query($sqlr,$linkbd);
                         $arreglo=Array();
                         $co="zebra1";
@@ -125,7 +127,18 @@
                         while ($row =mysql_fetch_row($resp)) 
                         {
                             $estilo="";
-                            $stado="";
+							$stado="";
+							$medioPago = "";
+							
+							$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[5]";
+							$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
+							$rowMedioPago = mysql_fetch_row($respMedioPago);
+							if($rowMedioPago[0]==2)
+								$medioPago = "SSF";
+							else
+								$medioPago = "CSF";
+
+
                             $sql="select C.numerotipo,sum(C.valcredito),C.cuenta,C.tipo_comp,CB.estado from comprobante_det C, comprobante_cab CB where C.numerotipo='$row[0]' and C.tipo_comp='6' and C.numerotipo=CB.numerotipo and C.tipo_comp=CB.tipo_comp and LEFT(cuenta,2)='11'";
 							$rs=mysql_query($sql,$linkbd);
 							$rw=mysql_fetch_row($rs);
@@ -154,12 +167,18 @@
 							{
 								$estilo='background-color:#9F33FF';
 							}
+
+							if($medioPago == "SSF")
+							{
+								$estilo='background-color:#51E5FA';
+							}
                             $sqlr1="SELECT * FROM tipo_comprobante WHERE codigo=$rw[3]";
                             $res2=mysql_query($sqlr1);
                             $row2=mysql_fetch_row($res2);
 								echo"<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$rw[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
                                         <td style='width:7%;' id='2'>$row[4]</td>
+                                        <td style='text-align:center; width:7%;' id='2'>$medioPago</td>
                                         <td style='width:32%;' id='2'>$row[3]</td>
 										<td style='text-align:right;width:3%;' id='3'>$".number_format(round($row[1]),2,',','.')."</td>
 										<td  style='text-align:right;width:4.5%;' id='6'>$".number_format(round($rw[1]),2,',','.')."</td>
