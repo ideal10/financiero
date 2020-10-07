@@ -424,8 +424,11 @@ switch($_POST[tabgroup1]){
 									if($_POST[tipop]=='cheque'){
 										echo'<option value="cheque" selected>Cheque</option>';
 									}
-									else{
+									else if($_POST[tipop]=='transferencia'){
 										echo'<option value="transferencia" selected>Transferencia</option>';
+									}
+									else{
+										echo'<option value="caja" selected>Efectivo</option>';
 									}
 									?>
 				  				</select> 
@@ -555,7 +558,37 @@ switch($_POST[tabgroup1]){
                    	</td>
 	  			</tr>
       			<?php
-	     		}//cierre del if de cheques
+				 }//cierre del if de cheques
+				 if($_POST[tipop]=='caja')//**** if del transferencias
+	    					{
+	  					?>
+      							<tr>
+	  								<td class="saludo1">Cuenta Caja:</td>
+	  								<td >
+	     								<select id="banco" name="banco"  onChange="validar()" onKeyUp="return tabular(event,this)">
+	      									<option value="">Seleccione....</option>
+		  									<?php
+											  	$sqlr="select cuentacaja from tesoparametros";
+												$res=mysql_query($sqlr,$linkbd);
+												while ($row =mysql_fetch_row($res)) 
+												{
+													$_POST[nbanco] = buscacuenta($row[0]);
+													echo "";
+													$i=$row[0];
+					 								if($i==$_POST[banco])
+			 										{
+														echo "<option value='$row[0]' SELECTED>$row[0] - Cuenta $_POST[nbanco]</option>";
+						 								
+													}
+					  								else {echo "<option value='$row[0]'>$row[0] - Cuenta $_POST[nbanco]</option>";}
+												}
+											?>
+            							</select>
+                                  	</td>
+                                    <td colspan="2"><input type="text" id="nbanco" name="nbanco" value="<?php echo $_POST[nbanco]?>" style="width:100%" readonly></td>
+	  							</tr>
+      					<?php
+	     					}//cierre del if de efectivo
       			?> 
 	  			<tr>
 	  				<td class="saludo1">Valor Orden:</td>

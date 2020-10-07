@@ -99,6 +99,13 @@
 									{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
 									else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
 								}
+								else if(document.getElementById('tipop').value=='caja')
+								{
+									var validacion02=document.getElementById('banco').value;
+									if ((validacion02.trim()!='')&& document.getElementById('nbanco').value!='')
+									{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+									else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
+								}
 								else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
 							}
 							else {despliegamodalm('visible','2','Falta informacion para Crear la Cuenta');}
@@ -357,6 +364,7 @@
 												<option value="">Seleccione ...</option>
 												<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
 												<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
+												<option value="caja" <?php if($_POST[tipop]=='caja') echo "SELECTED"?>>Efectivo</option>
 											</select>
 											<input type="hidden" id="codingreso" name="codingreso" value="" >
 										</td>
@@ -470,7 +478,38 @@
 									<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
                                    	<input type='hidden' name='tcta' id='tcta' value='$_POST[tcta]'/>
                                    	<input type='hidden' name='ter' id='ter' value='$_POST[ter]'/>";
-	     						}//cierre del if de cheques
+								 }//cierre del if de cheques
+								 if($_POST[tipop]=='caja')
+								 {
+									if($_POST[escuentas]=='' || $_POST[escuentas]=='che')
+									{
+										$_POST[escuentas]='tran';
+										$_POST[cb]='';
+										$_POST[nbanco]='';
+										$_POST[banco]='';
+										$_POST[tcta]='';
+										$_POST[ter]='';
+										$_POST[ntransfe]='';
+									}
+									$sqlr="select cuentacaja from tesoparametros";
+									$res=mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($res)) 
+									{
+										$_POST[banco]=$row[0];
+										$_POST[nbanco] = buscacuenta($row[0]);
+									}
+	  								echo"
+      								<tr>
+	  									<td class='saludo1'>Cuenta Caja:</td>
+	  									<td>
+                                            <input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:80%' readonly/>
+	     								&nbsp;
+                                      	</td>
+                                       	<td colspan='2'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
+										
+	  								</tr>
+									<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
+								 }
       						?> 
 	  						<tr>
 	  							<td class="saludo1">Valor Orden:</td>
