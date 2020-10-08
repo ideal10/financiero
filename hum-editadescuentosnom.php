@@ -225,7 +225,7 @@
 					<td class="tamano01" style="width: 2.5cm;">C&oacute;digo:</td>
 					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "'$scrtop','$numpag','$limreg','$filtro','$numcelt','$fechaini', '$fechafin','$filnum'"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input name="codigo" id="codigo" type="text" value="<?php echo @ $_POST['codigo']?>" maxlength="2" size="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "'$scrtop','$numpag','$limreg','$filtro', '$numcelt','$fechaini','$fechafin','$filnum'"; ?>)" class="icobut" title="Sigiente"/></td>
 					<td class="tamano01" style="width:2.5cm;">Fecha:</td>
-					<td style="width:12%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo @ $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="tamano02" style="width:80%;" <?php if ($_POST['npagos']>0){echo 'readonly';}?>/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td style="width:12%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo @ $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="tamano02" style="width:80%;" <?php if ($_POST['npagos']>0){echo 'readonly';}?>/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" <?php if ($_POST['npagos']>0){echo 'style="visibility: hidden;"';}?>/></td>
 					<td class="tamano01" style="width:2.5cm">Descripci&oacute;n:</td>
 					<td><input type="text" name="nombre" style="width:100%;" value="<?php echo  @$_POST['nombre']?>" onKeyUp="return tabular(event,this)" class="tamano02" <?php if ($_POST['npagos']>0){echo 'readonly';}?>/></td>
 				</tr>
@@ -323,7 +323,7 @@
 			<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST['npagos'];?>"/>
 			<div class="subpantallac5" style="height:39%; width:99.6%; margin-top:0px; overflow-x:hidden">
 				<table class='inicio' align='center' >
-					<tr><td colspan='8' class='titulos'>.: Pagos Realizados: &nbsp;<?php echo $_POST['npagos'];?></td></tr>
+					<tr><td colspan='10' class='titulos'>.: Pagos Realizados: &nbsp;<?php echo $_POST['npagos'];?></td></tr>
 					<tr class='titulos2'>
 						<td  style='width:8%'>No.</td>
 						<td style='width:8%'>ID Descuento</td>
@@ -333,6 +333,8 @@
 						<td>Mes</td>
 						<td>Egreso</td>
 						<td>Fecha</td>
+						<td>Cancelado a</td>
+						<td>Cuenta P.</td>
 					</tr>
 					<?php
 						if ($_POST['npagos']>0)
@@ -342,19 +344,26 @@
 							$cont=1;
 							$sql="SELECT T1.id_nom,T1.id_des,T1.ncta,T1.valor,T2.fecha,T2.mes FROM humnominaretenemp AS T1 INNER JOIN humnomina AS T2 ON T1.id_nom=T2.id_nom WHERE T1.id='".$_POST['codigo']."' AND T1.estado='P' AND T1.tipo_des='DS'";
 							$res=mysqli_query($linkbd,$sql);
-							$total = mysql_num_rows($res);
 							while ($row = mysqli_fetch_row($res))
 							{
 								$fechanomina=date('d-m-Y',strtotime($row[4]));
 								$mesnomina=mesletras($row[5]);
 								if ($_POST['origencobro'] == 'I')
 								{
-									$egreso="Pago Directo";
-									$fechaegreso="Pago Directo";
+									$egreso = "Pago Directo";
+									$fechaegreso = "Pago Directo";
+									$tercerore = "Pago Directo";
+									$cuentapre = "Pago Directo";
 								}
 								else
 								{
-									$sqleg="SELECT * FROM tesoegresosnomina_det WHERE id_orden='$row[0]' AND ndes='".$_POST['codigo']."' AND tipo='DS'";
+									$sqleg = "SELECT T1.id_egreso, T1.ntercero_det, T1.cuentap, T2.fecha FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso=T2.id_egreso WHERE T1.id_orden='$row[0]' AND T1.ndes='".$_POST['codigo']."' AND T1.tipo='DS'";
+									$reseg = mysqli_query($linkbd,$sqleg);
+									$roweg = mysqli_fetch_row($reseg);
+									$egreso = "$roweg[0]";
+									$tercerore = "$roweg[1]";
+									$cuentapre = "$roweg[2]";
+									$fechaegreso = date('d-m-Y',strtotime($roweg[3]));
 								}
 								echo "
 								<tr class='$iter' style='text-transform:uppercase'>
@@ -366,12 +375,14 @@
 									<td style='text-align:center;'>$mesnomina</td>
 									<td>$egreso</td>
 									<td>$fechaegreso</td>
+									<td>$tercerore</td>
+									<td>$cuentapre</td>
 								</tr>";
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
+								$cont++;
 							}
-							$cuotaf=$row[6]-$rowct[0];
 						}
 					?>
 				</table>
