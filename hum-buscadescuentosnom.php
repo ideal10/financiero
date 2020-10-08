@@ -1,4 +1,4 @@
-<?php
+ <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require 'comun.inc';
@@ -175,7 +175,7 @@
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Descripci&oacute;n: </td>
 					<td colspan="4"><input type="search" name="descrip" id="descrip" value="<?php echo @$_POST['descrip'];?>" style="width:100%;height:30px"></td>
-					<td colspan="2" style="padding-bottom:5px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
+					<td colspan="2" style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table>
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
