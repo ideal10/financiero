@@ -594,7 +594,7 @@ $check3='checked';
 													 }
 												  echo ">R - ".$row[1]." - ".$row[2]."</option>";	 	 
 												}	 	
-								$sqlr="select *from tesoingresos where estado='S' and terceros='1'";
+								$sqlr="select *from tesoingresos where estado='S' and terceros!=''";
 								$res=mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($res)) 
 											    {
@@ -604,9 +604,9 @@ $check3='checked';
 												 if('I-'.$i==$_POST[retencion])
 										 			{
 													 echo "SELECTED";
-													  $_POST[nretencion]='I - '.$row[1]." - ".$row[2];
+													  $_POST[nretencion]='I - '.$row[0]." - ".$row[1];
 													 }
-												  echo ">I - ".$row[1]." - ".$row[2]."</option>";	 	 
+												  echo ">I - ".$row[0]." - ".$row[1]."</option>";	 	 
 												}	 	
 								?>
 				   			</select>
