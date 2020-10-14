@@ -176,6 +176,7 @@
 													if($row[10]!='0'){$_POST['rp']=$row[10];}
 													else{$_POST['rp']='';$_POST['descrp']="RP Sin Asignar";}
 													if($row[9]=='0'){$_POST['cdp']="CDP Sin Asignar";}
+													
 												}
 												else {echo "<option value='$row[0]'>$row[0]</option>";}
 											}
@@ -192,7 +193,7 @@
 									<select name="rp" id="rp" onChange="validar()" style="width:100%">
 										<option value="-1">Sel ...</option>
 										<?php
-											$sqlr="SELECT DISTINCT TB1.rp,TB2.valor,TB2.idcdp,TB1.vigencia,TB3.objeto FROM hum_nom_cdp_rp TB1 INNER JOIN pptorp TB2 ON TB1.rp=TB2.consvigencia AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' INNER JOIN pptocdp TB3 ON TB3.consvigencia=TB2.idcdp AND TB3.vigencia='$vigusu' ORDER BY CONVERT(TB1.consvigencia, SIGNED INTEGER) ";
+											$sqlr="SELECT DISTINCT TB1.rp,TB2.valor,TB2.idcdp,TB1.vigencia,TB3.objeto FROM hum_nom_cdp_rp TB1 INNER JOIN pptorp TB2 ON TB1.rp=TB2.consvigencia AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' INNER JOIN pptocdp TB3 ON TB3.consvigencia=TB2.idcdp AND TB3.vigencia='$vigusu'";
 											$resp = mysqli_query($linkbd,$sqlr);
 											while ($row =mysqli_fetch_row($resp))
 											{
