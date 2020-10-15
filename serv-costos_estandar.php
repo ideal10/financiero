@@ -18,6 +18,7 @@
 		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
 			.onoffswitch
@@ -121,9 +122,9 @@
 			function guardar()
 			{
 				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
+				var validacion02=document.getElementById('codser').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear la Anomalia');}
+				else {despliegamodalm('visible','2','Falta información para crear el costo estandar');}
 			}
 			function cambiocheck()
 			{
@@ -131,6 +132,20 @@
 				else{document.getElementById('myonoffswitch').value='S';}
 				document.form2.submit();
 			}
+			function despliegamodal2(_valor,_num)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				else
+				{
+					document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+				}
+			}
+			function buscaservicio()
+			{
+ 				document.form2.bser.value='1';
+ 				document.form2.submit();
+ 			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -156,8 +171,16 @@
 					$_POST['onoffswitch']="S";
 					$_POST['codban']=selconsecutivo('srvcostos_estandar','id');
 				}
+				if(@$_POST['bser']=='1')
+				{
+					$sqlr="SELECT nombre FROM srvservicios WHERE id='".$_POST['codser']."' ORDER BY id";
+					$resp = mysqli_query($linkbd,$sqlr);
+					$row =mysqli_fetch_row($resp);
+					if($row[0]!=''){$_POST['nomser']=$row[0];}
+					else {$_POST['nomser']="";}
+				}
 			?>
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="10">.: Ingresar Costo Estandar</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
@@ -166,9 +189,10 @@
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 					<td style="width:15%;"><input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
-					<td style="width:15%;"><input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" style="width:80%;height:30px;"/><img class="icobut" src="imagenes/find02.png"  title="Listado Servicios" onClick="despliegamodal2('visible','1');"/></td>
+					<td style="width:15%;"><input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
 					<td colspan="6"><input type="text" name="nomser" id="nomser" value="<?php echo @ $_POST['nomser'];?>" style="width:100%;height:30px;text-transform:uppercase" readonly/></td>
 				</tr>
+				<input type="hidden" name="bser" id="bser" value="0"/>
 				<tr>
 					<td class="tamano01" style="width:3cm;">Medici&oacute;n Inicial:</td>
 					<td style="width:15%;"><input type="text" name="medini" id="medini" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medini'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>

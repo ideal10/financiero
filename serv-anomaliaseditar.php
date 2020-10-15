@@ -198,7 +198,6 @@
 					$_POST['codban']=$row[0];
 					$_POST['nomban']=$row[1];
 					$_POST['onoffswitch']=$row[2];
-
 				}
 			?>
 			<table class="inicio">

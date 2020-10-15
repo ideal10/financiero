@@ -19,7 +19,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
-		<script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
@@ -298,7 +298,7 @@
 								&nbsp;<a>$imagensforward</a>
 							</td>
 						</tr>
-					</table>";	
+					</table>";
 			?>
 			<input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>">
 			<input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>">
