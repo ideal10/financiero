@@ -45,11 +45,10 @@
 }
 
 /* Tbody ancho de input tipo text */
-.ancho td > [type=text], .ancho td > select, .ancho td > [type=password], 
-.ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file] {
+.ancho td > [type=text], .ancho td > select, .ancho td > [type=password], .ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file], .ancho td > [type=search] {
 	height: 30px !important;
 	padding: 5px;
-}
+}search
 
 /* TOOLTIP PARA BOTONES*/
 
