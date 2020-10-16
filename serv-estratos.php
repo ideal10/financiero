@@ -4,7 +4,6 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -19,6 +18,7 @@
 		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
 			.onoffswitch
@@ -158,7 +158,7 @@
 					$_POST['codban']=selconsecutivo('srvestratos','id');
 				}
 			?>
-			<table class="inicio">
+			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="6">.: Ingresar Estrato</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
@@ -173,7 +173,23 @@
 					<td class="tamano01" style="width:3cm;">Tipo:</td>
 					<td><input type="text" name="vtipo" id="vtipo" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vtipo'];?>" style="width:100%;height:30px;"/></td>
 					<td class="tamano01" style="width:3cm;">Uso:</td>
-					<td style="width:15%;"><input type="text" name="vuso" id="vuso" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vuso'];?>" style="width:100%;height:30px;"/></td>
+					<td style="width:15%;">
+						<select name="vuso" id="vuso" style="width:100%">
+							<option value="-1">:: Seleccione Barrio ::</option>
+							<?php
+								$sqlr="SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id;";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['vuso']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+								}
+							?>
+						</select>
+					</td>
 					<td class="tamano01" style="width:3cm;">Estado:</td>
 					<td>
 						<div class="onoffswitch">

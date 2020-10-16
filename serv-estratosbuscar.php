@@ -227,8 +227,8 @@
 							<td class='titulos2' style='width:5%;'>Item</td>
 							<td class='titulos2' style='width:5%;'>Código</td>
 							<td class='titulos2' >Descripción</td>
-							<td class='titulos2' >Tipo</td>
-							<td class='titulos2' >Uso</td>
+							<td class='titulos2' style='width:5%;'>Tipo</td>
+							<td class='titulos2' style='width:10%;'>Uso</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
 						$iter='saludo1a';
