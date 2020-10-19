@@ -103,17 +103,55 @@ session_start();
 		{
 			if(document.form2.tipomovimiento.value=='101')
 			{
-				ingresos2=document.form2.codingreso.value;
-				banco=document.form2.nbanco.value;
-				if (document.form2.fecha.value!='' && document.form2.concepto.value!='' && ingresos2!='' && banco!='')
+				ingresos2 = document.form2.codingreso.value;
+				banco = document.form2.nbanco.value;
+				destino = document.form2.tiporet.value;
+				if(destino == 'M')
 				{
-					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+					retencionIngresos = document.getElementsByName('dndescuentos[]');
+					if(retencionIngresos.length > 0)
+					{
+						totalRecaudo = document.form2.totalcf.value;
+						totalRetenciones = document.form2.totaldes.value;
+						if(parseInt(totalRecaudo) == parseInt(totalRetenciones))
+						{
+							if (document.form2.fecha.value!='' && document.form2.concepto.value!='' && ingresos2!='' && banco!='')
+							{
+								despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+							}
+							else
+							{
+								despliegamodalm('visible','2','Faltan datos para completar el registro');
+								document.form2.fecha.focus();
+								document.form2.fecha.select();
+							}
+						}
+						else
+						{
+							despliegamodalm('visible','2','El valor del recaudo y el total de retenciones ingresos no coinciden.');
+							document.form2.fecha.focus();
+							document.form2.fecha.select();
+						}
+					}
+					else
+					{
+						despliegamodalm('visible','2','Faltan agregar retencion ingresos propios');
+						document.form2.fecha.focus();
+						document.form2.fecha.select();
+					}
 				}
 				else
 				{
-					despliegamodalm('visible','2','Faltan datos para completar el registro');
-					document.form2.fecha.focus();
-					document.form2.fecha.select();
+					if (document.form2.fecha.value!='' && document.form2.concepto.value!='' && ingresos2!='' && banco!='')
+					{
+						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+					}
+					else
+					{
+						despliegamodalm('visible','2','Faltan datos para completar el registro');
+						document.form2.fecha.focus();
+						document.form2.fecha.select();
+					}
 				}
 			}
 			else
