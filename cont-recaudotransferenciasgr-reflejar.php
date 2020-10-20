@@ -661,7 +661,7 @@ session_start();
 			        }
 			    }
 			    ?>
-                <div class="subpantalla">
+                <div class="subpantalla" style="height:40%">
 	   	            <table class="inicio">
                         <tr>
                             <td colspan="4" class="titulos">Detalle  Recaudos Transferencia SGR</td>
@@ -825,7 +825,6 @@ session_start();
                             {
                                 $dd=$_POST[ddescuentos][$x];
                                 $sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."'";
-                                echo $sqlr."<br>";
                                 $resdes=mysql_query($sqlr,$linkbd);
                                 $valordes=0;
                                 while($rowdes=mysql_fetch_row($resdes))
