@@ -639,7 +639,21 @@
 				echo "</tr>";
 				$sumaTotal+=$row[3];
 			}	
-	
+			$queryreservas="SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
+			//echo $queryretencion;
+			$result=mysql_query($queryreservas,$linkbd);
+			while($row = mysql_fetch_row($result)){
+				echo "<tr class='zebra1'>";
+				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reservas' />INGRESO A PRESUPUESTO</td>";
+				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
+				echo "<td><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[2]' />$row[2]</td>";
+				echo "<td><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Reserva' />-</td>";
+					echo "<td style='text-align:right'><input type='hidden' name='entrada[]' id='entrada[]' value='$row[3]' />$".number_format($row[3],2,',','.')."</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='salida[]' id='salida[]' value='0' />$".number_format(0,2,',','.')."</td>";
+				echo "<td style='text-align:right'><input type='hidden' name='saldo[]' id='saldo[]' value='$row[3]' />$".number_format($row[3],2,',','.')."</td>";
+				echo "</tr>";
+				$sumaTotal+=$row[3];
+			}
 		$queryretencion="SELECT trc.id_egreso,trc.vigencia,trc.fecha,prc.valor FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND trc.tipo_mov='201' AND trc.fecha between '$fechaf' AND '$fechaf2' ";
 	
 			$result=mysql_query($queryretencion,$linkbd);
