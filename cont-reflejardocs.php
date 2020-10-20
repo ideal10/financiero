@@ -7,6 +7,9 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	@$nombre_archivo = @$_SERVER['REQUEST_URI'];
+	if ( strpos(@$nombre_archivo, '/') !== FALSE )
+	{@$nombre_archivo = array_pop(explode('/', @$nombre_archivo));}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -56,34 +59,39 @@
 							<table>
 								<tr>
 									<td>
-											<li><a href='cont-recibocaja-reflejar.php'>Recibos de Caja</a></li>
-											<li><a href='cont-sinrecibocaja-refleja.php'>Ingresos Internos</a></li>
-											<li><a href='cont-pagonominaver-reflejar.php'>Pagar Nomina</a></li>
-											<li><a href='cont-girarcheques-reflejar.php'>Egresos</a></li>
-											<li><a href='cont-pagotercerosvigant-reflejar.php'>Otros Egresos</a></li>
-											<li><a href='cont-recaudos-reflejar.php'>Otros Recaudos</a></li> 
-											<li><a href='cont-egreso-reflejar.php'>Liquidacion Cuentas por Pagar</a></li> 
-											<li><a href='cont-exentos-reflejar.php'>Predial Exentos</a></li>
-											<li><a href='cont-exoneracion-reflejar.php'>Predial Exoneraciones</a></li>
-											<li><a href='cont-prescripcion-reflejar.php'>Prescripcion Predial</a></li>
-											<li><a href='cont-sinrecaudos-reflejar.php'>Liquidaci�n Ingresos Internos</a></li>
-											<li><a href='cont-liquidarnomina-regrabar.php'>Liquidaci�n de Nomina</a></li>
-											<li><a href='cont-sinsituacion-reflejar.php'>Ingresos SSF</a></li> 
+										<li><a href='cont-recibocaja-reflejar.php'>Recibos de Caja</a></li>
+										<li><a href='cont-sinrecibocaja-refleja.php'>Ingresos Internos</a></li>
+										<li><a href='cont-pagonominaver-reflejar.php'>Pagar N&oacute;mina</a></li>
+										<li><a href='cont-girarcheques-reflejar.php'>Egresos</a></li>
+										<li><a href='cont-pagotercerosvigant-reflejar.php'>Otros Egresos</a></li>
+										<li><a href='cont-recaudos-reflejar.php'>Otros Recaudos</a></li> 
+										<li><a href='cont-egreso-reflejar.php'>Liquidaci&oacute;n Cuentas por Pagar</a></li> 
+										<li><a href='cont-exentos-reflejar.php'>Predial Exentos</a></li>
+										<li><a href='cont-exoneracion-reflejar.php'>Predial Exoneraciones</a></li>
+										<li><a href='cont-prescripcion-reflejar.php'>Prescripci&oacute;n Predial</a></li>
+											
 									</td>
 									<td>
-											<li><a href='cont-sinsituacionegreso-reflejar.php'>Egresos SSF</a></li> 
-											<li><a href='cont-industriaver-reflejar.php'>Liquidaci�n Industria y Comercio</a></li> 
-											<li><a href='cont-pagoterceros-reflejar.php'>Pago Recaudo Terceros</a></li>
-											<li><a href='cont-recaudotransferencia-reflejar.php'>Recaudo Transferencia</a></li>
-											<li><a href='cont-recaudotransferencialiquidar-reflejar.php'>Liquidar Recaudo Transferencia</a></li>
-											<li><a href='cont-sinrecaudos-reflejarsp.php'>Liquidaci�n Ingresos Internos SP</a></li>
-											<li><a href='cont-sinrecibocaja-reflejasp.php'>Ingresos Internos SP</a></li>
-											<li><a href='cont-reflejaractivo.php'>Contabilizar Activos </a></li>
-											<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>
-											<li><a href='cont-salidareserva-reflejar.php'>Salida por reserva de almacen </a></li>
-											<li><a href='cont-entradacompra-reflejar.php'>Otras entradas por compra</a></li>
-											<li><a href='cont-abono-reflejar.php'>Abonos de predial </a></li>
+										<li><a href='cont-sinrecaudos-reflejar.php'>Liquidaci&oacute;n Ingresos Internos</a></li>
+										<li><a href='cont-liquidarnomina-regrabar.php'>Liquidaci&oacute;n de N&oacute;mina</a></li>
+										<li><a href='cont-sinsituacion-reflejar.php'>Ingresos SSF</a></li> 
+										<li><a href='cont-sinsituacionegreso-reflejar.php'>Egresos SSF</a></li> 
+										<li><a href='cont-industriaver-reflejar.php'>Liquidaci&oacute;n Industria y Comercio</a></li> 
+										<li><a href='cont-pagoterceros-reflejar.php'>Pago Recaudo Terceros</a></li>
+										<li><a href='cont-recaudotransferencia-reflejar.php'>Recaudo Transferencia</a></li>
+										<li><a href='cont-recaudotransferencialiquidar-reflejar.php'>Liquidar Recaudo Transferencia</a></li>
+										<li><a href='cont-sinrecaudos-reflejarsp.php'>Liquidaci&oacute;n Ingresos Internos SP</a></li>
+										<li><a href='cont-sinrecibocaja-reflejasp.php'>Ingresos Internos SP</a></li>
 											
+									</td>
+									<td>
+										<li><a href='cont-reflejaractivo.php'>Contabilizar Activos </a></li>
+										<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>
+										<li><a href='cont-salidareserva-reflejar.php'>Salida por reserva de almacen </a></li>
+										<li><a href='cont-entradacompra-reflejar.php'>Otras entradas por compra</a></li>
+										<li><a href='cont-abono-reflejar.php'>Abonos de predial </a></li>
+										<li><a href='cont-ordenactivacion-reflejar.php'>Orden de Activaci&oacute;n </a></li>
+										<li><a href='cont-recaudotransferenciasgr-reflejar.php'>Recaudo transferencia SGR </a></li>
 									</td>
 								</tr>
 							</table>
