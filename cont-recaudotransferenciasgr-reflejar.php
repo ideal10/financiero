@@ -534,7 +534,6 @@ session_start();
                                         $_POST[varto]=number_format($cuentavar1,2,".",",");
                                         $cr++;
                                     }
-                                    echo "aaaaaa".$_POST[ddescuentos][0]."hola";
 									echo "<tr >
 											<td ></td>
 											<td>Total:</td>
