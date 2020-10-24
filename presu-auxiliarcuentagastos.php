@@ -778,7 +778,7 @@
 
 						$totalEgresoEnt=0.0;
 						$totalEgresoSal=0.0;
-						$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor),(SELECT SUM(TDN.valor) FROM tesoegresos TEN,tesoordenpago_det TDN where (TDN.vigencia=$vigencia OR TDN.vigencia=$_POST[valor2]) AND TEN.tipo_mov='401' AND TDN.cuentap='$numCuenta' AND TEN.id_egreso=TE.id_egreso AND TEN.id_orden=TDN.id_orden AND NOT(TEN.estado='N') AND TDN.valor >0 ) FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where (TIO.vigencia=$vigencia OR TIO.vigencia=$_POST[valor2]) AND TIO.id_orden=TD.id_orden AND TE.tipo_mov='201' AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND NOT(TE.estado='N') AND TD.valor >0 AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TE.id_egreso";
+						$queryTraslados="SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor),(SELECT SUM(TDN.valor) FROM tesoegresos TEN,tesoordenpago_det TDN where (TDN.vigencia=$vigencia OR TDN.vigencia=$_POST[valor2]) AND TEN.tipo_mov='401' AND TDN.cuentap='$numCuenta' AND TEN.id_egreso=TE.id_egreso AND TEN.id_orden=TDN.id_orden AND NOT(TEN.estado='N') AND TDN.valor >0 ) FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where (TIO.vigencia=$vigencia OR TIO.vigencia=$_POST[valor2]) AND TIO.id_orden=TD.id_orden AND TE.tipo_mov='201' AND TD.tipo_mov='201' AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND NOT(TE.estado='N') AND TD.valor >0 AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TE.id_egreso";
 						//echo $queryTraslados;
 						$result=mysql_query($queryTraslados, $linkbd);
 						if(mysql_num_rows($result)==0){
