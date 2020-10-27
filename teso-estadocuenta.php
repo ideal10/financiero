@@ -1027,6 +1027,7 @@
 									{
 										if($i % 3 == 0){
 											$ipredial+=round(($predial*$totdiastri*($rowinteres[$i-$x1]/100))/365,0);
+											//echo "$predial  ---> $totdiastri <br>";
 											$totdiastri = 0;
 											$x1+=2;
 										}
