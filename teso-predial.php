@@ -860,7 +860,7 @@
 			  					$sidescuentos=1;
 			   					if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1))
 				 				{
-									$pdescuento=$_POST[descuento]/100; 					
+									$pdescuento=$_POST[descuento]/100;
 									//$tdescuentos+=round(($predial)*$pdescuento,0);
 				 				}
 				 				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o 
@@ -993,7 +993,7 @@
 														elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
 														else {$ulfedes01=$rowfd['fechafin1'];}
 														$mesesIntereses = explode('-',$ulfedes01);
-														if($i <= $mesesIntereses[1] && $inicioCobro1==0)
+														if($i <= $mesesIntereses[1])
 														{
 															continue;
 														}
@@ -1098,7 +1098,7 @@
 														elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
 														else {$ulfedes01=$rowfd['fechafin1'];}
 														$mesesIntereses = explode('-',$ulfedes01);
-														if($i <= $mesesIntereses[1] && $inicioCobro2==0)
+														if($i <= $mesesIntereses[1])
 														{
 															continue;
 															
@@ -1204,7 +1204,7 @@
 										elseif($rowfd['fechafin2']!="0000-00-00"){$ulfedes01=$rowfd['fechafin2'];}
 										else {$ulfedes01=$rowfd['fechafin1'];}
 										$mesesIntereses = explode('-',$ulfedes01);
-										if($i <= $mesesIntereses[1] && $inicioCobro3==0)
+										if($i <= $mesesIntereses[1])
 										{
 											continue;
 										}
