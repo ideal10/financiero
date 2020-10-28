@@ -150,6 +150,22 @@
 				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
 				else{document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;}
 			}
+			function tipopresupuesto(_valor)
+			{
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				else
+				{
+					document.getElementById('ventanam').src="ventana-tipopresupuesto.php";
+				}
+			}
+			function presupuesto_normal()
+			{
+				location.href=document.getElementById('npresupuesto').value;
+			}
+			function presupuesto_ccpet()
+			{
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -164,29 +180,30 @@
 				<td>
 					<table>
 						<tr>
-							<td><a href="<?php echo @$_SESSION['linkmod'][1];?>"  accesskey="1"><img src="imagenes/contabilidad.png" alt="contabilidad" border="0" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style=" width:100%;"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][8];?>" ><img src="imagenes/contratacion.png" alt="contratacion" border="0" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][2];?>" ><img src="imagenes/nomina.png" alt="nomina" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][1];?>"  accesskey="1"><img src="imagenes/contabilidad.png" alt="contabilidad" border="0" onMouseOver="src='imagenes/contabilidad2.png'" onMouseOut="src='imagenes/contabilidad.png'" style=" width:100%;"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][8];?>" ><img src="imagenes/contratacion.png" alt="contratacion" border="0" onMouseOver="src='imagenes/contratacion2.png'" onMouseOut="src='imagenes/contratacion.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][2];?>" ><img src="imagenes/nomina.png" alt="nomina" onMouseOut="src='imagenes/nomina.png'" onMouseOver="src='imagenes/nomina2.png'"></a></td>
 						</tr>
 						<tr>
 							<td><a href="<?php echo @$_SESSION['linkmod'][9];?>" ><img src="imagenes/planeacion.png" alt="planeacion" onMouseOut="src='imagenes/planeacion.png'" onMouseOver="src='imagenes/planeacion2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][3];?>" ><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][7];?>" ><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
+							<td onClick="tipopresupuesto('visible');"><img src="imagenes/presupuesto.png" alt="presupuesto" onMouseOut="src='imagenes/presupuesto.png'" onMouseOver="src='imagenes/presupuesto2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][7];?>" ><img src="imagenes/meci.png" alt="meci" onMouseOut="src='imagenes/meci.png'" onMouseOver="src='imagenes/meci2.png'"></a></td>
 						</tr>
 						<tr>
-							<td><a href="<?php echo @$_SESSION['linkmod'][4];?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][6];?>" ><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][5];?>" ><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][4];?>" accesskey="7"><img src="imagenes/tesoreria.png" alt="tesoreria" onMouseOut="src='imagenes/tesoreria.png'" onMouseOver="src='imagenes/tesoreria2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][6];?>" ><img src="imagenes/activosfijos.png" onMouseOut="src='imagenes/activosfijos.png'" onMouseOver="src='imagenes/activosfijos2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][5];?>" ><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
 						</tr>
 						<tr>
 							
-							<td><a href="<?php echo @$_SESSION['linkmod'][10];?>" title="Archivo"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
-							<td><a href="<?php echo @$_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][10];?>" title="Archivo"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
+							<td><a href="<?php echo @ $_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
 							<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
 						</tr>
 					</table>
 				</td>
 			</tr>
+			<input type="hidden" name="npresupuesto" id="npresupuesto" value="<?php echo $_SESSION['linkmod'][3];?>"/>
 			<?php
 				$sqlr="CREATE TEMPORARY TABLE usr_session (cedula_usuario varchar(20))";
 				$sqlr="INSERT INTO usr_session values ('".$_SESSION['usuario']."')";
@@ -340,6 +357,11 @@
 				</td>
 			</tr>
 		</table>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden; border-radius:5px;"></IFRAME>
+			</div>
+		</div>
 		<form id="nuevomen" name="nuevomen" method="post">
 		<div id="bgventanamodal">
 			<div id="ventanamodal">
