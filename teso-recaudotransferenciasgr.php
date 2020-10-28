@@ -114,6 +114,10 @@ session_start();
 						totalRecaudo = document.form2.totalcf.value;
 						totalRetenciones = document.form2.totaldes.value;
 						totalRecaudo = totalRecaudo.replace(",","");
+						totalRecaudo = totalRecaudo.replace(",","");
+						totalRecaudo = totalRecaudo.replace(",","");
+						totalRecaudo = totalRecaudo.replace(",","");
+						
 						if(parseInt(totalRecaudo) == parseInt(totalRetenciones))
 						{
 							if (document.form2.fecha.value!='' && document.form2.concepto.value!='' && ingresos2!='' && banco!='')
