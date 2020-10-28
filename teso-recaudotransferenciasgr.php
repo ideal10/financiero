@@ -113,6 +113,7 @@ session_start();
 					{
 						totalRecaudo = document.form2.totalcf.value;
 						totalRetenciones = document.form2.totaldes.value;
+						totalRecaudo = totalRecaudo.replace(",","");
 						if(parseInt(totalRecaudo) == parseInt(totalRetenciones))
 						{
 							if (document.form2.fecha.value!='' && document.form2.concepto.value!='' && ingresos2!='' && banco!='')
@@ -899,7 +900,7 @@ session_start();
 				//***busca el consecutivo del comprobante contable
 				//************ insercion de cabecera recaudos ************
 	
-				$sqlr="insert into tesorecaudotransferenciasgr (id_recaudo,fecha,vigencia,banco,ncuentaban,concepto,detalleretencion,tercero,cc,valortotal,estado,tipo_mov) values($_POST[idcomp],'$fechaf','".$_POST[vigencia]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','".strtoupper($_POST[detalleretencion])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[tipomovimiento]')";
+				$sqlr="insert into tesorecaudotransferenciasgr (id_recaudo,fecha,vigencia,banco,ncuentaban,concepto,detalleretencion,tercero,cc,valortotal,estado,tipo_mov,destino) values($_POST[idcomp],'$fechaf','".$_POST[vigencia]."','$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','".strtoupper($_POST[detalleretencion])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[tipomovimiento]','$_POST[tiporet]')";
 				//echo $sqlr;
 				mysql_query($sqlr,$linkbd);
 				$idrec=$_POST[idcomp];

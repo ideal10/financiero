@@ -257,16 +257,17 @@ session_start();
                         //echo "hola".$_POST[fecha];
                         $_POST[cc]=$row[8];
                         $_POST[liquidacion]=$row[1];
-                        $_POST[dcoding][$cont]=$row[14];
+                        $_POST[dcoding][$cont]=$row[15];
                         $_POST[banco]=$row[3];
                         $_POST[dnbanco]=buscatercero($row[4]);
-                        $_POST[dncoding][$cont]=buscaingreso($row[14]);
+                        $_POST[dncoding][$cont]=buscaingreso($row[15]);
                         $_POST[tercero]=$row[7];
                         $_POST[ntercero]=buscatercero($row[7]);
                         $_POST[concepto]=$row[5];
-                        $total=$total+$row[15];
+                        $_POST[tiporet]=$row[12];
+                        $total=$total+$row[16];
                         $_POST[totalc]=$total;
-                        $_POST[dvalores][$cont]=$row[15];
+                        $_POST[dvalores][$cont]=$row[16];
                         $_POST[estadoc]=$row[10];
                         $cont=$cont+1;
                     }
@@ -293,7 +294,7 @@ session_start();
                         $_POST[fecha]=$p3."/".$p2."/".$p1;	
                         $_POST[cc]=$row[8];
                         $_POST[dcoding][$cont]=$row[13];*/
-                        $_POST[banco]=$row[18];		 
+                        $_POST[banco]=$row[19];		 
                         $_POST[dnbanco]=buscatercero($row[4]);		 
                         /*$_POST[dncoding][$cont]=buscaingreso($row[13]);
                         $_POST[tercero]=$row[7];
@@ -360,7 +361,7 @@ session_start();
 	    	        <div class="content" style="overflow-x:hidden;">
 	    		        <table class="inicio" align="center" >
                             <tr>
-                                <td class="titulos" colspan="8"> Recaudos Transferencias SGR    </td>
+                                <td class="titulos" colspan="10"> Recaudos Transferencias SGR    </td>
                                 <td  class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
                             </tr>
                             <tr>
@@ -407,6 +408,15 @@ session_start();
                                         echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
                                     ?>
 			                    </td>
+                                <td class="saludo1" style="width:8%;">Destino:</td>
+								<td style="width:20%;">
+									<select name="tiporet" id="tiporet">
+										<option value="" >Seleccione...</option>
+										<option value="N" <?php if($_POST[tiporet]=='N') echo "SELECTED"?>>Nacional</option>
+										<option value="D" <?php if($_POST[tiporet]=='D') echo "SELECTED"?>>Departamental</option>
+										<option value="M" <?php if($_POST[tiporet]=='M') echo "SELECTED"?>>Municipal</option>            
+									</select>        
+								</td>
 		                    </tr>
                             <tr>
                                 <td class="saludo1">Recaudado:</td>
@@ -440,7 +450,7 @@ session_start();
                                     <input type="text" id="nbanco" name="nbanco" style="width:100%;" value="<?php echo $_POST[nbanco]?>" readonly>
                                 </td>
                                 <td style="width:7%;" class="saludo1">Centro Costo:</td>
-                                <td>
+                                <td colspan='2'>
                                     <select name="cc"  onChange="validar()" onKeyUp="return tabular(event,this)">
                                     <?php
                                         $linkbd=conectar_bd();
@@ -471,7 +481,7 @@ session_start();
                                     <input name="tercero" type="text" value="<?php echo $_POST[tercero]?>" style="width:100%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" readonly>
                                 </td>
                                 <td class="saludo1">Contribuyente:</td>
-                                <td >
+                                <td colspan='2'>
                                     <input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" onKeyUp="return tabular(event,this) " style="width:100%;" readonly>
                                     <input type="hidden" value="0" name="bt">
                                     <input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>" >
