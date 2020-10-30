@@ -1956,7 +1956,7 @@
 										{ 
 											case '04': //*****industria
 											{
-												$restem1=$totalica01-$retenciones-$antivigant;
+												$restem1=$totalica01-$retenciones;
 												if($restem1>0)
 												{
 													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
@@ -1980,7 +1980,7 @@
 														if($saldoafavor>0 && $auxica>0)//si hay saldo a favor
 														{
 															$cuentacbr=buscanumcuenta('P13',$fechaf);
-															$auxica=$auxica-$saldoafavor;
+															//$auxica=$auxica-$saldoafavor;
 															if($auxica>=0){$valordeb=$saldoafavor;$auxsaldoafavor=0;}
 															else{$valordeb=$saldoafavor+$auxica;$auxsaldoafavor=abs($auxica);}
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
@@ -1993,7 +1993,7 @@
 														if($antivigant>0 && $auxica>0)//si hay saldo vigencia Anterior
 														{
 															$cuentacbr=buscanumcuenta('P13',$fechaf);
-															$auxica=$auxica-$antivigant;
+															//$auxica=$auxica-$antivigant;
 															if($auxica>=0){$valordeb=$antivigant;$auxantivigant=0;}
 															else{$valordeb=$antivigant+$auxica;$auxantivigant=abs($auxica);}
 															$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle ,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Saldo a Favor del Perido Anterior Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
