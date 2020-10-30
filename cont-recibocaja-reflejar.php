@@ -1956,7 +1956,7 @@
 										{ 
 											case '04': //*****industria
 											{
-												$restem1=$totalica01-$retenciones;
+												$restem1=$totalica01-$retenciones-$antivigant;
 												if($restem1>0)
 												{
 													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
