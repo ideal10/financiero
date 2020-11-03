@@ -2954,6 +2954,50 @@ function menu_desplegable($modulo)
 					if(@$_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
 					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
 		}break;
+		case "ccpet":
+		{
+			echo ('
+				<ul class="navmenu">
+					<li><a onClick="location.href=\'principal.php\'" style="cursor:pointer;">Inicio</a></li>
+					<li><a style="cursor:pointer;">Archivos Maestros</a>');
+						$estilos=ajustar_menu(@$_SESSION['linksetccp'][1],'cc',1);
+						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][1]);
+						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
+							'.$filas.'
+						</ul>
+					</li>
+					<li><a style="cursor:pointer;">Proceso Ingreso </a>');
+						$estilos=ajustar_menu(@$_SESSION['linksetccp'][2],'cc',2);
+						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][2]);
+						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
+							'.$filas.'
+						</ul>
+					</li>
+					<li><a style="cursor:pointer;">Proceso Gastos </a>');
+						$estilos=ajustar_menu(@$_SESSION['linksetccp'][3],'cc',3);
+						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][3]);
+						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
+							'.$filas.'
+						</ul>
+					</li>
+					<li><a style="cursor:pointer;">Reportes</a>');
+						$estilos=ajustar_menu(@$_SESSION['linksetccp'][4],'cc',4);
+						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][4]);
+						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
+							'.$filas.'
+						</ul>
+					</li>
+					<li><a style="cursor:pointer;">Herramientas</a>');
+						$estilos=ajustar_menu(@$_SESSION['linksetccp'][5],'cc',5);
+						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksetccp'][5]);
+						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
+							'.$filas.'
+						</ul>
+					</li>
+					<li><a onClick="mypop=window.open(\'../spid.php?pagina=ayuda.php\',\'\',\'\');mypop.focus();" style="cursor:pointer;">Ayuda</a></li><li style="text-align:right; float:right"><a>'.vigencia_usuarios(@$_SESSION['cedulausu']).'</a></li>');
+					if($_SESSION["perfil"]=="Superman"){echo('<li><a onClick="alert(\''."Pagina: $nombre_archivo\\nBase: $datin[0]\\nFecha: $fechabackup".'\')" style="cursor:pointer;">Link</a></li>');}
+					echo('<li style="vertical-align:bottom; line-height: 20px; float:right" ><a>Ir a:<input name="atajos" type="search" size="11" style="height:20px" placeholder="Digite atajo..." onkeypress="if(validateEnter(event) == true) {abriratajo(this.value)}"></a></li></ul>');
+		}break;
 		case "ayuda":
 		{
 			echo ('
@@ -3960,6 +4004,10 @@ function cargainfomenus($cod,$nivel)
 			$marcalink="linksetin";
 			$opcion="5";
 			break;
+		case "CC":
+			$marcalink="linksetccp";
+			$opcion="11";
+			break;
 	}
 	$_SESSION[$marcalink]=array();
 	$sqlrw="Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  from rol_priv, opciones where rol_priv.id_rol=$nivel and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo='$opcion' group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion,opciones.comando  order by opciones.orden";
@@ -4199,6 +4247,7 @@ function paginasnuevas($modulo)
 		case "presu":	$pagina="mypop=window.open('../spid.php?pagina=presu-principal.php','','');mypop.focus();";break;
 		case "contra":	$pagina="mypop=window.open('../spid.php?pagina=contra-principal.php','','');mypop.focus();";break;
 		case "serv":	$pagina="mypop=window.open('../spid.php?pagina=serv-principal.php','','');mypop.focus();";break;
+		case "ccpet":	$pagina="mypop=window.open('../spid.php?pagina=ccp-principal.php','','');mypop.focus();";break;
 	}
 	return $pagina;
 }

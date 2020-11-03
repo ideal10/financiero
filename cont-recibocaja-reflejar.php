@@ -1794,7 +1794,7 @@
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recibo de Caja con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>"; 
 								$concecc=$_POST[idcomp]; 
 								//*************COMPROBANTE CONTABLE INDUSTRIA
-								$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ($concecc,5,'$fechaf','$_POST[concepto]',0,'$_POST[totalc]','$_POST[totalc]',0,'$_POST[estadoc]')";		  
+								$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ($concecc,5,'$fechaf','$_POST[concepto]',0,'$_POST[totalc]','$_POST[totalc]',0,'$_POST[estadoc]')";
 								mysql_query($sqlr,$linkbd);
 								$idcomp=$_POST[idcomp];
 								if($_POST[modorec]=='caja')
@@ -1885,7 +1885,7 @@
 									$industria=$row[1];
 									$avisos=$row[2];
 									$bomberil=$row[3];
-									$retenciones=$row[4]+$row[18];
+									$retenciones=$row[4];
 									$saldoafavor=$row[20];
 									$sanciones=$row[5];
 									$intereses=$row[25];
@@ -1895,6 +1895,7 @@
 									$antivigact=$row[11];
 									$antivigant=$row[10];
 									$saldopagar=$row[8];
+									$exoneracion=$row[18];
 									if((float)$intereses>0)//intereses
 									{
 										$intetodos=(float)$interesesind+(float)$interesesavi+(float)$interesesbom;
@@ -1934,7 +1935,7 @@
 									}
 									//$totalica01=$industria+$indinteres+$sanciones-$descuenindus;
 									$totalica01=$industria+$indinteres+$sanciones;
-									$totalica=$industria+$indinteres+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor;
+									$totalica=$industria+$indinteres+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor-$exoneracion;
 									$totalbombe=$bomberil+$interesesbom;
 									$totalbombe01=$bomberil+$interesesbom-$descuenbombe;
 									$totalavisos=$avisos+$interesesavi;
@@ -1953,7 +1954,7 @@
 									while($row=mysql_fetch_row($res))
 									{
 										switch($row[2])
-										{ 
+										{
 											case '04': //*****industria
 											{
 												$restem1=$totalica01-$retenciones;
@@ -2291,6 +2292,24 @@
 																$valordeb=$descuenindus;
 																$valorcred=0;
 																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$row2[4]', '".$_POST['tercero']."','$row2[5]','Descuento Industria y Comercio ".$_POST['ageliquida']."','', '$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
+																mysql_query($sqlr,$linkbd);
+															}
+														}
+													}
+												}
+												if($exoneracion>0)
+												{
+													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial<='$fechaf')";
+													$res2=mysql_query($sqlr2,$linkbd);
+													while($row2=mysql_fetch_row($res2))
+													{
+														if($row2[3]=='N')
+														{
+															if($row2[6]=='S')
+															{
+																$valordeb=$exoneracion;
+																$valorcred=0;
+																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$row2[4]', '".$_POST['tercero']."','$row2[5]','Exoneración Industria y Comercio ".$_POST['ageliquida']."','', '$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
 																mysql_query($sqlr,$linkbd);
 															}
 														}

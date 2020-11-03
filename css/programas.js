@@ -505,6 +505,8 @@ function barra_imagenes(modulo)
 			imgmodulo="logoserv.png";break;
 		case "teso":
 			imgmodulo="logoteso.png";break;
+		case "ccpet":
+			imgmodulo="logoccpet.png";break;
 		case "ayuda":
 			imgmodulo="logoayuda.png";break;
 	}
