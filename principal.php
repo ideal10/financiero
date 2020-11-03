@@ -161,11 +161,13 @@
 			}
 			function presupuesto_normal()
 			{
-				location.href=document.getElementById('npresupuesto').value;
+				if(document.getElementById('npresupuesto').value!='')
+				{location.href=document.getElementById('npresupuesto').value;}
 			}
 			function presupuesto_ccpet()
 			{
-				location.href=document.getElementById('npresupuestoccpet').value;
+				if(document.getElementById('npresupuestoccpet').value!='')
+				{location.href=document.getElementById('npresupuestoccpet').value;}
 			}
 		</script>
 		<?php titlepag();?>
