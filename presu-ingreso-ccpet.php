@@ -32,6 +32,26 @@
 			.titulos2{
 				background: none;
 			}
+			.head-results{
+				display: grid;
+				justify-items: center;
+				align-items: center;
+				height: 40px;
+				margin-bottom: 10px; 
+				/* border-radius: 5px; */
+				background: #3a3a3a;
+			}
+			.head-results p{
+				color: white;
+				font-size: 17px;
+				margin-bottom: 0;
+				text-transform: uppercase;
+				font-weight: 500;
+			}
+			.titulos_search{
+				background: #3a3a3a;
+				color: white;
+			}
 		</style>
     </head>
     <body>
@@ -51,10 +71,12 @@
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp">
-				<div class="row">
-					<div class="col-md-4 col-md-offset-8">
-						<input type="text" class="form-control" placeholder="Buscar cuenta de captura" v-on:keyup="searchMonitor" v-model="search.keyword">
-					</div>
+				<div class="row" style="margin: 20px 50px 0 50px;">
+					<label for="" style="margin-bottom: 0;">Buscar cuenta de captura</label>
+				</div>
+				<div class="row" style="margin: 0 50px;">
+					<input type="text" class="col-md-3 form-control" style="height: auto; border-radius:0;" placeholder="Ej: Inversiones Temporales"  v-model="search.keyword">
+					<button type="submit" class="col-md-1 col-md-offset-8 btn btn-dark" value="Buscar" style="height: auto; border-radius:0;" v-on:click="searchMonitor">Buscar</button>
 				</div>
 				<div style="margin: 20px 50px 0 50px;">
 					<table>
@@ -339,7 +361,7 @@
 									$co ='zebra1';
 									$co2='zebra2';
 								?>
-								<tr v-for="nivel in nivel_9" v-on:click="siguienteNivel10(nivel)" class='<?php echo $co; ?>  text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"'>
+								<tr v-for="nivel in nivel_9" v-on:click="siguienteNivel10(nivel)"  v-bind:class="nivel[1] === padreNivel_10 ? 'background_active' : ''" class='<?php echo $co; ?>  text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"'>
 									<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[1] }}</td>
 									<td width="60%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
 									<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
@@ -394,18 +416,23 @@
 						</table>
 					</div>
 				</div>
-				<!-- Start test -->
+				
+				
+
 				<div v-show="show_table_search">
+					
+
 					<div style="margin: 0px 50px 0 50px;">	
+						<hr>
+						<div class="head-results">
+							<p>Resultados</p>
+						</div>
 						<table>
 							<thead>
 								<tr>
-									<td align="center" class='titulos2' style="font-size: 15px !important; font: 150% sans-serif;" colspan='3'>Resultados</td>
-								</tr>
-								<tr>
-									<td class='titulos' style="font: 160% sans-serif;">Codigo</td>
-									<td class='titulos' style="font: 160% sans-serif;">Nombre</td>
-									<td class='titulos' style="font: 160% sans-serif;">Tipo</td>
+									<td class='titulos_search' style="font: 160% sans-serif;">Codigo</td>
+									<td class='titulos_search' style="font: 160% sans-serif;">Nombre</td>
+									<td class='titulos_search' style="font: 160% sans-serif;">Tipo</td>
 								</tr>
 							</thead>
 						</table>

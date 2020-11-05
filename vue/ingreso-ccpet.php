@@ -43,21 +43,6 @@ if($codigo != ""){
 
 	$out['codigos'] = $codigos;
 }
-// SELECT padre FROM `cuentasingresosccpet` WHERE codigo = '1.1.01.02.103'
-
-if(isset($_GET['codigo_tipo_c'])){
-    $codigo_tipo_c = $_GET['codigo_tipo_c'];
-    $sql="SELECT padre FROM cuentasingresosccpet WHERE codigo = '$codigo_tipo_c' ";
-    $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
-
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($codigos, $row);
-    }
-
-	$out['codigos'] = $codigos;
-}
 
 if($action=='search'){
 	$keyword=$_POST['keyword'];
