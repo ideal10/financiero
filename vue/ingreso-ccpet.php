@@ -1,4 +1,4 @@
-<?php
+<?php 
 require '../comun.inc';
 $linkbd = conectar_v7();
 
@@ -16,7 +16,7 @@ if(isset($_GET['codigo'])){
 }
 
 if($action=='show'){ 
-    $sql="SELECT * FROM cuentasccpet WHERE nivel=2";
+    $sql="SELECT * FROM cuentasingresosccpet WHERE nivel=2";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -32,7 +32,22 @@ if($action=='show'){
 if($codigo != ""){
     //$padre=$_POST['padre'];
     //var_dump($padre);
-    $sql="SELECT * FROM cuentasccpet WHERE padre='$codigo' ";
+    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' ";
+    $res=mysqli_query($linkbd,$sql);
+    $codigos = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($codigos, $row);
+    }
+
+	$out['codigos'] = $codigos;
+}
+// SELECT padre FROM `cuentasingresosccpet` WHERE codigo = '1.1.01.02.103'
+
+if(isset($_GET['codigo_tipo_c'])){
+    $codigo_tipo_c = $_GET['codigo_tipo_c'];
+    $sql="SELECT padre FROM cuentasingresosccpet WHERE codigo = '$codigo_tipo_c' ";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -46,7 +61,7 @@ if($codigo != ""){
 
 if($action=='search'){
 	$keyword=$_POST['keyword'];
-	$sql="SELECT * FROM cuentasccpet WHERE nombre like '%$keyword%'";
+	$sql="SELECT * FROM cuentasingresosccpet WHERE nombre like '%$keyword%' AND tipo like 'C'";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
