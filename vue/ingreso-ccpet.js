@@ -15,7 +15,6 @@ var app = new Vue({
         result_search: [],
         show_table_search: false,
         show_resultados: true,
-        codigo_tipo_c: '',
         mostrarNivel_3: false,
         mostrarNivel_4: false,
         mostrarNivel_5: false,
@@ -67,7 +66,6 @@ var app = new Vue({
             app.nivel_8 = '';
             app.nivel_9 = '';
             app.nivel_10 = '';   
-            app.padreNivel_3 = ''
 
             var keyword = app.toFormData(app.search);
             axios.post('vue/ingreso-ccpet.php?action=search', keyword)

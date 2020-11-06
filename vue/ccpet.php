@@ -46,7 +46,7 @@ if($codigo != ""){
 
 if($action=='search'){
 	$keyword=$_POST['keyword'];
-	$sql="SELECT * FROM cuentasccpet WHERE nombre like '%$keyword%'";
+	$sql="SELECT * FROM cuentasccpet WHERE nombre like '%$keyword%' AND tipo like 'C'";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
