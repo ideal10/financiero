@@ -52,6 +52,15 @@
 				background: #3a3a3a;
 				color: white;
 			}
+			.sin_resultados{
+				display: grid;
+				justify-content: center;
+				align-items: center;
+				height: auto;
+				border-radius: 0px;
+				margin: 0px 0px 0px 15px;
+				padding: 0;
+			}
 		</style>
     </head>
     <body>
@@ -75,9 +84,12 @@
 					<label for="" style="margin-bottom: 0;">Buscar cuenta de captura</label>
 				</div>
 				<div class="row" style="margin: 0 50px;">
-					<input type="text" class="col-md-3 form-control" style="height: auto; border-radius:0;" placeholder="Ej: Inversiones Temporales"  v-model="search.keyword">
-					<button type="submit" class="col-md-1 col-md-offset-8 btn btn-dark" value="Buscar" style="height: auto; border-radius:0;" v-on:click="searchMonitor">Buscar</button>
+					<input type="text" class="col-md-3 form-control" style="height: auto; border-radius:0;" placeholder="Ej: Superavit fiscal" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
+					<button type="submit" class="col-md-1  btn btn-dark" value="Buscar" style="height: auto; border-radius:0;" v-on:click="searchMonitor">Buscar</button>
+					<div v-if="!show_resultados" class="col-md-2 alert alert-danger sin_resultados">Sin resultados</div>
+					
 				</div>
+				<span id="start_page"> </span>
 				<div style="margin: 20px 50px 0 50px;">
 					<table>
 						<thead>
@@ -419,9 +431,7 @@
 				
 				
 
-				<div v-show="show_table_search">
-					
-
+				<div v-show="show_table_search" id="show_table_search">
 					<div style="margin: 0px 50px 0 50px;">	
 						<hr>
 						<div class="head-results">
@@ -439,7 +449,7 @@
 					</div>	
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height:auto; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>
-							<tbody>
+							<tbody v-if="show_resultados">
 								<?php
 									$co ='zebra1';
 									$co2='zebra2';
@@ -448,13 +458,16 @@
 									<td width="20%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[1] }}</td>
 									<td width="60%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
 									<td width="20%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-
-
 									<?php
 									$aux=$co;
 									$co=$co2;
 									$co2=$aux;
 									?>
+								</tr>
+							</tbody>
+							<tbody v-else>
+								<tr>
+									<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
 								</tr>
 							</tbody>
 						</table>
