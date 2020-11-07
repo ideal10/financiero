@@ -59,8 +59,9 @@ if($codigo != ""){
 // }
 
 if($action=='search'){
-	$keyword=$_POST['keyword'];
-	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws('nit', 'nombre')  like '%$keyword%'  AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+    $keyword=$_POST['keyword'];
+   	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
