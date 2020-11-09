@@ -446,7 +446,7 @@
 									<td class='titulos_search' style="font: 160% sans-serif;">Tipo</td>
 								</tr>
 							</thead>
-						</table>
+						</table> 
 					</div>	
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height:auto; overflow: scroll; overflow-x: hidden; background: white; ">
 						<table class='inicio inicio--no-shadow'>

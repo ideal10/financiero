@@ -108,7 +108,7 @@ var app = new Vue({
         },
 
         show_levels: function(codigo){
-
+            console.log(codigo[4])
             if(codigo[4] == '10'){
                 app.mostrarNivel_3 = true;
                 app.mostrarNivel_4 = true;
@@ -125,8 +125,8 @@ var app = new Vue({
                 codigo_n6 = codigo_n7.slice(0,-3);
                 codigo_n5 = codigo_n6.slice(0,-4);
                 codigo_n4 = codigo_n5.slice(0,-3);
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel10(codigo_n2, codigo_n3, codigo_n4, codigo_n5, codigo_n6, codigo_n7, codigo_n8, codigo_n9);
 
             }else if(codigo[4] == '9'){
@@ -144,8 +144,8 @@ var app = new Vue({
                 codigo_n6 = codigo_n7.slice(0,-3);
                 codigo_n5 = codigo_n6.slice(0,-4);
                 codigo_n4 = codigo_n5.slice(0,-3);
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel9(codigo_n2, codigo_n3, codigo_n4, codigo_n5, codigo_n6, codigo_n7, codigo_n8);
 
             }else if(codigo[4] == '8'){
@@ -162,8 +162,8 @@ var app = new Vue({
                 codigo_n6 = codigo_n7.slice(0,-3);
                 codigo_n5 = codigo_n6.slice(0,-4);
                 codigo_n4 = codigo_n5.slice(0,-3);
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel8(codigo_n2, codigo_n3, codigo_n4, codigo_n5, codigo_n6, codigo_n7);
 
             }else if(codigo[4] == '7'){
@@ -179,8 +179,8 @@ var app = new Vue({
                 codigo_n6 = codigo_n7.slice(0,-3);
                 codigo_n5 = codigo_n6.slice(0,-4);
                 codigo_n4 = codigo_n5.slice(0,-3);
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel7(codigo_n2, codigo_n3, codigo_n4, codigo_n5, codigo_n6);
 
             }else if(codigo[4] == '6'){
@@ -195,8 +195,8 @@ var app = new Vue({
                 codigo_n6 = codigo[1];
                 codigo_n5 = codigo_n6.slice(0,-4);
                 codigo_n4 = codigo_n5.slice(0,-3);
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel6(codigo_n2, codigo_n3, codigo_n4, codigo_n5);
 
             }else if(codigo[4] == '5'){
@@ -210,8 +210,8 @@ var app = new Vue({
                 app.mostrarNivel_10 = false;
                 codigo_n5 = codigo[1];
                 codigo_n4 = codigo_n5.slice(0,-3);
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel5(codigo_n2, codigo_n3, codigo_n4);
 
             }else if(codigo[4] == '4'){
@@ -224,8 +224,8 @@ var app = new Vue({
                 app.mostrarNivel_9 = false;
                 app.mostrarNivel_10 = false;
                 codigo_n4 = codigo[1];
-                codigo_n3 = codigo_n4.slice(0,-5);
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n3 = codigo_n4.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel4(codigo_n2, codigo_n3);
 
             }else if(codigo[4] == '3'){
@@ -238,19 +238,19 @@ var app = new Vue({
                 app.mostrarNivel_9 = false;
                 app.mostrarNivel_10 = false;
                 codigo_n3 = codigo[1];
-                codigo_n2 = codigo_n3.slice(0,-3);
+                codigo_n2 = codigo_n3.slice(0,-2);
                 this.searchHastaNivel3(codigo_n2);
             }
-            else{
-                console.log(" Este item es de otro nivel! el nivel es " + codigo[4])
-            }
+            // else{
+            //     console.log(" Este item es de otro nivel! el nivel es " + codigo[4])
+            // }
             setTimeout(() => {
                 const start_page = document.getElementById("start_page").scrollIntoView({behavior: 'smooth'});  
             }, 50);
 
         },
 
-        searchHastaNivel10: function(codigo_n2, codigo_n3, codigo_n4, codigo_n5, codigo_n6, codigo_n7, codigo_n8, codigo_n9)
+        searchHastaNivel10: function(codigo_n2, codigo_n3, codigo_n4, codigo_n5, codigo_n6, codigo_n7, codigo_n8, codigo_n9, codigo_n10)
         {
             app.nivel_3 = [];
             app.nivel_4 = [];
@@ -259,7 +259,7 @@ var app = new Vue({
             app.nivel_7 = [];
             app.nivel_8 = [];
             app.nivel_9 = [];
-            app.nivel_10 = [];                  
+            app.nivel_10 = [];
             this.padreNivel_3 = codigo_n2;
             axios.post('vue/ccpet.php?codigo='+this.padreNivel_3)
                 .then(function(response){
@@ -290,7 +290,7 @@ var app = new Vue({
                     app.nivel_7 = response.data.codigos;
                 });
             
-            this.padreNivel_8 = codigo_n7;
+            this.padreNivel_8 = codigo_n7; 
             axios.post('vue/ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
                     app.nivel_8 = response.data.codigos;
