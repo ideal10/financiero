@@ -15,8 +15,10 @@ if(isset($_GET['codigo'])){
 	$codigo=$_GET['codigo'];
 }
 
+
+
 if($action=='show'){ 
-    $sql="SELECT * FROM cuentasingresosccpet WHERE nivel=2";
+    $sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin)";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -29,20 +31,20 @@ if($action=='show'){
 }
 
 
-if($codigo != ""){
-    //$padre=$_POST['padre'];
-    //var_dump($padre);
-    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' ";
-    $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+// if($codigo != ""){
+//     //$padre=$_POST['padre'];
+//     //var_dump($padre);
+//     $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' ";
+//     $res=mysqli_query($linkbd,$sql);
+//     $codigos = array();
 
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($codigos, $row);
-    }
+//     while($row=mysqli_fetch_row($res))
+//     {
+//         array_push($codigos, $row);
+//     }
 
-	$out['codigos'] = $codigos;
-}
+// 	$out['codigos'] = $codigos;
+// }
 
 // if($action=='search'){
 // 	$keyword=$_POST['keyword'];
@@ -58,7 +60,7 @@ if($codigo != ""){
 // 	$out['codigos'] = $codigos;
 // }
 
-if($action=='search'){
+if($action=='search'){ 
     $keyword=$_POST['keyword'];
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";

@@ -61,6 +61,26 @@
 				margin: 0px 0px 0px 15px;
 				padding: 0;
 			}
+			.loader-table{
+				/* background-color: #dff9fb;
+				opacity: .5; */
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				height: 75%;
+			}
+			.spinner{
+				border: 4px solid rgba(0, 0, 0, 0.2);
+				border-left-color: #39C;
+				border-radius: 50%;
+				width: 50px;
+				height: 50px;
+				animation: spin .9s linear infinite;
+			}
+
+			@keyframes spin {
+				to { transform: rotate(360deg); }
+			}
 		</style>
     </head>
     <body>
@@ -80,66 +100,85 @@
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp">
-				<div class="row" style="margin: 20px 50px 0 50px; border-radius:4px; background-color: #E1E2E2; ">
+				<div class="row" style="margin: 20px 0 0 0; border-radius:4px; background-color: #E1E2E2; ">
 					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-						<label for="">Buscar cuenta de captura:</label>
+						<label for="">Buscar por nombre o nit</label>
 					</div>
 					
 					<div class="col-md-6" style="padding: 4px">
-						<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Superavit fiscal" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
+						<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Instituto de Casas Fiscales del Ejercito" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
 					</div>
 					<div class="col-md-2 col-sm-4 col-md-offset-1" style="padding: 4px">
 						<button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:0;" v-on:click="searchMonitor">Buscar</button>
 					</div>
 				</div>
 				<span id="start_page"> </span>
-				<div style="margin: 4px 50px 0 50px;">
-					<table>
-						<thead>
-							<tr>
-								<td class='titulos' style="font: sans-serif; border-radius: 5px 0px 0px;">No</td>
-								<td class='titulos' style="font: sans-serif;">Id entidad</td>
-								<td class='titulos' style="font: sans-serif;">Nombre</td>
-								<td class='titulos' style="font: sans-serif;">Sector</td>
-								<td class='titulos' style="font: sans-serif;">Subsector</td>
-								<td class='titulos' style="font: sans-serif;">Tipo</td>
-								<td class='titulos' style="font: sans-serif;">Supra regional</td>
-								<td class='titulos' style="font: sans-serif;">Nivel territorial</td>
-								<td class='titulos' style="font: sans-serif;">Depto</td>
-								<td class='titulos' style="font: sans-serif;">Municipio</td>
-								<td class='titulos' style="font: sans-serif;">Consecutivo</td>
-								<td class='titulos' style="font: sans-serif; border-radius: 0px 5px 0px 0px;">Código CUIN</td>
-							</tr>
-						</thead>
-					</table>
+				<div>
+					<div v-if="!show_table_search" class="loader-table">
+						<div class="spinner"></div>
+					</div>
+					<div v-if="show_table_search">
+						<div style="margin: 4px 0 0">
+							<table>
+								<thead>
+									<tr>
+										<td width="1%" class='titulos' style="font: 100% sans-serif; border-radius: 5px 0px 0px;">No</td>
+										<td width="8%" class='titulos'  style="font: 100% sans-serif;">Id entidad</td>
+										<td width="8%" class='titulos'  style="font: 100% sans-serif;">Nit</td>
+										<td width="34%" class='titulos'  style="font: 100% sans-serif;">Nombre</td>
+										<td width="4%" class='titulos'  style="font: 100% sans-serif;">Sector</td>
+										<td width="5%" class='titulos'  style="font: 100% sans-serif;">Subsector</td>
+										<td width="4%" class='titulos'  style="font: 100% sans-serif;">Tipo</td>
+										<td width="5%" class='titulos'  style="font: 100% sans-serif;">Supra regional</td>
+										<td width="5%" class='titulos'  style="font: 100% sans-serif;">Nivel territorial</td>
+										<td width="5%" class='titulos'  style="font: 100% sans-serif;">Depto</td>
+										<td width="5%" class='titulos'  style="font: 100% sans-serif;">Municipio</td>
+										<td width="5%" class='titulos'  style="font: 100% sans-serif;">Consecutivo</td>
+										<td width="15%" class='titulos'  style="font: 100% sans-serif; text-align:center; border-radius: 0px 5px 0px 0px;"><?php echo utf8_decode("Código CUIN") ?></td>
+									</tr>
+								</thead>
+							</table>
+						</div>
+						<div style="margin: 0px 0 20px; border-radius: 0 0 0 15px; height: 75%; overflow: scroll; overflow-x: hidden; background: white; ">
+							<table class='inicio inicio--no-shadow'>
+								<tbody v-if="show_resultados">
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="result in results" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
+										<td width="1%" style="font: 120% sans-serif;">{{ result[1] }}</td>
+										<td width="8%" style="font: 120% sans-serif;">{{ result[2] }}</td>
+										<td width="8%" style="font: 120% sans-serif;">{{ result[3] }}</td>
+										<td width="34%" style="font: 120% sans-serif;">{{ result[4] }}</td>
+										<td width="4%" style="font: 120% sans-serif;">{{ result[5] }}</td>
+										<td width="5%" style="font: 120% sans-serif;">{{ result[6] }}</td>
+										<td width="4%" style="font: 120% sans-serif;">{{ result[7] }}</td>
+										<td width="5%" style="font: 120% sans-serif;">{{ result[8] }}</td>
+										<td width="5%" style="font: 120% sans-serif;">{{ result[9] }}</td>
+										<td width="5%" style="font: 120% sans-serif;">{{ result[10] }}</td>
+										<td width="5%" style="font: 120% sans-serif;">{{ result[11] }}</td>
+										<td width="5%" style="font: 120% sans-serif;">{{ result[12] }}</td>
+										<td width="10%" style="font: 120% sans-serif;">{{ result[13] }}</td>
+
+										<?php
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
+										?>
+									</tr>
+								</tbody>
+								<tbody v-else>
+									<tr>
+										<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
 				</div>
-				<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 75%; overflow: scroll; overflow-x: hidden; background: white; ">
-					<table class='inicio inicio--no-shadow'>
-						<tbody>
-                            <?php
-                                $co ='zebra1';
-                                $co2='zebra2';
-                            ?>
-                            <tr v-for="nivel in result_search" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[1] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[3] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[4] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[5] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[7] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[8] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[9] }}</td>
-                                <td style="font: 120% sans-serif; padding-left:10px">{{ nivel[10] }}</td>
-                                <?php
-                                $aux=$co;
-                                $co=$co2;
-                                $co2=$aux;
-                                ?>
-                            </tr>
-						</tbody>
-					</table>
-				</div>
+				
+				
 				<span id="end_page"> </span>
 			</div>
 		</div>
