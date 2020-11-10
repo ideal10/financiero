@@ -3,44 +3,62 @@ var app = new Vue({
     data:{
         search: {keyword: ''},
         noMember: false,
-        results: [],
+        results_sectores: [],
+        results_cuentas: [],
+        results_cuentasectores: [],
         show_table_search: false,
-        show_resultados: true,
+        show_resultados_sectores: true,
+        show_resultados_cuenta: true,
+        show_resultados_cuentasectores: true,
+        item_selected: false,
     },
   
     mounted: function(){
-        this.fetchMembers();
+        this.getData();
     },
   
     methods:{
+        ChosenSector: function(codigo_sector){
+            app.item_selected = true
+            console.log("Codigo del sector es: " + codigo_sector[1]);
+        },
+
+        ChosenCuenta: function(id_cuenta){
+            app.item_selected = true
+            console.log("Codigo del sector es: " + id_cuenta[0]);
+        },
+
+
         searchMonitor: function() {
             var keyword = app.toFormData(app.search);
-            axios.post('vue/ccp-cuin.php?action=search', keyword)
+            axios.post('vue/ccp-cuentasectores.php?action=search', keyword)
                 .then(function(response){
                     
-                    app.results = response.data.codigos;
-                    
+                    app.results_sectores = response.data.codigos;
                     if(response.data.codigos == ''){
                         app.noMember = true;
-                        app.show_resultados = false;
+                        app.show_resultados_sectores = false;
                     }
                     else{
                         app.noMember = false;
-                        app.show_resultados = true;
+                        app.show_resultados_sectores = true;
                     }
                     
                 });
-            setTimeout(() => {
-                document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
-            }, 50);
-            app.search.keyword = '';
         },
   
-        fetchMembers: function(){
-            axios.post('vue/ccp-cuin.php')
+        getData: function(){
+            axios.post('vue/ccp-cuentasectores.php?mostrar_sectores=sectores')
                 .then(function(response){
-                    app.results = response.data.codigos;
-                    app.show_table_search = true
+                    app.results_sectores = response.data.sectores;
+                });
+            axios.post('vue/ccp-cuentasectores.php?mostrar_cuentas=cuentas')
+                .then(function(response){
+                    app.results_cuentas = response.data.cuentas;
+                });
+            axios.post('vue/ccp-cuentasectores.php?mostrar_cuentasectores=cuentasectores')
+                .then(function(response){
+                    app.results_cuentasectores = response.data.cuenta_sectores;
                 });
         },
   
