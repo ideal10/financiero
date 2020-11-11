@@ -75,7 +75,7 @@
 						</div>
 						
 						<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-							<input type="text" class="form-control" placeholder="Buscar por nombre de secci&oacute;n" v-on:keyup="searchMonitor" v-model="search.keyword">
+							<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de secci&oacute;n" v-on:keyup="searchMonitor" v-model="search.keyword">
 						</div>
 					</div>
 					<table>
@@ -115,7 +115,7 @@
 							</div>
 							
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-								<input type="text" class="form-control" placeholder="Buscar por nombre de divisi&oacute;n" v-on:keyup="searchMonitorDivision" v-model="searchDivision.keywordDivision">
+								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de divisi&oacute;n" v-on:keyup="searchMonitorDivision" v-model="searchDivision.keywordDivision">
 							</div>
 						</div>
 						<table>
@@ -156,7 +156,7 @@
 							</div>
 							
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-								<input type="text" class="form-control" placeholder="Buscar por nombre de grupo" v-on:keyup="searchMonitorGrupos" v-model="searchGrupo.keywordGrupo">
+								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de grupo" v-on:keyup="searchMonitorGrupos" v-model="searchGrupo.keywordGrupo">
 							</div>
 						</div>
 						<table>
@@ -197,7 +197,7 @@
 							</div>
 							
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-								<input type="text" class="form-control" placeholder="Buscar por nombre de clase" v-on:keyup="searchMonitorClases" v-model="searchClase.keywordClase">
+								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de clase" v-on:keyup="searchMonitorClases" v-model="searchClase.keywordClase">
 							</div>
 						</div>
 						<table>
@@ -238,7 +238,7 @@
 							</div>
 							
 							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-								<input type="text" class="form-control" placeholder="Buscar por nombre de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
+								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
 							</div>
 						</div>
 						<table>
