@@ -29,7 +29,7 @@ if($action=='show'){
 }
 
 
-if($codigo != ""){
+if($codigo != ""){ 
     //$padre=$_POST['padre'];
     //var_dump($padre);
     $sql="SELECT * FROM cuentasccpet WHERE padre='$codigo' ";
@@ -42,6 +42,13 @@ if($codigo != ""){
     }
 
 	$out['codigos'] = $codigos;
+}
+
+if(isset($_GET['nombre'])){
+    $codigo_nivel = $_GET['nombre'];
+    $sql="SELECT nombre FROM cuentasccpet WHERE codigo='$codigo_nivel' ";
+    $res=mysqli_query($linkbd,$sql);
+	$out['nombre'] = $row=mysqli_fetch_row($res);
 }
 
 if($action=='search'){

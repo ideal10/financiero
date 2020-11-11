@@ -265,39 +265,30 @@ var app = new Vue({
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_3)
                 .then(function(response){
                     app.nivel_3 = response.data.codigos;
-                    console.log(app.nivel_3)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
             
             this.padreNivel_5 = codigo_n4;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_5)
                 .then(function(response){
                     app.nivel_5 = response.data.codigos;
-                    console.log(app.nivel_5)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_5)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_4 = response.data.nombre[0];
-                    console.log(app.nombreNivel_4)
                 });
 
             this.padreNivel_6 = codigo_n5;
@@ -307,9 +298,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_6)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_5 = response.data.nombre[0];
-                    console.log(app.nombreNivel_5)
                 });
 
             this.padreNivel_7 = codigo_n6;
@@ -319,21 +308,17 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_7)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_6 = response.data.nombre[0];
-                    console.log(app.nombreNivel_6)
                 });
             
             this.padreNivel_8 = codigo_n7;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
-                    app.nivel_8 = response.data.codigos;
+                     app.nivel_8 = response.data.codigos;
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_8)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_7 = response.data.nombre[0];
-                    console.log(app.nombreNivel_7)
                 });
             
             this.padreNivel_9 = codigo_n8;
@@ -343,9 +328,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_9)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_8 = response.data.nombre[0];
-                    console.log(app.nombreNivel_8)
                 });
 
             this.padreNivel_10 = codigo_n9;
@@ -355,18 +338,9 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_10)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_9 = response.data.nombre[0];
-                    console.log(app.nombreNivel_9)
                 });
 
-            
-            // axios.post('vue/ingreso-ccpet.php?nombre='+codigo_n10)
-            //     .then(function(response){
-            //         console.log(response)
-            //         app.nombreNivel_10 = response.data.nombre[0];
-            //         console.log(app.nombreNivel_10)
-            //     });
         },
         searchHastaNivel9: function(codigo)
         {
@@ -395,35 +369,27 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
             
             this.padreNivel_5 = codigo_n4;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_5)
                 .then(function(response){
                     app.nivel_5 = response.data.codigos;
-                    console.log(app.nivel_5)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_5)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_4 = response.data.nombre[0];
-                    console.log(app.nombreNivel_4)
                 });
 
             this.padreNivel_6 = codigo_n5;
@@ -433,9 +399,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_6)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_5 = response.data.nombre[0];
-                    console.log(app.nombreNivel_5)
                 });
 
             this.padreNivel_7 = codigo_n6;
@@ -445,21 +409,18 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_7)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_6 = response.data.nombre[0];
-                    console.log(app.nombreNivel_6)
                 });
             
             this.padreNivel_8 = codigo_n7;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
-                    app.nivel_8 = response.data.codigos;
+                     app.nivel_8 = response.data.codigos;
+
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_8)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_7 = response.data.nombre[0];
-                    console.log(app.nombreNivel_7)
                 });
             
             this.padreNivel_9 = codigo_n8;
@@ -469,9 +430,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_9)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_8 = response.data.nombre[0];
-                    console.log(app.nombreNivel_8)
                 });
         },
         searchHastaNivel8: function(codigo)
@@ -499,35 +458,27 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
             
             this.padreNivel_5 = codigo_n4;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_5)
                 .then(function(response){
                     app.nivel_5 = response.data.codigos;
-                    console.log(app.nivel_5)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_5)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_4 = response.data.nombre[0];
-                    console.log(app.nombreNivel_4)
                 });
 
             this.padreNivel_6 = codigo_n5;
@@ -537,9 +488,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_6)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_5 = response.data.nombre[0];
-                    console.log(app.nombreNivel_5)
                 });
 
             this.padreNivel_7 = codigo_n6;
@@ -549,21 +498,17 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_7)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_6 = response.data.nombre[0];
-                    console.log(app.nombreNivel_6)
                 });
             
             this.padreNivel_8 = codigo_n7;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_8)
                 .then(function(response){
-                    app.nivel_8 = response.data.codigos;
+                     app.nivel_8 = response.data.codigos;
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_8)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_7 = response.data.nombre[0];
-                    console.log(app.nombreNivel_7)
                 });
             
         },
@@ -590,35 +535,27 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
             
             this.padreNivel_5 = codigo_n4;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_5)
                 .then(function(response){
                     app.nivel_5 = response.data.codigos;
-                    console.log(app.nivel_5)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_5)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_4 = response.data.nombre[0];
-                    console.log(app.nombreNivel_4)
                 });
 
             this.padreNivel_6 = codigo_n5;
@@ -628,9 +565,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_6)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_5 = response.data.nombre[0];
-                    console.log(app.nombreNivel_5)
                 });
 
             this.padreNivel_7 = codigo_n6;
@@ -640,9 +575,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_7)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_6 = response.data.nombre[0];
-                    console.log(app.nombreNivel_6)
                 });
             
         },
@@ -667,35 +600,27 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
             
             this.padreNivel_5 = codigo_n4;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_5)
                 .then(function(response){
                     app.nivel_5 = response.data.codigos;
-                    console.log(app.nivel_5)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_5)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_4 = response.data.nombre[0];
-                    console.log(app.nombreNivel_4)
                 });
 
             this.padreNivel_6 = codigo_n5;
@@ -705,9 +630,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_6)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_5 = response.data.nombre[0];
-                    console.log(app.nombreNivel_5)
                 });
         },
         searchHastaNivel5: function(codigo)
@@ -729,35 +652,27 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
             
             this.padreNivel_5 = codigo_n4;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_5)
                 .then(function(response){
                     app.nivel_5 = response.data.codigos;
-                    console.log(app.nivel_5)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_5)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_4 = response.data.nombre[0];
-                    console.log(app.nombreNivel_4)
                 });
 
         },
@@ -778,22 +693,17 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
 
             this.padreNivel_4 = codigo_n3;
             axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_4)
                 .then(function(response){
                     app.nivel_4 = response.data.codigos;
-                    console.log(app.nivel_4)
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_4)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_3 = response.data.nombre[0];
-                    console.log(app.nombreNivel_3)
                 });
         
         },
@@ -812,9 +722,7 @@ var app = new Vue({
                 });
             axios.post('vue/ingreso-ccpet.php?nombre='+this.padreNivel_3)
                 .then(function(response){
-                    console.log(response)
                     app.nombreNivel_2 = response.data.nombre[0];
-                    console.log(app.nombreNivel_2)
                 });
         },
 
@@ -859,7 +767,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_2 = codigo[2];
-            console.log(codigo[2])
             setTimeout(() => {
                 document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});  
             }, 50);
@@ -902,7 +809,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_3 = codigo[2];
-            console.log(codigo[2])
             if(codigo[6] === "C"){
                 app.mostrarNivel_4 = false;
                 this.toggleModal(3);
@@ -947,7 +853,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_4 = codigo[2];
-            console.log(codigo[2])  
             if(codigo[6] === "C"){
                 app.mostrarNivel_5 = false;
                 this.toggleModal(4);
@@ -990,7 +895,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_5 = codigo[2];
-            console.log(codigo[2])  
             if(codigo[6] === "C"){
                 app.mostrarNivel_6 = false;
                 this.toggleModal(5);
@@ -1031,7 +935,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_6 = codigo[2];
-            console.log(codigo[2])  
             if(codigo[6] === "C"){
                 app.mostrarNivel_7 = false;
                 this.toggleModal(6);
@@ -1061,7 +964,6 @@ var app = new Vue({
                 this.padreNivel_8 = codigo[1];
                 axios.post('vue/ingreso-ccpet.php?codigo='+this.padreNivel_8)
                     .then(function(response){
-                        app.nivel_8 = response.data.codigos;
                         if(response.data.codigos == ''){
                             app.mostrarNivel_8 = false;
                         }
@@ -1071,7 +973,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_7 = codigo[2];
-            console.log(codigo[2])  
             if(codigo[6] === "C"){
                 app.mostrarNivel_8 = false;
                 this.toggleModal(7);
@@ -1108,7 +1009,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_8 = codigo[2];
-            console.log(codigo[2])  
             if(codigo[6] === "C"){
                 app.mostrarNivel_9 = false;
                 this.toggleModal(8);
@@ -1146,7 +1046,6 @@ var app = new Vue({
                     });
             }
             this.nombreNivel_9 = codigo[2];
-            console.log(codigo[2])  
             if(codigo[6] === "C"){
                 app.mostrarNivel_10 = false;
                 this.toggleModal(9);

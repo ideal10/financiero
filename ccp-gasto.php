@@ -62,6 +62,27 @@
 				margin: 0px 0px 0px 15px;
 				padding: 0;
 			}
+
+			.modal-mask {
+			position: fixed;
+			z-index: 9998;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: rgba(0, 0, 0, .5);
+			display: table;
+			transition: opacity .3s ease;
+			}
+
+			.modal-wrapper {
+			display: table-cell;
+			vertical-align: middle;
+			}
+			.modal-body{
+				max-height: 450px;
+				overflow-y: scroll;
+			}
 		</style>
     </head>
     <body>
@@ -415,7 +436,7 @@
 									$co ='zebra1';
 									$co2='zebra2';
 								?>
-								<tr v-for="nivel in nivel_10" class='<?php echo $co; ?>  text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"'>
+								<tr v-for="nivel in nivel_10" v-on:click="modalLastLevel(nivel)" class='<?php echo $co; ?>  text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"'>
 									<td width="20%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[1] }}</td>
 									<td width="60%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
 									<td width="20%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
@@ -473,6 +494,234 @@
 							</tbody>
 						</table>
 					</div>
+				</div>
+				<div v-show="showModal_n3">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n3 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n3 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n4">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n4 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n4 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n5">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n5 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+										<h6><strong>Nivel 5</strong></h6> <p>{{ this.padreNivel_6}} - {{this.nombreNivel_5}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n5 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n6">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n6 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+										<h6><strong>Nivel 5</strong></h6> <p>{{ this.padreNivel_6}} - {{this.nombreNivel_5}}</p>
+										<h6><strong>Nivel 6</strong></h6> <p>{{ this.padreNivel_7}} - {{this.nombreNivel_6}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n6 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n7">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n7 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+										<h6><strong>Nivel 5</strong></h6> <p>{{ this.padreNivel_6}} - {{this.nombreNivel_5}}</p>
+										<h6><strong>Nivel 6</strong></h6> <p>{{ this.padreNivel_7}} - {{this.nombreNivel_6}}</p>
+										<h6><strong>Nivel 7</strong></h6> <p>{{ this.padreNivel_8}} - {{this.nombreNivel_7}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n7 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n8">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n8 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+										<h6><strong>Nivel 5</strong></h6> <p>{{ this.padreNivel_6}} - {{this.nombreNivel_5}}</p>
+										<h6><strong>Nivel 6</strong></h6> <p>{{ this.padreNivel_7}} - {{this.nombreNivel_6}}</p>
+										<h6><strong>Nivel 7</strong></h6> <p>{{ this.padreNivel_8}} - {{this.nombreNivel_7}}</p>
+										<h6><strong>Nivel 8</strong></h6> <p>{{ this.padreNivel_9}} - {{this.nombreNivel_8}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n8 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n9">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n9 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+										<h6><strong>Nivel 5</strong></h6> <p>{{ this.padreNivel_6}} - {{this.nombreNivel_5}}</p>
+										<h6><strong>Nivel 6</strong></h6> <p>{{ this.padreNivel_7}} - {{this.nombreNivel_6}}</p>
+										<h6><strong>Nivel 7</strong></h6> <p>{{ this.padreNivel_8}} - {{this.nombreNivel_7}}</p>
+										<h6><strong>Nivel 8</strong></h6> <p>{{ this.padreNivel_9}} - {{this.nombreNivel_8}}</p>
+										<h6><strong>Nivel 9</strong></h6> <p>{{ this.padreNivel_10}} - {{this.nombreNivel_9}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n9 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal_n10">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content" scrollable>
+									<div class="modal-header">
+										<h5 class="modal-title">Cuenta de captura</h5>
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+										<span aria-hidden="true" @click="showModal_n10 = false">&times;</span>
+										</button>
+									</div>
+									<div class="modal-body">
+										<h6><strong>Nivel 2</strong></h6> <p>{{ this.padreNivel_3}} - {{this.nombreNivel_2}}</p>
+										<h6><strong>Nivel 3</strong></h6> <p>{{ this.padreNivel_4}} - {{this.nombreNivel_3}}</p>
+										<h6><strong>Nivel 4</strong></h6> <p>{{ this.padreNivel_5}} - {{this.nombreNivel_4}}</p>
+										<h6><strong>Nivel 5</strong></h6> <p>{{ this.padreNivel_6}} - {{this.nombreNivel_5}}</p>
+										<h6><strong>Nivel 6</strong></h6> <p>{{ this.padreNivel_7}} - {{this.nombreNivel_6}}</p>
+										<h6><strong>Nivel 7</strong></h6> <p>{{ this.padreNivel_8}} - {{this.nombreNivel_7}}</p>
+										<h6><strong>Nivel 8</strong></h6> <p>{{ this.padreNivel_9}} - {{this.nombreNivel_8}}</p>
+										<h6><strong>Nivel 9</strong></h6> <p>{{ this.padreNivel_10}} - {{this.nombreNivel_9}}</p>
+										<h6><strong>Nivel 10</strong></h6> <p>{{ this.codigoNivel_10}} - {{this.nombreNivel_10}}</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="btn btn-secondary" @click="showModal_n10 = false">Cerrar</button>
+									</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
 				</div>
 				<span id="end_page"> </span>
 			</div>
