@@ -8,7 +8,7 @@ $codigo = "";
 $action="show";
 
 if(isset($_GET['action'])){
-	$action=$_GET['action'];
+	$action=$_GET['action']; 
 }
 
 if(isset($_GET['codigo'])){
@@ -28,6 +28,12 @@ if($action=='show'){
 	$out['codigos'] = $codigos;
 }
 
+if(isset($_GET['nombre'])){
+    $codigo_nivel = $_GET['nombre'];
+    $sql="SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo_nivel' ";
+    $res=mysqli_query($linkbd,$sql);
+	$out['nombre'] = $row=mysqli_fetch_row($res);
+}
 
 if($codigo != ""){
     //$padre=$_POST['padre'];
