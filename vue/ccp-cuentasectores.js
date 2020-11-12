@@ -41,7 +41,7 @@ var app = new Vue({
                     formData.append("cod_sector", app.codigo_sector);
                     formData.append("cod_cuenta", app.codigo_cuenta);
                     axios.post('vue/ccp-cuentasectores.php?action=insert', formData)
-                    .then(() =>{
+                    .then(function(response){
                         app.codigo_sector = '';
                         app.codigo_cuenta = '';
                         app.show_resultados_cuenta = false;
@@ -62,7 +62,7 @@ var app = new Vue({
             var formData = new FormData();
             formData.append("id_cuentasector", id_cuentasector);
             axios.post('vue/ccp-cuentasectores.php?action=delete', formData)
-            .then(() => {
+            .then(function(response){
                 app.codigo_sector = '';
                 app.codigo_cuenta = '';
                 app.show_resultados_cuenta = false;
@@ -89,7 +89,7 @@ var app = new Vue({
                 });
         },
   
-         getData: function(){
+        getData: function(){
             axios.post('vue/ccp-cuentasectores.php?mostrar_sectores=sectores')
                 .then(function(response){
                     app.results_sectores = response.data.sectores;

@@ -17,7 +17,7 @@ if(isset($_GET['mostrar_sectores'])){
     // $sql="SELECT * FROM ccpetsectores";
     $sql="SELECT * FROM ccpetsectores LEFT JOIN ccpet_cuentasectores 
 ON ccpetsectores.codigo = (SELECT ccpet_cuentasectores.id_sector FROM ccpet_cuentasectores
-WHERE ccpetsectores.codigo = ccpet_cuentasectores.id_sector AND ccpet_cuentasectores.id_sector =  ccpetsectores.codigo)  WHERE ccpet_cuentasectores.id_sector IS NULL";
+WHERE ccpetsectores.codigo = ccpet_cuentasectores.id_sector AND ccpet_cuentasectores.id_sector =  ccpetsectores.codigo LIMIT 1)  WHERE ccpet_cuentasectores.id_sector IS NULL";
     $res=mysqli_query($linkbd,$sql);
     $sectores = array();
 
@@ -56,6 +56,20 @@ if(isset($_GET['mostrar_cuentasectores'])){
 
     $out['cuenta_sectores'] = $cuenta_sectores;
 }
+
+// if($action == 'validar_cuentasector'){
+//     $sector = $_POST['cod_sector'];
+// 	$sql="SELECT id FROM ccpet_cuentasectores WHERE id_sector = '$sector'";
+//     $res=mysqli_query($linkbd,$sql);
+//     // $validar = array();
+
+// 	// while()
+//     // {
+//     //     array_push($validar, $row);
+//     // }
+
+// 	$out['validar'] = $row=mysqli_fetch_row($res)
+// }
 
 if($action == 'insert'){
     $sector=$_POST['cod_sector'];
