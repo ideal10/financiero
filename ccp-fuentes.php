@@ -73,6 +73,7 @@
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-clasificadores.php'" class="mgbt"/>
 				</td>
         	</tr>
 		</table>
@@ -98,8 +99,8 @@
 							<table>
 								<thead>
 									<tr>
-										<td class='titulos' width="10%"  style="font: 160% sans-serif;">Id fuente</td>
-										<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">Entidad financiadora</td>
+										<td class='titulos' width="10%"  style="font: 160% sans-serif;  border-radius: 5px 0px 0px 0px;">Id fuente</td>
+										<td class='titulos' width="30%"  style="font: 160% sans-serif;">Entidad financiadora</td>
 										<td class='titulos' width="60%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Fuente de financiaci&oacute;n</td>
 									</tr>
 								</thead>
