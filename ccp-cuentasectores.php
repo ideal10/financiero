@@ -179,7 +179,10 @@
 								<p class="msm-error">Seleccione un sector</p>
 							</div>
 							<div  v-if="seleccione_cuenta" class="alert alert-danger">
-								<p class="msm-error" v-if="seleccione_cuenta">Seleccione una cuenta</p>
+								<p class="msm-error">Seleccione una cuenta</p>
+							</div>
+							<div  v-if="sector_paramatri" class="alert alert-danger">
+								<p class="msm-error">Este sector ya esta parametrizado, recargue la pagina!</p>
 							</div>
 						</div>
 					</div>

@@ -16,6 +16,7 @@ var app = new Vue({
         codigo_sector: '',
         seleccione_sector: false,
         seleccione_cuenta: false,
+        sector_paramatri: false,
     },
   
     mounted: function(){
@@ -34,28 +35,49 @@ var app = new Vue({
         },
 
         addCuentaSector: function(){
-            if(app.codigo_sector){
-                if(app.codigo_cuenta){
-                    app.seleccione_cuenta = false;
-                    var formData = new FormData();
-                    formData.append("cod_sector", app.codigo_sector);
-                    formData.append("cod_cuenta", app.codigo_cuenta);
-                    axios.post('vue/ccp-cuentasectores.php?action=insert', formData)
-                    .then(function(response){
-                        app.codigo_sector = '';
-                        app.codigo_cuenta = '';
-                        app.show_resultados_cuenta = false;
-                        app.seleccione_sector = false;
+
+                if(app.codigo_sector){
+                    if(app.codigo_cuenta){
                         app.seleccione_cuenta = false;
-                    });
-                    this.getData();
+                        
+
+                        console.log("antes de error")
+                        var formData = new FormData();
+                        formData.append("codigo", app.codigo_sector);
+                        axios.post('vue/ccp-cuentasectores.php?action=validar_cuentasector', formData)
+                        .then(function(response){
+                            console.log(response.data.validar)
+                            if(response.data.validar == null){
+                                app.sector_paramatri = false;
+
+                                var formData = new FormData();
+                                formData.append("cod_sector", app.codigo_sector);
+                                formData.append("cod_cuenta", app.codigo_cuenta);
+                                axios.post('vue/ccp-cuentasectores.php?action=insert', formData)
+                                .then(function(response){
+                                    app.codigo_sector = '';
+                                    app.codigo_cuenta = '';
+                                    app.show_resultados_cuenta = false;
+                                    app.seleccione_sector = false;
+                                    app.seleccione_cuenta = false;
+                                    app.sector_paramatri = false;
+                                });
+                                app.getData();
+
+                            }else{
+                                app.seleccione_sector = false;
+                                app.sector_paramatri = true;
+                            }
+                        });
+                    }else{
+                        app.seleccione_sector = false;
+                        app.seleccione_cuenta = true;
+                        app.sector_paramatri = false;
+                    }
                 }else{
-                    app.seleccione_sector = false;
-                    app.seleccione_cuenta = true;
+                    app.seleccione_sector = true;
                 }
-            }else{
-                app.seleccione_sector = true;
-            }
+            
         },
 
         deleteCuentaSector: function(id_cuentasector){
@@ -68,6 +90,7 @@ var app = new Vue({
                 app.show_resultados_cuenta = false;
                 app.seleccione_sector = false;
                 app.seleccione_cuenta = false;
+                app.sector_paramatri = false;
             });
             this.getData();
         },
@@ -84,6 +107,12 @@ var app = new Vue({
                     }
                     else{
                         app.noMember = false;
+                        app.show_resultados_cuenta = false;
+                        app.seleccione_sector = false;
+                        app.seleccione_cuenta = false;
+                        app.sector_paramatri = false;
+                        app.show_selecciona_sector = true;
+
                         app.show_resultados_sectores = true;
                     }
                 });
