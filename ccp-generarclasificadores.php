@@ -22,7 +22,10 @@
 		<?php titlepag();?> 
 
 		<style>
-			
+			.background_active{
+				color: white;
+				background: gray;
+			}
 			.inicio--no-shadow{
 				box-shadow: none;
 			}
@@ -78,44 +81,32 @@
         	</tr>
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
-			<div id="myapp" class="row">
-				<div class="col-8">
-					<div class="row" style="margin: 20px 50px 0 50px; border-radius:4px; background-color: #E1E2E2; ">
-						<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-							<label for="">Buscar por entidad o fuente</label>
-						</div>
-						
-						<div class="col-md-6" style="padding: 4px">
-							<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Proposito General Libre Destinacion" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
-						</div>
-						<div class="col-md-2 col-sm-4 col-md-offset-1" style="padding: 4px">
-							<button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:0;" v-on:click="searchMonitor">Buscar</button>
-						</div>
-					</div>
-					<div>
-						<div style="margin: 4px 50px 0">
+			<div id="myapp" class="row" style="height:inherit;">
+				<div class="col-12" >
+						<div style="margin: 20px 50px 0">
 							<table>
 								<thead>
 									<tr>
-										<td class='titulos' width="10%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
-										<td class='titulos' width="30%"  style="font: 160% sans-serif;">Nombre</td>
-										<td class='titulos' width="60%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
+										<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
+										<td class='titulos' width="60%"  style="font: 160% sans-serif;">Nombre</td>
+										<td class='titulos' width="10%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
 									</tr>
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 75%; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 100%; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow'>
 								<tbody v-if="show_resultados">
 									<?php
 										$co ='zebra1';
 										$co2='zebra2';
 									?>
-									<tr v-for="result in results" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
-										<td width="10%" style="font: 160% sans-serif;">{{ result[2] }}</td>
-										<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
-										<td width="60%" style="font: 160% sans-serif;">{{ result[3] }}</td>
-
+									<!--  -->
+									<tr v-for="result in results" v-on:click="selecciona_codigos(result)" v-bind:class="result[0] == get_code_1[result[0]] ? 'background_active' : ''" :style="estaEnArray(result) == true ? myStyle : ''" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
+										<td width="30%" style="font: 160% sans-serif;">{{ result[1] }} --  {{ result[1]}}{{  get_code_1[result[1]] }}</td>
+										<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
+										<td width="10%" style="font: 160% sans-serif;">{{ result[6] }} {{ contador  }}</td>
+										
 										<?php
 										$aux=$co;
 										$co=$co2;
@@ -132,15 +123,26 @@
 						</div>
 					</div>
 				</div>	
-				<div class="col-4">
-
-				</div>
+				<!-- <div class="col-4">
+				    <div class="row" style="margin:20px 50px 0 0; border-radius:4px 0 0; background-color: #E1E2E2; ">
+						<div class="col" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+							<label for="">Crear clasificador</label>
+						</div>
+					</div>
+					<div class="row" style="margin:0 50px 0 0; border-radius: 0 0 4px; background-color: #E1E2E2;">
+						<div class="col-md-8" style="padding: 4px">
+							<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Nombre de clasificador">
+						</div>
+						<div class="col-md-4" style="padding: 4px">
+							<button type="submit" class="col btn btn-dark" value="Buscar" style="height: auto; border-radius:0;">Guardar</button>
+						</div>
+					</div>
+				</div> -->
 			
-			</div>
 		</div>
 		
 		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
-		<script src="vue/ccp-fuentes.js"></script>
+		<script src="vue/ccp-generarclasificadores.js"></script>
 	</body>
 </html>
