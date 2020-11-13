@@ -23,8 +23,7 @@
 
 		<style>
 			.background_active{
-				color: white;
-				background: gray;
+				background: #16a085;
 			}
 			.inicio--no-shadow{
 				box-shadow: none;
@@ -48,6 +47,40 @@
 			display: table-cell;
 			vertical-align: middle;
 			}
+			.modal-body{
+				max-height: 450px;
+				overflow-y: scroll;
+			}
+			.head-results{
+				display: grid;
+				justify-items: center;
+				align-items: center;
+				height: 40px;
+				margin-bottom: 10px; 
+				border-radius: 5px;
+				/* border-radius: 5px; */
+				background: #3a3a3a;
+			}
+			.head-results p{
+				color: white;
+				font-size: 17px;
+				margin-bottom: 0;
+				text-transform: uppercase;
+				font-weight: 500;
+			}
+			.titulos_search{
+				background: #3a3a3a;
+				color: white;
+			}
+			.sin_resultados{
+				display: grid;
+				justify-content: center;
+				align-items: center;
+				height: auto;
+				border-radius: 0px;
+				margin: 0px 0px 0px 15px;
+				padding: 0;
+			}
 		</style>
     </head>
     <body>
@@ -61,51 +94,67 @@
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a href="ccp-clasificadores.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
         	</tr>
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp">
-				
-				<div style="margin: 20px 50px 0 50px; border-radius: 5px !important;">
-					<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-						<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-							<label for="">Secci&oacute;n:</label>
-						</div>
-						
-						<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-							<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de secci&oacute;n" v-on:keyup="searchMonitor" v-model="search.keyword">
-						</div>
+				<span id="start_page"> </span>
+				<div class="row" style="margin: 20px 50px 0px; border-radius: 5px !important; border-radius:4px; background-color: #E1E2E2; ">
+					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+						<label for="">Buscar subclase:</label>
 					</div>
-					<table>
-						<thead>
-							<tr>
-								<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
-								<td width="80%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
-							</tr>
-						</thead>
-					</table>
+					
+					<div class="col-md-6" style="padding: 4px">
+						<input type="text" class="form-control" style="height: auto; border-radius:2px;" placeholder="Ej: trigo" v-on:keyup.enter="buscarGeneral"  v-model="searchGeneral.keywordGeneral">
+					</div>
+					<div class="col-md-2 col-sm-4 col-md-offset-1" style="padding: 4px">
+						<button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:5px;" v-on:click="buscarGeneral">Buscar</button>
+					</div>
 				</div>
-				<div style='margin: 0px 50px 20px; border-radius: 0 0 5px 5px; height: 126px; overflow: scroll; overflow-x: hidden; background: white;'>
-					<table class='inicio inicio--no-shadow'>
-						<tbody>
-								<?php
-									$co ='zebra1';
-									$co2='zebra2';
-								?>
-								<tr v-for="seccion in secciones" v-on:click="division(seccion)" v-bind:class="seccion[0] === seccion_p ? 'background_active' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-									<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[0] }}</td>
-									<td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
-									<?php
-									$aux=$co;
-									$co=$co2;
-									$co2=$aux;
-									?>
-
+				
+				<div v-show="mostrarSeccion">
+					<div style="margin: 20px 50px 0 50px; border-radius: 5px !important;">
+						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
+							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+								<label for="">Secci&oacute;n:</label>
+							</div>
+							
+							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
+								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de secci&oacute;n" v-on:keyup="searchMonitor" v-model="search.keyword">
+							</div>
+						</div>
+						<table>
+							<thead>
+								<tr>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+									<td width="80%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 								</tr>
-						</tbody>
-					</table>
+							</thead>
+						</table>
+					</div>
+					<div style='margin: 0px 50px 20px; border-radius: 0 0 5px 5px; height: 126px; overflow: scroll; overflow-x: hidden; background: white;'>
+						<table class='inicio inicio--no-shadow'>
+							<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="seccion in secciones" v-on:click="division(seccion)" v-bind:class="seccion[0] === seccion_p ? 'background_active' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+										<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[0] }}</td>
+										<td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
+										<?php
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
+										?>
+
+									</tr>
+							</tbody>
+						</table>
+					</div>
 				</div>
 				<div v-show="mostrarDivision">
 					<div style="margin: 0px 50px 0 50px;">
@@ -321,6 +370,53 @@
 							</div>
 						</div>
 					</transition>
+				</div>
+
+				<div v-show="show_table_search" id="show_table_search">
+					<div style="margin: 0px 50px 0 50px;">	
+						<hr>
+						<div class="head-results">
+							<p>Resultados</p>
+						</div>
+						<table>
+							<thead>
+								<tr>
+									<td width="20%" class='titulos_search' style="font: 160% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+									<td width="30%" class='titulos_search' style="font: 160% sans-serif; ">Nombre</td>
+									<td width="15%" class='titulos_search' style="font: 160% sans-serif; ">CIIU Rev. 4 A.C. </td>
+									<td width="25%" class='titulos_search' style="font: 160% sans-serif; ">Sistema Armonizado 2012</td>
+									<td width="10%" class='titulos_search' style="font: 160% sans-serif; ">CPC 2 A.C.</td>
+								</tr>
+							</thead>
+						</table> 
+					</div>	
+					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height:auto; overflow: scroll; overflow-x: hidden; background: white; ">
+						<table class='inicio inicio--no-shadow'>
+							<tbody v-if="show_resultados">
+								<?php
+									$co ='zebra1';
+									$co2='zebra2';
+								?>
+								<tr v-for="nivel in result_search" v-on:click="show_levels(nivel)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+									<td width="20%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[0] }}</td>
+									<td width="30%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[1] }}</td>
+									<td width="15%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+									<td width="25%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[3] }}</td>
+									<td width="10%"style="font: 120% sans-serif; padding-left:10px">{{ nivel[4] }}</td>
+									<?php
+									$aux=$co;
+									$co=$co2;
+									$co2=$aux;
+									?>
+								</tr>
+							</tbody>
+							<tbody v-else>
+								<tr>
+									<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
 				</div>
 
   				<!-- <button @click="showModal = true">Click</button> -->

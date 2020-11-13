@@ -31,9 +31,12 @@ if(isset($_GET['clase'])){
 	$clase = $_GET['clase'];
 }
 
+if(isset($_GET['subClase'])){
+	$subClase = $_GET['subClase'];
+}
 
 if($action=='show'){ 
-    $sql="SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetsectores ) AND padre=''";
+    $sql="SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND padre=''";
     $res=mysqli_query($linkbd,$sql);
     $secciones = array();
 
@@ -45,9 +48,25 @@ if($action=='show'){
 	$out['secciones'] = $secciones;
 }
 
+if($action=='buscaNombre'){ 
+    
+    $_POST = json_decode(array_keys($_POST)[0], true);
+    $nombreBuscar=$_POST['name'];
+    $sql="SELECT titulo FROM ccpetservicios WHERE grupo='$nombreBuscar' AND version=(SELECT MAX(version) FROM ccpetservicios )";
+    $res=mysqli_query($linkbd,$sql);
+    $nombreCodigo = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        $nombreCodigo = $row[0];
+    }
+
+	$out['nombreCodigo'] = $nombreCodigo;
+}
+
 if($action=='searchSeccion'){
 	$keyword=$_POST['keyword'];
-	$sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND padre=''";
+	$sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre=''";
     $res=mysqli_query($linkbd,$sql);
     $secciones = array();
 
@@ -62,7 +81,7 @@ if($action=='searchSeccion'){
 if($action=='searchDivision'){
     $keyword=$_POST['keywordDivision'];
     $grupoSearch = $_GET['grupoSearch'];
-	$sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND padre='$grupoSearch'";
+	$sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$grupoSearch'";
     $res=mysqli_query($linkbd,$sql);
     $divisiones = array();
 
@@ -79,7 +98,7 @@ if($action=='searchGrupo'){
     $keywordGrupo = $_POST['keywordGrupo'];
     $divisionSearch = $_GET['divisionSearch'];
 
-    $sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGrupo%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND padre='$divisionSearch'";
+    $sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGrupo%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$divisionSearch'";
     
     $res=mysqli_query($linkbd,$sql);
     $grupos = array();
@@ -97,7 +116,7 @@ if($action=='searchClase'){
     $keywordClase = $_POST['keywordClase'];
     $grupoSearch = $_GET['grupoSearch'];
 
-    $sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordClase%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND padre='$grupoSearch'";
+    $sql="SELECT grupo, titulo FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordClase%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$grupoSearch'";
     
     $res=mysqli_query($linkbd,$sql);
     $clases = array();
@@ -115,7 +134,7 @@ if($action=='searchSubClase'){
     $keywordSubClase = $_POST['keywordSubClase'];
     $subClaseSearch = $_GET['subClaseSearch'];
 
-    $sql="SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordSubClase%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND padre='$subClaseSearch'";
+    $sql="SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordSubClase%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND padre='$subClaseSearch'";
     
     $res=mysqli_query($linkbd,$sql);
     $subClases = array();
@@ -126,6 +145,23 @@ if($action=='searchSubClase'){
     }
 
 	$out['subClases'] = $subClases;
+}
+
+if($action=='searchGeneral'){
+
+    $keywordGeneral = $_POST['keywordGeneral'];
+    
+    $sql = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
+    //echo $sql;
+    $res = mysqli_query($linkbd,$sql);
+    $subClasesGeneral = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($subClasesGeneral, $row);
+    }
+
+	$out['subClasesGeneral'] = $subClasesGeneral;
 }
 
 if($seccion != "")
@@ -186,6 +222,21 @@ if($clase != "")
     }
 
 	$out['subClases'] = $subClases;
+}
+
+if($subClase != "")
+{
+    $sqlr = "SELECT grupo, titulo FROM ccpetservicios WHERE padre = '$subClase'";
+    //var_dump($sector); 
+    $res=mysqli_query($linkbd,$sqlr);
+    $subClases_captura = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($subClases_captura, $row);
+    }
+
+	$out['subClases_captura'] = $subClases_captura;
 }
 
 header("Content-type: application/json");

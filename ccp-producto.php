@@ -24,7 +24,7 @@
 		<style>
 			.background_active{
 				color: white;
-				background: gray;
+				background: #16a085;
 			}
 			.inicio--no-shadow{
 				box-shadow: none;
@@ -45,6 +45,7 @@
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a href="ccp-clasificadores.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
         	</tr>
