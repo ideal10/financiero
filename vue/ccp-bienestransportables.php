@@ -36,7 +36,7 @@ if(isset($_GET['subClase'])){
 }
 
 if($action=='show'){ 
-    $sql="SELECT grupo, titulo FROM ccpetbienestransportables WHERE version=(SELECT MAX(version) FROM ccpetsectores ) AND padre=''";
+    $sql="SELECT grupo, titulo FROM ccpetbienestransportables WHERE version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND padre=''";
     $res=mysqli_query($linkbd,$sql);
     $secciones = array();
 
@@ -46,6 +46,22 @@ if($action=='show'){
     }
 
 	$out['secciones'] = $secciones;
+}
+
+if($action=='buscaNombre'){ 
+    
+    $_POST = json_decode(array_keys($_POST)[0], true);
+    $nombreBuscar=$_POST['name'];
+    $sql="SELECT titulo FROM ccpetbienestransportables WHERE grupo='$nombreBuscar' AND version=(SELECT MAX(version) FROM ccpetbienestransportables )";
+    $res=mysqli_query($linkbd,$sql);
+    $nombreCodigo = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        $nombreCodigo = $row[0];
+    }
+
+	$out['nombreCodigo'] = $nombreCodigo;
 }
 
 if($action=='searchSeccion'){
@@ -113,6 +129,7 @@ if($action=='searchClase'){
 	$out['clases'] = $clases;
 }
 
+
 if($action=='searchSubClase'){
 
     $keywordSubClase = $_POST['keywordSubClase'];
@@ -129,6 +146,23 @@ if($action=='searchSubClase'){
     }
 
 	$out['subClases'] = $subClases;
+}
+
+if($action=='searchGeneral'){
+
+    $keywordGeneral = $_POST['keywordGeneral'];
+    
+    $sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND LENGTH(grupo) = 7";
+    
+    $res = mysqli_query($linkbd,$sql);
+    $subClasesGeneral = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($subClasesGeneral, $row);
+    }
+
+	$out['subClasesGeneral'] = $subClasesGeneral;
 }
 
 if($seccion != "")
