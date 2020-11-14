@@ -43,20 +43,36 @@ if($action=='show'){
     $out['codigos'] = $codigos;
 }
 
-if($action=='search'){ 
-    $keyword=$_POST['keyword'];
-   	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-	$sql="SELECT * FROM ccpet_fuentes WHERE concat_ws(' ', fuente_financiacion, entidad_financiadora) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_fuentes )";
+if($action == 'insert_cab'){
+    $nombre=$_POST['nombre'];
+    $fecha_creacion=$_POST['cod_cuenta'];
+    $estado = 'S'; 
+    $sql="INSERT INTO cuentasingresosccpet_cab(nombre, estado, fecha_creacion) VALUES ('$nombre', '$estado', '$fecha')";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    // $codigos = array();
+    $sql_trae_id = "SELECT MAX(id) FROM cuentasingresosccpet_cab";
+    $res_trae_id = mysqli_query($linkbd, $sql_trae_id);
 
-	while($row=mysqli_fetch_row($res))
-    {
-        array_push($codigos, $row);
-    }
-
-	$out['codigos'] = $codigos;
+    $out['id_cab'] = $row=mysqli_fetch_row($res_trae_id)
 }
+
+// if($action=='search'){ 
+//     $keyword=$_POST['keyword'];
+//    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+// 	$sql="SELECT * FROM ccpet_fuentes WHERE concat_ws(' ', fuente_financiacion, entidad_financiadora) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_fuentes)";
+//     $res=mysqli_query($linkbd,$sql);
+//     $codigos = array();
+
+// 	while($row=mysqli_fetch_row($res))
+//     {
+//         array_push($codigos, $row);
+//     }
+
+// 	$out['codigos'] = $codigos;
+// }
+
+
+
 //var_dump($out);
 header("Content-type: application/json");
 echo json_encode($out);

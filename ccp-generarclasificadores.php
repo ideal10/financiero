@@ -82,64 +82,76 @@
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp" class="row" style="height:inherit;">
-				<div class="col-12" >
-						<div style="margin: 20px 50px 0">
-							<table>
-								<thead>
-									<tr>
-										<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
-										<td class='titulos' width="60%"  style="font: 160% sans-serif;">Nombre</td>
-										<td class='titulos' width="10%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
-									</tr>
-								</thead>
-							</table>
-						</div>
-						<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 100%; overflow: scroll; overflow-x: hidden; background: white; ">
-							<table class='inicio inicio--no-shadow'>
-								<tbody v-if="show_resultados">
-									<?php
-										$co ='zebra1';
-										$co2='zebra2';
-									?>
-									<!--  -->
-									<tr v-for="result in results" v-on:click="selecciona_codigos(result)" v-bind:class="result[0] == get_code_1[result[0]] ? 'background_active' : ''" :style="estaEnArray(result) == true ? myStyle : ''" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
-										<td width="30%" style="font: 160% sans-serif;">{{ result[1] }} --  {{ result[1]}}{{  get_code_1[result[1]] }}</td>
-										<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
-										<td width="10%" style="font: 160% sans-serif;">{{ result[6] }} {{ contador  }}</td>
-										
-										<?php
-										$aux=$co;
-										$co=$co2;
-										$co2=$aux;
-										?>
-									</tr>
-								</tbody>
-								<tbody v-else>
-									<tr>
-										<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
+				<div class="col-8" >
+					<div style="margin: 20px 50px 0">
+						<table>
+							<thead>
+								<tr>
+									<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
+									<td class='titulos' width="60%"  style="font: 160% sans-serif;">Nombre</td>
+									<td class='titulos' width="10%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
+									<td class='titulos' width="10%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Nivel</td>
+								</tr>
+							</thead>
+						</table>
 					</div>
-				</div>	
-				<!-- <div class="col-4">
-				    <div class="row" style="margin:20px 50px 0 0; border-radius:4px 0 0; background-color: #E1E2E2; ">
+					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 100%; overflow: scroll; overflow-x: hidden; background: white; ">
+						<table class='inicio inicio--no-shadow'>
+							<tbody v-if="show_resultados">
+								<?php
+									$co ='zebra1';
+									$co2='zebra2';
+								?>
+								<!-- :class="estaEnArray(result) == true ? myStyle : ''" -->
+								<tr v-for="result in results" v-on:click="seleccionaCodigos(result)" :style="estaEnArray(result) == true ? myStyle : ''"  class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
+									<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
+									<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
+									<td width="10%" style="font: 160% sans-serif;">{{ result[6] }}</td>
+									<td width="10%" style="font: 160% sans-serif;">{{ result[4] }}</td>
+									
+									<?php
+									$aux=$co;
+									$co=$co2;
+									$co2=$aux;
+									?>
+								</tr>
+							</tbody>
+							<tbody v-else>
+								<tr>
+									<td width="20%"style="font: 120% sans-serif; padding-left:10px; text-align:center;" colspan="3">Sin resultados</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="col-4">
+					<div class="row" style="margin:20px 50px 0 0; border-radius:4px 0 0; background-color: #E1E2E2; ">
 						<div class="col" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 							<label for="">Crear clasificador</label>
 						</div>
 					</div>
 					<div class="row" style="margin:0 50px 0 0; border-radius: 0 0 4px; background-color: #E1E2E2;">
 						<div class="col-md-8" style="padding: 4px">
-							<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Nombre de clasificador">
+							<input v-model="name_clasificador" type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Nombre de clasificador">
 						</div>
 						<div class="col-md-4" style="padding: 4px">
-							<button type="submit" class="col btn btn-dark" value="Buscar" style="height: auto; border-radius:0;">Guardar</button>
+							<button type="submit" class="col btn btn-dark" value="Buscar" v-on:click="addClasificador" style="height: auto; border-radius:0;">Guardar</button>
 						</div>
 					</div>
-				</div> -->
-			
+					<div v-show="error_selecciona_clasi" class="row" style="margin:20px 50px 0 0;">
+						<div class="col-md-12 alert alert-danger">
+							No hay clasificador seleccionado en la tabla.
+						</div>
+					</div>
+					<div v-show="error_name_cla_empty" class="row" style="margin:20px 50px 0 0;">
+						<div class="col-md-12 alert alert-danger">
+							Ingrese un nombre para el clasificador.
+						</div>
+					</div>
+				</div>
+			</div>	
 		</div>
+		
 		
 		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>

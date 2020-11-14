@@ -8,10 +8,15 @@ var app = new Vue({
         show_resultados: true,
         get_code: [],
         get_code_1: [],
-        contador: 0,
+        // contador: 0,
         myStyle: {
-            backgroundColor: 'gray'
-        }
+            backgroundColor: 'gray',
+            color: 'white'
+        },
+        clasificador_selected: false,
+        error_selecciona_clasi: false,
+        error_name_cla_empty: false,
+        name_clasificador: '',
     },
   
     mounted: function(){
@@ -20,34 +25,117 @@ var app = new Vue({
   
     methods:{
 
-        estaEnArray: function(codigo_seleccionado){
-            var parsedobj = JSON.parse(JSON.stringify(this.get_code));
-            for(i=0;i<parsedobj.length;i++)
+        estaEnArray: function(codigos){
+
+            for( i = 0; i < this.get_code.length; i++ )
             {
-                if(codigo_seleccionado[1].includes(parsedobj[i][0]))
-                {
-                    return true;
-                }else{
-                    return false;
+                if(this.get_code[i][0].length == 1){
+                    if(this.get_code[i][0] == codigos[1].slice(0,1)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 3){
+                    if(this.get_code[i][0] == codigos[1].slice(0,3)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 6){
+                    if(this.get_code[i][0] == codigos[1].slice(0,6)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 9){
+                    if(this.get_code[i][0] == codigos[1].slice(0,9)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 13){
+                    if(this.get_code[i][0] == codigos[1].slice(0,13)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 16){
+                    if(this.get_code[i][0] == codigos[1].slice(0,16)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 19){
+                    if(this.get_code[i][0] == codigos[1].slice(0,19)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 22){
+                    if(this.get_code[i][0] == codigos[1].slice(0,22)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 25){
+                    if(this.get_code[i][0] == codigos[1].slice(0,25)){
+                        return true
+                    }else{
+                        return false
+                    }
+                }else if(this.get_code[i][0].length == 28){
+                    if(this.get_code[i][0] == codigos[1].slice(0,28)){
+                        return true
+                    }else{
+                        return false
+                    }
                 }
             }
         },
 
-        selecciona_codigos: async function(codigos){
-            var pattern = 1;
+        seleccionaCodigos: async function(codigos){
+            this.clasificador_selected = false
             var formData = new FormData();
-                formData.append('codigo', codigos[1])
-                formData.append('pattern', pattern)
-                await axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
+            formData.append('codigo', codigos[1])
+            await axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
                 .then((response) => {
                     this.get_code = response.data.codes;
+                    console.log(this.get_code);
                 });
-                var parsedobj = JSON.parse(JSON.stringify(this.get_code));
-                console.log( this.get_code );
-                for(i=0;i<parsedobj.length;i++)
+                for( i = 0; i < this.get_code.length; i++ )
                 {
-                    this.get_code_1.push(parsedobj[i][1]);
+                    this.get_code_1.push(this.get_code[i]);
                 }
+                this.clasificador_selected = true
+        },
+
+        addClasificador: function(){
+            if(this.clasificador_selected == true){
+                this.error_selecciona_clasi = false
+                if(this.name_clasificador != ''){
+                    this.error_name_cla_empty = false
+                    var formData = new FormData();
+                    formData.append("cod_sector", app.codigo_sector);
+                    formData.append("cod_cuenta", app.codigo_cuenta);
+                    axios.post('vue/ccp-cuentasectores.php?action=insert', formData)
+                    .then(function(response){
+                        app.codigo_sector = '';
+                        app.codigo_cuenta = '';
+                        app.show_resultados_cuenta = false;
+                        app.seleccione_sector = false;
+                        app.seleccione_cuenta = false;
+                        app.sector_paramatri = false;
+                    });
+                    
+                    console.log("Continua")
+                }else{
+                    this.error_name_cla_empty = true
+                }
+            }else{
+                console.log("No Continua")
+                this.error_selecciona_clasi = true
+            }
+           
         },
   
         fetchMembers: function(){
