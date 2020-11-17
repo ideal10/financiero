@@ -85,7 +85,6 @@ if($action == 'delete'){
     $id_cuentasector=$_POST['id_cuentasector'];
     $sql="DELETE FROM ccpet_cuentasectores WHERE ccpet_cuentasectores.id = '$id_cuentasector'";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
 }
 
 if($action=='search'){ 

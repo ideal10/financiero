@@ -119,13 +119,13 @@ var app = new Vue({
                     .then(function(response){
                         if(response.data.id_cab != ''){
                             console.log(response.data.id_cab)
-                            app.success_registro_clasi= true;
-                            app.codigo_sector = '';
-                            app.codigo_cuenta = '';
-                            app.show_resultados_cuenta = false;
-                            app.seleccione_sector = false;
-                            app.seleccione_cuenta = false;
-                            app.sector_paramatri = false;
+                           
+                            // app.codigo_sector = '';
+                            // app.codigo_cuenta = '';
+                            // app.show_resultados_cuenta = false;
+                            // app.seleccione_sector = false;
+                            // app.seleccione_cuenta = false;
+                            // app.sector_paramatri = false;
                             app.name_clasificador = '';
                             var formData = new FormData();
                             formData.append('codigo', app.codigo_padre_seleccion)
@@ -141,11 +141,15 @@ var app = new Vue({
                                     axios.post('vue/ccp-generarclasificadores.php/?action=insert_det', formData)
                                         .then((response) => {
                                             console.log(response)
+                                            app.success_registro_clasi= true;
                                         })
                                         .catch((error) => {
                                             console.log("Error en la peticion 2");
                                             console.log(error);
                                         });
+                                        setTimeout(() => {
+                                            app.success_registro_clasi= false;
+                                        }, 2000);
                                 }
                         }
                     })
