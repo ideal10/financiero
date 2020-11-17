@@ -44,16 +44,20 @@ if($action=='show'){
 }
 
 if($action == 'insert_cab'){
-    $nombre=$_POST['nombre'];
-    $fecha_creacion=$_POST['cod_cuenta'];
-    $estado = 'S'; 
-    $sql="INSERT INTO cuentasingresosccpet_cab(nombre, estado, fecha_creacion) VALUES ('$nombre', '$estado', '$fecha')";
+    $nombre = $_POST['nombre_clasificador'];
+    date_default_timezone_set('America/Bogota');
+    $fecha_creacion = date("Y-m-d");
+    $estado = 1; 
+    $sql="INSERT INTO cuentasingresosccpet_cab(nombre, estado, fecha_creacion) VALUES ('$nombre', $estado, '$fecha_creacion')";
     $res=mysqli_query($linkbd,$sql);
-    // $codigos = array();
-    $sql_trae_id = "SELECT MAX(id) FROM cuentasingresosccpet_cab";
-    $res_trae_id = mysqli_query($linkbd, $sql_trae_id);
+    $out['id_cab'] =  mysqli_insert_id($linkbd);
+}
 
-    $out['id_cab'] = $row=mysqli_fetch_row($res_trae_id)
+if($action == 'insert_det'){
+    $id_cuentasingreso = $_POST['id_cuentasingreso'];
+    $id_clasificador = $_POST['id_clasificador'];
+    $sql="INSERT INTO cuentasingresosccpet_det (id_cuentasingreso, id_clasificador) VALUES ($id_cuentasingreso, $id_clasificador)";
+    $res=mysqli_query($linkbd,$sql);
 }
 
 // if($action=='search'){ 

@@ -138,6 +138,11 @@
 							<button type="submit" class="col btn btn-dark" value="Buscar" v-on:click="addClasificador" style="height: auto; border-radius:0;">Guardar</button>
 						</div>
 					</div>
+					<div v-show="success_registro_clasi" class="row" style="margin:20px 50px 0 0;">
+						<div class="col-md-12 alert alert-success">
+							Clasificador registrado.
+						</div>
+					</div>
 					<div v-show="error_selecciona_clasi" class="row" style="margin:20px 50px 0 0;">
 						<div class="col-md-12 alert alert-danger">
 							No hay clasificador seleccionado en la tabla.

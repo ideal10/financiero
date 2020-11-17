@@ -1,14 +1,11 @@
 var app = new Vue({
     el: '#myapp',
     data:{
-        // search: {keyword: ''},
-        // noMember: false,
         results: [],
         show_table_search: false,
         show_resultados: true,
         get_code: [],
         get_code_1: [],
-        // contador: 0,
         myStyle: {
             backgroundColor: 'gray',
             color: 'white'
@@ -17,6 +14,8 @@ var app = new Vue({
         error_selecciona_clasi: false,
         error_name_cla_empty: false,
         name_clasificador: '',
+        success_registro_clasi: false,
+        codigo_padre_seleccion: '',
     },
   
     mounted: function(){
@@ -94,13 +93,13 @@ var app = new Vue({
         },
 
         seleccionaCodigos: async function(codigos){
-            this.clasificador_selected = false
+            this.clasificador_selected = false;
+            app.codigo_padre_seleccion = codigos[1];
             var formData = new FormData();
             formData.append('codigo', codigos[1])
             await axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
                 .then((response) => {
                     this.get_code = response.data.codes;
-                    console.log(this.get_code);
                 });
                 for( i = 0; i < this.get_code.length; i++ )
                 {
@@ -115,25 +114,54 @@ var app = new Vue({
                 if(this.name_clasificador != ''){
                     this.error_name_cla_empty = false
                     var formData = new FormData();
-                    formData.append("cod_sector", app.codigo_sector);
-                    formData.append("cod_cuenta", app.codigo_cuenta);
-                    axios.post('vue/ccp-cuentasectores.php?action=insert', formData)
+                    formData.append("nombre_clasificador", app.name_clasificador);
+                    axios.post('vue/ccp-generarclasificadores.php?action=insert_cab', formData)
                     .then(function(response){
-                        app.codigo_sector = '';
-                        app.codigo_cuenta = '';
-                        app.show_resultados_cuenta = false;
-                        app.seleccione_sector = false;
-                        app.seleccione_cuenta = false;
-                        app.sector_paramatri = false;
+                        if(response.data.id_cab != ''){
+                            console.log(response.data.id_cab)
+                            app.success_registro_clasi= true;
+                            app.codigo_sector = '';
+                            app.codigo_cuenta = '';
+                            app.show_resultados_cuenta = false;
+                            app.seleccione_sector = false;
+                            app.seleccione_cuenta = false;
+                            app.sector_paramatri = false;
+                            app.name_clasificador = '';
+                            var formData = new FormData();
+                            formData.append('codigo', app.codigo_padre_seleccion)
+                            axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
+                                .then((response) => {
+                                    app.get_code = response.data.codes;
+                                });
+                                for( i = 0; i < app.get_code.length; i++ )
+                                {
+                                    var formData = new FormData();
+                                    formData.append('id_cuentasingreso', app.get_code[i][1])
+                                    formData.append('id_clasificador', response.data.id_cab)
+                                    axios.post('vue/ccp-generarclasificadores.php/?action=insert_det', formData)
+                                        .then((response) => {
+                                            console.log(response)
+                                        })
+                                        .catch((error) => {
+                                            console.log("Error en la peticion 2");
+                                            console.log(error);
+                                        });
+                                }
+                        }
+                    })
+                    .catch((error) => {
+                        console.log("Error en la peticion");
+                        console.log(error);
                     });
-                    
                     console.log("Continua")
                 }else{
-                    this.error_name_cla_empty = true
+                    this.error_name_cla_empty = true;
+                    app.success_registro_clasi= false;
                 }
             }else{
                 console.log("No Continua")
-                this.error_selecciona_clasi = true
+                this.error_selecciona_clasi = true;
+                app.success_registro_clasi= false;
             }
            
         },
