@@ -22,46 +22,9 @@
 		<?php titlepag();?> 
 
 		<style>
-			.background_active{
-				color: white;
-				background: gray;
-			}
 			.inicio--no-shadow{
 				box-shadow: none;
 			}
-			.titulos2{
-				background: none;
-			}
-			.head-results{
-				display: grid;
-				justify-items: center;
-				align-items: center;
-				height: 40px;
-				margin-bottom: 10px; 
-				border-radius: 5px; 
-				background: #3a3a3a;
-			}
-			.head-results p{
-				color: white;
-				font-size: 17px;
-				margin-bottom: 0;
-				text-transform: uppercase;
-				font-weight: 500;
-			}
-			.titulos_search{
-				background: #3a3a3a;
-				color: white;
-			}
-			.sin_resultados{
-				display: grid;
-				justify-content: center;
-				align-items: center;
-				height: auto;
-				border-radius: 0px;
-				margin: 0px 0px 0px 15px;
-				padding: 0;
-			}
-
 		</style>
     </head>
     <body>
@@ -101,7 +64,6 @@
 									$co ='zebra1';
 									$co2='zebra2';
 								?>
-								<!-- :class="estaEnArray(result) == true ? myStyle : ''" -->
 								<tr v-for="result in results" v-on:click="seleccionaCodigos(result)" :style="estaEnArray(result) == true ? myStyle : ''"  class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
 									<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
 									<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
@@ -130,10 +92,10 @@
 					</div>
 					<div class="row" style="margin:0 50px 0 0; border-radius: 0 0 4px; background-color: #E1E2E2;">
 						<div class="col-md-8" style="padding: 4px">
-							<input v-model="name_clasificador" type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Nombre de clasificador">
+							<input v-on:keyup.enter="addClasificador" v-model="name_clasificador" type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Nombre de clasificador">
 						</div>
 						<div class="col-md-4" style="padding: 4px">
-							<button type="submit" class="col btn btn-dark" value="Buscar" v-on:click="addClasificador" style="height: auto; border-radius:0;">Guardar</button>
+							<button v-on:click="addClasificador" type="submit" class="col btn btn-dark" value="Buscar"  style="height: auto; border-radius:0;">Guardar</button>
 						</div>
 					</div>
 					<div v-show="success_registro_clasi" class="row" style="margin:20px 50px 0 0;">
