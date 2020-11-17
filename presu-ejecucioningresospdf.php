@@ -138,15 +138,7 @@ EOD;
 	$vportot=round(($sumareca/$sumai)*100,2);
 	$pdf->SetFillColor(150,150,150);
 	$pdf->SetTextColor(255,255,255);
-	$pdf->Cell(135,4,'TOTALES',0,0,'C',1);
-	$pdf->Cell(25,4,number_format($sumapi,2,",","."),0,0,'R',1);
-	$pdf->Cell(25,4,number_format($sumapad,2,",","."),0,0,'R',1);
-	$pdf->Cell(25,4,number_format($sumapred,2,",","."),0,0,'R',1);
-	$pdf->Cell(25,4,number_format($sumai,2,",","."),0,0,'R',1);
-	$pdf->Cell(25,4,number_format($sumareca,2,",","."),0,0,'R',1);
-	$pdf->Cell(10,4,number_format($vportot,2),0,0,'C',1);
-	$pdf->SetFont('times','B',9);
-	$pdf->SetTextColor(0,0,0);
+
 	$linkbd=conectar_bd();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysql_query($sqlr,$linkbd);
