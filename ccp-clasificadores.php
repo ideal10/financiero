@@ -50,6 +50,7 @@
               <li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li> 
               <li onClick="location.href='ccp-generarclasificadores.php'" style="cursor:pointer;">Crear Clasificadores</li> 
               <li onClick="location.href='ccp-programarclasificadores.php'" style="cursor:pointer;">Programar Clasificadores para cuentas de ingresos</li> 
+              <li onClick="location.href='ccp-programarclasificadoresgastos.php'" style="cursor:pointer;">Programar Clasificadores para cuentas de gastos</li> 
             </ol>
 				</td>                 
 				</tr>							
