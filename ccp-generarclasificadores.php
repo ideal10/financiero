@@ -90,7 +90,6 @@
 									<td class='titulos' width="30%"  style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
 									<td class='titulos' width="60%"  style="font: 160% sans-serif;">Nombre</td>
 									<td class='titulos' width="10%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
-									<td class='titulos' width="10%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Nivel</td>
 								</tr>
 							</thead>
 						</table>
@@ -107,7 +106,6 @@
 									<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
 									<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
 									<td width="10%" style="font: 160% sans-serif;">{{ result[6] }}</td>
-									<td width="10%" style="font: 160% sans-serif;">{{ result[4] }}</td>
 									
 									<?php
 									$aux=$co;
