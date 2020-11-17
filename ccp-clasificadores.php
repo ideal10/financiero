@@ -18,7 +18,7 @@
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-		<?php titlepag();?>
+		<?php titlepag();?> 
     </head>
 	<style>
 	
@@ -47,8 +47,9 @@
 							<li onClick="location.href='ccp-cuin.php'" style="cursor:pointer;">Clasificador CUIN</li>
 							<li onClick="location.href='ccp-fuentes.php'" style="cursor:pointer;">Fuentes</li>
 							<li onClick="location.href='ccp-bienestransportables.php'" style="cursor:pointer;">Clasificador Bienes transportables sec. 0-4</li>
-							<li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li> 
-                        </ol>
+              <li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li> 
+              <li onClick="location.href='ccp-generarclasificadores.php'" style="cursor:pointer;">Crear Clasificadores</li> 
+            </ol>
 				</td>                 
 				</tr>							
     		</table>

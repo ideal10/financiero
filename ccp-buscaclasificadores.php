@@ -23,9 +23,8 @@
 
 		<style>
 			.background_active{
-				font: 115% sans-serif;
-				/* font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; */
-    			font-weight: bold;
+				/* font: 115% sans-serif !important; */
+    			font-weight: 700 !important;
 			}
 			.inicio--no-shadow{
 				box-shadow: none;
@@ -95,11 +94,11 @@
 										$co2='zebra2';
 									?>
 									<!-- v-on:click="seleccionaCodigos(result)" -->
-									<tr v-for="result in results" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
-										<td width="40%" style="padding-left: 10px; font: 130% sans-serif;" v-on:click="showClasificador(result)" >{{ result[1] }}</td>
-										<td width="20%" style="font: 130% sans-serif;" v-on:click="showClasificador(result)" >{{ result[2] }}</td>
-										<td width="20%" style="font: 130% sans-serif;" v-on:click="showClasificador(result)" >{{ result[3].split('-').reverse().join('/') }}</td>
-										<td width="10%" style="font: 130% sans-serif;"> <button class="btn-delete" v-on:click="deleteClasificador(result[0])">Eliminar</button></td>
+									<tr v-for="result in results" class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' style="font: 130% sans-serif;">
+										<td width="40%" style="padding-left: 10px;" v-on:click="showClasificador(result)" >{{ result[1] }}</td>
+										<td width="20%"  v-on:click="showClasificador(result)" >{{ result[2] }}</td>
+										<td width="20%" v-on:click="showClasificador(result)" >{{ result[3].split('-').reverse().join('/') }}</td>
+										<td width="10%"> <button class="btn-delete" v-on:click="deleteClasificador(result[0])">Eliminar</button></td>
 										
 										<?php
 										$aux=$co;
@@ -137,10 +136,10 @@
 										$co ='zebra1';
 										$co2='zebra2';
 									?>
-									<tr v-for="result in results_det" :class=" result[2] == 'A' ? 'background_active' : '' " class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' >
-										<td width="30%" style="padding-left: 10px; font: 130% sans-serif;">{{ result[0] }}</td>
-										<td width="40%" style="font: 130% sans-serif;">{{ result[1] }}</td>
-										<td width="30%" style="font: 130% sans-serif;">{{ result[2] }}</td>
+									<tr v-for="result in results_det" :class=" result[2] == 'A' ? 'background_active' : '' " class='<?php echo $co; ?> text-rendering: optimizeLegibility; cursor: pointer important; style=\"cursor: hand\"' style="font: 130% sans-serif;">
+										<td width="30%" style="padding-left: 10px;">{{ result[0] }}</td>
+										<td width="40%">{{ result[1] }}</td>
+										<td width="30%">{{ result[2] }}</td>
 										
 										<?php
 										$aux=$co;
