@@ -43,14 +43,25 @@ if($action=='show'){
     $out['codigos'] = $codigos;
 }
 
+// $sql = "SELECT COUNT(id_clasificador) FROM cuentasingresosccpet_cab";
+// $res = mysqli_query($linkbd,$sql);
+// $row = mysqli_fetch_row($res);
+// $id_para_clasificador = $row[0] + 1;
+// echo $id_para_clasificador;
+
 if($action == 'insert_cab'){
     $nombre = $_POST['nombre_clasificador'];
     date_default_timezone_set('America/Bogota');
     $fecha_creacion = date("Y-m-d");
     $estado = 1; 
-    $sql="INSERT INTO cuentasingresosccpet_cab(nombre, estado, fecha_creacion) VALUES ('$nombre', $estado, '$fecha_creacion')";
+    $sql= "INSERT INTO cuentasingresosccpet_cab(nombre, estado, fecha_creacion) VALUES ('$nombre', $estado, '$fecha_creacion')";
     $res=mysqli_query($linkbd,$sql);
-    $out['id_cab'] =  mysqli_insert_id($linkbd);
+    $id_cab = mysqli_insert_id($linkbd);
+
+    $sql= "INSERT INTO ccpetclasificadores(id, nombre) VALUES ( $id_cab, '$nombre')";
+    $res=mysqli_query($linkbd,$sql);
+
+    $out['id_cab'] =  $id_cab;
 }
 
 if($action == 'insert_det'){
@@ -60,24 +71,6 @@ if($action == 'insert_det'){
     $res=mysqli_query($linkbd,$sql);
 }
 
-// if($action=='search'){ 
-//     $keyword=$_POST['keyword'];
-//    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-// 	$sql="SELECT * FROM ccpet_fuentes WHERE concat_ws(' ', fuente_financiacion, entidad_financiadora) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_fuentes)";
-//     $res=mysqli_query($linkbd,$sql);
-//     $codigos = array();
-
-// 	while($row=mysqli_fetch_row($res))
-//     {
-//         array_push($codigos, $row);
-//     }
-
-// 	$out['codigos'] = $codigos;
-// }
-
-
-
-//var_dump($out);
 header("Content-type: application/json");
 echo json_encode($out);
 die();

@@ -119,7 +119,6 @@ var app = new Vue({
                     .then(function(response){
                         if(response.data.id_cab != ''){
                             console.log(response.data.id_cab)
-                           
                             // app.codigo_sector = '';
                             // app.codigo_cuenta = '';
                             // app.show_resultados_cuenta = false;
