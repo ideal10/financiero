@@ -1,16 +1,15 @@
 <?php 
 require '../comun.inc';
 $linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 
 $out = array('error' => false);
-
 $action = "show";
 $codigo = "";
 
 if(isset($_GET['codigo'])){
 	$codigo = $_GET['codigo'];
 }
-
 
 if(isset($_GET['action'])){
 	$action = $_GET['action'];
@@ -19,7 +18,7 @@ if(isset($_GET['action'])){
 if($action=='buscarCuenta'){ 
 
     $cuenta=$_GET['cuenta'];
-    $sql="SELECT codigo, nombre FROM cuentasingresosccpet WHERE version=(SELECT MAX(version) FROM cuentasingresosccpet ) AND codigo LIKE '$cuenta%'";
+    $sql="SELECT codigo, nombre FROM cuentasccpet WHERE version=(SELECT MAX(version) FROM cuentasccpet ) AND codigo LIKE '$cuenta%'";
     $res=mysqli_query($linkbd,$sql);
     $cuentas = array();
 
@@ -28,7 +27,7 @@ if($action=='buscarCuenta'){
         array_push($cuentas, $row);
     }
 
-    $sql_C="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
+    $sql_C="SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
     $res_C = mysqli_query($linkbd,$sql_C);
     $clasificadores = array();
 
@@ -45,7 +44,7 @@ if($action=='buscarCuenta'){
 if($action=='buscarClasificadores'){ 
 
     $cuenta=$_GET['cuentaC'];
-    $sql="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
+    $sql="SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
     $res=mysqli_query($linkbd,$sql);
     $row=mysqli_fetch_row($res);
 
@@ -86,13 +85,13 @@ if($action=='buscarClasificadores'){
 if($codigo != ""){
     //$padre=$_POST['padre'];
     //var_dump($padre);
-    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' ";
+    $sql="SELECT * FROM cuentasccpet WHERE padre='$codigo' ";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
     $nomClasi = array();
     while($row=mysqli_fetch_row($res))
     {
-        $sql_cP = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$row[1]'";
+        $sql_cP = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$row[1]'";
         $res_cP = mysqli_query($linkbd,$sql_cP);
         $row_cP = mysqli_fetch_row($res_cP);
 
@@ -126,9 +125,9 @@ if($action=='guardarClasificadores'){
     //var_dump($cuentas);
     for($i = 0; $i < count($cuentas_separadas); $i++)
     {
-        $sql="DELETE FROM ccpetprogramarclasificadores WHERE cuenta = '$cuentas_separadas[$i]'";
+        $sql="DELETE FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuentas_separadas[$i]'";
         mysqli_query($linkbd,$sql);
-        $sql="INSERT INTO  ccpetprogramarclasificadores (cuenta, clasificadores) VALUES ('$cuentas_separadas[$i]', '$clasificadores')";
+        $sql="INSERT INTO  ccpetprogramarclasificadoresgastos (cuenta, clasificadores) VALUES ('$cuentas_separadas[$i]', '$clasificadores')";
         if(mysqli_query($linkbd,$sql))
         {
             $out['insertaBien'] = true; 
@@ -167,6 +166,19 @@ if($action=='buscarNombreClasificadores'){
     //echo $nomClasi;
     $cadena = implode(" - ", $nomClasi);
     $out['nomClasi'] = $cadena; 
+}
+
+if($action=='list_clasi'){ 
+    $sql = "SELECT * FROM ccpetclasificadores";
+    $res = mysqli_query($linkbd, $sql);
+    $list_clasi = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($list_clasi, $row);
+    }
+
+	$out['list_clasi'] = $list_clasi;
 }
 
 header("Content-type: application/json");
