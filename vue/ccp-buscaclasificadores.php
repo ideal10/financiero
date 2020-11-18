@@ -92,8 +92,10 @@ if($action == 'delete'){
     $id_clasificador=$_POST['id_clasificador'];   
     $query_delete_det = "DELETE FROM cuentasingresosccpet_det WHERE id_clasificador = $id_clasificador";
     $query_delete_cab = "DELETE FROM cuentasingresosccpet_cab WHERE id_clasificador = $id_clasificador";
+    $query_delete_clasi = "DELETE FROM ccpetclasificadores WHERE id = $id_clasificador";
     mysqli_query($linkbd,$query_delete_det);
     mysqli_query($linkbd,$query_delete_cab);
+    mysqli_query($linkbd,$query_delete_clasi);
 }
 
 //var_dump($out);
