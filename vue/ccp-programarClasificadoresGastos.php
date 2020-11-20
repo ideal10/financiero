@@ -120,9 +120,7 @@ if($codigo != ""){
 if($action=='guardarClasificadores'){ 
     $clasificadores=$_POST['clasificadores'];
     $cuentas=$_POST['cuentas'];
-    //var_dump($clasificadores);
     $cuentas_separadas = explode(",", $cuentas);
-    //var_dump($cuentas);
     for($i = 0; $i < count($cuentas_separadas); $i++)
     {
         $sql="DELETE FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuentas_separadas[$i]'";
@@ -136,7 +134,6 @@ if($action=='guardarClasificadores'){
         {
             $out['insertaBien'] = false; 
         }
-        
     }
 
     /*$sql1="SELECT codigo, nombre FROM cuentasingresosccpet WHERE codigo LIKE '$cuenta1%'";
@@ -148,7 +145,7 @@ if($action=='guardarClasificadores'){
         array_push($cuentas, $row);
     }
 
-	$out['cuentas'] = $cuentas;*/
+	$out['cuentas'] = $cuentas;*/ 
 }
 
 if($action=='buscarNombreClasificadores'){ 
@@ -163,7 +160,6 @@ if($action=='buscarNombreClasificadores'){
         $row_c = mysqli_fetch_row($res_c);
         $nomClasi[] = $row_c[0];
     }
-    //echo $nomClasi;
     $cadena = implode(" - ", $nomClasi);
     $out['nomClasi'] = $cadena; 
 }
@@ -179,6 +175,38 @@ if($action=='list_clasi'){
     }
 
 	$out['list_clasi'] = $list_clasi;
+}
+
+if($action == "traeDatosCodigo"){
+    $code=$_POST['code'];
+    //var_dump($padre);
+    $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND codigo = '$code'";
+    $res=mysqli_query($linkbd,$sql);
+    $codes = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($codes, $row);
+    }
+
+	$out['codes'] = $codes;
+}
+
+if($action == "traeDatosCodigoPadre"){
+    $code = $_POST['codepadre'];
+    // $nivel = $_POST['nivel'];
+    //var_dump($padre);
+    // $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND nivel = $nivel LIMIT 1";
+    $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND padre = '$code' LIMIT 1";
+    $res=mysqli_query($linkbd,$sql);
+    $codespadre = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($codespadre, $row);
+    }
+
+	$out['codespadre'] = $codespadre;
 }
 
 header("Content-type: application/json");
