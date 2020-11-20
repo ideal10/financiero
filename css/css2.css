@@ -561,6 +561,30 @@ padding-left:3px;
 	height:24px;
 	padding: 2px 0px 2px 10px;
 }
+.titulosmensajes1
+{
+	/*background-color:#39C;*/
+	background:linear-gradient(#76F571, #A0FC30);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+	font-size:30px;
+	font-weight:bold;
+	color:crimson;
+	height:40px;
+	padding: 2px 0px 2px 10px;
+	text-align: center;
+}
+.cuerpomensajes1
+{
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+font-size:11px;
+background-color: #efF;
+padding-left:3px;
+padding-right:3px;
+margin-bottom:1px;
+margin-top:1px;
+height:23.5px;
+border-radius: 1px;
+}
 .menuskin{
 position:absolute;
 width:175px;

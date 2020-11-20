@@ -1,0 +1,789 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require 'comun.inc';
+	require 'funciones.inc';
+	require 'validaciones.inc';
+	require 'conversor.php';
+	session_start();
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+?>
+<!DOCTYPE >
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<script src="vue/vue.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
+		<style>
+			.modal-mask
+			{
+				position: fixed;
+				z-index: 9998;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				background-color: rgba(0, 0, 0, .5);
+				display: table;
+				transition: opacity .3s ease;
+			}
+			.modal-wrapper 
+			{
+				display: table-cell;
+				vertical-align: middle;
+			}
+			.modal-container
+			{
+				width: 60%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 2px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			.modal-container1
+			{
+				width: 50%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 10px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			.modal-container2
+			{
+				width: 80%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 2px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			.modal-container3
+			{
+				width: 90%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 2px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			footer
+			{
+				text-align: right;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="myapp">
+			<!--<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>-->
+			<span id="todastablas2"></span>
+			<div id="bgventanamodalm" class="bgventanamodalm">
+				<div id="ventanamodalm" class="ventanamodalm">
+					<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
+					</IFRAME>
+				</div>
+			</div>
+			<table>
+				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
+				<tr><?php menu_desplegable("plan");?></tr>
+				<tr>
+					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='plan-proyectos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="guardarglobal()" class="mgbt"/><img src="imagenes/busca.png" onClick="location.href='plan-proyectosbuscar.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+				</tr>
+			</table>
+				<?php
+					if(@ $_POST['oculto']=="")
+					{
+						$_POST['tabgroup1']=2;
+					}
+					switch($_POST['tabgroup1'])
+				{
+					case 1:
+						$check1='checked';break;
+					case 2:
+						$check2='checked';break;
+					case 3:
+						$check3='checked';break;
+					case 4:
+						$check4='checked';break;
+				}
+				?>
+			<div class="tabsmeci"  style="height:76.5%; width:99.6%" >
+				<div class="tab" >
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+					<label for="tab-1">Proyecto</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio ancho">
+							<tr>
+								<td class="titulos" colspan="8" >Ingresar Proyecto</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
+							</tr>
+							<tr>
+								<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
+								<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;"/></td>
+								<td class="tamano01" style="width:7%">Vigencia:</td>
+								<td style="width:7%">
+									<select v-model="vigencia" style="width:100%">
+										<option v-for="year in years" :value="year">{{ year }}</option>
+									</select>
+								</td>
+								<td class="tamano01" style="width:3cm">Nombre:</td>
+								<td style=""><input type="text" v-model="nombre" style="width:100%;height:30px;"/></td>
+							</tr>
+							<tr>
+								<td class="tamano01">Valor del proyecto:</td>
+								<td><input type="text" v-model="valorproyecto" style="width:100%;height:30px;" readonly/></td>
+								<td class="tamano01">Descripci&oacute;n:</td>
+								<td colspan="3"><input type="text" v-model="descripcion" style="width:100%;height:30px;"/></td>
+							</tr>
+							<tr>
+								<td class="tamano01">Sector:</td>
+								<td colspan="3"><input type="text" v-model="sector" v-on:dblclick='toggleModal' style="width:100%;height:30px;" v-bind:class=" sectordobleclick" autocomplete="off" readonly/><input type="hidden" v-model="csector"/></td>
+								<td class="tamano01">Programa:</td>
+								<td colspan="3"><input type="text"  v-model="programa" v-on:dblclick='toggleModal2' style="width:100%;height:30px;" v-bind:class=" sectordobleclick" readonly/><input type="hidden" v-model="cprograma"/></td>
+							</tr>
+							<tr>
+								<td class="tamano01">Subprograma:</td>
+								<td colspan="3"><input type="text"  v-model="subprograma" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubprograma"/></td>
+								<td class="tamano01">Indicador Producto:</td>
+								<td colspan="3"><input type="text" v-model="indicadorpro" v-on:dblclick='toggleModal3' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly/><input type="hidden" v-model="cindicadorpro"/></td>
+							</tr>
+							<tr>
+								<td class="tamano01">Producto:</td>
+								<td colspan="4"><input type="text"  v-model="producto" style="width:100%;height:30px;"  autocomplete="off" readonly/><input type="hidden" v-model="cproducto"/></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarproducto()">Agregar</em></td>
+							</tr>
+						</table>
+						<div class='subpantalla' style='height:46.5%; width:99.5%; margin-top:0px; overflow-x:hidden'>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='saludo1a';
+										$co2='saludo2';
+									?>
+									<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="producto[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										
+										<td width="50%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[3] }}</td>
+										<td  v-on:click="eliminaproducto(index)"><img src='imagenes/del.png'></td>
+
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
+					<label for="tab-2">Presupuesto</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio ancho">
+							<tr>
+								<td class="titulos" colspan="5">Ingresar Presupuesto</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
+							</tr>
+							<tr>
+								<td class='tamano01' style="width:3cm;">Rubro:</td>
+								<td style="width:35%"><input type="text" v-model="nrubro" v-on:dblclick='toggleModal4' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codrubro"/></td>
+								<td class='tamano01'>Clasificador:</td>
+								<td colspan="2">
+									<select v-model="clasificador" v-on:change="deshacer('2')" style="width:100%">
+										<option disabled selected>Seleccione el Clasificador</option>
+										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td class='tamano01'>Secci&oacute;n:</td>
+								<td style="width:30%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' class="colordobleclik"  style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
+								<td class='tamano01' style="width:3cm;">Divisi&oacute;n:</td>
+								<td colspan="2"><input type="text" v-model="division" v-on:dblclick='toggleModal6' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cdivision"/></td>
+							</tr>
+							<tr>
+								<td class='tamano01'>Grupo:</td>
+								<td><input type="text" v-model="grupo" v-on:dblclick='toggleModal7' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cgrupo"/></td>
+								<td  class='tamano01'>Clase:</td>
+								<td colspan="2"><input type="text" v-model="clase" v-on:dblclick='toggleModal8' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cclase"/></td>
+							</tr>
+							<tr>
+								<td  class='tamano01'>Subclase:</td>
+								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubclase"/></td>
+								<input type="hidden" v-model="ciiurev" />
+								<input type="hidden" v-model="sitema2012" />
+								<input type="hidden" v-model="cpc2ac" />
+								<td class='tamano01' >Valor:</td>
+								<td><input type="text" v-model="valorrubro" style="width:100%;height:30px;"/></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
+							</tr>
+						</table>
+						<div class='subpantalla' style='height:36.5%; width:99.5%; margin-top:0px; overflow-x:hidden'>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='saludo1a';
+										$co2='saludo2';
+									?>
+									<tr v-for="(vccuenta, index) in vccuentas" v-bind:class="producto[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[0] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[3] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ vccuenta[4] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[2] }}</td>
+										<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[2])"><img src='imagenes/del.png'></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3; ?> >
+					<label for="tab-3">Fuentes</label>
+					<div class="content" style="overflow:hidden;">
+						<table class="inicio ancho">
+						<tr>
+							<td class="titulos" colspan="3">Ingresar Fuestes del Proyecto</td>
+							<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
+						</tr>
+						<tr>
+							<td class='tamano01' style="width:4cm;">Fuente:</td>
+							<td style="width:20%"><input type="text" v-model="cfuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly></td>
+							<td><input type="text" v-model="fuentef" style="width:100%;height:30px;" readonly/></td>
+						</tr>
+						<tr>
+							<td class='tamano01' >Entidad:</td>
+							<td><input type="text" v-model="entidadf" style="width:100%;height:30px;" readonly/></td>
+							<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
+						</tr>
+						</table>
+						<div class='subpantalla' style='height:78.5%; width:99.6%; margin-top:0px; overflow-x:hidden'>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='saludo1a';
+										$co2='saludo2';
+									?>
+									<tr v-for="(vfuente, index) in vfuentes" v-bind:class="vfuente[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vfuente[0] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vfuente[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px;">{{ vfuente[3] }}</td>
+										<td style="width:5%;" v-on:click="eliminafuentes(index)"><img src='imagenes/del.png'></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+					</div>
+				</div>
+				<div class="tab">
+					<input type="radio" id="tab-4" name="tabgroup1" value="3" <?php echo $check4; ?> >
+					<label for="tab-4">Anexos</label>
+					<div class="content" style="overflow:hidden;">
+						<form name="form2" method="post" enctype="multipart/form-data">
+							<table>
+							<tr>
+								<td style="height:58px;"><em class="botonflecha" onClick="document.form2.submit();">Agregar</em></td>
+							</tr>
+							</table>
+						</form>
+					</div>
+				</div>
+				<div v-show="showMensaje">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container1">
+									<table id='ventanamensaje1' class='inicio'>
+										<tr>
+											<td class="titulosmensajes1" style=" text-shadow: 7px 4px 5px grey;font-style: italic;">{{titulomensaje}}</td>
+										</tr>
+										<tr>
+											<td class='.cuerpomensajes1' style="text-align:center;"><h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3></td>
+										</tr>
+									</table>
+									<table>
+										<tr>
+											<td style="padding: 14px;text-align:center">
+												<em name="continuar" id="continuar" class="botonflecha" @click="showMensaje = false">Continuar</em>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR SECTOR</td>
+											<td class="cerrar" style="width:7%" @click="showModal = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">Sector:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">Codigo</td>
+												<td width="60%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="sector in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="sector[0] === sector_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ sector[0] }}</td>
+													<td width="60%" style="font: 120% sans-serif; padding-left:10px">{{ sector[1] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ sector[2] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal2">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container2">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR PROGRAMA</td>
+											<td class="cerrar" style="width:7%" @click="showModal2 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">Programa:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre del programa" v-on:keyup="searchMonitorPrograms" v-model="searchProgram.keywordProgram" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+												<td width="30%" class='titulos' style="font: 160% sans-serif;">Nombre programa</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif;">C&oacute;digo subprograma</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre subprograma</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="programa in programas_subprogramas" v-on:click="cargaprograma( programa[0],programa[1], programa[2], programa[3])" v-bind:class="programa[0] === programa_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ programa[0] }}</td>
+													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ programa[1] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[2] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[3] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[4] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal3">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container3">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR PRODUCTOS</td>
+											<td class="cerrar" style="width:7%" @click="showModal3 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">PRODUCTOS:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de productos" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="10%" class='titulos' style="font: 160% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif; ">Producto</td>
+												<td width="30%" class='titulos' style="font: 160% sans-serif; ">Descripci&oacute;n</td>
+												<td width="10%" class='titulos' style="font: 160% sans-serif; ">Medio a traves</td>
+												<td width="5%" class='titulos' style="font: 160% sans-serif; ">C&oacute;digo indicador</td>
+												<td width="10%" class='titulos' style="font: 160% sans-serif;">Indicador producto</td>
+												<td width="10%" class='titulos' style="font: 160% sans-serif;">Unidad medida</td>
+												<td width="5%" class='titulos' style="font: 160% sans-serif; padding-right:10px; border-radius: 0 5px 0 0;">Indicador principal</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="producto in productos" v-on:click="cargaproducto(producto[0],producto[1],producto[4],producto[5])" v-bind:class="producto[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[0] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ producto[1] }}</td>
+													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ producto[2] }}</td>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[3] }}</td>
+													<td width="5%" style="font: 120% sans-serif; padding-left:10px">{{ producto[4] }}</td>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[5] }}</td>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[6] }}</td>
+													<td width="5%" style="font: 120% sans-serif; padding-left:10px">{{ producto[7] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal4">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR CUENTAS PRESUPUESTALES</td>
+											<td class="cerrar" style="width:7%" @click="showModal4 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">Descripci&oacute;n:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por descripcion cuenta" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+
+												<td class='titulos' style="width:30%; font: 160% sans-serif; ">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Nombre</td>
+												<td class='titulos' style="width:10%; font: 160% sans-serif; ">Tipo</td>
+
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="cuentapre in cuentaspres" v-on:click="cargacuenta(cuentapre[0],cuentapre[1],cuentapre[2])"  v-bind:class="cuentapre[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px; width: 30%;">{{ cuentapre[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[1] }}</td>
+													<td  style="width: 8%; font: 120% sans-serif; padding-left:10px">{{ cuentapre[2] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal5">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR SECCION</td>
+											<td class="cerrar" style="width:7%" @click="showModal5 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre seccion" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="width:20%; font: 160% sans-serif; ">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Nombre</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="seccion in secciones" v-on:click="cargaseccion(seccion[0],seccion[1])"  v-bind:class="seccion[0] === seccion_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ seccion[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal6">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR DIVISION</td>
+											<td class="cerrar" style="width:7%" @click="showModal6 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de división" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="width:20%; font: 160% sans-serif; ">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Nombre</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="division in divisiones" v-on:click="cargadivision(division[0],division[1])"  v-bind:class="division[0] === division_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ division[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ division[1] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal7">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR GRUPO</td>
+											<td class="cerrar" style="width:7%" @click="showModal7 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre del grupo" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="width:20%; font: 160% sans-serif; ">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Nombre</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="grupo in grupos" v-on:click="cargagrupo(grupo[0],grupo[1])"  v-bind:class="grupo[0] === grupo_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ grupo[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ grupo[1] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal8">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR CLASE</td>
+											<td class="cerrar" style="width:7%" @click="showModal8 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la clase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="width:20%; font: 160% sans-serif; ">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Nombre</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="clase in clases" v-on:click="cargaclase(clase[0],clase[1])"  v-bind:class="clase[0] === clase_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ clase[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ clase[1] }}</td>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal9">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR SUBCLASE</td>
+											<td class="cerrar" style="width:7%" @click="showModal9 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="font: 160% sans-serif; padding-left:10px; border-radius: 5px 0 0 0; width:20%;">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Nombre</td>
+												<td class='titulos' style="font: 160% sans-serif; width:15%;">CIIU Rev. 4 A.C. </td>
+												<td class='titulos' style="font: 160% sans-serif; width:25%;">Sistema Armonizado 2012</td>
+												<td class='titulos' style="font: 160% sans-serif; width:10%;">CPC 2 A.C.</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="subclase in subClases" v-on:click="cargasubclase(subclase[0],subclase[1],subclase[2],subclase[3],subclase[4])"  v-bind:class="subclase[0] === subclase_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
+													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
+													<td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
+													<td width="25%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[3] }}</td>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[4] }}</td>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal10">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container3">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR FUENTE</td>
+											<td class="cerrar" style="width:7%" @click="showModal10 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px; width:10%;">Id fuente</td>
+												<td class='titulos' style="font: 160% sans-serif; width:10%;">Entidad financiadora</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Fuente de financiaci&oacute;n</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<?php
+													$co ='saludo1a';
+													$co2='saludo2';
+												?>
+												<tr v-for="result in results" v-on:click="cargafuente(result[2],result[1],result[3])"  v-bind:class="result[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="10%" style="font: 160% sans-serif;">{{ result[2] }}</td>
+													<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
+													<td width="60%" style="font: 160% sans-serif;">{{ result[3] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+			</div>
+			<input type="hidden" v-model="idproyecto"/>
+		</div>
+		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
+		<script src="vue/ccp-bancoproyectos.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+	</body>
+</html>
