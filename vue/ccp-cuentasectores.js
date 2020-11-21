@@ -40,7 +40,6 @@ var app = new Vue({
                     if(app.codigo_cuenta){
                         app.seleccione_cuenta = false;
                         
-
                         console.log("antes de error")
                         var formData = new FormData();
                         formData.append("codigo", app.codigo_sector);
