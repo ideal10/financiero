@@ -170,7 +170,7 @@
 							<table class='inicio inicio--no-shadow'>
 								<tbody c>
 									<?php
-										$co ='zebra1';
+										$co ='zebra1'; 
 										$co2='zebra2';
 									?>
 									<tr v-for="nivel in nivel_3" v-bind:class="nivel[1] === padreNivel_4 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
@@ -557,34 +557,6 @@
 											<input type="checkbox" class="custom-control-input" :value="clasificador[0]" v-model="checkedClasificadores" style="z-index: 2000;">
 											<label class="custom-control-label" for="ingresos">{{ clasificador[1] }}</label>
 										</div>	
-										<!-- <div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="gastos" value="2" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="gastos">Clasificador de gastos CCPET</label>
-										</div> -->
-										<!--<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="programatico" value="3" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="programatico">Clasificador program&aacute;tico de inversi&oacute;n</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="cuin" value="4" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="cuin">Clasificador CUIN</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="bienesTransportables" value="5" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="bienesTransportables">Clasificador bienes transportables Sec. 0 - 4</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="servicios" value="6" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="servicios">Clasificador servicios Sec. 5 - 9</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="clasificadora" value="7" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="clasificadora">Clasificador A</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="clasificadorb" value="8" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="clasificadorb">Clasificador B</label>
-										</div> -->
 										<!-- <span>Checked names: {{ checkedClasificadores | json }}</span> -->
 										<h5 class="modal-title" style="text-align:center; padding-top:30px;padding-bottom:30px;">Se asginaran los clasificadores seleccionados a las siguientes cuentas</h5>
 										<table class="table table-hover">
@@ -630,7 +602,7 @@
 										<h3 style="font: 120% sans-serif; text-align:center">Se guardo exitosamente!!</h3>
 									</div>
 									<div class="modal-footer">
-										<button type="button" class="btn btn-secondary" @click="showModal_respuesta = false">Close</button>
+										<button type="button" class="btn btn-secondary" @click="showModal_respuesta = false">Cerrar</button>
 									</div>
 									</div>
 								</div>
