@@ -77,10 +77,10 @@ var app = new Vue({
                     }                    
                 });
 
-            var parsedobj = JSON.parse(JSON.stringify(this.clasificadores));
-            var partes = parsedobj[0].toString().split(',');
+            //var parsedobj = JSON.parse(JSON.stringify(this.clasificadores));
+            //var partes = parsedobj[0].toString().split(',');
             //console.log(partes[0]);
-            this.buscaVentanaModal(partes[0]);
+            this.buscaVentanaModal(1);
         },
 
         buscaVentanaModal: async function(clasificador){
