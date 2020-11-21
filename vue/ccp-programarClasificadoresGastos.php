@@ -38,7 +38,6 @@ if($action=='buscarCuenta'){
 
     $out['cuentas'] = $cuentas;
     $out['clasificadores'] = $clasificadores;
-    //var_dump($out['cuentas']);
 }
 
 if($action=='buscarClasificadores'){ 
@@ -58,33 +57,11 @@ if($action=='buscarClasificadores'){
         $row_c = mysqli_fetch_row($res_c);
         $nomClasi[] = $row_c[0];
     }
-    //echo $nomClasi;
     $cadena = implode(" - ", $nomClasi);
     $out['nomClasi'] = $cadena; 
-    /*$row=mysqli_fetch_row($res);
-    $clasificadores_separados = explode(",", $row[0]);
-    
-    //var_dump($clasificadores_separados);
-    for($i = 0; $i < count($clasificadores_separados); $i++)
-    {
-        $sql_c = "SELECT nombre FROM ccpetclasificadores WHERE id = '$clasificadores_separados[$i]'";
-        $res_c = mysqli_query($linkbd, $sql_c);
-        $row_c = mysqli_fetch_row($res_c);
-        //$clasificadores [] = $row_c[0];
-        array_push($clasificadores, $row_c);
-    }
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($clasificadores, $row);
-    }
-    //echo $clasificadores[0];
-    $out['clasificadores'] = $clasificadores;
-    //var_dump($out['clasificadores']);*/
 }
 
 if($codigo != ""){
-    //$padre=$_POST['padre'];
-    //var_dump($padre);
     $sql="SELECT * FROM cuentasccpet WHERE padre='$codigo' ";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
@@ -116,7 +93,6 @@ if($codigo != ""){
 	$out['codigos'] = $codigos;
 }
 
-
 if($action=='guardarClasificadores'){ 
     $clasificadores=$_POST['clasificadores'];
     $cuentas=$_POST['cuentas'];
@@ -135,17 +111,6 @@ if($action=='guardarClasificadores'){
             $out['insertaBien'] = false; 
         }
     }
-
-    /*$sql1="SELECT codigo, nombre FROM cuentasingresosccpet WHERE codigo LIKE '$cuenta1%'";
-    $res=mysqli_query($linkbd,$sql);
-    $cuentas = array();
-
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($cuentas, $row);
-    }
-
-	$out['cuentas'] = $cuentas;*/ 
 }
 
 if($action=='buscarNombreClasificadores'){ 
@@ -179,7 +144,6 @@ if($action=='list_clasi'){
 
 if($action == "traeDatosCodigo"){
     $code=$_POST['code'];
-    //var_dump($padre);
     $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND codigo = '$code'";
     $res=mysqli_query($linkbd,$sql);
     $codes = array();
@@ -192,11 +156,8 @@ if($action == "traeDatosCodigo"){
 	$out['codes'] = $codes;
 }
 
-if($action == "traeDatosCodigoPadre"){
+if($action == "traeDatosCodigoPadre"){ 
     $code = $_POST['codepadre'];
-    // $nivel = $_POST['nivel'];
-    //var_dump($padre);
-    // $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND nivel = $nivel LIMIT 1";
     $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND padre = '$code' LIMIT 1";
     $res=mysqli_query($linkbd,$sql);
     $codespadre = array();

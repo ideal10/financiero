@@ -157,54 +157,40 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
                         <div class="row">
-                            <div class="col-10"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_3" v-on:click="siguienteNivel4(nivel)" v-bind:class="nivel[1] === padreNivel_4 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres[nivel[1]] }} </td>
-                                            <?php
-                                            $aux=$co;
-                                            $co=$co2;
-                                            $co2=$aux;
-                                            ?>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_3" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; height: 40px !important; border-left-style: none; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+							<table class='inicio inicio--no-shadow'>
+								<tbody c>
+									<?php
+										$co ='zebra1'; 
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_3" v-bind:class="nivel[1] === padreNivel_4 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td v-on:click="siguienteNivel4(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td v-on:click="siguienteNivel4(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td v-on:click="siguienteNivel4(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td v-on:click="siguienteNivel4(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres[nivel[1]] }} </td>
+										<?php
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
+										?>
+										<td v-on:click="mostrarModal(nivel)" width="20%" class='zebra1' style='font: 120% sans-serif; text-align:center; background: #FFFFFF ; text-rendering: optimizeLegibility; cursor: pointer important; height: 40px !important; border-left-style: none; margin-left: -10px; style=\"cursor: hand\"'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button>
+										</td>
+									</tr>
+								</tbody>
+							</table>
                         </div>
 						
                         
@@ -221,56 +207,41 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_4" v-bind:class="nivel[1] === padreNivel_5 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td  v-on:click="siguienteNivel5(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td  v-on:click="siguienteNivel5(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td  v-on:click="siguienteNivel5(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td  v-on:click="siguienteNivel5(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_4[nivel[1]] }} </td>
+										<td v-on:click="mostrarModal(nivel)" width="20%" class='<?php echo $co; ?>' style='font: 120% sans-serif; text-align:center; background: #FFFFFF ; text-rendering: optimizeLegibility; cursor: pointer important; height: 40px !important; border-left-style: none; margin-left: -10px; style=\"cursor: hand\"'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button>
+										</td>
+
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_4" v-on:click="siguienteNivel5(nivel)" v-bind:class="nivel[1] === padreNivel_5 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_4[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_4" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; height: 40px !important; border-left-style: none; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>
@@ -288,53 +259,38 @@
 									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
 									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_5"  v-bind:class="nivel[1] === padreNivel_6 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td v-on:click="siguienteNivel6(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td v-on:click="siguienteNivel6(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td v-on:click="siguienteNivel6(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td v-on:click="siguienteNivel6(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_5[nivel[1]] }} </td>
+										<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button>
+										</td>
+
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_5" v-on:click="siguienteNivel6(nivel)" v-bind:class="nivel[1] === padreNivel_6 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="50%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_5[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_5" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; height: 40px !important; border-left-style: none; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>
@@ -349,56 +305,40 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>	
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_6" v-bind:class="nivel[1] === padreNivel_7 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+											<td v-on:click="siguienteNivel7(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+											<td v-on:click="siguienteNivel7(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+											<td v-on:click="siguienteNivel7(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+											<td v-on:click="siguienteNivel7(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_6[nivel[1]] }} </td>
+											<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
+												<button type="button" class="btn btn-default">
+													<i class="fas fa-plus-square"></i>
+												</button>
+											</td>
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_6" v-on:click="siguienteNivel7(nivel)" v-bind:class="nivel[1] === padreNivel_7 ? 'background_active' : ''" class='<?php echo $co; ?>' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_6[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_6" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; border-left-style: none; height: 51px !important; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>
@@ -413,56 +353,41 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>	
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_7" v-bind:class="nivel[1] === padreNivel_8 ? 'background_active' : ''" class='<?php echo $co; ?> ' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td v-on:click="siguienteNivel8(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td v-on:click="siguienteNivel8(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td v-on:click="siguienteNivel8(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td v-on:click="siguienteNivel8(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_7[nivel[1]] }} </td>
+										<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button>
+										</td>
+
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_7" v-on:click="siguienteNivel8(nivel)" v-bind:class="nivel[1] === padreNivel_8 ? 'background_active' : ''" class='<?php echo $co; ?> ' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_7[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_7" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; border-left-style: none; height: 40px !important; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>
@@ -477,56 +402,41 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>		
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">		
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_8" v-bind:class="nivel[1] === padreNivel_9 ? 'background_active' : ''" class='<?php echo $co; ?> ' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td v-on:click="siguienteNivel9(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td v-on:click="siguienteNivel9(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td v-on:click="siguienteNivel9(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td v-on:click="siguienteNivel9(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_8[nivel[1]] }} </td>
+										<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button>
+										</td>
+
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_8" v-on:click="siguienteNivel9(nivel)" v-bind:class="nivel[1] === padreNivel_9 ? 'background_active' : ''" class='<?php echo $co; ?> ' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_8[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_8" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; border-left-style: none; height: 40px !important; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>
@@ -541,56 +451,41 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>	
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_9" v-on:click="siguienteNivel10(nivel)"  v-bind:class="nivel[1] === padreNivel_10 ? 'background_active' : ''" class='<?php echo $co; ?> '  style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td v-on:click="siguienteNivel10(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td v-on:click="siguienteNivel10(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td v-on:click="siguienteNivel10(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td v-on:click="siguienteNivel10(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_9[nivel[1]] }} </td>
+										<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button>
+										</td>
+
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_9" v-on:click="siguienteNivel10(nivel)"  v-bind:class="nivel[1] === padreNivel_10 ? 'background_active' : ''" class='<?php echo $co; ?> '  style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_9[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_9" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; border-left-style: none; height: 40px !important; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>		
@@ -605,56 +500,41 @@
 							<thead>
 								<tr>
 									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px;">C&oacute;digo</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
 									<td width="10%" class='titulos' style="font: 160% sans-serif;">Tipo</td>
-									<td width="50%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
-									<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Programar</td>
+									<td width="40%" class='titulos' style="font: 160% sans-serif;">Clasificadores</td>
+									<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px; text-align: center;">Programar</td>
 								</tr>
 							</thead>
 						</table>
 					</div>	
 					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 15px; height: 30%; overflow: scroll; overflow-x: hidden; background: white; ">
 						<div class="row">
-                            <div class="col-10"  style="padding: 0;">
-								<table class='inicio inicio--no-shadow'>
-									<tbody>
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<?php
+										$co ='zebra1';
+										$co2='zebra2';
+									?>
+									<tr v-for="nivel in nivel_10" class='<?php echo $co; ?> ' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
+										<td v-on:click="modalLastLevel(nivel)" width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
+										<td v-on:click="modalLastLevel(nivel)" width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
+										<td v-on:click="modalLastLevel(nivel)" width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
+										<td v-on:click="modalLastLevel(nivel)" width="40%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_10[nivel[1]] }} </td>
+										<td v-on:click="mostrarModal(nivel)" width="20%" style='font: 120% sans-serif; text-align:center; background: #FFFFFF;'>
+											<button type="button" class="btn btn-default">
+												<i class="fas fa-plus-square"></i>
+											</button> 
+										</td>
+
 										<?php
-											$co ='zebra1';
-											$co2='zebra2';
+										$aux=$co;
+										$co=$co2;
+										$co2=$aux;
 										?>
-										<tr v-for="nivel in nivel_10" v-on:click="modalLastLevel(nivel)" class='<?php echo $co; ?> ' style='height: 40px !important; text-rendering: optimizeLegibility; cursor: pointer important; border-right-style: none; style=\"cursor: hand\"'>
-											<td width="10%" style="font: 120% sans-serif; padding-left:30px">{{ nivel[1] }}</td>
-                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[2] }}</td>
-                                            <td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ nivel[6] }}</td>
-                                            <td width="60%" style="font: 120% sans-serif; padding-left:10px;">{{ clasificadorPorNombres_10[nivel[1]] }} </td>
-
-
-											<?php
-											$aux=$co;
-											$co=$co2;
-											$co2=$aux;
-											?>
-										</tr>
-									</tbody>
-								</table>
-							</div>
-							<div class="col-2"  style="padding: 0;">
-                                <table class='inicio inicio--no-shadow'>
-                                    <tbody>
-                                        <?php
-                                            $co ='zebra1';
-                                            $co2='zebra2';
-                                        ?>
-                                        <tr v-for="nivel in nivel_10" v-on:click="" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer important; border-left-style: none; height: 40px !important; margin-left: -10px; style=\"cursor: hand\"'>
-                                            <td style="font: 120% sans-serif; text-align:center">
-                                                <button type="button" class="btn btn-default" v-on:click="mostrarModal(nivel)">
-                                                    <i class="fas fa-plus-square"></i>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>	
@@ -673,39 +553,10 @@
 									</div>
 									<div class="modal-body">
 										<!-- Default unchecked -->
-										<div class="custom-control custom-checkbox">
-
-											<input type="checkbox" class="custom-control-input" id="ingresos" value="1" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="ingresos">Clasificador de ingresos CCPET</label>
+										<div v-for="clasificador in listClasi" class="custom-control custom-checkbox">
+											<input type="checkbox" class="custom-control-input" :value="clasificador[0]" v-model="checkedClasificadores" style="z-index: 2000;">
+											<label class="custom-control-label" for="ingresos">{{ clasificador[1] }}</label>
 										</div>	
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="gastos" value="2" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="gastos">Clasificador de gastos CCPET</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="programatico" value="3" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="programatico">Clasificador program&aacute;tico de inversión</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="cuin" value="4" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="cuin">Clasificador CUIN</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="bienesTransportables" value="5" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="bienesTransportables">Clasificador bienes transportables Sec. 0 - 4</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="servicios" value="6" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="servicios">Clasificador servicios Sec. 5 - 9</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="clasificadora" value="7" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="clasificadora">Clasificador A</label>
-										</div>
-										<div class="custom-control custom-checkbox">
-											<input type="checkbox" class="custom-control-input" id="clasificadorb" value="8" v-model="checkedClasificadores">
-											<label class="custom-control-label" for="clasificadorb">Clasificador B</label>
-										</div>
 										<!-- <span>Checked names: {{ checkedClasificadores | json }}</span> -->
 										<h5 class="modal-title" style="text-align:center; padding-top:30px;padding-bottom:30px;">Se asginaran los clasificadores seleccionados a las siguientes cuentas</h5>
 										<table class="table table-hover">
@@ -725,7 +576,7 @@
 									</div>
 									<div class="modal-footer">
 										<button type="button" class="btn btn-primary" v-on:click="guardarClasificadores()">Guargar</button>
-										<button type="button" class="btn btn-secondary" @click="showModal = false">Close</button>
+										<button type="button" class="btn btn-secondary" @click="showModal = false">Cerrar</button>
 									</div>
 									</div>
 								</div>
@@ -751,7 +602,7 @@
 										<h3 style="font: 120% sans-serif; text-align:center">Se guardo exitosamente!!</h3>
 									</div>
 									<div class="modal-footer">
-										<button type="button" class="btn btn-secondary" @click="showModal_respuesta = false">Close</button>
+										<button type="button" class="btn btn-secondary" @click="showModal_respuesta = false">Cerrar</button>
 									</div>
 									</div>
 								</div>
