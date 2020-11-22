@@ -46,6 +46,29 @@
 					unset($productos);
 				}
 				break;
+			case 'cuentasb':
+				$numid=$_POST['idnum'];
+				$codigo=$_POST['infcuentasb'];
+				for($x=0;$x < count($codigo);$x++)
+				{
+					$cuentas = explode(",", $codigo[$x]);
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuestob','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuestob (id,codproyecto,rubro,clasificacion,seccion,divicion,grupo,clase,subclase,valor,estado) VALUES ('$idcuenta','$numid','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]','$cuentas[6]','$cuentas[7]','S')";
+					mysqli_query($linkbd,$sql);
+					unset($cuentas);
+				}
+				break;
+			case 'fuentes':
+				$numid=$_POST['idnum'];
+				$codigo=$_POST['inffuentes'];
+				for($x=0;$x < count($codigo);$x++)
+				{
+					$fuentes = explode(",", $codigo[$x]);
+					$idfuente=selconsecutivo('ccpproyectospresupuesto_fuentes','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_fuentes (id,codproyecto,id_fuente,estado) VALUES ('$idfuente','$numid','$fuentes[0]','S')";
+					mysqli_query($linkbd,$sql);
+					unset($fuentes);
+				}
 			//default: echo 'H:'.$guardar;
 		}
 	}

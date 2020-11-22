@@ -110,7 +110,7 @@
 				<?php
 					if(@ $_POST['oculto']=="")
 					{
-						$_POST['tabgroup1']=2;
+						$_POST['tabgroup1']=3;
 					}
 					switch($_POST['tabgroup1'])
 				{
@@ -177,7 +177,8 @@
 										$co ='saludo1a';
 										$co2='saludo2';
 									?>
-									<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="producto[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+									
+									<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 										
 										<td width="50%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[3] }}</td>
@@ -195,25 +196,28 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
-								<td class="titulos" colspan="5">Ingresar Presupuesto</td>
+								<td class="titulos" colspan="4">Ingresar Presupuesto</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
 								<td class='tamano01' style="width:3cm;">Rubro:</td>
 								<td style="width:35%"><input type="text" v-model="nrubro" v-on:dblclick='toggleModal4' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codrubro"/></td>
-								<td class='tamano01'>Clasificador:</td>
-								<td colspan="2">
-									<select v-model="clasificador" v-on:change="deshacer('2')" style="width:100%">
+								<td class='tamano01' style="width:3cm;">Clasificador:</td>
+								<td>
+									<select v-model="clasificador" v-on:change="deplegar();deshacer('2');" style="width:100%">
 										<option disabled selected>Seleccione el Clasificador</option>
 										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
 									</select>
 								</td>
 							</tr>
+						</table>
+						<table class="inicio ancho" v-show="showopcion2_3">
 							<tr>
-								<td class='tamano01'>Secci&oacute;n:</td>
-								<td style="width:30%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' class="colordobleclik"  style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
+								<td class='tamano01' style="width:3cm;">Secci&oacute;n:</td>
+								<td style="width:35%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' class="colordobleclik"  style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
 								<td class='tamano01' style="width:3cm;">Divisi&oacute;n:</td>
 								<td colspan="2"><input type="text" v-model="division" v-on:dblclick='toggleModal6' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cdivision"/></td>
+								<td style="width:7%;"></td>
 							</tr>
 							<tr>
 								<td class='tamano01'>Grupo:</td>
@@ -224,27 +228,19 @@
 							<tr>
 								<td  class='tamano01'>Subclase:</td>
 								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubclase"/></td>
-								<input type="hidden" v-model="ciiurev" />
-								<input type="hidden" v-model="sitema2012" />
-								<input type="hidden" v-model="cpc2ac" />
 								<td class='tamano01' >Valor:</td>
 								<td><input type="text" v-model="valorrubro" style="width:100%;height:30px;"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
 							</tr>
 						</table>
-						<div class='subpantalla' style='height:36.5%; width:99.5%; margin-top:0px; overflow-x:hidden'>
+						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza2_3">
 							<table class='inicio inicio--no-shadow'>
 								<tbody>
-									<?php
-										$co ='saludo1a';
-										$co2='saludo2';
-									?>
-									<tr v-for="(vccuenta, index) in vccuentas" v-bind:class="producto[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
-										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[0] }}</td>
+									<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[0] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[3] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ vccuenta[4] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[2] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vccuenta[2] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vccuenta[3] }}</td>
 										<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[2])"><img src='imagenes/del.png'></td>
 									</tr>
 								</tbody>
@@ -269,20 +265,16 @@
 						<tr>
 							<td class='tamano01' >Entidad:</td>
 							<td><input type="text" v-model="entidadf" style="width:100%;height:30px;" readonly/></td>
-							<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
+							<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarfuente()">Agregar</em></td>
 						</tr>
 						</table>
 						<div class='subpantalla' style='height:78.5%; width:99.6%; margin-top:0px; overflow-x:hidden'>
 							<table class='inicio inicio--no-shadow'>
 								<tbody>
-									<?php
-										$co ='saludo1a';
-										$co2='saludo2';
-									?>
-									<tr v-for="(vfuente, index) in vfuentes" v-bind:class="vfuente[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+									<tr v-for="(vfuente, index) in selectfuentesa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vfuente[0] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vfuente[1] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px;">{{ vfuente[3] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:%;">{{ vfuente[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:20px;">{{ vfuente[2] }}</td>
 										<td style="width:5%;" v-on:click="eliminafuentes(index)"><img src='imagenes/del.png'></td>
 									</tr>
 								</tbody>
@@ -309,17 +301,15 @@
 						<div class="modal-mask">
 							<div class="modal-wrapper">
 								<div class="modal-container1">
-									<table id='ventanamensaje1' class='inicio'>
-										<tr>
-											<td class="titulosmensajes1" style=" text-shadow: 7px 4px 5px grey;font-style: italic;">{{titulomensaje}}</td>
+									<table id='ventanamensaje1' class='inicio' style="border-radius: 10px;">
+										<tr >
+											<td class="titulosmensajes1" v-bind:style="{color:colortitulosmensaje,}" style=" text-shadow: 7px 4px 5px grey;font-style: italic;border-radius: 50px;">{{titulomensaje}}</td>
 										</tr>
 										<tr>
 											<td class='.cuerpomensajes1' style="text-align:center;"><h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3></td>
 										</tr>
-									</table>
-									<table>
 										<tr>
-											<td style="padding: 14px;text-align:center">
+											<td class='.cuerpomensajes1' style="padding: 14px;text-align:center">
 												<em name="continuar" id="continuar" class="botonflecha" @click="showMensaje = false">Continuar</em>
 											</td>
 										</tr>
@@ -347,23 +337,19 @@
 									<table>
 										<thead>
 											<tr>
-												<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">Codigo</td>
-												<td width="60%" class='titulos' style="font: 160% sans-serif;">Nombre</td>
-												<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:20%;">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; width:60%;">Nombre</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
 											</tr>
 										</thead>
 									</table>
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="sector in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="sector[0] === sector_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ sector[0] }}</td>
-													<td width="60%" style="font: 120% sans-serif; padding-left:10px">{{ sector[1] }}</td>
-													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ sector[2] }}</td>
+												<tr v-for="(sector,index) in sectores" v-on:click="cargasector(sector[0],sector[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ sector[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ sector[1] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ sector[2] }}</td>
 												</tr>
 											</tbody>
 										</table>
@@ -402,11 +388,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="programa in programas_subprogramas" v-on:click="cargaprograma( programa[0],programa[1], programa[2], programa[3])" v-bind:class="programa[0] === programa_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(programa,index) in programas_subprogramas" v-on:click="cargaprograma( programa[0],programa[1], programa[2], programa[3])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ programa[0] }}</td>
 													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ programa[1] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ programa[2] }}</td>
@@ -450,14 +432,10 @@
 											</tr>
 										</thead>
 									</table>
-									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="producto in productos" v-on:click="cargaproducto(producto[0],producto[1],producto[4],producto[5])" v-bind:class="producto[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(producto,index) in productos" v-on:click="cargaproducto(producto[0],producto[1],producto[4],producto[5])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ producto[0] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ producto[1] }}</td>
 													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ producto[2] }}</td>
@@ -504,11 +482,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="cuentapre in cuentaspres" v-on:click="cargacuenta(cuentapre[0],cuentapre[1],cuentapre[2])"  v-bind:class="cuentapre[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(cuentapre,index) in cuentaspres" v-on:click="cargacuenta(cuentapre[0],cuentapre[1],cuentapre[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td style="font: 120% sans-serif; padding-left:10px; width: 30%;">{{ cuentapre[0] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[1] }}</td>
 													<td  style="width: 8%; font: 120% sans-serif; padding-left:10px">{{ cuentapre[2] }}</td>
@@ -547,11 +521,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="seccion in secciones" v-on:click="cargaseccion(seccion[0],seccion[1])"  v-bind:class="seccion[0] === seccion_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(seccion,index) in secciones" v-on:click="cargaseccion(seccion[0],seccion[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ seccion[0] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
 												</tr>
@@ -589,11 +559,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="division in divisiones" v-on:click="cargadivision(division[0],division[1])"  v-bind:class="division[0] === division_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(division,index) in divisiones" v-on:click="cargadivision(division[0],division[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ division[0] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ division[1] }}</td>
 												</tr>
@@ -631,11 +597,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="grupo in grupos" v-on:click="cargagrupo(grupo[0],grupo[1])"  v-bind:class="grupo[0] === grupo_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(grupo,index) in grupos" v-on:click="cargagrupo(grupo[0],grupo[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ grupo[0] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ grupo[1] }}</td>
 												</tr>
@@ -673,11 +635,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="clase in clases" v-on:click="cargaclase(clase[0],clase[1])"  v-bind:class="clase[0] === clase_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(clase,index) in clases" v-on:click="cargaclase(clase[0],clase[1])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ clase[0] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ clase[1] }}</td>
 											</tbody>
@@ -717,11 +675,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="subclase in subClases" v-on:click="cargasubclase(subclase[0],subclase[1],subclase[2],subclase[3],subclase[4])"  v-bind:class="subclase[0] === subclase_p ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(subclase,index) in subClases" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" v-on:click="cargasubclase(subclase[0],subclase[1])"  style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
 													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
 													<td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
@@ -762,11 +716,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<?php
-													$co ='saludo1a';
-													$co2='saludo2';
-												?>
-												<tr v-for="result in results" v-on:click="cargafuente(result[2],result[1],result[3])"  v-bind:class="result[0] === sombra ? 'background_active' : '<?php echo $co; ?>'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(result,index) in results" v-on:click="cargafuente(result[2],result[1],result[3])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td width="10%" style="font: 160% sans-serif;">{{ result[2] }}</td>
 													<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
 													<td width="60%" style="font: 160% sans-serif;">{{ result[3] }}</td>

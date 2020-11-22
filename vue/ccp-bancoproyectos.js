@@ -15,8 +15,13 @@ var app = new Vue({
 		showModal8: false,
 		showModal9: false,
 		showModal10: false,
+		showopcion1:false,
+		showopcion2_3:false,
+		showvisualiza1:false,
+		showvisualiza2_3:false,
 		titulomensaje:'',
 		contenidomensaje:'',
+		colortitulosmensaje:'',
 		//BUSCADORES
 		search: {keyword: ''},
 		searchProgram: {keywordProgram: ''},
@@ -56,9 +61,11 @@ var app = new Vue({
 		cuentapre:'',
 		cuentaspres:[],
 		cpadre_p:'',
-		selectcuetas:[],
+		selectcuetasa:[],
+		selectcuetasb:[],
+		selectcuetasc:[],
+		selectcuetasd:[],
 		vccuenta:'',
-		vccuentas:[],
 		secciones:[],
 		seccion:'',
 		seccion_p:'',
@@ -82,16 +89,14 @@ var app = new Vue({
 		csubclase:'',
 		subclase_p:'',
 		subClases:[],
-		ciiurev:'',
-		sitema2012:'',
-		cpc2ac:'',
 		//MODULO FUENTES PROYECTO
 		cfuentef:'',
 		fuentef:'',
 		results:[],
 		entidadf:'',
 		vfuente:'',
-		vfuentes:[]
+		selectfuentesa:[],
+		selectfuentesb:[]
 	},
 	mounted: 
 	function()
@@ -118,6 +123,7 @@ var app = new Vue({
 			else 
 			{
 				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el sector';
 			}
@@ -133,6 +139,7 @@ var app = new Vue({
 			else
 			{
 				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el Programa';
 			}
@@ -513,15 +520,12 @@ var app = new Vue({
 			}
 			else{this.showModal8 = false;}
 		},
-		cargasubclase: function(cod,nom,valor1,valor2,valor3)
+		cargasubclase: function(cod,nom)
 		{
 			if(this.csubclase!=cod)
 			{
 				this.csubclase=cod;
 				this.subclase=cod+" - "+nom;
-				this.ciiurev=valor1;
-				this.sitema2012=valor2;
-				this.cpc2ac=valor3;
 				this.showModal9 = false;
 				this.deshacer('7');
 			}
@@ -557,15 +561,33 @@ var app = new Vue({
 			if(this.nrubro!='')
 			{
 				this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-				var varauxi=[this.codrubro,this.nrubro,this.valorrubro,this.csubclase,this.subclase,this.ciiurev,this.sitema2012,this.cpc2ac];
-				this.selectcuetas.push(varauxi);
-				this.vccuentas=this.selectcuetas;
+				var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro];
+				var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase,this.csubclase,this.valorrubro];
+				this.selectcuetasa.push(varauxia);
+				this.selectcuetasb.push(varauxib);
 			}
 		},
 		eliminacuentas: function(index,valor)
 		{
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
-			this.selectcuetas.splice(index, 1);
+			this.selectcuetasa.splice(index, 1);
+			this.selectcuetasb.splice(index, 1);
+		},
+		agregarfuente: function()
+		{
+			if(this.fuentef!='')
+			{
+				var varauxia=[this.cfuentef,this.fuentef,this.entidadf];
+				var varauxib=[this.cfuentef];
+				this.selectfuentesa.push(varauxia);
+				this.selectfuentesb.push(varauxib);
+				this.cfuentef=this.fuentef=this.entidadf=''
+			}
+		},
+		eliminafuentes:function(index)
+		{
+			this.selectfuentesa.splice(index, 1);
+			this.selectfuentesb.splice(index, 1);
 		},
 		deshacer: function(id)
 		{
@@ -573,29 +595,27 @@ var app = new Vue({
 			{
 				case'0':
 					this.codrubro=this.nrubro=this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
-					this.clasificador=this.cclase=this.clase=this.csubclase=this.subclase=this.ciiurev=this.sitema2012=this.cpc2ac='';
+					this.clasificador=this.cclase=this.clase=this.csubclase=this.subclase='';
 					break;
 				case '1':
 					this.clasificador=this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
-					this.cclase=this.clase=this.csubclase=this.subclase=this.ciiurev=this.sitema2012=this.cpc2ac='';
+					this.cclase=this.clase=this.csubclase=this.subclase='';
 					break;
 				case '2':
 					this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
-					this.cclase=this.clase=this.csubclase=this.subclase=this.ciiurev=this.sitema2012=this.cpc2ac='';
+					this.cclase=this.clase=this.csubclase=this.subclase='';
 					break;
 				case '3':
-					this.cdivision=this.division=this.cgrupo=this.grupo=this.cclase=this.clase=this.csubclase=this.subclase='';
-					this.ciiurev=this.sitema2012=this.cpc2ac=this.valorrubro='';
+					this.cdivision=this.division=this.cgrupo=this.grupo=this.cclase=this.clase=this.csubclase=this.subclase=this.valorrubro='';
 					break;
 				case '4':
-					this.cgrupo=this.grupo=this.cclase=this.clase=this.csubclase=this.subclase=this.ciiurev=this.sitema2012='';
-					this.cpc2ac=this.valorrubro='';
+					this.cgrupo=this.grupo=this.cclase=this.clase=this.csubclase=this.subclase=this.valorrubro='';
 					break;
 				case '5':
-					this.cclase=this.clase=this.csubclase=this.subclase=this.ciiurev=this.sitema2012this.cpc2ac=this.valorrubro='';
+					this.cclase=this.clase=this.csubclase=this.subclase=this.valorrubro='';
 					break;
 				case '6':
-					this.csubclase=this.subclase=this.ciiurev=this.sitema2012=this.cpc2ac=this.valorrubro='';
+					this.csubclase=this.subclase=this.valorrubro='';
 					break;
 				case '7':
 					this.valorrubro='';
@@ -612,8 +632,14 @@ var app = new Vue({
 		{
 			await this.conocerid();
 			var idnum= this.idproyecto;
-			this.guardarcabecera(idnum);
-			this.guardarproductos(idnum);
+			//this.guardarcabecera(idnum);
+			//this.guardarproductos(idnum);
+			//this.guardarpresupuestob(idnum);
+			//this.guardarfuentes(idnum);
+			this.toggleMensaje();
+			this.colortitulosmensaje='darkgreen';
+			this.titulomensaje='Almacenado en el Sitema';
+			this.contenidomensaje='La informacion del Proyecto No '+idnum+' se almaceno con exito';
 		},
 		conocerid: async function()
 		{
@@ -645,7 +671,47 @@ var app = new Vue({
 			}
 			axios.post('vue/ccp-bancoproyectos.php?guardar=productos', formData)
 			.then();
+		},
+		guardarpresupuestob: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selectcuetasb)
+			{
+				formData.append(`infcuentasb[${i}]`, this.selectcuetasb[i]);
+			}
+			axios.post('vue/ccp-bancoproyectos.php?guardar=cuentasb', formData)
+			.then();
+		},
+		guardarfuentes: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selectfuentesb)
+			{
+				formData.append(`inffuentes[${i}]`, this.selectfuentesb[i]);
+			}
+			axios.post('vue/ccp-bancoproyectos.php?guardar=fuentes', formData)
+			.then();
+		},
+		deplegar: function()
+		{
+			switch (this.clasificador)
+			{	case '1':
+					this.showopcion1=true;
+					this.showopcion2_3=false;
+					this.showvisualiza1=true;
+					this.showvisualiza2_3=false;
+					break;
+				case '2':
+				case '3':
+					this.showopcion1=false;
+					this.showopcion2_3=true;
+					this.showvisualiza1=false;
+					this.showvisualiza2_3=true;
+					break;
+			}
 		}
 	},
-
+	//function(response){console.log(response.data)}
 });

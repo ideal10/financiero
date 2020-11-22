@@ -39,17 +39,17 @@ if($action=='searchSector')
 {
 	$keyword=$_POST['keyword'];
 	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE nombre like '%$keyword%' ";
-    $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+	$res=mysqli_query($linkbd,$sql);
+	$codigos = array();
 	while($row=mysqli_fetch_row($res))
-    {
-        array_push($codigos, $row);
-    }
+	{
+		array_push($codigos, $row);
+	}
 	$out['codigos'] = $codigos;
 }
 if($action=='buscaclasificador')
 {
-	$sql="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta like '$cuenta' "; 
+	$sql="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta like '$cuenta' ORDER BY clasificadores"; 
 	$res=mysqli_query($linkbd,$sql);
 	$codigos = array();
 	while($row=mysqli_fetch_row($res))
