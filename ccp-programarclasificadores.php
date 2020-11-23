@@ -103,7 +103,7 @@
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
-					<a href="ccp-clasificadores.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a href="ccp-programarclasificadorpresupuestal.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
         	</tr>

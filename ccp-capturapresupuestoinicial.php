@@ -50,7 +50,7 @@
               <li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li>  -->
               <li onClick="location.href='#'" style="cursor:pointer;">Gastos de funcionamiento</li> 
               <li onClick="location.href='ccp-bancoproyctos.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li> 
-              <li onClick="location.href='#'" style="cursor:pointer;">Ingresos</li> 
+              <li onClick="location.href='ccp-crearpresupuestoingresos.php'" style="cursor:pointer;">Ingresos</li> 
             </ol>
 				</td>                 
 				</tr>							

@@ -127,7 +127,7 @@
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='#'" class="mgbt"/></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-clasificadores.php'" class="mgbt"/>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-capturapresupuestoinicial.php'" class="mgbt"/>
 				</td>
         	</tr>
 		</table>
