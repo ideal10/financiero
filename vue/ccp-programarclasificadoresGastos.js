@@ -131,14 +131,16 @@ var app = new Vue({
                     app.show_resultados = true;
                     app.show_table_search = true;
                 }
+                if(response.data.clasificadores != ''){
+                    var parsedobj1 = JSON.parse(JSON.stringify(this.checkedClasificadores_1));
+                    this.checkedClasificadores_1 = [];
+                    this.checkedClasificadores_1 = parsedobj1[0];
+                    var partes = this.checkedClasificadores_1[0].split(',');    
+                    for(i = 0; i < partes.length; i++){
+                        this.checkedClasificadores.push(partes[i]);
+                    }
+                }
             }); 
-            var parsedobj1 = JSON.parse(JSON.stringify(this.checkedClasificadores_1));
-            this.checkedClasificadores_1 = [];
-            this.checkedClasificadores_1 = parsedobj1[0];
-            var partes = this.checkedClasificadores_1[0].split(',');    
-            for(i = 0; i < partes.length; i++){
-                this.checkedClasificadores.push(partes[i]);
-            }
         },
 
         traerNivel10: function( DataNivelActual){
