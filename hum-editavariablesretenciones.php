@@ -288,7 +288,11 @@
         		</tr> 
         		<tr>
                 	<td class="saludo1">Tercero:</td>
-          			<td><input id="tercero" type="text" name="tercero"  onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:80%;"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+					  <td><input class="colordobleclik" id="tercero" type="text" name="tercero"  onKeyUp="return tabular(event,this)" onChange="buscater(event)" ondblClick="despliegamodal2('visible','1');" value="<?php echo $_POST[tercero]?>" style="width:90%;"/>&nbsp;
+					  	<!-- <a href="#" onClick="despliegamodal2('visible','1');">
+						  <img src="imagenes/buscarep.png" align="absmiddle" border="0">
+						</a> -->
+					</td>
           			<td colspan="2"><input  id="ntercero"  name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" style="width:100%;" readonly></td>
                     <td></td>
             	</tr>
@@ -302,8 +306,11 @@
 						<input name="fecha1" id="fecha1" type="text" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 					</td>  
 					<td class="saludo1" style="width:8%;">Cuenta: </td>
-          			<td style="width:12%;"><input type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"  style="width:80%;"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a></td>
+					<td style="width:12%;">
+					  <input class="colordobleclik" type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)" 
+						  onKeyUp="return tabular(event,this)" onChange="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();" ondblClick="despliegamodal2('visible','2');"  style="width:90%;"/>&nbsp;
+						  <!-- <a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a> -->
+					</td>
           			<td style="width:57.8%;"><input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>"  style="width:100%;" readonly></td>
                     <td></td>
 				</tr>

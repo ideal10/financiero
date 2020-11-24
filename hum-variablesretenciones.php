@@ -139,14 +139,17 @@
       			</tr>
       			<tr>
 	  				<td class="saludo1" style="width:8%;">Codigo:</td>
-        			<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:80%;" readonly/></td>
+        			<td style="width:12%;"><input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:90%;" readonly/></td>
         			<td class="saludo1" style="width:13%;">Nombre Retencion:</td>
         			<td style="width:45%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
                     <td></td>
         		</tr> 
         		<tr>
                 	<td class="saludo1">Tercero:</td>
-          			<td><input id="tercero" type="text" name="tercero"  onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:80%;"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a></td>
+					<td>
+						<input class="colordobleclik" id="tercero" type="text" name="tercero"  onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:90%;" ondblClick="despliegamodal2('visible','1');" autocomplete="off"/>&nbsp;
+						<!-- <a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a> -->
+					</td>
           			<td colspan="2"><input  id="ntercero"  name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" style="width:100%;" readonly></td>
                     <td></td>
             	</tr>
@@ -156,15 +159,18 @@
 	  				<td colspan="4" class="titulos2">Crear Detalle Variable Retencion</td></tr>
 				<tr>
 					<td class="saludo1" style="width:8%;">Cuenta: </td>
-          			<td style="width:12%;"><input type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)" 
-		  onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"  style="width:80%;"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a></td>
+					<td style="width:12%;">
+						<input class="colordobleclik" type="text" id="cuenta" name="cuenta" onKeyPress="javascript:return solonumeros(event)" 
+							  onKeyUp="return tabular(event,this)" onChange="buscacta(event)" value="<?php echo $_POST[cuenta]?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();"  style="width:90%;" ondblclick="despliegamodal2('visible','2');" autocomplete="off"/>&nbsp;
+						<!-- <a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle"></a> -->
+					</td>
           			<td style="width:57.8%;"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>"  style="width:100%;" readonly></td>
                     <td></td>
 				</tr>
 				<tr>
 					<td class="saludo1">Tipo:</td>
                     <td>
-                    	<select name="debcred" style="width:80%;">
+                    	<select name="debcred" style="width:90%;">
 		   					<option value="1" <?php if($_POST[debcred]=='1') echo "SELECTED"; ?>>Debito</option>
              				<option value="2" <?php if($_POST[debcred]=='2') echo "SELECTED"; ?>>Credito</option>
 		  				</select>

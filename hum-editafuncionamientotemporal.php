@@ -337,21 +337,20 @@ function validar3(formulario)
 	<table class="inicio">
 	<tr><td colspan="6" class="titulos2">Crear Detalle Funcionamiento Temporal</td></tr>
 	<tr>
-			<td class="saludo1" style="width:10%">Fecha Inicial:</td>
-			<td style="width:10%;">
-				<input name="fecha1" id="fecha1" type="text" id="fecha1" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
-			</td>    
-			<td class="saludo1" style="width:8%">Cuenta: </td>
-          <td  valign="middle" style="width:15%">
-				<input name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST[cuenta]?>" onKeyUp="return tabular(event,this) " style="width:75%;" onBlur="buscacta(event)"><input type="hidden" value="" name="bc" id="bc">
-				<input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>">&nbsp;<img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" />
-		</td><td style="width:70%"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta]?>" style="width:76%" readonly></td>
-		</tr>
-	<tr>
-        </tr>
-	<tr>
-	
+		<td class="saludo1" style="width:10%">Fecha Inicial:</td>
+		<td style="width:10%;">
+			<input name="fecha1" id="fecha1" type="text" id="fecha1" title="YYYY-MM-DD" style="width:75%;" value="<?php echo $_POST[fecha1]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha1');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+		</td>    
+		<td class="saludo1" style="width:8%">Cuenta: </td>
+		<td  valign="middle" style="width:15%">
+			<input class="colordobleclik" name="cuenta" id="cuenta" type="text"  value="<?php echo $_POST[cuenta]?>" onKeyUp="return tabular(event,this) " style="width:90%;" onChange="buscacta(event)" ondblClick="despliegamodal2('visible',1);" autocomplete="off"><input type="hidden" value="" name="bc" id="bc">
+			<input name="cuenta_" type="hidden" value="<?php echo $_POST[cuenta_]?>">&nbsp;
+			<!-- <img src="imagenes/find02.png" style="width:20px;" onClick="despliegamodal2('visible',1);" title="Buscar cuenta" class="icobut" /> -->
+		</td>
+		<td style="width:70%"><input name="ncuenta" type="text" value="<?php echo $_POST[ncuenta]?>" style="width:76%" readonly></td>
 	</tr>
+	<tr></tr>
+	<tr></tr>
 	<tr>
 	<?php
 		if($_POST[defecto]=='1')
