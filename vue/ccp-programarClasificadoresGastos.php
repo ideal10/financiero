@@ -130,7 +130,7 @@ if($action=='buscarNombreClasificadores'){
 }
 
 if($action=='list_clasi'){ 
-    $sql = "SELECT * FROM ccpetclasificadores ORDER BY id ASC LIMIT 4";
+    $sql = "SELECT * FROM ccpetclasificadores ORDER BY id ASC LIMIT 3";
     $res = mysqli_query($linkbd, $sql);
     $list_clasi = array();
 
