@@ -101,10 +101,10 @@
 				</div>
 			</div>
 			<table>
-				<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>
-				<tr><?php menu_desplegable("plan");?></tr>
+				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
+				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='plan-proyectos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="guardarglobal()" class="mgbt"/><img src="imagenes/busca.png" onClick="location.href='plan-proyectosbuscar.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('plan-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-bancoproyctos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="guardarglobal()" class="mgbt"/><img src="imagenes/busca.png" onClick="location.href='ccp-bancoproyectosbuscar.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
 				</tr>
 			</table>
 				<?php
@@ -136,7 +136,7 @@
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
-								<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;"/></td>
+								<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo"/></td>
 								<td class="tamano01" style="width:7%">Vigencia:</td>
 								<td style="width:7%">
 									<select v-model="vigencia" style="width:100%">
@@ -211,6 +211,38 @@
 								</td>
 							</tr>
 						</table>
+						<table class="inicio ancho" v-show="showopcion1">
+							<tr>
+								<td class='tamano01' style="width:3cm;">Id Entidad:</td>
+								<td style="width:20%"><input type="text" v-model="identidad" v-on:dblclick='toggleModal11' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly></td>
+								<td class='tamano01' style="width:3cm;">Nit:</td>
+								<td style="width:20%"><input type="text" v-model="nitentidad" style="width:100%;height:30px;" readonly></td>
+								<td class='tamano01' style="width:3cm;">C&oacute;digo CUIN:</td>
+								<td colspan="2"><input type="text" v-model="codigocuin" style="width:100%;height:30px;" readonly></td>
+								<td style="width:7%"></td>
+							</tr>
+							<tr>
+								<td class='tamano01' >Entidad:</td>
+								<td colspan="3"><input type="text" v-model="nomentidad" style="width:100%;height:30px;" readonly/></td>
+								<td class='tamano01' >Valor:</td>
+								<td><input type="text" v-model="valorcuin" style="width:100%;height:30px;"/></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta1()">Agregar</em></td>
+							</tr>
+						</table>
+						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza1">
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<tr v-for="(vcodigocuin, index) in selectcuetasc" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vcodigocuin[0] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vcodigocuin[2] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[3] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[4] }}</td>
+										<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4])"><img src='imagenes/del.png'></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
 						<table class="inicio ancho" v-show="showopcion2_3">
 							<tr>
 								<td class='tamano01' style="width:3cm;">Secci&oacute;n:</td>
@@ -253,20 +285,20 @@
 					<label for="tab-3">Fuentes</label>
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
-						<tr>
-							<td class="titulos" colspan="3">Ingresar Fuestes del Proyecto</td>
-							<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
-						</tr>
-						<tr>
-							<td class='tamano01' style="width:4cm;">Fuente:</td>
-							<td style="width:20%"><input type="text" v-model="cfuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly></td>
-							<td><input type="text" v-model="fuentef" style="width:100%;height:30px;" readonly/></td>
-						</tr>
-						<tr>
-							<td class='tamano01' >Entidad:</td>
-							<td><input type="text" v-model="entidadf" style="width:100%;height:30px;" readonly/></td>
-							<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarfuente()">Agregar</em></td>
-						</tr>
+							<tr>
+								<td class="titulos" colspan="3">Ingresar Fuestes del Proyecto</td>
+								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
+							</tr>
+							<tr>
+								<td class='tamano01' style="width:4cm;">Fuente:</td>
+								<td style="width:20%"><input type="text" v-model="cfuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly></td>
+								<td><input type="text" v-model="fuentef" style="width:100%;height:30px;" readonly/></td>
+							</tr>
+							<tr>
+								<td class='tamano01' >Entidad:</td>
+								<td><input type="text" v-model="entidadf" style="width:100%;height:30px;" readonly/></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarfuente()">Agregar</em></td>
+							</tr>
 						</table>
 						<div class='subpantalla' style='height:78.5%; width:99.6%; margin-top:0px; overflow-x:hidden'>
 							<table class='inicio inicio--no-shadow'>
@@ -720,6 +752,66 @@
 													<td width="10%" style="font: 160% sans-serif;">{{ result[2] }}</td>
 													<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
 													<td width="60%" style="font: 160% sans-serif;">{{ result[3] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal11">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container3">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR FUENTE</td>
+											<td class="cerrar" style="width:7%" @click="showModal11 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="1%" class='titulos' style="font: 100% sans-serif; border-radius: 5px 0px 0px;">No</td>
+												<td width="8%" class='titulos' style="font: 100% sans-serif;">Id entidad</td>
+												<td width="8%" class='titulos' style="font: 100% sans-serif;">Nit</td>
+												<td width="34%" class='titulos' style="font: 100% sans-serif;">Nombre</td>
+												<td width="4%" class='titulos' style="font: 100% sans-serif;">Sector</td>
+												<td width="5%" class='titulos' style="font: 100% sans-serif;">Subsector</td>
+												<td width="4%" class='titulos' style="font: 100% sans-serif;">Tipo</td>
+												<td width="5%" class='titulos' style="font: 100% sans-serif;">Supra regional</td>
+												<td width="5%" class='titulos' style="font: 100% sans-serif;">Nivel territorial</td>
+												<td width="5%" class='titulos' style="font: 100% sans-serif;">Depto</td>
+												<td width="5%" class='titulos' style="font: 100% sans-serif;">Municipio</td>
+												<td width="5%" class='titulos' style="font: 100% sans-serif;">Consecutivo</td>
+												<td width="15%" class='titulos' style="font: 100% sans-serif; text-align:center; border-radius: 0px 5px 0px 0px;">C&oacute;digo CUIN</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<tr v-for="(clacuin,index) in codigoscuin" v-on:click="cargacodigocuin(clacuin[2],clacuin[3],clacuin[4],clacuin[13])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="1%" style="font: 120% sans-serif;">{{ clacuin[1] }}</td>
+													<td width="8%" style="font: 120% sans-serif;">{{ clacuin[2] }}</td>
+													<td width="8%" style="font: 120% sans-serif;">{{ clacuin[3] }}</td>
+													<td width="34%" style="font: 120% sans-serif;">{{ clacuin[4] }}</td>
+													<td width="4%" style="font: 120% sans-serif;">{{ clacuin[5] }}</td>
+													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[6] }}</td>
+													<td width="4%" style="font: 120% sans-serif;">{{ clacuin[7] }}</td>
+													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[8] }}</td>
+													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[9] }}</td>
+													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[10] }}</td>
+													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[11] }}</td>
+													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[12] }}</td>
+													<td width="10%" style="font: 120% sans-serif;">{{ clacuin[13] }}</td>
 												</tr>
 											</tbody>
 										</table>

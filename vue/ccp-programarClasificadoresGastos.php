@@ -91,7 +91,7 @@ if($codigo != ""){
     }
     $out['nomClasi'] = $nomClasi;
 	$out['codigos'] = $codigos;
-}
+} 
 
 if($action=='guardarClasificadores'){ 
     $clasificadores=$_POST['clasificadores'];
@@ -130,7 +130,7 @@ if($action=='buscarNombreClasificadores'){
 }
 
 if($action=='list_clasi'){ 
-    $sql = "SELECT * FROM ccpetclasificadores";
+    $sql = "SELECT * FROM ccpetclasificadores ORDER BY id ASC LIMIT 4";
     $res = mysqli_query($linkbd, $sql);
     $list_clasi = array();
 

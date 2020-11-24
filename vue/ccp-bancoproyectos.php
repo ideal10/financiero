@@ -46,6 +46,18 @@
 					unset($productos);
 				}
 				break;
+			case 'ccuentascuin':
+				$numid=$_POST['idnum'];
+				$codigo=$_POST['infcuentascuin'];
+				for($x=0;$x < count($codigo);$x++)
+				{
+					$cuentas = explode(",", $codigo[$x]);
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_cuentacuin','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_cuentacuin (id,codproyecto,identidad,nitentidad,codigocuin,valor,estado) VALUES ('$idcuenta','$numid','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','S')";
+					mysqli_query($linkbd,$sql);
+					unset($cuentas);
+				}
+				break;
 			case 'cuentasb':
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentasb'];

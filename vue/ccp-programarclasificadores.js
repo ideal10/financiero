@@ -132,14 +132,14 @@ var app = new Vue({
                     app.show_table_search = true;
                 }
                 if(response.data.clasificadores != ''){
-                    var parsedobj1 = JSON.parse(JSON.stringify(this.checkedClasificadores_1));
-                    this.checkedClasificadores_1 = [];
-                    this.checkedClasificadores_1 = parsedobj1[0];
-                    // if(this.checkedClasificadores_1 != undefined){
-                    var partes = this.checkedClasificadores_1[0].split(',');    
+                    var parsedobj1 = JSON.parse(JSON.stringify(app.checkedClasificadores_1));
+                    app.checkedClasificadores_1 = [];
+                    app.checkedClasificadores_1 = parsedobj1[0];
+                    // if(app.checkedClasificadores_1 != undefined){
+                    var partes = app.checkedClasificadores_1[0].split(',');    
                     // }
                     for(i = 0; i < partes.length; i++){
-                        this.checkedClasificadores.push(partes[i]);
+                        app.checkedClasificadores.push(partes[i]);
                     }
                 }
             }); 
