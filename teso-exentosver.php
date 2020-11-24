@@ -298,7 +298,7 @@ function adelente(id){
 
 				</tr>          
 				<?php
-					$sqlr="Select * from tesoexentos_det where cedulacatastral=$_POST[codcat]";
+					$sqlr="Select * from tesoexentos_det where cedulacatastral=$_POST[codcat] and id_cab = $_POST[idpres]";
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
 					{
