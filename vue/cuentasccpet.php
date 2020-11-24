@@ -32,7 +32,6 @@ if($action=='show')
 	{
 		array_push($codigos, $row);
 	}
-
 	$out['cuentaspresu'] = $codigos;
 }
 if($action=='searchSector')
@@ -49,20 +48,26 @@ if($action=='searchSector')
 }
 if($action=='buscaclasificador')
 {
-	$sql="SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta like '$cuenta' ORDER BY clasificadores"; 
+	$sql="SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '$cuenta' ORDER BY clasificadores"; 
 	$res=mysqli_query($linkbd,$sql);
-	$codigos = array();
-	while($row=mysqli_fetch_row($res))
+	$row=mysqli_fetch_row($res);
+	$idclasificador = explode(",",$row[0]);
+	$numidecla=count($idclasificador);
+	if($numidecla > 0)
 	{
-		if($row[0]!='')
+		$codigos = array();
+		for($x=0;$x < $numidecla;$x++)
 		{
-			$sql2="SELECT id,nombre FROM ccpetclasificadores WHERE id='$row[0]'";
-			$res2=mysqli_query($linkbd,$sql2);
-			$row2=mysqli_fetch_row($res2);
-			array_push($codigos, $row2);
+			if($idclasificador[$x]!='')
+			{
+				$sql2="SELECT id,nombre FROM ccpetclasificadores WHERE id='$idclasificador[$x]'";
+				$res2=mysqli_query($linkbd,$sql2);
+				$row2=mysqli_fetch_row($res2);
+				array_push($codigos, $row2);
+			}
 		}
+		$out['cuentaclasifi'] = $codigos;
 	}
-	$out['cuentaclasifi'] = $codigos;
 }
 
 

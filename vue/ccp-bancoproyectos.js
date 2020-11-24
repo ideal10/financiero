@@ -3,6 +3,9 @@ var app = new Vue({
 	data:
 	{
 		idproyecto:'',
+		valida_proyecto:'NO',
+		valida_presupuesto:'NO',
+		valida_fuentes:'NO',
 		//INICIO MODALES
 		showMensaje: false,
 		showModal: false,
@@ -15,6 +18,7 @@ var app = new Vue({
 		showModal8: false,
 		showModal9: false,
 		showModal10: false,
+		showModal11: false,
 		showopcion1:false,
 		showopcion2_3:false,
 		showvisualiza1:false,
@@ -89,6 +93,15 @@ var app = new Vue({
 		csubclase:'',
 		subclase_p:'',
 		subClases:[],
+		identidad:'',
+		nitentidad:'',
+		nomentidad:'',
+		codigocuin:'',
+		codigoscuin:[],
+		clacuin:'',
+		vcodigocuin:'',
+		valorcuin:'',
+		
 		//MODULO FUENTES PROYECTO
 		cfuentef:'',
 		fuentef:'',
@@ -192,6 +205,12 @@ var app = new Vue({
 			if(this.showModal10== true)
 			{this.buscarfuentes()}
 		},
+		toggleModal11: function()
+		{
+			this.showModal11 = !this.showModal11;
+			if(this.showModal11== true)
+			{this.buscarcodigocuin()}
+		},
 		fetchMembers: async function()
 		{
 			await axios.post('vue/ccp-producto.php')
@@ -245,6 +264,14 @@ var app = new Vue({
 			.then((response)=>
 			{
 				this.cclasificados = response.data.cuentaclasifi;
+			});
+		},
+		buscarcodigocuin:function()
+		{
+			axios.post('vue/ccp-cuin.php')
+			.then(function(response)
+			{
+				app.codigoscuin = response.data.codigos;
 			});
 		},
 		buscarsectores: function()
@@ -476,6 +503,17 @@ var app = new Vue({
 				else{this.showModal4 = false;}
 			}
 		},
+		cargacodigocuin:function(ident,nitent,noment,codcuin)
+		{
+			if(this.identidad!=ident)
+			{
+				this.identidad=ident;
+				this.nitentidad=nitent;
+				this.codigocuin=codcuin;
+				this.nomentidad=noment
+				this.showModal11 = false;
+			}
+		},
 		cargaseccion: function(cod,nom)
 		{
 			if(this.cseccion!=cod)
@@ -573,6 +611,20 @@ var app = new Vue({
 			this.selectcuetasa.splice(index, 1);
 			this.selectcuetasb.splice(index, 1);
 		},
+		agregarcuenta1:function()
+		{
+			this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
+			var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin];
+			var varauxib=[this.identidad,this.nitentidad,this.codigocuin,this.valorcuin];
+			this.selectcuetasc.push(varauxia);
+			this.selectcuetasd.push(varauxib);
+		},
+		eliminacuenta1:function(index,valor)
+		{
+			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
+			this.selectcuetasc.splice(index, 1);
+			this.selectcuetasd.splice(index, 1);
+		},
 		agregarfuente: function()
 		{
 			if(this.fuentef!='')
@@ -630,16 +682,28 @@ var app = new Vue({
 		},
 		guardarglobal: async function()
 		{
-			await this.conocerid();
-			var idnum= this.idproyecto;
-			//this.guardarcabecera(idnum);
-			//this.guardarproductos(idnum);
-			//this.guardarpresupuestob(idnum);
-			//this.guardarfuentes(idnum);
-			this.toggleMensaje();
-			this.colortitulosmensaje='darkgreen';
-			this.titulomensaje='Almacenado en el Sitema';
-			this.contenidomensaje='La informacion del Proyecto No '+idnum+' se almaceno con exito';
+			this.validarguardar();
+			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
+			{
+				await this.conocerid();
+				var idnum= this.idproyecto;
+				this.guardarcabecera(idnum);
+				this.guardarproductos(idnum);
+				this.guardarcuin(idnum);
+				this.guardarpresupuestob(idnum);
+				this.guardarfuentes(idnum);
+				this.toggleMensaje();
+				this.colortitulosmensaje='darkgreen';
+				this.titulomensaje='Almacenado en el Sitema';
+				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
+			}
+			else
+			{/*
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta informaci\xf3n para poder guardar el proyecto';*/
+			}
 		},
 		conocerid: async function()
 		{
@@ -670,6 +734,17 @@ var app = new Vue({
 				formData.append(`infproyectos[${i}]`, this.selecproductosb[i]);
 			}
 			axios.post('vue/ccp-bancoproyectos.php?guardar=productos', formData)
+			.then();
+		},
+		guardarcuin: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selectcuetasd)
+			{
+				formData.append(`infcuentascuin[${i}]`, this.selectcuetasd[i]);
+			}
+			axios.post('vue/ccp-bancoproyectos.php?guardar=ccuentascuin', formData)
 			.then();
 		},
 		guardarpresupuestob: function(idnum)
@@ -711,6 +786,50 @@ var app = new Vue({
 					this.showvisualiza2_3=true;
 					break;
 			}
+		},
+		validarguardar: function()
+		{
+			if(this.codigo.trim()!='')
+			{
+				if(this.nombre.trim()!='')
+				{
+					if(this.descripcion.trim()!='')
+					{
+						if(this.selecproductosa.length > 0){this.valida_proyecto = 'SI';}
+						else
+						{
+							this.toggleMensaje();
+							this.colortitulosmensaje='crimson';
+							this.titulomensaje='Mensaje de Error';
+							this.contenidomensaje='Falta agregar productos para poder guardar el proyecto';
+						}
+					}
+					else
+					{
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Falta agregar la descripci\xf3n del proyecto para poder guardar';
+					}
+				}
+				else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Falta agregar el nombre del proyecto para poder guardar';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta agregar el c\xf3digo del proyecto para poder guardar';
+				this.$refs.codigo.focus();
+			}
+			
+			
 		}
 	},
 	//function(response){console.log(response.data)}
