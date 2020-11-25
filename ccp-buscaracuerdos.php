@@ -14,7 +14,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: IDEAL10 - Presupuesto</title>
+    <title>:: Ideal - Presupuesto</title>
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -44,10 +44,10 @@
         <table>
             <tr>
                 <script>
-                barra_imagenes("presu");
+                barra_imagenes("ccpet");
                 </script><?php cuadro_titulos();?>
             </tr>
-            <tr><?php menu_desplegable("presu");?></tr>
+            <tr><?php menu_desplegable("ccpet");?></tr>
             <tr>
                 <td colspan="3" class="cinta">
                     <a href="ccp-acuerdos.php" class="mgbt">
