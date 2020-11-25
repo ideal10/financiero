@@ -40,6 +40,13 @@
 				numpag++;
 				location.href="teso-editasinrecaudos.php?idrecaudo="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
+			function crearexcel(){
+			document.form2.action="teso-buscasinrecaudosexcel.php";
+			document.form2.target="_BLANK";
+			document.form2.submit();
+			document.form2.action="";
+			document.form2.target="";
+}
 			function eliminar(idr){
 				if (confirm("Esta Seguro de Eliminar el Recibo de Caja")){
 					document.form2.oculto.value=2;
@@ -69,7 +76,7 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-sinrecaudos.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="document.form2.submit();"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-sinrecaudos.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="document.form2.submit();"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a></td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="teso-buscasinrecaudos.php">
@@ -106,7 +113,7 @@
 				<tr >
 					<td style="width:3.5cm" class="tamano01">Numero o Concepto Liquidaci&oacute;n: </td>
 					<td colspan="4">
-						<input type="text" name="nombre" value="" style="width:70%"/>
+						<input type="text" name="concepto" value="" style="width:70%"/>
 						<input type="hidden" name="oculto" id="oculto" value="1"/>
 						<input type="hidden" name="var1" value=<?php echo @$_POST['var1'];?>/>
 					</td>
@@ -123,6 +130,8 @@
 				<?php
 					if(@$_POST['oculto']==2)
 					{
+					
+					
 						$sqlr="SELECT * FROM tesosinrecaudos WHERE id_recaudo='".$_POST['var1']."'";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$row=mysqli_fetch_row($resp);
@@ -133,9 +142,14 @@
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE tesosinrecaudos SET estado='N' WHERE id_recaudo=$row[0]";
 						mysqli_query($linkbd,$sqlr);
+					
 					}
+					if (@$_POST[concepto] != "" || (@$_POST[fechaini] != "" && @$_POST[fechafin] != ""))
+					{
 					$oculto=@$_POST['oculto'];
-					if (@$_POST['nombre']!=""){$crit1="AND concat_ws(' ', id_recaudo, concepto) LIKE '%".$_POST['nombre']."%'";}
+					if (@$_POST['concepto'] != ''){
+					$crit1="AND concat_ws(' ', id_recaudo, concepto) LIKE '%".$_POST['concepto']."%'";
+					}
 					else{$crit1="";}
 					if(@$_POST['fechaini']!='')
 					{
@@ -166,7 +180,8 @@
 					$resp = mysqli_query($linkbd,$sqlr);
 					$con=1;
 					$numcontrol=$_POST['nummul']+1;
-					if(($nuncilumnas==$numcontrol)||(@$_POST['numres']=="-1"))
+					}
+					if((@$nuncilumnas==@$numcontrol)||(@$_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -217,7 +232,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
-					while ($row =mysqli_fetch_row($resp))
+					while (@$row =mysqli_fetch_row(@$resp))
 					{
 						if($gidcta!="")
 						{
@@ -228,6 +243,8 @@
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro="'".@$_POST['nombre']."'";
+						$nombreTercero = buscatercero($row[4]);
+					
 						echo"
 						<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 							<td>$row[0]</td>
@@ -239,11 +256,27 @@
 						if ($row[7]=='P'){echo "<td ><center><img src='imagenes/dinero3.png'></center></td>";}
 						if ($row[7]=='S'){echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";}
 						if ($row[7]=='N' || $row[7]=='P'){echo "<td ></td>";}
+						if ($row[7]=="P")
+						{
+							
+							$estado='Pago';
+						}
+						else
+						{
+							
+							$estado='Anulado';
+						}
 						echo"<td style='text-align:center;'>
 								<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
 									<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
 								</a>
 							</td>
+							<input type='hidden' name='codigo[]' value='$row[0]'>
+							<input type='hidden' name='nom[]' value='$row[6]'>
+							<input type='hidden' name='fecha[]' value='$row[2]'>
+							<input type='hidden' name='nombreterce[]' value='$nombreTercero'>
+							<input type='hidden' name='contri[]' value='$row[4]'>
+							<input type='hidden' name='est[]' value='$estado'>
 						</tr>";
 						$con+=1;
 						$aux=$iter;
@@ -251,6 +284,7 @@
 						$iter2=$aux;
 						$filas++;
 					}
+					
 					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 					echo"</table>
 					<table class='inicio'>
@@ -258,7 +292,7 @@
 							<td style='text-align:center;'>
 								<a href='#'>$imagensback</a>&nbsp;
 								<a href='#'>$imagenback</a>&nbsp;&nbsp;";
-								if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+								if(@$nuncilumnas<=9){@$numfin=@$nuncilumnas;}
 								else{$numfin=9;}
 								for($xx = 1; $xx <= $numfin; $xx++){
 									if($numcontrol<=9){$numx=$xx;}
@@ -269,6 +303,7 @@
 								echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
 											&nbsp;<a href='#'>$imagensforward</a>
 							</td>
+							
 						</tr>
 					</table>";
 				?>
