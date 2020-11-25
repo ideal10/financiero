@@ -35,6 +35,8 @@ var app = new Vue({
 		
 		//MODULO PROYECTO
 		sectordobleclick:'colordobleclik',
+		programadobleclick:'colordobleclik',
+		indicadordobleclick:'colordobleclik',
 		codigo:'',
 		vigencia: new Date().getFullYear(),
 		nombre:'',
@@ -127,7 +129,7 @@ var app = new Vue({
 			return Array.from({length: year - 1980}, (value, index) => 1951 + index)
 		}
 	},
-	methods: 
+	methods:
 	{
 		toggleMensajeSN:function(preg,resp)
 		{
@@ -170,7 +172,11 @@ var app = new Vue({
 		},
 		toggleModal: function()
 		{
-			if(this.selecproductosa.length==0){this.showModal = !this.showModal;}
+			if(this.selecproductosa.length==0)
+			{
+				this.sectordobleclick='colordobleclik',
+				this.showModal = !this.showModal;
+			}
 			else 
 			{
 				this.toggleMensaje();
@@ -183,8 +189,10 @@ var app = new Vue({
 		{
 			if(this.selecproductosa.length==0)
 			{
+				this.programadobleclick='colordobleclik';
 				if(this.csector!='')
 				{
+					
 					this.showModal2 = !this.showModal2;
 					if(this.showModal2== true)
 					{this.programasp(this.csector);}
@@ -195,6 +203,7 @@ var app = new Vue({
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Se debe ingresar primero un sector';
+					this.sectordobleclick='parpadea colordobleclik';
 				}
 			}
 			else
@@ -219,6 +228,7 @@ var app = new Vue({
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
 					this.contenidomensaje='Se debe ingresar primero un programa';
+					this.programadobleclick='parpadea colordobleclik';
 				}
 		},
 		toggleModal4: function()
@@ -834,13 +844,6 @@ var app = new Vue({
 				this.colortitulosmensaje='darkgreen';
 				this.titulomensaje='Almacenado en el Sitema';
 				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
-			}
-			else
-			{/*
-				this.toggleMensaje();
-				this.colortitulosmensaje='crimson';
-				this.titulomensaje='Mensaje de Error';
-				this.contenidomensaje='Falta informaci\xf3n para poder guardar el proyecto';*/
 			}
 		},
 		conocerid: async function()

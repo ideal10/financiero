@@ -3666,7 +3666,7 @@ input[type='date'][readonly]
 .colordobleclik
 {
 	cursor:pointer;
-	background-color:hsla(43,100%,65%,1.00)!important;;
+	background-color:hsla(43,100%,65%,1.00)!important;
 	opacity: 0.9;
 	transition: all 0.5s ease;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
@@ -3678,4 +3678,34 @@ input[type='date'][readonly]
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
+}
+.parpadea
+{
+	animation-name: parpadeo;
+	animation-duration: 1s;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+	-webkit-animation-name:parpadeo;
+	-webkit-animation-duration: 1s;
+	-webkit-animation-timing-function: linear;
+	-webkit-animation-iteration-count: infinite;
+}
+@-moz-keyframes parpadeo
+{
+	0% { opacity: 1.0; }
+	50% { opacity: 0.0; }
+	100% { opacity: 1.0; }
+}
+@-webkit-keyframes parpadeo
+{
+	0% { opacity: 1.0; }
+	50% { opacity: 0.0; }
+	100% { opacity: 1.0; }
+}
+
+@keyframes parpadeo
+{
+	0% { opacity: 1.0; }
+	50% { opacity: 0.0; }
+	100% { opacity: 1.0; }
 }
