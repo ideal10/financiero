@@ -156,13 +156,13 @@
 								<td class="tamano01">Sector:</td>
 								<td colspan="3"><input type="text" v-model="sector" v-on:dblclick='toggleModal' style="width:100%;height:30px;" v-bind:class=" sectordobleclick" autocomplete="off" readonly/><input type="hidden" v-model="csector"/></td>
 								<td class="tamano01">Programa:</td>
-								<td colspan="3"><input type="text"  v-model="programa" v-on:dblclick='toggleModal2' style="width:100%;height:30px;" v-bind:class=" sectordobleclick" readonly/><input type="hidden" v-model="cprograma"/></td>
+								<td colspan="3"><input type="text"  v-model="programa" v-on:dblclick='toggleModal2' style="width:100%;height:30px;" v-bind:class=" programadobleclick" readonly/><input type="hidden" v-model="cprograma"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Subprograma:</td>
 								<td colspan="3"><input type="text"  v-model="subprograma" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubprograma"/></td>
 								<td class="tamano01">Indicador Producto:</td>
-								<td colspan="3"><input type="text" v-model="indicadorpro" v-on:dblclick='toggleModal3' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly/><input type="hidden" v-model="cindicadorpro"/></td>
+								<td colspan="3"><input type="text" v-model="indicadorpro" v-on:dblclick='toggleModal3' style="width:100%;height:30px;" v-bind:class=" indicadordobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cindicadorpro"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Producto:</td>
