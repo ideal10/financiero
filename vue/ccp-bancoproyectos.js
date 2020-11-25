@@ -6,8 +6,10 @@ var app = new Vue({
 		valida_proyecto:'NO',
 		valida_presupuesto:'NO',
 		valida_fuentes:'NO',
+		preguntasn:'',
 		//INICIO MODALES
 		showMensaje: false,
+		showMensajeSN: false,
 		showModal: false,
 		showModal2: false,
 		showModal3: false,
@@ -109,7 +111,8 @@ var app = new Vue({
 		entidadf:'',
 		vfuente:'',
 		selectfuentesa:[],
-		selectfuentesb:[]
+		selectfuentesb:[],
+		opcionmensaje:''
 	},
 	mounted: 
 	function()
@@ -126,9 +129,44 @@ var app = new Vue({
 	},
 	methods: 
 	{
+		toggleMensajeSN:function(preg,resp)
+		{
+			this.showMensajeSN = !this.showMensajeSN;
+			if(this.showMensajeSN==false)
+			{
+				switch (preg)
+				{
+					case '1': 
+						if(resp=='S'){this.guardarglobal();}
+						break;
+				}
+			}
+		},
 		toggleMensaje: function()
 		{
 			this.showMensaje = !this.showMensaje;
+			if(this.opcionmensaje!='' && this.showMensaje== false)
+			{
+				switch (this.opcionmensaje)
+				{
+					case '1': 
+						this.opcionmensaje='';
+						this.$refs.codigo.focus();
+						break;
+					case'2':
+						this.opcionmensaje='';
+						this.$refs.nombre.focus();
+						break;
+					case'3':
+						this.opcionmensaje='';
+						this.$refs.descripcion.focus();
+						break;
+					case '4':
+						this.opcionmensaje='';
+						this.$refs.valorrubro.focus();
+						break;
+				}
+			}
 		},
 		toggleModal: function()
 		{
@@ -145,9 +183,19 @@ var app = new Vue({
 		{
 			if(this.selecproductosa.length==0)
 			{
-				this.showModal2 = !this.showModal2;
-				if(this.showModal2== true)
-				{this.programasp(this.csector);}
+				if(this.csector!='')
+				{
+					this.showModal2 = !this.showModal2;
+					if(this.showModal2== true)
+					{this.programasp(this.csector);}
+				}
+				else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Se debe ingresar primero un sector';
+				}
 			}
 			else
 			{
@@ -159,15 +207,32 @@ var app = new Vue({
 		},
 		toggleModal3: function()
 		{
-			this.showModal3 = !this.showModal3;
-			if(this.showModal3== true)
-			{this.buscarProductos(this.cprograma);}
+			if(this.cprograma!='')
+			{
+				this.showModal3 = !this.showModal3;
+				if(this.showModal3== true)
+				{this.buscarProductos(this.cprograma);}
+			}
+			else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Se debe ingresar primero un programa';
+				}
 		},
 		toggleModal4: function()
 		{
 			this.showModal4 = !this.showModal4;
 			if(this.showModal4== true)
-			{this.buscarcuentas('2.3');}
+			{
+				this.buscarcuentas('2.3');
+				this.showopcion1=false;
+				this.showopcion2_3=false;
+				this.showvisualiza1=false;
+				this.showvisualiza2_3=false;
+				this.clasificador='';
+			}
 		},
 		toggleModal5: function()
 		{
@@ -177,27 +242,67 @@ var app = new Vue({
 		},
 		toggleModal6: function()
 		{
-			this.showModal6 = !this.showModal6;
-			if(this.showModal6== true)
-			{this.buscardivisiones();}
+			if(this.cseccion!='')
+			{
+				this.showModal6 = !this.showModal6;
+				if(this.showModal6== true)
+				{this.buscardivisiones();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero una Secci\xf3n';
+			}
 		},
 		toggleModal7: function()
 		{
-			this.showModal7 = !this.showModal7;
-			if(this.showModal7== true)
-			{this.buscargrupos();}
+			if(this.cdivision!='')
+			{
+				this.showModal7 = !this.showModal7;
+				if(this.showModal7== true)
+				{this.buscargrupos();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero una Divisi\xf3n';
+			}
 		},
 		toggleModal8: function()
 		{
-			this.showModal8 = !this.showModal8;
-			if(this.showModal8== true)
-			{this.buscarclases();}
+			if(this.cgrupo!='')
+			{
+				this.showModal8 = !this.showModal8;
+				if(this.showModal8== true)
+				{this.buscarclases();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero un Grupo';
+			}
 		},
 		toggleModal9: function()
 		{
-			this.showModal9 = !this.showModal9;
-			if(this.showModal9== true)
-			{this.buscarsubclases();}
+			if(this.cclase!='')
+			{
+				this.showModal9 = !this.showModal9;
+				if(this.showModal9== true)
+				{this.buscarsubclases();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero una Clase';
+			}
 		},
 		toggleModal10: function()
 		{
@@ -301,6 +406,7 @@ var app = new Vue({
 		},
 		buscardivisiones: function()
 		{
+			
 			switch (this.clasificador)
 			{
 				case '': 
@@ -587,6 +693,13 @@ var app = new Vue({
 				this.cindicadorpro=this.indicadorpro=this.cproducto=this.producto='';
 				this.sectordobleclick='';
 			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta seleccionar un producto para agregar';
+			}
 		},
 		eliminaproducto: function(index)
 		{
@@ -596,13 +709,31 @@ var app = new Vue({
 		},
 		agregarcuenta: function()
 		{
-			if(this.nrubro!='')
+			if(this.csubclase!='')
 			{
-				this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-				var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro];
-				var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase,this.csubclase,this.valorrubro];
-				this.selectcuetasa.push(varauxia);
-				this.selectcuetasb.push(varauxib);
+				if(this.valorrubro>0)
+				{
+					this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
+					var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro];
+					var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase,this.csubclase,this.valorrubro];
+					this.selectcuetasa.push(varauxia);
+					this.selectcuetasb.push(varauxib);
+				}
+				else
+				{
+					this.opcionmensaje='4';
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Falta ingresar el valor para poder agregar';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
 			}
 		},
 		eliminacuentas: function(index,valor)
@@ -679,6 +810,13 @@ var app = new Vue({
 					this.cproducto=this.producto=this.cindicadorpro=this.indicadorpro='';
 					break;
 			}
+		},
+		preguntaguardar: function()
+		{
+			this.toggleMensajeSN();
+			this.colortitulosmensaje='darkgreen';
+			this.titulomensaje='Almacenado en el Sitema';
+			this.contenidomensaje='Desea guardar el Proyecto';
 		},
 		guardarglobal: async function()
 		{
@@ -806,6 +944,7 @@ var app = new Vue({
 					}
 					else
 					{
+						this.opcionmensaje='3';
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
@@ -814,6 +953,7 @@ var app = new Vue({
 				}
 				else
 				{
+					this.opcionmensaje='2';
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
@@ -822,15 +962,14 @@ var app = new Vue({
 			}
 			else
 			{
+				this.opcionmensaje='1';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta agregar el c\xf3digo del proyecto para poder guardar';
-				this.$refs.codigo.focus();
 			}
 			
 			
 		}
 	},
-	//function(response){console.log(response.data)}
 });

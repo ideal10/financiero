@@ -104,7 +104,7 @@
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
-					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-bancoproyctos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="guardarglobal()" class="mgbt"/><img src="imagenes/busca.png" onClick="location.href='ccp-bancoproyectosbuscar.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
+					<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='ccp-bancoproyctos.php'" class="mgbt" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/><img src="imagenes/busca.png" onClick="location.href='ccp-bancoproyectosbuscar.php'" class="mgbt" title="Buscar"/><img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana"></td>
 				</tr>
 			</table>
 				<?php
@@ -113,16 +113,16 @@
 						$_POST['tabgroup1']=1;
 					}
 					switch($_POST['tabgroup1'])
-				{
-					case 1:
-						$check1='checked';break;
-					case 2:
-						$check2='checked';break;
-					case 3:
-						$check3='checked';break;
-					case 4:
-						$check4='checked';break;
-				}
+					{
+						case 1:
+							$check1='checked';break;
+						case 2:
+							$check2='checked';break;
+						case 3:
+							$check3='checked';break;
+						case 4:
+							$check4='checked';break;
+					}
 				?>
 			<div class="tabsmeci"  style="height:76.5%; width:99.6%" >
 				<div class="tab" >
@@ -144,13 +144,13 @@
 									</select>
 								</td>
 								<td class="tamano01" style="width:3cm">Nombre:</td>
-								<td style=""><input type="text" v-model="nombre" style="width:100%;height:30px;"/></td>
+								<td style=""><input type="text" v-model="nombre" style="width:100%;height:30px;" ref="nombre"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Valor del proyecto:</td>
 								<td><input type="text" v-model="valorproyecto" style="width:100%;height:30px;" readonly/></td>
 								<td class="tamano01">Descripci&oacute;n:</td>
-								<td colspan="3"><input type="text" v-model="descripcion" style="width:100%;height:30px;"/></td>
+								<td colspan="3"><input type="text" v-model="descripcion" style="width:100%;height:30px;" ref="descripcion"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Sector:</td>
@@ -173,11 +173,6 @@
 						<div class='subpantalla' style='height:46.5%; width:99.5%; margin-top:0px; overflow-x:hidden'>
 							<table class='inicio inicio--no-shadow'>
 								<tbody>
-									<?php
-										$co ='saludo1a';
-										$co2='saludo2';
-									?>
-									
 									<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 										
 										<td width="50%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
@@ -259,9 +254,9 @@
 							</tr>
 							<tr>
 								<td  class='tamano01'>Subclase:</td>
-								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubclase"/></td>
+								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' class="colordobleclik" style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
 								<td class='tamano01' >Valor:</td>
-								<td><input type="text" v-model="valorrubro" style="width:100%;height:30px;"/></td>
+								<td><input type="text" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
 							</tr>
 						</table>
@@ -342,7 +337,31 @@
 										</tr>
 										<tr>
 											<td class='.cuerpomensajes1' style="padding: 14px;text-align:center">
-												<em name="continuar" id="continuar" class="botonflecha" @click="showMensaje = false">Continuar</em>
+												<em name="continuar" id="continuar" class="botonflecha" @click="toggleMensaje()">Continuar</em>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showMensajeSN">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container1">
+									<table id='ventanamensaje1' class='inicio' style="border-radius: 10px;">
+										<tr >
+											<td class="titulosmensajes1" v-bind:style="{color:colortitulosmensaje,}" style=" text-shadow: 7px 4px 5px grey;font-style: italic;border-radius: 50px;">{{titulomensaje}}</td>
+										</tr>
+										<tr>
+											<td class='.cuerpomensajes1' style="text-align:center;"><h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3></td>
+										</tr>
+										<tr>
+											<td class='.cuerpomensajes1' style="padding: 14px;text-align:center">
+												<em name="continuar" id="continuar" class="botonflechaverde" @click="toggleMensajeSN('1','S')">Aceptar</em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+												<em name="continuar" id="continuar" class="botonflecharoja" @click="toggleMensajeSN('1','N')">Cancelar</em>
 											</td>
 										</tr>
 									</table>
