@@ -41,6 +41,13 @@
 				numpag++;
 				location.href="teso-girarchequesver.php?idegre="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2;
 			}
+			function crearexcel(){
+				document.form2.action="teso-buscagirarchequesexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php 
 			titlepag();
@@ -79,9 +86,11 @@
 					{$botonnuevo="<a class='mgbt'><img src='imagenes/add2.png' /></a>";}
 				?>
   				<td colspan="3" class="cinta"><?php echo $botonnuevo;?>
-				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-				<a href="#" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+					<a href="#" onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+				</td>
           	</tr>	
 		</table>
  		<form name="form2" method="post" action="teso-buscagirarcheques.php">
@@ -252,6 +261,7 @@
 					$iter='zebra1';
 					$iter2='zebra2';
 					$filas=1;
+
 					while ($row =mysql_fetch_row($resp)) 
 					{
 						$ntr=buscatercero($row[11]);
@@ -268,12 +278,12 @@
 						if($_SESSION["preditar"]==1)
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
+							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
 						}
 						else
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
+							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
 						}
 						echo"
 							<td >$row[0]</td>
@@ -297,8 +307,18 @@
 						else
 							$medioPago = "CSF";
 						
-							echo"<td style='text-align:center;'>".$medioPago."</td>";
+						echo"<td style='text-align:center;'>".$medioPago."</td>";
 						
+						echo "<input type='hidden' name='egreso[]' 		id='egreso[]' 		value='".$row[0]."'>";
+						echo "<input type='hidden' name='ordenpago[]'	id='ordenpago[]' 	value='".$row[2]."'>";
+						echo "<input type='hidden' name='tercero[]' 	id='tercero[]' 		value='".$row[11]."'>";
+						echo "<input type='hidden' name='nombre[]' 		id='nombre[]' 		value='".$ntr."'>";
+						echo "<input type='hidden' name='fecha[]' 		id='fecha[]' 		value='".$row[3]."'>";
+						echo "<input type='hidden' name='valor[]' 		id='valor[]' 		value='".$row[7]."'>";
+						echo "<input type='hidden' name='concepto[]' 	id='concepto[]' 	value='".$row[8]."'>";
+						echo "<input type='hidden' name='estado[]' 		id='estado[]' 		value='".$row[13]."'>";
+						echo "<input type='hidden' name='mediopago[]' 	id='mediopago[]' 	value='".$medioPago."'>";
+
 						$con+=1;
 						$aux=$iter;
 						$iter=$iter2;
@@ -310,7 +330,7 @@
 						echo "
 						<table class='inicio'>
 							<tr>
-								<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda $tibusqueda</td>
 							</tr>
 						</table>";
 					}
@@ -434,12 +454,12 @@
 						if($_SESSION["preditar"]==1)
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
+							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
 						}
 						else
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
+							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
 						}
 						$sqlv="SELECT valorpago FROM tesoegresos WHERE id_egreso=$row[0] AND tipo_mov='201' ";
 						$resul=mysql_query($sqlv,$linkbd);
@@ -475,7 +495,7 @@
 						echo "
 						<table class='inicio'>
 							<tr>
-								<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
+								<td class='saludo1' style='text-align:center;width:100%'>Utilice el filtro de busqueda. $tibusqueda</td>
 							</tr>
 						</table>";
 					}
