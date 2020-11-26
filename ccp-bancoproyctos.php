@@ -135,6 +135,13 @@
 								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
+								<td class="tamano01" style="width:3cm">Unidad Ejecutora:</td>
+								<td colspan="3">
+									<input type="text" v-model="unidadejecutora" v-on:dblclick='toggleModalUnidadEje' style="width:100%;height:30px;" v-bind:class="unidadejecutoradobleclick"  autocomplete="off" readonly/>
+									<input type="hidden" v-model="cunidadejecutora"/>
+								</td>
+							</tr>
+							<tr>
 								<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
 								<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo"/></td>
 								<td class="tamano01" style="width:7%">Vigencia:</td>
@@ -148,15 +155,15 @@
 							</tr>
 							<tr>
 								<td class="tamano01">Valor del proyecto:</td>
-								<td><input type="text" v-model="valorproyecto" style="width:100%;height:30px;" readonly/></td>
+								<td><input type="number" v-model="valorproyecto" style="width:100%;height:30px;" readonly/></td>
 								<td class="tamano01">Descripci&oacute;n:</td>
 								<td colspan="3"><input type="text" v-model="descripcion" style="width:100%;height:30px;" ref="descripcion"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Sector:</td>
-								<td colspan="3"><input type="text" v-model="sector" v-on:dblclick='toggleModal' style="width:100%;height:30px;" v-bind:class=" sectordobleclick" autocomplete="off" readonly/><input type="hidden" v-model="csector"/></td>
+								<td colspan="3"><input type="text" v-model="sector" v-on:dblclick='toggleModal' style="width:100%;height:30px;" v-bind:class="sectordobleclick" autocomplete="off" readonly/><input type="hidden" v-model="csector"/></td>
 								<td class="tamano01">Programa:</td>
-								<td colspan="3"><input type="text"  v-model="programa" v-on:dblclick='toggleModal2' style="width:100%;height:30px;" v-bind:class=" programadobleclick" readonly/><input type="hidden" v-model="cprograma"/></td>
+								<td colspan="3"><input type="text"  v-model="programa" v-on:dblclick='toggleModal2' style="width:100%;height:30px;" v-bind:class="programadobleclick" readonly/><input type="hidden" v-model="cprograma"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Subprograma:</td>
@@ -201,6 +208,7 @@
 								<td>
 									<select v-model="clasificador" v-on:change="deplegar();deshacer('2');" style="width:100%">
 										<option disabled selected>Seleccione el Clasificador</option>
+										<option value="0" v-show="(cclasificados.length == 0)  ? true : false">Sin Clasificador</option>
 										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
 									</select>
 								</td>
@@ -268,7 +276,7 @@
 										<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vccuenta[2] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vccuenta[3] }}</td>
-										<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[2])"><img src='imagenes/del.png'></td>
+										<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3])"><img src='imagenes/del.png'></td>
 									</tr>
 								</tbody>
 							</table>
@@ -365,6 +373,46 @@
 											</td>
 										</tr>
 									</table>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModalUnidadEj">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR UNIDAD EJECUTORA</td>
+											<td class="cerrar" style="width:7%" @click="showModalUnidadEj = false">Cerrar</td>
+										</tr>
+										<!-- <tr>
+											<td class="tamano01" style="width:3cm">Unidad Ejecutora:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de unidad ejecutora" v-on:keyup="searchMonitorUnidadEj" v-model="search.keyword" style="width:100%" /></td>
+										</tr> -->
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:20%;">C&oacute;digo</td>
+												<td class='titulos' style="font: 160% sans-serif; width:60%;">Nombre</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora[1] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora[2] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -596,7 +644,7 @@
 										</tr>
 										<tr>
 											<td class="tamano01" style="width:3cm">NOMBRE:</td>
-											<td><input type="text" class="form-control" placeholder="Buscar por nombre de división" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de divisiï¿½n" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
 										</tr>
 									</table>
 									<table>

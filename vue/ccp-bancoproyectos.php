@@ -26,12 +26,13 @@
 		{
 			case 'cabecera':
 				$numid=$_POST['idnum'];
+				$idunidadej=$_POST['idunidadej'];
 				$codigo=$_POST['codigo'];
 				$vigencia=$_POST['vigencia'];
 				$nombre=$_POST['nombre'];
 				$descripcion=$_POST['descripcion'];
 				$valortotal=$_POST['valortotal'];
-				$sql="INSERT INTO ccpproyectospresupuesto (id,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$codigo','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
+				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
 				mysqli_query($linkbd,$sql);
 				break;
 			case 'productos':

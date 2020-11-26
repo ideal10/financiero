@@ -21,6 +21,7 @@ var app = new Vue({
 		showModal9: false,
 		showModal10: false,
 		showModal11: false,
+		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2_3:false,
 		showvisualiza1:false,
@@ -34,6 +35,7 @@ var app = new Vue({
 		searchProduct: {keywordProduct: ''},
 		
 		//MODULO PROYECTO
+		unidadejecutoradobleclick: 'colordobleclik',
 		sectordobleclick:'colordobleclik',
 		programadobleclick:'colordobleclik',
 		indicadordobleclick:'colordobleclik',
@@ -42,6 +44,8 @@ var app = new Vue({
 		nombre:'',
 		valorproyecto:'0',
 		descripcion:'',
+		unidadejecutora: '',
+		cunidadejecutora: '',
 		sector:'',
 		csector:'',
 		programa:'',
@@ -53,6 +57,7 @@ var app = new Vue({
 		indicadorpro:'',
 		cindicadorpro:'',
 		sectores: [],
+		unidadesejecutoras: [],
 		sector_p: '',
 		programas:[],
 		programa_P:'',
@@ -120,6 +125,7 @@ var app = new Vue({
 	function()
 	{
 		this.fetchMembers();
+		this.fetchMembersUnidadEj();
 	},
 	computed:
 	{
@@ -170,6 +176,22 @@ var app = new Vue({
 				}
 			}
 		},
+
+		toggleModalUnidadEje: function(){
+			if(this.selecproductosa.length==0)
+			{
+				this.sectordobleclick='colordobleclik',
+				this.showModalUnidadEj = !this.showModalUnidadEj;
+			}
+			// else 
+			// {
+			// 	this.toggleMensaje();
+			// 	this.colortitulosmensaje='crimson';
+			// 	this.titulomensaje='Mensaje de Error';
+			// 	this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el sector';
+			// }
+		},
+
 		toggleModal: function()
 		{
 			if(this.selecproductosa.length==0)
@@ -333,6 +355,18 @@ var app = new Vue({
 				(response)=>
 				{
 					this.sectores = response.data.codigos;
+				}
+			);
+		},
+		fetchMembersUnidadEj: async function()
+		{
+			await axios.post('vue/ccp-producto.php?action=unidadejecutora')
+			.then(
+				(response)=>
+				{
+					this.unidadesejecutoras = response.data.unidadesejecutoras;
+					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][1]
+					this.cunidadejecutora = app.unidadesejecutoras[0][0]
 				}
 			);
 		},
@@ -580,6 +614,13 @@ var app = new Vue({
 			}
 			return form_data;
 		},
+		cargaunidadejecutora: function(cod,nom)
+		{
+			this.cunidadejecutora=cod;
+			this.unidadejecutora=cod+' - '+nom;
+			this.showModalUnidadEj = false;
+			this.deshacer('8');
+		},
 		cargasector: function(cod,nom)
 		{
 			this.csector=cod;
@@ -702,6 +743,7 @@ var app = new Vue({
 				this.selecproductosb.push(varauxib);
 				this.cindicadorpro=this.indicadorpro=this.cproducto=this.producto='';
 				this.sectordobleclick='';
+				this.programadobleclick= '';
 			}
 			else
 			{
@@ -715,7 +757,7 @@ var app = new Vue({
 		{
 			this.selecproductosa.splice(index, 1);
 			this.selecproductosb.splice(index, 1);
-			if(this.selecproductosa.length==0){this.sectordobleclick='colordobleclik';}
+			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
 		},
 		agregarcuenta: function()
 		{
@@ -748,7 +790,9 @@ var app = new Vue({
 		},
 		eliminacuentas: function(index,valor)
 		{
+			console.log( this.valorproyecto + "-" + valor)
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
+			this.valorproyecto = Number(this.valorproyecto)
 			this.selectcuetasa.splice(index, 1);
 			this.selectcuetasb.splice(index, 1);
 		},
@@ -831,8 +875,8 @@ var app = new Vue({
 		guardarglobal: async function()
 		{
 			this.validarguardar();
-			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
-			{
+			// if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
+			// {
 				await this.conocerid();
 				var idnum= this.idproyecto;
 				this.guardarcabecera(idnum);
@@ -844,7 +888,7 @@ var app = new Vue({
 				this.colortitulosmensaje='darkgreen';
 				this.titulomensaje='Almacenado en el Sitema';
 				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
-			}
+			// }
 		},
 		conocerid: async function()
 		{
@@ -856,8 +900,10 @@ var app = new Vue({
 		},
 		guardarcabecera: function(idnum)
 		{
+			console.log(app.cunidadejecutora)
 			var formData = new FormData();
 			formData.append("idnum",idnum);
+			formData.append("idunidadej", app.cunidadejecutora);
 			formData.append("codigo", app.codigo);
 			formData.append("vigencia", app.vigencia);
 			formData.append("nombre", app.nombre);

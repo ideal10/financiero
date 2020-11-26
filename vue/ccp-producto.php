@@ -33,6 +33,19 @@ if($action=='show'){
 	$out['codigos'] = $codigos;
 }
 
+if($action=='unidadejecutora'){ 
+    $sql="SELECT * FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
+    $res=mysqli_query($linkbd,$sql);
+    $unidadesejecutoras = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($unidadesejecutoras, $row);
+    }
+
+	$out['unidadesejecutoras'] = $unidadesejecutoras;
+}
+
 if($action=='searchSector'){
 	$keyword=$_POST['keyword'];
 	$sql="SELECT codigo, nombre, aplicacion FROM ccpetsectores WHERE nombre like '%$keyword%' AND version=(SELECT MAX(version) FROM ccpetsectores )";
