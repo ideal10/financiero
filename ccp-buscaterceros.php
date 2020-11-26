@@ -29,12 +29,12 @@
 				if((limreg==0)||(limreg==""))
 					limreg=10;
 				numpag++;
-				location.href="presu-editaterceros.php?idter="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="ccp-editaterceros.php?idter="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 		<script>
 		function crearexcel(){
-			document.form2.action="presu-buscaterceros-excel.php";
+			document.form2.action="ccp-buscaterceros-excel.php";
 			document.form2.target="_BLANK";
 			document.form2.submit();
 			document.form2.action="";
@@ -89,7 +89,7 @@
 				}
 			}
 		?>
- 		<form name="form2" method="post" action="presu-buscaterceros.php">
+ 		<form name="form2" method="post" action="ccp-buscaterceros.php">
 			<table  class="inicio" align="center" >
                 <tr >
                     <td class="titulos" colspan="4">:: Buscar Tercero</td>

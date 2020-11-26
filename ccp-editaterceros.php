@@ -19,7 +19,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: Spid - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -153,7 +153,7 @@
 			<tr>
             	<?php 
 					if($_SESSION["prcrear"]==1)
-					{$botonnuevo="<a onClick=\"location.href='presu-terceros.php'\" class='mgbt'><img src='imagenes/add.png' title='Nuevo' /></a>";}
+					{$botonnuevo="<a onClick=\"location.href='ccp-terceros.php'\" class='mgbt'><img src='imagenes/add.png' title='Nuevo' /></a>";}
 					else
 					{$botonnuevo="<a class='mgbt1'><img src='imagenes/add2.png' /></a>";}
 				?>
@@ -439,7 +439,7 @@
 				if($_POST[oculto]=='2')
 				{
 					$sqlr="UPDATE terceros SET nombre1='$_POST[nombre1]',nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]',razonsocial='$_POST[razonsocial]',direccion='$_POST[direccion]',telefono='$_POST[telefono]', celular='$_POST[celular]',email='$_POST[email]',web='$_POST[web]',tipodoc=$_POST[tipodoc],cedulanit='$_POST[documento]', codver='$_POST[codver]',depto='$_POST[dpto]',mnpio='$_POST[mnpio]',persona=$_POST[persona],regimen=$_POST[regimen],  contribuyente='$_POST[contribuyente]',proveedor='$_POST[proveedor]',empleado='$_POST[empleado]',estado='$_POST[estado]' WHERE id_tercero=$_POST[idtercero]";
-  					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";}
+  					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";}
   					else{echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito');</script>";}
 				}
 			?>

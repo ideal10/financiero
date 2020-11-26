@@ -103,7 +103,7 @@
 			<tr>
             	<?php 
 					if($_SESSION["prcrear"]==1)
-					{$botonnuevo="<a onClick=\"location.href='ccpet-uniejecutora.php'\" class='mgbt'><img src='imagenes/add.png' title='Nuevo' /></a>";}
+					{$botonnuevo="<a onClick=\"location.href='ccp-uniejecutora.php'\" class='mgbt'><img src='imagenes/add.png' title='Nuevo' /></a>";}
 					else
 					{$botonnuevo="<a class='mgbt1'><img src='imagenes/add2.png' /></a>";}
 				?>

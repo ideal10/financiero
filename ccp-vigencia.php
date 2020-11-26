@@ -60,11 +60,11 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-    		<tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
-   			<tr><?php menu_desplegable("presu");?></tr>
+    		<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+   			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-					<a href="presu-vigencia.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a href="ccp-vigencia.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 					<a href="ccp-buscavigencia.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>

@@ -64,7 +64,7 @@
 				}
 				else {despliegamodalm('visible','2','Falta informacion para Crear el Tercero');}
  			}
-			function validar(formulario){document.form2.action="presu-terceros.php";document.form2.submit();}
+			function validar(formulario){document.form2.action="ccp-terceros.php";document.form2.submit();}
 			function buscater(e){if (document.form2.documento.value!=""){document.form2.bt.value='1';document.form2.submit();}}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -326,7 +326,7 @@
   					if (!mysql_query($sqlr,$linkbd))
 					{
 						$e =mysql_error(mysql_query($sqlr,$linkbd));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
   					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
 					$sqlr="insert terceros_cuentasban (cedulanit,cuentaban) value('".$_POST[documento]."','".$_POST[cuentaban]."')";
