@@ -11,13 +11,13 @@ if(isset($_GET['action'])){
 }
 
 if($action == 'show'){
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
+    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo NOT LIKE '%2.3%'";
     $res=mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();
     while($row=mysqli_fetch_row($res))
     {
-        $sql_cuenta = "SELECT valor_total FROM ccpetinicialgastos WHERE cuenta = '$row[0]'";
+        $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta = '$row[0]'";
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
         $row_cuneta = mysqli_fetch_row($res_cuenta);
         $valorPorCuenta[$row[0]] = $row_cuneta[0];
@@ -43,7 +43,7 @@ if($action == 'search'){
 
 if($action == 'buscarClasificadores'){
     $cuenta = $_GET['cuentaIngreso'];
-    $sql = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
+    $sql = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta'";
     $res = mysqli_query($linkbd, $sql);
     $clasificadores = array();
 
@@ -76,17 +76,17 @@ if($action=='bienesTransportables'){
 
 if($action=='guardarBienes'){ 
 
-    var_dump($_POST);
+    //var_dump($_POST);
     
     
-    $sql = "DELETE FROM ccpetinicialgastos WHERE cuenta = '".$_POST['cuentaPresupuestal']."'";
+    $sql = "DELETE FROM ccpetinicialgastos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."'";
     mysqli_query($linkbd, $sql);
 
-    $sql = "DELETE FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST['cuentaPresupuestal']."'";
+    $sql = "DELETE FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."'";
     mysqli_query($linkbd, $sql);
 
     if($_POST['valorTotal'] > 0){
-        $sql="INSERT INTO  ccpetinicialgastos (cuenta, valor_total) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."')";
+        $sql="INSERT INTO  ccpetinicialgastos (cuenta, valor_total, unidad) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."', '".$_POST['unidadEjecutora']."')";
         if(mysqli_query($linkbd, $sql)){
             //var_dump($_POST['cuentasCuin']);
             for($x = 0; $x < count($_POST['cuentasSubclase']); $x++){
@@ -96,7 +96,7 @@ if($action=='guardarBienes'){
                 
                 //echo $x;
                 //echo $_POST['cuentasCuin'][$x];
-                $sql = "INSERT INTO  ccpetinicialingresosbienestransportables (cuenta, subclase, valor) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[5]."')";
+                $sql = "INSERT INTO  ccpetinicialingresosbienestransportables (cuenta, subclase, valor, unidad) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[1]."', '".$_POST['unidadEjecutora']."')";
 
                 if(mysqli_query($linkbd,$sql))
                 {
@@ -112,46 +112,100 @@ if($action=='guardarBienes'){
         $out['insertaBien'] = true; 
     }
     
+}
 
-    /*$sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin) LIMIT 0, 1000";
-    $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+if($action=='guardarServicios'){ 
 
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($codigos, $row);
+    //var_dump($_POST);
+    $sql = "DELETE FROM ccpetinicialgastos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."'";
+    mysqli_query($linkbd, $sql);
+
+    $sql = "DELETE FROM ccpetinicialservicios WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."'";
+    mysqli_query($linkbd, $sql);
+
+    if($_POST['valorTotalServicios'] > 0){
+        $sql="INSERT INTO  ccpetinicialgastos (cuenta, valor_total, unidad) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotalServicios']."', '".$_POST['unidadEjecutora']."')";
+        if(mysqli_query($linkbd, $sql)){
+            //var_dump($_POST['cuentasCuin']);
+            for($x = 0; $x < count($_POST['cuentasSubclaseServicios']); $x++){
+
+                $cuentas_separadas = explode(",", $_POST['cuentasSubclaseServicios'][$x]);
+                //var_dump($cuentas_separadas);
+                
+                //echo $x;
+                //echo $_POST['cuentasCuin'][$x];
+                $sql = "INSERT INTO  ccpetinicialservicios (cuenta, subclase, valor, unidad) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[1]."', '".$_POST['unidadEjecutora']."')";
+
+                if(mysqli_query($linkbd,$sql))
+                {
+                    $out['insertaBien'] = true; 
+                }
+                else
+                {
+                    $out['insertaBien'] = false; 
+                }
+            }
+        }
+    }else{
+        $out['insertaBien'] = true; 
     }
-
-    $out['codigos'] = $codigos;
-    $out['codigos_count'] = $row_count[0];*/
     
 }
 
 if($action == "searchCuentaAgr"){
     $cuentaAgr = $_GET['cuentaAgr'];
-    $sql = "SELECT cuin, valor FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr'";
-    $res = mysqli_query($linkbd,$sql);
+    $unidadEjecutora = $_GET['unidadEjecutora'];
+    $sql = "SELECT subclase, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'";
+    $res = mysqli_query($linkbd, $sql);//echo $sql;
     $codigos = array();
     $codigosEliminar = array();
     $valorTotal = 0;
 
     while($row = mysqli_fetch_row($res))
     {
-        $sql_cuin = "SELECT * FROM ccpet_cuin WHERE codigo_cuin = '$row[0]'";
-        $res_cuin = mysqli_query($linkbd, $sql_cuin);
-        $row_cuin = mysqli_fetch_row($res_cuin);
+        $sql_bienes = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE grupo = '$row[0]'";
+        $res_bienes = mysqli_query($linkbd, $sql_bienes);
+        $row_bienes = mysqli_fetch_row($res_bienes);
 
-        array_push($codigosEliminar, $row_cuin);
+        //array_push($codigosEliminar, $row_bienes);
 
-        array_push($row_cuin, $row[1]);
+        array_push($row_bienes, $row[1]);
 
-        array_push($codigos, $row_cuin);
+        array_push($codigos, $row_bienes);
 
         $valorTotal += $row[1];
     }
     $out['codigos'] = $codigos;
-    $out['codigosEliminar'] = $codigosEliminar;
+    //$out['codigosEliminar'] = $codigosEliminar;
     $out['valorTotal'] = $valorTotal;
+}
+
+if($action == "searchCuentaServiciosAgr"){
+    $cuentaAgr = $_GET['cuentaAgr'];
+    $unidadEjecutora = $_GET['unidadEjecutora'];
+    $sql = "SELECT subclase, valor FROM ccpetinicialservicios WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'";
+    $res = mysqli_query($linkbd, $sql);
+    $codigos = array();
+    $codigosEliminar = array();
+    $valorTotalServicios = 0;
+
+    while($row = mysqli_fetch_row($res))
+    {
+        $sql_bienes = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE grupo = '$row[0]'";
+        $res_bienes = mysqli_query($linkbd, $sql_bienes);
+        $row_bienes = mysqli_fetch_row($res_bienes);
+
+        //array_push($codigosEliminar, $row_bienes);
+
+        array_push($row_bienes, $row[1]);
+
+        array_push($codigos, $row_bienes);
+
+        $valorTotalServicios += $row[1];
+    }
+    $out['codigos'] = $codigos;
+    //$out['codigosEliminar'] = $codigosEliminar;
+    $out['valorTotalServicios'] = $valorTotalServicios;
 }
 
 header("Content-type: application/json");
