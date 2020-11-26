@@ -262,78 +262,91 @@
 					$iter2='zebra2';
 					$filas=1;
 
-					while ($row =mysql_fetch_row($resp)) 
-					{
-						$ntr=buscatercero($row[11]);
-						if($gidcta!="")
-						{
-							if($gidcta==$row[0]){$estilo='background-color:#FF9';}
-							else{$estilo="";}
-						}
-						else{$estilo="";}	
-						$idcta="'".$row[0]."'";
-						$numfil="'".$filas."'";
-						$filtro1="'".$_POST[numero]."'";
-						$filtro2="'".$_POST[nombre]."'";
-						if($_SESSION["preditar"]==1)
-						{
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
-						}
-						else
-						{
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
-						}
-						echo"
-							<td >$row[0]</td>
-							<td >$row[2]</td>
-							<td >$ntr</td>
-							<td >$row[3]</td>
-							<td >".number_format($row[7],2)."</td>
-							<td >".strtoupper($row[8])."</td>";
-						switch ($row[13]) 
-						{
-							case "S":	echo "<td ><center><img src='imagenes/confirm.png'></center></td>";break;
-							case "P":	echo "<td ><center><img src='imagenes/dinero3.png'></center></td>";break;
-							case "N":	echo "<td ><center><img src='imagenes/del3.png'></center></td>";break;
-							case "R":	echo "<td ><center><img src='imagenes/reversado.png' style='width:18px'></center></td>";break;
-						}
-						$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
-						$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
-						$rowMedioPago = mysql_fetch_row($respMedioPago);
-						if($rowMedioPago[0]==2)
-							$medioPago = "SSF";
-						else
-							$medioPago = "CSF";
-						
-						echo"<td style='text-align:center;'>".$medioPago."</td>";
-						
-						echo "<input type='hidden' name='egreso[]' 		id='egreso[]' 		value='".$row[0]."'>";
-						echo "<input type='hidden' name='ordenpago[]'	id='ordenpago[]' 	value='".$row[2]."'>";
-						echo "<input type='hidden' name='tercero[]' 	id='tercero[]' 		value='".$row[11]."'>";
-						echo "<input type='hidden' name='nombre[]' 		id='nombre[]' 		value='".$ntr."'>";
-						echo "<input type='hidden' name='fecha[]' 		id='fecha[]' 		value='".$row[3]."'>";
-						echo "<input type='hidden' name='valor[]' 		id='valor[]' 		value='".$row[7]."'>";
-						echo "<input type='hidden' name='concepto[]' 	id='concepto[]' 	value='".$row[8]."'>";
-						echo "<input type='hidden' name='estado[]' 		id='estado[]' 		value='".$row[13]."'>";
-						echo "<input type='hidden' name='mediopago[]' 	id='mediopago[]' 	value='".$medioPago."'>";
-
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$filas++;
-					}
-					if ($_POST[numtop]==0)
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '')
 					{
 						echo "
 						<table class='inicio'>
 							<tr>
-								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda $tibusqueda</td>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
 							</tr>
 						</table>";
 					}
+					elseif(@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+							</tr>
+						</table>";
+					}
+					else
+					{
+						while ($row =mysql_fetch_row($resp)) 
+						{
+							$ntr=buscatercero($row[11]);
+							if($gidcta!="")
+							{
+								if($gidcta==$row[0]){$estilo='background-color:#FF9';}
+								else{$estilo="";}
+							}
+							else{$estilo="";}	
+							$idcta="'".$row[0]."'";
+							$numfil="'".$filas."'";
+							$filtro1="'".$_POST[numero]."'";
+							$filtro2="'".$_POST[nombre]."'";
+							if($_SESSION["preditar"]==1)
+							{
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
+							}
+							else
+							{
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
+							}
+							echo"
+								<td >$row[0]</td>
+								<td >$row[2]</td>
+								<td >$ntr</td>
+								<td >$row[3]</td>
+								<td >".number_format($row[7],2)."</td>
+								<td >".strtoupper($row[8])."</td>";
+							switch ($row[13]) 
+							{
+								case "S":	echo "<td ><center><img src='imagenes/confirm.png'></center></td>";break;
+								case "P":	echo "<td ><center><img src='imagenes/dinero3.png'></center></td>";break;
+								case "N":	echo "<td ><center><img src='imagenes/del3.png'></center></td>";break;
+								case "R":	echo "<td ><center><img src='imagenes/reversado.png' style='width:18px'></center></td>";break;
+							}
+							$sqlrMedioPago = "SELECT medio_pago FROM tesoordenpago WHERE id_orden=$row[2]";
+							$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
+							$rowMedioPago = mysql_fetch_row($respMedioPago);
+							if($rowMedioPago[0]==2)
+								$medioPago = "SSF";
+							else
+								$medioPago = "CSF";
+							
+							echo"<td style='text-align:center;'>".$medioPago."</td>";
+							
+							echo "<input type='hidden' name='egreso[]' 		id='egreso[]' 		value='".$row[0]."'>";
+							echo "<input type='hidden' name='ordenpago[]'	id='ordenpago[]' 	value='".$row[2]."'>";
+							echo "<input type='hidden' name='tercero[]' 	id='tercero[]' 		value='".$row[11]."'>";
+							echo "<input type='hidden' name='nombre[]' 		id='nombre[]' 		value='".$ntr."'>";
+							echo "<input type='hidden' name='fecha[]' 		id='fecha[]' 		value='".$row[3]."'>";
+							echo "<input type='hidden' name='valor[]' 		id='valor[]' 		value='".$row[7]."'>";
+							echo "<input type='hidden' name='concepto[]' 	id='concepto[]' 	value='".$row[8]."'>";
+							echo "<input type='hidden' name='estado[]' 		id='estado[]' 		value='".$row[13]."'>";
+							echo "<input type='hidden' name='mediopago[]' 	id='mediopago[]' 	value='".$medioPago."'>";
+
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$filas++;
+						}
+					}
+
                     echo"
 						</table>
 						<table class='inicio'>

@@ -232,57 +232,79 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
-					while (@$row =mysqli_fetch_row(@$resp))
+
+					if($_POST['fechaini'] == '' && $_POST['fechafin'] == '')
 					{
-						if($gidcta!="")
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+							</tr>
+						</table>";
+					}
+					elseif(@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+							</tr>
+						</table>";
+					}
+					else
+					{
+						while (@$row = mysqli_fetch_row(@$resp))
 						{
-							if($gidcta==$row[0]){$estilo='background-color:#FF9';}
-								else {$estilo="";}
+							if($gidcta!="")
+							{
+								if($gidcta==$row[0]){$estilo='background-color:#FF9';}
+									else {$estilo="";}
+							}
+							else{$estilo="";}	
+							$idcta="'".$row[0]."'";
+							$numfil="'".$filas."'";
+							$filtro="'".@$_POST['nombre']."'";
+							$nombreTercero = buscatercero($row[4]);
+						
+							echo"
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+								<td>$row[0]</td>
+								<td>$row[6]</td>
+								<td>$row[2]</td>
+								<td>$row[4]</td>";
+							if ($row[7]=='S'){echo "<td><center><img src='imagenes/confirm.png'></center></td>";}
+							if ($row[7]=='N'){echo "<td><center><img src='imagenes/cross.png'></center></td>";}
+							if ($row[7]=='P'){echo "<td ><center><img src='imagenes/dinero3.png'></center></td>";}
+							if ($row[7]=='S'){echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";}
+							if ($row[7]=='N' || $row[7]=='P'){echo "<td ></td>";}
+							if ($row[7]=="P")
+							{
+								
+								$estado='Pago';
+							}
+							else
+							{
+								
+								$estado='Anulado';
+							}
+							echo"<td style='text-align:center;'>
+									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
+										<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
+									</a>
+								</td>
+								<input type='hidden' name='codigo[]' value='$row[0]'>
+								<input type='hidden' name='nom[]' value='$row[6]'>
+								<input type='hidden' name='fecha[]' value='$row[2]'>
+								<input type='hidden' name='nombreterce[]' value='$nombreTercero'>
+								<input type='hidden' name='contri[]' value='$row[4]'>
+								<input type='hidden' name='est[]' value='$estado'>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$filas++;
 						}
-						else{$estilo="";}	
-						$idcta="'".$row[0]."'";
-						$numfil="'".$filas."'";
-						$filtro="'".@$_POST['nombre']."'";
-						$nombreTercero = buscatercero($row[4]);
-					
-						echo"
-						<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-							<td>$row[0]</td>
-							<td>$row[6]</td>
-							<td>$row[2]</td>
-							<td>$row[4]</td>";
-						if ($row[7]=='S'){echo "<td><center><img src='imagenes/confirm.png'></center></td>";}
-						if ($row[7]=='N'){echo "<td><center><img src='imagenes/cross.png'></center></td>";}
-						if ($row[7]=='P'){echo "<td ><center><img src='imagenes/dinero3.png'></center></td>";}
-						if ($row[7]=='S'){echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";}
-						if ($row[7]=='N' || $row[7]=='P'){echo "<td ></td>";}
-						if ($row[7]=="P")
-						{
-							
-							$estado='Pago';
-						}
-						else
-						{
-							
-							$estado='Anulado';
-						}
-						echo"<td style='text-align:center;'>
-								<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-									<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-								</a>
-							</td>
-							<input type='hidden' name='codigo[]' value='$row[0]'>
-							<input type='hidden' name='nom[]' value='$row[6]'>
-							<input type='hidden' name='fecha[]' value='$row[2]'>
-							<input type='hidden' name='nombreterce[]' value='$nombreTercero'>
-							<input type='hidden' name='contri[]' value='$row[4]'>
-							<input type='hidden' name='est[]' value='$estado'>
-						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$filas++;
 					}
 					
 					echo "<script>document.getElementById('divcarga').style.display='none';</script>";
