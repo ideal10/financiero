@@ -93,6 +93,21 @@ if($action=='searchProduct'){
 	$out['productos'] = $productos;
 }
 
+if($action=='searchCuentaPresupuestal'){
+
+    $padre='2.3';
+    $keyword = $_POST['keywordCuentaPresupuestal'];
+	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE codigo LIKE '$padre%' AND nombre LIKE '%$keyword%' ORDER BY id";
+	$res=mysqli_query($linkbd,$sql);
+	$cuentaspresu = array();
+	while($row=mysqli_fetch_row($res))
+	{
+		array_push($cuentaspresu, $row);
+	}
+	$out['cuentaspresu'] = $cuentaspresu;
+
+}
+
 if($sector != "")
 {
     $sqlr = "SELECT codigo, nombre, codigo_subprograma, nombre_subprograma, aplicacion FROM ccpetprogramas WHERE LEFT(codigo,2) = '$sector'";

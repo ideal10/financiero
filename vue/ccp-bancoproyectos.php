@@ -59,6 +59,18 @@
 					unset($cuentas);
 				}
 				break;
+			case 'ccuentassinclasificador':
+				$numid=$_POST['idnum'];
+				$codigo=$_POST['infcuentassinclasificador'];
+				for($x=0;$x < count($codigo);$x++)
+				{
+					$cuentas = explode(",", $codigo[$x]);
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_sinclasificador','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_sinclasificador (id,codproyecto,rubro,valor,estado) VALUES ('$idcuenta','$numid','$cuentas[0]','$cuentas[1]','S')";
+					mysqli_query($linkbd,$sql);
+					unset($cuentas);
+				}
+				break;
 			case 'cuentasb':
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentasb'];

@@ -206,10 +206,11 @@
 								<td style="width:35%"><input type="text" v-model="nrubro" v-on:dblclick='toggleModal4' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codrubro"/></td>
 								<td class='tamano01' style="width:3cm;">Clasificador:</td>
 								<td>
-									<select v-model="clasificador" v-on:change="deplegar();deshacer('2');" style="width:100%">
-										<option disabled selected>Seleccione el Clasificador</option>
-										<option value="0" v-show="(cclasificados.length == 0)  ? true : false">Sin Clasificador</option>
+									<select v-show="(cclasificados.length > 0)  ? true : false" v-model="clasificador" v-on:change="deplegar();deshacer('2');" style="width:100%">
 										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
+									</select>
+									<select v-show="(cclasificados.length == 0)  ? true : false" style="width:100%" >
+										<option value="0" selected>Sin Clasificador</option>
 									</select>
 								</td>
 							</tr>
@@ -242,6 +243,25 @@
 										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[3] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[4] }}</td>
 										<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4])"><img src='imagenes/del.png'></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<table class="inicio ancho" v-show="showopcion2">
+							<tr>
+								<td class='tamano01' style="width:3cm;">Valor:</td>
+								<td width="26.2%"><input type="text" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
+							</tr>
+						</table>
+						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza2">
+							<table class='inicio inicio--no-shadow'>
+								<tbody>
+									<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[0] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px" colspan="2">{{ vsinclasificador[1] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[2] }}</td>
+										<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[4])"><img src='imagenes/del.png'></td>
 									</tr>
 								</tbody>
 							</table>
@@ -289,7 +309,7 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
-								<td class="titulos" colspan="3">Ingresar Fuestes del Proyecto</td>
+								<td class="titulos" colspan="3">Ingresar Fuentes del Proyecto</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
@@ -564,7 +584,7 @@
 										</tr>
 										<tr>
 											<td class="tamano01" style="width:3cm">Descripci&oacute;n:</td>
-											<td><input type="text" class="form-control" placeholder="Buscar por descripcion cuenta" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+											<td><input type="text" class="form-control" placeholder="Buscar por descripcion cuenta" v-on:keyup="searchMonitorCuentasPresupuestales" v-model="searchCuentaPresupuestal.keywordCuentaPresupuestal" style="width:100%" /></td>
 										</tr>
 									</table>
 									<table>
