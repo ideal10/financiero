@@ -286,8 +286,8 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 					while ($row =mysql_fetch_row($res)){$_POST[cuentapagar]=$row[1];}
 					$check1="checked";
  		 			$fec=date("d/m/Y");
-					$_POST[fecha]=$fec; 		 		  			 
-		 			$_POST[vigencia]=$vigusu; 		
+					$_POST[fecha]=$fec;
+		 			$_POST[vigencia]=$vigusu;
 	 				$_POST[egreso]=selconsecutivo('tesoegresosnomina','id_egreso');	 
 					$_POST[tempdoc]="";
 					$_POST[contadoc]=0;
@@ -656,6 +656,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 						$row =mysql_fetch_row($resp);
 						$_POST[bop]="";
 						$_POST[rp]=$row[0];
+						
 						/*$sqlr="SELECT codigo FROM hum_prenomina WHERE num_liq='$_POST[orden]' AND estado='S'";
 						$resp = mysql_query($sqlr,$linkbd);
 						$row =mysql_fetch_row($resp);
@@ -1078,7 +1079,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 		 				//CUARTA PARTE parte de los detalles de la orden de pago PENSION EMPRESA
 		 				$sqlr="select *from centrocosto where estado='S'";
 						$rescc=mysql_query($sqlr,$linkbd);
-	 					while ($rowcc =mysql_fetch_row($rescc)) 
+	 					while ($rowcc =mysql_fetch_row($rescc))
 	 	  				{		
 		  					foreach($vafp[$rowcc[0]] as $k => $valrubros)
 		   					{
@@ -1086,10 +1087,10 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 								$dsb="";
 								$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 			 					$ch=esta_en_array($_POST[conciliados], $i);
-								if($ch==1){$chk="checked";}	   
-								$sectortercero=explode("_",$k);	 
+								if($ch==1){$chk="checked";}
+								$sectortercero=explode("_",$k);
 								$sectorx=buscasectorpension($_POST[orden],'PR',$rowcc[0],$sectortercero[0]);
- 		 						$ctapres=buscaparafiscal2($_POST[pension_empleador],$rowcc[0],$sectorx,'2017');  
+ 		 						$ctapres=buscaparafiscal2($_POST[pension_empleador],$rowcc[0],$sectorx,$_POST[vigencia]);
 		 						$ntercero=buscatercero($sectortercero[0]);
 		  						$estadop=buscanominaparafiscal_estado($_POST[orden],'PR',$sectortercero[0],$rowcc[0],$sectortercero[1]);
 		 			 			if($estadop=='P')
@@ -1107,7 +1108,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 								<input type='hidden' name='detalles[]' value='$row2[2]'/>
 								<input type='hidden' name='iddescuento[]' value='$sectortercero[1]'/>
 								<tr class='$iter' id='filas$i'>
-									<td>$i PR</td>
+									<td>$i PR </td>
 		 							<td>$sectortercero[0]</td>
 		 							<td>$ntercero</td>
 		 							<td>$rowcc[0]</td>
