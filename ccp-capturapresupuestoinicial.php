@@ -48,7 +48,7 @@
 							<li onClick="location.href='ccp-fuentes.php'" style="cursor:pointer;">Fuentes</li>
 							<li onClick="location.href='ccp-bienestransportables.php'" style="cursor:pointer;">Clasificador Bienes transportables sec. 0-4</li>
               <li onClick="location.href='ccp-servicios.php'" style="cursor:pointer;">Clasificador Servicios sec. 5-9</li>  -->
-              <li onClick="location.href='#'" style="cursor:pointer;">Gastos de funcionamiento</li> 
+              <li onClick="location.href='ccp-crearpresupuestogastos.php'" style="cursor:pointer;">Gastos de funcionamiento</li> 
               <li onClick="location.href='ccp-bancoproyctos.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li> 
               <li onClick="location.href='ccp-crearpresupuestoingresos.php'" style="cursor:pointer;">Ingresos</li> 
             </ol>
