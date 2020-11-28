@@ -127,7 +127,7 @@
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='#'" class="mgbt"/></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-clasificadores.php'" class="mgbt"/>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-capturapresupuestoinicial.php'" class="mgbt"/>
 				</td>
         	</tr>
 		</table>
@@ -137,10 +137,25 @@
 					<div class="col-12">
 						<div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="display: grid; align-content:center;">
-								<label for="" style="margin-bottom: 0;">Buscar clasificador</label>
+								<label for="" style="margin-bottom: 0; font-weight: bold">Unidad ejecutora: </label>
 							</div>
 							<div class="col-md-3" style="padding: 4px">
-								<input v-on:keyup="searchMonitor" v-model="search.keyword" type="text" class="form-control" style="height: auto; border-radius:2px;" placeholder="Nombre de ingreso">
+                                <select v-model="selected" class="form-control select">
+                                    <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
+                                        {{ unidad[1] }}
+                                    </option>
+                                </select>
+							</div>
+                            <div class="col-md-2" style="display: grid; align-content:center;">
+								<label for="" style="margin-bottom: 0; font-weight: bold">Medio de pago: </label>
+							</div>
+							<div class="col-md-3" style="padding: 4px">
+
+                                <select v-model="selectMedioPago" class="form-control select">
+                                    <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
+                                        {{ option.text }}
+                                    </option>
+                                </select>
 							</div>
 						</div>
 					</div>
@@ -151,9 +166,11 @@
 							<table>
 								<thead>
 									<tr>
-										<td class='titulos' width="30%"  style="padding-left: 10px; font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
-										<td class='titulos' width="40%"  style="font: 160% sans-serif;">Nombre</td>
-										<td class='titulos' width="30%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Tipo</td>
+										<td class='titulos' width="20%"  style="padding-left: 10px; font: 160% sans-serif; border-radius: 5px 0px 0px 0px;">C&oacute;digo</td>
+										<td class='titulos' width="20%"  style="font: 160% sans-serif;">Nombre</td>
+										<td class='titulos' width="20%" style="font: 160% sans-serif; ">Tipo</td>
+										<td class='titulos' width="20%" style="font: 160% sans-serif; "> </td>
+										<td class='titulos' width="20%" style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Valor</td>
 									</tr>
 								</thead>
 							</table>
@@ -174,7 +191,7 @@
 											
 											{{ valorIngresoCuenta[gasto[0]] }}
 
-										<td width="30%" v-else>  </td>
+										<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ valorIngresoCuenta[gasto[0]] }} </td>
 										
 										<?php
 										$aux=$co;
@@ -205,7 +222,7 @@
                                                     <h5 class="modal-title">Clasificador Bienes transportables Sec. 0-4</h5>
                                                 </div>
                                                 <div class="col-2">
-                                                    <button type="button" class="btn btn-secondary" v-on:click="buscarUnidadEjecutora()">Volver</button>
+                                                    <button type="button" class="btn btn-secondary" v-on:click="buscarFuente()">Volver</button>
                                                 </div>  
                                             </div>
 											
@@ -494,7 +511,7 @@
                                                     <h5 class="modal-title">Clasificador Servicios Sec. 5-9</h5>
                                                 </div>
                                                 <div class="col-2">
-                                                    <button type="button" class="btn btn-secondary" v-on:click="buscarUnidadEjecutora()">Volver</button>
+                                                    <button type="button" class="btn btn-secondary" v-on:click="buscarFuente()">Volver</button>
                                                 </div>  
                                             </div>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -768,27 +785,27 @@
 						</div>
 					</transition>
 				</div>
-                <div v-show="showModal_unidad_ejecutora">
+                <div v-show="showModal_fuentes">
 					<transition name="modal">
 						<div class="modal-mask">
 							<div class="modal-wrapper">
 								<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
 									<div class="modal-content"  style = "width: 1200px !important;" scrollable>
 										<div class="modal-header">
-											<h5 class="modal-title">Unidades ejecutoras</h5>
+											<h5 class="modal-title">Fuentes</h5>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-												<span aria-hidden="true" @click="showModal_unidad_ejecutora = false">&times;</span>
+												<span aria-hidden="true" @click="showModal_fuentes = false">&times;</span>
 											</button>
 										</div>
                                         <div class="modal-body">
                                             <div style="margin: 2px 0 0 0;">
                                                 <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-                                                    <div class="col-md-4" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-                                                        <label for="">Unidad ejecutora:</label>
+                                                    <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Fuente:</label>
                                                     </div>
                                                     
                                                     <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la unidad ejecutora" v-on:keyup="searchMonitorUnidad" v-model="searchUnidad.keywordUnidad">
+                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la fuente" v-on:keyup="searchMonitorFuente" v-model="searchFuente.keywordFuente">
                                                     </div>
                                                 </div>
                                                 <table>
@@ -807,9 +824,9 @@
                                                             $co ='zebra1';
                                                             $co2='zebra2';
                                                         ?>
-                                                        <tr v-for="unidad in unidadesejecutoras" v-on:click="seleccionarUnidadEjecutora(unidad)"  v-bind:class="unidad[0] === unidad_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ unidad[0] }}</td>
-                                                            <td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ unidad[1] }}</td>
+                                                        <tr v-for="fuente in fuentes" v-on:click="seleccionarFuente(fuente)"  v-bind:class="fuente[0] === fuente_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[0] }}</td>
+                                                            <td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[3] }}</td>
                                                             
                                                             <?php
                                                             $aux=$co;
@@ -823,7 +840,42 @@
                                         </div>
 										<div class="modal-footer">
 											<button type="button" class="btn btn-primary" v-on:click="continuar">Continuar</button>
-											<button type="button" class="btn btn-secondary" @click="showModal_unidad_ejecutora = false">Cerrar</button>
+											<button type="button" class="btn btn-secondary" @click="showModal_fuentes = false">Cerrar</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+                <div v-show="showModal_Solo_Presupuesto">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" role="document">
+									<div class="modal-content"  style = "width: 700px !important;" scrollable>
+										<div class="modal-header">
+											<h5 class="modal-title">Fuentes</h5>
+											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+												<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
+											</button>
+										</div>
+                                        <div class="modal-body">
+                                            <div class="modal-intermedio-agregar">
+                                                <div class="row" style="margin-left: 15px;">
+                                                    <form class="form-inline">
+                                                        <div class="form-group">
+                                                            <label for="valorSolo">Valor:</label>
+                                                            <input type="number" v-model="valorSolo" class="form-control mx-sm-3">
+                                                            
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+										<div class="modal-footer">
+											<button type="button" class="btn btn-primary" v-on:click="guardarValorSolo">Guardar y Continuar</button>
+											<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
 										</div>
 									</div>
 								</div>
