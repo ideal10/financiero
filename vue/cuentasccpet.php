@@ -34,6 +34,17 @@ if($action=='show')
 	}
 	$out['cuentaspresu'] = $codigos;
 }
+if($action=='buscaclasificadores')
+{
+	$sql="SELECT DISTINCT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '2.3%' ORDER BY clasificadores"; 
+	$res=mysqli_query($linkbd,$sql);
+	$codigos = array();
+	while($row=mysqli_fetch_row($res))
+	{
+		array_push($codigos, $row);
+	}
+	$out['clasificadores'] = $codigos;
+}
 if($action=='searchSector')
 {
 	$keyword=$_POST['keyword'];
@@ -69,7 +80,6 @@ if($action=='buscaclasificador')
 		$out['cuentaclasifi'] = $codigos;
 	}
 }
-
 
 header("Content-type: application/json");
 echo json_encode($out);

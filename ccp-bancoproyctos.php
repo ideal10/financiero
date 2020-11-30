@@ -206,10 +206,10 @@
 								<td style="width:35%"><input type="text" v-model="nrubro" v-on:dblclick='toggleModal4' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codrubro"/></td>
 								<td class='tamano01' style="width:3cm;">Clasificador:</td>
 								<td>
-									<select v-show="(cclasificados.length > 0)  ? true : false" v-model="clasificador" v-on:change="deplegar();deshacer('2');" style="width:100%">
+									<select v-show="(cclasificados.length > 0)  ? true : false" v-model="clasificador" v-on:change="deplegar();deshacer('12');" style="width:100%">
 										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
 									</select>
-									<select v-show="(cclasificados.length == 0)  ? true : false" style="width:100%" >
+									<select v-show="(cclasificados.length == 0)  ? true : false" style="width:100%">
 										<option value="0" selected>Sin Clasificador</option>
 									</select>
 								</td>
@@ -261,7 +261,7 @@
 										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[0] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px" colspan="2">{{ vsinclasificador[1] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[2] }}</td>
-										<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[4])"><img src='imagenes/del.png'></td>
+										<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2])"><img src='imagenes/del.png'></td>
 									</tr>
 								</tbody>
 							</table>
