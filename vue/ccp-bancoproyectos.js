@@ -136,7 +136,7 @@ var app = new Vue({
 	{
 		this.fetchMembers();
 		this.fetchMembersUnidadEj();
-		this.buscarclasificadores();
+		// this.buscarclasificadores();
 	},
 	computed:
 	{
@@ -449,7 +449,9 @@ var app = new Vue({
 			.then(function(response){
 				this.clasificadorescuentas = response.data.clasificadores;
 				for( i = 0; i < this.clasificadorescuentas.length; i++ ){
-					this.validacuin = true;
+					if(this.clasificadorescuentas[i] == '1'){
+						app.validacuin = true;
+					}	
 				}
 			});
 		},
@@ -1192,8 +1194,8 @@ var app = new Vue({
 
 							this.buscarclasificadores();
 						
-							if(!this.validacuin){
-								console.log(this.validacuin)
+							if(app.validacuin == false){
+								console.log("No hay cuin")
 								if(this.selectcuetasa.length > 0 && this.selectcuetase.length > 0){
 
 									this.valida_presupuesto = 'SI';
@@ -1217,8 +1219,9 @@ var app = new Vue({
 									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
 								}	
 							}else{
+								console.log("Si hay cuin")
 								if(this.selectcuetasa.length > 0 && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
-
+									console.log(this.selectcuetasc)
 									this.valida_presupuesto = 'SI';
 	
 									if(this.selectfuentesa.length > 0){

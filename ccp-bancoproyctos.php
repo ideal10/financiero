@@ -229,7 +229,7 @@
 								<td class='tamano01' >Entidad:</td>
 								<td colspan="3"><input type="text" v-model="nomentidad" style="width:100%;height:30px;" readonly/></td>
 								<td class='tamano01' >Valor:</td>
-								<td><input type="text" v-model="valorcuin" style="width:100%;height:30px;"/></td>
+								<td><input type="number" v-model="valorcuin" style="width:100%;height:30px;"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta1()">Agregar</em></td>
 							</tr>
 						</table>
@@ -250,7 +250,7 @@
 						<table class="inicio ancho" v-show="showopcion2">
 							<tr>
 								<td class='tamano01' style="width:3cm;">Valor:</td>
-								<td width="26.2%"><input type="text" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
+								<td width="26.2%"><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
 							</tr>
 						</table>
@@ -284,7 +284,7 @@
 								<td  class='tamano01'>Subclase:</td>
 								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' class="colordobleclik" style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
 								<td class='tamano01' >Valor:</td>
-								<td><input type="text" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro"/></td>
+								<td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
 							</tr>
 						</table>
