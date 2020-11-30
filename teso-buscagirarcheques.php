@@ -271,7 +271,7 @@
 							</tr>
 						</table>";
 					}
-					elseif(@mysqli_num_rows($resp) == 0 || @mysqli_num_rows($resp) == '0')
+					elseif(@mysql_num_rows($resp) == 0 || @mysql_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
