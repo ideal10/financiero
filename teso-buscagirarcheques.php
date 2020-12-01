@@ -262,7 +262,7 @@
 					$iter2='zebra2';
 					$filas=1;
 
-					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre_1'] == '')
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre_1'] == '' && $_POST['numero'] == '')
 					{
 						echo "
 						<table class='inicio'>
