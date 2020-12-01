@@ -262,7 +262,7 @@
 					$iter2='zebra2';
 					$filas=1;
 
-					if($_POST['fecha'] == '' && $_POST['fecha2'] == '')
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre_1'] == '')
 					{
 						echo "
 						<table class='inicio'>
@@ -380,9 +380,9 @@
 					$crit1="";
 					$crit2="";
 					if ($_POST[numero]!=""){$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";}
-					if ($_POST[nombre]!="")
+					if ($_POST[nombre_1]!="")
 					{
-						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre]%' AND terceros.cedulanit = tesoegresos.tercero)";
+						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre_1]%' AND terceros.cedulanit = tesoegresos.tercero)";
 					}
 					$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 and vigencia=$vigusu and tipo_mov='401' $crit1 $crit2";
 					$resp = mysql_query($sqlr,$linkbd);
@@ -463,7 +463,7 @@
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro1="'".$_POST[numero]."'";
-						$filtro2="'".$_POST[nombre]."'";
+						$filtro2="'".$_POST[nombre_1]."'";
 						if($_SESSION["preditar"]==1)
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
