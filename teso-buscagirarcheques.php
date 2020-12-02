@@ -58,15 +58,15 @@
 			if(isset($_GET['filtro1']))
 				$_POST[numero]=$_GET['filtro1'];
 			if(isset($_GET['filtro2']))
-				$_POST[nombre]=$_GET['filtro2'];
+				$_POST[nombre_1]=$_GET['filtro2'];
 			
 			if(isset($_GET[fini]) && isset($_GET[ffin])){
 					if(!empty($_GET[fini]) && !empty($_GET[ffin])){
-						$_POST[fecha]=$_GET[fini];
+						$_POST[fecha_1]=$_GET[fini];
 						$_POST[fecha2]=$_GET[ffin];
 					}
 				}
-				$fech1=split("/",$_POST[fecha]);
+				$fech1=split("/",$_POST[fecha_1]);
 				$fech2=split("/",$_POST[fecha2]);
 				$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
@@ -123,14 +123,14 @@
       			</tr>
       			<tr>
 					<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
-       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha_1"  type="text" value="<?php echo $_POST[fecha_1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
        				<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
        				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
         			<td class="saludo1" style="width:5cm;" >N&deg; Egreso, N&deg; Orden o Concepto:</td>
         			<td style="width:20%;" ><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style="width:98%;" ></td>
          			<td class="saludo1" style="width:2cm;">Beneficiario: </td>
     				<td >
-                    	<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>"  style="width:60%;">&nbsp;&nbsp; 
+                    	<input type="search" name="nombre_1" id="nombre_1" value="<?php echo $_POST[nombre_1];?>"  style="width:60%;">&nbsp;&nbsp; 
                         <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
                     </td>
         		</tr>                       
@@ -176,16 +176,16 @@
 					$crit1="";
 					$crit2="";
 					if ($_POST[numero]!=""){$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";}
-					if ($_POST[nombre]!="")
+					if ($_POST[nombre_1]!="")
 					{
-						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre]%' AND terceros.cedulanit = tesoegresos.tercero)";
+						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre_1]%' AND terceros.cedulanit = tesoegresos.tercero)";
 					}
-					if($_POST[numero]!="" || $_POST[nombre]!="" || $_POST[fecha]!="" || $_POST[fecha2]!="")
+					if($_POST[numero]!="" || $_POST[nombre_1]!="" || $_POST[fecha_1]!="" || $_POST[fecha2]!="")
 					{
 						$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2  and tipo_mov='201'";
-						if(isset($_POST[fecha]) && isset($_POST[fecha2]))
+						if(isset($_POST[fecha_1]) && isset($_POST[fecha2]))
 						{
-							if(!empty($_POST[fecha]) && !empty($_POST[fecha2]))
+							if(!empty($_POST[fecha_1]) && !empty($_POST[fecha2]))
 							{
 								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201'"; 
 							}
@@ -198,9 +198,9 @@
 							$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 						}
 						$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and tipo_mov='201' ORDER BY id_egreso DESC $cond2";
-						if(isset($_POST[fecha]) && isset($_POST[fecha2]))
+						if(isset($_POST[fecha_1]) && isset($_POST[fecha2]))
 						{
-							if(!empty($_POST[fecha]) && !empty($_POST[fecha2]))
+							if(!empty($_POST[fecha_1]) && !empty($_POST[fecha2]))
 							{
 								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201' ORDER BY id_egreso DESC $cond2"; 
 							}
@@ -262,7 +262,7 @@
 					$iter2='zebra2';
 					$filas=1;
 
-					if($_POST['fecha'] == '' && $_POST['fecha2'] == '')
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre_1'] == '' && $_POST['numero'] == '')
 					{
 						echo "
 						<table class='inicio'>
@@ -294,7 +294,7 @@
 							$idcta="'".$row[0]."'";
 							$numfil="'".$filas."'";
 							$filtro1="'".$_POST[numero]."'";
-							$filtro2="'".$_POST[nombre]."'";
+							$filtro2="'".$_POST[nombre_1]."'";
 							if($_SESSION["preditar"]==1)
 							{
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -380,9 +380,9 @@
 					$crit1="";
 					$crit2="";
 					if ($_POST[numero]!=""){$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";}
-					if ($_POST[nombre]!="")
+					if ($_POST[nombre_1]!="")
 					{
-						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre]%' AND terceros.cedulanit = tesoegresos.tercero)";
+						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre_1]%' AND terceros.cedulanit = tesoegresos.tercero)";
 					}
 					$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 and vigencia=$vigusu and tipo_mov='401' $crit1 $crit2";
 					$resp = mysql_query($sqlr,$linkbd);
@@ -463,7 +463,7 @@
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
 						$filtro1="'".$_POST[numero]."'";
-						$filtro2="'".$_POST[nombre]."'";
+						$filtro2="'".$_POST[nombre_1]."'";
 						if($_SESSION["preditar"]==1)
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
