@@ -202,14 +202,28 @@
 								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
+								<td class='tamano01'>Fuente:</td>
+								
+								<td><input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly/><input type="hidden" v-model="cfuentef"/></td>
+								<td class='tamano01'>Medio de Pago:</td>
+								<td>
+									<select v-model="mediopago" style="width:100%">
+										<option disabled value="">Seleccione un medio de pago</option>
+										<option value='CSF'>Con Situaci&oacute;n de Fondos</option>
+										<option value='SSF'>Si Situaci&oacute;n de Fondos</option>
+									</select>
+								</td>
+							</tr>
+							<tr>
 								<td class='tamano01' style="width:3cm;">Rubro:</td>
 								<td style="width:35%"><input type="text" v-model="nrubro" v-on:dblclick='toggleModal4' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codrubro"/></td>
 								<td class='tamano01' style="width:3cm;">Clasificador:</td>
 								<td>
-									<select v-show="(cclasificados.length > 0)  ? true : false" v-model="clasificador" v-on:change="deplegar();deshacer('12');" style="width:100%">
+									<select v-show="(cclasificados.length > 0) ? true : false" v-model="clasificador" v-on:change="deplegar();deshacer('12');" style="width:100%">
+										<option disabled value="">Seleccione un medio de pago</option>
 										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
 									</select>
-									<select v-show="(cclasificados.length == 0)  ? true : false" style="width:100%">
+									<select v-show="(cclasificados.length == 0) ? true : false" style="width:100%">
 										<option value="0" selected>Sin Clasificador</option>
 									</select>
 								</td>
@@ -301,41 +315,6 @@
 								</tbody>
 							</table>
 						</div>
-					</div>
-				</div>
-				<div class="tab">
-					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3; ?> >
-					<label for="tab-3">Fuentes</label>
-					<div class="content" style="overflow:hidden;">
-						<table class="inicio ancho">
-							<tr>
-								<td class="titulos" colspan="3">Ingresar Fuentes del Proyecto</td>
-								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
-							</tr>
-							<tr>
-								<td class='tamano01' style="width:4cm;">Fuente:</td>
-								<td style="width:20%"><input type="text" v-model="cfuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly></td>
-								<td><input type="text" v-model="fuentef" style="width:100%;height:30px;" readonly/></td>
-							</tr>
-							<tr>
-								<td class='tamano01' >Entidad:</td>
-								<td><input type="text" v-model="entidadf" style="width:100%;height:30px;" readonly/></td>
-								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarfuente()">Agregar</em></td>
-							</tr>
-						</table>
-						<div class='subpantalla' style='height:78.5%; width:99.6%; margin-top:0px; overflow-x:hidden'>
-							<table class='inicio inicio--no-shadow'>
-								<tbody>
-									<tr v-for="(vfuente, index) in selectfuentesa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
-										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vfuente[0] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:%;">{{ vfuente[1] }}</td>
-										<td style="font: 120% sans-serif; padding-left:20px;">{{ vfuente[2] }}</td>
-										<td style="width:5%;" v-on:click="eliminafuentes(index)"><img src='imagenes/del.png'></td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-
 					</div>
 				</div>
 				<div class="tab">
@@ -835,7 +814,7 @@
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<tr v-for="(result,index) in results" v-on:click="cargafuente(result[2],result[1],result[3])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<tr v-for="(result,index) in results" v-on:click="cargafuente(result[2],result[3])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td width="10%" style="font: 160% sans-serif;">{{ result[2] }}</td>
 													<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
 													<td width="60%" style="font: 160% sans-serif;">{{ result[3] }}</td>
@@ -913,6 +892,6 @@
 		</div>
 		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
-		<script src="vue/ccp-bancoproyectos.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="vue/presupuesto_ccp/ccp-bancoproyectos.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
