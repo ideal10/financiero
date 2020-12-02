@@ -1,0 +1,1295 @@
+var app = new Vue({ 
+	el: '#myapp',
+	data:
+	{
+		idproyecto:'',
+		valida_proyecto:'NO',
+		valida_presupuesto:'NO',
+		valida_fuentes:'NO',
+		preguntasn:'',
+		//INICIO MODALES
+		showMensaje: false,
+		showMensajeSN: false,
+		showModal: false,
+		showModal2: false,
+		showModal3: false,
+		showModal4: false,
+		showModal5: false,
+		showModal6: false,
+		showModal7: false,
+		showModal8: false,
+		showModal9: false,
+		showModal10: false,
+		showModal11: false,
+		showModalUnidadEj: false,
+		showopcion1:false,
+		showopcion2:false,
+		showopcion2_3:false,
+		showvisualiza1:false,
+		showvisualiza2:false,
+		showvisualiza2_3:false,
+		titulomensaje:'',
+		contenidomensaje:'',
+		colortitulosmensaje:'',
+		//BUSCADORES
+		search: {keyword: ''},
+		searchProgram: {keywordProgram: ''},
+		searchProduct: {keywordProduct: ''},
+		searchCuentaPresupuestal: {keywordCuentaPresupuestal: ''},
+		
+		//MODULO PROYECTO
+		unidadejecutoradobleclick: 'colordobleclik',
+		sectordobleclick:'colordobleclik',
+		programadobleclick:'colordobleclik',
+		indicadordobleclick:'colordobleclik',
+		codigo:'',
+		vigencia: new Date().getFullYear(),
+		nombre:'',
+		valorproyecto:'0',
+		descripcion:'',
+		unidadejecutora: '',
+		cunidadejecutora: '',
+		sector:'',
+		csector:'',
+		programa:'',
+		cprograma:'',
+		subprograma:'',
+		csubprograma:'',
+		producto:'',
+		cproducto:'',
+		indicadorpro:'',
+		cindicadorpro:'',
+		sectores: [],
+		unidadesejecutoras: [],
+		sector_p: '',
+		programas:[],
+		programa_P:'',
+		productos:[],
+		programas_subprogramas: [],
+		sombra: '',
+		selecproductosa:[],
+		selecproductosb:[],
+		vcproducto:'',
+		//MODULO PRESUPUESTO
+		mediopago:'',
+		codrubro:'',
+		nrubro:'',
+		nombre_r: '',
+		valorrubro:'',
+		cuentapre:'',
+		cuentaspres:[],
+		cpadre_p:'',
+		selectcuetasa:[],
+		selectcuetasb:[],
+		selectcuetasc:[],
+		selectcuetasd:[],
+		selectcuetase:[],
+		selectcuetasf:[],
+		vccuenta:'',
+		secciones:[],
+		seccion:'',
+		seccion_p:'',
+		cseccion:'',
+		clasificador:'',
+		cclasifica:'',
+		cclasificados:[],
+		clasificadorescuentas: [],
+		cdivision:'',
+		division:'',
+		division_p:'',
+		divisiones:[],
+		grupo:'',
+		cgrupo:'',
+		grupo_p:'',
+		grupos:[],
+		clase:'',
+		cclase:'',
+		clase_p:'',
+		clases:[],
+		subclase:'',
+		csubclase:'',
+		subclase_p:'',
+		subClases:[],
+		identidad:'',
+		nitentidad:'',
+		nomentidad:'',
+		validacuin: false,
+		validaclaservi: false,
+		validaclabienes: false,
+		codigocuin:'',
+		codigoscuin:[],
+		clacuin:'',
+		vcodigocuin:'',
+		valorcuin:'',
+		valorsinclasifi: '',
+		deshabilitar_seccion: false,
+		
+		//MODULO FUENTES PROYECTO
+		cfuentef:'',
+		fuentef:'',
+		results:[],
+		vfuente:'',
+		opcionmensaje:''
+	},
+	mounted: 
+	function()
+	{
+		this.fetchMembers();
+		this.fetchMembersUnidadEj();
+	},
+	computed:
+	{
+		years()
+		{
+			const year = new Date().getFullYear() + 50
+			return Array.from({length: year - 1980}, (value, index) => 1951 + index)
+		}
+	},
+	methods:
+	{
+		validaValor: function(valor)
+		{
+			var regural = '^[0-9]+([,][0-9]+)?$';
+			var OK = regural.exec(valor);
+			if (!OK) {
+			  console.error(phoneInput.value + ' isn\'t a phone number with area code!'); 
+			} else {
+			  console.log('Gracias, tu número de teléfono es ' + OK[0]);}
+		},
+		toggleMensajeSN:function(preg,resp)
+		{
+			this.showMensajeSN = !this.showMensajeSN;
+			if(this.showMensajeSN==false)
+			{
+				switch (preg)
+				{
+					case '1': 
+						if(resp=='S'){this.guardarglobal();}
+						break;
+				}
+			}
+		},
+		toggleMensaje: function()
+		{
+			this.showMensaje = !this.showMensaje;
+			if(this.opcionmensaje!='' && this.showMensaje== false)
+			{
+				switch (this.opcionmensaje)
+				{
+					case '1': 
+						this.opcionmensaje='';
+						this.$refs.codigo.focus();
+						break;
+					case'2':
+						this.opcionmensaje='';
+						this.$refs.nombre.focus();
+						break;
+					case'3':
+						this.opcionmensaje='';
+						this.$refs.descripcion.focus();
+						break;
+					case '4':
+						this.opcionmensaje='';
+						this.$refs.valorrubro.focus();
+						break;
+					case '5':
+						this.opcionmensaje='';
+						this.$refs.fuentef.focus();
+						break;
+				}
+			}
+		},
+		toggleModalUnidadEje: function()
+		{
+			if(this.selecproductosa.length==0)
+			{
+				this.sectordobleclick='colordobleclik',
+				this.showModalUnidadEj = !this.showModalUnidadEj;
+			}
+		},
+		toggleModal: function()
+		{
+			if(this.selecproductosa.length==0)
+			{
+				this.sectordobleclick='colordobleclik',
+				this.showModal = !this.showModal;
+			}
+			else 
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el sector';
+			}
+		},
+		toggleModal2: function()
+		{
+			if(this.selecproductosa.length==0)
+			{
+				this.programadobleclick='colordobleclik';
+				if(this.csector!='')
+				{
+					
+					this.showModal2 = !this.showModal2;
+					if(this.showModal2== true)
+					{this.programasp(this.csector);}
+				}
+				else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Se debe ingresar primero un sector';
+					this.sectordobleclick='parpadea colordobleclik';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Ya se ingresaron productos no se puede cambiar el Programa';
+			}
+		},
+		toggleModal3: function()
+		{
+			if(this.cprograma!='')
+			{
+				this.showModal3 = !this.showModal3;
+				if(this.showModal3== true)
+				{this.buscarProductos(this.cprograma);}
+			}
+			else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Se debe ingresar primero un programa';
+					this.programadobleclick='parpadea colordobleclik';
+				}
+		},
+		toggleModal4: function()
+		{
+			this.showModal4 = !this.showModal4;
+			if(this.showModal4== true)
+			{
+				this.buscarcuentas('2.3');
+				this.showopcion1=false;
+				this.showopcion2=false;
+				this.showopcion2_3=false;
+				this.showvisualiza1=false;
+				this.showvisualiza2=false;
+				this.showvisualiza2_3=false;
+				this.clasificador='';
+			}
+		},
+		toggleModal5: function()
+		{
+			if(this.deshabilitar_seccion == false){
+				this.showModal5 = !this.showModal5;
+				if(this.showModal5== true)
+				{this.buscarsectores();}
+			}
+		},
+		toggleModal6: function()
+		{
+			if(this.cseccion!='')
+			{
+				this.showModal6 = !this.showModal6;
+				if(this.showModal6== true)
+				{this.buscardivisiones();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero una Secci\xf3n';
+			}
+		},
+		toggleModal7: function()
+		{
+			if(this.cdivision!='')
+			{
+				this.showModal7 = !this.showModal7;
+				if(this.showModal7== true)
+				{this.buscargrupos();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero una Divisi\xf3n';
+			}
+		},
+		toggleModal8: function()
+		{
+			if(this.cgrupo!='')
+			{
+				this.showModal8 = !this.showModal8;
+				if(this.showModal8== true)
+				{this.buscarclases();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero un Grupo';
+			}
+		},
+		toggleModal9: function()
+		{
+			if(this.cclase!='')
+			{
+				this.showModal9 = !this.showModal9;
+				if(this.showModal9== true)
+				{this.buscarsubclases();}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Se debe seleccionar primero una Clase';
+			}
+		},
+		toggleModal10: function()
+		{
+			this.showModal10 = !this.showModal10;
+			if(this.showModal10== true)
+			{this.buscarfuentes()}
+		},
+		toggleModal11: function()
+		{
+			this.showModal11 = !this.showModal11;
+			if(this.showModal11== true)
+			{this.buscarcodigocuin()}
+		},
+		fetchMembers: async function()
+		{
+			await axios.post('vue/ccp-producto.php')
+			.then(
+				(response)=>
+				{
+					this.sectores = response.data.codigos;
+				}
+			);
+		},
+		fetchMembersUnidadEj: async function()
+		{
+			await axios.post('vue/ccp-producto.php?action=unidadejecutora')
+			.then(
+				(response)=>
+				{
+					this.unidadesejecutoras = response.data.unidadesejecutoras;
+					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][1]
+					this.cunidadejecutora = app.unidadesejecutoras[0][0]
+				}
+			);
+		},
+		programasp: function(sector)
+		{
+			app.searchProgram = {keywordProgram: ''};
+			app.programas_subprogramas = [];
+			app.productos = [];
+			this.programa_p = '';
+			app.mostrarProductos = false;
+			this.sector_p = sector;
+			axios.post('vue/ccp-producto.php?sector='+this.sector_p)
+			.then(function(response)
+			{
+				app.programas_subprogramas = response.data.programas;
+			});
+			
+		},
+		buscarProductos: function(programa)
+		{
+			app.searchProduct = {keywordProduct: ''};
+			app.productos = [];
+			this.programa_p = programa;
+			axios.post('vue/ccp-producto.php?programa='+this.programa_p)
+			.then(function(response)
+			{
+				app.productos = response.data.productos;
+			});
+		},
+		buscarcuentas: function(cpadre)
+		{
+			app.cuentaspres = [];
+			this.cpadre_p = cpadre;
+			axios.post('vue/presupuesto_ccp/cuentasccpet.php?padre='+this.cpadre_p)
+			.then(function(response)
+			{
+				app.cuentaspres = response.data.cuentaspresu;
+			});
+		},
+		buscarclasificador: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/cuentasccpet.php?action=buscaclasificador&cuenta='+this.codrubro)
+			.then((response)=>
+			{
+				this.cclasificados = response.data.cuentaclasifi;
+				if(this.cclasificados == ''){
+					this.showopcion1=false;
+					this.showopcion2=true;
+					this.showopcion2_3=false;
+					this.showvisualiza1=false;
+					this.showvisualiza2=true;
+					this.showvisualiza2_3=false;
+				}else{
+					this.deshacer('12');
+				}
+			});
+		},
+		buscarclasificadores: async function()
+		{
+			app.validaclabienes = false;
+			app.validaclaservi = false;
+			await axios.post('vue/presupuesto_ccp/cuentasccpet.php?action=buscaclasificadores')
+			.then(function(response){
+				app.cuentaspres = response.data.clasificadores;
+				for( i = 0; i < app.cuentaspres.length; i++ ){
+
+					if(app.cuentaspres[i] == '1')
+					{
+						app.validacuin = true;
+					}
+
+					if((app.selectcuetasa.length > 0 && app.cuentaspres[i] == '2') || (app.selectcuetasa.length > 0 && app.cuentaspres[i] == '3'))
+					{	
+						for( x = 0; x < app.selectcuetasa.length; x++ )
+						{	
+							console.log("Entro en seundo for" + app.selectcuetasa[x][0])
+							if(app.selectcuetasa[x][0] == '2')
+							{
+								console.log("Si hay datos de clasificador 2 - Clasificador bienes transportables Sec. 0 - 4");
+								app.validaclabienes = true;
+								continue;
+							}
+							if(app.selectcuetasa[x][0] == '3')
+							{
+								console.log("Si hay datos de clasificador 3 - Clasificador servicios Sec. 5 - 9");
+								app.validaclaservi = true;
+								continue;
+							}
+						}
+					}
+					else
+					{
+						console.log("selectcuetasa no tiene datos o no hay clasificador 2 ni 3 en las cuentas de inversión");
+					}
+
+				}
+			});
+		},
+		buscarcodigocuin:function()
+		{
+			axios.post('vue/ccp-cuin.php')
+			.then(function(response)
+			{
+				app.codigoscuin = response.data.codigos;
+			});
+		},
+		buscarsectores: function()
+		{
+			switch (this.clasificador)
+			{
+				case '': 
+					this.codrubro='Rubro Sin Clasificar';
+					break;
+				case '2':
+					axios.post('vue/ccp-bienestransportables.php')
+					.then(function(response)
+					{
+						app.secciones = response.data.secciones;
+					});
+					break;
+				case '3':
+					axios.post('vue/ccp-servicios.php')
+					.then(function(response){
+						app.secciones = response.data.secciones;
+					});
+					break;
+				default:
+					this.codrubro='Rubro con clasificacion fuera de rango';
+					break;
+			}
+		},
+		buscardivisiones: function()
+		{
+			
+			switch (this.clasificador)
+			{
+				case '': 
+					this.codrubro='Rubro Sin Clasificar';
+					break;
+				case '2':
+					this.seccion_p = this.cseccion;
+					axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
+					.then(function(response)
+					{
+						app.divisiones = response.data.divisiones;
+					});
+					break;
+				case '3':
+					this.seccion_p = this.cseccion;
+					axios.post('vue/ccp-servicios.php?seccion='+this.seccion_p)
+					.then(function(response)
+					{
+						app.divisiones = response.data.divisiones;
+					});
+					break;
+				default:
+					this.codrubro='Rubro con clasificacion fuera de rango';
+					break;
+			}
+		},
+		buscargrupos: function()
+		{
+			switch (this.clasificador)
+			{
+				case '': 
+					this.codrubro='Rubro Sin Clasificar';
+					break;
+				case '2':
+					this.division_p = this.cdivision;
+					axios.post('vue/ccp-bienestransportables.php?division='+this.division_p)
+					.then(function(response)
+					{
+						app.grupos = response.data.grupos;
+					});
+					break;
+				case '3':
+					this.division_p = this.cdivision;
+					axios.post('vue/ccp-servicios.php?division='+this.division_p)
+					.then(function(response)
+					{
+						app.grupos = response.data.grupos;
+					});
+					break;
+				default:
+					this.codrubro='Rubro con clasificacion fuera de rango';
+					break;
+			}
+		},
+		buscarclases: function()
+		{
+			switch (this.clasificador)
+			{
+				case '': 
+					this.codrubro='Rubro Sin Clasificar';
+					break;
+				case '2':
+					this.grupo_p = this.cgrupo;
+					axios.post('vue/ccp-bienestransportables.php?grupo='+this.grupo_p)
+					.then(function(response)
+					{
+						app.clases = response.data.clases;
+					});
+					break;
+				case '3':
+					this.grupo_p = this.cgrupo;
+					axios.post('vue/ccp-servicios.php?grupo='+this.grupo_p)
+					.then(function(response)
+					{
+						app.clases = response.data.clases;
+					});
+					break;
+				default:
+					this.codrubro='Rubro con clasificacion fuera de rango';
+					break;
+			}
+		},
+		buscarsubclases: function()
+		{
+			switch (this.clasificador)
+			{
+				case '': 
+					this.codrubro='Rubro Sin Clasificar';
+					break;
+				case '2':
+					this.clase_p = this.cclase;
+					axios.post('vue/ccp-bienestransportables.php?clase='+this.clase_p)
+					.then(function(response)
+					{
+						app.subClases = response.data.subClases;
+
+					});
+					break;
+				case '3':
+					this.clase_p = this.cclase;
+					axios.post('vue/ccp-servicios.php?clase='+this.clase_p)
+					.then(function(response)
+					{
+						app.subClases = response.data.subClases;
+					});
+					break;
+				default:
+					this.codrubro='Rubro con clasificacion fuera de rango';
+					break;
+			}
+		},
+		buscarfuentes: function()
+		{
+			axios.post('vue/ccp-fuentes.php')
+			.then(function(response)
+			{
+				app.results = response.data.codigos;
+			});
+		},
+		searchMonitorPrograms: function()
+		{
+			var keywordProgram = app.toFormData(app.searchProgram);
+			axios.post('vue/ccp-producto.php?action=searchProgram&sectorSearch='+this.sector_p, keywordProgram)
+			.then(function(response)
+			{
+				app.programas_subprogramas = response.data.programas;
+				if(response.data.codigos == ''){app.noMember = true;}
+				else{app.noMember = false;}
+			});
+		},
+		searchMonitor: async function()
+		{
+			var keyword = this.toFormData(this.search);
+			await axios.post('vue/ccp-producto.php?action=searchSector', keyword)
+			.then(
+				(response)=>
+				{
+					this.sectores = response.data.codigos;
+					if(response.data.codigos == ''){this.noMember = true;}
+					else {this.noMember = false;}
+				}
+			);
+		},
+		searchMonitorProducts: function()
+		{
+			var keywordProduct = app.toFormData(app.searchProduct);
+			axios.post('vue/ccp-producto.php?action=searchProduct&programSearch='+this.programa_p, keywordProduct)
+			.then(function(response)
+			{
+				app.productos = response.data.productos;
+				if(response.data.productos == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		// Buscar cuentas presupuestales
+		searchMonitorCuentasPresupuestales: function()
+		{
+			var keywordCuentaPresupuestal = app.toFormData(app.searchCuentaPresupuestal);
+			axios.post('vue/ccp-producto.php?action=searchCuentaPresupuestal', keywordCuentaPresupuestal)
+			.then(function(response)
+			{
+				app.cuentaspres = response.data.cuentaspresu;
+				if(response.data.cuentaspresu == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		toFormData: function(obj)
+		{
+			var form_data = new FormData();
+			for(var key in obj)
+			{
+				form_data.append(key, obj[key]);
+			}
+			return form_data;
+		},
+		cargaunidadejecutora: function(cod,nom)
+		{
+			this.cunidadejecutora=cod;
+			this.unidadejecutora=cod+' - '+nom;
+			this.showModalUnidadEj = false;
+			this.deshacer('8');
+		},
+		cargasector: function(cod,nom)
+		{
+			this.csector=cod;
+			this.sector=cod+' - '+nom;
+			this.showModal = false;
+			this.deshacer('8');
+		},
+		cargaprograma: function(cod,nom,scod,snom)
+		{
+			this.cprograma=cod;
+			this.programa=cod+" - "+nom;
+			this.csubprograma=scod;
+			this.subprograma=scod+" - "+snom;
+			this.showModal2 = false;
+			this.deshacer('9');
+		},
+		cargaproducto: function(cod,nom,pcod,pnom)
+		{
+			this.cproducto=cod;
+			this.producto=cod+" - "+nom;
+			this.cindicadorpro=pcod;
+			this.indicadorpro=pcod+" - "+pnom;
+			this.showModal3 = false;
+		},
+		deplegar: function()
+		{
+			switch (this.clasificador)
+			{	case '1':
+					this.showopcion1=true;
+					this.showopcion2=false;
+					this.showopcion2_3=false;
+					this.showvisualiza1=true;
+					this.showvisualiza2=false;
+					this.showvisualiza2_3=false;
+					break;
+				case '2':
+				case '3':
+					this.showopcion1=false;
+					this.showopcion2=false;
+					this.showopcion2_3=true;
+					this.showvisualiza1=false;
+					this.showvisualiza2=false;
+					this.showvisualiza2_3=true;
+					break;
+			}
+		},
+		cargacuenta: async function(cod,nom,tip)
+		{
+			if(tip == 'C')
+			{
+				if(this.codrubro!=cod)
+				{
+					this.codrubro=cod;
+					this.nrubro=cod+" - "+nom;
+					this.nombre_r=nom;
+					this.showModal4 = false;
+					this.deshabilitar_seccion = false;
+					var codrubrorec =  this.codrubro.slice(0,-3);
+					
+					this.seccion=this.cseccion = '';
+					if(codrubrorec == '2.3.2.02.01.' || codrubrorec == '2.3.5.01'){
+											
+						await axios.post('vue/ccp-bienestransportables.php')
+							.then(function(response)
+							{
+								app.secciones = response.data.secciones;
+							});
+						for( i = 0; i <= (app.secciones.length-1); i++ ){
+							if(app.codrubro.slice(14) ==  app.secciones[i][0]){
+								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
+							}
+							else if(app.codrubro.slice(10) ==  app.secciones[i][0])
+							{
+								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
+							}
+						}
+						this.deshabilitar_seccion = true;
+
+					}else if(codrubrorec == '2.3.2.02.02.' || codrubrorec == '2.3.5.02'){
+
+						await axios.post('vue/ccp-servicios.php')
+							.then(function(response){
+								app.secciones = response.data.secciones;
+							});
+						for( i = 0; i <= (app.secciones.length-1); i++ ){
+							if(app.codrubro.slice(14) ==  app.secciones[i][0]){
+								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
+							}else if(app.codrubro.slice(10) ==  app.secciones[i][0]){
+								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
+							}
+						}
+						this.deshabilitar_seccion = true;
+
+					}else{
+					}
+					this.buscarclasificador();
+				}
+				else{this.showModal4 = false;}
+			}
+		},
+		cargacodigocuin:function(ident,nitent,noment,codcuin)
+		{
+			if(this.identidad!=ident)
+			{
+				this.identidad=ident;
+				this.nitentidad=nitent;
+				this.codigocuin=codcuin;
+				this.nomentidad=noment
+				this.showModal11 = false;
+			}
+		},
+		cargaseccion: function(cod,nom)
+		{
+			if(this.cseccion!=cod)
+			{
+				this.cseccion=cod;
+				this.seccion=cod+" - "+nom;
+				this.showModal5 = false;
+				this.deshacer('3');
+			}
+			else{this.showModal5 = false;}
+		},
+		cargadivision: function(cod,nom)
+		{
+			if(this.cdivision!=cod)
+			{
+				this.cdivision=cod;
+				this.division=cod+" - "+nom;
+				this.showModal6 = false;
+				this.deshacer('4');
+			}
+			else{this.showModal6 = false;}
+		},
+		cargagrupo: function(cod,nom)
+		{
+			if(this.cgrupo!=cod)
+			{
+				this.cgrupo=cod;
+				this.grupo=cod+" - "+nom;
+				this.showModal7 = false;
+				this.deshacer('5');
+			}
+			else{this.showModal7 = false;}
+		},
+		cargaclase: function(cod,nom)
+		{
+			if(this.cclase!=cod)
+			{
+				this.cclase=cod;
+				this.clase=cod+" - "+nom;
+				this.showModal8 = false;
+				this.deshacer('6');
+			}
+			else{this.showModal8 = false;}
+		},
+		cargasubclase: function(cod,nom)
+		{
+			if(this.csubclase!=cod)
+			{
+				this.csubclase=cod;
+				this.subclase=cod+" - "+nom;
+				this.showModal9 = false;
+				this.deshacer('7');
+			}
+			else{this.showModal9 = false;}
+		},
+		cargafuente: function(cod,nom)
+		{
+			this.cfuentef=cod;
+			this.fuentef=cod+" - "+nom;
+			this.showModal10 = false;
+		},
+		agregarproducto: function()
+		{
+			if(this.indicadorpro != '')
+			{
+				var varauxia=[this.cproducto,this.producto,this.cindicadorpro,this.indicadorpro,this.csector,this.cprograma,this.csubprograma];
+				var varauxib=[this.cproducto,this.cindicadorpro,this.csector,this.cprograma,this.csubprograma];
+				this.selecproductosa.push(varauxia);
+				this.selecproductosb.push(varauxib);
+				this.cindicadorpro=this.indicadorpro=this.cproducto=this.producto='';
+				this.sectordobleclick='';
+				this.programadobleclick= '';
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta seleccionar un producto para agregar';
+			}
+		},
+		eliminaproducto: function(index)
+		{
+			this.selecproductosa.splice(index, 1);
+			this.selecproductosb.splice(index, 1);
+			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
+		},
+		agregarcuenta: function()
+		{
+			if(this.fuentef!='')
+			{
+				if(this.csubclase!='')
+				{
+					if(this.valorrubro > 0 )
+					{
+						if(!this.valorrubro.includes('.'))
+						{
+							this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
+							var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro];
+							var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase,this.csubclase,this.valorrubro];
+							this.selectcuetasa.push(varauxia);
+							this.selectcuetasb.push(varauxib);
+
+						}else
+						{
+							this.toggleMensaje();
+							this.colortitulosmensaje='crimson';
+							this.titulomensaje='Mensaje de Error';
+							this.contenidomensaje='No puede ingresar el valor en decimales!';
+						}
+					}
+					else
+					{
+						this.opcionmensaje='4';
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Falta ingresar el valor para poder agregar';
+					}
+				}
+				else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
+				}
+			}
+			else
+			{
+				this.opcionmensaje='5';
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
+			}
+		},
+		eliminacuentas: function(index,valor)
+		{
+			console.log( this.valorproyecto + "-" + valor)
+			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
+			this.valorproyecto = Number(this.valorproyecto)
+			this.selectcuetasa.splice(index, 1);
+			this.selectcuetasb.splice(index, 1);
+		},
+		agregarcuenta1:function()
+		{
+			if(this.identidad!='')
+			{
+				if(this.valorcuin>0)
+				{
+					if(!this.valorcuin.includes('.'))
+					{
+						this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
+						var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin];
+						var varauxib=[this.identidad,this.nitentidad,this.codigocuin,this.valorcuin];
+						this.selectcuetasc.push(varauxia);
+						this.selectcuetasd.push(varauxib);
+					}
+					else
+					{
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='No puede ingresar el valor en decimales!';
+					}
+					
+				}
+				else
+				{
+					this.opcionmensaje='4';
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Falta ingresar el valor para poder agregar';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta ingresar la Entidad para poder agregar';
+			}
+
+		},
+		eliminacuenta1:function(index,valor)
+		{
+			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
+			this.selectcuetasc.splice(index, 1);
+			this.selectcuetasd.splice(index, 1);
+		},
+		agregarcuenta2:function()
+		{
+			if(this.valorsinclasifi!='')
+			{
+				if(!this.valorsinclasifi.includes('.'))
+				{
+					this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
+					var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi];
+					var varauxib=[this.codrubro,this.valorsinclasifi];
+					this.selectcuetase.push(varauxia);
+					this.selectcuetasf.push(varauxib);
+				}
+				else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='No puede ingresar el valor en decimales!';
+				}
+				
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta ingresar el valor para poder agregar';
+			}
+
+		},		
+		eliminacuenta2:function(index,valor)
+		{
+			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
+			this.selectcuetase.splice(index, 1);
+			this.selectcuetasf.splice(index, 1);
+		},
+		agregarfuente: function()
+		{
+			
+		
+		},
+		eliminafuentes:function(index)
+		{
+			
+		},
+		deshacer: function(id)
+		{
+			switch (id)
+			{
+				case'0':
+					this.codrubro=this.nrubro=this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
+					this.clasificador=this.cclase=this.clase=this.csubclase=this.subclase='';
+					break;
+				case '1':
+					this.clasificador=this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
+					this.cclase=this.clase=this.csubclase=this.subclase='';
+					break;
+				case '2':
+					this.valorrubro=this.cseccion=this.seccion=this.cdivision=this.division=this.cgrupo=this.grupo='';
+					this.cclase=this.clase=this.csubclase=this.subclase='';
+					break;
+				case '3':
+					this.cdivision=this.division=this.cgrupo=this.grupo=this.cclase=this.clase=this.csubclase=this.subclase=this.valorrubro='';
+					break;
+				case '4':
+					this.cgrupo=this.grupo=this.cclase=this.clase=this.csubclase=this.subclase=this.valorrubro='';
+					break;
+				case '5':
+					this.cclase=this.clase=this.csubclase=this.subclase=this.valorrubro='';
+					break;
+				case '6':
+					this.csubclase=this.subclase=this.valorrubro='';
+					break;
+				case '7':
+					this.valorrubro='';
+					break; 
+				case '8':
+					this.cproducto=this.producto=this.cindicadorpro=this.indicadorpro=this.programa=this.cprograma=this.subprograma=this.csubprograma='';
+					break;
+				case '9':
+					this.cproducto=this.producto=this.cindicadorpro=this.indicadorpro='';
+					break;
+				case '10':
+					this.codrubro=this.nrubro=this.clasificador='';
+					break;
+				case '11':
+					this.clasificador=this.valorrubro=this.cdivision=this.division=this.cgrupo=this.grupo='';
+					this.cclase=this.clase=this.csubclase=this.subclase='';
+					break;
+				case '12':
+					this.valorrubro=this.cdivision=this.division=this.cgrupo=this.grupo='';
+					this.cclase=this.clase=this.csubclase=this.subclase='';
+					break;
+			}
+		},
+		preguntaguardar: function()
+		{
+			this.toggleMensajeSN();
+			this.colortitulosmensaje='darkgreen';
+			this.titulomensaje='Almacenado en el Sitema';
+			this.contenidomensaje='Desea guardar el Proyecto';
+		},
+		guardarglobal: async function()
+		{
+			await this.validarguardar();
+			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
+			{
+				await this.conocerid();
+				var idnum= this.idproyecto;
+				this.guardarcabecera(idnum);
+				this.guardarproductos(idnum);
+				this.guardarcuin(idnum);
+				this.guardarpresupuestob(idnum);
+				this.guardarfuentes(idnum);
+				this.guardarsinclasificador(idnum);
+				this.toggleMensaje();
+				this.colortitulosmensaje='darkgreen';
+				this.titulomensaje='Almacenado en el Sitema';
+				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
+				setTimeout(()=>{location.reload()}, 3000)
+			}
+		},
+		conocerid: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?numid=si')
+			.then((response)=>
+			{
+				this.idproyecto = response.data.numid;
+			});
+		},
+		guardarcabecera: function(idnum)
+		{
+			console.log(app.cunidadejecutora)
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			formData.append("idunidadej", app.cunidadejecutora);
+			formData.append("codigo", app.codigo);
+			formData.append("vigencia", app.vigencia);
+			formData.append("nombre", app.nombre);
+			formData.append("descripcion", app.descripcion);
+			formData.append("valortotal", app.valorproyecto);
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=cabecera', formData)
+			.then();
+		},
+		guardarproductos: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selecproductosb)
+			{
+				formData.append(`infproyectos[${i}]`, this.selecproductosb[i]);
+			}
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=productos', formData)
+			.then();
+		},
+		guardarpresupuestob: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selectcuetasb)
+			{
+				formData.append(`infcuentasb[${i}]`, this.selectcuetasb[i]);
+			}
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=cuentasb', formData)
+			.then();
+		},
+		guardarcuin: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selectcuetasd)
+			{
+				formData.append(`infcuentascuin[${i}]`, this.selectcuetasd[i]);
+			}
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=ccuentascuin', formData)
+			.then();
+		},
+		guardarsinclasificador: function(idnum)
+		{
+			var formData = new FormData();
+			formData.append("idnum",idnum);
+			for(i in this.selectcuetasf)
+			{
+				formData.append(`infcuentassinclasificador[${i}]`, this.selectcuetasf[i]);
+			}
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=ccuentassinclasificador', formData)
+			.then();
+		},
+		guardarfuentes: function(idnum)
+		{
+			
+		},
+		validarguardar: async function()
+		{
+			if(this.codigo.trim()!='')
+			{
+				if(this.nombre.trim()!='')
+				{
+					if(this.descripcion.trim()!='')
+					{
+						if(this.selecproductosa.length > 0){
+
+							this.valida_proyecto = 'SI';
+
+							await this.buscarclasificadores();
+						
+							if(app.validacuin === false)
+							{
+								console.log("No hay cuin")
+								// if(this.selectcuetasa.length > 0 && this.selectcuetase.length > 0){
+								if( app.validaclaservi && app.validaclabienes && this.selectcuetase.length > 0){
+
+									this.valida_presupuesto = 'SI';
+	
+								}else{
+	
+									this.toggleMensaje();
+									this.colortitulosmensaje='crimson';
+									this.titulomensaje='Mensaje de Error';
+									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
+								}	
+							}else{
+								console.log("Si hay cuin")
+								// if(this.selectcuetasa.length > 0 && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
+								if( app.validaclaservi && app.validaclabienes && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
+								
+									this.valida_presupuesto = 'SI';
+	
+									if(this.selectfuentesa.length > 0){
+	
+										this.valida_fuentes = 'SI';
+										
+									}else{
+										this.toggleMensaje();
+										this.colortitulosmensaje='crimson';
+										this.titulomensaje='Mensaje de Error';
+										this.contenidomensaje='Falta agregar fuentes para poder guardar el proyecto';
+									}
+	
+								}else{
+	
+									this.toggleMensaje();
+									this.colortitulosmensaje='crimson';
+									this.titulomensaje='Mensaje de Error';
+									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
+								}	
+							}
+												
+						}
+						else
+						{
+							this.toggleMensaje();
+							this.colortitulosmensaje='crimson';
+							this.titulomensaje='Mensaje de Error';
+							this.contenidomensaje='Falta agregar productos para poder guardar el proyecto';
+						}
+					}
+					else
+					{
+						this.opcionmensaje='3';
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Falta agregar la descripci\xf3n del proyecto para poder guardar';
+					}
+				}
+				else
+				{
+					this.opcionmensaje='2';
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Falta agregar el nombre del proyecto para poder guardar';
+				}
+			}
+			else
+			{
+				this.opcionmensaje='1';
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta agregar el c\xf3digo del proyecto para poder guardar';
+			}
+			
+			
+		}
+	},
+});
