@@ -113,6 +113,8 @@ var app = new Vue({
 		nitentidad:'',
 		nomentidad:'',
 		validacuin: false,
+		validaclaservi: false,
+		validaclabienes: false,
 		codigocuin:'',
 		codigoscuin:[],
 		clacuin:'',
@@ -136,7 +138,6 @@ var app = new Vue({
 	{
 		this.fetchMembers();
 		this.fetchMembersUnidadEj();
-		// this.buscarclasificadores();
 	},
 	computed:
 	{
@@ -445,13 +446,42 @@ var app = new Vue({
 
 		buscarclasificadores: async function()
 		{
+			app.validaclabienes = false;
+			app.validaclaservi = false;
 			await axios.post('vue/cuentasccpet.php?action=buscaclasificadores')
 			.then(function(response){
-				this.clasificadorescuentas = response.data.clasificadores;
-				for( i = 0; i < this.clasificadorescuentas.length; i++ ){
-					if(this.clasificadorescuentas[i] == '1'){
+				app.cuentaspres = response.data.clasificadores;
+				for( i = 0; i < app.cuentaspres.length; i++ ){
+
+					if(app.cuentaspres[i] == '1')
+					{
 						app.validacuin = true;
-					}	
+					}
+
+					if((app.selectcuetasa.length > 0 && app.cuentaspres[i] == '2') || (app.selectcuetasa.length > 0 && app.cuentaspres[i] == '3'))
+					{	
+						for( x = 0; x < app.selectcuetasa.length; x++ )
+						{	
+							console.log("Entro en seundo for" + app.selectcuetasa[x][0])
+							if(app.selectcuetasa[x][0] == '2')
+							{
+								console.log("Si hay datos de clasificador 2 - Clasificador bienes transportables Sec. 0 - 4");
+								app.validaclabienes = true;
+								continue;
+							}
+							if(app.selectcuetasa[x][0] == '3')
+							{
+								console.log("Si hay datos de clasificador 3 - Clasificador servicios Sec. 5 - 9");
+								app.validaclaservi = true;
+								continue;
+							}
+						}
+					}
+					else
+					{
+						console.log("selectcuetasa no tiene datos o no hay clasificador 2 ni 3 en las cuentas de inversión");
+					}
+
 				}
 			});
 		},
@@ -734,7 +764,7 @@ var app = new Vue({
 					var codrubrorec =  this.codrubro.slice(0,-3);
 					
 					this.seccion=this.cseccion = '';
-					if(codrubrorec == '2.3.2.02.01.'){
+					if(codrubrorec == '2.3.2.02.01.' || codrubrorec == '2.3.5.01'){
 											
 						await axios.post('vue/ccp-bienestransportables.php')
 							.then(function(response)
@@ -745,11 +775,14 @@ var app = new Vue({
 							if(app.codrubro.slice(14) ==  app.secciones[i][0]){
 								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
 							}
+							else if(app.codrubro.slice(10) ==  app.secciones[i][0])
+							{
+								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
+							}
 						}
 						this.deshabilitar_seccion = true;
 
-						// this.deshacer('11');
-					}else if(codrubrorec == '2.3.2.02.02.'){
+					}else if(codrubrorec == '2.3.2.02.02.' || codrubrorec == '2.3.5.02'){
 
 						await axios.post('vue/ccp-servicios.php')
 							.then(function(response){
@@ -758,14 +791,13 @@ var app = new Vue({
 						for( i = 0; i <= (app.secciones.length-1); i++ ){
 							if(app.codrubro.slice(14) ==  app.secciones[i][0]){
 								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
+							}else if(app.codrubro.slice(10) ==  app.secciones[i][0]){
+								app.cargaseccion(app.secciones[i][0], app.secciones[i][1]);
 							}
 						}
 						this.deshabilitar_seccion = true;
 
-
-						// this.deshacer('11');
 					}else{
-						// 
 					}
 					this.buscarclasificador();
 				}
@@ -1020,7 +1052,7 @@ var app = new Vue({
 			}
 		
 		},
-		eliminafuentes:function(index)
+			eliminafuentes:function(index)
 		{
 			this.selectfuentesa.splice(index, 1);
 			this.selectfuentesb.splice(index, 1);
@@ -1084,7 +1116,7 @@ var app = new Vue({
 		},
 		guardarglobal: async function()
 		{
-			this.validarguardar();
+			await this.validarguardar();
 			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
 			{
 				await this.conocerid();
@@ -1099,6 +1131,7 @@ var app = new Vue({
 				this.colortitulosmensaje='darkgreen';
 				this.titulomensaje='Almacenado en el Sitema';
 				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
+				setTimeout(()=>{location.reload()}, 3000)
 			}
 		},
 		conocerid: async function()
@@ -1180,7 +1213,7 @@ var app = new Vue({
 			.then();
 		},
 		
-		validarguardar: function()
+		validarguardar: async function()
 		{
 			if(this.codigo.trim()!='')
 			{
@@ -1192,11 +1225,12 @@ var app = new Vue({
 
 							this.valida_proyecto = 'SI';
 
-							this.buscarclasificadores();
+							await this.buscarclasificadores();
 						
-							if(app.validacuin == false){
+							if(app.validacuin === false){
 								console.log("No hay cuin")
-								if(this.selectcuetasa.length > 0 && this.selectcuetase.length > 0){
+								// if(this.selectcuetasa.length > 0 && this.selectcuetase.length > 0){
+								if( app.validaclaservi && app.validaclabienes && this.selectcuetase.length > 0){
 
 									this.valida_presupuesto = 'SI';
 	
@@ -1220,8 +1254,9 @@ var app = new Vue({
 								}	
 							}else{
 								console.log("Si hay cuin")
-								if(this.selectcuetasa.length > 0 && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
-									console.log(this.selectcuetasc)
+								// if(this.selectcuetasa.length > 0 && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
+								if( app.validaclaservi && app.validaclabienes && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
+								
 									this.valida_presupuesto = 'SI';
 	
 									if(this.selectfuentesa.length > 0){
