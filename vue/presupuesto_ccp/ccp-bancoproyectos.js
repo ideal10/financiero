@@ -42,6 +42,14 @@ var app = new Vue({
 		sectordobleclick:'colordobleclik',
 		programadobleclick:'colordobleclik',
 		indicadordobleclick:'colordobleclik',
+		fuentedobleclick:'colordobleclik',
+		secciondobleclick:'colordobleclik',
+		divisiondobleclick:'colordobleclik',
+		grupodobleclick:'colordobleclik',
+		clasedobleclick:'colordobleclik',
+		subclasedobleclick:'colordobleclik',
+		parpadeomediopago:'',
+		parpadeovalorrubro:'',
 		codigo:'',
 		vigencia: new Date().getFullYear(),
 		nombre:'',
@@ -285,7 +293,9 @@ var app = new Vue({
 		},
 		toggleModal5: function()
 		{
-			if(this.deshabilitar_seccion == false){
+			this.secciondobleclick='colordobleclik';
+			if(this.deshabilitar_seccion == false)
+			{
 				this.showModal5 = !this.showModal5;
 				if(this.showModal5== true)
 				{this.buscarsectores();}
@@ -293,6 +303,7 @@ var app = new Vue({
 		},
 		toggleModal6: function()
 		{
+			this.divisiondobleclick='colordobleclik';
 			if(this.cseccion!='')
 			{
 				this.showModal6 = !this.showModal6;
@@ -301,6 +312,7 @@ var app = new Vue({
 			}
 			else
 			{
+				this.secciondobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
@@ -309,6 +321,7 @@ var app = new Vue({
 		},
 		toggleModal7: function()
 		{
+			this.grupodobleclick='colordobleclik';
 			if(this.cdivision!='')
 			{
 				this.showModal7 = !this.showModal7;
@@ -317,6 +330,7 @@ var app = new Vue({
 			}
 			else
 			{
+				this.divisiondobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
@@ -325,6 +339,7 @@ var app = new Vue({
 		},
 		toggleModal8: function()
 		{
+			this.clasedobleclick='colordobleclik';
 			if(this.cgrupo!='')
 			{
 				this.showModal8 = !this.showModal8;
@@ -333,6 +348,7 @@ var app = new Vue({
 			}
 			else
 			{
+				this.grupodobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
@@ -341,6 +357,7 @@ var app = new Vue({
 		},
 		toggleModal9: function()
 		{
+			this.subclasedobleclick='colordobleclik';
 			if(this.cclase!='')
 			{
 				this.showModal9 = !this.showModal9;
@@ -349,6 +366,7 @@ var app = new Vue({
 			}
 			else
 			{
+				this.clasedobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
@@ -357,6 +375,7 @@ var app = new Vue({
 		},
 		toggleModal10: function()
 		{
+			this.fuentedobleclick='colordobleclik';
 			this.showModal10 = !this.showModal10;
 			if(this.showModal10== true)
 			{this.buscarfuentes()}
@@ -904,46 +923,104 @@ var app = new Vue({
 		{
 			if(this.fuentef!='')
 			{
-				if(this.csubclase!='')
+				if(this.mediopago!='')
 				{
-					if(this.valorrubro > 0 )
+					if(this.seccion!='')
 					{
-						if(!this.valorrubro.includes('.'))
+						if(this.division!='')
 						{
-							this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-							var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro];
-							var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase,this.csubclase,this.valorrubro];
-							this.selectcuetasa.push(varauxia);
-							this.selectcuetasb.push(varauxib);
-
-						}else
+							if(this.grupo!='')
+							{
+								if(this.clase!='')
+								{
+									if(this.csubclase!='')
+									{
+										if(this.valorrubro > 0 )
+										{
+											if(!this.valorrubro.includes('.'))
+											{
+												this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
+												var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago];
+												var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago];
+												this.selectcuetasa.push(varauxia);
+												this.selectcuetasb.push(varauxib);
+											}
+											else
+											{
+												this.parpadeovalorrubro='parpadea';
+												this.toggleMensaje();
+												this.colortitulosmensaje='crimson';
+												this.titulomensaje='Mensaje de Error';
+												this.contenidomensaje='No puede ingresar el valor en decimales!';
+											}
+										}
+										else
+										{
+											this.parpadeovalorrubro='parpadea';
+											this.opcionmensaje='4';
+											this.toggleMensaje();
+											this.colortitulosmensaje='crimson';
+											this.titulomensaje='Mensaje de Error';
+											this.contenidomensaje='Falta ingresar el valor para poder agregar';
+										}
+									}
+									else
+									{
+										this.subclasedobleclick='parpadea colordobleclik';
+										this.toggleMensaje();
+										this.colortitulosmensaje='crimson';
+										this.titulomensaje='Mensaje de Error';
+										this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
+									}
+								}
+								else
+								{
+									this.clasedobleclick='parpadea colordobleclik';
+									this.toggleMensaje();
+									this.colortitulosmensaje='crimson';
+									this.titulomensaje='Mensaje de Error';
+									this.contenidomensaje='Falta ingresar una Clase para poder agregar';
+								}
+							}
+							else
+							{
+								this.grupodobleclick='parpadea colordobleclik';
+								this.toggleMensaje();
+								this.colortitulosmensaje='crimson';
+								this.titulomensaje='Mensaje de Error';
+								this.contenidomensaje='Falta ingresar un Grupo para poder agregar';
+							}
+						}
+						else
 						{
+							this.divisiondobleclick='parpadea colordobleclik';
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
-							this.contenidomensaje='No puede ingresar el valor en decimales!';
+							this.contenidomensaje='Falta ingresar Divisi\xf3n para poder agregar';
 						}
 					}
 					else
 					{
-						this.opcionmensaje='4';
+						this.secciondobleclick='parpadea colordobleclik';
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
-						this.contenidomensaje='Falta ingresar el valor para poder agregar';
+						this.contenidomensaje='Falta ingresar Secci\xf3n para poder agregar';
 					}
 				}
 				else
 				{
+					this.parpadeomediopago='parpadea'
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
+					this.contenidomensaje='Falta ingresar el Medio de Pago';
 				}
 			}
 			else
 			{
-				this.opcionmensaje='5';
+				this.fuentedobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
@@ -967,8 +1044,8 @@ var app = new Vue({
 					if(!this.valorcuin.includes('.'))
 					{
 						this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
-						var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin];
-						var varauxib=[this.identidad,this.nitentidad,this.codigocuin,this.valorcuin];
+						var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago,this.codrubro];
+						var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago];
 						this.selectcuetasc.push(varauxia);
 						this.selectcuetasd.push(varauxib);
 					}
@@ -1012,8 +1089,8 @@ var app = new Vue({
 				if(!this.valorsinclasifi.includes('.'))
 				{
 					this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-					var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi];
-					var varauxib=[this.codrubro,this.valorsinclasifi];
+					var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
+					var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
 					this.selectcuetase.push(varauxia);
 					this.selectcuetasf.push(varauxib);
 				}
@@ -1034,21 +1111,12 @@ var app = new Vue({
 				this.contenidomensaje='Falta ingresar el valor para poder agregar';
 			}
 
-		},		
+		},
 		eliminacuenta2:function(index,valor)
 		{
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.selectcuetase.splice(index, 1);
 			this.selectcuetasf.splice(index, 1);
-		},
-		agregarfuente: function()
-		{
-			
-		
-		},
-		eliminafuentes:function(index)
-		{
-			
 		},
 		deshacer: function(id)
 		{
@@ -1109,8 +1177,8 @@ var app = new Vue({
 		},
 		guardarglobal: async function()
 		{
-			await this.validarguardar();
-			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
+			//await this.validarguardar();
+			//if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI' && this.valida_fuentes == 'SI')
 			{
 				await this.conocerid();
 				var idnum= this.idproyecto;
@@ -1118,7 +1186,6 @@ var app = new Vue({
 				this.guardarproductos(idnum);
 				this.guardarcuin(idnum);
 				this.guardarpresupuestob(idnum);
-				this.guardarfuentes(idnum);
 				this.guardarsinclasificador(idnum);
 				this.toggleMensaje();
 				this.colortitulosmensaje='darkgreen';
@@ -1193,10 +1260,6 @@ var app = new Vue({
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=ccuentassinclasificador', formData)
 			.then();
 		},
-		guardarfuentes: function(idnum)
-		{
-			
-		},
 		validarguardar: async function()
 		{
 			if(this.codigo.trim()!='')
@@ -1226,13 +1289,14 @@ var app = new Vue({
 									this.titulomensaje='Mensaje de Error';
 									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
 								}	
-							}else{
+							}
+							else
+							{
 								console.log("Si hay cuin")
 								// if(this.selectcuetasa.length > 0 && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
 								if( app.validaclaservi && app.validaclabienes && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
 								
 									this.valida_presupuesto = 'SI';
-	
 									if(this.selectfuentesa.length > 0){
 	
 										this.valida_fuentes = 'SI';
@@ -1243,16 +1307,15 @@ var app = new Vue({
 										this.titulomensaje='Mensaje de Error';
 										this.contenidomensaje='Falta agregar fuentes para poder guardar el proyecto';
 									}
-	
-								}else{
-	
+								}
+								else
+								{
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
 									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
-								}	
+								}
 							}
-												
 						}
 						else
 						{

@@ -25,6 +25,7 @@
 		switch ($guardar)
 		{
 			case 'cabecera':
+			{
 				$numid=$_POST['idnum'];
 				$idunidadej=$_POST['idunidadej'];
 				$codigo=$_POST['codigo'];
@@ -34,8 +35,9 @@
 				$valortotal=$_POST['valortotal'];
 				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
 				mysqli_query($linkbd,$sql);
-				break;
+			}break;
 			case 'productos':
+			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infproyectos'];
 				for($x=0;$x < count($codigo);$x++)
@@ -46,54 +48,76 @@
 					mysqli_query($linkbd,$sql);
 					unset($productos);
 				}
-				break;
+			}break;
 			case 'ccuentascuin':
+			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentascuin'];
 				for($x=0;$x < count($codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
-					$idcuenta=selconsecutivo('ccpproyectospresupuesto_cuentacuin','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_cuentacuin (id,codproyecto,identidad,nitentidad,codigocuin,valor,estado) VALUES ('$idcuenta','$numid','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','S')";
+					if($cuentas[6]=='CSF')
+					{
+						$valcsf=$cuentas[4];
+						$valssf=0;
+					}
+					else
+					{
+						$valcsf=0;
+						$valssf=$cuentas[4];
+					}
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado) VALUES ('$idcuenta','$numid','$cuentas[5]','$cuentas[6]','$cuentas[0]','1','','','','','','$cuentas[1]','$cuentas[2]','$cuentas[3]','$valcsf','$valssf','S')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
-				break;
+			}break;
 			case 'ccuentassinclasificador':
+			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentassinclasificador'];
 				for($x=0;$x < count($codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
-					$idcuenta=selconsecutivo('ccpproyectospresupuesto_sinclasificador','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_sinclasificador (id,codproyecto,rubro,valor,estado) VALUES ('$idcuenta','$numid','$cuentas[0]','$cuentas[1]','S')";
+					if($cuentas[3]=='CSF')
+					{
+						$valcsf=$cuentas[1];
+						$valssf=0;
+					}
+					else
+					{
+						$valcsf=0;
+						$valssf=$cuentas[1];
+					}
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo,clase, subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado) VALUES ('$idcuenta','$numid','$cuentas[2]','$cuentas[3]','$cuentas[0]','0', '','','','','','','','','$valcsf','valssf','S')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
-				break;
+			}break;
 			case 'cuentasb':
+			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentasb'];
 				for($x=0;$x < count($codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
-					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuestob','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuestob (id,codproyecto,rubro,clasificacion,seccion,divicion,grupo,clase,subclase,valor,estado) VALUES ('$idcuenta','$numid','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]','$cuentas[6]','$cuentas[7]','S')";
+					if($cuentas[9]=='CSF')
+					{
+						$valcsf=$cuentas[7];
+						$valssf=0;
+					}
+					else
+					{
+						$valcsf=0;
+						$valssf=$cuentas[7];
+					}
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado) VALUES ('$idcuenta','$numid','$cuentas[8]','$cuentas[9]','$cuentas[0]','$cuentas[1]', '$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','','','','$valcsf','$valssf','S')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
-				break;
-			case 'fuentes':
-				$numid=$_POST['idnum'];
-				$codigo=$_POST['inffuentes'];
-				for($x=0;$x < count($codigo);$x++)
-				{
-					$fuentes = explode(",", $codigo[$x]);
-					$idfuente=selconsecutivo('ccpproyectospresupuesto_fuentes','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_fuentes (id,codproyecto,id_fuente,estado) VALUES ('$idfuente','$numid','$fuentes[0]','S')";
-					mysqli_query($linkbd,$sql);
-					unset($fuentes);
-				}
+			}break;
 			//default: echo 'H:'.$guardar;
 		}
 	}

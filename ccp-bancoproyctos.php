@@ -110,7 +110,7 @@
 				<?php
 					if(@ $_POST['oculto']=="")
 					{
-						$_POST['tabgroup1']=1;
+						$_POST['tabgroup1']=2;
 					}
 					switch($_POST['tabgroup1'])
 					{
@@ -124,7 +124,7 @@
 							$check4='checked';break;
 					}
 				?>
-			<div class="tabsmeci"  style="height:76.5%; width:99.6%" >
+			<div class="tabsmeci" style="height:76.5%; width:99.6%" >
 				<div class="tab" >
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Proyecto</label>
@@ -204,10 +204,10 @@
 							<tr>
 								<td class='tamano01'>Fuente:</td>
 								
-								<td><input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" class="colordobleclik" autocomplete="off" readonly/><input type="hidden" v-model="cfuentef"/></td>
+								<td><input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cfuentef"/></td>
 								<td class='tamano01'>Medio de Pago:</td>
 								<td>
-									<select v-model="mediopago" style="width:100%">
+									<select v-model="mediopago" style="width:100%" v-bind:class="parpadeomediopago" v-on:click="parpadeomediopago='';" >
 										<option disabled value="">Seleccione un medio de pago</option>
 										<option value='CSF'>Con Situaci&oacute;n de Fondos</option>
 										<option value='SSF'>Si Situaci&oacute;n de Fondos</option>
@@ -283,33 +283,44 @@
 						<table class="inicio ancho" v-show="showopcion2_3">
 							<tr>
 								<td class='tamano01' style="width:3cm;">Secci&oacute;n:</td>
-								<td style="width:35%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' class="colordobleclik"  style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
+								<td style="width:35%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' v-bind:class="secciondobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
 								<td class='tamano01' style="width:3cm;">Divisi&oacute;n:</td>
-								<td colspan="2"><input type="text" v-model="division" v-on:dblclick='toggleModal6' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cdivision"/></td>
+								<td colspan="2"><input type="text" v-model="division" v-on:dblclick='toggleModal6' v-bind:class="divisiondobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cdivision"/></td>
 								<td style="width:7%;"></td>
 							</tr>
 							<tr>
 								<td class='tamano01'>Grupo:</td>
-								<td><input type="text" v-model="grupo" v-on:dblclick='toggleModal7' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cgrupo"/></td>
+								<td><input type="text" v-model="grupo" v-on:dblclick='toggleModal7' v-bind:class="grupodobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cgrupo"/></td>
 								<td  class='tamano01'>Clase:</td>
-								<td colspan="2"><input type="text" v-model="clase" v-on:dblclick='toggleModal8' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cclase"/></td>
+								<td colspan="2"><input type="text" v-model="clase" v-on:dblclick='toggleModal8' v-bind:class="clasedobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cclase"/></td>
 							</tr>
 							<tr>
 								<td  class='tamano01'>Subclase:</td>
-								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' class="colordobleclik" style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
+								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' v-bind:class="subclasedobleclick"  style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
 								<td class='tamano01' >Valor:</td>
-								<td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro"/></td>
+								<td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro" v-bind:class="parpadeovalorrubro" v-on:keydown="parpadeovalorrubro='';"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
 							</tr>
 						</table>
 						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza2_3">
 							<table class='inicio inicio--no-shadow'>
 								<tbody>
+									<tr class="titulos">
+										<td>Fuente</td>
+										<td>Medio Pago</td>
+										<td>Clasificador</td>
+										<td>Rubro</td>
+										<td>Subclase</td>
+										<td>valor</td>
+										<td></td>
+									</tr>
 									<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+										<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[0] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vccuenta[2] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vccuenta[3] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[3] }}</td>
 										<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3])"><img src='imagenes/del.png'></td>
 									</tr>
 								</tbody>
