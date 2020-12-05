@@ -116,6 +116,49 @@ function verpoai(id,codigo,vigencia1,vigencia2)
 			return false;
 		},'json');
 }
+
+function verDetalleGastos(id,cuenta)
+{
+	//alert();
+	if($('#detalle'+id).css('display')=='none'){
+			$('#detalletr'+id).css('display','block');
+			$('#detalle'+id).css('display','block');
+			$('#img'+id).attr('src','imagenes/minus.gif');
+		}
+		else{
+			$('#detalletr'+id).css('display','none');
+			$('#detalle'+id).css('display','none');
+			$('#img'+id).attr('src','imagenes/plus.gif');
+		}
+		var toLoad= 'ws/detalle_presupuesto_gastos.php';
+		$.post(toLoad,{cuenta:cuenta},function (data){
+			
+			$('#detalle'+id).html(data.detalle);
+			return false;
+		},'json');
+}
+
+function verDetalleIngresos(id,cuenta)
+{
+	//alert();
+	if($('#detalle'+id).css('display')=='none'){
+			$('#detalletr'+id).css('display','block');
+			$('#detalle'+id).css('display','block');
+			$('#img'+id).attr('src','imagenes/minus.gif');
+		}
+		else{
+			$('#detalletr'+id).css('display','none');
+			$('#detalle'+id).css('display','none');
+			$('#img'+id).attr('src','imagenes/plus.gif');
+		}
+		var toLoad= 'ws/detalle_presupuesto_ingresos.php';
+		$.post(toLoad,{cuenta:cuenta},function (data){
+			
+			$('#detalle'+id).html(data.detalle);
+			return false;
+		},'json');
+}
+
 function verDetallePredialAcumulado(id, codcat,ceros,data){
 	var json=eval(data);
 	var str="0";

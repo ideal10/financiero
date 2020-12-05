@@ -57,6 +57,8 @@ var app = new Vue({
         cuentasSelectSubClaseServicios: [],
         cuentasSelectFuentes: [],
         valorIngresoCuenta: [],
+        valorGastoCSF: [],
+        valorGastoSSF: [],
         cuin_p: '',
         mostrar_resultados_gastos: false,
         search: {keyword: ''},
@@ -598,12 +600,11 @@ var app = new Vue({
             }
         },
 
-        buscarGastos: function(){
-            axios.post('vue/ccp-crearpresupuestogastos.php')
+        buscarGastos: async function(){
+            await axios.post('vue/ccp-crearpresupuestogastos.php')
                 .then((response) => {
                     app.gastos = response.data.gastos;
                     app.valorIngresoCuenta = response.data.valorPorCuenta;
-                    //console.log(response.data);
                     if(app.gastos == ''){
                         app.mostrar_resultados_gastos = false;
                     }else{
@@ -611,6 +612,8 @@ var app = new Vue({
                         this.fetchMembersUnidadEjecutora();
                     }
                 });
+                //var cuentaB = '2.1.1.01.01.001.01';
+            //console.log(this.valorIngresoCuentaFuente[cuentaB][0]);
         },
 
         searchMonitor: function(){
@@ -619,10 +622,10 @@ var app = new Vue({
                 .then(function(response){
                     app.gastos = response.data.ingresosBuscados;
                     if(response.data.ingresosBuscados == ''){
-                        app.mostrar_resultados_gastos = false;
+                        //app.mostrar_resultados_gastos = false;
                     }
                     else{
-                        app.mostrar_resultados_gastos = true;
+                        //app.mostrar_resultados_gastos = true;
                     }                    
                 });
         },
@@ -649,10 +652,10 @@ var app = new Vue({
                 .then(function(response){
                     app.clasificadores = response.data.clasificadores;
                     if(response.data.ingresosBuscados == ''){
-                        app.mostrar_resultados_gastos = false;
+                        //app.mostrar_resultados_gastos = false;
                     }
                     else{
-                        app.mostrar_resultados_gastos = true;
+                        //app.mostrar_resultados_gastos = true;
                     }                    
                 });
                 this.buscarFuente();
@@ -664,8 +667,11 @@ var app = new Vue({
             this.showModal_fuentes = true;
             this.showModal_servicios = false;
             this.showModal_bienes_transportables = false;
+            this.showModal_Solo_Presupuesto = false;
             app.show_table_search = false;
             this.fetchMembersFuente();
+            this.valorFuenteCSF();
+            this.valorFuenteSSF();
             app.show_table_search = true;
             //this.verificarUnidadEjecutoraAgr();
         },
@@ -1064,6 +1070,49 @@ var app = new Vue({
                     }
             });
             
+            
+        },
+
+        valorFuenteCSF: function(){
+            var formData = new FormData();
+            formData.append("cuentaPresupuestal", this.cuentaActual);
+            formData.append("unidadEjecutora", this.selected);
+            formData.append("medioPago", this.selectMedioPago);
+            //console.log(this.cuentaActual);
+            //formData.append("cuentas", datosjeison);
+            //var cuentaAct = this.cuentaActual;
+            this.valorGastoCSF = [];
+            axios.post('vue/ccp-crearpresupuestogastos.php?action=varlorFuenteCSF',
+                    formData
+                )
+                .then(function(response){
+                    console.log(response.data);
+                    app.valorGastoCSF = response.data.valor
+                    if(response.data.valor){
+                        //app.buscarGastos();
+                        //app.showModal_Solo_Presupuesto = false;
+                    }
+            });
+            
+        },
+        valorFuenteSSF: function(){
+            var formData = new FormData();
+            formData.append("cuentaPresupuestal", this.cuentaActual);
+            formData.append("unidadEjecutora", this.selected);
+            formData.append("medioPago", this.selectMedioPago);
+            //formData.append("cuentas", datosjeison);
+            //var cuentaAct = this.cuentaActual;
+            this.valorGastoSSF = [];
+            axios.post('vue/ccp-crearpresupuestogastos.php?action=varlorFuenteSSF',
+                    formData
+                )
+                .then(function(response){
+                    app.valorGastoSSF = response.data.valor
+                    if(response.data.valor){
+                        //app.buscarGastos();
+                        //app.showModal_Solo_Presupuesto = false;
+                    }
+            });
             
         }
     },
