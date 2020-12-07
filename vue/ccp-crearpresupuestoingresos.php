@@ -390,14 +390,14 @@ if($action=='guardarBienes'){
     //var_dump($_POST);
     
     
-    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente = '".$_POST[fuente]."' AND medioPago = '".$_POST['medioPago']."'";
+    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente = '".$_POST[fuente]."' AND medioPago = '".$_POST['medioPago']."' AND vigencia='".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
-    $sql = "DELETE FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente = '".$_POST[fuente]."' AND medioPago = '".$_POST['medioPago']."'";
+    $sql = "DELETE FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente = '".$_POST[fuente]."' AND medioPago = '".$_POST['medioPago']."' AND vigencia='".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
     if($_POST['valorTotal'] > 0){
-        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."', '".$_POST['unidadEjecutora']."', '".$_POST[fuente]."', '".$_POST['medioPago']."')";
+        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."', '".$_POST['unidadEjecutora']."', '".$_POST[fuente]."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         if(mysqli_query($linkbd, $sql)){
             //var_dump($_POST['cuentasCuin']);
             for($x = 0; $x < count($_POST['cuentasSubclase']); $x++){
@@ -407,7 +407,7 @@ if($action=='guardarBienes'){
                 
                 //echo $x;
                 //echo $_POST['cuentasCuin'][$x];
-                $sql = "INSERT INTO  ccpetinicialingresosbienestransportables (cuenta, subclase, valor, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[1]."', '".$_POST['unidadEjecutora']."', '".$_POST[fuente]."', '".$_POST['medioPago']."')";
+                $sql = "INSERT INTO  ccpetinicialingresosbienestransportables (cuenta, subclase, valor, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[1]."', '".$_POST['unidadEjecutora']."', '".$_POST[fuente]."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
 
                 if(mysqli_query($linkbd,$sql))
                 {
