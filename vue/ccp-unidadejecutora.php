@@ -11,7 +11,7 @@ if(isset($_GET['action'])){
 }
 
 if($action == 'show'){
-    $sql = "SELECT id_cc, nombre FROM pptounidadejecutora WHERE estado='S'";
+    $sql = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado='S'";
     $res=mysqli_query($linkbd,$sql);
     $unidades = array();
 
