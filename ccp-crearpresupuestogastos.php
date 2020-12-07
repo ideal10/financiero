@@ -15,6 +15,7 @@
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
+        <script type="text/javascript" src="css/funciones.js"></script>
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
@@ -157,6 +158,13 @@
                                     </option>
                                 </select>
 							</div>
+
+                            <div class="col-md-1" style="display: grid; align-content:center;">
+								<label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
+							</div>
+                            <div class="col-md-1" style="display: grid; align-content:center;">
+                                <input type="text" class="form-control" v-on:keyup="searchMonitorGrupos" v-model="vigencia">
+							</div>
 						</div>
 					</div>
 				</div>
@@ -192,13 +200,15 @@
 											{{ valorIngresoCuenta[gasto[0]] }}
 
 										<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> {{ valorIngresoCuenta[gasto[0]] }} </td>
-										
+
 										<?php
 										$aux=$co;
 										$co=$co2;
 										$co2=$aux;
 										?>
 									</tr>
+                                    
+                                    
 								</tbody>
 								<tbody v-else>
 									<tr>
@@ -812,7 +822,10 @@
                                                     <thead>
                                                         <tr>
                                                             <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">C&oacute;digo</td>
-                                                            <td width="80%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                                            <td width="40%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; ">CSF</td>
+                                                            <td width="20%" class='titulos' style="font: 120% sans-serif; ">SSF</td>
+
                                                         </tr>
                                                     </thead>
                                                 </table>
@@ -824,9 +837,11 @@
                                                             $co ='zebra1';
                                                             $co2='zebra2';
                                                         ?>
-                                                        <tr v-for="fuente in fuentes" v-on:click="seleccionarFuente(fuente)"  v-bind:class="fuente[0] === fuente_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                        <tr v-for="fuente in fuentes" v-on:click="seleccionarFuente(fuente)"  v-on:dblclick= "continuar" v-bind:class="fuente[0] === fuente_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                             <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[0] }}</td>
-                                                            <td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[3] }}</td>
+                                                            <td width="40%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[3] }}</td>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorGastoCSF[fuente[0]] }}</td>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorGastoSSF[fuente[0]] }}</td>
                                                             
                                                             <?php
                                                             $aux=$co;
@@ -855,7 +870,14 @@
 								<div class="modal-dialog modal-lg" role="document">
 									<div class="modal-content"  style = "width: 700px !important;" scrollable>
 										<div class="modal-header">
-											<h5 class="modal-title">Fuentes</h5>
+                                            <div class="row">
+                                                <div class="col-10">
+                                                    <h5 class="modal-title">Fuentes</h5>
+                                                </div>
+                                                <div class="col-2">
+                                                    <button type="button" class="btn btn-secondary" v-on:click="buscarFuente()">Volver</button>
+                                                </div>  
+                                            </div>
 											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
 												<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
 											</button>
@@ -866,7 +888,7 @@
                                                     <form class="form-inline">
                                                         <div class="form-group">
                                                             <label for="valorSolo">Valor:</label>
-                                                            <input type="number" v-model="valorSolo" class="form-control mx-sm-3">
+                                                            <input type="number" v-model="valorSolo" v-on:keyup.enter="guardarValorSolo" class="form-control mx-sm-3">
                                                             
                                                         </div>
                                                     </form>

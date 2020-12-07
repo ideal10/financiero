@@ -74,6 +74,7 @@ var app = new Vue({
         valorTotal: 0,
         valorTotalServicios: 0,
         valorSolo: 0,
+        vigencia: 0,
         searchBienes: {keyword: ''},
         searchDivision: {keywordDivision: ''},
         searchDivisionServicios: {keywordDivisionServicios: ''},
