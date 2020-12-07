@@ -602,7 +602,7 @@ var app = new Vue({
         },
 
         buscarGastos: async function(){
-            await axios.post('vue/ccp-crearpresupuestogastos.php')
+            await axios.post('vue/ccp-crearpresupuestogastos.php?vigencia='+this.vigencia)
                 .then((response) => {
                     app.gastos = response.data.gastos;
                     app.valorIngresoCuenta = response.data.valorPorCuenta;
@@ -640,26 +640,31 @@ var app = new Vue({
         },
 
         agregarPresupuesto: async function(cuenta){
-            this.cuin_p = '';
-            this.cuentaActual = '';
-            this.cuentaActual = cuenta;
-            this.valorTotal = 0;
-            this.valorTotalServicios = 0;
-            this.valorSolo = 0;
-            this.cuentasSubClaseAgr = [];
-            this.cuentasSubClaseServiciosAgr = [];
-            this.clasificadores = [];
-            await axios.post('vue/ccp-crearpresupuestogastos.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
-                .then(function(response){
-                    app.clasificadores = response.data.clasificadores;
-                    if(response.data.ingresosBuscados == ''){
-                        //app.mostrar_resultados_gastos = false;
-                    }
-                    else{
-                        //app.mostrar_resultados_gastos = true;
-                    }                    
-                });
-                this.buscarFuente();
+            if(this.vigencia != 0 && this.vigencia != ''){
+                this.cuin_p = '';
+                this.cuentaActual = '';
+                this.cuentaActual = cuenta;
+                this.valorTotal = 0;
+                this.valorTotalServicios = 0;
+                this.valorSolo = 0;
+                this.cuentasSubClaseAgr = [];
+                this.cuentasSubClaseServiciosAgr = [];
+                this.clasificadores = [];
+                await axios.post('vue/ccp-crearpresupuestogastos.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
+                    .then(function(response){
+                        app.clasificadores = response.data.clasificadores;
+                        if(response.data.ingresosBuscados == ''){
+                            //app.mostrar_resultados_gastos = false;
+                        }
+                        else{
+                            //app.mostrar_resultados_gastos = true;
+                        }                    
+                    });
+                    this.buscarFuente();
+            }else{
+                alert('Falta digitar la vigencia');
+            }
+            
         },
 
         buscarFuente: function(){
@@ -760,7 +765,7 @@ var app = new Vue({
 
         verificarBienesAgr: async function(){
             //console.log(this.cuentasSelectFuentes);
-            await axios.post('vue/ccp-crearpresupuestogastos.php?action=searchCuentaAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago)
+            await axios.post('vue/ccp-crearpresupuestogastos.php?action=searchCuentaAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 
                 app.verResultsbienes = response.data.codigos;
@@ -782,7 +787,7 @@ var app = new Vue({
         },
 
         verificarValorSolo: async function(){
-            await axios.post('vue/ccp-crearpresupuestogastos.php?action=searchValorSolo&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago)
+            await axios.post('vue/ccp-crearpresupuestogastos.php?action=searchValorSolo&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 app.valorSolo = response.data.valor;
                 //console.log(response.data);
@@ -796,7 +801,7 @@ var app = new Vue({
         },
 
         verificarServiciosAgr: async function(){
-            await axios.post('vue/ccp-crearpresupuestogastos.php?action=searchCuentaServiciosAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago)
+            await axios.post('vue/ccp-crearpresupuestogastos.php?action=searchCuentaServiciosAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 
                 app.verResultsServicios = response.data.codigos;
@@ -1002,6 +1007,7 @@ var app = new Vue({
             formData.append("fuente", this.cuentasSelectFuentes[0]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
             axios.post('vue/ccp-crearpresupuestogastos.php?action=guardarBienes',
@@ -1035,6 +1041,7 @@ var app = new Vue({
             formData.append("fuente", this.cuentasSelectFuentes[0]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
             axios.post('vue/ccp-crearpresupuestogastos.php?action=guardarServicios',
@@ -1059,6 +1066,7 @@ var app = new Vue({
             formData.append("unidadEjecutora", this.selected);
             formData.append("valorSolo", this.valorSolo);
             formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
             axios.post('vue/ccp-crearpresupuestogastos.php?action=guardarValorSolo',
@@ -1079,6 +1087,7 @@ var app = new Vue({
             formData.append("cuentaPresupuestal", this.cuentaActual);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia);
             //console.log(this.cuentaActual);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
@@ -1087,7 +1096,7 @@ var app = new Vue({
                     formData
                 )
                 .then(function(response){
-                    console.log(response.data);
+                    //console.log(response.data);
                     app.valorGastoCSF = response.data.valor
                     if(response.data.valor){
                         //app.buscarGastos();
@@ -1101,6 +1110,7 @@ var app = new Vue({
             formData.append("cuentaPresupuestal", this.cuentaActual);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
+            formData.append("vigencia", this.vigencia);
             //formData.append("cuentas", datosjeison);
             //var cuentaAct = this.cuentaActual;
             this.valorGastoSSF = [];

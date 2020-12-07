@@ -11,13 +11,14 @@ if(isset($_GET['action'])){
 }
 
 if($action == 'show'){
+    $vigencia = $_GET['vigencia'];
     $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1";
     $res=mysqli_query($linkbd,$sql);
     $ingresos = array();
     $valorPorCuenta = array();
     while($row=mysqli_fetch_row($res))
     {
-        $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%'";
+        $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%' AND vigencia = '$vigencia'";
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
         $row_cuneta = mysqli_fetch_row($res_cuenta);
         $valorPorCuenta[$row[0]] = $row_cuneta[0];
@@ -59,14 +60,15 @@ if($action=='searchValorSolo'){
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $fuente = $_GET['fuente'];
     $medioPago = $_GET['medioPago'];
+    $vigencia = $_GET['vigencia'];
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-	$sql = "SELECT valor FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente='$fuente' AND medioPago = '$medioPago'"; //echo $sql;
+	$sql = "SELECT valor FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente='$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     $row = mysqli_fetch_row($res);
 	$out['valor'] = $row[0];
 }
 
-if($action=='cuin'){ 
+if($action=='cuin'){
     $sql_count = "SELECT count(id) FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin)";
     $res_count = mysqli_query($linkbd,$sql_count);
     $row_count = mysqli_fetch_row($res_count);
@@ -85,21 +87,36 @@ if($action=='cuin'){
     
 }
 
+if($action=='clasificador'){
+
+    $clasificador = $_GET['clas'];
+    $sql="SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $clasificador ORDER BY PR.codigo ASC";
+    $res=mysqli_query($linkbd,$sql);
+    $codigos = array();
+
+    while($row=mysqli_fetch_row($res))
+    {
+        array_push($codigos, $row);
+    }
+
+    $out['codigos'] = $codigos;    
+}
+
 if($action=='guardarValorSolo'){
 
-    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' ";
+    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' AND vigencia = '".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
     
-    $sql = "DELETE FROM ccpetinicialvaloringresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."'";
+    $sql = "DELETE FROM ccpetinicialvaloringresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' AND vigencia = '".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
     if($_POST['valorSolo'] > 0){
-        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorSolo']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."')";
+        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorSolo']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         mysqli_query($linkbd, $sql);
 
 
-        $sql="INSERT INTO  ccpetinicialvaloringresos (cuenta, valor, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorSolo']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."')";
+        $sql="INSERT INTO  ccpetinicialvaloringresos (cuenta, valor, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorSolo']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         if(mysqli_query($linkbd,$sql))
         {
             $out['insertaBien'] = true; 
@@ -120,14 +137,14 @@ if($action=='guardarCuin'){
     //var_dump($_POST);
     
 
-    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."'";
+    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' AND vigencia = '".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
     $sql = "DELETE FROM ccpetinicialingresoscuin WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."'";
     mysqli_query($linkbd, $sql);
 
     if($_POST['valorTotal'] > 0){
-        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."')";
+        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotal']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         if(mysqli_query($linkbd, $sql)){
             //var_dump($_POST['cuentasCuin']);
             for($x = 0; $x < count($_POST['cuentasCuin']); $x++){
@@ -137,7 +154,7 @@ if($action=='guardarCuin'){
                 
                 //echo $x;
                 //echo $_POST['cuentasCuin'][$x];
-                $sql = "INSERT INTO  ccpetinicialingresoscuin (cuenta, cuin, valor, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[13]."', '".$cuentas_separadas[15]."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."')";
+                $sql = "INSERT INTO  ccpetinicialingresoscuin (cuenta, cuin, valor, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[13]."', '".$cuentas_separadas[15]."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
 
                 if(mysqli_query($linkbd,$sql))
                 {
@@ -168,12 +185,50 @@ if($action=='guardarCuin'){
     
 }
 
+if($action=='guardarClasificador'){
+
+    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' AND vigencia = '".$_POST['vigencia']."'";
+    mysqli_query($linkbd, $sql);
+
+    $sql = "DELETE FROM ccpetinicialingresosclasificador WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' AND id_clasificador = '".$_POST['id_clasificador']."'";
+    mysqli_query($linkbd, $sql);
+
+    if($_POST['valorTotalClasificador'] > 0){
+        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotalClasificador']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
+        if(mysqli_query($linkbd, $sql)){
+            //var_dump($_POST['cuentasCuin']);
+            for($x = 0; $x < count($_POST['cuentasClasificador']); $x++){
+
+                $cuentas_separadas = explode(",", $_POST['cuentasClasificador'][$x]);
+                //var_dump($cuentas_separadas);
+                
+                //echo $x;
+                //echo $_POST['cuentasCuin'][$x];
+                $sql = "INSERT INTO  ccpetinicialingresosclasificador (cuenta, cuenta_clasificador, valor, unidad, fuente, medioPago, vigencia, id_clasificador) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[3]."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."', '".$_POST['id_clasificador']."')";
+
+                if(mysqli_query($linkbd,$sql))
+                {
+                    $out['insertaBien'] = true; 
+                }
+                else
+                {
+                    $out['insertaBien'] = false; 
+                }
+            }
+        }
+    }else{
+        $out['insertaBien'] = true; 
+    }
+    
+}
+
 if($action == "searchCuentaAgr"){
     $cuentaAgr = $_GET['cuentaAgr'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $fuente = $_GET['fuente'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT subclase, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago'";
+    $vigencia = $_GET['vigencia'];
+    $sql = "SELECT subclase, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'";
     $res = mysqli_query($linkbd, $sql);//echo $sql;
     $codigos = array();
     $codigosEliminar = array();
@@ -203,7 +258,8 @@ if($action == "searchCuentaServiciosAgr"){
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $fuente = $_GET['fuente'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT subclase, valor FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago'";
+    $vigencia = $_GET['vigencia'];
+    $sql = "SELECT subclase, valor FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'";
     $res = mysqli_query($linkbd, $sql);
     $codigos = array();
     $codigosEliminar = array();
@@ -246,31 +302,38 @@ if($action=='searchFuente'){
 if($action=='varlorFuenteCSF'){ 
     $cuentaAgr = $_POST['cuentaPresupuestal'];
     $unidadEjecutora = $_POST['unidadEjecutora'];
+    $vigencia = $_POST['vigencia'];
     //$fuente = $_GET['fuente'];
     $medioPago = 'CSF';
     $valor = array();
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] = $row[0];
     }
     
     
-    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] += $row[0];
     }
     
     
-    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] += $row[0];
     }
 
-    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
+    $res = mysqli_query($linkbd,$sql);
+    while($row = mysqli_fetch_row($res)){
+        $valor[$row[1]] += $row[0];
+    }
+
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosclasificador WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] += $row[0];
@@ -282,31 +345,38 @@ if($action=='varlorFuenteCSF'){
 if($action=='varlorFuenteSSF'){ 
     $cuentaAgr = $_POST['cuentaPresupuestal'];
     $unidadEjecutora = $_POST['unidadEjecutora'];
+    $vigencia = $_POST['vigencia'];
     //$fuente = $_GET['fuente'];
     $medioPago = 'SSF';
     $valor = array();
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] = $row[0];
     }
     
     
-    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] += $row[0];
     }
     
     
-    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] += $row[0];
     }
 
-    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' GROUP BY fuente"; //echo $sql;
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
+    $res = mysqli_query($linkbd,$sql);
+    while($row = mysqli_fetch_row($res)){
+        $valor[$row[1]] += $row[0];
+    }
+
+    $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosclasificador WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
     while($row = mysqli_fetch_row($res)){
         $valor[$row[1]] += $row[0];
@@ -358,14 +428,14 @@ if($action=='guardarBienes'){
 if($action=='guardarServicios'){ 
 
     //var_dump($_POST);
-    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."'";
+    $sql = "DELETE FROM ccpetinicialingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."'  AND vigencia = '".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
-    $sql = "DELETE FROM ccpetinicialserviciosingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."'";
+    $sql = "DELETE FROM ccpetinicialserviciosingresos WHERE cuenta = '".$_POST['cuentaPresupuestal']."' AND unidad = '".$_POST['unidadEjecutora']."' AND fuente='".$_POST['fuente']."' AND medioPago = '".$_POST['medioPago']."' AND vigencia = '".$_POST['vigencia']."'";
     mysqli_query($linkbd, $sql);
 
     if($_POST['valorTotalServicios'] > 0){
-        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotalServicios']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."')";
+        $sql="INSERT INTO  ccpetinicialingresos (cuenta, valor_total, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$_POST['valorTotalServicios']."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
         if(mysqli_query($linkbd, $sql)){
             //var_dump($_POST['cuentasCuin']);
             for($x = 0; $x < count($_POST['cuentasSubclaseServicios']); $x++){
@@ -375,7 +445,7 @@ if($action=='guardarServicios'){
                 
                 //echo $x;
                 //echo $_POST['cuentasCuin'][$x];
-                $sql = "INSERT INTO  ccpetinicialserviciosingresos (cuenta, subclase, valor, unidad, fuente, medioPago) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[1]."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."')";
+                $sql = "INSERT INTO  ccpetinicialserviciosingresos (cuenta, subclase, valor, unidad, fuente, medioPago, vigencia) VALUES ('".$_POST['cuentaPresupuestal']."', '".$cuentas_separadas[0]."', '".$cuentas_separadas[1]."', '".$_POST['unidadEjecutora']."', '".$_POST['fuente']."', '".$_POST['medioPago']."', '".$_POST['vigencia']."')";
 
                 if(mysqli_query($linkbd,$sql))
                 {
@@ -398,7 +468,8 @@ if($action == "searchCuentaAgr"){
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $fuente = $_GET['fuente'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT subclase, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago'";
+    $vigencia = $_GET['vigencia'];
+    $sql = "SELECT subclase, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'";
     $res = mysqli_query($linkbd, $sql);//echo $sql;
     $codigos = array();
     $codigosEliminar = array();
@@ -428,7 +499,8 @@ if($action == "searchCuentaAgrCuin"){
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $fuente = $_GET['fuente'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT cuin, valor FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago'";
+    $vigencia = $_GET['vigencia'];
+    $sql = "SELECT cuin, valor FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'";
     $res = mysqli_query($linkbd,$sql);
     $codigos = array();
     $codigosEliminar = array();
@@ -450,6 +522,33 @@ if($action == "searchCuentaAgrCuin"){
     }
     $out['codigos'] = $codigos;
     $out['codigosEliminar'] = $codigosEliminar;
+    $out['valorTotal'] = $valorTotal;
+}
+
+if($action == "searchCuentaAgrClasificador"){
+    $cuentaAgr = $_GET['cuentaAgr'];
+    $unidadEjecutora = $_GET['unidadEjecutora'];
+    $fuente = $_GET['fuente'];
+    $medioPago = $_GET['medioPago'];
+    $vigencia = $_GET['vigencia'];
+    $sql = "SELECT cuenta_clasificador, valor FROM ccpetinicialingresosclasificador WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente = '$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'";
+    $res = mysqli_query($linkbd,$sql);
+    $codigos = array();
+    $valorTotal = 0;
+
+    while($row = mysqli_fetch_row($res))
+    {
+        $sql_cuenta = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE codigo = '$row[0]'";
+        $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
+        $row_cuenta = mysqli_fetch_row($res_cuenta);
+
+        array_push($row_cuenta, $row[1]);
+
+        array_push($codigos, $row_cuenta);
+
+        $valorTotal += $row[1];
+    }
+    $out['codigos'] = $codigos;
     $out['valorTotal'] = $valorTotal;
 }
 
