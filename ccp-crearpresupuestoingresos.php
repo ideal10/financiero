@@ -28,6 +28,11 @@
 			.background_active_color{
 				background: #16a085;
 			}
+            .background_active_clasificador{
+                font-family: calibri !important;
+				font-weight: bold !important;
+				font-size:14px !important;
+            }
 			.background_active{
 				/* font: 115% sans-serif !important; */
     			/*font-weight: 700 !important;*/
@@ -133,6 +138,11 @@
 		</table>
 		<div class="subpantalla" style="height:520px; width:99.6%; overflow:hidden;">
 			<div id="myapp" style="height:inherit;">
+                <div class="row">
+					<div class="col-12">
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto de ingresos:</h5>
+					</div>
+				</div>
 				<div class="row" style="margin: 10px 10px 0px">
 					<div class="col-12">
 						<div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
@@ -157,6 +167,12 @@
                                     </option>
                                 </select>
 							</div>
+                            <div class="col-md-1" style="display: grid; align-content:center;">
+								<label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
+							</div>
+                            <div class="col-md-1" style="display: grid; align-content:center;">
+                                <input type="text" class="form-control" v-on:keyup="buscarIngresos" v-model="vigencia">
+							</div>
 						</div>
 					</div>
 				</div>
@@ -173,7 +189,7 @@
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 420px; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 390px; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow' style='margin: 10px; border-radius: 4px;'>
 								<tbody v-if="mostrar_resultados_ingresos">
 									<?php
@@ -993,7 +1009,7 @@
                                                     <form class="form-inline">
                                                         <div class="form-group">
                                                             <label for="valorSolo">Valor:</label>
-                                                            <input type="number" v-model="valorSolo" class="form-control mx-sm-3">
+                                                            <input type="number" v-model="valorSolo" v-on:keydown.enter.prevent="guardarValorSolo" class="form-control mx-sm-3">
                                                             
                                                         </div>
                                                     </form>
@@ -1003,6 +1019,101 @@
 										<div class="modal-footer">
 											<button type="button" class="btn btn-primary" v-on:click="guardarValorSolo">Guardar y Continuar</button>
 											<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+                <div v-show="showModal_clasificador">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+									<div class="modal-content" style = "width: 1200px !important;" scrollable>
+										<div class="modal-header">
+											<h5 class="modal-title">Clasificador </h5>
+											<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+												<span aria-hidden="true" @click="showModal_clasificador = false">&times;</span>
+											</button>
+										</div>
+										<div class="modal-body">
+											
+											<div v-if="!show_table_search" class="loader-table">
+												<div class="spinner"></div>
+											</div>
+											<table v-if="show_table_search" class="table table-hover">
+												<thead>
+													<tr>
+														<th>C&oacute;digo</th>
+														<th>Nombre</th>
+														<th>tipo</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr v-for="clasificador in resultsClasificador" v-on:click="seleccionarClasificador(clasificador)" :class=" clasificador[2] == 'A' ? 'background_active_clasificador' : '' " v-bind:class="clasificador[0] === clasificador_p ? 'background_active_color' : ''" style='font-weight: normal; text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+														<td>{{ clasificador[0] }}</td>
+														<td>{{ clasificador[1] }}</td>
+														<td>{{ clasificador[2] }}</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+										<div class="modal-intermedio-agregar">
+											<div class="row" style="margin-left: 15px;">
+												<form class="form-inline">
+													<div class="form-group">
+														<label for="valorClasificador">Valor:</label>
+														<input type="number" v-model="valorClasificador" class="form-control mx-sm-3">
+
+														<button type="button" class="btn btn-primary" v-on:click="agregaClasificador">Agregar cuenta</button>
+														
+													</div>
+												</form>
+
+												<form class="form-inline" style='padding-left:10px'>
+													<div class="form-group">
+															<label for="valorTotalClasificador">Valor Total:</label>
+															<input type="number" v-model="valorTotalClasificador" class="form-control mx-sm-3" readonly>
+													</div>
+												</form>
+												
+											</div>
+												
+										</div>
+										<div class="modal-intermetio">
+											<div class="row">
+												<div class="col-12" style="text-align:center; background: #E1E2E2;">
+													<h5 class="modal-title">Cuentas seleccionadas</h5>
+												</div>
+											</div>
+										</div>
+										<div class="modal-body" style='height:140px; paddind: 0px'>
+											<table v-if="show_table_search" class="table table-hover" >
+												<thead>
+													<tr>
+														<th>C&oacute;digo</th>
+														<th>Nombre</th>
+														<th>Valor</th>
+														<th>Eliminar</th>
+													</tr>
+												</thead>
+												<tbody>
+													<tr v-for="cuenta in cuentasClasificadorAgr" style="font-weight: normal">
+														<td>{{ cuenta[0] }}</td>
+														<td>{{ cuenta[1] }}</td>
+														<td>{{ cuenta[3] }}</td>
+														<td>
+															<button type="button" class="btn btn-danger" v-on:click="eliminarClasificador(cuenta)">Eliminar</button>
+														</td>
+													</tr>
+												</tbody>
+											</table>
+										</div>
+										<div class="modal-footer">
+											<button type="button" class="btn btn-primary" v-on:click="guardarClasificador">Guardar y continuar</button>
+											<button type="button" class="btn btn-secondary" @click="showModal_clasificador = false">Cerrar</button>
 										</div>
 									</div>
 								</div>

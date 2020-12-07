@@ -134,7 +134,12 @@
 		</table>
 		<div class="subpantalla" style="height:520px; width:99.6%; overflow:hidden;">
 			<div id="myapp" style="height:inherit;">
-				<div class="row" style="margin: 10px 10px 0px">
+                <div class="row">
+					<div class="col-12">
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto de gastos:</h5>
+					</div>
+				</div>
+				<div class="row" style="margin: 1px 10px 0px">
 					<div class="col-12">
 						<div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="display: grid; align-content:center;">
@@ -163,7 +168,7 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
 							</div>
                             <div class="col-md-1" style="display: grid; align-content:center;">
-                                <input type="text" class="form-control" v-on:keyup="searchMonitorGrupos" v-model="vigencia">
+                                <input type="text" class="form-control" v-on:keyup="buscarGastos" v-model="vigencia">
 							</div>
 						</div>
 					</div>
@@ -183,7 +188,7 @@
 								</thead>
 							</table>
 						</div>
-						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 420px; overflow: scroll; overflow-x: hidden; background: white; ">
+						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 390px; overflow: scroll; overflow-x: hidden; background: white; ">
 							<table class='inicio inicio--no-shadow' style='margin: 10px; border-radius: 4px;'>
 								<tbody v-if="mostrar_resultados_gastos">
 									<?php
@@ -888,7 +893,7 @@
                                                     <form class="form-inline">
                                                         <div class="form-group">
                                                             <label for="valorSolo">Valor:</label>
-                                                            <input type="number" v-model="valorSolo" v-on:keyup.enter="guardarValorSolo" class="form-control mx-sm-3">
+                                                            <input type="number" v-model="valorSolo" v-on:keydown.enter.prevent="guardarValorSolo" class="form-control mx-sm-3">
                                                             
                                                         </div>
                                                     </form>

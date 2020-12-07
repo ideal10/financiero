@@ -68,6 +68,7 @@
                 <tbody>
                     <form name="form2" method="post">
                     <?php
+                    
                         $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
