@@ -5,9 +5,23 @@
     $linkbd = conectar_v7();	
 
     $cuenta = $_POST['cuenta'];
+    $unidadEjecutora = $_POST['unidadEjecutora'];
+    $medioPago = $_POST['medioPago'];
+    $vigencia = $_POST['vigencia'];
+
+    $crit = '';
+    if($_POST['unidadEjecutora'] != ''){
+        $crit = "AND unidad = '$unidadEjecutora'";
+    }
+
+    $crit1 = '';
+    if($_POST['medioPago'] != ''){
+        $crit1 = "AND medioPago = '$medioPago'";
+    }
+
     $tabla='<table class="titulos" width="70%">';
 
-    $sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta'";
+    $sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -42,7 +56,7 @@
         }
     }
 
-    $sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta'";
+    $sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -83,7 +97,7 @@
         }
     }
 
-    $sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '$cuenta'";
+    $sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>

@@ -602,7 +602,7 @@ var app = new Vue({
         },
 
         buscarGastos: async function(){
-            await axios.post('vue/ccp-crearpresupuestogastos.php?vigencia='+this.vigencia)
+            await axios.post('vue/ccp-crearpresupuestogastos.php?vigencia='+this.vigencia + '&unidadEjecutora='+this.selected + '&medioPago='+this.selectMedioPago)
                 .then((response) => {
                     app.gastos = response.data.gastos;
                     app.valorIngresoCuenta = response.data.valorPorCuenta;

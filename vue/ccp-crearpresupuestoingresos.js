@@ -617,9 +617,10 @@ var app = new Vue({
 
 
         buscarIngresos: function(){
-            axios.post('vue/ccp-crearpresupuestoingresos.php?vigencia='+this.vigencia)
+            axios.post('vue/ccp-crearpresupuestoingresos.php?vigencia='+this.vigencia + '&unidadEjecutora='+this.selected + '&medioPago='+this.selectMedioPago)
                 .then((response) => {
                     app.ingresos = response.data.ingresos;
+                    console.log(response.data);
                     app.valorIngresoCuenta = response.data.valorPorCuenta;
                     if(app.ingresos == ''){
                         app.mostrar_resultados_ingresos = false;

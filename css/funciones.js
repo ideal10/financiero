@@ -117,7 +117,7 @@ function verpoai(id,codigo,vigencia1,vigencia2)
 		},'json');
 }
 
-function verDetalleGastos(id,cuenta)
+function verDetalleGastos(id,cuenta, unidadEjecutora='', medioPago='', vigencia='')
 {
 	//alert();
 	if($('#detalle'+id).css('display')=='none'){
@@ -131,16 +131,16 @@ function verDetalleGastos(id,cuenta)
 			$('#img'+id).attr('src','imagenes/plus.gif');
 		}
 		var toLoad= 'ws/detalle_presupuesto_gastos.php';
-		$.post(toLoad,{cuenta:cuenta},function (data){
+		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia},function (data){
 			
 			$('#detalle'+id).html(data.detalle);
 			return false;
 		},'json');
 }
 
-function verDetalleIngresos(id,cuenta)
+function verDetalleIngresos(id,cuenta, unidadEjecutora='', medioPago='', vigencia='')
 {
-	//alert();
+	//alert(medioPago);
 	if($('#detalle'+id).css('display')=='none'){
 			$('#detalletr'+id).css('display','block');
 			$('#detalle'+id).css('display','block');
@@ -152,7 +152,7 @@ function verDetalleIngresos(id,cuenta)
 			$('#img'+id).attr('src','imagenes/plus.gif');
 		}
 		var toLoad= 'ws/detalle_presupuesto_ingresos.php';
-		$.post(toLoad,{cuenta:cuenta},function (data){
+		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia},function (data){
 			
 			$('#detalle'+id).html(data.detalle);
 			return false;

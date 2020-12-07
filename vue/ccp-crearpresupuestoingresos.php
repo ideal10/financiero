@@ -12,13 +12,15 @@ if(isset($_GET['action'])){
 
 if($action == 'show'){
     $vigencia = $_GET['vigencia'];
+    $unidadEjecutora = $_GET['unidadEjecutora'];
+    $medioPago = $_GET['medioPago'];
     $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1";
     $res=mysqli_query($linkbd,$sql);
     $ingresos = array();
     $valorPorCuenta = array();
     while($row=mysqli_fetch_row($res))
     {
-        $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%' AND vigencia = '$vigencia'";
+        $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%' AND vigencia = '$vigencia' AND unidad='$unidadEjecutora' AND medioPago='$medioPago'";//echo $sql_cuenta;
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
         $row_cuneta = mysqli_fetch_row($res_cuenta);
         $valorPorCuenta[$row[0]] = $row_cuneta[0];
