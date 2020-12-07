@@ -69,6 +69,16 @@
 	
 	$i=3;
 	//echo count($_POST[codigo])."holaaa";
+	$crit = '';
+    if($_POST['unidadEjecutora'] != ''){
+        $crit = "AND unidad = '$_POST[unidadEjecutora]'";
+    }
+
+    $crit1 = '';
+    if($_POST['medioDePago'] != ''){
+        $crit1 = "AND medioPago = '$_POST[medioDePago]'";
+	}
+
     for($xx=0; $xx<count($_POST[codigo]); $xx++)
     {
         $objPHPExcel->setActiveSheetIndex(0)
@@ -81,7 +91,7 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i");
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '".$_POST[codigo][$xx]."'";
+		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -102,7 +112,7 @@
 
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '".$_POST[codigo][$xx]."'";
+		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -122,7 +132,7 @@
 			}
 		}
 
-		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST[codigo][$xx]."'";
+		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){

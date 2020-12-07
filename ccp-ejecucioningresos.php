@@ -35,6 +35,11 @@
                 document.form2.action="";
                 document.form2.target="";
             }
+
+            function validar()
+            {
+                document.form2.submit();
+            }
         </script>
     </head>
     <body>
@@ -54,7 +59,69 @@
 				</td>
         	</tr>
 		</table>
-        <div class="subpantalla" style="height:520px; width:99.6%; overflow-x:hidden; padding:10px !important; background-color: white;">
+        <div class="row" style="margin: 5px 4px 0px">
+            <div class="col-12">
+                <form name="form2" method="post">
+                <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
+                    <div class="col-md-2" style="display: grid; align-content:center;">
+                        <label for="" style="margin-bottom: 0; font-weight: bold">Unidad ejecutora: </label>
+                    </div>
+                    <div class="col-md-3" style="padding: 4px">
+                        <select name="unidadEjecutora" id="unidadEjecutora" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
+                            <option value=''>Todos</option>
+				            <?php
+                                $sqlr = "select *from pptouniejecu where estado='S'";
+                                $res = mysqli_query($linkbd, $sqlr);
+                                while ($row = mysqli_fetch_row($res))
+                                {
+                                    echo "<option value=$row[0] ";
+                                    $i=$row[0];
+                                    if($i==$_POST[unidadEjecutora])
+                                    {
+                                        echo "SELECTED";
+                                    }
+                                    echo ">".$row[0]." - ".$row[1]."</option>";	 	 
+                                }
+				            ?>
+			            </select>
+                    </div>
+                    <div class="col-md-2" style="display: grid; align-content:center;">
+                        <label for="" style="margin-bottom: 0; font-weight: bold">Medio de pago: </label>
+                    </div>
+                    <div class="col-md-2" style="padding: 4px">
+                        <select name="medioDePago" id="medioDePago" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
+                            <option value=''>Todos</option>
+                            <option value='CSF' <?php if($_POST[medioDePago]=='CSF') echo "SELECTED"; ?>>CSF</option>
+                            <option value='SSF' <?php if($_POST[medioDePago]=='SSF') echo "SELECTED"; ?>>SSF</option>
+			            </select>
+                    </div>
+
+                    <div class="col-md-1" style="display: grid; align-content:center;">
+                        <label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
+                    </div>
+                    <div class="col-md-2" style="display: grid; align-content:center;">
+                        <select name="vigencia" id="vigencia" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
+				            <?php
+                                $sqlr = "SELECT vigencia FROM ccpetinicialingresos GROUP BY vigencia ORDER BY vigencia DESC";
+                                $res = mysqli_query($linkbd, $sqlr);
+                                while ($row = mysqli_fetch_row($res))
+                                {
+                                    echo "<option value=$row[0] ";
+                                    $i=$row[0];
+                                    if($i==$_POST[vigencia])
+                                    {
+                                        echo "SELECTED";
+                                    }
+                                    echo ">".$row[0]."</option>";	 	 
+                                }
+				            ?>
+			            </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="subpantalla" style="height:472px; width:99.6%; overflow-x:hidden; padding:10px !important; background-color: white;">
+            
             <table v-if="show_table_search" class="table table-hover">
                 <thead >
                     <tr style="font-size: 140%; background-color: #2ECCFA; ">
@@ -65,8 +132,23 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <form name="form2" method="post">
+                    
                     <?php
+                        $crit = '';
+                        if($_POST['unidadEjecutora'] != ''){
+                            $crit = "AND unidad = '$_POST[unidadEjecutora]'";
+                        }
+
+                        $crit1 = '';
+                        if($_POST['medioDePago'] != ''){
+                            $crit1 = "AND medioPago = '$_POST[medioDePago]'";
+                        }
+
+                        $crit2 = '';
+                        if($_POST['vigencia'] != ''){
+                            $crit2 = "AND vigencia = '$_POST[vigencia]'";
+                        }
+
                         $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1";
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
@@ -77,7 +159,7 @@
                             {
                                 $negrilla = 'font-weight: bold;';
                             }
-                            $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%'";
+                            $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%' $crit $crit1 $crit2";
                             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
                             $row_cuneta = mysqli_fetch_row($res_cuenta);
                             if($row_cuneta[0] > 0){
@@ -85,7 +167,7 @@
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
                                             if($row[2] == 'C'){
-                                                echo "<a onClick='verDetalleIngresos($i, \"$row[0]\")' style='cursor:pointer;'>
+                                                echo "<a onClick='verDetalleIngresos($i, \"$row[0]\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\")' style='cursor:pointer;'>
                                                 <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
                                                 </a> 
                                                 ";

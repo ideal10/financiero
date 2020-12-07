@@ -146,7 +146,7 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Unidad ejecutora: </label>
 							</div>
 							<div class="col-md-3" style="padding: 4px">
-                                <select v-model="selected" class="form-control select">
+                                <select v-model="selected" v-on:change="buscarGastos" class="form-control select">
                                     <option v-for="unidad in unidadesejecutoras" v-bind:value="unidad[0]">
                                         {{ unidad[1] }}
                                     </option>
@@ -157,7 +157,7 @@
 							</div>
 							<div class="col-md-3" style="padding: 4px">
 
-                                <select v-model="selectMedioPago" class="form-control select">
+                                <select v-model="selectMedioPago" v-on:change="buscarGastos" class="form-control select">
                                     <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
                                         {{ option.text }}
                                     </option>
