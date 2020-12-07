@@ -2,6 +2,8 @@
 	require '../../comun.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
+	$out = array('error' => false);
+
 	function selconsecutivo($base,$campo)
 	{
 		$conexion=conectar_v7();
@@ -119,6 +121,15 @@
 				}
 			}break;
 			//default: echo 'H:'.$guardar;
+		}
+	}
+	if(isset($_GET['visualizar']))
+	{
+		$visualizar=$_GET['visualizar'];
+		switch ($visualizar)
+		{
+			case 'cabecera':
+				
 		}
 	}
 	header("Content-type: application/json");
