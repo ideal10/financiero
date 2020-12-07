@@ -26,7 +26,7 @@ if($action == 'show'){
 if($action=='searchUnidad'){
 
     $keywordUnidad = $_POST['keywordUnidad'];
-    $sql="SELECT id_cc, nombre FROM pptounidadejecutora WHERE estado='S' AND nombre like '%$keywordUnidad%'";
+    $sql="SELECT id_cc, nombre FROM pptouniejecu WHERE estado='S' AND nombre like '%$keywordUnidad%'";
     
     $res=mysqli_query($linkbd,$sql);
     $unidades = array();
