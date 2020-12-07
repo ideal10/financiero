@@ -247,20 +247,6 @@
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta1()">Agregar</em></td>
 							</tr>
 						</table>
-						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza1">
-							<table class='inicio inicio--no-shadow'>
-								<tbody>
-									<tr v-for="(vcodigocuin, index) in selectcuetasc" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
-										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vcodigocuin[0] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[1] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vcodigocuin[2] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[3] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[4] }}</td>
-										<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4])"><img src='imagenes/del.png'></td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
 						<table class="inicio ancho" v-show="showopcion2">
 							<tr>
 								<td class='tamano01' style="width:3cm;">Valor:</td>
@@ -268,18 +254,6 @@
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
 							</tr>
 						</table>
-						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza2">
-							<table class='inicio inicio--no-shadow'>
-								<tbody>
-									<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
-										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[0] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px" colspan="2">{{ vsinclasificador[1] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[2] }}</td>
-										<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2])"><img src='imagenes/del.png'></td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
 						<table class="inicio ancho" v-show="showopcion2_3">
 							<tr>
 								<td class='tamano01' style="width:3cm;">Secci&oacute;n:</td>
@@ -302,43 +276,93 @@
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
 							</tr>
 						</table>
-						<div class='subpantalla' style='height:63.5%; width:99.6%; margin-top:0px; overflow-x:hidden' v-show="showvisualiza2_3">
-							<table class='inicio inicio--no-shadow'>
-								<tbody>
-									<tr class="titulos">
-										<td>Fuente</td>
-										<td>Medio Pago</td>
-										<td>Clasificador</td>
-										<td>Rubro</td>
-										<td>Subclase</td>
-										<td>valor</td>
-										<td></td>
-									</tr>
-									<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
-										<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[0] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vccuenta[2] }}</td>
-										<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[3] }}</td>
-										<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3])"><img src='imagenes/del.png'></td>
-									</tr>
-								</tbody>
-							</table>
+						<div class="tabsmeci" style="height:15%; width:99.6%" >
+							<div class="tab">
+								<input type="radio" id="tab-1b" name="tabgroup2" value="1" >
+								<label for="tab-1b">Sin Clasificador</label>
+								<div class="content" style="overflow-x:hidden">
+									<table class='inicio inicio--no-shadow'>
+										<tbody>
+											<tr class="titulos">
+												<td>Fuente</td>
+												<td>Medio Pago</td>
+												<td>Rubro</td>
+												<td>valor</td>
+												<td></td>
+											</tr>
+											<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[3] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[4] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[1] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[2] }}</td>
+												<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2])"><img src='imagenes/del.png'></td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						
+							<div class="tab">
+								<input type="radio" id="tab-2b" name="tabgroup2" value="2" >
+								<label for="tab-2b">Clasificador CUIN</label>
+								<div class="content" style="overflow-x:hidden">
+									<table class='inicio inicio--no-shadow'>
+										<tbody>
+											<tr class="titulos">
+												<td>Fuente</td>
+												<td>Medio Pago</td>
+												<td>Rubro</td>
+												<td>Identidad</td>
+												<td>Nit</td>
+												<td>Entidad</td>
+												<td>C&oacute;digo CUIN</td>
+												<td>valor</td>
+												<td></td>
+											</tr>
+											<tr v-for="(vcodigocuin, index) in selectcuetasc" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[5] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[6] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[7] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vcodigocuin[0] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[1] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vcodigocuin[2] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[3] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[4] }}</td>
+												<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4])"><img src='imagenes/del.png'></td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div class="tab">
+								<input type="radio" id="tab-3b" name="tabgroup2" value="3" >
+								<label for="tab-3b">Clasificador 2 y 3</label>
+								<div class="content" style="overflow-x:hidden">
+									<table class='inicio inicio--no-shadow'>
+										<tbody>
+											<tr class="titulos">
+												<td>Fuente</td>
+												<td>Medio Pago</td>
+												<td>Clasificador</td>
+												<td>Rubro</td>
+												<td>Subclase</td>
+												<td>valor</td>
+												<td></td>
+											</tr>
+											<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[0] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vccuenta[2] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[3] }}</td>
+												<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3])"><img src='imagenes/del.png'></td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
 						</div>
-					</div>
-				</div>
-				<div class="tab">
-					<input type="radio" id="tab-4" name="tabgroup1" value="3" <?php echo $check4; ?> >
-					<label for="tab-4">Anexos</label>
-					<div class="content" style="overflow:hidden;">
-						<form name="form2" method="post" enctype="multipart/form-data">
-							<table>
-							<tr>
-								<td style="height:58px;"><em class="botonflecha" onClick="document.form2.submit();">Agregar</em></td>
-							</tr>
-							</table>
-						</form>
 					</div>
 				</div>
 				<div v-show="showMensaje">

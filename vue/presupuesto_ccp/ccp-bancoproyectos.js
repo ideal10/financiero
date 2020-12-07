@@ -1084,31 +1084,73 @@ var app = new Vue({
 		},
 		agregarcuenta2:function()
 		{
-			if(this.valorsinclasifi!='')
+			var bandera01=0;
+			if(this.selectcuetasf.length>0)
 			{
-				if(!this.valorsinclasifi.includes('.'))
+				console.log(this.selectcuetase);
+				for (const auxarray in this.selectcuetase)
 				{
-					this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-					var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
-					var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
-					this.selectcuetase.push(varauxia);
-					this.selectcuetasf.push(varauxib);
+					var auxlong=`${this.selectcuetase[auxarray]}`;
+					if(auxlong.includes(this.codrubro)==true)
+					{
+						bandera01=1;
+					}
+				}
+			}
+			if(this.cfuentef!='')
+			{
+				if(this.mediopago)
+				{
+					if(this.valorsinclasifi!='')
+					{
+						if(bandera01==0)
+						{
+							if(!this.valorsinclasifi.includes('.'))
+							{
+								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
+								var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
+								var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
+								this.selectcuetase.push(varauxia);
+								this.selectcuetasf.push(varauxib);
+							}
+							else
+							{
+								this.toggleMensaje();
+								this.colortitulosmensaje='crimson';
+								this.titulomensaje='Mensaje de Error';
+								this.contenidomensaje='No puede ingresar el valor en decimales!';
+							}
+						}
+						else
+						{
+							this.toggleMensaje();
+							this.colortitulosmensaje='crimson';
+							this.titulomensaje='Mensaje de Error';
+							this.contenidomensaje='Rubro duplicado';
+						}
+					}
+					else
+					{
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Falta ingresar el valor para poder agregar';
+					}
 				}
 				else
 				{
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='No puede ingresar el valor en decimales!';
+					this.contenidomensaje='Falta ingresar el medio de pago para poder agregar';
 				}
-				
 			}
 			else
 			{
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
-				this.contenidomensaje='Falta ingresar el valor para poder agregar';
+				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
 			}
 
 		},
