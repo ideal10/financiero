@@ -60,7 +60,12 @@
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp" style="height:inherit;">
-				<div class="row" style="margin: 20px 50px 0px">
+				<div class="row">
+					<div class="col-12">
+						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Buscar clasificadores:</h4>
+					</div>
+				</div>
+				<div class="row" style="margin: 1px 50px 0px">
 					<div class="col-12">
 						<div class="row" style="border-radius:4px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="display: grid; align-content:center;">
