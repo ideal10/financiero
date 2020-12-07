@@ -36,7 +36,7 @@ var app = new Vue({
         subClaseServicios_p: '',
         subClase_p_nombre: '',
         fuente_p: '',
-        selected: '1',
+        selected: '01',
         mostrarDivision: false,
         mostrarGrupo: false,
         mostrarGrupoServicios: false,
