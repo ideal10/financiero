@@ -147,6 +147,11 @@
                         $crit2 = '';
                         if($_POST['vigencia'] != ''){
                             $crit2 = "AND vigencia = '$_POST[vigencia]'";
+                        }else{
+                            $sqlr = "SELECT MAX(vigencia) FROM ccpetinicialingresos";
+                            $res = mysqli_query($linkbd, $sqlr);
+                            $row = mysqli_fetch_row($res);
+                            $_POST['vigencia'] = $row[0];
                         }
 
                         $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1";

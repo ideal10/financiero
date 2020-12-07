@@ -106,6 +106,7 @@
                                 $res = mysqli_query($linkbd, $sqlr);
                                 while ($row = mysqli_fetch_row($res))
                                 {
+                                    
                                     echo "<option value=$row[0] ";
                                     $i=$row[0];
                                     if($i==$_POST[vigencia])
@@ -120,7 +121,7 @@
                 </div>
             </div>
         </div>
-        <div class="subpantalla" style="height:472px; width:99.6%; overflow-x:hidden; padding:10px !important; background-color: white;">
+        <div class="subpantalla" style="height:450px; width:99.6%; overflow-x:hidden; padding:10px !important; background-color: white;">
             <table v-if="show_table_search" class="table table-hover">
                 <thead >
                     <tr style="font-size: 140%; background-color: #2ECCFA; ">
@@ -136,7 +137,7 @@
                         if($_POST['unidadEjecutora'] != ''){
                             $crit = "AND unidad = '$_POST[unidadEjecutora]'";
                         }
-
+                        //echo $_POST['unidadEjecutora']."hola";
                         $crit1 = '';
                         if($_POST['medioDePago'] != ''){
                             $crit1 = "AND medioPago = '$_POST[medioDePago]'";
@@ -145,6 +146,11 @@
                         $crit2 = '';
                         if($_POST['vigencia'] != ''){
                             $crit2 = "AND vigencia = '$_POST[vigencia]'";
+                        }else{
+                            $sqlr = "SELECT MAX(vigencia) FROM ccpetinicialingresos";
+                            $res = mysqli_query($linkbd, $sqlr);
+                            $row = mysqli_fetch_row($res);
+                            $_POST['vigencia'] = $row[0];
                         }
 
 
