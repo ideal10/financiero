@@ -36,7 +36,7 @@
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
 
-            $sqlr_unidad = "SELECT nombre FROM pptounidadejecutora WHERE id_cc = '$row[2]'";
+            $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[2]'";
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
 
@@ -76,7 +76,7 @@
             $result_bienes = mysqli_query($linkbd, $sqlr_bienes);
             $row_bienes = mysqli_fetch_array($result_bienes);
 
-            $sqlr_unidad = "SELECT nombre FROM pptounidadejecutora WHERE id_cc = '$row[3]'";
+            $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
 
@@ -117,7 +117,7 @@
             $result_bienes = mysqli_query($linkbd, $sqlr_bienes);
             $row_bienes = mysqli_fetch_array($result_bienes);
 
-            $sqlr_unidad = "SELECT nombre FROM pptounidadejecutora WHERE id_cc = '$row[3]'";
+            $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
 
@@ -158,7 +158,7 @@
             $result_bienes = mysqli_query($linkbd, $sqlr_bienes);
             $row_bienes = mysqli_fetch_array($result_bienes);
 
-            $sqlr_unidad = "SELECT nombre FROM pptounidadejecutora WHERE id_cc = '$row[3]'";
+            $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
 
