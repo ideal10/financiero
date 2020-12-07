@@ -25,87 +25,105 @@ var app = new Vue({
     methods:{
 
         estaEnArray: function(codigos){
-
+            console.log(this.get_code);
             for( i = 0; i < this.get_code.length; i++ )
             {
                 if(this.get_code[i][0].length == 1){
                     if(this.get_code[i][0] == codigos[1].slice(0,1)){
                         return true
-                    }else{
-                        return false
                     }
-                }else if(this.get_code[i][0].length == 3){
+                }
+                else if(this.get_code[i][0].length == 3){
                     if(this.get_code[i][0] == codigos[1].slice(0,3)){
                         return true
-                    }else{
-                        return false
                     }
-                }else if(this.get_code[i][0].length == 6){
+                }
+                else if(this.get_code[i][0].length == 6){
                     if(this.get_code[i][0] == codigos[1].slice(0,6)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 9){
                     if(this.get_code[i][0] == codigos[1].slice(0,9)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 13){
                     if(this.get_code[i][0] == codigos[1].slice(0,13)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 16){
                     if(this.get_code[i][0] == codigos[1].slice(0,16)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 19){
                     if(this.get_code[i][0] == codigos[1].slice(0,19)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 22){
                     if(this.get_code[i][0] == codigos[1].slice(0,22)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 25){
                     if(this.get_code[i][0] == codigos[1].slice(0,25)){
                         return true
-                    }else{
-                        return false
                     }
                 }else if(this.get_code[i][0].length == 28){
                     if(this.get_code[i][0] == codigos[1].slice(0,28)){
                         return true
-                    }else{
-                        return false
                     }
                 }
             }
         },
 
+        removeItemFromArr: function(item){
+            var parsedobjCode =  []
+            parsedobjCode = JSON.stringify(this.get_code);
+            var i = parsedobjCode.indexOf( item );
+            this.get_code = [];
+            if ( i !== -1 ) {
+                parsedobjCode.splice( i, 1 );
+            }
+            this.get_code = parsedobjCode;
+        },
+
         seleccionaCodigos: async function(codigos){
-            this.clasificador_selected = false;
-            app.codigo_padre_seleccion = codigos[1];
-            var formData = new FormData();
-            formData.append('codigo', codigos[1])
-            await axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
-                .then((response) => {
-                    this.get_code = response.data.codes;
-                });
+            //console.log(this.get_code_1);
+            //console.log(codigos[1]);
+            var parsedobj = JSON.stringify(this.get_code);
+            //console.log(parsedobj.includes(codigos[1]));
+
+            if(parsedobj.includes(codigos[1])){
+
                 for( i = 0; i < this.get_code.length; i++ )
                 {
-                    this.get_code_1.push(this.get_code[i]);
+                    this.removeItemFromArr(codigos[1]);
                 }
+
+            }else{
+
+                this.clasificador_selected = false;
+                app.codigo_padre_seleccion = codigos[1];
+                var formData = new FormData();
+                formData.append('codigo', codigos[1])
+                await axios.post('vue/ccp-generarclasificadores.php/?action=get_codigos', formData)
+                    .then((response) => {
+                        
+                        var codes_ant = this.get_code;
+                        var parsedobj = JSON.parse(JSON.stringify(codes_ant));
+                        console.log(parsedobj);
+                        this.get_code = response.data.codes;
+                        for(var i = 0; i < parsedobj.length; i++){
+                            this.get_code.push(parsedobj[i]);
+                        }
+                       
+                        console.log(this.get_code);
+                    });
+                    for( i = 0; i < this.get_code.length; i++ )
+                    {
+                        this.get_code_1.push(this.get_code[i]);
+                    }
                 this.clasificador_selected = true
+            }
+            
         },
 
         addClasificador: function(){
