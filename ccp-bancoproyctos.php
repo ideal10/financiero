@@ -110,7 +110,7 @@
 				<?php
 					if(@ $_POST['oculto']=="")
 					{
-						$_POST['tabgroup1']=2;
+						$_POST['tabgroup1']=1;
 					}
 					switch($_POST['tabgroup1'])
 					{
@@ -124,7 +124,7 @@
 							$check4='checked';break;
 					}
 				?>
-			<div class="tabsmeci" style="height:76.5%; width:99.6%" >
+			<div class="tabsmeci" style="height:74.5%; width:99.6%" >
 				<div class="tab" >
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Proyecto</label>
@@ -276,11 +276,11 @@
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
 							</tr>
 						</table>
-						<div class="tabsmeci" style="height:15%; width:99.6%" >
-							<div class="tab">
-								<input type="radio" id="tab-1b" name="tabgroup2" value="1" >
+						<div class="tabsmeci" style="width:99.8%" >
+							<div class="tab" >
+								<input type="radio" id="tab-1b" name="tabgroup2" v-model="tabgroup2" v-bind:value="tb1" >
 								<label for="tab-1b">Sin Clasificador</label>
-								<div class="content" style="overflow-x:hidden">
+								<div class="content" style="overflow-x:hidden;" v-bind:style="{ height: tapheight1 }">
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr class="titulos">
@@ -301,11 +301,10 @@
 									</table>
 								</div>
 							</div>
-						
 							<div class="tab">
-								<input type="radio" id="tab-2b" name="tabgroup2" value="2" >
+								<input type="radio" id="tab-2b" name="tabgroup2" v-model="tabgroup2" v-bind:value="tb2" >
 								<label for="tab-2b">Clasificador CUIN</label>
-								<div class="content" style="overflow-x:hidden">
+								<div class="content" style="overflow-x:hidden" v-bind:style="{ height: tapheight2 }">
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr class="titulos">
@@ -335,9 +334,9 @@
 								</div>
 							</div>
 							<div class="tab">
-								<input type="radio" id="tab-3b" name="tabgroup2" value="3" >
+								<input type="radio" id="tab-3b" name="tabgroup2" v-model="tabgroup2" v-bind:value="tb3" >
 								<label for="tab-3b">Clasificador 2 y 3</label>
-								<div class="content" style="overflow-x:hidden">
+								<div class="content" style="overflow-x:hidden" v-bind:style="{ height: tapheight3 }">
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr class="titulos">

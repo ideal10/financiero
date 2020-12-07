@@ -129,7 +129,14 @@
 		switch ($visualizar)
 		{
 			case 'cabecera':
-				
+				$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto ORDER BY id DESC";
+				$res=mysqli_query($linkbd,$sql);
+				$codigos = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($codigos, $row);
+				}
+				$out['codigos'] = $codigos;
 		}
 	}
 	header("Content-type: application/json");
