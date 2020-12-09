@@ -89,6 +89,7 @@ var app = new Vue({
 		selectcuetasd:[],
 		selectcuetase:[],
 		selectcuetasf:[],
+		selectbuscar:[],
 		vccuenta:'',
 		secciones:[],
 		seccion:'',
@@ -948,12 +949,13 @@ var app = new Vue({
 		agregarcuenta: function()
 		{
 			var bandera01=0;
-			if(this.selectcuetasa.length>0)
+			if(this.selectbuscar.length>0)
 			{
-				for (const auxarray in this.selectcuetasa)
+				for (const auxarray in this.selectbuscar)
 				{
-					var auxlong=`${this.selectcuetasa[auxarray]}`;
-					if(auxlong.includes(this.codrubro)==true)
+					var auxlong=`${this.selectbuscar[auxarray]}`;
+					var auxbusq=this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
 					}
@@ -979,12 +981,15 @@ var app = new Vue({
 											{
 												if(bandera01==0)
 												{
+													var unionaux = this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 													this.tabgroup2=3;
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
 													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago];
 													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago];
+													var buscaraux=[unionaux];
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
+													this.selectbuscar.push(unionaux);
 												}
 												else
 												{
