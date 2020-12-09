@@ -284,21 +284,22 @@ $pdf->SetFont('helvetica','',8);
 	}
 	
 	 
-$linkbd=conectar_bd();
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 $sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST[vigencia]."'";
-$res=mysql_query($sqlr,$linkbd);
-while($row=mysql_fetch_assoc($res))
+$res=mysqli_query($linkbd,$sqlr);
+while($row=mysqli_fetch_assoc($res))
 {
 	if($row["id_cargo"]=='0')
 	{
-		$_POST[ppto][]=utf8_decode(buscatercero($_POST[tercero]));
+		$_POST[ppto][]=buscatercero($_POST[tercero]);
 		$_POST[nomcargo][]='BENEFICIARIO';
 	}
 	else
 	{
 		$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
-		$res1=mysql_query($sqlr1,$linkbd);
-		$row1=mysql_fetch_row($res1);
+		$res1=mysqli_query($linkbd,$sqlr1);
+		$row1=mysqli_fetch_row($res1);
 		$_POST[ppto][]=buscar_empleado($row1[0]);
 		$_POST[nomcargo][]=$row1[1];
 	}
@@ -320,15 +321,15 @@ for($x=0;$x<count($_POST[ppto]);$x++)
 			$pdf->Line(17,$v,107,$v);
 			$pdf->Line(112,$v,202,$v);
 			$v2=$pdf->gety();
-			$pdf->Cell(104,4,''.utf8_decode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(104,4,''.utf8_decode($_POST[nomcargo][$x]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(104,4,''.$_POST[ppto][$x],0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(104,4,''.$_POST[nomcargo][$x],0,1,'C',false,0,0,false,'T','C');
 			$pdf->SetY($v2);
-			$pdf->Cell(295,4,''.utf8_decode($_POST[ppto][$x+1]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(295,4,''.utf8_decode($_POST[nomcargo][$x+1]),0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(295,4,''.$_POST[ppto][$x+1],0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(295,4,''.$_POST[nomcargo][$x+1],0,1,'C',false,0,0,false,'T','C');
 		}else{
 			$pdf->Line(50,$v,160,$v);
-			$pdf->Cell(190,4,''.utf8_decode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-			$pdf->Cell(190,4,''.utf8_decode($_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+			$pdf->Cell(190,4,''.$_POST[ppto][$x],0,1,'C',false,0,0,false,'T','C');
+			$pdf->Cell(190,4,''.$_POST[nomcargo][$x],0,0,'C',false,0,0,false,'T','C');
 		}
 		$v3=$pdf->gety();
 	}

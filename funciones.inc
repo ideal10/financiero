@@ -1460,9 +1460,10 @@ function buscarpcxpactiva($rp,$vigencia)
 function buscatercero($cuenta)
 {
 	$co=0;
-	$conexion=conectar_v7();
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$sqlr="select * from terceros where cedulanit='$cuenta' and estado='S'";
-	$res=mysqli_query($conexion,$sqlr);
+	$res=mysqli_query($linkbd,$sqlr);
 	while($r=mysqli_fetch_row($res))
 	{
 		if ($r[16]=='1'){$ntercero=$r[5];}
@@ -1471,7 +1472,7 @@ function buscatercero($cuenta)
 		$valor2=$ntercero;
 		$co+=1;
 	}
-	if ($co>0){$nombre=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$valor2);}
+	if ($co>0){$nombre=$valor2;}
 	else {$nombre="";}
 	return $nombre;
 }
@@ -3502,17 +3503,14 @@ function buscar_dominio($dominio,$valini,$valfin,$tipo,$varsalida)
 }
 function buscar_empleado($documento,$campo='')
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	if($campo == NULL || $campo>1)
 	$campo=0;
 	$crit2=" and t.cedulanit like '%$documento%' ";
 	$sqlr='SELECT concat(t.nombre1," ",t.nombre2," ",t.apellido1," ",t.apellido2), pl.nombrecargo, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado="S" AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo'.$crit1.$crit2.' order by t.apellido1, t.apellido2, t.nombre1, t.nombre2';
-	$res=mysql_query($sqlr,$conexion);
-	while($r=mysql_fetch_row($res)){$valor=$r[$campo];}
+	$res=mysqli_query($linkbd,$sqlr);
+	while($r=mysqli_fetch_row($res)){$valor=$r[$campo];}
 	return $valor;
 }
 //***** genera semaforo
