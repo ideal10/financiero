@@ -105,6 +105,11 @@
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 			<div id="myapp">
 				<span id="start_page"> </span>
+				<div class="row">
+					<div class="col-12">
+						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Servicios:</h4>
+					</div>
+				</div>
 				<div class="row" style="margin: 20px 50px 0px; border-radius: 5px !important; border-radius:4px; background-color: #E1E2E2; ">
 					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 						<label for="">Buscar subclase:</label>
