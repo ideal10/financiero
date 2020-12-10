@@ -114,8 +114,8 @@
 						<td class="cerrar" style="width:7%" @click="showModal = false">Cerrar</td>
 					</tr>
 					<tr>
-						<td class="tamano01" style="width:3cm">Sector:</td>
-						<td><input type="text" class="form-control" placeholder="Buscar por nombre de sector" v-on:keyup="searchMonitor" v-model="search.keyword" style="width:100%" /></td>
+						<td class="tamano01" style="width:3cm">Proyecto:</td>
+						<td><input type="text" class="form-control" placeholder="Buscar por nombre de Proyecto" v-on:keyup="searchProyecto" v-model="search.keyword" style="width:100%" /></td>
 					</tr>
 				</table>
 				<table>
@@ -128,13 +128,14 @@
 							<td class='titulos' style="font: 160% sans-serif; width:30%;">Nombre</td>
 							<td class='titulos' style="font: 160% sans-serif;">Descripci&oacute;n</td>
 							<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aprobado</td>
+							<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;"></td>
 						</tr>
 					</thead>
 				</table>
-				<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
-					<table class='inicio inicio--no-shadow'>
+				<div class="subpantallac5" style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height:60%; width: 99.4%;  overflow-x: hidden;'>
+					<table class='inicio'>
 						<tbody>
-							<tr v-for="(proyecto,index) in proyectos" v-on:click="editarsector(proyecto[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+							<tr v-for="(proyecto,index) in proyectos" v-on:DblClick="editarsector(proyecto[0])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 								<td style="font: 120% sans-serif; padding-left:10px; width:5%;">{{ proyecto[0] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ proyecto[2] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ proyecto[1] }}</td>
@@ -142,10 +143,36 @@
 								<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ proyecto[4] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px;">{{ proyecto[5] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px">{{ proyecto[7] }}</td>
+								<td style="width:5%;" v-on:click="preguntardel(proyecto[0],proyecto[2]);"><img src='imagenes/del.png'></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
+			</div>
+			<input type="hidden"  v-model="numerodel" >
+			<div v-show="showMensajeSN">
+				<transition name="modal">
+					<div class="modal-mask">
+						<div class="modal-wrapper">
+							<div class="modal-container1">
+								<table id='ventanamensaje1' class='inicio' style="border-radius: 10px;">
+									<tr >
+										<td class="titulosmensajes1" v-bind:style="{color:colortitulosmensaje,}" style=" text-shadow: 7px 4px 5px grey;font-style: italic;border-radius: 50px;">{{titulomensaje}}</td>
+									</tr>
+									<tr>
+										<td class='.cuerpomensajes1' style="text-align:center;"><h3 style="font-size: 20px;font-family:Gotham, 'Helvetica Neue', Helvetica, Arial, 'sans-serif';font-style: italic;">{{ contenidomensaje }}</h3></td>
+									</tr>
+									<tr>
+										<td class='.cuerpomensajes1' style="padding: 14px;text-align:center">
+											<em name="continuar" id="continuar" class="botonflechaverde" @click="toggleMensajeSN('1','S')">Aceptar</em> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+											<em name="continuar" id="continuar" class="botonflecharoja" @click="toggleMensajeSN('1','N')">Cancelar</em>
+										</td>
+									</tr>
+								</table>
+							</div>
+						</div>
+					</div>
+				</transition>
 			</div>
 		</div>
 		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
