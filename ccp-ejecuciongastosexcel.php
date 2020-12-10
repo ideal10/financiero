@@ -16,7 +16,7 @@
         ->setCategory("Presupuesto");
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:H1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Ejecucion presupuestal');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Ejecucion presupuestal gastos');
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New'); 
@@ -79,6 +79,11 @@
         $crit1 = "AND medioPago = '$_POST[medioDePago]'";
 	}
 
+	$critinv1 = '';
+    if($_POST['medioDePago'] != ''){
+        $critinv1 = "AND medio_pago = '$_POST[medioDePago]'";
+	}
+
     for($xx=0; $xx<count($_POST[codigo]); $xx++)
     {
         $objPHPExcel->setActiveSheetIndex(0)
@@ -95,15 +100,26 @@
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
+				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
+				$row_fuente = mysqli_fetch_array($result_fuente);
+
+				$sqlr_bienes = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[2]'";
+				$result_bienes = mysqli_query($linkbd, $sqlr_bienes);
+				$row_bienes = mysqli_fetch_array($result_bienes);
+
+				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
+				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
+				$row_unidad = mysqli_fetch_array($result_unidad);
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("B$i", $row[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("C$i", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B$i", $row[3] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("G$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G$i", $row_bienes[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("H$i", $row[4], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
 
@@ -116,15 +132,26 @@
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
+				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
+				$row_fuente = mysqli_fetch_array($result_fuente);
+
+				$sqlr_bienes = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[2]'";
+				$result_bienes = mysqli_query($linkbd, $sqlr_bienes);
+				$row_bienes = mysqli_fetch_array($result_bienes);
+
+				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
+				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
+				$row_unidad = mysqli_fetch_array($result_unidad);
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("B$i", $row[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("C$i", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B$i", $row[3] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("G$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G$i", $row_bienes[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("H$i", $row[4], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
 
@@ -136,11 +163,18 @@
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
+				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
+				$row_fuente = mysqli_fetch_array($result_fuente);
+
+				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[2]'";
+				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
+				$row_unidad = mysqli_fetch_array($result_unidad);
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("B$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("C$i", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B$i", $row[2] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -151,37 +185,61 @@
 				//$objPHPExcel-> getActiveSheet()->getStyle ("A$i:H$i")-> getStartColor ()-> setRGB ('A6E5F3');
 			}
 		}
-		
-		/*
-		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detalle][$xx]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$fuenteRp), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$i", $_POST[terceroT][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$terceroB), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $_POST[cuenta][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$rubro), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", $_POST[fecha][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("L$i", $estadoContrato, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("M$i", $clasificacion, PHPExcel_Cell_DataType :: TYPE_STRING);
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:M$i")->applyFromArray($borders);*/
+
+		//$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
+
+		$sqlr = "SELECT id_fuente, medio_pago, subclase, codigocuin, valorcsf, valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST[codigo][$xx]."' AND codproyecto='".$_POST[idproyecto][$xx]."' $critinv1";//echo $sqlr."<br>";
+		$result = mysqli_query($linkbd, $sqlr);
+		if(mysqli_num_rows($result) > 0){
+			while($row = mysqli_fetch_array($result)){
+				$i++;
+				if($row[1] == 'CSF'){
+					$valor = $row[4];
+				}else{
+					$valor = $row[5];
+				}
+				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
+				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
+				$row_fuente = mysqli_fetch_array($result_fuente);
+
+				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '".$_POST[unidad][$xx]."'";
+				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
+				$row_unidad = mysqli_fetch_array($result_unidad);
+
+				$sqlr_cuin = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$row[3]'";
+				$result_cuin = mysqli_query($linkbd, $sqlr_cuin);
+				$row_cuin = mysqli_fetch_array($result_cuin);
+
+				$objPHPExcel->setActiveSheetIndex(0)
+				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("B$i", $_POST[unidad][$xx] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("E$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("F$i", $row[3], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G$i", $row_cuin[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("H$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+				$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
+			}
+		}
 		$i++;
     }
 		
 	//----Propiedades de la hoja 1
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth('15');
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth('15');
 	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setWidth('60');
+	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setWidth('50');
 	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('EJECUCION');
 	$objPHPExcel->setActiveSheetIndex(0);
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="REPORTE EJECUCION.xls"');
+header('Content-Disposition: attachment;filename="REPORTE EJECUCION GASTOS.xls"');
 header('Cache-Control: max-age=0');
  
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');

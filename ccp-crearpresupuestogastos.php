@@ -136,7 +136,7 @@
 			<div id="myapp" style="height:inherit;">
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto de gastos:</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto gastos de funcionamiento:</h5>
 					</div>
 				</div>
 				<div class="row" style="margin: 1px 10px 0px">

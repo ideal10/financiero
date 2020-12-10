@@ -102,7 +102,7 @@
                     <div class="col-md-2" style="display: grid; align-content:center;">
                         <select name="vigencia" id="vigencia" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
 				            <?php
-                                $sqlr = "SELECT vigencia FROM ccpetinicialingresos GROUP BY vigencia ORDER BY vigencia DESC";
+                                $sqlr = "SELECT vigencia FROM ccpetinicialgastos GROUP BY vigencia ORDER BY vigencia DESC";
                                 $res = mysqli_query($linkbd, $sqlr);
                                 while ($row = mysqli_fetch_row($res))
                                 {
@@ -147,7 +147,27 @@
                         if($_POST['vigencia'] != ''){
                             $crit2 = "AND vigencia = '$_POST[vigencia]'";
                         }else{
-                            $sqlr = "SELECT MAX(vigencia) FROM ccpetinicialingresos";
+                            $sqlr = "SELECT MAX(vigencia) FROM ccpetinicialgastos";
+                            $res = mysqli_query($linkbd, $sqlr);
+                            $row = mysqli_fetch_row($res);
+                            $_POST['vigencia'] = $row[0];
+                        }
+
+                        $critinv = '';
+                        if($_POST['unidadEjecutora'] != ''){
+                            $critinv = "AND CPY.idunidadej = '$_POST[unidadEjecutora]'";
+                        }
+                        //echo $_POST['unidadEjecutora']."hola";
+                        $critinv1 = '';
+                        if($_POST['medioDePago'] != ''){
+                            $critinv1 = "AND CPP.medio_pago = '$_POST[medioDePago]'";
+                        }
+
+                        $critinv2 = '';
+                        if($_POST['vigencia'] != ''){
+                            $critinv2 = "AND CPY.vigencia = '$_POST[vigencia]'";
+                        }else{
+                            $sqlr = "SELECT MAX(vigencia) FROM ccpproyectospresupuesto";
                             $res = mysqli_query($linkbd, $sqlr);
                             $row = mysqli_fetch_row($res);
                             $_POST['vigencia'] = $row[0];
@@ -164,7 +184,7 @@
                             {
                                 $negrilla = 'font-weight: bold;';
                             }
-                            $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta like '$row[0]%' $crit $crit1 $crit2";
+                            $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $crit $crit1 $crit2";
                             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
                             $row_cuneta = mysqli_fetch_row($res_cuenta);
                             if($row_cuneta[0] > 0){
@@ -184,6 +204,43 @@
                                         <td style='width: 300px'>$ ".number_format($row_cuneta[0], 2, ',', '.')."</td>
                                     </tr>
                                     <input type='hidden' name='codigo[]' value='$row[0]'>
+                                    <input type='hidden' name='idproyecto[]' value=''>
+                                    <input type='hidden' name='unidad[]' value=''>
+                                    <input type='hidden' name='nombre[]' value='$row[1]'>
+                                    <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
+                                    <input type='hidden' name='tipo[]' value='$row[2]'>
+                                    <tr cellspacing='0' cellpadding='0' style = ''>
+                                        <td align='center' style='padding: 0px !important; border: 0px'></td>
+                                        <td colspan='3' align='right' style='padding: 0px !important; border: 0px'>
+                                            <div id='detalle".$i."' style='display:none;'></div>
+                                        </td>
+                                    </tr>";
+
+                                    $i++;
+                            }
+
+                            $sql_cuenta = "SELECT sum(CPY.valortotal), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                            $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                            $row_cuneta = mysqli_fetch_row($res_cuenta);
+                            if($row_cuneta[0] > 0){
+                                echo "
+                                    <tr style='$negrilla font-size: 130%'>
+                                        <td style='padding-left: 40px; padding-top: 15px'>";
+                                            if($row[2] == 'C'){
+                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\",\"$row_cuneta[1]\")' style='cursor:pointer;'>
+                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                </a> 
+                                                ";
+                                            }
+                                        echo "
+                                        </td>
+                                        <td>$row[0]</td>
+                                        <td>$row[1]</td>
+                                        <td style='width: 300px'>$ ".number_format($row_cuneta[0], 2, ',', '.')."</td>
+                                    </tr>
+                                    <input type='hidden' name='codigo[]' value='$row[0]'>
+                                    <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
+                                    <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
                                     <input type='hidden' name='nombre[]' value='$row[1]'>
                                     <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
                                     <input type='hidden' name='tipo[]' value='$row[2]'>
