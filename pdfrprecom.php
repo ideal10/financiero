@@ -155,7 +155,7 @@ EOD;
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(18,5,'OBJETO: ',0,'L');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,30,'T',false);
+	$pdf->MultiCell(179,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,60,'T',false);
 	if(isset($_POST[detaller]))
 	{
 		if(!empty($_POST[detaller]))
