@@ -201,7 +201,7 @@ if($action == "searchCuentaAgr"){
 
     while($row = mysqli_fetch_row($res))
     {
-        $sql_bienes = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE grupo = '$row[0]'";
+        $sql_bienes = "SELECT grupo, titulo, ud FROM ccpetbienestransportables WHERE grupo = '$row[0]'";
         $res_bienes = mysqli_query($linkbd, $sql_bienes);
         $row_bienes = mysqli_fetch_row($res_bienes);
 

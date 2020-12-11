@@ -63,6 +63,7 @@ var app = new Vue({
         mostrarSubClaseServicios: false,
         mostrar_resultados_ingresos: false,
         showModal_bienes_transportables: false,
+        mostrarSubClaseProducto: false,
         gastos: [],
         verResultsServicios: [],
         cuentasSubClaseServiciosAgr: [],
@@ -161,7 +162,8 @@ var app = new Vue({
             app.mostrarGrupo = false;
             app.mostrarClase = false;
             app.mostrarSubClase = false;
-            if(this.seccion_p == '' || this.seccion_p == seccion[0] || !app.mostrarDivision)
+            app.mostrarSubClaseProducto = false;
+            if(this.seccion_p == seccion[0] || !app.mostrarDivision)
             {
                 app.mostrarDivision = !app.mostrarDivision;
             }
@@ -243,7 +245,7 @@ var app = new Vue({
             app.mostrarGrupoServicios = false;
             app.mostrarClaseServicios = false;
             app.mostrarSubClaseServicios = false;
-            if(this.seccionServicios_p == '' || this.seccionServicios_p == seccion[0] || !app.mostrarDivisionServicios)
+            if(this.seccionServicios_p == seccion[0] || !app.mostrarDivisionServicios)
             {
                 app.mostrarDivisionServicios = !app.mostrarDivisionServicios;
             }
@@ -614,7 +616,28 @@ var app = new Vue({
             }
         },
 
+        seleccionarSublaseProducto: async function(subClase, scrollArriba = false)
+        {
+            //this.showModal = !this.showModal;
+            this.subClase_p = subClase[0];
+            this.subClase_p_nombre = subClase[1];
 
+            await axios.post('vue/ccp-bienestransportables.php?subClase='+this.subClase_p)
+            .then(function(response){
+                app.subClases_captura = response.data.subClases_captura;
+                if(response.data.subClases_captura == ''){
+                    app.mostrarSubClaseProducto = false;
+                }
+                else{
+                    app.mostrarSubClaseProducto = true;
+                }
+            });
+            if(!scrollArriba)
+            {
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({behavior: "smooth"}); }, 1)
+
+            }
+        },
 
         buscarIngresos: function(){
             axios.post('vue/ccp-crearpresupuestoingresos.php?vigencia='+this.vigencia + '&unidadEjecutora='+this.selected + '&medioPago='+this.selectMedioPago)
@@ -773,6 +796,12 @@ var app = new Vue({
                     this.showModal_bienes_transportables = true;
                     app.show_table_search = false;
                     this.fetchMembersBienes();
+                    var ultimoCaracter = this.cuentaActual.substr(-1,1);
+                    var cuentaArr = [];
+                    cuentaArr[0] = ultimoCaracter;
+                    cuentaArr[1] = "nombre";
+                    //console.log(cuentaArr);
+                    this.division(cuentaArr);
                     app.show_table_search = true
                     this.verificarBienesAgr();
                 break;
@@ -780,6 +809,12 @@ var app = new Vue({
                     this.showModal_servicios = true;
                     app.show_table_search = false;
                     this.fetchMembersServicios();
+                    var ultimoCaracter = this.cuentaActual.substr(-1,1);
+                    var cuentaArr = [];
+                    cuentaArr[0] = ultimoCaracter;
+                    cuentaArr[1] = "nombre";
+                    //console.log(cuentaArr);
+                    this.divisionServicios(cuentaArr);
                     app.show_table_search = true
                     this.verificarServiciosAgr();
                 break;
@@ -939,7 +974,6 @@ var app = new Vue({
                     this.searchGrupo = {keywordGrupo: ''};
                     this.searchClase = {keywordClaseServicios: ''};
                     this.searchSubClase = {keywordSubClase: ''};
-                    app.divisiones = [];
                     app.grupos = [];
                     app.clases = [];
                     app.subClases = [];
@@ -949,9 +983,9 @@ var app = new Vue({
                     this.clase_p = '';
                     this.subClase_p = '';
                     app.mostrarGrupo = false;
-                    app.mostrarDivision = false;
                     app.mostrarClase = false;
                     app.mostrarSubClase = false;
+                    app.mostrarSubClaseProducto = false;
                     this.cuentasSelectSubClase.push(this.valorBienesTranspotables);
                     this.cuentasSubClaseAgr.push(this.cuentasSelectSubClase);
                     ///this.removeItemFromArr(this.cuentasSelectSubClase);
@@ -977,7 +1011,6 @@ var app = new Vue({
                     this.searchGrupoServicios = {keywordGrupoServicios: ''};
                     this.searchClaseServicios = {keywordClaseServicios: ''};
                     this.searchSubClaseServicios = {keywordSubClaseServicios: ''};
-                    app.divisionesServicios = [];
                     app.gruposServicios = [];
                     app.clasesServicios = [];
                     app.subClasesServicios = [];
@@ -989,7 +1022,6 @@ var app = new Vue({
                     app.mostrarGrupoServicios = false;
                     app.mostrarClaseServicios = false;
                     app.mostrarSubClaseServicios = false;
-                    app.mostrarDivisionServicios = false;
 
                     this.cuentasSelectSubClaseServicios.push(this.valorServicios);
                     this.cuentasSubClaseServiciosAgr.push(this.cuentasSelectSubClaseServicios);
@@ -1217,7 +1249,7 @@ var app = new Vue({
                 //this.cuentasSubClaseAgr[i][1].replace(/,/g, "");
                 var cuentaAgrSub = [];
                 cuentaAgrSub.push(this.cuentasSubClaseAgr[i][0]);
-                cuentaAgrSub.push(this.cuentasSubClaseAgr[i][5]);
+                cuentaAgrSub.push(this.cuentasSubClaseAgr[i][3]);
 
                 formData.append("cuentasSubclase[]", cuentaAgrSub);
             }

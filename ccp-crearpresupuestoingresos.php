@@ -363,47 +363,6 @@
 											</button>
 										</div>
                                         <div class="modal-body">
-                                            <div v-show="mostrarSeccion">
-                                                <div style="margin: 2px 0 0 0; border-radius: 5px !important;">
-                                                    <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-                                                        <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-                                                            <label for="">Secci&oacute;n:</label>
-                                                        </div>
-                                                        
-                                                        <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de secci&oacute;n" v-on:keyup="searchMonitorBienes" v-model="searchBienes.keyword">
-                                                        </div>
-                                                    </div>
-                                                    <table>
-                                                        <thead>
-                                                            <tr>
-                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
-                                                                <td width="80%" class='titulos' style="font: 120% sans-serif;">Nombre</td>
-                                                            </tr>
-                                                        </thead>
-                                                    </table>
-                                                </div>
-                                                <div style='margin: 2px 0 0 0; border-radius: 0 0 5px 5px; height: 126px; overflow: scroll; overflow-x: hidden; background: white;'>
-                                                    <table class='inicio inicio--no-shadow'>
-                                                        <tbody>
-                                                                <?php
-                                                                    $co ='zebra1';
-                                                                    $co2='zebra2';
-                                                                ?>
-                                                                <tr v-for="seccion in secciones" v-on:click="division(seccion)" v-bind:class="seccion[0] === seccion_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-                                                                    <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[0] }}</td>
-                                                                    <td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
-                                                                    <?php
-                                                                    $aux=$co;
-                                                                    $co=$co2;
-                                                                    $co2=$aux;
-                                                                    ?>
-
-                                                                </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
                                             <div v-show="mostrarDivision">
                                                 <div style="margin: 2px 0 0 0;">
                                                     <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
@@ -557,7 +516,7 @@
                                                                 $co ='zebra1';
                                                                 $co2='zebra2';
                                                             ?>
-                                                            <tr v-for="subclase in subClases" v-on:click="seleccionarBienes(subclase)"  v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                            <tr v-for="subclase in subClases" v-on:click="seleccionarSublaseProducto(subclase)"  v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                                                 <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
                                                                 <td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
                                                                 <td width="15%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
@@ -569,6 +528,35 @@
                                                                 $co=$co2;
                                                                 $co2=$aux;
                                                                 ?>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+											<div v-show="mostrarSubClaseProducto">
+                                                <div style="margin: 2px 0 0 0;">
+                                                    <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
+                                                        <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                            <label for="">Producto:</label>
+                                                        </div>
+                                                    </div>
+                                                    <table>
+                                                        <thead>
+                                                            <tr>
+                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Subclase</td>
+                                                                <td width="60%" class='titulos' style="font: 120% sans-serif; ">Titulo</td>
+                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; ">Ud </td>
+                                                            </tr>
+                                                        </thead>
+                                                    </table>
+                                                </div>
+                                                <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 100px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                    <table class='inicio inicio--no-shadow'>
+                                                        <tbody>
+                                                            <tr v-for="subclase in subClases_captura" v-on:click="seleccionarBienes(subclase)"  v-bind:class="subclase[0] === subClase_p ? 'background_active_color' : ''" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                                <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[0] }}</td>
+                                                                <td width="60%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[1] }}</td>
+                                                                <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase[2] }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -603,6 +591,7 @@
 													<tr>
 														<th>C&oacute;digo</th>
 														<th>Nombre</th>
+														<th>Ud</th>
 														<th>Valor</th>
 														<th>Eliminar</th>
 													</tr>
@@ -611,7 +600,8 @@
 													<tr v-for="cuenta in cuentasSubClaseAgr" style="font-weight: normal">
 														<td>{{ cuenta[0] }}</td>
 														<td>{{ cuenta[1] }}</td>
-														<td>{{ cuenta[5] }}</td>
+														<td>{{ cuenta[2] }}</td>
+														<td>{{ cuenta[3] }}</td>
 														<td>
 															<button type="button" class="btn btn-danger" v-on:click="eliminarBienes(cuenta)">Eliminar</button>
 														</td>
@@ -650,47 +640,6 @@
 											</button>
 										</div>
                                         <div class="modal-body">
-                                            <div v-show="mostrarSeccionServicios">
-                                                <div style="margin: 2px 0 0 0; border-radius: 5px !important;">
-                                                    <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-                                                        <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-                                                            <label for="">Secci&oacute;n:</label>
-                                                        </div>
-                                                        
-                                                        <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de secci&oacute;n" v-on:keyup="searchMonitorBienes" v-model="searchBienes.keywordBienes">
-                                                        </div>
-                                                    </div>
-                                                    <table>
-                                                        <thead>
-                                                            <tr>
-                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
-                                                                <td width="80%" class='titulos' style="font: 120% sans-serif;">Nombre</td>
-                                                            </tr>
-                                                        </thead>
-                                                    </table>
-                                                </div>
-                                                <div style='margin: 2px 0 0 0; border-radius: 0 0 5px 5px; height: 126px; overflow: scroll; overflow-x: hidden; background: white;'>
-                                                    <table class='inicio inicio--no-shadow'>
-                                                        <tbody>
-                                                                <?php
-                                                                    $co ='zebra1';
-                                                                    $co2='zebra2';
-                                                                ?>
-                                                                <tr v-for="seccion in seccionesServicios" v-on:click="divisionServicios(seccion)" v-bind:class="seccion[0] === seccionServicios_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-                                                                    <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[0] }}</td>
-                                                                    <td width="80%" style="font: 120% sans-serif; padding-left:10px">{{ seccion[1] }}</td>
-                                                                    <?php
-                                                                    $aux=$co;
-                                                                    $co=$co2;
-                                                                    $co2=$aux;
-                                                                    ?>
-
-                                                                </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
                                             <div v-show="mostrarDivisionServicios">
                                                 <div style="margin: 2px 0 0 0;">
                                                     <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
