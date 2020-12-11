@@ -108,7 +108,7 @@
 		<style>
 			body
 			{
-				background:url(imagenes/aguacolor03.jpg);
+				background:url("imagenes/aguacolor03.jpg?<?php echo date('d_m_Y_h_i_s');?>");
 				background-size:cover !important;
 				margin: 0 !important;
 			}
@@ -198,7 +198,6 @@
 							<td><a href="<?php echo @ $_SESSION['linkmod'][5];?>" ><img src="imagenes/almacen.png" alt="almacen" onMouseOut="src='imagenes/almacen.png'" onMouseOver="src='imagenes/almacen2.png'"></a></td>
 						</tr>
 						<tr>
-							
 							<td><a href="<?php echo @ $_SESSION['linkmod'][10];?>" title="Archivo"><img src="imagenes/serviciospublicos.png"  onMouseOut="src='imagenes/serviciospublicos.png'" onMouseOver="src='imagenes/serviciospublicos2.png'"></a></td>
 							<td><a href="<?php echo @ $_SESSION['linkmod'][0];?>"><img src="imagenes/administracion.png" alt="administracion" onMouseOut="src='imagenes/administracion.png'" onMouseOver="src='imagenes/administracion2.png'"></a></td>
 							<td><a href="index2.php" title="salir"><img src="imagenes/salir.png"  onMouseOut="src='imagenes/salir.png'" onMouseOver="src='imagenes/salir2.png'"></a></td>
