@@ -47,7 +47,7 @@ var app = new Vue({
 				}
 			}
 		},
-		preguntardel:function(iddel,coddel)
+		preguntardel:function(iddel,coddel,activo)
 		{
 			this.toggleMensajeSN();
 			this.colortitulosmensaje='darkgreen';
@@ -58,8 +58,7 @@ var app = new Vue({
 		eliminaproyectos: async function(idproy)
 		{
 			await axios.post('vue/presupuesto_ccp/ccp-buscabancoproyectos.php?elimina='+idproy)
-			.then(
-			);
+			.then();
 			this.cargabase();
 		},
 		editarsector: function(idproy)
