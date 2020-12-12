@@ -143,7 +143,7 @@
 								<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ proyecto[4] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px;">{{ proyecto[5] }}</td>
 								<td style="font: 120% sans-serif; padding-left:10px">{{ proyecto[7] }}</td>
-								<td style="width:5%;" v-on:click="preguntardel(proyecto[0],proyecto[2]);"><img src='imagenes/del.png'></td>
+								<td style="width:5%;" v-on:click="preguntardel(proyecto[0],proyecto[2],proyecto[7]);"><img src='imagenes/del.png'></td>
 							</tr>
 						</tbody>
 					</table>
