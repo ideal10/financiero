@@ -32,7 +32,7 @@
 				document.form2.oculto.value=1;
 				document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 				document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
-				document.form2.action="presu-cdp-crear.php";
+				document.form2.action="ccp-cdp-crear.php";
 				document.form2.submit();
 			}
 		}
@@ -44,7 +44,7 @@
 				document.form2.oculto.value=1;
 				document.form2.ncomp.value=document.form2.ncomp.value-1;
 				document.form2.idcomp.value=document.form2.idcomp.value-1;
-				document.form2.action="presu-cdp-crear.php";
+				document.form2.action="ccp-cdp-crear.php";
 				document.form2.submit();
 			}
 		}
@@ -52,15 +52,15 @@
 			valorSeleccionado=document.form2.tipomovimiento.value;
 			switch(valorSeleccionado){
 				case '201': 
-				document.location='presu-cdp.php?tipo=201';
+				document.location='ccp-cdp.php?tipo=201';
 				break;
 				
 				case '401': 
-				document.location='presu-cdp-crear.php?tipo=401';
+				document.location='ccp-cdp-crear.php?tipo=401';
 				break;
 				
 				case '402': 
-				document.location='presu-cdp-reversarp.php?tipo=402';
+				document.location='ccp-cdp-reversarp.php?tipo=402';
 				break;
 			}
 			
@@ -99,12 +99,12 @@
 			}
 			function validar(formulario)
 			{
-				document.form2.action="presu-cdp-crear.php";
+				document.form2.action="ccp-cdp-crear.php";
 				document.form2.submit();
 			}
 			function validar2(formulario)
 			{
-				document.form2.action="presu-cdp-crear.php";
+				document.form2.action="ccp-cdp-crear.php";
 				document.form2.submit();
 			}
 			function validarcdp()
@@ -247,8 +247,8 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         <table>
-            <tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("presu");?></tr>
+            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+            <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='presu-cdp.php'" /></a>

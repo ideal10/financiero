@@ -127,7 +127,7 @@ function validar(id)
 <script>
 	function iratras(scrtop, numpag, limreg, filtro){
 		var idcta=document.getElementById('codigo').value;
-		location.href="presu-cuentaspasiva.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+		location.href="ccp-cuentaspasiva.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 	}
 </script>
 		<?php titlepag();?>
@@ -145,10 +145,10 @@ function validar(id)
        	 	<tr><?php menu_desplegable("presu");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
-					<a href="presu-cuentaspasivaadd.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a href="ccp-cuentaspasivaadd.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a href="presu-cuentaspasiva.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="ccp-cuentaspasiva.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
         	</tr>
         </table>
@@ -582,7 +582,7 @@ function validar(id)
   			 ?>
     <tr >
       <td  colspan="11" class="titulos" >:. Editar Cuentas Gastos </td>
-      <td class="cerrar"><a href="presu-principal.php">Cerrar</a></td>
+      <td class="cerrar"><a href="ccp-principal.php">Cerrar</a></td>
     </tr>
 				<tr >
 				  <td class="saludo1" >Codigo:</td>
