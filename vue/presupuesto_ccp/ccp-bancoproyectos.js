@@ -677,8 +677,35 @@ var app = new Vue({
 		},
 		buscarsubproductos: function()
 		{
+			var codbuscador='';
+			var nivbuscador='';
+			if (this.csubclase!='')
+			{
+				codbuscador=this.csubclase;
+				nivbuscador='5';
+			}
+			else if (this.cclase!='')
+			{
+				codbuscador=this.cclase;
+				nivbuscador='4';
+			}
+			else if (this.cgrupo!='')
+			{
+				codbuscador=this.cgrupo;
+				nivbuscador='3';
+			}
+			else if (this.cdivision!='')
+			{
+				codbuscador=this.cdivision;
+				nivbuscador='2';
+			}
+			else if (this.cseccion!='')
+			{
+				codbuscador=this.cseccion;
+				nivbuscador='1';
+			}
 			var keywordsubproductos = this.toFormData(this.searchsubproductos);
-			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto&seccion='+this.cseccion,keywordsubproductos)
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto&seccion='+codbuscador + '&nivel='+nivbuscador,keywordsubproductos)
 			.then(
 				(response)=>
 				{

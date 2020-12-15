@@ -145,7 +145,10 @@
 				$keywordsubproductos = $_POST['keywordsubproductos'];
 				if(isset($_GET['seccion']))
 				{
-					if($_GET['seccion']!=''){$idt="AND LEFT(grupo,1)='".$_GET['seccion']."'";}
+					if($_GET['seccion']!='')
+					{
+						$idt="AND LEFT(grupo,".$_GET['nivel'].")='".$_GET['seccion']."'";
+					}
 					else {$idt='';}
 				}
 				else {$idt='';}
