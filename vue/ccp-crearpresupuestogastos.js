@@ -97,6 +97,117 @@ var app = new Vue({
     },
     methods: {
 
+        show_levels: function(codigo){
+            
+            app.mostrarSeccion = true;
+            codigo_final = codigo[0];
+            
+            //this.subClase_p = codigo_final;
+            //console.log(this.subClase_p);
+            codigo_subClase = codigo_final.slice(0,-2);  
+            codigo_Clase = codigo_subClase.slice(0,-1); 
+            codigo_grupo = codigo_Clase.slice(0,-1);
+            codigo_division = codigo_grupo.slice(0,-1);
+            codigo_seccion = codigo_division.slice(0,-1);
+            this.searchHastaSubclase(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion, codigo[5]);            
+            // else{
+            //     console.log(" Este item es de otro nivel! el nivel es " + codigo[4])
+            // }
+            /*setTimeout(() => {
+                const start_page = document.getElementById("start_page").scrollIntoView({behavior: 'smooth'});  
+            }, 50);*/
+
+        },
+
+        searchHastaSubclase: async function(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion, ud)
+        {
+            app.secciones = [];
+            app.divisiones = [];
+            app.grupos = [];
+            app.clases = [];
+            app.subClases = [];
+
+            this.seccion_general = [];
+            this.division_general = [];
+            this.grupo_general = [];
+            this.clase_general = [];
+            this.subClase_general = [];
+            this.producto_general = [];
+
+            this.seccion_p = codigo_seccion;
+
+            this.fetchMembersBienes();
+
+            // aqui empieza a buscar la seccion 
+            //var seccion_nombre_buscar =  await this.buscarNombre(this.seccion_p);
+
+            this.seccion_general.push(this.seccion_p);
+            //console.log(codigo_seccion);
+            //this.seccion_general.push(seccion_nombre_buscar);
+            //console.log(this.seccion_general);
+            this.division(this.seccion_general, false);
+            // aqui termina
+
+            //aqui empiza a buscar el nombre de la division
+            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_division);
+
+            this.division_general.push(codigo_division);
+            //this.division_general.push(seccion_nombre_buscar);
+            //console.log(this.division_general);
+            this.buscarGrupo(this.division_general, false);
+            //qui termina
+            //aqui empiza a buscar el nombre del grupo
+            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_grupo);
+
+            this.grupo_general.push(codigo_grupo);
+            //this.grupo_general.push(seccion_nombre_buscar);
+
+            this.buscarClase(this.grupo_general, false);
+            //aqui termina
+            //aqui empiza a buscar el nombre de la clase
+            //var seccion_nombre_buscar =  await this.buscarNombre(codigo_Clase);
+
+            this.clase_general.push(codigo_Clase);
+            //this.clase_general.push(seccion_nombre_buscar);
+
+            this.buscarSubclase(this.clase_general, false);
+            //console.log(codigo_final);
+            
+
+            this.producto_general.push(codigo_subClase);
+            //this.producto_general.push(seccion_nombre_buscar);
+
+            this.seleccionarSublaseProducto(this.producto_general);
+
+            var seccion_nombre_buscar =  await this.buscarNombre(codigo_final);
+            this.cuentasSelectSubClase.push(codigo_final);
+            this.cuentasSelectSubClase.push(seccion_nombre_buscar);
+            this.cuentasSelectSubClase.push(ud);
+
+            this.seleccionarBienes(this.cuentasSelectSubClase);
+            
+            //aqui termina
+            //this.subClase_p = codigo_subClase;
+
+           this.searchGeneral = {keywordGeneral: ''};
+        },
+
+        buscarNombre: async function(codigo_buscar){
+            await axios.post('vue/ccp-bienestransportables.php?action=buscaNombre', 
+            JSON.stringify({
+                name: codigo_buscar
+                })
+            )
+            .then((response)  => {
+                this.codigo_buscar_nombre = response.data.nombreCodigo;
+                //console.log(this.codigo_buscar_nombre);
+            });
+            //console.log(this.codigo_buscar_nombre);
+            //var parsedobj = JSON.parse(JSON.stringify(this.codigo_buscar_nombre))
+            //console.log(parsedobj);
+            return this.codigo_buscar_nombre;
+        },
+
         fetchMembersBienes: function(){
             axios.post('vue/ccp-bienestransportables.php')
                 .then(function(response){
@@ -128,6 +239,8 @@ var app = new Vue({
 
         division: function(seccion, scrollArriba = false)
         {
+            //console.log('dddddd' + seccion[0]);
+            //console.log(this.seccion_p);
             this.searchDivision= {keywordDivision: ''};
             this.searchGrupo= {keywordGrupo: ''};
             this.searchClase= {keywordClase: ''};
@@ -142,35 +255,29 @@ var app = new Vue({
             this.grupo_p_nombre = '';
             this.clase_p = '';
             this.clase_p_nombre = '';
-            this.subClase_p = '';
+            //this.subClase_p = '';
             this.subClase_p_nombre = '';
             app.mostrarGrupo = false;
             app.mostrarClase = false;
             app.mostrarSubClase = false;
             app.mostrarSubClaseProducto = false;
-            if(this.seccion_p == seccion[0] || !app.mostrarDivision)
-            {
-                app.mostrarDivision = !app.mostrarDivision;
-            }
-            if(app.mostrarDivision)
-            {
-                this.seccion_p = seccion[0];
-                this.seccion_p_nombre = seccion[1];
-                axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
-                    .then(function(response){
-                        app.divisiones = response.data.divisiones;
-                        if(response.data.divisiones == ''){
-                            app.mostrarDivision = false;
-                        }
-                        else{
-                            app.mostrarDivision = true;
-                        }
-                    });
-            }
+            this.seccion_p = seccion[0];
+            this.seccion_p_nombre = seccion[1];
+            axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
+                .then(function(response){
+                    app.divisiones = response.data.divisiones;
+                    if(response.data.divisiones == ''){
+                        app.mostrarDivision = false;
+                    }
+                    else{
+                        app.mostrarDivision = true;
+                    }
+                });
             if(!scrollArriba)
             {
                 setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1)
             }
+            //console.log(this.divisiones);
         },
 
         buscarGrupo: function(division, scrollArriba = false)
@@ -230,28 +337,20 @@ var app = new Vue({
             app.mostrarGrupoServicios = false;
             app.mostrarClaseServicios = false;
             app.mostrarSubClaseServicios = false;
-            if(this.seccionServicios_p == seccion[0] || !app.mostrarDivisionServicios)
-            {
-                app.mostrarDivisionServicios = !app.mostrarDivisionServicios;
-            }
-            if(app.mostrarDivisionServicios)
-            {
-                //app.mostrarProductos = !app.mostrarProductos;
-                
-                this.seccionServicios_p = seccion[0];
-                this.seccionServicios_p_nombre = seccion[1];
 
-                axios.post('vue/ccp-servicios.php?seccion='+this.seccionServicios_p)
-                    .then(function(response){
-                        app.divisionesServicios = response.data.divisiones;
-                        if(response.data.divisiones == ''){
-                            app.mostrarDivisionServicios = false;
-                        }
-                        else{
-                            app.mostrarDivisionServicios = true;
-                        }
-                    });
-            }
+            this.seccionServicios_p = seccion[0];
+            this.seccionServicios_p_nombre = seccion[1];
+
+            axios.post('vue/ccp-servicios.php?seccion='+this.seccionServicios_p)
+                .then(function(response){
+                    app.divisionesServicios = response.data.divisiones;
+                    if(response.data.divisiones == ''){
+                        app.mostrarDivisionServicios = false;
+                    }
+                    else{
+                        app.mostrarDivisionServicios = true;
+                    }
+                });
             if(!scrollArriba)
             {
                 setTimeout(function(){ document.getElementById("end_page_servicios").scrollIntoView({block: "end", behavior: "smooth"}); }, 1)
@@ -536,7 +635,7 @@ var app = new Vue({
             app.searchProduct = {keywordProduct: ''};
             this.clase_p = '';
             this.clase_p_nombre = '';
-            this.subClase_p = '';
+            //this.subClase_p = '';
             this.subClase_p_nombre = '';
             //app.productos = [];
             if(this.grupo_p == '' || this.grupo_p == grupo[0] || !app.mostrarClase)
@@ -572,7 +671,7 @@ var app = new Vue({
             this.searchSubClase= {keywordSubClase: ''};
             //app.productos = [];
             app.subClases = [];
-            this.subClase_p = '';
+            //this.subClase_p = '';
             this.subClase_p_nombre = '';
             if(this.clase_p == '' || this.clase_p == clase[0] || !app.mostrarSubClase)
             {
@@ -887,8 +986,8 @@ var app = new Vue({
         seleccionarBienes: function(subClase){
             /*this.cuentasSelectSubClase = [];
             this.cuin_p = '';*/
+
             this.cuentasSelectSubClase = subClase;
-            
             //this.cuin_p = cuin[2];
 
             this.subClase_p = subClase[0];
@@ -970,8 +1069,8 @@ var app = new Vue({
         },
 
         eliminarBienes: function(cuenta){
-            this.valorTotal = parseFloat(this.valorTotal) - parseFloat(cuenta[5]);
-            var i = cuenta.indexOf( cuenta[5] );
+            this.valorTotal = parseFloat(this.valorTotal) - parseFloat(cuenta[3]);
+            var i = cuenta.indexOf( cuenta[3] );
          
             if ( i !== -1 ) {
                 cuenta.splice( i, 1 );
@@ -1157,6 +1256,55 @@ var app = new Vue({
                     }
             });
             
-        }
+        },
+
+        buscarGeneral: function() {
+
+            var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral))
+
+            if(parsedobj.keywordGeneral == '')
+            {
+                app.mostrarSeccion = true;
+                app.show_table_search = false;
+                this.fetchMembers();
+            }
+            else
+            {
+                app.grupos = [];
+                app.clases = [];
+                app.subClases = [];
+                app.result_search = [];
+                app.mostrarGrupo = false;
+                app.mostrarClase = false;
+                app.mostrarSubClase = false;   
+                app.mostrarSeccion = false;   
+
+                var keywordGeneral = app.toFormData(app.searchGeneral);
+                axios.post('vue/ccp-bienestransportables.php?action=searchGeneral', keywordGeneral)
+                    .then(function(response){
+                        
+                        app.result_search = response.data.subClasesGeneral;
+                        //console.log(response.data.subClasesGeneral);
+                        if(response.data.subClasesGeneral == ''){
+                            app.noMember = true;
+                            app.show_table_search = true;
+                        }
+                        else{
+                            app.noMember = false;
+                            app.show_levels(app.result_search[0]);
+                            app.show_table_search = true;
+                        }
+                        
+                    });
+                // Enviar el scroll al final cuando ya esta definido
+                /*setTimeout(() => {
+                    document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+                }, 50);*/
+
+                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
+
+                app.search.keywordGeneral = '';
+            }
+        },
     },
 });
