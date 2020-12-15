@@ -143,7 +143,13 @@
 			case 'subproducto':
 			{
 				$keywordsubproductos = $_POST['keywordsubproductos'];
-				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubproductos%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND LENGTH(grupo) = 7";
+				if(isset($_GET['seccion']))
+				{
+					if($_GET['seccion']!=''){$idt="AND LEFT(grupo,1)='".$_GET['seccion']."'";}
+					else {$idt='';}
+				}
+				else {$idt='';}
+				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubproductos%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND LENGTH(grupo) = 7 $idt";
 				$res = mysqli_query($linkbd,$sql);
 				$codigos = array();
 				while($row=mysqli_fetch_row($res))

@@ -111,7 +111,7 @@
 				<?php
 					if(@ $_POST['oculto']=="")
 					{
-						$_POST['tabgroup1']=2;
+						$_POST['tabgroup1']=1;
 					}
 					switch($_POST['tabgroup1'])
 					{

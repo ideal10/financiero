@@ -678,7 +678,7 @@ var app = new Vue({
 		buscarsubproductos: function()
 		{
 			var keywordsubproductos = this.toFormData(this.searchsubproductos);
-			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto',keywordsubproductos)
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto&seccion='+this.cseccion,keywordsubproductos)
 			.then(
 				(response)=>
 				{
