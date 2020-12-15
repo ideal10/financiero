@@ -101,6 +101,9 @@ var app = new Vue({
             
             app.mostrarSeccion = true;
             codigo_final = codigo[0];
+            
+            //this.subClase_p = codigo_final;
+            //console.log(this.subClase_p);
             codigo_subClase = codigo_final.slice(0,-2);  
             codigo_Clase = codigo_subClase.slice(0,-1); 
             codigo_grupo = codigo_Clase.slice(0,-1);
@@ -168,8 +171,8 @@ var app = new Vue({
             //this.clase_general.push(seccion_nombre_buscar);
 
             this.buscarSubclase(this.clase_general, false);
-
-            this.subClase_p = codigo_final;
+            //console.log(codigo_final);
+            
 
             this.producto_general.push(codigo_subClase);
             //this.producto_general.push(seccion_nombre_buscar);
@@ -180,8 +183,11 @@ var app = new Vue({
             this.cuentasSelectSubClase.push(codigo_final);
             this.cuentasSelectSubClase.push(seccion_nombre_buscar);
             this.cuentasSelectSubClase.push(ud);
+
+            this.seleccionarBienes(this.cuentasSelectSubClase);
+            
             //aqui termina
-           // this.subClase_p = codigo_subClase;
+            //this.subClase_p = codigo_subClase;
 
            this.searchGeneral = {keywordGeneral: ''};
         },
@@ -249,7 +255,7 @@ var app = new Vue({
             this.grupo_p_nombre = '';
             this.clase_p = '';
             this.clase_p_nombre = '';
-            this.subClase_p = '';
+            //this.subClase_p = '';
             this.subClase_p_nombre = '';
             app.mostrarGrupo = false;
             app.mostrarClase = false;
@@ -629,7 +635,7 @@ var app = new Vue({
             app.searchProduct = {keywordProduct: ''};
             this.clase_p = '';
             this.clase_p_nombre = '';
-            this.subClase_p = '';
+            //this.subClase_p = '';
             this.subClase_p_nombre = '';
             //app.productos = [];
             if(this.grupo_p == '' || this.grupo_p == grupo[0] || !app.mostrarClase)
@@ -665,7 +671,7 @@ var app = new Vue({
             this.searchSubClase= {keywordSubClase: ''};
             //app.productos = [];
             app.subClases = [];
-            this.subClase_p = '';
+            //this.subClase_p = '';
             this.subClase_p_nombre = '';
             if(this.clase_p == '' || this.clase_p == clase[0] || !app.mostrarSubClase)
             {
