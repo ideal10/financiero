@@ -32,7 +32,8 @@
 				<a class="mgbt1"><img src="imagenes/add2.png" /></a>
 				<a class="mgbt1"><img src="imagenes/guardad.png" style="width:24px;"/></a>
 				<a class="mgbt1"><img src="imagenes/buscad.png"/></a>
-				<a onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+				<a onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+				</td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
