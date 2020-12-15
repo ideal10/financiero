@@ -21,6 +21,7 @@ var app = new Vue({
 		showModal9: false,
 		showModal10: false,
 		showModal11: false,
+		showModal12: false,
 		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2:false,
@@ -33,6 +34,8 @@ var app = new Vue({
 		searchProgram: {keywordProgram: ''},
 		searchProduct: {keywordProduct: ''},
 		searchCuentaPresupuestal: {keywordCuentaPresupuestal: ''},
+		searchfuentes:{keyword: ''},
+		searchsubproductos:{keywordsubproductos: ''},
 		//MODULO PROYECTO
 		unidadejecutoradobleclick: 'colordobleclik',
 		sectordobleclick:'colordobleclik',
@@ -44,6 +47,7 @@ var app = new Vue({
 		grupodobleclick:'colordobleclik',
 		clasedobleclick:'colordobleclik',
 		subclasedobleclick:'colordobleclik',
+		subproductodobleclick:'colordobleclik',
 		parpadeomediopago:'',
 		parpadeovalorrubro:'',
 		codigo:'',
@@ -115,6 +119,9 @@ var app = new Vue({
 		csubclase:'',
 		subclase_p:'',
 		subClases:[],
+		subproducto:'',
+		csubproducto:'',
+		subproductos:[],
 		identidad:'',
 		nitentidad:'',
 		nomentidad:'',
@@ -385,6 +392,12 @@ var app = new Vue({
 			this.showModal11 = !this.showModal11;
 			if(this.showModal11== true)
 			{this.buscarcodigocuin()}
+		},
+		toggleModal12: function()
+		{
+			this.showModal12 = !this.showModal12;
+			if(this.showModal12== true)
+			{this.buscarsubproductos()}
 		},
 		fetchMembers: async function()
 		{
@@ -662,6 +675,19 @@ var app = new Vue({
 				app.results = response.data.codigos;
 			});
 		},
+		buscarsubproductos: function()
+		{
+			var keywordsubproductos = this.toFormData(this.searchsubproductos);
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto',keywordsubproductos)
+			.then(
+				(response)=>
+				{
+					app.subproductos = response.data.codigos;
+					if(response.data.codigos == ''){app.noMember = true;}
+					else {app.noMember = false;}
+				}
+			);
+		},
 		searchMonitorPrograms: function()
 		{
 			var keywordProgram = app.toFormData(app.searchProgram);
@@ -705,6 +731,17 @@ var app = new Vue({
 			{
 				app.cuentaspres = response.data.cuentaspresu;
 				if(response.data.cuentaspresu == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		searchMonitorfuentes: async function()
+		{
+			var keyword = this.toFormData(this.searchfuentes);
+			await axios.post('vue/ccp-fuentes.php?action=search', keyword)
+			.then(function(response)
+			{
+				app.results = response.data.codigos;
+				if(response.data.codigos == ''){app.noMember = true;}
 				else {app.noMember = false;}
 			});
 		},
@@ -898,6 +935,27 @@ var app = new Vue({
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
 		},
+		cargasubproducto: function(cod,nom)
+		{
+			this.csubproducto=cod;
+			this.subproducto=cod+" - "+nom;
+			this.cseccion=cod.substr(0,1);
+			this.cdivision=cod.substr(0,2);
+			this.cgrupo=cod.substr(0,3);
+			this.cclase=cod.substr(0,4);
+			this.csubclase=cod.substr(0,5);
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
+			.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
+			.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
+			.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
+			.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.csubclase)
+			.then((response)=>{this.subclase=this.csubclase+" - "+response.data.codigos[0][0];});
+			this.showModal12 = false;
+		},
 		agregarproducto: function()
 		{
 			var bandera01=0;
@@ -984,12 +1042,13 @@ var app = new Vue({
 													var unionaux = this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 													this.tabgroup2=3;
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago];
-													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago];
+													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto];
+													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto];
 													var buscaraux=[unionaux];
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
 													this.selectbuscar.push(unionaux);
+													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro='';
 												}
 												else
 												{
