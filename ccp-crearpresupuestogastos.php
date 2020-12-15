@@ -231,6 +231,7 @@
 							<div class="modal-wrapper">
 								<div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
 									<div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                        <span id="start_page"> </span>
 										<div class="modal-header">
                                             <div class="row">
                                                 <div class="col-10">
@@ -248,24 +249,17 @@
 										</div>
                                         <div class="modal-body">
                                             <div v-show="mostrarDivision">
-                                                <div style="margin: 2px 0 0 0;">
-                                                    <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-                                                        <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-                                                            <label for="">Divisi&oacute;n:</label>
-                                                        </div>
-                                                        
-                                                        <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de divisi&oacute;n" v-on:keyup="searchMonitorDivision" v-model="searchDivision.keywordDivision">
-                                                        </div>
+                                                <div class="row" style="margin: 2px 0 0 0; border-radius: 5px !important; border-radius:4px; background-color: #E1E2E2; ">
+                                                    <div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                        <label for="">Buscar Producto:</label>
                                                     </div>
-                                                    <table>
-                                                        <thead>
-                                                            <tr>
-                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
-                                                                <td width="80%" class='titulos' style="font: 120% sans-serif;">Nombre</td>
-                                                            </tr>
-                                                        </thead>
-                                                    </table>
+                                                    
+                                                    <div class="col-md-6" style="padding: 4px">
+                                                        <input type="text" class="form-control" style="height: auto; border-radius:2px;" placeholder="Ej: trigo" v-on:keyup.enter="buscarGeneral"  v-model="searchGeneral.keywordGeneral">
+                                                    </div>
+                                                    <div class="col-md-2 col-sm-4 col-md-offset-1" style="padding: 4px">
+                                                        <button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:5px;" v-on:click="buscarGeneral">Buscar</button>
+                                                    </div>
                                                 </div>
                                                 <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
                                                     <table class='inicio inicio--no-shadow'>

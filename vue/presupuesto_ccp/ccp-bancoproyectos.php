@@ -115,12 +115,43 @@
 						$valssf=$cuentas[7];
 					}
 					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado) VALUES ('$idcuenta','$numid','$cuentas[8]','$cuentas[9]','$cuentas[0]','$cuentas[1]', '$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','','','','$valcsf','$valssf','S')";
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,subproducto,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado) VALUES ('$idcuenta','$numid','$cuentas[8]','$cuentas[9]', '$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','$cuentas[10]','','','','$valcsf','$valssf', 'S')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
 			}break;
 			//default: echo 'H:'.$guardar;
+		}
+	}
+	if(isset($_GET['buscar']))
+	{
+		$buscar=$_GET['buscar'];
+		switch ($buscar)
+		{
+			case 'nombregrupo':
+			{
+				$grupo=$_GET['grupo'];
+				$sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo like '$grupo'";
+				$res = mysqli_query($linkbd,$sql);
+				$codigos = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($codigos, $row);
+				}
+				$out['codigos'] = $codigos;
+			}break;
+			case 'subproducto':
+			{
+				$keywordsubproductos = $_POST['keywordsubproductos'];
+				$sql = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%$keywordsubproductos%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) AND LENGTH(grupo) = 7";
+				$res = mysqli_query($linkbd,$sql);
+				$codigos = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($codigos, $row);
+				}
+				$out['codigos'] = $codigos;
+			}break;
 		}
 	}
 	header("Content-type: application/json");

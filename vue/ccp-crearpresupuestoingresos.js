@@ -163,25 +163,20 @@ var app = new Vue({
             app.mostrarClase = false;
             app.mostrarSubClase = false;
             app.mostrarSubClaseProducto = false;
-            if(this.seccion_p == seccion[0] || !app.mostrarDivision)
-            {
-                app.mostrarDivision = !app.mostrarDivision;
-            }
-            if(app.mostrarDivision)
-            {
-                this.seccion_p = seccion[0];
-                this.seccion_p_nombre = seccion[1];
-                axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
-                    .then(function(response){
-                        app.divisiones = response.data.divisiones;
-                        if(response.data.divisiones == ''){
-                            app.mostrarDivision = false;
-                        }
-                        else{
-                            app.mostrarDivision = true;
-                        }
-                    });
-            }
+
+            this.seccion_p = seccion[0];
+            this.seccion_p_nombre = seccion[1];
+            axios.post('vue/ccp-bienestransportables.php?seccion='+this.seccion_p)
+                .then(function(response){
+                    app.divisiones = response.data.divisiones;
+                    if(response.data.divisiones == ''){
+                        app.mostrarDivision = false;
+                    }
+                    else{
+                        app.mostrarDivision = true;
+                    }
+                });
+            
             if(!scrollArriba)
             {
                 setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1)
@@ -245,28 +240,21 @@ var app = new Vue({
             app.mostrarGrupoServicios = false;
             app.mostrarClaseServicios = false;
             app.mostrarSubClaseServicios = false;
-            if(this.seccionServicios_p == seccion[0] || !app.mostrarDivisionServicios)
-            {
-                app.mostrarDivisionServicios = !app.mostrarDivisionServicios;
-            }
-            if(app.mostrarDivisionServicios)
-            {
-                //app.mostrarProductos = !app.mostrarProductos;
-                
-                this.seccionServicios_p = seccion[0];
-                this.seccionServicios_p_nombre = seccion[1];
+            
+            this.seccionServicios_p = seccion[0];
+            this.seccionServicios_p_nombre = seccion[1];
 
-                axios.post('vue/ccp-servicios.php?seccion='+this.seccionServicios_p)
-                    .then(function(response){
-                        app.divisionesServicios = response.data.divisiones;
-                        if(response.data.divisiones == ''){
-                            app.mostrarDivisionServicios = false;
-                        }
-                        else{
-                            app.mostrarDivisionServicios = true;
-                        }
-                    });
-            }
+            axios.post('vue/ccp-servicios.php?seccion='+this.seccionServicios_p)
+                .then(function(response){
+                    app.divisionesServicios = response.data.divisiones;
+                    if(response.data.divisiones == ''){
+                        app.mostrarDivisionServicios = false;
+                    }
+                    else{
+                        app.mostrarDivisionServicios = true;
+                    }
+                });
+            
             if(!scrollArriba)
             {
                 setTimeout(function(){ document.getElementById("end_page_servicios").scrollIntoView({block: "end", behavior: "smooth"}); }, 1)
