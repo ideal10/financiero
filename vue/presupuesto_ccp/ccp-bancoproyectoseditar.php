@@ -221,7 +221,7 @@
 			case 'iniciaclasificador2':
 			{
 				$idproy=$_GET['idproy'];
-				$sql="SELECT T1.id_fuente, T1.medio_pago,T1.rubro,T1.seccion,T1.divicion,T1.grupo,T1.clase,T1.subclase,T1.valorcsf,T1.valorssf,T2.nombre, T3.fuente_financiacion,T4.titulo FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN cuentasccpet AS T2 ON T2.codigo=T1.rubro INNER JOIN ccpet_fuentes AS T3 ON T3.id=T1.id_fuente INNER JOIN ccpetbienestransportables AS T4 ON T4.grupo = T1.subclase WHERE T1.codproyecto='$idproy' AND clasificacion='2'";
+				$sql="SELECT T1.id_fuente, T1.medio_pago,T1.rubro,T1.seccion,T1.divicion,T1.grupo,T1.clase,T1.subclase,T1.valorcsf,T1.valorssf,T2.nombre, T3.fuente_financiacion,T4.titulo,T1.subproducto FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN cuentasccpet AS T2 ON T2.codigo=T1.rubro INNER JOIN ccpet_fuentes AS T3 ON T3.id=T1.id_fuente INNER JOIN ccpetbienestransportables AS T4 ON T4.grupo = T1.subclase WHERE T1.codproyecto='$idproy' AND clasificacion='2'";
 				$res=mysqli_query($linkbd,$sql);
 				$codigos = array();
 				while($row=mysqli_fetch_row($res))

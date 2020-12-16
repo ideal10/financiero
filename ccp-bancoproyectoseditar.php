@@ -258,21 +258,23 @@
 						</table>
 						<table class="inicio ancho" v-show="showopcion2_3">
 							<tr>
-								<td class='tamano01' style="width:3cm;">Secci&oacute;n:</td>
-								<td style="width:35%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' v-bind:class="secciondobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
-								<td class='tamano01' style="width:3cm;">Divisi&oacute;n:</td>
-								<td colspan="2"><input type="text" v-model="division" v-on:dblclick='toggleModal6' v-bind:class="divisiondobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cdivision"/></td>
+								<td class='tamano01' style="width:2.5cm;">Secci&oacute;n:</td>
+								<td style="width:25%"><input type="text" v-model="seccion" v-on:dblclick='toggleModal5' v-bind:class="secciondobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cseccion"/></td>
+								<td class='tamano01' style="width:2.8cm;">Divisi&oacute;n:</td>
+								<td ><input type="text" v-model="division" v-on:dblclick='toggleModal6' v-bind:class="divisiondobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cdivision"/></td>
+								<td class='tamano01' style="width:2.5cm;">Grupo:</td>
+								<td ><input type="text" v-model="grupo" v-on:dblclick='toggleModal7' v-bind:class="grupodobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cgrupo"/></td>
 								<td style="width:7%;"></td>
 							</tr>
 							<tr>
-								<td class='tamano01'>Grupo:</td>
-								<td><input type="text" v-model="grupo" v-on:dblclick='toggleModal7' v-bind:class="grupodobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cgrupo"/></td>
-								<td  class='tamano01'>Clase:</td>
-								<td colspan="2"><input type="text" v-model="clase" v-on:dblclick='toggleModal8' v-bind:class="clasedobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cclase"/></td>
-							</tr>
-							<tr>
+								<td class='tamano01'>Clase:</td>
+								<td><input type="text" v-model="clase" v-on:dblclick='toggleModal8' v-bind:class="clasedobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cclase"/></td>
 								<td  class='tamano01'>Subclase:</td>
 								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' v-bind:class="subclasedobleclick"  style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
+								<td  class='tamano01' v-show="clasificador == 2 ? true : false">Producto:</td>
+								<td v-show="clasificador == 2 ? true : false"><input type="text" v-model="subproducto" v-on:dblclick='toggleModal12' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" ref="subproducto" readonly/><input type="hidden" v-model="csubproducto"/></td>
+							</tr>
+							<tr>
 								<td class='tamano01' >Valor:</td>
 								<td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro" v-bind:class="parpadeovalorrubro" v-on:keydown="parpadeovalorrubro='';"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
@@ -347,6 +349,7 @@
 												<td>Clasificador</td>
 												<td>Rubro</td>
 												<td>Subclase</td>
+												<td>producto</td>
 												<td>valor</td>
 												<td></td>
 											</tr>
@@ -355,8 +358,9 @@
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vccuenta[2] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vccuenta[3] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ vccuenta[2] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;width:30%;">{{ vccuenta[6] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; ">{{ vccuenta[3] }}</td>
 												<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3])"><img src='imagenes/del.png'></td>
 											</tr>
 										</tbody>
@@ -835,7 +839,7 @@
 										</tr>
 										<tr>
 											<td class="tamano01" style="width:3cm">NOMBRE:</td>
-											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la Fuente" v-on:keyup="searchMonitorfuentes" v-model="searchfuentes.keyword" style="width:100%" /></td>
 										</tr>
 									</table>
 									<table>
@@ -862,7 +866,7 @@
 							</div>
 						</div>
 					</transition>
-				</div>
+				</div>	
 				<div v-show="showModal11">
 					<transition name="modal">
 						<div class="modal-mask">
@@ -914,6 +918,50 @@
 													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[11] }}</td>
 													<td width="5%" style="font: 120% sans-serif;">{{ clacuin[12] }}</td>
 													<td width="10%" style="font: 120% sans-serif;">{{ clacuin[13] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal12">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container2">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR PRODUCTO</td>
+											<td class="cerrar" style="width:7%" @click="showModal12 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">Producto:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre del producto" v-on:keyup="buscarsubproductos" v-model="searchsubproductos.keywordsubproductos" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">C&oacute;digo</td>
+												<td width="30%" class='titulos' style="font: 160% sans-serif;">Nombre programa</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif;">Ciiu</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif;">Sistema Armonizado</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">CPC</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<tr v-for="(subprod,index) in subproductos" v-on:click="cargasubproducto(subprod[0],subprod[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[0] }}</td>
+													<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[1] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[2] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[3] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[4] }}</td>
 												</tr>
 											</tbody>
 										</table>
