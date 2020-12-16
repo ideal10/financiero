@@ -1402,8 +1402,9 @@ var app = new Vue({
 		},
 		guardarglobal: async function()
 		{
-			//await this.validarguardar();
-			//if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI')
+			await this.validarguardar();
+			this.valida_presupuesto = 'SI';
+			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI')
 			{
 				await this.conocerid();
 				var idnum= this.idproyecto;
@@ -1496,51 +1497,6 @@ var app = new Vue({
 						if(this.selecproductosa.length > 0){
 
 							this.valida_proyecto = 'SI';
-
-							await this.buscarclasificadores();
-						
-							if(app.validacuin === false)
-							{
-								console.log("No hay cuin")
-								// if(this.selectcuetasa.length > 0 && this.selectcuetase.length > 0){
-								if( app.validaclaservi && app.validaclabienes && this.selectcuetase.length > 0){
-
-									this.valida_presupuesto = 'SI';
-	
-								}else{
-	
-									this.toggleMensaje();
-									this.colortitulosmensaje='crimson';
-									this.titulomensaje='Mensaje de Error';
-									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
-								}	
-							}
-							else
-							{
-								console.log("Si hay cuin")
-								// if(this.selectcuetasa.length > 0 && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
-								if( app.validaclaservi && app.validaclabienes && this.selectcuetasc.length > 0 && this.selectcuetase.length > 0){
-								
-									this.valida_presupuesto = 'SI';
-									if(this.selectfuentesa.length > 0){
-	
-										this.valida_fuentes = 'SI';
-										
-									}else{
-										this.toggleMensaje();
-										this.colortitulosmensaje='crimson';
-										this.titulomensaje='Mensaje de Error';
-										this.contenidomensaje='Falta agregar fuentes para poder guardar el proyecto';
-									}
-								}
-								else
-								{
-									this.toggleMensaje();
-									this.colortitulosmensaje='crimson';
-									this.titulomensaje='Mensaje de Error';
-									this.contenidomensaje='Falta agregar presupuestos para poder guardar el proyecto';
-								}
-							}
 						}
 						else
 						{
@@ -1578,6 +1534,69 @@ var app = new Vue({
 			}
 			
 			
+		},
+		validasubproducto: function(codigo)
+		{
+			if(codigo.length==7)
+			{
+				var formData = new FormData();
+				var codbuscador='';
+				var nivbuscador='';
+				if (this.csubclase!='')
+				{
+					codbuscador=this.csubclase;
+					nivbuscador='5';
+				}
+				else if (this.cclase!='')
+				{
+					codbuscador=this.cclase;
+					nivbuscador='4';
+				}
+				else if (this.cgrupo!='')
+				{
+					codbuscador=this.cgrupo;
+					nivbuscador='3';
+				}
+				else if (this.cdivision!='')
+				{
+					codbuscador=this.cdivision;
+					nivbuscador='2';
+				}
+				else if (this.cseccion!='')
+				{
+					codbuscador=this.cseccion;
+					nivbuscador='1';
+				}
+				formData.append("seccion",codbuscador);
+				formData.append("nivel",nivbuscador);
+				formData.append("codigo",codigo);
+				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsubproducto',formData)
+				.then(
+					(response)=>
+					{
+						if(response.data.codigos[0][0]!='')
+						{
+							this.csubproducto=codigo;
+							this.subproducto=codigo+" - "+response.data.codigos[0][0];
+							this.cseccion=codigo.substr(0,1);
+							this.cdivision=codigo.substr(0,2);
+							this.cgrupo=codigo.substr(0,3);
+							this.cclase=codigo.substr(0,4);
+							this.csubclase=codigo.substr(0,5);
+							axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
+							.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
+							axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
+							.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
+							axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
+							.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
+							axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
+							.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
+							axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.csubclase)
+							.then((response)=>{this.subclase=this.csubclase+" - "+response.data.codigos[0][0];});
+						}
+					}
+				);
+			}
 		}
 	},
 });

@@ -161,6 +161,29 @@
 				}
 				$out['codigos'] = $codigos;
 			}break;
+			case 'valsubproducto':
+			{
+				if(isset($_POST['codigo']))
+				{
+					if(isset($_POST['seccion']))
+					{
+						if($_POST['seccion']!='')
+						{
+							$idt="AND LEFT(grupo,".$_POST['nivel'].")='".$_POST['seccion']."'";
+						}
+						else {$idt='';}
+					}
+					else {$idt='';}
+					$sql = "SELECT titulo FROM ccpetbienestransportables WHERE concat_ws(' ', grupo, titulo) like '%".$_POST['codigo']."%' AND version=(SELECT MAX(version) FROM ccpetbienestransportables ) $idt";
+					$res = mysqli_query($linkbd,$sql);
+					$codigos = array();
+					while($row=mysqli_fetch_row($res))
+					{
+						array_push($codigos, $row);
+					}
+					$out['codigos'] = $codigos;
+				}
+			}
 		}
 	}
 	header("Content-type: application/json");

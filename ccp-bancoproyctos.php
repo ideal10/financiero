@@ -89,17 +89,12 @@
 				text-align: right;
 			}
 		</style>
+		<?php titlepag();?>
 	</head>
 	<body>
 		<div id="myapp">
-			<!--<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>-->
-			<span id="todastablas2"></span>
-			<div id="bgventanamodalm" class="bgventanamodalm">
-				<div id="ventanamodalm" class="ventanamodalm">
-					<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
-					</IFRAME>
-				</div>
-			</div>
+			
+			<div>
 			<table>
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
@@ -271,12 +266,13 @@
 								<td  class='tamano01'>Subclase:</td>
 								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' v-bind:class="subclasedobleclick"  style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
 								<td  class='tamano01' v-show="clasificador == 2 ? true : false">Producto:</td>
-								<td v-show="clasificador == 2 ? true : false"><input type="text" v-model="subproducto" v-on:dblclick='toggleModal12' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" ref="subproducto" readonly/><input type="hidden" v-model="csubproducto"/></td>
+								<td v-show="clasificador == 2 ? true : false"><input type="text" v-model="subproducto" v-on:dblclick='toggleModal12' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" ref="subproducto" v-on:keyup="validasubproducto(subproducto)" /><input type="hidden" v-model="csubproducto"/></td>
 							</tr>
 							<tr>
 								<td class='tamano01' >Valor:</td>
 								<td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro" v-bind:class="parpadeovalorrubro" v-on:keydown="parpadeovalorrubro='';"/></td>
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
+								
 							</tr>
 						</table>
 						<div class="tabsmeci" style="width:99.8%" >
@@ -973,8 +969,8 @@
 			</div>
 			<input type="hidden" v-model="idproyecto"/>
 		</div>
-		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
 		<script src="vue/presupuesto_ccp/ccp-bancoproyectos.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
