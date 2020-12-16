@@ -117,9 +117,8 @@ function verpoai(id,codigo,vigencia1,vigencia2)
 		},'json');
 }
 
-function verDetalleGastos(id,cuenta, unidadEjecutora='', medioPago='', vigencia='')
-{
-	//alert();
+function verDetalleGastos(id,cuenta, unidadEjecutora='', medioPago='', vigencia='',codInv='')
+{//alert(unidadEjecutora);
 	if($('#detalle'+id).css('display')=='none'){
 			$('#detalletr'+id).css('display','block');
 			$('#detalle'+id).css('display','block');
@@ -131,7 +130,7 @@ function verDetalleGastos(id,cuenta, unidadEjecutora='', medioPago='', vigencia=
 			$('#img'+id).attr('src','imagenes/plus.gif');
 		}
 		var toLoad= 'ws/detalle_presupuesto_gastos.php';
-		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia},function (data){
+		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia, codInv:codInv},function (data){
 			
 			$('#detalle'+id).html(data.detalle);
 			return false;
