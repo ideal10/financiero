@@ -222,7 +222,7 @@
                                 $valorTotal = $row_cuneta[0];
                             }
 
-                            $sql_cuenta = "SELECT sum(CPY.valortotal), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                            $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
                             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
                             $row_cuneta = mysqli_fetch_row($res_cuenta);
                             if($row_cuneta[0] > 0  && strlen($row[0])>2){
