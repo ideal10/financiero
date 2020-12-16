@@ -177,6 +177,7 @@
                         $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
+                        $valorTotal = 0;
                         while($row = mysqli_fetch_row($res))
                         {
                             $negrilla = 'font-weight: normal;';
@@ -187,7 +188,7 @@
                             $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $crit $crit1 $crit2";
                             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
                             $row_cuneta = mysqli_fetch_row($res_cuenta);
-                            if($row_cuneta[0] > 0){
+                            if($row_cuneta[0] > 0 && strlen($row[0])>2){
                                 echo "
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
@@ -217,12 +218,14 @@
                                     </tr>";
 
                                     $i++;
+                            }else if($row_cuneta[0] > 0){
+                                $valorTotal = $row_cuneta[0];
                             }
 
                             $sql_cuenta = "SELECT sum(CPY.valortotal), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
                             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
                             $row_cuneta = mysqli_fetch_row($res_cuenta);
-                            if($row_cuneta[0] > 0){
+                            if($row_cuneta[0] > 0  && strlen($row[0])>2){
                                 echo "
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
@@ -252,7 +255,51 @@
                                     </tr>";
 
                                     $i++;
+                            }else if($row_cuneta[0] > 0){
+                                $valorTotal += $row_cuneta[0];
+                                echo "
+                                    <tr style='$negrilla font-size: 130%'>
+                                        <td style='padding-left: 40px; padding-top: 15px'>";
+                                            if($row[2] == 'C'){
+                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\",\"$row_cuneta[1]\")' style='cursor:pointer;'>
+                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                </a> 
+                                                ";
+                                            }
+                                echo "
+                                        <td>$row[0]</td>
+                                        <td>$row[1]</td>
+                                        <td style='width: 300px'>$ ".number_format($valorTotal, 2, ',', '.')."</td>
+                                        <input type='hidden' name='codigo[]' value='$row[0]'>
+                                        <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
+                                        <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
+                                        <input type='hidden' name='nombre[]' value='$row[1]'>
+                                        <input type='hidden' name='valor[]' value='$valorTotal'>
+                                        <input type='hidden' name='tipo[]' value='$row[2]'>";
+                                
+                            }else if($valorTotal > 0){
+                                echo "
+                                    <tr style='$negrilla font-size: 130%'>
+                                        <td style='padding-left: 40px; padding-top: 15px'>";
+                                            if($row[2] == 'C'){
+                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\",\"$row_cuneta[1]\")' style='cursor:pointer;'>
+                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                </a> 
+                                                ";
+                                            }
+                                echo "
+                                    <td>$row[0]</td>
+                                    <td>$row[1]</td>
+                                    <td style='width: 300px'>$ ".number_format($valorTotal, 2, ',', '.')."</td>
+                                    <input type='hidden' name='codigo[]' value='$row[0]'>
+                                    <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
+                                    <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
+                                    <input type='hidden' name='nombre[]' value='$row[1]'>
+                                    <input type='hidden' name='valor[]' value='$valorTotal'>
+                                    <input type='hidden' name='tipo[]' value='$row[2]'>";
+                                $valorTotal = 0;
                             }
+
                         }
                     ?>
                     </form>
