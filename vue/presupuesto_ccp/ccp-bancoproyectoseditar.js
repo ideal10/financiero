@@ -22,6 +22,7 @@ var app = new Vue({
 		showModal9: false,
 		showModal10: false,
 		showModal11: false,
+		showModal12: false,
 		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2:false,
@@ -29,12 +30,13 @@ var app = new Vue({
 		titulomensaje:'',
 		contenidomensaje:'',
 		colortitulosmensaje:'',
-		idproyecto:'',
 		//BUSCADORES
 		search: {keyword: ''},
 		searchProgram: {keywordProgram: ''},
 		searchProduct: {keywordProduct: ''},
 		searchCuentaPresupuestal: {keywordCuentaPresupuestal: ''},
+		searchfuentes:{keyword: ''},
+		searchsubproductos:{keywordsubproductos: ''},
 		//MODULO PROYECTO
 		unidadejecutoradobleclick: 'colordobleclik',
 		sectordobleclick:'colordobleclik',
@@ -46,6 +48,7 @@ var app = new Vue({
 		grupodobleclick:'colordobleclik',
 		clasedobleclick:'colordobleclik',
 		subclasedobleclick:'colordobleclik',
+		subproductodobleclick:'colordobleclik',
 		parpadeomediopago:'',
 		parpadeovalorrubro:'',
 		codigo:'',
@@ -117,6 +120,9 @@ var app = new Vue({
 		csubclase:'',
 		subclase_p:'',
 		subClases:[],
+		subproducto:'',
+		csubproducto:'',
+		subproductos:[],
 		identidad:'',
 		nitentidad:'',
 		nomentidad:'',
@@ -315,11 +321,12 @@ var app = new Vue({
 						var codclase = response.data.codigos[x][6];
 						var codsubclase = response.data.codigos[x][7];
 						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
+						var subproducto = response.data.codigos[x][13];
 						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][8];}
 						else {var valorclas1 = response.data.codigos[x][9];}
 						var unionaux = '2' + '<->' + codigorubro + '<->' + codsubclase;
-						var varauxia=['2',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago];
-						var varauxib=[codigorubro,'2',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago];
+						var varauxia=['2',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto];
+						var varauxib=[codigorubro,'2',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto];
 						var buscaraux=[unionaux];
 						this.selectcuetasa.push(varauxia);
 						this.selectcuetasb.push(varauxib);
@@ -348,11 +355,12 @@ var app = new Vue({
 						var codclase = response.data.codigos[x][6];
 						var codsubclase = response.data.codigos[x][7];
 						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
+						var subproducto = response.data.codigos[x][13];
 						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][8];}
 						else {var valorclas1 = response.data.codigos[x][9];}
 						var unionaux = '3' + '<->' + codigorubro + '<->' + codsubclase;
-						var varauxia=['3',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago];
-						var varauxib=[codigorubro,'3',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago];
+						var varauxia=['3',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto];
+						var varauxib=[codigorubro,'3',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto];
 						var buscaraux=[unionaux];
 						this.selectcuetasa.push(varauxia);
 						this.selectcuetasb.push(varauxib);
@@ -590,6 +598,12 @@ var app = new Vue({
 			this.showModal11 = !this.showModal11;
 			if(this.showModal11== true)
 			{this.buscarcodigocuin()}
+		},
+		toggleModal12: function()
+		{
+			this.showModal12 = !this.showModal12;
+			if(this.showModal12== true)
+			{this.buscarsubproductos()}
 		},
 		fetchMembers: async function()
 		{
@@ -865,6 +879,46 @@ var app = new Vue({
 				app.results = response.data.codigos;
 			});
 		},
+		buscarsubproductos: function()
+		{
+			var codbuscador='';
+			var nivbuscador='';
+			if (this.csubclase!='')
+			{
+				codbuscador=this.csubclase;
+				nivbuscador='5';
+			}
+			else if (this.cclase!='')
+			{
+				codbuscador=this.cclase;
+				nivbuscador='4';
+			}
+			else if (this.cgrupo!='')
+			{
+				codbuscador=this.cgrupo;
+				nivbuscador='3';
+			}
+			else if (this.cdivision!='')
+			{
+				codbuscador=this.cdivision;
+				nivbuscador='2';
+			}
+			else if (this.cseccion!='')
+			{
+				codbuscador=this.cseccion;
+				nivbuscador='1';
+			}
+			var keywordsubproductos = this.toFormData(this.searchsubproductos);
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=subproducto&seccion='+codbuscador + '&nivel='+nivbuscador,keywordsubproductos)
+			.then(
+				(response)=>
+				{
+					app.subproductos = response.data.codigos;
+					if(response.data.codigos == ''){app.noMember = true;}
+					else {app.noMember = false;}
+				}
+			);
+		},
 		searchMonitorPrograms: function()
 		{
 			var keywordProgram = app.toFormData(app.searchProgram);
@@ -908,6 +962,17 @@ var app = new Vue({
 			{
 				app.cuentaspres = response.data.cuentaspresu;
 				if(response.data.cuentaspresu == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		searchMonitorfuentes: async function()
+		{
+			var keyword = this.toFormData(this.searchfuentes);
+			await axios.post('vue/ccp-fuentes.php?action=search', keyword)
+			.then(function(response)
+			{
+				app.results = response.data.codigos;
+				if(response.data.codigos == ''){app.noMember = true;}
 				else {app.noMember = false;}
 			});
 		},
@@ -1101,6 +1166,27 @@ var app = new Vue({
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
 		},
+		cargasubproducto: function(cod,nom)
+		{
+			this.csubproducto=cod;
+			this.subproducto=cod+" - "+nom;
+			this.cseccion=cod.substr(0,1);
+			this.cdivision=cod.substr(0,2);
+			this.cgrupo=cod.substr(0,3);
+			this.cclase=cod.substr(0,4);
+			this.csubclase=cod.substr(0,5);
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cseccion)
+			.then((response)=>{this.seccion=this.cseccion+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cdivision)
+			.then((response)=>{this.division=this.cdivision+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cgrupo)
+			.then((response)=>{this.grupo=this.cgrupo+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.cclase)
+			.then((response)=>{this.clase=this.cclase+" - "+response.data.codigos[0][0];});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=nombregrupo&grupo='+this.csubclase)
+			.then((response)=>{this.subclase=this.csubclase+" - "+response.data.codigos[0][0];});
+			this.showModal12 = false;
+		},
 		agregarproducto: function()
 		{
 			var bandera01=0;
@@ -1187,12 +1273,13 @@ var app = new Vue({
 													var unionaux = this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 													this.tabgroup2=3;
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago];
-													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago];
+													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto];
+													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto];
 													var buscaraux=[unionaux];
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
 													this.selectbuscar.push(unionaux);
+													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro='';
 												}
 												else
 												{
@@ -1522,7 +1609,6 @@ var app = new Vue({
 			//await this.validarguardar();
 			//if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI')
 			{
-				await this.conocerid();
 				var idnum= this.idproyecto;
 				this.guardarcabecera(idnum);
 				this.guardarproductos(idnum);
@@ -1535,14 +1621,6 @@ var app = new Vue({
 				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
 				setTimeout(()=>{location.reload()}, 3000)
 			}
-		},
-		conocerid: async function()
-		{
-			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?numid=si')
-			.then((response)=>
-			{
-				this.idproyecto = response.data.numid;
-			});
 		},
 		guardarcabecera: function(idnum)
 		{
