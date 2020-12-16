@@ -144,13 +144,13 @@
         }
     }
 
-    $sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto='$codInv' $critinv1";
+    $sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto='$codInv' $critinv1";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
                     <td>Fuente</td>
                     <td>MedioPago</td>
-                    <td>Producto</td>
+                    <td>Producto/Servicio</td>
                     <td>Unidad</td>
                     <td>CodigoCuin</td>
                     <td>Valor</td>
@@ -161,14 +161,15 @@
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
 
-            $sqlr_bienes = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[2]'";
+            $sqlr_bienes = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[2]'";
             $result_bienes = mysqli_query($linkbd, $sqlr_bienes);
             $row_bienes = mysqli_fetch_array($result_bienes);
-
+            $codigoProducto = $row[2];
             if($row_bienes[0] == ''){
-                $sqlr_bienes = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[2]'";
+                $sqlr_bienes = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[6]'";
                 $result_bienes = mysqli_query($linkbd, $sqlr_bienes);
                 $row_bienes = mysqli_fetch_array($result_bienes);
+                $codigoProducto = $row[6];
             }
 
             $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '".$_POST['unidadEjecutora']."'";
@@ -190,7 +191,7 @@
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
-                        <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
+                        <td class="cssdeta" >'.$codigoProducto.' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$_POST['unidadEjecutora'].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_cuin[0].'</td>
                         <td class="cssdeta" >'.number_format($valor, 2, ',', '.').'</td>

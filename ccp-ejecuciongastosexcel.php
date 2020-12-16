@@ -188,7 +188,7 @@
 
 		//$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
 
-		$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST[codigo][$xx]."' AND codproyecto='".$_POST[idproyecto][$xx]."' $critinv1";//echo $sqlr."<br>";
+		$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST[codigo][$xx]."' AND codproyecto='".$_POST[idproyecto][$xx]."' $critinv1";//echo $sqlr."<br>";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -209,15 +209,30 @@
 				$sqlr_cuin = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$row[3]'";
 				$result_cuin = mysqli_query($linkbd, $sqlr_cuin);
 				$row_cuin = mysqli_fetch_array($result_cuin);
+				$nombreCuinProducto = $row_cuin[0];
+				$sqlr_bienes = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[2]'";
+				$result_bienes = mysqli_query($linkbd, $sqlr_bienes);
+				$row_bienes = mysqli_fetch_array($result_bienes);
+				$codigoProducto = $row[2];
+				if($row_bienes[0] == ''){
+					$sqlr_bienes = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[6]'";
+					$result_bienes = mysqli_query($linkbd, $sqlr_bienes);
+					$row_bienes = mysqli_fetch_array($result_bienes);
+					$codigoProducto = $row[6];
+				}
+
+				if($nombreCuinProducto == ''){
+					$nombreCuinProducto = $row_bienes[0];
+				}
 
 				$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("B$i", $_POST[unidad][$xx] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("E$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("E$i", $codigoProducto, PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", $row[3], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("G$i", $row_cuin[0], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("G$i", $nombreCuinProducto, PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("H$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
 			}
