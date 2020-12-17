@@ -7,6 +7,7 @@
 	require "validaciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
+	$linkbd_v7=conectar_v7();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -1034,7 +1035,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						
 	  						if($_POST[brp]=='1' )
 			 				{
-	 							$sqlr="select id_orden, fecha, id_rp,tercero,base from tesoordenpago where estado<>'N' and vigencia='$vigusu' and id_rp='$_POST[rp]' and tipo_mov='201' ";
+	 							$sqlr="select id_orden, fecha, id_rp,tercero,base from tesoordenpago where estado<>'N' AND estado<>'R' and vigencia='$vigusu' and id_rp='$_POST[rp]' and tipo_mov='201' ";
 	  							
 								$co='saludo1';
 	  							$co2='saludo2';
@@ -1301,6 +1302,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 	 		</div>
 			<?php
 				$_POST[sinConta]=array();
+				$_POST[conceptosContables]=array();
 				$nametab='';
 				for($x=0;$x<count($_POST[dcuentas]);$x++)
 				{
@@ -1317,57 +1319,115 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					}
 					$res=mysql_query($sqlr,$linkbd);
 					$row=mysql_fetch_row($res);
+					$_POST[conceptosContables][$_POST[dcuentas][$x]]=$row[0];
 					if($row[0]=='' || $row[0]=='-1')
 					{
 						$_POST[sinConta][]=$_POST[dcuentas][$x];
 						$nametab="tabgroup1";
 					}
 				}
-					if(count($_POST[sinConta])!='0')
-					{
-					?>
-						<div class="tab">
-							<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?>>
-							<label for="tab-6" style="background-color: #D93C31; color: white;">Sin Contabilidad</label>
-							<div class="content" style="overflow-x:hidden;"> 
-								<table class="inicio">
-									<tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
-									
-									<tr>
-										<td class="titulos2">Cuenta</td>
-										<td class="titulos2">Nombre Cuenta</td>
-										<td class="titulos2">Valor</td>
-										<td class="titulos2">Ir a Parametrizar</td>
-									</tr>
-									<?php
-										$iter='saludo1a';
-										$iter2='saludo2';
-										for ($x=0;$x<count($_POST[sinConta]);$x++)
-										{
-											echo "
-											<tr  class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('".$_POST[sinConta][$x]."')\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-						onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
-												<td style='width:10%;'>".$_POST[sinConta][$x]."</td>
-												<td style='width:50%;'>".$_POST[dncuentas][$x]."</td>
-												<td style='text-align:right;width:10%;' "; echo" >$ ".number_format($_POST[dvalores][$x],2,'.',',')."</td>
-												<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"direccionaCuentaGastos('".$_POST[sinConta][$x]."')\" /></center></td>
-												</tr>";
-											$aux=$iter;
-											$iter=$iter2;
-											$iter2=$aux;
-										}
-									?>
-									<tr class='titulos2'>
-											<td><h2 style="padding-top:10px;">Nota:</h2></td> 
-											<td colspan='5'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o parametrice con un click.</h2></td>
-									</tr>
-								</table>
-							</div>
+				if(count($_POST[sinConta])!='0')
+				{
+				?>
+					<div class="tab">
+						<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?>>
+						<label for="tab-6" style="background-color: #D93C31; color: white;">Sin Contabilidad</label>
+						<div class="content" style="overflow-x:hidden;"> 
+							<table class="inicio">
+								<tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
+								
+								<tr>
+									<td class="titulos2">Cuenta</td>
+									<td class="titulos2">Nombre Cuenta</td>
+									<td class="titulos2">Valor</td>
+									<td class="titulos2">Ir a Parametrizar</td>
+								</tr>
+								<?php
+									$iter='saludo1a';
+									$iter2='saludo2';
+									for ($x=0;$x<count($_POST[sinConta]);$x++)
+									{
+										echo "
+										<tr  class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('".$_POST[sinConta][$x]."')\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+											<td style='width:10%;'>".$_POST[sinConta][$x]."</td>
+											<td style='width:50%;'>".$_POST[dncuentas][$x]."</td>
+											<td style='text-align:right;width:10%;' "; echo" >$ ".number_format($_POST[dvalores][$x],2,'.',',')."</td>
+											<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"direccionaCuentaGastos('".$_POST[sinConta][$x]."')\" /></center></td>
+											</tr>";
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux;
+									}
+								?>
+								<tr class='titulos2'>
+										<td><h2 style="padding-top:10px;">Nota:</h2></td> 
+										<td colspan='5'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o parametrice con un click.</h2></td>
+								</tr>
+							</table>
 						</div>
-						<?php
+					</div>
+					<?php
+				}
+				$_POST[conceptosHermanos]=array();
+				$_POST[nombreConceptosHermanos]=array();
+				for($x=0;$x<count($_POST[dcuentas]);$x++)
+				{
+					$sqlrH = "SELECT CH.codigo, C.nombre FROM conceptoscontableshermanos CH, conceptoscontables C WHERE CH.asociado_a='".$_POST[conceptosContables][$_POST[dcuentas][$x]]."' AND C.modulo = CH.modulo AND C.tipo = CH.tipo AND C.codigo = CH.codigo";
+					$res=mysqli_query($linkbd_v7,$sqlrH);
+					while($row=mysqli_fetch_row($res))
+					{
+						$_POST[conceptosHermanos][] = $row[0];
+						$_POST[nombreConceptosHermanos][] = $row[1];
 					}
-				
+				}
+				$totConcepto = count($_POST[conceptosHermanos]);
+				if($totConcepto > 0 )
+				{
+					?>
+					<div class="tab">
+						<input type="radio" id="tab-7" name="tabgroup1" value="7" <?php echo $check6;?>>
+						<label for="tab-7" style="background-color: #23F596; color: white;">Conceptos contables</label>
+						<div class="content" style="overflow-x:hidden;"> 
+							<table class="inicio">
+								<tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
+								
+								<tr>
+									<td class="saludo1" style="width:12%">Conceptos contables:</td>
+									<td>
+										<select name="conceptosContHermanos"  onKeyUp="return tabular(event,this)">
+											<option value="">Seleccione ...</option>
+											<?php
+												
+												for($j=0; $j<$totConcepto; $j++)
+												{
+													if($_POST[conceptosHermanos][$j] == $_POST[conceptosContHermanos])
+													{
+														echo "<option value='".$_POST[conceptosHermanos][$j]."' SELECTED>".$_POST[conceptosHermanos][$j]." - ".$_POST[nombreConceptosHermanos][$j]."</option>";
+													}
+													else
+													{
+														echo "<option value='".$_POST[conceptosHermanos][$j]."'>".$_POST[conceptosHermanos][$j]." - ".$_POST[nombreConceptosHermanos][$j]."</option>";
+													}
+												} 	
+											?>
+										</select>
+										<input type="hidden" value="<?php echo $_POST[nretencion]?>" name="nretencion">
+									</td>
+									<td>
+										<div class="c9" style="display:inline-block; border-right: 1px solid gray">
+											<input type="checkbox" id="finaliza9" name="finaliza9" <?php if(isset($_POST['finaliza9'])){echo "checked";} ?> value="<?php echo $_POST[finaliza9]?>"  onChange="validatipo(this)"/><label for="finaliza9" id="t9" ></label>
+										</div>
+									</td>
+								</tr>
+								
+							</table>
+						</div>
+					</div>
+					<?php
+				}
 			?>
+			
 		</div>
 		<?php
 			}
@@ -1793,7 +1853,15 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 											while($row=mysql_fetch_row($resp))
 											{
 												$concepto=$row[0];
-												$concepto2=$row[1];
+												if($_POST[conceptosContHermanos] != '')
+												{
+													$concepto2=$_POST[conceptosContHermanos];
+												}
+												else
+												{
+													$concepto2=$row[1];
+												}
+												
 												$cuentas=concepto_cuentas($concepto,'P',3,$_POST[cc],$fechaf);   
 												$tam=count($cuentas);
 												for($cta=0;$cta<$tam;$cta++)
