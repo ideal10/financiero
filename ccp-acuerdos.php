@@ -67,7 +67,7 @@
                             src="imagenes/agenda1.png" title="Agenda" />
                     </a>
                     <a href="#" class="mgbt"
-                        onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img
+                        onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();"><img
                             src="imagenes/nv.png" title="Nueva Ventana">
                     </a>
                     <a href="ccp-buscaracuerdos.php" class="mgbt" id="btn_atras" hidden>

@@ -116,7 +116,7 @@
                 </IFRAME>
             </div>
         </div>	  
-	<form name="form2" method="post" action="presu-auxiliarcuentaingresos.php">
+	<form name="form2" method="post" action="ccp-auxiliarcuentaingresos.php">
 		<?php
 		$linkbd=conectar_bd();
 		
