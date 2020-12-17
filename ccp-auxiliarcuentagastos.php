@@ -26,13 +26,13 @@
 			var cell = row.getElementsByTagName("td")[1];
 			var id = cell.innerHTML;
 			var vigencia="<?php echo vigencia_usuarios($_SESSION[cedulausu]); ?>";
-			window.open("presu-cdpver.php?is="+id+"&vig="+vigencia);
+			window.open("ccp-cdpver.php?is="+id+"&vig="+vigencia);
 		}
 		function direccionaDocumentoRP(row){
 			var cell = row.getElementsByTagName("td")[1];
 			var id = cell.innerHTML;
 			var vigencia="<?php echo vigencia_usuarios($_SESSION[cedulausu]); ?>";
-			window.open("presu-rpver.php?is="+id+"&vig="+vigencia);
+			window.open("ccp-rpver.php?is="+id+"&vig="+vigencia);
 		}
 		
 			function despliegamodal2(_valor)
@@ -132,7 +132,7 @@
                 </IFRAME>
             </div>
         </div>	  
-		<form name="form2" method="post" action="presu-auxiliarcuentagastos.php">
+		<form name="form2" method="post" action="ccp-auxiliarcuentagastos.php">
 			<?php
 			$linkbd=conectar_bd();
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
@@ -260,7 +260,8 @@
 		}
 		//fin validacion
 			//**** busca cuenta
-			if($_POST[bc]!='')
+			//echo $_POST[bc]."aqui";
+			if($_POST[bc]!=0 && $_POST[bc]!='')
 			{
 				$nresul=buscacuentapres($_POST[cuenta],2);
 				if($nresul!='')

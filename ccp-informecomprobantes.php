@@ -130,7 +130,7 @@
                 </IFRAME>
             </div>
         </div>	  
-		<form name="form2" method="post" action="presu-informecomprobantes.php">
+		<form name="form2" method="post" action="ccp-informecomprobantes.php">
 			<?php
 			$linkbd=conectar_bd();
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);

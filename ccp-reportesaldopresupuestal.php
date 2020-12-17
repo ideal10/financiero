@@ -100,7 +100,7 @@
                 </IFRAME>
             </div>
         </div>	  
-		<form name="form2" method="post" action="presu-reportesaldopresupuestal.php">
+		<form name="form2" method="post" action="ccp-reportesaldopresupuestal.php">
 			<?php
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 			$vigencia=$vigusu;

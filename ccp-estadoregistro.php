@@ -56,7 +56,7 @@
   				</tr>
 		</table>
 
-		<form name="form2" method="post" action="presu-estadoregistro.php">
+		<form name="form2" method="post" action="ccp-estadoregistro.php">
 		<?php
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 			$_POST[vigencia]=$vigusu;

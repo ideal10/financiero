@@ -72,6 +72,7 @@
 			}
 			function valcodigo(){document.form2.oculto.value="8";document.form2.submit();}
 		</script>
+		<?php titlepag();?>
     </head>
     <body>
     	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -139,7 +140,7 @@
 				if($_POST[oculto]=="2")
 				{
 					$sqlr="INSERT INTO pptouniejecu (id_cc,nombre,estado,entidad)VALUES ('$_POST[codigo]','$_POST[nombre]','$_POST[estado]', '$_POST[tipo]')";
-					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";}
+					if (!mysql_query($sqlr,$linkbd)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n');</script>";}
 					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
 				}
 			?>

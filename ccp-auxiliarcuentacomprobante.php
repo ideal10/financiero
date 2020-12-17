@@ -57,7 +57,7 @@
   				</tr>
 		</table>
 
-		<form name="form2" method="post" action="presu-auxiliarcuentacomprobante.php">
+		<form name="form2" method="post" action="ccp-auxiliarcuentacomprobante.php">
 		<?php
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 			$_POST[vigencia]=$vigusu;
@@ -164,7 +164,7 @@
 				{
 					$_POST[ncuenta]="";
 		?>
-				<script>alert("Cuenta Incorrecta");document.form2.cuenta.focus();</script>
+				<script>despliegamodalm('visible','0','Cuenta Incorrecta');</script>;
 		<?php
 					}
 				}

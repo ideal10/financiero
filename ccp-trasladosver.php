@@ -91,7 +91,13 @@
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
           		<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" href="ccp-traslados.php" class="mgbt"/><img src="imagenes/guardad.png" href="#" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" href="ccp-buscartraslados.php" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt"/>
+				  	<a href="ccp-traslados.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<img src="imagenes/guardad.png" href="#" class="mgbt"/>
+					<img src="imagenes/busca.png" title="Buscar" href="ccp-buscartraslados.php" class="mgbt"/>
+					<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/>
+					<img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt"/>
+					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras()" class="mgbt"/>
 				</td>
        		</tr>
         </table>
