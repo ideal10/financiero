@@ -869,7 +869,7 @@
 										</tr>
 										<tr>
 											<td class="tamano01" style="width:3cm">NOMBRE:</td>
-											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la Fuente" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
 										</tr>
 									</table>
 									<table>
