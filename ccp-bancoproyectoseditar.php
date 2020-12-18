@@ -93,14 +93,6 @@
 	</head>
 	<body>
 		<div id="myapp">
-			<!--<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>-->
-			<span id="todastablas2"></span>
-			<div id="bgventanamodalm" class="bgventanamodalm">
-				<div id="ventanamodalm" class="ventanamodalm">
-					<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
-					</IFRAME>
-				</div>
-			</div>
 			<table>
 				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 				<tr><?php menu_desplegable("ccpet");?></tr>
@@ -109,7 +101,6 @@
 				</tr>
 			</table>
 				<?php
-					//echo "{{idinicial($_GET[idr])}}";
 					if(@ $_POST['oculto']=="")
 					{
 						$_POST['tabgroup1']=1;
@@ -271,9 +262,9 @@
 								<td class='tamano01'>Clase:</td>
 								<td><input type="text" v-model="clase" v-on:dblclick='toggleModal8' v-bind:class="clasedobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="cclase"/></td>
 								<td  class='tamano01'>Subclase:</td>
-								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' v-bind:class="subclasedobleclick"  style="width:100%;height:30px;" ref="subclase" readonly/><input type="hidden" v-model="csubclase"/></td>
+								<td><input type="text" v-model="subclase" v-on:dblclick='toggleModal9' v-bind:class="subclasedobleclick"  style="width:100%;height:30px;" ref="subclase" v-on:keyup="validasubclase(subclase)"/><input type="hidden" v-model="csubclase"/></td>
 								<td  class='tamano01' v-show="clasificador == 2 ? true : false">Producto:</td>
-								<td v-show="clasificador == 2 ? true : false"><input type="text" v-model="subproducto" v-on:dblclick='toggleModal12' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" ref="subproducto" readonly/><input type="hidden" v-model="csubproducto"/></td>
+								<td v-show="clasificador == 2 ? true : false"><input type="text" v-model="subproducto" v-on:dblclick='toggleModal12' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" ref="subproducto" v-on:keyup="validasubproducto(subproducto)"/><input type="hidden" v-model="csubproducto"/></td>
 							</tr>
 							<tr>
 								<td class='tamano01' >Valor:</td>
@@ -340,14 +331,13 @@
 							</div>
 							<div class="tab">
 								<input type="radio" id="tab-3b" name="tabgroup2" v-model="tabgroup2" v-bind:value="tb3" >
-								<label for="tab-3b">Clasificador 2 y 3</label>
+								<label for="tab-3b">Clasificador B y S</label>
 								<div class="content" style="overflow-x:hidden" v-bind:style="{ height: tapheight3 }">
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr class="titulos">
 												<td>Fuente</td>
 												<td>Medio Pago</td>
-												<td>Clasificador</td>
 												<td>Rubro</td>
 												<td>Subclase</td>
 												<td>producto</td>
@@ -357,7 +347,6 @@
 											<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[0] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ vccuenta[2] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;width:30%;">{{ vccuenta[6] }}</td>
@@ -797,7 +786,7 @@
 										</tr>
 										<tr>
 											<td class="tamano01" style="width:3cm">NOMBRE:</td>
-											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="buscarsubclases" v-model="searchsubclase.keywordsubclase" style="width:100%" /></td>
 										</tr>
 									</table>
 									<table>
@@ -867,7 +856,7 @@
 							</div>
 						</div>
 					</transition>
-				</div>	
+				</div>
 				<div v-show="showModal11">
 					<transition name="modal">
 						<div class="modal-mask">
