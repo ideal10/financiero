@@ -882,16 +882,16 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 		  				$iter='saludo1a';
 		  				$iter2='saludo2';
 		  				$_POST[totalc]=0;
-		  				$veps[]=array();				
-						$veps2[]=array();				
+		  				$veps[]=array();
+						$veps2[]=array();
 						$vafp[]=array();
 						$vafp2[]=array();
 						$vasec[]=array();
-						$varp[]=array();				
+						$varp[]=array();
 						$vcpemp=array();
 						$vccemp=array();
 		  				$sqlrsape="SELECT * FROM  humnomina_saludpension WHERE  id_nom=$_POST[orden]";
-						$ressa = mysql_query($sqlrsape,$linkbd);				 
+						$ressa = mysql_query($sqlrsape,$linkbd);
 				 		while($rowsa=mysql_fetch_row($ressa))
 				 		{
 				 			$ccpersona=$rowsa[4];
@@ -928,10 +928,10 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 	 					{
 							if($row2[0]>0)
 							{
-				 				$chk="";		
-				 				$ccpersona=$row2[1]; 
+				 				$chk="";
+				 				$ccpersona=$row2[1];
 								//***parafiscales *** aportes ***
-								$ctapres=buscavariablepago($_POST[salmin],$ccpersona);
+								$ctapres=buscavariablepago($row2[2],$ccpersona);
 								$tipop=$row2[2];
 								$vcpemp[$row2[3]]=$ctapres;
 								$vccemp[$row2[3]]=$ccpersona;
@@ -943,7 +943,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 								$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 								if($row2[4]=='P')
 								{
-									$dsb=" disabled";					
+									$dsb=" disabled";
 									$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 								}	
 								echo "
