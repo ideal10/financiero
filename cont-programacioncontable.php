@@ -52,6 +52,7 @@
                                 echo "<li onclick=\"location.href='".$resp[$x]['ruta']."'\" style='cursor:pointer'>".$resp[$x]['nombre_ruta']."</li>";
                             }
                             ?>
+                            <li onclick="location.href='cont-programacion-contable-ccpet.php'" style="cursor:pointer">Programaci&oacute;n Contable CCPET</li>
                         </ol>
                     </td>
 				</tr>							
