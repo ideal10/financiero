@@ -95,6 +95,8 @@ var app = new Vue({
 		selectcuetase:[],
 		selectcuetasf:[],
 		selectbuscar:[],
+		selectbuscar1:[],
+		selectbuscar2:[],
 		vccuenta:'',
 		secciones:[],
 		seccion:'',
@@ -369,8 +371,6 @@ var app = new Vue({
 			this.showModal9 = !this.showModal9;
 			if(this.showModal9== true)
 			{this.buscarsubclases();}
-			
-			
 		},
 		toggleModal10: function()
 		{
@@ -408,8 +408,8 @@ var app = new Vue({
 				(response)=>
 				{
 					this.unidadesejecutoras = response.data.unidadesejecutoras;
-					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][1]
-					this.cunidadejecutora = app.unidadesejecutoras[0][0]
+					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][1];
+					this.cunidadejecutora = app.unidadesejecutoras[0][0];
 				}
 			);
 		},
@@ -1143,7 +1143,7 @@ var app = new Vue({
 				for (const auxarray in this.selectbuscar)
 				{
 					var auxlong=`${this.selectbuscar[auxarray]}`;
-					var auxbusq=this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
@@ -1170,7 +1170,7 @@ var app = new Vue({
 											{
 												if(bandera01==0)
 												{
-													var unionaux = this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+													var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 													this.tabgroup2=3;
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
 													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto];
@@ -1284,11 +1284,11 @@ var app = new Vue({
 			var bandera01=0;
 			if(this.selectcuetasc.length>0)
 			{
-				for (const auxarray in this.selectcuetasc)
+				for (const auxarray in this.selectbuscar1)
 				{
-					console.log(`${auxarray}: ${this.selectcuetasc[auxarray]}`);
-					var auxlong=`${this.selectcuetasc[auxarray]}`;
-					if(auxlong.includes(this.codigocuin)==true)
+					var auxlong=`${this.selectbuscar1[auxarray]}`;
+					var auxbusq=this.cfuentef + '<->' + this.codigocuin;
+					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
 					}
@@ -1307,11 +1307,13 @@ var app = new Vue({
 								if(bandera01==0)
 								{
 									this.tabgroup2=2;
+									var unionaux = this.cfuentef + '<->' + this.codigocuin;
 									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
 									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago,this.codrubro];
 									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago];
 									this.selectcuetasc.push(varauxia);
 									this.selectcuetasd.push(varauxib);
+									this.selectbuscar1.push(unionaux);
 								}
 								else
 								{
@@ -1374,10 +1376,11 @@ var app = new Vue({
 			var bandera01=0;
 			if(this.selectcuetasf.length>0)
 			{
-				for (const auxarray in this.selectcuetase)
+				for (const auxarray in this.selectbuscar2)
 				{
-					var auxlong=`${this.selectcuetase[auxarray]}`;
-					if(auxlong.includes(this.codrubro)==true)
+					var auxlong=`${this.selectbuscar2[auxarray]}`;
+					var auxbusq=this.cfuentef + '<->' + this.codrubro;
+					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
 					}
@@ -1394,11 +1397,13 @@ var app = new Vue({
 							if(!this.valorsinclasifi.includes('.'))
 							{
 								this.tabgroup2=1;
+								var unionaux = this.cfuentef + '<->' + this.codrubro;
 								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
 								var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
 								var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
 								this.selectcuetase.push(varauxia);
 								this.selectcuetasf.push(varauxib);
+								this.selectbuscar2.push(unionaux);
 							}
 							else
 							{
