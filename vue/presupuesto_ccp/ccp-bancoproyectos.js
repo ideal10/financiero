@@ -1179,7 +1179,7 @@ var app = new Vue({
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
 													this.selectbuscar.push(unionaux);
-													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro='';
+													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro=this.nrubro=this.codrubro=''; this.clasificador=0;
 												}
 												else
 												{
@@ -1314,6 +1314,8 @@ var app = new Vue({
 									this.selectcuetasc.push(varauxia);
 									this.selectcuetasd.push(varauxib);
 									this.selectbuscar1.push(unionaux);
+									this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
+									this.clasificador=0;
 								}
 								else
 								{
@@ -1404,6 +1406,8 @@ var app = new Vue({
 								this.selectcuetase.push(varauxia);
 								this.selectcuetasf.push(varauxib);
 								this.selectbuscar2.push(unionaux);
+								this.valorsinclasifi=this.nrubro=this.codrubro='';
+								this.clasificador=0;
 							}
 							else
 							{
