@@ -58,11 +58,11 @@ function Header()
 	$this->SetFont('Arial','B',12);
 	$this->SetY(17);
 	$this->Cell(42);
-	$this->Cell(96,6,'SECRETAR�A DE HACIENDA MUNICIPAL',0,0,'C'); 
+	$this->Cell(96,6,'SECRETARIA DE HACIENDA MUNICIPAL',0,0,'C');
 	$this->SetFont('Arial','B',10);
 	$this->SetY(22);
 	$this->Cell(42);
-	$this->Cell(96,6,'DIRECCI�N DE IMPUESTOS MUNICIPALES',0,0,'C'); 
+	$this->Cell(96,6,'DIRECCION DE IMPUESTOS MUNICIPALES',0,0,'C');
 	
 	
 	if ($_SESSION[cabec][8]==1){
@@ -84,7 +84,7 @@ function Header()
 	$this->SetFont('Arial','B',11);
 	$this->SetY(45);
     $this->Cell(10);
-    $this->Cell(185,7,'Se�ores: ',1,1,'L'); 
+    $this->Cell(185,7,'Señores: ',1,1,'L');
 //...................................................................
 	$this->SetFont('Arial','I',8);
 	$this->SetY(45);
@@ -94,7 +94,7 @@ function Header()
     $this->SetFont('Arial','B',11);
 	$this->SetY(52);
     $this->Cell(10);
-	$this->Cell(140,7,'Direcci�n: ',1,0,'L');
+	$this->Cell(140,7,'Direccion: ',1,0,'L');
 //.................................................................
     $this->SetFont('Arial','I',8);
 	$this->SetY(52);
@@ -328,7 +328,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		
 		 $pdf->SetY(229);
 		 $pdf->Cell(10);
-		 $pdf->Cell(185,5,'Esta Factura se Asimila en todos sus efectos a una Letra de Cambio seg�n art. 774 del Cod. de Comercio',0,0,'J');		
+		 $pdf->Cell(185,5,'Esta Factura se Asimila en todos sus efectos a una Letra de Cambio segun art. 774 del Cod. de Comercio',0,0,'J');
 		$pdf->SetY(232);
 		$pdf->Cell(10);
 	
@@ -366,14 +366,14 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 
 		$pdf->SetY(249);
     	$pdf->Cell(66);
-		$pdf->Cell(27,5,'Aprob�:',0,1,'L');
+		$pdf->Cell(27,5,'Aprobo:',0,1,'L');
 			$pdf->SetY(249);
     		$pdf->Cell(66);
 			$pdf->Cell(28,10,' ',1,0,'C');//cuadro de "aprobo"
 
 		$pdf->SetY(249);
     	$pdf->Cell(94);
-		$pdf->Cell(27,5,'Contabiliz�:',0,1,'L');
+		$pdf->Cell(27,5,'Contabilizo:',0,1,'L');
 			$pdf->SetY(249);
     		$pdf->Cell(94);
 			$pdf->Cell(28,10,' ',1,0,'C');//cuadro de "contabilizo"

@@ -454,7 +454,8 @@ if($_POST[oculto]=='2')
 				 //***** BUSQUEDA INGRESO ********
 				$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=".$_POST[vigencia];
 				$resi=mysql_query($sqlri,$linkbd);
-				//	echo "$sqlri <br>";	    
+				//	echo "$sqlri <br>";
+                $cuentaCredito = '';
 				while($rowi=mysql_fetch_row($resi))
 				{
 					//**** busqueda concepto contable*****
@@ -474,11 +475,18 @@ if($_POST[oculto]=='2')
 						{				 
 							$valordeb=$_POST[dvalores][$x]*($porce/100);
 							$valorcred=0;
+                            $cuentaCredito = $rowc[4];
 						}
 						else
 						{
+                            if($_POST[dcoding][$x] == 'P08')
+                            {
+                                $valordeb=$_POST[dvalores][$x]*($porce/100);
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('2 $consec','".$cuentaCredito."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",'0','1','".$_POST[vigencia]."')";
+                                mysql_query($sqlr,$linkbd);
+                            }
 							$valorcred=$_POST[dvalores][$x]*($porce/100);
-							$valordeb=0;				   
+							$valordeb=0;
 						}
 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('2 $_POST[idcomp]','".$rowc[4]."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".$_POST[dncoding][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 						mysql_query($sqlr,$linkbd);
