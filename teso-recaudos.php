@@ -206,7 +206,8 @@
                     $_POST[idcomp]=$consec;	
                     $fec=date("d/m/Y");
                     $_POST[fecha]=$fec; 		 		  			 
-                    $_POST[valor]=0;		 
+                    $_POST[valor]=0;
+                    $_POST[ivaGravado] = '';
                 }
  				//***** busca tercero
 			 	if($_POST[bt]=='1')
@@ -224,39 +225,40 @@
 			   		{
 			 			$_POST[ningreso]=$nresul;
   			  			$_POST[valor]=buscaingreso_valor($_POST[codingreso]);
+  			  			$_POST[ivaGravado] = buscaingreso_gravado($_POST[codingreso]);
 			  		}
 			 		else
 			 		{
 			  			$_POST[ningreso]="";
   			  			$_POST[valor]="";
+  			  			$_POST[ivaGravado] = '';
 			 		}
 			 	}
 			?>
     		<table class="inicio" style="width:99.7%">
       			<tr >
-        			<td class="titulos" colspan="7">Liquidar Recaudos</td>
+        			<td class="titulos" colspan="9">Liquidar Recaudos</td>
         			<td class="cerrar" style="width:7%"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
       			</tr>
       			<tr>
-       		 		<td class="saludo1" style="width:3.5cm;">N&uacute;mero Liquidaci&oacute;n:</td>
+       		 		<td class="saludo1" style="width:12%;">N&uacute;mero Liquidaci&oacute;n:</td>
         			<td style="width:15%;"><input type="text"  name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" onKeyUp="return tabular(event,this)" style="width:80%;" readonly/></td>
 	  				<td class="saludo1" style="width:2.5cm;">Fecha:</td>
         			<td style="width:20%;">
                     	<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:80%;"/>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer"/></a>
                    	</td>
          			<td class="saludo1" style="width:1.5cm;">Vigencia:</td>
-		  			<td style="width:20%;"><input type="text" id="vigencia" name="vigencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" style="width:70%;" readonly/></td> 
-                   <td rowspan="4" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>  
+		  			<td style="width:10%;"><input type="text" id="vigencia" name="vigencia" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[vigencia]?>" onClick="document.getElementById('tipocta').focus();document.getElementById('tipocta').select();" style="width:70%;" readonly/></td>
         		</tr>
       			<tr>
         			<td class="saludo1">Concepto Liquidaci&oacute;n:</td>
-        			<td colspan="5" ><input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>"  onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
+        			<td colspan="8" ><input type="text" name="concepto" id="concepto" value="<?php echo $_POST[concepto]?>"  onKeyUp="return tabular(event,this)" style="width:100%;"/></td>
               	</tr>  
       			<tr>
         			<td class="saludo1">Documento: </td>
         			<td><input  type="text" name="tercero" id="tercero" value="<?php echo $_POST[tercero]?>" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" style="width:80%;" />&nbsp;<a onClick="despliegamodal2('visible','1');" title="Listado Terceros"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"/></a></td>
 			  		<td class="saludo1">Contribuyente:</td>
-	  				<td colspan="3">
+	  				<td colspan="6">
                 		<input type="text" id="ntercero" name="ntercero" value="<?php echo $_POST[ntercero]?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly>
                         <input type="hidden" value="0" name="bt"/>
                         <input type="hidden" id="cb" name="cb" value="<?php echo $_POST[cb]?>"/>
@@ -278,24 +280,43 @@
 					?>
 						<td class="saludo1">Cantidad:</td>
 						<td>
-						<input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>" >
-						<input type="text" name="valorcant" id="valorcant" value="<?php echo $_POST[valorcant]; ?>" style='width:70%;text-align:right;' />
-						&nbsp;<input  type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet">
-						</td>
-					<?php
+                            <input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>" >
+                            <input type="text" name="valorcant" id="valorcant" value="<?php echo $_POST[valorcant]; ?>" style='width:98%;text-align:right;' />
+                        </td>
+                            <?php
+                                if($_POST[ivaGravado] == 'S')
+                                {
+                                    ?>
+                                    <td class="saludo1">Porcentaje iva:</td>
+                                    <td>
+                                        <input type="hidden" id="ivaGravado" name="ivaGravado" value="<?php echo $_POST[ivaGravado] ?>">
+                                        <input type="text" id="porcentaje" name="porcentaje" value="<?php $_POST[porcentaje] ?>">
+                                    </td>
+                                    <?php
+                                }
 					}
 					else
 					{
 					?>
-                    <td class="saludo1">Valor:</td>
-                    <td>
-                    <input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>" >
-                    <input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valor','valorvl');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='width:70%;text-align:right;' />
-                    &nbsp;<input  type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet">
-                    </td>
-					<?php
+                        <td class="saludo1">Valor:</td>
+                        <td>
+                            <input type="hidden" id="valor" name="valor" value="<?php echo $_POST[valor]?>" >
+                            <input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos2('valor','valorvl');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='width:98%;text-align:right;' />
+                        </td>
+                        <?php
+                        if($_POST[ivaGravado] == 'S')
+                        {
+                            ?>
+                            <td class="saludo1">Porcentaje iva:</td>
+                            <td>
+                                <input type="hidden" id="ivaGravado" name="ivaGravado" value="<?php echo $_POST[ivaGravado] ?>">
+                                <input type="text" id="porcentaje" name="porcentaje" value="<?php $_POST[porcentaje] ?>">
+                            </td>
+                            <?php
+                        }
 					}
 					?>
+                    <td><input  type="button" name="agregact" value="Agregar" onClick="agregardetalle()"><input type="hidden" value="0" name="agregadet"></td>
           		</tr>
 			</table>
 			<?php
@@ -374,11 +395,25 @@
 								{
 									$_POST[valor]=$_POST[valor]*$_POST[valorcant];
 								}
+                                $valorIvaGravado = 0;
+                                if($_POST[porcentaje] > 0)
+                                {
+                                    $valorIvaGravado = round(($_POST[valor] * ($_POST[porcentaje] / 100)), 0);
+                                    $_POST[valor] = $_POST[valor] - $valorIvaGravado;
+                                }
 								
                                 $_POST[dcoding][]=$_POST[codingreso];
                                 $_POST[dncoding][]=$_POST[ningreso];	
                                 //$_POST[valor]=str_replace(".","",$_POST[valor]);		 		
                                 $_POST[dvalores][]=$_POST[valor];
+
+                                if($_POST[porcentaje] > 0)
+                                {
+                                    $_POST[dcoding][]='P08';
+                                    $_POST[dncoding][]='IVA GRAVADO';
+                                    $_POST[dvalores][]=$valorIvaGravado;
+                                    $_POST[porcentaje] = 0;
+                                }
                                 $_POST[agregadet]=0;
                                 echo"
                                 <script>
@@ -454,6 +489,7 @@
 						$idcomp=mysql_insert_id();
 						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+                        $cuentaCredito = '';
 						for($x=0;$x<count($_POST[dcoding]);$x++)
 	 					{
 		 					//***** BUSQUEDA INGRESO ********
@@ -476,13 +512,23 @@
 								while($rowc=mysql_fetch_row($resc))
 		 						{
 			  						$porce=$rowi[5];
+                                    $valorcred=0;
 									if($rowc[6]=='S')
-			  						{				 
+			  						{
 										$valordeb=$_POST[dvalores][$x]*($porce/100);
-										$valorcred=0;
+
+                                        $cuentaCredito = $rowc[4];
+
 			 						}
 			  						else
 			   						{
+                                        if($_POST[dcoding][$x] == 'P08')
+                                        {
+                                            $valordeb=$_POST[dvalores][$x]*($porce/100);
+                                            $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('2 $consec','".$cuentaCredito."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",'0','1','".$_POST[vigencia]."')";
+                                            mysql_query($sqlr,$linkbd);
+                                        }
+
 										$valorcred=$_POST[dvalores][$x]*($porce/100);
 										$valordeb=0;				   
 			   						}
