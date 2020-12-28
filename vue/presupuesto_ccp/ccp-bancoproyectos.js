@@ -1179,7 +1179,7 @@ var app = new Vue({
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
 													this.selectbuscar.push(unionaux);
-													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro='';
+													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro=this.nrubro=this.codrubro=''; this.clasificador=0;
 												}
 												else
 												{
@@ -1314,6 +1314,8 @@ var app = new Vue({
 									this.selectcuetasc.push(varauxia);
 									this.selectcuetasd.push(varauxib);
 									this.selectbuscar1.push(unionaux);
+									this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
+									this.clasificador=0;
 								}
 								else
 								{
@@ -1404,6 +1406,8 @@ var app = new Vue({
 								this.selectcuetase.push(varauxia);
 								this.selectcuetasf.push(varauxib);
 								this.selectbuscar2.push(unionaux);
+								this.valorsinclasifi=this.nrubro=this.codrubro='';
+								this.clasificador=0;
 							}
 							else
 							{
@@ -1829,6 +1833,71 @@ var app = new Vue({
 						}
 					);
 				}
+			}
+		},
+		validaindicadorproducto:function(codigo)
+		{
+			var bandera1=0;
+			if(this.selecproductosa.length!=0)
+			{
+				if(codigo.length>=4)
+				{
+					if(codigo.substr(0,4) == this.cprograma)
+					{
+						bandera1=0;
+					}
+					else 
+					{
+						bandera1=1;
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Todos los productos deben ser del mismo Sector y Programa';
+					}
+				}
+			}
+			if(codigo.length == 9 && bandera1 == 0)
+			{
+				
+				var formData = new FormData();
+				formData.append("codigo",codigo);
+				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valindicproducto',formData)
+				.then(
+					(response)=>
+					{
+						if(response.data.codigos[0][0]!='')
+						{
+							this.cindicadorpro = codigo;
+							this.indicadorpro = codigo +" - " + response.data.codigos[0][0];
+							this.cproducto = response.data.codigos[0][1];
+							this.producto = response.data.codigos[0][1] + " - " + response.data.codigos[0][2];
+							this.cprograma = codigo.substr(0,4);
+							this.csector = codigo.substr(0,2);
+							if(this.cprograma!='')
+							{
+								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valprograma&programa='+this.cprograma)
+								.then(
+									(response)=>
+									{
+										this.programa = this.cprograma + " - "+response.data.programas[0][0];
+										this.csubprograma=response.data.programas[0][1];
+										this.subprograma=this.csubprograma + " - " + response.data.programas[0][2];
+									}
+								);
+							}
+							if(this.csector!='')
+							{
+								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsector&sector='+this.csector)
+								.then(
+									(response)=>
+									{
+										this.sector = this.csector + " - "+response.data.sectores[0][0];
+									}
+								);
+							}
+						}
+					}
+				);
 			}
 		}
 	},

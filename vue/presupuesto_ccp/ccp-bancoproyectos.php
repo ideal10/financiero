@@ -308,6 +308,54 @@
 				}
 				$out['subClases'] = $subClases;
 			}break;
+			case 'valindicproducto':
+			{
+				if(isset($_POST['codigo']))
+				{
+					$sql="SELECT MAX(version) FROM ccpetbienestransportables";
+					$res = mysqli_query($linkbd,$sql);
+					$row=mysqli_fetch_row($res);
+					$maxversion=$row[0];
+					$sql = "SELECT indicador_producto,cod_producto,producto FROM ccpetproductos WHERE codigo_indicador = '".$_POST['codigo']."' AND version='$maxversion'";
+					$res = mysqli_query($linkbd,$sql);
+					$codigos = array();
+					while($row=mysqli_fetch_row($res))
+					{
+						array_push($codigos, $row);
+					}
+					$out['codigos'] = $codigos;
+				}
+			}break;
+			case 'valprograma':
+			{
+				$sql="SELECT MAX(version) FROM ccpetprogramas";
+				$res = mysqli_query($linkbd,$sql);
+				$row=mysqli_fetch_row($res);
+				$maxversion=$row[0];
+				$sqlr = "SELECT nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE codigo = '".$_GET['programa']."' AND version='$maxversion'";
+				$res=mysqli_query($linkbd,$sqlr);
+				$programas = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($programas, $row);
+				}
+				$out['programas'] = $programas;
+			}break;
+			case 'valsector':
+			{
+				$sql = "SELECT MAX(version) FROM ccpetsectores";
+				$res = mysqli_query($linkbd,$sql);
+				$row=mysqli_fetch_row($res);
+				$maxversion=$row[0];
+				$sqlr="SELECT nombre FROM ccpetsectores WHERE codigo='".$_GET['sector']."' AND version='$maxversion'";
+				$res = mysqli_query($linkbd,$sqlr);
+				$sectores = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($sectores, $row);
+				}
+				$out['sectores'] = $sectores;
+			}break;
 		}
 	}
 	header("Content-type: application/json");
