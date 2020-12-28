@@ -16,6 +16,7 @@ var app = new Vue({
         fecha: '',
         valorIngresoCuenta: [],
         fuentes: [],
+        tipoCuentaPresupuestal: [],
     },
     mounted: function(){
         this.buscarGastos();
@@ -133,16 +134,31 @@ var app = new Vue({
             this.showModal_fuentes = true;
         },
         
-
-        //Creación de función de guardado -En desarrollo-
         guardarTotal: function(){
-            //console.log(Object.keys(this.codigos_cont))
+
+            var formData = new FormData();
+
+            var conceptoContable = [];
+
             for(i=0; i < Object.keys(this.valorIngresoCuenta).length ; i++){
-                console.log(this.valorIngresoCuenta[Object.keys(this.valorIngresoCuenta)[i]]);
-                //if(Object.keys(this.codigos_cont))
+                this.codigos_cuentap[i] = this.valorIngresoCuenta[Object.keys(this.valorIngresoCuenta)[i]];
+
+                conceptoContable[i] = [Object.keys(this.valorIngresoCuenta)[i], this.valorIngresoCuenta[Object.keys(this.valorIngresoCuenta)[i]], this.gastos[i][2]];
+                
+                formData.append('conceptoContable[]', conceptoContable[i]);
             }
-            console.log(this.valorIngresoCuenta);
-        },
+
+            console.log(conceptoContable);
+            
+            axios.post('vue/cont-programacion-contable-ccpet.php?action=guardarTotal', formData)
+                .then(function(response){
+                    //console.log(response.data)
+                    app.codigosDet = response.data.codigos;
+                    if(response.data.codigosDet == ''){
+                        app.buscarGastos();
+                    }
+                });
+            },
         
         guardar: function(){
             if(this.codigo_p != null){
