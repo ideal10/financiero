@@ -96,6 +96,8 @@ var app = new Vue({
 		selectcuetase:[],
 		selectcuetasf:[],
 		selectbuscar:[],
+		selectbuscar1:[],
+		selectbuscar2:[],
 		vccuenta:'',
 		secciones:[],
 		seccion:'',
@@ -1345,7 +1347,7 @@ var app = new Vue({
 				for (const auxarray in this.selectbuscar)
 				{
 					var auxlong=`${this.selectbuscar[auxarray]}`;
-					var auxbusq=this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
@@ -1372,7 +1374,7 @@ var app = new Vue({
 											{
 												if(bandera01==0)
 												{
-													var unionaux = this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+													var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
 													this.tabgroup2=3;
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
 													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto];
@@ -1381,7 +1383,8 @@ var app = new Vue({
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
 													this.selectbuscar.push(unionaux);
-													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro='';
+													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro=this.nrubro=this.codrubro='';
+													this.clasificador=0;
 												}
 												else
 												{
@@ -1486,11 +1489,11 @@ var app = new Vue({
 			var bandera01=0;
 			if(this.selectcuetasc.length>0)
 			{
-				for (const auxarray in this.selectcuetasc)
+				for (const auxarray in this.selectbuscar1)
 				{
-					console.log(`${auxarray}: ${this.selectcuetasc[auxarray]}`);
-					var auxlong=`${this.selectcuetasc[auxarray]}`;
-					if(auxlong.includes(this.codigocuin)==true)
+					var auxlong=`${this.selectbuscar1[auxarray]}`;
+					var auxbusq=this.cfuentef + '<->' + this.codigocuin;
+					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
 					}
@@ -1509,11 +1512,15 @@ var app = new Vue({
 								if(bandera01==0)
 								{
 									this.tabgroup2=2;
+									var unionaux = this.cfuentef + '<->' + this.codigocuin;
 									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
 									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago,this.codrubro];
 									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago];
 									this.selectcuetasc.push(varauxia);
 									this.selectcuetasd.push(varauxib);
+									this.selectbuscar1.push(unionaux);
+									this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
+									this.clasificador=0;
 								}
 								else
 								{
@@ -1576,10 +1583,11 @@ var app = new Vue({
 			var bandera01=0;
 			if(this.selectcuetasf.length>0)
 			{
-				for (const auxarray in this.selectcuetase)
+				for (const auxarray in this.selectbuscar2)
 				{
-					var auxlong=`${this.selectcuetase[auxarray]}`;
-					if(auxlong.includes(this.codrubro)==true)
+					var auxlong=`${this.selectbuscar2[auxarray]}`;
+					var auxbusq=this.cfuentef + '<->' + this.codrubro;
+					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
 					}
@@ -1596,11 +1604,15 @@ var app = new Vue({
 							if(!this.valorsinclasifi.includes('.'))
 							{
 								this.tabgroup2=1;
+								var unionaux = this.cfuentef + '<->' + this.codrubro;
 								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
 								var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
 								var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
 								this.selectcuetase.push(varauxia);
 								this.selectcuetasf.push(varauxib);
+								this.selectbuscar2.push(unionaux);
+								this.valorsinclasifi=this.nrubro=this.codrubro='';
+								this.clasificador=0;
 							}
 							else
 							{
@@ -1912,7 +1924,7 @@ var app = new Vue({
 			}
 		},
 		validasubclase: function(codigo)
-		{	console.log(codigo);
+		{
 			if(codigo.length==5)
 			{
 				var formData = new FormData();
@@ -2017,6 +2029,71 @@ var app = new Vue({
 						}
 					);
 				}
+			}
+		},
+		validaindicadorproducto:function(codigo)
+		{
+			var bandera1=0;
+			if(this.selecproductosa.length!=0)
+			{
+				if(codigo.length>=4)
+				{
+					if(codigo.substr(0,4) == this.cprograma)
+					{
+						bandera1=0;
+					}
+					else 
+					{
+						bandera1=1;
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Todos los productos deben ser del mismo Sector y Programa';
+					}
+				}
+			}
+			if(codigo.length == 9 && bandera1 == 0)
+			{
+				
+				var formData = new FormData();
+				formData.append("codigo",codigo);
+				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valindicproducto',formData)
+				.then(
+					(response)=>
+					{
+						if(response.data.codigos[0][0]!='')
+						{
+							this.cindicadorpro = codigo;
+							this.indicadorpro = codigo +" - " + response.data.codigos[0][0];
+							this.cproducto = response.data.codigos[0][1];
+							this.producto = response.data.codigos[0][1] + " - " + response.data.codigos[0][2];
+							this.cprograma = codigo.substr(0,4);
+							this.csector = codigo.substr(0,2);
+							if(this.cprograma!='')
+							{
+								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valprograma&programa='+this.cprograma)
+								.then(
+									(response)=>
+									{
+										this.programa = this.cprograma + " - "+response.data.programas[0][0];
+										this.csubprograma=response.data.programas[0][1];
+										this.subprograma=this.csubprograma + " - " + response.data.programas[0][2];
+									}
+								);
+							}
+							if(this.csector!='')
+							{
+								axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=valsector&sector='+this.csector)
+								.then(
+									(response)=>
+									{
+										this.sector = this.csector + " - "+response.data.sectores[0][0];
+									}
+								);
+							}
+						}
+					}
+				);
 			}
 		}
 	},
