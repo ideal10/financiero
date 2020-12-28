@@ -165,7 +165,7 @@ var app = new Vue({
 		/*years22()
 		{
 			const year = new Date().getFullYear() + 50
-		return Array.from({length: year - 1980}, (value, index) => 1951 + index)
+			return Array.from({length: year - 1980}, (value, index) => 1951 + index)
 		}*/
 	},
 	methods:

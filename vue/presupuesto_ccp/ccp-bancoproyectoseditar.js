@@ -80,6 +80,7 @@ var app = new Vue({
 		selecproductosa:[],
 		selecproductosb:[],
 		vcproducto:'',
+		years:[],
 		//MODULO PRESUPUESTO
 		mediopago:'',
 		codrubro:'',
@@ -162,17 +163,28 @@ var app = new Vue({
 	{
 		this.fetchMembers();
 		this.idinicial(this.idproyecto);
+		this.cargayears();
 	},
 	computed:
 	{
-		years()
+		/*years()
 		{
 			const year = new Date().getFullYear() + 50
 			return Array.from({length: year - 1980}, (value, index) => 1951 + index)
-		}
+		}*/
 	},
 	methods:
 	{
+		cargayears: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=years')
+			.then(
+				(response)=>
+				{
+					app.years=response.data.anio;
+				}
+			);
+		},
 		idinicial: function(idini)
 		{
 			this.inicioproyecto(idini);
