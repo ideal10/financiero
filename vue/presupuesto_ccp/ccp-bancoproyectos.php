@@ -356,6 +356,17 @@
 				}
 				$out['sectores'] = $sectores;
 			}break;
+			case 'years':
+			{
+				$sqlr="SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
+				$res = mysqli_query($linkbd,$sqlr);
+				$anio = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($anio, $row);
+				}
+				$out['anio'] = $anio;
+			}break;
 		}
 	}
 	header("Content-type: application/json");
