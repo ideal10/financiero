@@ -3654,6 +3654,21 @@ function buscaingreso_valor($cuenta)
 	return $valor;
 }
 
+// funcion para saber si el codigo de ingreso es gravado con iva o no
+function buscaingreso_gravado($iva)
+{
+    $datin=datosiniciales();
+    if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
+        die("no se puede conectar");
+    if(!mysql_select_db($datin[0]))
+        die("no se puede seleccionar bd");
+    $gravado = '';
+    $sqlr="select gravado from tesoingresos where codigo='$iva' and estado='S'";
+    $res=mysql_query($sqlr,$conexion);
+    while($r=mysql_fetch_row($res)){$gravado=$r[0];}
+    return $gravado;
+}
+
 function buscaproductos($padre,$prioridad,$minimaprioridad,$color,$color2)
 {
 	$datin=datosiniciales();

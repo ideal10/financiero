@@ -1,4 +1,4 @@
-<?php //V 1000 12/12/16 ?> 
+Tipo Ingreso:<?php //V 1000 12/12/16 ?>
 <?php
 error_reporting(0);
 require "comun.inc";
@@ -227,6 +227,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					
 					$_POST[destinoIng]=$row[4];
 					$_POST[regalias] = $row[5];
+                    $_POST[ivaGravado] = $row[6];
 					//if($_POST[terceros] != '1' && $_POST[terceros] != 'N' && $_POST[terceros] != 'D' && $_POST[terceros] != 'M')
 						
 				}	 
@@ -413,6 +414,13 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							<option value="educacion" <?php if($_POST[regalias]=='educacion') echo "SELECTED"?>>Educacion ssf</option>
 						</select>
 					</td>
+                    <td  style="width:10%;" class="saludo1">Iva:</td>
+                    <td>
+                        <select name="ivaGravado" id="ivaGravado">
+                            <option value="" <?php if($_POST[ivaGravado]=='') echo "SELECTED"?>>...</option>
+                            <option value="S" <?php if($_POST[ivaGravado]=='S') echo "SELECTED"?>>Gravado</option>
+                        </select>
+                    </td>
 				</tr>
 			</table>
 	   	<?php
@@ -699,11 +707,11 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 						else
 							$dest=1;
 						if($_POST[terceros]!=''){
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$dest',tipoIngreso='$_POST[regalias]' where codigo = '$_POST[codigo]'";
+							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='$dest',tipoIngreso='$_POST[regalias]', gravado='$_POST[ivaGravado]' where codigo = '$_POST[codigo]'";
 						}
 						else
 						{
-							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='',tipoIngreso='$_POST[regalias]' where codigo = '$_POST[codigo]'";
+							$sqlr="update tesoingresos  set nombre='".utf8_decode($_POST[nombre])."',tipo='$_POST[tipo]',estado='S',terceros='',tipoIngreso='$_POST[regalias]', gravado='$_POST[ivaGravado]' where codigo = '$_POST[codigo]'";
 						}
 						
 					 	//echo "sqlr:".$sqlr;

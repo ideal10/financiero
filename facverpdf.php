@@ -46,7 +46,7 @@ $link=conectar_bd();
 class PDF extends FPDF
 {
 
-//Cabecera de página
+//Cabecera de pï¿½gina
 function Header()
 {
     //Logo
@@ -58,11 +58,11 @@ function Header()
 	$this->SetFont('Arial','B',12);
 	$this->SetY(17);
 	$this->Cell(42);
-	$this->Cell(96,6,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
+	$this->Cell(96,6,'SECRETARï¿½A DE HACIENDA MUNICIPAL',0,0,'C'); 
 	$this->SetFont('Arial','B',10);
 	$this->SetY(22);
 	$this->Cell(42);
-	$this->Cell(96,6,'DIRECCIÓN DE IMPUESTOS MUNICIPALES',0,0,'C'); 
+	$this->Cell(96,6,'DIRECCIï¿½N DE IMPUESTOS MUNICIPALES',0,0,'C'); 
 	
 	
 	if ($_SESSION[cabec][8]==1){
@@ -84,7 +84,7 @@ function Header()
 	$this->SetFont('Arial','B',11);
 	$this->SetY(45);
     $this->Cell(10);
-    $this->Cell(185,7,'Señores: ',1,1,'L'); 
+    $this->Cell(185,7,'Seï¿½ores: ',1,1,'L'); 
 //...................................................................
 	$this->SetFont('Arial','I',8);
 	$this->SetY(45);
@@ -94,7 +94,7 @@ function Header()
     $this->SetFont('Arial','B',11);
 	$this->SetY(52);
     $this->Cell(10);
-	$this->Cell(140,7,'Dirección: ',1,0,'L');
+	$this->Cell(140,7,'Direcciï¿½n: ',1,0,'L');
 //.................................................................
     $this->SetFont('Arial','I',8);
 	$this->SetY(52);
@@ -183,7 +183,7 @@ function Header()
 	
 }
 
-//Pie de página
+//Pie de pï¿½gina
 function Footer()
 {
 	$this->SetY(-15);
@@ -193,18 +193,19 @@ function Footer()
 }
 }
 
-//Creación del objeto de la clase heredada
+//Creaciï¿½n del objeto de la clase heredada
 
 //$pdf=new PDF();
 $pdf=new PDF('P','mm','Letter'); 
 $pdf->AliasNbPages();
 $pdf->AddPage();
-
+$totalSinIva=0;
+//$totaliva = 0;
 
 		$pdf->SetFont('Arial','',9);
-		for($i=0;$i<=count($_POST[dcoding]);$i++)
+		for($i=0;$i<count($_POST[dcoding]);$i++)
 		{
-		 if($_POST[dcoding][$i]!="")
+		 if($_POST[dcoding][$i]!="" && $_POST[dcoding][$i] != 'P08')
 		  {	
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(10);
@@ -221,7 +222,13 @@ $pdf->AddPage();
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(170);
 			$pdf->Cell(25,10,number_format($_POST[dvalores][$i],2,",","."),0,1,'R');//v/tot
+            $totalSinIva += $_POST[dvalores][$i];
 		  }
+		 else
+         {
+             $totaliva = $_POST[dvalores][$i];
+         }
+            //echo  $totaliva."holadfeda <br>";
 		}
 //********************************************************************
 	 //$pdf->SetFont('Arial','B',8);
@@ -240,13 +247,14 @@ $pdf->AddPage();
 	   
 
 //********************************************************************************************************************************
+
 		$pdf->SetFont('Arial','B',11);
 	$pdf->SetY(205); //****SUBTOTAL
     $pdf->Cell(165);
-    $pdf->Cell(30,6,'$ '.$_POST[totalcf],1,0,'R');
+    $pdf->Cell(30,6,'$ '.number_format($totalSinIva,1,",","."),1,0,'R');
     $pdf->SetY(211); //****IVA
     $pdf->Cell(165);
-    $pdf->Cell(30,6,'$ '.number_format($_POST[totaliva],1,",","."),1,0,'R');
+    $pdf->Cell(30,6,'$ '.number_format($totaliva,1,",","."),1,0,'R');
 	$pdf->SetFont('Arial','B',12);
     $pdf->SetY(217); //***TOTAL
     $pdf->Cell(165);
@@ -320,7 +328,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		
 		 $pdf->SetY(229);
 		 $pdf->Cell(10);
-		 $pdf->Cell(185,5,'Esta Factura se Asimila en todos sus efectos a una Letra de Cambio según art. 774 del Cod. de Comercio',0,0,'J');		
+		 $pdf->Cell(185,5,'Esta Factura se Asimila en todos sus efectos a una Letra de Cambio segï¿½n art. 774 del Cod. de Comercio',0,0,'J');		
 		$pdf->SetY(232);
 		$pdf->Cell(10);
 	
@@ -347,7 +355,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		$pdf->Cell(28,5,'Fecha:AA/MM/DD',0,1,'L');
 			$pdf->SetY(249);
     		$pdf->Cell(10);
-			$pdf->Cell(30,10,' ',1,0,'C');//cuadro de " Elaboró"
+			$pdf->Cell(30,10,' ',1,0,'C');//cuadro de " Elaborï¿½"
 		
 		$pdf->SetY(249);
     	$pdf->Cell(40);
@@ -358,14 +366,14 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 
 		$pdf->SetY(249);
     	$pdf->Cell(66);
-		$pdf->Cell(27,5,'Aprobó:',0,1,'L');
+		$pdf->Cell(27,5,'Aprobï¿½:',0,1,'L');
 			$pdf->SetY(249);
     		$pdf->Cell(66);
 			$pdf->Cell(28,10,' ',1,0,'C');//cuadro de "aprobo"
 
 		$pdf->SetY(249);
     	$pdf->Cell(94);
-		$pdf->Cell(27,5,'Contabilizó:',0,1,'L');
+		$pdf->Cell(27,5,'Contabilizï¿½:',0,1,'L');
 			$pdf->SetY(249);
     		$pdf->Cell(94);
 			$pdf->Cell(28,10,' ',1,0,'C');//cuadro de "contabilizo"
