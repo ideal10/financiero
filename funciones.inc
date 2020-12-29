@@ -4413,14 +4413,10 @@ function cambiar_fecha($fecha){
 }
 function buscaporcentajeparafiscal($codigo, $tipo)
 {
-	$datin=datosiniciales();
-	if(!($conexion=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar");
-	if(!mysql_select_db($datin[0]))
-	die("no se puede seleccionar bd");
+	$linkbd=conectar_v7();
 	$sqlr="SELECT porcentaje FROM humparafiscales WHERE tipo='$tipo' AND estado='S' AND codigo='$codigo'";
-    $resp = mysql_query($sqlr,$conexion);
-   	$row =mysql_fetch_row($resp);
+	$resp = mysqli_query($linkbd,$sqlr);
+	$row =mysqli_fetch_row($resp);
 	return $row[0];
 }
 function buscaconcontalbles($codigo,$concepto,$vigencia)
