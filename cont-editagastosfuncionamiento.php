@@ -3,8 +3,9 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_bd();
+    $linkbd_v7 = conectar_v7();
+    cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -24,7 +25,192 @@
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+        <style>
+            .c9 input[type="checkbox"]:not(:checked),
+            .c9 input[type="checkbox"]:checked {
+                position: absolute !important;
+                left: -9999px !important;
+            }
+            .c9 input[type="checkbox"]:not(:checked) +  #t9,
+            .c9 input[type="checkbox"]:checked +  #t9 {
+                position: relative !important;
+                padding-left: 1.95em !important;
+                cursor: pointer !important;
+            }
+
+            /* checkbox aspect */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:before,
+            .c9 input[type="checkbox"]:checked +  #t9:before {
+                content: '' !important;
+                position: absolute !important;
+                left: 0 !important; top: -2 !important;
+                width: 1.55em !important; height: 1.55em !important;
+                border: 2px solid #ccc !important;
+                background: #fff !important;
+                border-radius: 4px !important;
+                box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+            }
+            /* checked mark aspect */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:after,
+            .c9 input[type="checkbox"]:checked + #t9:after {
+                content: url(imagenes/tilde.png) !important;
+                position: absolute !important;
+                top: .1em; left: .3em !important;
+                font-size: 1.3em !important;
+                line-height: 0.8 !important;
+                color: #09ad7e !important;
+                transition: all .2s !important;
+            }
+            /* checked mark aspect changes */
+            .c9 input[type="checkbox"]:not(:checked) +  #t9:after {
+                opacity: 0 !important;
+                transform: scale(0) !important;
+            }
+            .c9 input[type="checkbox"]:checked +  #t9:after {
+                opacity: 1 !important;
+                transform: scale(1) !important;
+            }
+            /* disabled checkbox */
+            .c9 input[type="checkbox"]:disabled:not(:checked) +  #t9:before,
+            .c9 input[type="checkbox"]:disabled:checked +  #t9:before {
+                box-shadow: none !important;
+                border-color: #bbb !important;
+                background-color: #ddd !important;
+            }
+            .c9 input[type="checkbox"]:disabled:checked +  #t9:after {
+                color: #999 !important;
+            }
+            .c9 input[type="checkbox"]:disabled +  #t9 {
+                color: #aaa !important;
+            }
+            /* accessibility */
+            .c9 input[type="checkbox"]:checked:focus + #t9:before,
+            .c9 input[type="checkbox"]:not(:checked):focus + #t9:before {
+                border: 2px dotted blue !important;
+            }
+
+            /* hover style just for information */
+            .c9 #t9:hover:before {
+                border: 2px solid #4778d9 !important;
+            }
+            #t9{
+                background-color: white !important;
+            }
+
+
+
+            .c10 input[type="checkbox"]:not(:checked),
+            .c10 input[type="checkbox"]:checked {
+                position: absolute !important;
+                left: -9999px !important;
+            }
+            .c10 input[type="checkbox"]:not(:checked) +  #t10,
+            .c10 input[type="checkbox"]:checked +  #t10 {
+                position: relative !important;
+                padding-left: 1.95em !important;
+                cursor: pointer !important;
+            }
+
+            /* checkbox aspect */
+            .c10 input[type="checkbox"]:not(:checked) +  #t10:before,
+            .c10 input[type="checkbox"]:checked +  #t10:before {
+                content: '' !important;
+                position: absolute !important;
+                left: 0 !important; top: -2 !important;
+                width: 1.55em !important; height: 1.55em !important;
+                border: 2px solid #ccc !important;
+                background: #fff !important;
+                border-radius: 4px !important;
+                box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+            }
+            /* checked mark aspect */
+            .c10 input[type="checkbox"]:not(:checked) +  #t10:after,
+            .c10 input[type="checkbox"]:checked + #t10:after {
+                content: url(imagenes/tilde.png) !important;
+                position: absolute !important;
+                top: .1em; left: .3em !important;
+                font-size: 1.3em !important;
+                line-height: 0.8 !important;
+                color: #09ad7e !important;
+                transition: all .2s !important;
+            }
+            /* checked mark aspect changes */
+            .c10 input[type="checkbox"]:not(:checked) +  #t10:after {
+                opacity: 0 !important;
+                transform: scale(0) !important;
+            }
+            .c10 input[type="checkbox"]:checked +  #t10:after {
+                opacity: 1 !important;
+                transform: scale(1) !important;
+            }
+            /* disabled checkbox */
+            .c10 input[type="checkbox"]:disabled:not(:checked) +  #t10:before,
+            .c10 input[type="checkbox"]:disabled:checked +  #t10:before {
+                box-shadow: none !important;
+                border-color: #bbb !important;
+                background-color: #ddd !important;
+            }
+            .c10 input[type="checkbox"]:disabled:checked +  #t10:after {
+                color: #999 !important;
+            }
+            .c10 input[type="checkbox"]:disabled +  #t10 {
+                color: #aaa !important;
+            }
+            /* accessibility */
+            .c10 input[type="checkbox"]:checked:focus + #t10:before,
+            .c10 input[type="checkbox"]:not(:checked):focus + #t10:before {
+                border: 2px dotted blue !important;
+            }
+
+            /* hover style just for information */
+            .c10 #t10:hover:before {
+                border: 2px solid #4778d9 !important;
+            }
+            #t10{
+                background-color: white !important;
+            }
+        </style>
 		<script>
+            function validatipo(e){
+                var id=e.id;
+                var valor = document.form2.finaliza10.checked;
+                var tieneHijos = document.getElementById('tieneHijos').value;
+                if(id=='finaliza9'){
+                    if(tieneHijos == '1')
+                    {
+                        alert('Tiene conceptos contables asociados.');
+                        document.form2.finaliza9.checked=true;
+                    }
+                    else
+                    {
+                        document.form2.finaliza10.checked=false;
+                        ocultar();
+                    }
+
+                }else if(id=='finaliza10'){
+                    if(tieneHijos == '1')
+                    {
+                        alert('Tiene conceptos contables asociados.');
+                        document.form2.finaliza10.checked=false;
+                    }
+                    else
+                    {
+                        document.form2.finaliza9.checked=false;
+                        mostrar();
+                    }
+                }
+                if(valor == false)
+                {
+                    ocultar();
+                }
+            }
+            function ocultar(){
+                document.getElementById('obj1').style.display = 'none';
+            }
+            function mostrar(){
+
+                document.getElementById('obj1').style.display = 'block';
+            }
 			function guardar()
 			{
 				var validacion01=document.getElementById('numero').value
@@ -264,6 +450,36 @@ function validar3(formulario)
 				$_POST[fecha][$cont]=$row["fechainicial"];
 				$cont=$cont+1;
 			}
+
+            $_POST['tieneHijos'] = 0;
+            $sqlr = "SELECT principal, asociado_a FROM conceptoscontableshermanos WHERE codigo = '$_POST[numero]' AND tipo='GF'";
+            $res = mysqli_query($linkbd_v7,$sqlr);
+            $row = mysqli_fetch_row($res);
+
+            if($row[0] == 1)
+            {
+                $sqlrh = "SELECT asociado_a FROM  conceptoscontableshermanos WHERE asociado_a='$_POST[numero]' AND tipo='GF'";
+                $resh = mysqli_query($linkbd_v7,$sqlrh);
+                $rowh = mysqli_fetch_row($resh);
+                if($rowh[0]!='')
+                {
+                    $_POST['tieneHijos'] = 1;
+                }
+
+                unset($_POST['finaliza10']);
+                $_POST['finaliza9'] = "checked";
+            }
+            else if($row[1] != '')
+            {
+                unset($_POST['finaliza9']);
+                $_POST['finaliza10'] = "checked";
+                $_POST[conceptoContableHermano] = $row[1];
+            }
+            else
+            {
+                unset($_POST['finaliza10']);
+                unset($_POST['finaliza9']);
+            }
 		}
 
 		//NEXT
@@ -329,6 +545,7 @@ function validar3(formulario)
 			<input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
 			<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
 			<input type="hidden" value="<?php echo $_POST[defecto]?>" name="defecto" id="defecto">
+            <input type="hidden" value="<?php echo $_POST['tieneHijos']?>" name="tieneHijos" id="tieneHijos">
        	</td>
 		 <td width="119" class="saludo1">Nombre:</td>
           <td width="160" valign="middle" ><input type="text" id="nombre" name="nombre" size="50" 
@@ -337,6 +554,59 @@ function validar3(formulario)
 		  <!-- <td class="saludo1" width="110" style="text-align: center">Almacen:</td>
 		  <td><input name="almacen" id="almacen"  type="checkbox" style="max-height: 15px" <?php if(!empty($_POST[almacen])){echo "checked "; }?> ></td> -->
 	    </tr>
+        <tr>
+            <td class="saludo1">Correlacion:</td>
+            <td colspan="2" style="background-color: #79EEFE !important;">
+
+                <div style="display:inline-block; background-color: #79EEFE !important;margin-left: 14%">
+                    <label style="background-color: #79EEFE !important">Principal</label>
+                </div>
+                <div class="c9" style="display:inline-block; border-right: 1px solid gray">
+                    <input type="checkbox" id="finaliza9" name="finaliza9" <?php if(isset($_POST['finaliza9'])){echo "checked";} ?> value="<?php echo $_POST[finaliza9]?>"  onChange="validatipo(this)"/><label for="finaliza9" id="t9" ></label>
+                </div>
+
+                <div style="display:inline-block; background-color: #79EEFE !important;margin-right: 1% ">
+                    <label style="background-color: #79EEFE !important">Asociado a:</label>
+                </div>
+                <div class="c10" style="display:inline-block; ">
+                    <input type="checkbox" id="finaliza10" name="finaliza10" <?php if(isset($_POST['finaliza10'])){echo "checked";} ?> value="<?php echo $_POST[finaliza10]?>"  onChange="validatipo(this)"/><label for="finaliza10" id="t10" ></label>
+                </div>
+
+            </td>
+            <td>
+                <?php
+                    $noMuestra = "";
+                    if(isset($_POST['finaliza10']))
+                    {
+                        ?>
+                        <script> document.getElementById('obj1').style.display = 'block';</script>
+                    <?php
+                        }
+                        else
+                        {
+                    ?>
+                        <script> document.getElementById('obj1').style.display = 'none';</script>
+                        <?php
+                        $noMuestra = "style='display:none'";
+                    }
+                ?>
+                <div id='obj1' <?php echo $noMuestra; ?>>
+                    <select name="conceptoContableHermano" style="width:96%;" onChange="validar()" onKeyUp="return tabular(event,this)">
+                        <option value="">Seleccione ...</option>
+                        <?php
+                            $linkbd=conectar_bd();
+                            $sqlr="SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos CH WHERE C.modulo = '3' AND C.tipo='GF' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
+                            $res=mysql_query($sqlr,$linkbd);
+                            while ($row =mysql_fetch_row($res))
+                            {
+                                if("$row[0]"==$_POST[conceptoContableHermano]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+                                else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+                            }
+                        ?>
+                    </select>
+                </div>
+            </td>
+        </tr>
     </table>
 	<table class="inicio">
 	<tr><td colspan="6" class="titulos2">Crear Detalle Gasto de Funcionamiento</td></tr>
@@ -522,6 +792,19 @@ function validar3(formulario)
 			{
 				$almacen="";
 			}
+
+            $sqlrDelete = "DELETE FROM conceptoscontableshermanos WHERE codigo='$_POST[numero]' AND tipo='$_POST[tipogf]'";
+            mysqli_query($linkbd_v7,$sqlrDelete);
+            if(isset($_POST[finaliza9]))
+            {
+                $sql = "INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, principal,usuario) VALUES ('$_POST[numero]','3','$_POST[tipogf]', '1','".$_SESSION['nickusu']."')";
+                mysqli_query($linkbd_v7,$sql);
+            }
+            else if(isset($_POST[finaliza10]))
+            {
+                $sql = "INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, asociado_a,usuario) VALUES ('$_POST[numero]','3','$_POST[tipogf]', '".$_POST['conceptoContableHermano']."','".$_SESSION['nickusu']."')";
+                mysqli_query($linkbd_v7,$sql);
+            }
 		 //**** crear el detalle del concepto
 		 $linkbd=conectar_bd();
 		$sqlr="delete from conceptoscontables_det where codigo='".$_POST[numero]."' and tipo='$_POST[tipogf]' and modulo ='3'";	
