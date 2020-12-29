@@ -100,6 +100,7 @@ var app = new Vue({
                 .then((response) => {
                     app.gastos = response.data.gastos;
                     app.valorIngresoCuenta = response.data.valorPorCuenta;
+
                     if(app.gastos == ''){
                         app.mostrar_resultados_gastos = false;
                     }else{
@@ -117,7 +118,7 @@ var app = new Vue({
                 await axios.post('vue/cont-programacion-contable-ccpet.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
                     .then(function(response){
                         app.codigosDet = response.data.codigo;
-                        //console.log(response.data)
+
                         if(response.data.ingresosBuscados == ''){
                         }
                         else{
@@ -148,11 +149,21 @@ var app = new Vue({
                 formData.append('conceptoContable[]', conceptoContable[i]);
             }
 
-            console.log(conceptoContable);
+            //console.log(conceptoContable);
             
             axios.post('vue/cont-programacion-contable-ccpet.php?action=guardarTotal', formData)
                 .then(function(response){
-                    //console.log(response.data)
+                    
+                    for(var i = 0; i < response.data.insertaBien.length; i += 2)
+                    {
+                        if(response.data.insertaBien[i] == "401 INVALID DATA VALUE ERROR")
+                        {
+                            alert(response.data.insertaBien[i + 1]);
+                        }
+                    }
+
+                    console.log(response.data.insertaBienDebug);
+
                     app.codigosDet = response.data.codigos;
                     if(response.data.codigosDet == ''){
                         app.buscarGastos();

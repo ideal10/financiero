@@ -170,7 +170,7 @@
 											
 											<!-- Cambiar función dbclick-->
 											<td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center;  style=\"cursor: hand\"'>
-												<input type="number" min="00" v-model="valorIngresoCuenta[gasto[0]]"  style="text-align:center;background-color:FBE71B;border: none !important;"></td>
+												<input type="number" min="00" v-model="valorIngresoCuenta[gasto[0]]" style="text-align:center;background-color:FBE71B;border: none !important;"></td>
 											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> </td>
 											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '></td>
 											
