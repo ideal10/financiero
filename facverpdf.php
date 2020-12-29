@@ -1,150 +1,156 @@
 <?php
-require('fpdf.php');
-require_once('barras/tcpdf_include.php');
-require('comun.inc');
-date_default_timezone_set("America/Bogota");
-//**********pdf*******
-$link=conectar_bd();
-  $sqlr="Select * from configbasica";
-			// echo $sqlr;
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($row =mysql_fetch_row($resp)) 
-				    {	
-					 $nit=$row[0];
-					 $razon=$row[1];
-					 $direccion=$row[2];
-					 $telefono=$row[3];
-					 $web=$row[4];
-					 $_POST[email]=$row[5];
-					 $ntercero=$row[6];					
-					 $fecharesol=$row[8];
- 					 $resolucion=$row[9];					
-					 $tipofact=$row[11];
-					 $rangofact=$row[12];
- 					 $tercero=$row[13];
- 					 $dpto=$row[14];
-					 $mnpio=$row[15];										 					 
-					}
-	 $sqlr="Select codver,direccion,telefono,celular,email,depto,mnpio from terceros where cedulanit='$_POST[tercero]'";
-			// echo $sqlr;
-		 			$resp = mysql_query($sqlr,$link);
-				    while ($r =mysql_fetch_row($resp)) 
-				    {	
-					 $_POST[codver]=$r[0];
-					 $_POST[dircli]=$r[1];
-					 $_POST[telcli]=$r[2];
-					 $_POST[telcli].=" ".$r[3];
-					 $_POST[emailcli]=$r[4];
-					 $_POST[deptocli]=$r[5];
-					 $_POST[mnpiocli]=$r[6];					
-					}
-	if($_POST[codver]!="")
-	{
-	 $_POST[tercero].='-'.$_POST[codver];	
-	}
-//$pdf=new FPDF('P','mm','Letter'); 
-class PDF extends FPDF
-{
+    require('fpdf.php');
+    require_once('barras/tcpdf_include.php');
+    require('comun.inc');
+    date_default_timezone_set("America/Bogota");
+    //**********pdf*******
+    $link=conectar_bd();
+    $sqlr="Select * from configbasica";
+    $resp = mysql_query($sqlr,$link);
+    while ($row =mysql_fetch_row($resp))
+    {
+         $nit=$row[0];
+         $razon=$row[1];
+         $direccion=$row[2];
+         $telefono=$row[3];
+         $web=$row[4];
+         $_POST[email]=$row[5];
+         $ntercero=$row[6];
+         $fecharesol=$row[8];
+         $resolucion=$row[9];
+         $tipofact=$row[11];
+         $rangofact=$row[12];
+         $tercero=$row[13];
+         $dpto=$row[14];
+         $mnpio=$row[15];
+    }
+    $sqlr = "Select codver,direccion,telefono,celular,email,depto,mnpio from terceros where cedulanit='$_POST[tercero]'";
+    $resp = mysql_query($sqlr,$link);
+    while ($r = mysql_fetch_row($resp))
+    {
+         $_POST[codver]=$r[0];
+         $_POST[dircli]=$r[1];
+         $_POST[telcli]=$r[2];
+         $_POST[telcli].=" ".$r[3];
+         $_POST[emailcli]=$r[4];
+         $_POST[deptocli]=$r[5];
+         $_POST[mnpiocli]=$r[6];
+    }
+    if($_POST[codver]!="")
+    {
+        $_POST[tercero].='-'.$_POST[codver];
+    }
+    //$pdf=new FPDF('P','mm','Letter');
+    class PDF extends FPDF
+    {
+        //Cabecera de p�gina
+        function Header()
+        {
+            //Logo
+            $this->Image('imagenes/eng.jpg',25,10,25,25);
+            $this->SetFont('Arial','B',18);
+            $this->SetY(5);
+            $this->Cell(180,20,''.$razon,0,0,'C');
+            $this->SetFont('Arial','B',12);
+            $this->SetY(17);
+            $this->Cell(42);
+            $this->Cell(96,6,'SECRETARIA DE HACIENDA MUNICIPAL',0,0,'C');
+            $this->SetFont('Arial','B',10);
+            $this->SetY(22);
+            $this->Cell(42);
+            $this->Cell(96,6,'DIRECCION DE IMPUESTOS MUNICIPALES',0,0,'C');
+	
+	
+            if ($_SESSION[cabec][8]==1){
+                   // $this->Image('anulado.jpg',60,75,100,100);
+            }
+            //******************
+            $this->SetFont('Arial','B',14);
+            $this->SetY(14);
+            $this->Cell(138);
+            $this->Cell(55,10,' FACTURA DE VENTA',1,1,'L','0');
+            //************************************
+            $this->SetFont('times','B',14);
+            $this->SetY(24);
+            $this->Cell(138);
+            $this->Cell(55,10,'MC 27',1,0,'C',0);
 
-//Cabecera de p�gina
-function Header()
-{
-    //Logo
-	$this->Image('imagenes/eng.jpg',25,10,25,25);
-	
-	$this->SetFont('Arial','B',18);
-	$this->SetY(5);
-	$this->Cell(180,20,''.$razon,0,0,'C'); 
-	$this->SetFont('Arial','B',12);
-	$this->SetY(17);
-	$this->Cell(42);
-	$this->Cell(96,6,'SECRETARIA DE HACIENDA MUNICIPAL',0,0,'C');
-	$this->SetFont('Arial','B',10);
-	$this->SetY(22);
-	$this->Cell(42);
-	$this->Cell(96,6,'DIRECCION DE IMPUESTOS MUNICIPALES',0,0,'C');
-	
-	
-	if ($_SESSION[cabec][8]==1){
-		   // $this->Image('anulado.jpg',60,75,100,100);
-	}
-    //******************
-	$this->SetFont('Arial','B',14);
-	$this->SetY(14);
-    $this->Cell(138);
-    $this->Cell(55,10,' FACTURA DE VENTA',1,1,'L','0'); 
-	//************************************
-    $this->SetFont('times','B',14);
-	$this->SetY(24);
-    $this->Cell(138);
-	$this->Cell(55,10,'No.  0'.$_POST[idcomp],1,0,'C',0);
-		
-//*****************************************************************************************************************************************
-    //*************************************************************************************************************************************
-	$this->SetFont('Arial','B',11);
-	$this->SetY(45);
-    $this->Cell(10);
-    $this->Cell(185,7,'Señores: ',1,1,'L');
-//...................................................................
-	$this->SetFont('Arial','I',8);
-	$this->SetY(45);
-    $this->Cell(27);
-    $this->Cell(170,7,''.$_POST[ntercero],0,1,'L'); 
-	//*************************************************************
-    $this->SetFont('Arial','B',11);
-	$this->SetY(52);
-    $this->Cell(10);
-	$this->Cell(140,7,'Direccion: ',1,0,'L');
-//.................................................................
-    $this->SetFont('Arial','I',8);
-	$this->SetY(52);
-    $this->Cell(30);
-	$this->Cell(140,7,''.$_POST[dircli],0,0,'L');
-	//***************************************************************
-    $this->SetFont('Arial','B',11);
-	$this->SetY(59);
-    $this->Cell(10);
-	$this->Cell(60,7,'NIT: ',1,0,'L');
-//...................................................................
-    $this->SetFont('Arial','I',8);
-	$this->SetY(59);
-    $this->Cell(20);
-	$this->Cell(60,7,''.$_POST[tercero],0,0,'L');
-	//***************************************************************
-    $this->SetFont('Arial','B',11);
-	$this->SetY(66);
-    $this->Cell(10);
-	$this->Cell(185,10,'Concepto: ',1,0,'L');
-//*******
-    $this->SetFont('Arial','I',7);
-	$this->SetY(66);
-    $this->Cell(35);
-	$this->MultiCell(160,3.5,''.$_POST[concepto],'','J',false);
+            //*****************************************************************************************************************************************
+            //*************************************************************************************************************************************
+            $this->SetFont('Arial','B',11);
+            $this->SetY(45);
+            $this->Cell(10);
+            $this->Cell(185,7,'Se'.utf8_decode('ñ').'ores: ',1,1,'L');
+            //...................................................................
+            $this->SetFont('Arial','I',8);
+            $this->SetY(45);
+            $this->Cell(27);
+            $this->Cell(170,7,''.$_POST[ntercero],0,1,'L');
+            //*************************************************************
+            $this->SetFont('Arial','B',11);
+            $this->SetY(52);
+            $this->Cell(10);
+            $this->Cell(140,7,'Direccion: ',1,0,'L');
 
-	//******************************************************************
-    $this->SetFont('Arial','B',11);
-	$this->SetY(59);
-    $this->Cell(70);
-	$this->Cell(80,7,'Tel: ',1,0,'L');
-//...........................................................
-    $this->SetFont('Arial','I',12);
-	$this->SetY(59);
-    $this->Cell(80);
-	$this->Cell(80,7,''.$_POST[telcli],0,0,'L');
-		//***************************************************************
-	$this->SetY(45);
-    $this->Cell(150);
-	$this->Cell(45,14,' ',1,0,'L');//CUADRO
-		$this->SetFont('Arial','B',11);
-		$this->SetY(45);
-        $this->Cell(150);
-		$this->Cell(45,7,'Fecha:',0,0,'L');
-		//.......................................................
-		$this->SetFont('Arial','I',8);
-		$this->SetY(45);
-        $this->Cell(165);
-		$this->Cell(45,7,''.$_POST[fecha],0,0,'L');
-		//****************************************************************
+            $this->SetFont('Arial','B',11);
+            $this->SetY(52);
+            $this->Cell(70);
+            $this->Cell(80,7,'Correo: ',1,0,'L');
+
+            $this->SetFont('Arial','I',12);
+            $this->SetY(52);
+            $this->Cell(85);
+            $this->Cell(80,7,''.$_POST[emailcli],0,0,'L');
+            //.................................................................
+            $this->SetFont('Arial','I',8);
+            $this->SetY(52);
+            $this->Cell(30);
+            $this->Cell(140,7,''.$_POST[dircli],0,0,'L');
+	        //***************************************************************
+            $this->SetFont('Arial','B',11);
+            $this->SetY(59);
+            $this->Cell(10);
+            $this->Cell(60,7,'NIT: ',1,0,'L');
+            //...................................................................
+            $this->SetFont('Arial','I',8);
+            $this->SetY(59);
+            $this->Cell(20);
+            $this->Cell(60,7,''.$_POST[tercero],0,0,'L');
+            //***************************************************************
+            $this->SetFont('Arial','B',11);
+            $this->SetY(66);
+            $this->Cell(10);
+            $this->Cell(185,10,'Concepto: ',1,0,'L');
+            //*******
+            $this->SetFont('Arial','I',7);
+            $this->SetY(66);
+            $this->Cell(35);
+            $this->MultiCell(160,3.5,''.$_POST[concepto],'','J',false);
+
+	        //******************************************************************
+            $this->SetFont('Arial','B',11);
+            $this->SetY(59);
+            $this->Cell(70);
+            $this->Cell(80,7,'Tel: ',1,0,'L');
+            //...........................................................
+            $this->SetFont('Arial','I',12);
+            $this->SetY(59);
+            $this->Cell(80);
+            $this->Cell(80,7,''.$_POST[telcli],0,0,'L');
+		    //***************************************************************
+            $this->SetY(45);
+            $this->Cell(150);
+            $this->Cell(45,14,' ',1,0,'L');//CUADRO
+            $this->SetFont('Arial','B',11);
+            $this->SetY(45);
+            $this->Cell(150);
+            $this->Cell(45,7,'Fecha:',0,0,'L');
+		    //.......................................................
+            $this->SetFont('Arial','I',8);
+            //            $this->SetY(45);
+            //            $this->Cell(165);
+            //            $this->Cell(45,7,''.$_POST[fecha],0,0,'L');
+            //            //****************************************************************
 	    	$this->SetFont('Arial','B',11);
 			$this->SetY(52);
         	$this->Cell(150);
@@ -153,7 +159,7 @@ function Header()
 	    	$this->SetFont('Arial','I',12);
 			$this->SetY(52);
         	$this->Cell(165);
-			$this->Cell(45,7,''.$_SESSION[cabec][9],0,0,'L');
+			$this->Cell(45,7,'Bogota',0,0,'L');
 	//***********************************************************************************************************
 	$this->SetFont('Arial','B',11);
 	$this->SetY(77);
@@ -328,7 +334,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		
 		 $pdf->SetY(229);
 		 $pdf->Cell(10);
-		 $pdf->Cell(185,5,'Esta Factura se Asimila en todos sus efectos a una Letra de Cambio segun art. 774 del Cod. de Comercio',0,0,'J');
+		 $pdf->Cell(185,5,'Autoriza DIAN 18764007966121, Fecha: 2020-11-24, Prefijo MC, Factura 1 al 500.',0,0,'J');
 		$pdf->SetY(232);
 		$pdf->Cell(10);
 	

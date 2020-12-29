@@ -141,7 +141,7 @@
 								<td class="tamano01" style="width:7%">Vigencia:</td>
 								<td style="width:7%">
 									<select v-model="vigencia" style="width:100%">
-										<option v-for="year in years" :value="year">{{ year }}</option>
+										<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
 									</select>
 								</td>
 								<td class="tamano01" style="width:3cm">Nombre:</td>
@@ -163,7 +163,7 @@
 								<td class="tamano01">Subprograma:</td>
 								<td colspan="3"><input type="text"  v-model="subprograma" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubprograma"/></td>
 								<td class="tamano01">Indicador Producto:</td>
-								<td colspan="3"><input type="text" v-model="indicadorpro" v-on:dblclick='toggleModal3' style="width:100%;height:30px;" v-bind:class=" indicadordobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cindicadorpro"/></td>
+								<td colspan="3"><input type="text" v-model="indicadorpro" v-on:dblclick='toggleModal3' style="width:100%;height:30px;" v-bind:class=" indicadordobleclick" autocomplete="off" v-on:keyup="validaindicadorproducto(indicadorpro)"/><input type="hidden" v-model="cindicadorpro"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">Producto:</td>
@@ -869,7 +869,7 @@
 										</tr>
 										<tr>
 											<td class="tamano01" style="width:3cm">NOMBRE:</td>
-											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la subclase" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la Fuente" v-on:keyup="searchMonitorProducts" v-model="searchProduct.keywordProduct" style="width:100%" /></td>
 										</tr>
 									</table>
 									<table>
