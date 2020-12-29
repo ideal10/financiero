@@ -75,11 +75,6 @@
             $this->Cell(138);
             $this->Cell(55,10,'MC 27',1,0,'C',0);
 
-            $this->SetFont('times','B',9);
-            $this->SetY(34);
-            $this->Cell(138);
-            $this->Cell(55,10,'R. De factura, MC 1 al 500',0,0,'C',0);
-		
             //*****************************************************************************************************************************************
             //*************************************************************************************************************************************
             $this->SetFont('Arial','B',11);
@@ -339,7 +334,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		
 		 $pdf->SetY(229);
 		 $pdf->Cell(10);
-		 $pdf->Cell(185,5,'Esta Factura se Asimila en todos sus efectos a una Letra de Cambio segun art. 774 del Cod. de Comercio',0,0,'J');
+		 $pdf->Cell(185,5,'Autoriza DIAN 18764007966121, Fecha: 2020-11-24, Prefijo MC, Factura 1 al 500.',0,0,'J');
 		$pdf->SetY(232);
 		$pdf->Cell(10);
 	
