@@ -30,17 +30,17 @@
 				background: #16a085;
 			}
 			.background_active{
-				/* font: 115% sans-serif !important; */
-    			/*font-weight: 700 !important;*/
-				/*font-family: "Constantia", serif !important;*/
+				font: 115% sans-serif !important; */
+    			font-weight: 700 !important;*/
+				font-family: "Constantia", serif !important;*/
 				font-family: calibri !important;
 				font-weight: bold !important;
 				font-size:20px !important;
 			}
 			.background_active_1{
-				/* font: 115% sans-serif !important; */
-    			/*font-weight: 700 !important;*/
-				/*font-family: "Constantia", serif !important;*/
+				font: 115% sans-serif !important; */
+    			font-weight: 700 !important;*/
+				font-family: "Constantia", serif !important;*/
 				font-family: helvética !important;
 				font-size:20px !important;
 			}
@@ -96,8 +96,8 @@
 			}
 
 			.loader-table{
-				/* background-color: #dff9fb;
-				opacity: .5; */
+				 background-color: #dff9fb;
+				opacity: .5; 
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -167,8 +167,6 @@
 											<td width="10%" style="padding-left: 10px; ">{{ gasto[0] }}</td>
 											<td width="32%" >{{ gasto[1] }}</td>
 											<td width="10%" >{{ gasto[2] }}</td>
-											
-											<!-- Cambiar función dbclick-->
 											<td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center;  style=\"cursor: hand\"'>
 												<input type="number" min="00" v-model="valorIngresoCuenta[gasto[0]]" style="text-align:center;background-color:FBE71B;border: none !important;"></td>
 											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> </td>

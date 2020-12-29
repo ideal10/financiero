@@ -21,7 +21,7 @@ if($action == 'show'){
 
     while($row=mysqli_fetch_row($res))
     {
-        $sql_cuenta = "SELECT (concepto_cont) FROM ccpetcuentas_concepto_contable WHERE estado='S' AND cuenta_p LIKE '%$row[0]%'";
+        $sql_cuenta = "SELECT concepto_cont FROM ccpetcuentas_concepto_contable WHERE estado='S' AND cuenta_p LIKE '%$row[0]%'";
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
         $row_cuenta = mysqli_fetch_row($res_cuenta);
         $valorPorCuenta[$row[0]] = $row_cuenta[0];
@@ -30,19 +30,6 @@ if($action == 'show'){
     }
     $out['gastos'] = $gastos;
     $out['valorPorCuenta'] = $valorPorCuenta;
-}
-
-if($action == 'search'){
-    $keyword = $_POST['keyword'];
-    $sql = "SELECT * FROM cuentasingresosccpet_cab WHERE concat_ws(' ', nombre) LIKE '%$keyword%'";
-    $res = mysqli_query($linkbd, $sql);
-    $ingresosBuscados = array();
-
-    while ($row = mysqli_fetch_row($res)) {
-        array_push($ingresosBuscados, $row);
-    }
-
-    $out['ingresosBuscados'] = $ingresosBuscados;
 }
 
 if($action == 'buscarClasificadores'){
@@ -68,6 +55,8 @@ if($action == 'buscarClasificadores'){
     }
     else{
         $tipo='404';
+        array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
+        array_push($out['insertaBienDebug'], "[guardarTotal] 404 TYPE NOT FOUND");
     }
 
     $sql = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo'";
@@ -82,29 +71,6 @@ if($action == 'buscarClasificadores'){
     $out['codigo'] = $codigosDet;
     
 }
-
-if($action=='bienesTransportables'){
-    
-    $sql_count = "SELECT count(id) FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin)";
-    $res_count = mysqli_query($linkbd,$sql_count);
-    $row_count = mysqli_fetch_row($res_count);
-
-    $sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin) LIMIT 0, 1000";
-    $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
-
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($codigos, $row);
-    }
-
-    $out['codigos'] = $codigos;
-    $out['codigos_count'] = $row_count[0];
-    
-}
-
-
-
 
 if($action=='searchFuente'){ 
     $tipoCuenta = $_GET['tipoCuenta'];
@@ -129,10 +95,11 @@ if($action=='searchFuente'){
     }
     else{
         $tipo2="404";
+        array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
+        array_push($out['insertaBienDebug'], "[guardarTotal] 404 TYPE NOT FOUND");
     }
 
     $keywordFuente=$_POST['keywordFuente'];
-   	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
     $sql="SELECT * FROM conceptoscontables WHERE nombre LIKE '%$keywordFuente%' AND tipo = '$tipo2' ";
     $res=mysqli_query($linkbd,$sql);//echo $sql;
     $codigosDet = array();
@@ -201,6 +168,8 @@ if($action=='guardarTotal'){
                 }
                 else{
                     $tipoCuentaPresupuestal="404";
+                    array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
+                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 404 TYPE NOT FOUND");
                 }
 
                 if($conceptoContable[$i][2] == 'C')
