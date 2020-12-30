@@ -144,7 +144,7 @@
         }
     }
 
-    $sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto='$codInv' $critinv1";
+    $sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' $critinv1";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
