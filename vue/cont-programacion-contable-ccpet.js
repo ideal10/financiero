@@ -135,8 +135,8 @@ var app = new Vue({
             this.showModal_fuentes = true;
         },
         
-        guardarTotal: function(){
-
+        guardarTotal: function()
+        {
             var formData = new FormData();
 
             var conceptoContable = [];
@@ -162,14 +162,14 @@ var app = new Vue({
                         }
                     }
 
-                    console.log(response.data.insertaBienDebug);
+                    //console.log(response.data.insertaBienDebug);
 
                     app.codigosDet = response.data.codigos;
                     if(response.data.codigosDet == ''){
                         app.buscarGastos();
                     }
                 });
-            },
+        },
         
         guardar: function(){
             if(this.codigo_p != null){

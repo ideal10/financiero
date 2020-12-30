@@ -118,18 +118,20 @@ if($action=='guardarValorSolo'){
     $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$_POST['cuentaPresupuestal']."'";
     mysqli_query($linkbd, $sqlr);//echo $sqlr;
 
-    $now = date("Y-m-d H:i:s");
+    $now = date("Y-m-d");
 
     $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha) VALUE ('".$_POST['cuentaPresupuestal']."', '".$_POST['conceptoContable']."', '".$_POST['tipo']."', 'S', '".$now."')";
     if(mysqli_query($linkbd, $sql))
     {
-        $out['insertaBien'] = true; 
+        array_push($out['insertaBien'], "200 OK", " ");
+        array_push($out['insertaBienDebug'], "[guardarTotal] 200 OK");
     }
     
     
 }
 
-if($action=='guardarTotal'){ 
+if($action=='guardarTotal')
+{ 
 
     $conceptoContable = [];
     $out['insertaBien'] = [];
@@ -142,7 +144,8 @@ if($action=='guardarTotal'){
 
     if(is_array($conceptoContable))
     {
-        for ($i = 0; $i < count($conceptoContable); $i++) {
+       for ($i = 0; $i < count($conceptoContable); $i++)
+       {
             if(is_array($conceptoContable[$i]))
             {
                 $cuentaTipoA = substr($conceptoContable[$i][0], 0, 3);
@@ -168,7 +171,7 @@ if($action=='guardarTotal'){
                 }
                 else{
                     $tipoCuentaPresupuestal="404";
-                    array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
+                    array_push($out['insertaBien'], "404 NOT TYPE FOUND", " ");
                     array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 404 TYPE NOT FOUND");
                 }
 
@@ -192,7 +195,7 @@ if($action=='guardarTotal'){
                                 $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo = '$tipoCuentaPresupuestal'";
                                 mysqli_query($linkbd, $sqlr);
                     
-                                $now = date("Y-m-d H:i:s"); 
+                                $now = date("Y-m-d"); 
                     
                                 $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha) VALUE ('".$conceptoContable[$i][0]."', '".$conceptoContable[$i][1]."', '".$tipoCuentaPresupuestal."', 'S', '".$now."')";
                                 if(mysqli_query($linkbd, $sql))
@@ -224,6 +227,11 @@ if($action=='guardarTotal'){
                         array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 301 EMPTY");
                     }
                 }
+                else
+                {
+                    array_push($out['insertaBien'], "302 DATA TYPE A", " ");
+                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 302 DATA TYPE A");
+                }
             }
             else
             {
@@ -234,7 +242,7 @@ if($action=='guardarTotal'){
     }
     else
     {
-        array_push($out['insertaBien'], "402 INVALID DATA STREAM ERROR", " ");
+        array_push($out['insertarBien'], "402 INVALID DATA STREAM ERROR", " ");
         array_push($out['insertaBienDebug'], "[guardarTotal] 402 INVALID DATA STREAM ERROR");
     }
 }
