@@ -14,7 +14,7 @@ if($action == 'show'){
     $vigencia = $_GET['vigencia'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo NOT LIKE '%2.3%'";
+    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo NOT LIKE '%2.3%' UNION SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo LIKE '%2.3.1%'";
     $res=mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();
@@ -52,6 +52,12 @@ if($action == 'buscarClasificadores'){
     }
     elseif($cuenta_tipo2=='2.1.2'|| $cuenta_tipo2=='2.1.3'|| $cuenta_tipo2=='2.1.4'|| $cuenta_tipo2=='2.1.6'|| $cuenta_tipo2=='2.1.7'|| $cuenta_tipo2=='2.1.8'){
         $tipo='GF'; 
+    }
+    elseif($cuenta_tipo3=='2.3.1.01'){
+        $tipo='IN';
+    }
+    elseif($cuenta_tipo3=='2.3.1.02'){
+        $tipo='IT';
     }
     else{
         $tipo='404';
@@ -92,6 +98,12 @@ if($action=='searchFuente'){
     }
     elseif($cuentaTipo2=='2.1.2'|| $cuentaTipo2=='2.1.3'|| $cuentaTipo2=='2.1.4'|| $cuentaTipo2=='2.1.6'|| $cuentaTipo2=='2.1.7'|| $cuentaTipo2=='2.1.8' ){
         $tipo2="GF";
+    }
+    elseif($cuentaTipo3=='2.3.1.01'){
+        $tipo2="IN";
+    }
+    elseif($cuentaTipo3=='2.3.1.02'){
+        $tipo2="IT";
     }
     else{
         $tipo2="404";
@@ -168,6 +180,12 @@ if($action=='guardarTotal')
                 }
                 elseif($cuentaTipoB=='2.1.2' || $cuentaTipoB=='2.1.3'|| $cuentaTipoB=='2.1.4'|| $cuentaTipoB=='2.1.6'|| $cuentaTipoB=='2.1.7'|| $cuentaTipoB=='2.1.8'){
                     $tipoCuentaPresupuestal="GF";
+                }
+                elseif($cuentaTipoC=='2.3.1.01'){
+                    $tipoCuentaPresupuestal="IN";
+                }
+                elseif($cuentaTipoC=='2.3.1.02'){
+                    $tipoCuentaPresupuestal="IT";
                 }
                 else{
                     $tipoCuentaPresupuestal="404";
