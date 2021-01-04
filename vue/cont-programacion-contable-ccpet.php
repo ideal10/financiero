@@ -171,7 +171,7 @@ if($action=='guardarTotal')
                 }
                 else{
                     $tipoCuentaPresupuestal="404";
-                    array_push($out['insertaBien'], "404 NOT TYPE FOUND", " ");
+                    array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
                     array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 404 TYPE NOT FOUND");
                 }
 
@@ -188,14 +188,14 @@ if($action=='guardarTotal')
 
                         $codigoRow = mysqli_fetch_row($res);
 
-                        if($codigoRow[0] != null || $codigoRow[0] != "" || is_array($codigoRow))
+                        if($codigoRow[0] != null || $codigoRow[0] != "" || is_array($codigoRow) || $conceptoContable[$i][1] == 0)
                         {
                             if($conceptoContableRow[0] != $conceptoContable[$i][1])
                             {
                                 $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo = '$tipoCuentaPresupuestal'";
                                 mysqli_query($linkbd, $sqlr);
                     
-                                $now = date("Y-m-d"); 
+                                $now = date("Y-m-d");
                     
                                 $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha) VALUE ('".$conceptoContable[$i][0]."', '".$conceptoContable[$i][1]."', '".$tipoCuentaPresupuestal."', 'S', '".$now."')";
                                 if(mysqli_query($linkbd, $sql))
@@ -229,8 +229,8 @@ if($action=='guardarTotal')
                 }
                 else
                 {
-                    array_push($out['insertaBien'], "302 DATA TYPE A", " ");
-                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 302 DATA TYPE A");
+                    array_push($out['insertaBien'], "302 INVALID DATA TYPE", " ");
+                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 302 INVALID DATA TYPE");
                 }
             }
             else
