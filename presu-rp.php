@@ -1,7 +1,3 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
-<?php //V 1000 12/12/16 ?> 
-
-<!--V 1.0 24/02/2015-->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
