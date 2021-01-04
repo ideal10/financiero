@@ -168,8 +168,8 @@
 											<td width="32%" >{{ gasto[1] }}</td>
 											<td width="10%" >{{ gasto[2] }}</td>
 											<td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; cursor: pointer !important; text-align:center;  style=\"cursor: hand\"'>
-												<input type="number" min="00" v-model="valorIngresoCuenta[gasto[0]]" style="text-align:center;background-color:FBE71B;border: none !important;"></td>
-											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '> </td>
+												<input type="number" id="fname" min="00" v-model="valorIngresoCuenta[gasto[0]]" v-on:blur="guardarTotal" style="text-align:center;background-color:FBE71B;border: none !important;"></td>
+											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '></td>
 											<td width="30%" v-else style='text-rendering: optimizeLegibility; text-align:center; '></td>
 											
 											<?php
@@ -234,9 +234,7 @@
 															?>
 															<tr v-for="codigo in codigosDet" v-on:click="seleccionarCuenta(codigo[0], codigo[2])"  v-bind:class="codigo[0] === codigo_p ? 'background_active_color' : ''"  v-on:dblclick= "guardar" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 																<td id= width="22%" style="text-align:left; font: 120% sans-serif; padding-left:10px">{{ codigo[0] }}</td>
-																<td width="78%" style="text-align: left; font: 120% sans-serif; padding-left:10px"> {{ codigo[1] }}<td>
-																<!-- <td id= width="20%" style="font: 120% sans-serif; padding-left:10px">{{ codigo[2] }}</td> -->
-																
+																<td width="78%" style="text-align: left; font: 120% sans-serif; padding-left:10px"> {{ codigo[1] }}<td>															
 																<?php
 																$aux=$co;
 																$co=$co2;
