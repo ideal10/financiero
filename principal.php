@@ -108,7 +108,7 @@
 		<style>
 			body
 			{
-				background:url("imagenes/aguacolor03.jpg?<?php echo date('d_m_Y_h_i_s');?>");
+				background:url("imagenes/FONDOAGUA-NEW-1.jpg?<?php echo date('d_m_Y_h_i_s');?>");
 				background-size:cover !important;
 				margin: 0 !important;
 			}

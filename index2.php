@@ -22,11 +22,18 @@
 		<style>
 			body
 			{
-				background:url(imagenes/FONDOAGUA-NEW-1.jpg);
+				/*background:url(imagenes/FONDOAGUA-NEW-1.jpg);
 				background-size:cover !important;
-				margin: 0 !important;
+				margin: 0 !important;*/
 			}
-
+			#myVideo {
+			  position: fixed;
+			  right: 0;
+			  bottom: 0;
+			  min-width: 100%;
+			  min-height: 100%;
+			z-index:-100;
+}
 			.marquee1
 			{
 				font-size:12;
@@ -83,6 +90,9 @@
 		<?php titlepag();?>
 	</head>
 	<body>
+		<video autoplay muted loop id="myVideo">
+			<source src="imagenes/acuario.mp4" type="video/mp4">
+		</video>
 		<form name="form1" method="post" action="index2.php"> 
 			<?php 
 				if(@$_POST['oculto']=="")
