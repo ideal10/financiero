@@ -137,6 +137,11 @@ var app = new Vue({
         
         guardarTotal: function()
         {
+            if(this.showModal_fuentes)
+            {
+                return;
+            }
+
             var formData = new FormData();
 
             var conceptoContable = [];
@@ -163,6 +168,7 @@ var app = new Vue({
                     }
 
                     console.log(response.data.insertaBienDebug);
+
 
                     app.codigosDet = response.data.codigos;
                     if(response.data.codigosDet == ''){
