@@ -196,6 +196,10 @@
 								break;
 				}
 			}
+
+			function recargar(){
+				alert();
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -228,7 +232,7 @@
 			if($_POST[oculto]==''){
 				$_POST[tipomovimiento]='201';
 			}
-			
+			$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
 			/*$valorcontra=busca_cdpcontrato($_POST[numerocdp],$vigusu,'CDP');
 			$_POST[ncontrato]=$valorcontra[0];
 			$_POST[tercero]=$valorcontra[1];
@@ -320,9 +324,9 @@
 				}
 				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha1);
 				$fechaf1=$fecha1[3]."-".$fecha1[2]."-".$fecha1[1];
-				$_POST[vigencia]=$fecha1[3];
-				$vigencia=$fecha1[3];
-				 $vigusu=$fecha1[3];
+				$_POST[vigencia]=$vigusu;
+				$vigencia=$vigusu;
+				//$vigusu=$fecha1[3];
 				 if(isset($_POST[numerocdp])){
 					 if(!empty($_POST[numerocdp])){
 						// $_POST[saldocdp]=generaSaldoCDP1($_POST[numerocdp],$vigusu,$fechaf1);
@@ -362,7 +366,7 @@
                 <tr>
                     <td class="saludo1" style="width:2.5cm;">Fecha:</td>
                     <td style="width:15%;">
-                        <input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;"/>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"/></a>
+                        <input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:80%;"/>&nbsp;<a onClick="displayCalendarFor('fc_1198971545');" ><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario"/></a>
                         <input type="hidden" name="chacuerdo" value="1">
                     </td>
 					<td class="saludo1" style="width:2.5cm;">Numero:</td>
