@@ -101,6 +101,7 @@ if(!$_POST[oculto])
         <li onclick="location.href='hum-buscafuncionamiento.php'" style="cursor:pointer;">Funcionamiento</li>
 				<li onclick="location.href='hum-buscafuncionamientotemporal.php'" style="cursor:pointer;">Funcionamiento Temporal</li>
 				<li onclick="location.href='hum-buscainversion.php'" style="cursor:pointer;">Inversi&oacute;n</li>
+        <li onclick="location.href='hum-buscainversiontemporal.php'" style="cursor:pointer;">Inversi&oacute;n Temporal</li>
 			</ol>
 		</td>
 	 </tr>

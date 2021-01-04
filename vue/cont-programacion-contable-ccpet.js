@@ -162,7 +162,7 @@ var app = new Vue({
                         }
                     }
 
-                    //console.log(response.data.insertaBienDebug);
+                    console.log(response.data.insertaBienDebug);
 
                     app.codigosDet = response.data.codigos;
                     if(response.data.codigosDet == ''){

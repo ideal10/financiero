@@ -171,66 +171,59 @@ if($action=='guardarTotal')
                 }
                 else{
                     $tipoCuentaPresupuestal="404";
-                    array_push($out['insertaBien'], "404 NOT TYPE FOUND", " ");
+                    array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
                     array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 404 TYPE NOT FOUND");
                 }
 
                 if($conceptoContable[$i][2] == 'C')
                 {
-                    if ($conceptoContable[$i][1] != null && $conceptoContable[$i][1] != ""){
-                        $sqlr = "SELECT concepto_cont FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo='".$tipoCuentaPresupuestal."' AND estado='S'";
-                        $res = mysqli_query($linkbd, $sqlr);
+                    $sqlr = "SELECT concepto_cont FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo='".$tipoCuentaPresupuestal."' AND estado='S'";
+                    $res = mysqli_query($linkbd, $sqlr);
 
-                        $conceptoContableRow = mysqli_fetch_row($res);
+                    $conceptoContableRow = mysqli_fetch_row($res);
 
-                        $sqlr = "SELECT codigo FROM conceptoscontables WHERE codigo = '".$conceptoContable[$i][1]."' AND tipo = '".$tipoCuentaPresupuestal."'";
-                        $res = mysqli_query($linkbd, $sqlr);
+                    $sqlr = "SELECT codigo FROM conceptoscontables WHERE codigo = '".$conceptoContable[$i][1]."' AND tipo = '".$tipoCuentaPresupuestal."'";
+                    $res = mysqli_query($linkbd, $sqlr);
 
-                        $codigoRow = mysqli_fetch_row($res);
+                    $codigoRow = mysqli_fetch_row($res);
 
-                        if($codigoRow[0] != null || $codigoRow[0] != "" || is_array($codigoRow))
+                    if($codigoRow[0] != null || $codigoRow[0] != "" || is_array($codigoRow) || $conceptoContable[$i][1] == null || $conceptoContable[$i][1] == "")
+                    {
+                        if($conceptoContableRow[0] != $conceptoContable[$i][1])
                         {
-                            if($conceptoContableRow[0] != $conceptoContable[$i][1])
+                            $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo = '$tipoCuentaPresupuestal'";
+                            mysqli_query($linkbd, $sqlr);
+                
+                            $now = date("Y-m-d");
+                
+                            $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha) VALUE ('".$conceptoContable[$i][0]."', '".$conceptoContable[$i][1]."', '".$tipoCuentaPresupuestal."', 'S', '".$now."')";
+                            if(mysqli_query($linkbd, $sql))
                             {
-                                $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$conceptoContable[$i][0]."' AND tipo = '$tipoCuentaPresupuestal'";
-                                mysqli_query($linkbd, $sqlr);
-                    
-                                $now = date("Y-m-d"); 
-                    
-                                $sql = "INSERT INTO ccpetcuentas_concepto_contable (cuenta_p, concepto_cont, tipo, estado, fecha) VALUE ('".$conceptoContable[$i][0]."', '".$conceptoContable[$i][1]."', '".$tipoCuentaPresupuestal."', 'S', '".$now."')";
-                                if(mysqli_query($linkbd, $sql))
-                                {
-                                    array_push($out['insertaBien'], "200 OK", " ");
-                                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 200 OK");
-                                } 
-                                else
-                                {
-                                    array_push($out['insertaBien'], "400 SQL QUERY ERROR", " ");
-                                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 400 SQL QUERY ERROR");
-                                }
-                            }
+                                array_push($out['insertaBien'], "200 OK", " ");
+                                array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 200 OK");
+                            } 
                             else
                             {
-                                array_push($out['insertaBien'], "300 IGNORED", " ");
-                                array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 300 IGNORED");
+                                array_push($out['insertaBien'], "400 SQL QUERY ERROR", " ");
+                                array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 400 SQL QUERY ERROR");
                             }
                         }
                         else
                         {
-                            array_push($out['insertaBien'], "401 INVALID DATA VALUE ERROR", "El codigo insertado (".$conceptoContable[$i][1].") en la cuenta ".$conceptoContable[$i][0]." no es valido!");
-                            array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 401 INVALID DATA VALUE ERROR");
+                            array_push($out['insertaBien'], "300 IGNORED", " ");
+                            array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 300 IGNORED");
                         }
                     }
                     else
                     {
-                        array_push($out['insertaBien'], "301 EMPTY", " ");
-                        array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 301 EMPTY");
+                        array_push($out['insertaBien'], "401 INVALID DATA VALUE ERROR", "El codigo insertado (".$conceptoContable[$i][1].") en la cuenta ".$conceptoContable[$i][0]." no es valido!");
+                        array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 401 INVALID DATA VALUE ERROR");
                     }
                 }
                 else
                 {
-                    array_push($out['insertaBien'], "302 DATA TYPE A", " ");
-                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 302 DATA TYPE A");
+                    array_push($out['insertaBien'], "302 INVALID DATA TYPE", " ");
+                    array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 302 INVALID DATA TYPE");
                 }
             }
             else
