@@ -147,20 +147,20 @@ if($action=='searchSubClase'){
 	$out['subClases'] = $subClases;
 }
 
-if($action=='searchGeneral'){
-
-    $keywordGeneral = $_POST['keywordGeneral'];
-    
-    $sql = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version=(SELECT MAX(version) FROM ccpetservicios ) AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
-    //echo $sql;
-    $res = mysqli_query($linkbd,$sql);
-    $subClasesGeneral = array();
-
-    while($row=mysqli_fetch_row($res))
-    {
-        array_push($subClasesGeneral, $row);
-    }
-
+if($action=='searchGeneral')
+{
+	$keywordGeneral = $_POST['keywordGeneral'];
+	$sql = "SELECT MAX(version) FROM ccpetservicios";
+	$res = mysqli_query($linkbd,$sql);
+	$row=mysqli_fetch_row($res);
+	$maxversion=$row[0];
+	$sql = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version='$maxversion' AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
+	$res = mysqli_query($linkbd,$sql);
+	$subClasesGeneral = array();
+	while($row=mysqli_fetch_row($res))
+	{
+		array_push($subClasesGeneral, $row);
+	}
 	$out['subClasesGeneral'] = $subClasesGeneral;
 }
 

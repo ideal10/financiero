@@ -90,17 +90,32 @@ var app = new Vue({
         mostrarSeccion: true,
         mostrarSeccionServicios: true,
         mostrarDivisionServicios: false,
-        cuentaActual: ''
+        cuentaActual: '',
+		years:[],
+		searchGeneral2: {keywordGeneral: ''},
     },
     mounted: function(){
         this.buscarGastos();
+		this.cargayears();
     },
     methods: {
-
+		cargayears: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=years')
+			.then(
+				(response)=>
+				{
+					this.years=response.data.anio;
+					var idanio=response.data.anio.length -1;
+					if (idanio>=0){this.vigencia = response.data.anio[idanio][0];}
+					else{this.vigencia ='';}
+				}
+			);
+		},
         show_levels: function(codigo){
             
             app.mostrarSeccion = true;
-            codigo_final = codigo[0];
+			codigo_final = codigo[0];
             
             //this.subClase_p = codigo_final;
             //console.log(this.subClase_p);
@@ -467,10 +482,11 @@ var app = new Vue({
             }
         },
 
-        seleccionarServicios: function(subClase){
-            this.cuentasSelectSubClaseServicios = subClase;
-            this.subClaseServicios_p = subClase[0];
-        },
+		seleccionarServicios: function(subClase)
+		{
+			this.cuentasSelectSubClaseServicios = subClase;
+			this.subClaseServicios_p = subClase[0];
+		},
 
         seleccionarFuente: function(fuente){
             this.cuentasSelectFuentes = fuente;
@@ -1306,5 +1322,90 @@ var app = new Vue({
                 app.search.keywordGeneral = '';
             }
         },
-    },
+		buscarGeneral2: function() 
+		{
+			var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral2))
+			if(parsedobj.keywordGeneral == '')
+			{
+				app.mostrarSeccion = true;
+				app.show_table_search = false;
+				this.fetchMembers();
+			}
+			else
+			{
+				app.grupos = [];
+				app.clases = [];
+				app.subClases = [];
+				app.result_search = [];
+				app.mostrarGrupo = false;
+				app.mostrarClase = false;
+				app.mostrarSubClase = false;
+				app.mostrarSeccion = false;
+				this.cuentasSelectSubClaseServicios = [];
+				var keywordGeneral = app.toFormData(app.searchGeneral2);
+				axios.post('vue/ccp-servicios.php?action=searchGeneral', keywordGeneral)
+					.then(function(response)
+					{
+						app.result_search = response.data.subClasesGeneral;
+						if(response.data.subClasesGeneral == '')
+						{
+							app.noMember = true;
+							app.show_table_search = true;
+						}
+						else
+						{
+							app.noMember = false;
+							app.show_levels2(app.result_search[0]);
+							app.show_table_search = true;
+						}
+					});
+				setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
+				app.search.keywordGeneral = '';
+			}
+		},
+		show_levels2: function(codigo)
+		{
+			app.mostrarSeccion = true;
+			codigo_subClase = codigo_final = codigo[0];
+			codigo_Clase = codigo_subClase.slice(0,-1);
+			codigo_grupo = codigo_Clase.slice(0,-1);
+			codigo_division = codigo_grupo.slice(0,-1);
+			codigo_seccion = codigo_division.slice(0,-1);
+			this.searchHastaSubclase2(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion);
+		},
+		searchHastaSubclase2: async function(codigo_final, codigo_subClase, codigo_Clase, codigo_grupo, codigo_division, codigo_seccion)
+		{
+			app.secciones = [];
+			app.divisiones = [];
+			app.grupos = [];
+			app.clases = [];
+			app.subClases = [];
+			this.seccion_general = [];
+			this.division_general = [];
+			this.grupo_general = [];
+			this.clase_general = [];
+			this.subClase_general = [];
+			this.seccion_p = codigo_seccion;
+			// aqui empieza a buscar la seccion 
+			this.seccion_general.push(this.seccion_p);
+			this.divisionServicios(this.seccion_general, false);
+			// aqui termina
+			//aqui empiza a buscar el nombre de la division
+			this.division_general.push(codigo_division);
+			//console.log(this.division_general);
+			this. buscarGrupoServicios(this.division_general, false);
+			//qui termina
+			//aqui empiza a buscar el nombre del grupo
+			this.grupo_general.push(codigo_grupo);
+			this.buscarClaseServicios(this.grupo_general, false);
+			//aqui termina
+			//aqui empiza a buscar el nombre de la clase
+			this.clase_general.push(codigo_Clase);
+			this.buscarSubclaseServicios(this.clase_general, false);
+			this.cuentasSelectSubClaseServicios.push(codigo_final);
+			this.seleccionarServicios(this.cuentasSelectSubClaseServicios);
+			//aqui termina
+			this.searchGeneral = {keywordGeneral: ''};
+		},
+	},
 });

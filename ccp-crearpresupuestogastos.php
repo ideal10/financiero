@@ -94,7 +94,6 @@
 				padding-top: 15px;
 				height: 40px;
 			}
-
 			.loader-table{
 				/* background-color: #dff9fb;
 				opacity: .5; */
@@ -117,8 +116,6 @@
 		</style>
     </head>
     <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
         <table>
             <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("ccpet");?></tr>
@@ -167,8 +164,10 @@
                             <div class="col-md-1" style="display: grid; align-content:center;">
 								<label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
 							</div>
-                            <div class="col-md-1" style="display: grid; align-content:center;">
-                                <input type="text" class="form-control" v-on:keyup="buscarGastos" v-model="vigencia">
+							<div class="col-md-1" style="display: grid; align-content:center;">
+								<select v-model="vigencia" style="width:100%" v-on:Change="buscarGastos" class="form-control">
+									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+								</select>
 							</div>
 						</div>
 					</div>
@@ -195,7 +194,7 @@
 										$co ='zebra1';
 										$co2='zebra2';
 									?>
-									<tr v-for="gasto in gastos" :class=" gasto[2] == 'A' ? 'background_active' : 'background_active_1' " class='<?php echo $co; ?>' style="font: 130% sans-serif;">
+									<tr v-for="gasto in gastos" v-bind:class="gasto[2] == 'A' ? 'background_active' : 'background_active_1' " class='<?php echo $co; ?>' style="font: 130% sans-serif;">
 										<td width="10%" style="padding-left: 10px; ">{{ gasto[0] }}</td>
 										<td width="30%" >{{ gasto[1] }}</td>
 										<td width="10%" >{{ gasto[2] }}</td>
@@ -527,8 +526,11 @@
                                                         </div>
                                                         
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de divisi&oacute;n" v-on:keyup="searchMonitorDivision" v-model="searchDivision.keywordDivision">
+                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de divisi&oacute;n" v-on:keyup.enter="buscarGeneral2" v-model="searchGeneral2.keywordGeneral">
                                                         </div>
+														<div class="col-md-2 col-sm-4 col-md-offset-1" style="padding: 4px">
+															<button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:5px;" v-on:click="buscarGeneral2">Buscar</button>
+														</div>
                                                     </div>
                                                     <table>
                                                         <thead>
@@ -857,8 +859,8 @@
 			</div>	
 		</div>
 		
-		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
-		<script src="vue/ccp-crearpresupuestogastos.js"></script>
+		<script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="vue/ccp-crearpresupuestogastos.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>
