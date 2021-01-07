@@ -1,96 +1,100 @@
 var app = new Vue({
     el: '#myapp',
     data: {
-        secciones: [], 
-        seccionesServicios: [], 
-        unidadesejecutoras: [],
-        selectMedioPago: 'CSF',
-        optionsMediosPagos: [
-            { text: 'Con situacion de fondos', value: 'CSF' },
-            { text: 'Sin situacion de fodos', value: 'SSF' }
-        ],
-        fuentes: [], 
-        divisiones: [],
-        divisionesServicios: [],
-        grupos: [],
-        gruposServicios: [],
-        clases: [],
-        clasesServicios: [],
-        subClases: [],
-        subClasesServicios: [],
-        subClases_captura: [],
-        seccion_p: '',
-        seccionServicios_p: '',
-        seccion_p_nombre: '',
-        seccionServicios_p_nombre: '',
-        division_p: '',
-        divisionServicios_p: '',
-        division_p_nombre: '',
-        grupo_p: '',
-        grupoServicios_p: '',
-        grupo_p_nombre: '',
-        clase_p: '',
-        claseServicios_p: '',
-        clase_p_nombre: '',
-        subClase_p: '',
-        subClaseServicios_p: '',
-        subClase_p_nombre: '',
-        fuente_p: '',
-        selected: '01',
-        mostrarDivision: false,
-        mostrarGrupo: false,
-        mostrarGrupoServicios: false,
-        mostrarClase: false,
-        mostrarClaseServicios: false,
-        mostrarSubClase: false,
-        mostrarSubClaseServicios: false,
-        mostrarSubClaseProducto: false,
-        gastos: [],
-        clasificadores: [],
-        resultsCuin: [],
-        verResultsCuin: [],
-        verResultsBienes: [],
-        verResultsServicios: [],
-        verResultsCuinEliminar: [],
-        cuentasSubClaseAgr: [],
-        cuentasSubClaseServiciosAgr: [],
-        cuentasSelectSubClase: [],
-        cuentasSelectSubClaseServicios: [],
-        cuentasSelectFuentes: [],
-        valorIngresoCuenta: [],
-        valorGastoCSF: [],
-        valorGastoSSF: [],
-        cuin_p: '',
-        mostrar_resultados_gastos: false,
-        search: {keyword: ''},
-        searchCuin : {keywordCuin: ''},
-        showModal: false,
-        show_table_search: false,
-        showModal_bienes_transportables: false,
-        showModal_servicios: false,
-        showModal_fuentes: false,
-        showModal_Solo_Presupuesto: false,
-        valorBienesTranspotables: 0,
-        valorServicios: 0,
-        valorTotal: 0,
-        valorTotalServicios: 0,
-        valorSolo: 0,
-        vigencia: 0,
-        searchBienes: {keyword: ''},
-        searchDivision: {keywordDivision: ''},
-        searchDivisionServicios: {keywordDivisionServicios: ''},
-        searchGrupo: {keywordGrupo: ''},
-        searchGrupoServicios: {keywordGrupoServicios: ''},
-        searchClase: {keywordClase: ''},
-        searchClaseServicios: {keywordClaseServicios: ''},
-        searchSubClase: {keywordSubClase: ''},
-        searchSubClaseServicios: {keywordSubClaseServicios: ''},
-        searchGeneral: {keywordGeneral: ''},
-        searchFuente: {keywordFuente: ''},
-        mostrarSeccion: true,
-        mostrarSeccionServicios: true,
-        mostrarDivisionServicios: false,
-        cuentaActual: '',
+		showMensaje: false,
+		colortitulosmensaje:'',
+		titulomensaje:'',
+		contenidomensaje:'',
+		secciones: [], 
+		seccionesServicios: [], 
+		unidadesejecutoras: [],
+		selectMedioPago: 'CSF',
+		optionsMediosPagos: [
+			{ text: 'Con situacion de fondos', value: 'CSF' },
+			{ text: 'Sin situacion de fodos', value: 'SSF' }
+		],
+		fuentes: [], 
+		divisiones: [],
+		divisionesServicios: [],
+		grupos: [],
+		gruposServicios: [],
+		clases: [],
+		clasesServicios: [],
+		subClases: [],
+		subClasesServicios: [],
+		subClases_captura: [],
+		seccion_p: '',
+		seccionServicios_p: '',
+		seccion_p_nombre: '',
+		seccionServicios_p_nombre: '',
+		division_p: '',
+		divisionServicios_p: '',
+		division_p_nombre: '',
+		grupo_p: '',
+		grupoServicios_p: '',
+		grupo_p_nombre: '',
+		clase_p: '',
+		claseServicios_p: '',
+		clase_p_nombre: '',
+		subClase_p: '',
+		subClaseServicios_p: '',
+		subClase_p_nombre: '',
+		fuente_p: '',
+		selected: '01',
+		mostrarDivision: false,
+		mostrarGrupo: false,
+		mostrarGrupoServicios: false,
+		mostrarClase: false,
+		mostrarClaseServicios: false,
+		mostrarSubClase: false,
+		mostrarSubClaseServicios: false,
+		mostrarSubClaseProducto: false,
+		gastos: [],
+		clasificadores: [],
+		resultsCuin: [],
+		verResultsCuin: [],
+		verResultsBienes: [],
+		verResultsServicios: [],
+		verResultsCuinEliminar: [],
+		cuentasSubClaseAgr: [],
+		cuentasSubClaseServiciosAgr: [],
+		cuentasSelectSubClase: [],
+		cuentasSelectSubClaseServicios: [],
+		cuentasSelectFuentes: [],
+		valorIngresoCuenta: [],
+		valorGastoCSF: [],
+		valorGastoSSF: [],
+		cuin_p: '',
+		mostrar_resultados_gastos: false,
+		search: {keyword: ''},
+		searchCuin : {keywordCuin: ''},
+		showModal: false,
+		show_table_search: false,
+		showModal_bienes_transportables: false,
+		showModal_servicios: false,
+		showModal_fuentes: false,
+		showModal_Solo_Presupuesto: false,
+		valorBienesTranspotables: 0,
+		valorServicios: 0,
+		valorTotal: 0,
+		valorTotalServicios: 0,
+		valorSolo: 0,
+		vigencia: 0,
+		searchBienes: {keyword: ''},
+		searchDivision: {keywordDivision: ''},
+		searchDivisionServicios: {keywordDivisionServicios: ''},
+		searchGrupo: {keywordGrupo: ''},
+		searchGrupoServicios: {keywordGrupoServicios: ''},
+		searchClase: {keywordClase: ''},
+		searchClaseServicios: {keywordClaseServicios: ''},
+		searchSubClase: {keywordSubClase: ''},
+		searchSubClaseServicios: {keywordSubClaseServicios: ''},
+		searchGeneral: {keywordGeneral: ''},
+		searchFuente: {keywordFuente: ''},
+		mostrarSeccion: true,
+		mostrarSeccionServicios: true,
+		mostrarDivisionServicios: false,
+		cuentaActual: '',
 		years:[],
 		searchGeneral2: {keywordGeneral: ''},
     },
@@ -1274,93 +1278,108 @@ var app = new Vue({
             
         },
 
-        buscarGeneral: function() {
-
-            var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral))
-
-            if(parsedobj.keywordGeneral == '')
-            {
-                app.mostrarSeccion = true;
-                app.show_table_search = false;
-                this.fetchMembers();
-            }
-            else
-            {
-                app.grupos = [];
-                app.clases = [];
-                app.subClases = [];
-                app.result_search = [];
-                app.mostrarGrupo = false;
-                app.mostrarClase = false;
-                app.mostrarSubClase = false;   
-                app.mostrarSeccion = false;   
-
-                var keywordGeneral = app.toFormData(app.searchGeneral);
-                axios.post('vue/ccp-bienestransportables.php?action=searchGeneral', keywordGeneral)
-                    .then(function(response){
-                        
-                        app.result_search = response.data.subClasesGeneral;
-                        //console.log(response.data.subClasesGeneral);
-                        if(response.data.subClasesGeneral == ''){
-                            app.noMember = true;
-                            app.show_table_search = true;
-                        }
-                        else{
-                            app.noMember = false;
-                            app.show_levels(app.result_search[0]);
-                            app.show_table_search = true;
-                        }
-                        
-                    });
-                // Enviar el scroll al final cuando ya esta definido
-                /*setTimeout(() => {
-                    document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
-                }, 50);*/
-
-                setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
-
-                app.search.keywordGeneral = '';
-            }
-        },
-		buscarGeneral2: function() 
+        buscarGeneral: function() 
 		{
-			var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral2))
-			if(parsedobj.keywordGeneral == '')
+			if(this.cuentaActual.slice(-1)==app.searchGeneral.keywordGeneral.substr(0,1))
 			{
-				app.mostrarSeccion = true;
-				app.show_table_search = false;
-				this.fetchMembers();
+				var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral))
+				if(parsedobj.keywordGeneral == '')
+				{
+					app.mostrarSeccion = true;
+					app.show_table_search = false;
+					this.fetchMembers();
+				}
+				else
+				{
+					app.grupos = [];
+					app.clases = [];
+					app.subClases = [];
+					app.result_search = [];
+					app.mostrarGrupo = false;
+					app.mostrarClase = false;
+					app.mostrarSubClase = false;
+					app.mostrarSeccion = false;
+					var keywordGeneral = app.toFormData(app.searchGeneral);
+					axios.post('vue/ccp-bienestransportables.php?action=searchGeneral', keywordGeneral)
+						.then(function(response){
+							app.result_search = response.data.subClasesGeneral;
+							//console.log(response.data.subClasesGeneral);
+							if(response.data.subClasesGeneral == ''){
+								app.noMember = true;
+								app.show_table_search = true;
+							}
+							else{
+								app.noMember = false;
+								app.show_levels(app.result_search[0]);
+								app.show_table_search = true;
+							}
+						});
+					// Enviar el scroll al final cuando ya esta definido
+					/*setTimeout(() => {
+						document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
+					}, 50);*/
+					setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
+					app.search.keywordGeneral = '';
+				}
 			}
 			else
 			{
-				app.grupos = [];
-				app.clases = [];
-				app.subClases = [];
-				app.result_search = [];
-				app.mostrarGrupo = false;
-				app.mostrarClase = false;
-				app.mostrarSubClase = false;
-				app.mostrarSeccion = false;
-				this.cuentasSelectSubClaseServicios = [];
-				var keywordGeneral = app.toFormData(app.searchGeneral2);
-				axios.post('vue/ccp-servicios.php?action=searchGeneral', keywordGeneral)
-					.then(function(response)
-					{
-						app.result_search = response.data.subClasesGeneral;
-						if(response.data.subClasesGeneral == '')
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Error en el c\xf3digo, no se puede cambiar el sector';
+			}
+		},
+		buscarGeneral2: function()
+		{
+			if(this.cuentaActual.slice(-1)==app.searchGeneral2.keywordGeneral.substr(0,1))
+			{
+				console.log('sii');
+				var parsedobj = JSON.parse(JSON.stringify(app.searchGeneral2))
+				if(parsedobj.keywordGeneral == '')
+				{
+					app.mostrarSeccion = true;
+					app.show_table_search = false;
+					this.fetchMembers();
+				}
+				else
+				{
+					app.grupos = [];
+					app.clases = [];
+					app.subClases = [];
+					app.result_search = [];
+					app.mostrarGrupo = false;
+					app.mostrarClase = false;
+					app.mostrarSubClase = false;
+					app.mostrarSeccion = false;
+					this.cuentasSelectSubClaseServicios = [];
+					var keywordGeneral = app.toFormData(app.searchGeneral2);
+					axios.post('vue/ccp-servicios.php?action=searchGeneral', keywordGeneral)
+						.then(function(response)
 						{
-							app.noMember = true;
-							app.show_table_search = true;
-						}
-						else
-						{
-							app.noMember = false;
-							app.show_levels2(app.result_search[0]);
-							app.show_table_search = true;
-						}
-					});
-				setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
-				app.search.keywordGeneral = '';
+							app.result_search = response.data.subClasesGeneral;
+							if(response.data.subClasesGeneral == '')
+							{
+								app.noMember = true;
+								app.show_table_search = true;
+							}
+							else
+							{
+								app.noMember = false;
+								app.show_levels2(app.result_search[0]);
+								app.show_table_search = true;
+							}
+						});
+					setTimeout(function(){ document.getElementById("end_page").scrollIntoView({block: "end", behavior: "smooth"}); }, 1);
+					app.search.keywordGeneral = '';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Error en el c\xf3digo, no se puede cambiar el sector';
 			}
 		},
 		show_levels2: function(codigo)
@@ -1406,6 +1425,10 @@ var app = new Vue({
 			this.seleccionarServicios(this.cuentasSelectSubClaseServicios);
 			//aqui termina
 			this.searchGeneral = {keywordGeneral: ''};
+		},
+		toggleMensaje: function()
+		{
+			this.showMensaje = !this.showMensaje;
 		},
 	},
 });
