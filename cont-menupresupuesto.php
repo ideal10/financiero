@@ -57,9 +57,9 @@
 								<td>
 									<li onClick="location.href='cont-cuentasgasto.php'" style="cursor:pointer;">Presupuesto</li>
 									<li onClick="location.href='cont-cuentasectores.php'" style="cursor:pointer;">Sectores - cuentas</li>
-									<li onClick="location.href='cont-buscagastosfuncionamiento.php'" style="cursor:pointer;">Gastos de funcionamiento</li>
-									<li onClick="location.href='cont-buscaserviciodeuda.php'" style="cursor:pointer;">Servicio de la deuda</li>
-									<li onClick="location.href='cont-buscagastosinversion.php'" style="cursor:pointer;">Gastos de inversi&oacute;n</li>
+									<li onClick="location.href='cont-menuFuncionamiento.php'" style="cursor:pointer;">Funcionamiento</li>
+									<li onClick="location.href='cont-menuServicio.php'" style="cursor:pointer;">Servicio de la deuda p&uacute;blica</li>
+									<li onClick="location.href='cont-menuInversion.php'" style="cursor:pointer;">Inversi&oacute;n</li>
 									<li onClick="location.href='cont-buscagastosoperacioncomercial.php'" style="cursor:pointer;">Gastos de operaci&oacute;n comercial</li>
 								</td>
 							</tr>

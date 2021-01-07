@@ -98,10 +98,10 @@ if(!$_POST[oculto])
 			<ol id="lista2">
         <li onclick="location.href='hum-buscaconcecontablesnomina.php'" style="cursor:pointer;">Parametros Contables Nomina</li>
 				<li onclick="location.href='hum-buscavariablesretenciones.php'" style="cursor:pointer;">Concepto contable retencion - tercero</li>
-        <li onclick="location.href='hum-buscafuncionamiento.php'" style="cursor:pointer;">Funcionamiento</li>
-				<li onclick="location.href='hum-buscafuncionamientotemporal.php'" style="cursor:pointer;">Funcionamiento Temporal</li>
-				<li onclick="location.href='hum-buscainversion.php'" style="cursor:pointer;">Inversi&oacute;n</li>
-        <li onclick="location.href='hum-buscainversiontemporal.php'" style="cursor:pointer;">Inversi&oacute;n Temporal</li>
+        <li onclick="location.href='hum-buscafuncionamiento.php'" style="cursor:pointer;">Funcionamiento permanente</li>
+				<li onclick="location.href='hum-buscafuncionamientotemporal.php'" style="cursor:pointer;">Funcionamiento temporal</li>
+				<li onclick="location.href='hum-buscainversion.php'" style="cursor:pointer;">Inversi&oacute;n permanente</li>
+        <li onclick="location.href='hum-buscainversiontemporal.php'" style="cursor:pointer;">Inversi&oacute;n temporal</li>
 			</ol>
 		</td>
 	 </tr>
