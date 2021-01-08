@@ -1,11 +1,11 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
- 	$linkbd=conectar_bd();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+ 	$linkbd = conectar_bd();
+ 	$linkV7 = conectar_v7();
+	cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
@@ -145,6 +145,11 @@
 					ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
 					$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 					$_POST[fecha]=$fechaf;	
+
+					$sqlrS = "SELECT factura_electronica FROM tesorecaudo_factura_elec WHERE id_tesorecaudo = '".$_POST['ncomp']."'";
+					$respS = mysqli_query($linkV7, $sqlrS);
+					$rowS = mysqli_fetch_row($respS);
+					$_POST['facturaElectronica'] = $rowS[0];
 				}
 				$sqlr="select *from tesorecaudos where tesorecaudos.id_recaudo=$_POST[idcomp] ";
   	  			$_POST[encontro]="";
@@ -192,11 +197,11 @@
         			<td class="cerrar" style="width:7%"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
       			</tr>
       			<tr>
-        			<td class="saludo1" style="width:3.5cm;">N&uacute;mero Liquidaci&oacute;n:</td>
-        			<td style="width:15%;">
+        			<td class="saludo1" style="width:10%;">N&uacute;mero Liquidaci&oacute;n:</td>
+        			<td style="width:10%;">
                     	<a href="#" onClick="atrasc()"><img src="imagenes/back.png" title="Anterior" style="cursor:pointer;"></a>
                         <input type="hidden" id="numerocomp" name="numerocomp" value="<?php echo $_POST[numerocomp]?>"/>
-                        <input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp]?>" onBlur="validar2()" readonly/> 
+                        <input type="text" id="idcomp" name="idcomp" value="<?php echo $_POST[idcomp]?>" onBlur="validar2()" style="width:70%;" readonly/> 
                         <input type="hidden" id="ncomp" name="ncomp" value="<?php echo $_POST[ncomp]?>"/>
                         <input type="hidden" name="compcont"  value="<?php echo $_POST[compcont]?>"/>
                         <a href="#" onClick="adelante()"><img src="imagenes/next.png" title="Siguiente" style="cursor:pointer;"></a> 
@@ -204,14 +209,16 @@
                         <input type="hidden" value="s" name="siguiente"/>
                         <input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo"/>
                  	</td>
-	 				<td class="saludo1" style="width:2.5cm;">Fecha:</td>
-        			<td style="width:20%;"><input type="date"  name="fecha" value="<?php echo $_POST[fecha];?>" readonly/></td>
-         			<td class="saludo1" style="width:1.5cm;">Vigencia:</td>
-		  			<td style="width:20%;">
-					<input type="text" id="vigencia" name="vigencia" value="<?php echo $_POST[vigencia];?>" style="width:33%;" readonly/>
+	 				<td class="saludo1" style="width:8%;">Fecha:</td>
+        			<td style="width:10%;">
+						<input type="date"  name="fecha" value="<?php echo $_POST[fecha];?>" readonly/>
+					</td>
+         			<td class="saludo1" style="width:12%;">Factura electronica:</td>
+		  			<td style="width:50%;">
+					  	<input type="text" id="facturaElectronica" name="facturaElectronica" value="<?php echo $_POST['facturaElectronica']; ?>">
+						<input type="hidden" id="vigencia" name="vigencia" value="<?php echo $_POST[vigencia];?>" style="width:33%;" readonly/>
 					<?php echo "<input name='estadoc' type='text' id='estadoc' value='$valuees' style='$stylest' readonly/>"?>
 					</td>
-                    <td rowspan="4" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>
         		</tr>
       			<tr>
         			<td class="saludo1">Concepto Liquidaci&oacute;n:</td>
