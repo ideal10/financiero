@@ -513,7 +513,7 @@
 						$tasa=$cuentas[$key]['tasa'];
 						$entidad=$cuentas[$key]['entidad'];
 						$style='';
-						if(round($saldo,1)<0 || round($rp,1)>round($cdp,1) || round($egreso,1)>round($cxp,1) || round($cxp,1)>round($rp,1))
+						if(round($saldo,0)<0 || round($rp,1)>round($cdp,0) || round($egreso,0)>round($cxp,0) || round($cxp,0)>round($rp,0))
 						{$style='background: yellow';}
 						if($entidad=='externa'){$style='background: #BBDEFB';}
 						if(!empty($numeroCuenta))
