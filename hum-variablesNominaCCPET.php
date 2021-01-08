@@ -246,7 +246,7 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">Codigo:</td>
-					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" maxlength="2" style="width:98%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" readonly></td>
+					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" maxlength="2" style="width:98%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" ></td>
 					<td class="tamano01" style="width:4cm;">Nombre Ingreso:</td>
 					<td colspan="7"><input type="text"  name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:100%;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
 				</tr>
