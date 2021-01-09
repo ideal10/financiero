@@ -1,10 +1,19 @@
 <?php
-    require('fpdf.php');
-    require_once('barras/tcpdf_include.php');
-    require('comun.inc');
+    require 'fpdf.php';
+    require_once 'barras/tcpdf_include.php';
+    require 'comun.inc';
     date_default_timezone_set("America/Bogota");
     //**********pdf*******
-    $link=conectar_bd();
+    $link = conectar_bd();
+    $linkV7 = conectar_v7();
+
+    $sqlD = "DELETE FROM tesorecaudo_factura_elec WHERE id_tesorecaudo = '".$_POST['idcomp']."'";
+    mysqli_query($linkV7, $sqlD);
+
+    $sqlI = "INSERT INTO tesorecaudo_factura_elec (id_tesorecaudo, factura_electronica) VALUE ('".$_POST['idcomp']."', '".$_POST['facturaElectronica']."')";
+    mysqli_query($linkV7, $sqlI);
+
+
     $sqlr="Select * from configbasica";
     $resp = mysql_query($sqlr,$link);
     while ($row =mysql_fetch_row($resp))
@@ -73,7 +82,7 @@
             $this->SetFont('times','B',14);
             $this->SetY(24);
             $this->Cell(138);
-            $this->Cell(55,10,'MC 27',1,0,'C',0);
+            $this->Cell(55,10,$_POST['facturaElectronica'],1,0,'C',0);
 
             //*****************************************************************************************************************************************
             //*************************************************************************************************************************************
