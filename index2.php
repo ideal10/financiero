@@ -7,6 +7,7 @@
 	session_destroy();
 	date_default_timezone_set("America/Bogota");
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	error_reporting(E_ALL);
 	ini_set('display_errors', '1');
 ?>
@@ -26,14 +27,15 @@
 				background-size:cover !important;
 				margin: 0 !important;*/
 			}
-			#myVideo {
-			  position: fixed;
-			  right: 0;
-			  bottom: 0;
-			  min-width: 100%;
-			  min-height: 100%;
-			z-index:-100;
-}
+			#myVideo
+			{
+				position: fixed;
+				right: 0;
+				bottom: 0;
+				min-width: 100%;
+				min-height: 100%;
+				z-index:-100;
+			}
 			.marquee1
 			{
 				font-size:12;

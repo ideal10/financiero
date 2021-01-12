@@ -135,7 +135,7 @@
 					<td class="cerrar" style="width:7%;"><a href="hum-principal.php">&nbsp;Cerrar</a></td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:7%;">Codigo:</td>
+					<td class="saludo1" style="width:7%;">C&oacute;digo:</td>
 					<td style="width:6%;"><input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo']?>" maxlength="2"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:98%;"></td>
 					<td class="saludo1" style="width:7%;">Nombre:</td>
 					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:99%;"></td>
