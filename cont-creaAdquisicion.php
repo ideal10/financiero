@@ -326,14 +326,23 @@
                 <div class="row" style="margin: 1px 10px 0px">
                     <div class="col-12">
                         <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
-                            <div class="col-md-2" style="padding: 10px">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" v-model="correlacion" value="princiapal">
+                            <div class="col-md-3" style="padding: 10px">
+                            
+                                
+                                <div class="form-check form-check-inline" style = "margin-left:5px; margin-bottom: 0;">
+
+                                    <label for="" style="font-weight: bold; margin-bottom: 0;" >Correlacion: </label>
+
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" style = "margin-left:20px;" v-model="correlacion" value="princiapal">
+
                                     <label class="form-check-label" for="inlineRadio1">Principal</label>
+
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" style = "margin-left:20px;" v-model="correlacion" value="asociado">
+                                    <label class="form-check-label" for="inlineRadio2">Asociado</label>
+
                                 </div>
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" v-model="correlacion" value="asociado">
-                                    <label class="form-check-label" for="inlineRadio2">Asociado</label>
+                                    
                                 </div>
                             </div>
 
@@ -376,7 +385,7 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Cuenta:</label>
 							</div>
                             <div class="col-md-1" style="padding: 4px">
-                                <input type="text" id="cuenta" name="cuenta" class="form-control colordobleclik" v-on:dblclick="despliegamodal2" v-model="cuenta" autocomplete="off">
+                                <input type="text" id="cuenta" name="cuenta" class="form-control colordobleclik" v-on:dblclick="despliegamodal2" v-on:blur = "buscarCta" v-model="cuenta" autocomplete="off">
 							</div>
                             <div class="col-md-7" style="padding: 4px">
                                 <input type="text" id="nombreCuenta" name="nombreCuenta" class="form-control" v-model='nombreCuenta' readonly>
@@ -403,7 +412,7 @@
 							</div>
                             <div class="col-md-2" style="padding: 4px">
                                 <select v-model="cc" class="form-control select">
-                                    <option v-for="centroCosto in centroCostos" value = "centroCosto[0]">
+                                    <option v-for="centroCosto in centroCostos" v-bind:value = "centroCosto[0]">
                                         {{ centroCosto[0] }} - {{ centroCosto[1] }}
                                     </option>
                                 </select>
@@ -415,7 +424,7 @@
                     </div>
                 </div>
 
-                <div class="row" style="margin: 10px -5px 0px">
+                <div class="row" style="margin: 10px -5px 0px; height:200px; width:99.6%; overflow-x:hidden;" >
 					<div class="col-12">
                         <table>
                             <thead>
@@ -439,8 +448,9 @@
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[2] }}</td>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[3] }}</td>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
-                                        <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[5] }}</td>
-
+                                        <td>
+                                            <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
+                                        </td>
                                         <?php
                                         $aux=$co;
                                         $co=$co2;

@@ -58,25 +58,68 @@ var app = new Vue({
             });
         },
 
-        searchMonitorCuenta: function(){
+        buscarCta: function(){
 
+            if(this.cuenta != '' && this.showModal_cuentas == false){
+
+                if(this.cuenta.length == 9){
+
+                    axios.post('vue/cont-creaAdquisicion.php?action=buscaCta&cuenta=' + this.cuenta)
+                    .then((response) => {
+
+                        this.nombreCuenta = response.data.nombreCuenta;
+                        this.debcred = response.data.naturalezaCuenta;
+
+                        if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
+                            alert('Esta cuenta no esta creada en el catalogo.');
+                            document.getElementById("cuenta").focus();
+                        }
+
+                    });
+
+                }else{
+
+                    alert('Cuenta incorrecta.');
+                    document.getElementById("cuenta").focus();
+                }
+
+            }else{
+                this.nombreCuenta = '';
+            }
+        },
+
+        searchMonitorCuenta: function(){
+            var keywordCuenta = app.toFormData(app.searchCuenta);
+            axios.post('vue/cont-creaAdquisicion.php?action=filtrarCuentas', keywordCuenta)
+            .then((response) => {
+                app.cuentasContables = response.data.cuentas;
+                
+            });
+        },
+
+        toFormData: function(obj){
+            var form_data = new FormData();
+            for(var key in obj){
+                form_data.append(key, obj[key]);
+            }
+            return form_data;
         },
 
         agregarDetalle: function(){
 
             var fec = document.getElementById('fecha').value;
-            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.cc != ''){
-                this.detalles.push(fec);
-                this.detalles.push(this.cuenta);
-                this.detalles.push(this.nombreCuenta);
-                this.detalles.push(this.debcred);
-                this.detalles.push(this.cc);
+            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.cc != '' && this.nombreCuenta != ''){
+                var detallesAgr = [];
+                detallesAgr.push(fec);
+                detallesAgr.push(this.cuenta);
+                detallesAgr.push(this.nombreCuenta);
+                detallesAgr.push(this.cc);
+                detallesAgr.push(this.debcred);
 
-                
+                this.detalles.push(detallesAgr);
             }else{
                 alert('Falta informacion para agregar');
             }
-            console.log(this.detalles);
         },
 
         seleccionarCuenta: function(cuentaSelec){
@@ -91,96 +134,43 @@ var app = new Vue({
             
         },
 
-    },
+        eliminarDetalle: function(detalleEliminar){
+            this.removeItemFromArr(detalleEliminar);
+        },
 
-    validatipo: function(e)
-    {
-        this.id=e.this.id;
-        this.valor = document.form2.finaliza10.checked;
-        if(this.id=='finaliza9')
-        {
-            document.form2.finaliza10.checked=false;
-            ocultar();
-        }
-        else if(this.id=='finaliza10')
-        {
-            document.form2.finaliza9.checked=false;
-            mostrar();
-        }
-        if(this.valor == false)
-        {
-            ocultar();
-        }
-    },
-
-    ocultar: function()
-    {
-        document.getElementById('obj1').style.display = 'none';
-    },
-
-    mostrar: function(){
-        document.getElementById('obj1').style.display = 'block';
-    },
-
-    guardar: function()
-    {   
-	    if (document.form2.numero.value!='' && document.form2.nombre.value!='')
-  		    {
-                if (confirm("Esta Seguro de Guardar"))
-                {
-                    document.form2.oculto.value=2;document.form2.submit();
-                }
+        removeItemFromArr: function(item){
+            var i = this.detalles.indexOf( item );
+            if ( i !== -1 ) {
+                this.detalles.splice( i, 1 );
             }
-        else
-        {
-            alert('Faltan datos para completar el registro');document.form2.numero.focus();document.form2.numero.select();
-        }
-    },
+        },
 
-    agregardetalle: function()
-    {
-        if(document.getElementById('fecha1').value!='')
-        {
-            if(document.form2.cuenta.value!=""  && document.form2.cc.value!="" )
-            {
-                document.form2.agregadet.value=1;document.form2.submit();
+        guardar: function(){
+            if(this.nombre != '' && this.detalles.length > 0){
+
+                var formData = new FormData();
+
+                formData.append("detallesAgr[]", this.detalles);
+                formData.append("nombre", this.nombre);
+                formData.append("tipo", this.tipogf);
+                formData.append("codigo", this.numero);
+
+                formData.append("correlacion", this.correlacion);
+                formData.append("conceptoContableHermano", this.conceptoContableHermano);
+
+                axios.post('vue/cont-creaAdquisicion.php?action=guardar',
+                    formData
+                    )
+                    .then(function(response){
+                        console.log(response.data);
+                        if(response.data.insertaBien){
+                            location.href = "cont-creaAdquisicion.php";
+                        }
+                });
+
+            }else{
+                alert('Falta informacion para guardar.');
             }
-            else 
-            {
-                alert("Falta informacion para poder Agregar");
-            }
-        }
-        else
-        {
-            alert('Falta digitar la Fecha');
-        }
+        },
     },
-    
-    eliminar: function(variable)
-    {
-        if (confirm("Esta Seguro de Eliminar"))
-        {
-            this.variable = variable;
-            document.form2.elimina.value = this.variable;
-            vvend=document.getElementById('elimina');            
-            vvend.value = this.variable;
-            document.form2.submit();
-        }
-    },
-
-    buscacta: function(e)
-    {
-        if (document.form2.cuenta.value!="")
-        {
-            document.form2.bc.value='1'; document.form2.submit();
-        }
-    },
-
-    validar: function()
-    {
-        document.form2.submit();
-    },
-    
-    
-
 })
