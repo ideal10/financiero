@@ -48,7 +48,7 @@
 			}
 			function pdf()
 			{
-				document.form2.action="pdfcdispre.php";
+				document.form2.action="pdfccpetcdp.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
@@ -112,7 +112,7 @@
             <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("ccpet");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href=ccp-cdp.php'" class="mgbt"/><img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscacdp.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="location.href='ccp-buscacdp.php'" class="mgbt"></td>
+          		<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-cdp.php'" class="mgbt"/><img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscacdp.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="location.href='ccp-buscacdp.php'" class="mgbt"></td>
         	</tr>
 		</table>
   		<?php
@@ -124,7 +124,7 @@
 				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 				$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 				//************** modificacion del presupuesto **************
-				$sqlr="UPDATE ccpet_cdp set objeto='$_POST[objeto]',solicita='$_POST[solicita]' where vigencia='$vigusu' and consvigencia='$_POST[idcomp]' AND tipo_mov='201'";
+				$sqlr="UPDATE ccpetcdp set objeto='$_POST[objeto]',solicita='$_POST[solicita]' where vigencia='$vigusu' and consvigencia='$_POST[idcomp]' AND tipo_mov='201'";
 				if (!mysql_query($sqlr,$linkbd))
 				{
 					echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -150,7 +150,7 @@
 				$_POST[vigencia]=$vigusu;
 				$_POST[ncomp]=$_GET[is];
 				$_POST[idcomp]=$_GET[is];
-				$sqlr="SELECT consvigencia FROM  ccpet_cdp WHERE vigencia='$vigusu' AND tipo_mov='$codMovimiento' ORDER BY consvigencia DESC";
+				$sqlr="SELECT consvigencia FROM  ccpetcdp WHERE vigencia='$vigusu' AND tipo_mov='$codMovimiento' ORDER BY consvigencia DESC";
 				$res=mysql_query($sqlr,$linkbd);
 				$r=mysql_fetch_row($res);
 	 			$_POST[maximo]=$r[0];
@@ -158,7 +158,7 @@
 			$_POST[solicita]="";
 		 	$_POST[objeto]="";
 		 	$_POST[estadoc]="";
-			$sqlr="select distinct * from ccpet_cdp  where ccpet_cdp.vigencia='$vigusu' and ccpet_cdp.consvigencia=$_POST[ncomp] AND ccpet_cdp.tipo_mov='$codMovimiento' ";
+			$sqlr="select distinct * from ccpetcdp  where ccpetcdp.vigencia='$vigusu' and ccpetcdp.consvigencia=$_POST[ncomp] AND ccpetcdp.tipo_mov='$codMovimiento' ";
 			$res=mysql_query($sqlr,$linkbd); 
 			$_POST[agregadet]='';
 			$cont=0;
@@ -194,8 +194,8 @@
 		 	$_POST[dcuentas]= array(); 		 
 		 	$_POST[dncuentas]= array(); 		 
 		 	$_POST[dgastos]= array(); 
-		 	$_POST[dcfuentes]= array(); 
-			$_POST[dfuentes]= array(); 
+		 	$_POST[dServProduct]= array(); 
+			$_POST[dnServProduct]= array(); 
 			$sqlr="select distinct *from  ccpetcdp_detalle where  ccpetcdp_detalle.consvigencia=$_POST[ncomp] and ccpetcdp_detalle.vigencia='".$vigusu."' AND ccpetcdp_detalle.tipo_mov='$codMovimiento' ORDER BY CUENTA ";
 			$res=mysql_query($sqlr,$linkbd); 
 			$_POST[agregadet]='';
@@ -203,12 +203,15 @@
 			while ($row=mysql_fetch_row($res)) 
 		 	{				
 				$_POST[dcuentas][$cont]=$row[3];
-				$_POST[dncuentas][$cont]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",existecuentain($row[3]));
+				$_POST[dncuentas][$cont]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",buscacuentaccpetgastos($row[3]));
 				$_POST[dgastos][$cont]=$row[5];
-				$nfuente=buscafuenteppto($row[3],$_POST[vigencia]);
-	  	 		$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
-		 		$_POST[dcfuentes][]=$cdfuente;
-	  	 		$_POST[dfuentes][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
+				$nfuente=buscaservicioccpetgastos($row[4]);
+				if($nfuente == ''){
+					$nfuente=buscaproductoccpetgastos($row[4]);
+				}
+	  	 		//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
+		 		$_POST[dServProduct][]=$row[4];
+	  	 		$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
 		 		$cont=$cont+1;
 		 	}
 		?>
@@ -242,7 +245,7 @@
 							{
 						 		if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
 						 	}
-                 			$sql="SELECT tipo_mov FROM ccpet_cdp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
+                 			$sql="SELECT tipo_mov FROM ccpetcdp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
 							$resultMov=mysql_query($sql,$linkbd);
 							$movimientos=Array();
 							$movimientos["201"]["nombre"]="201-Documento de Creacion";
@@ -307,20 +310,20 @@
                         $iter2='saludo2';
                         for ($x=0;$x<count($_POST[dcuentas]);$x++)
                         {
-                            $nfuente=buscafuenteppto($_POST[dcuentas][$x],$vigusu);
-                            $cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
-                            $_POST[dcfuentes][]=$cdfuente;
-                            $_POST[dfuentes][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
+                            //$nfuente=buscafuenteppto($_POST[dcuentas][$x],$vigusu);
+                            //$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
+                            //$_POST[dcfuentes][]=$cdfuente;
+                            //$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
                             echo "
                             <input type='hidden' name='dcuentas[]' value='".$_POST[dcuentas][$x]."'/>
                             <input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
-                            <input type='hidden' name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."'/>
-                            <input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+                            <input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
+                            <input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
                             <input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
                             <tr class=$iter1>
                                 <td style='width:10%;'>".$_POST[dcuentas][$x]."</td>
                                 <td style='width:32%;'>".$_POST[dncuentas][$x]."</td>
-                                <td style='width:45%;'>".$_POST[dfuentes][$x]."</td>
+                                <td style='width:45%;'>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
                                 <td style='width:13%;text-align:right;'>".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             </tr>";
                             $gas=$_POST[dgastos][$x];

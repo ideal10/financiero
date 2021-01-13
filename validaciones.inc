@@ -310,6 +310,76 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
+function generaSaldoCcpet($cuenta, $vigencia, $servicio = '', $producto = '')
+{
+	$linkbd=conectar_v7();
+
+	$result = 0;
+	$condProdcuto = '';
+	if($producto != '')
+	{
+		$condProdcuto = "AND subclase = '$producto' ";
+	}
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' $condProdcuto";
+	$res = mysqli_query($linkbd, $sqlr);
+	while($row = mysqli_fetch_row($res))
+	{
+		$result = $row[0];
+	}
+
+	if($servicio != '')
+	{
+		$condServicio = "AND subclase = '$servicio' ";
+	}
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' $condServicio";
+	$res = mysqli_query($linkbd, $sqlr);
+	while($row = mysqli_fetch_row($res))
+	{
+		$result += $row[0];
+	}
+
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
+	$res = mysqli_query($linkbd, $sqlr);
+	while($row = mysqli_fetch_row($res))
+	{
+		$result += $row[0];
+	}
+
+	$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta'";
+	$res = mysqli_query($linkbd, $sqlr);
+	while($row = mysqli_fetch_row($res))
+	{
+		$result += $row[0];
+	}
+
+	$fechaf = $vigencia."-01-01";
+	$fechaf2 = $vigencia."-12-31";
+
+	/*$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia  AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+	$valCDP=0.0;
+
+	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
+
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysqli_fetch_array($result)){$valCDP=$row[0];}
+	}
+	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia OR D.vigencia=$vigencia AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+	$valCDPRevers=0.0;
+	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
+	if(mysqli_num_rows($result)!=0)
+	{
+		while($row=mysqli_fetch_array($result)){$valCDPRevers=$row[0];}
+	}*/
+
+	$total = 0;
+
+	$total = $result - $valCDP + $valCDPRevers;
+
+	return $total;
+
+}
+
 //***consulta saldo
 function consultasaldo($cuenta,$vigenciai,$vigenciaf)
 {

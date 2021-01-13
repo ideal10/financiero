@@ -153,7 +153,7 @@
                     $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
                     if($_POST[oculto]=='4')
                     {
-                        $sqlr="SELECT * FROM ccpet_rp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
+                        $sqlr="SELECT * FROM ccpetcdp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
                         $resp = mysql_query($sqlr,$linkbd);
                         $row =mysql_fetch_row($resp);
                         {		
@@ -171,18 +171,8 @@
                             mysql_query($sqlr,$linkbd);
                             $sqlr="DELETE FROM ccpet_rp WHERE idcdp='$_POST[iddesh]' AND vigencia='$vigusu'";
                             mysql_query($sqlr,$linkbd);
-                            $sqlr="DELETE FROM ccpet_comprobante_cab WHERE numerotipo='$idrp' AND tipo_comp='7' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
-                            $sqlr="DELETE FROM ccpet_comprobante_det WHERE numerotipo='$idrp' AND tipo_comp='7' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);	
-                            $sqlr="DELETE FROM ccpet_comprobante_cab WHERE numerotipo='$_POST[iddesh]' AND tipo_comp='6' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
-                            $sqlr="DELETE FROM ccpet_comprobante_det WHERE numerotipo='$_POST[iddesh]' AND tipo_comp='6' AND vigencia='$vigusu'";
-                            mysql_query($sqlr,$linkbd);
                         }	
                         $sqlr="DELETE FROM ccpetcdp_detalle WHERE consvigencia='$_POST[iddesh]' AND vigencia='$vigusu'";
-                        mysql_query($sqlr,$linkbd);
-                        $sqlr="DELETE FROM ccpetrp_detalle WHERE consvigencia='$idrp' AND vigencia='$vigusu'";
                         mysql_query($sqlr,$linkbd);
                         $sqlr="DELETE FROM humnom_rp WHERE consvigencia='$idrp' AND vigencia='$vigusu'";
                         mysql_query($sqlr,$linkbd);
@@ -213,7 +203,7 @@
                     <label for="tab-1">CDP General</label>
                     <div class="content" style="overflow-x:hidden;">        
 						<?php
-                            $sqlr="SELECT TB1.* FROM ccpet_cdp TB1 WHERE TB1.estado<>'R' AND TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
+                            $sqlr="SELECT TB1.* FROM ccpetcdp TB1 WHERE TB1.estado<>'R' AND TB1.tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia DESC";
                             $resp = mysql_query($sqlr,$linkbd);
                             $ntr = mysql_num_rows($resp);
                            
