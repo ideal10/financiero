@@ -831,12 +831,15 @@ session_start();
                                     }
                                 }
                             }
+                            $sqlr = "DELETE FROM pptoingtranpptosgr WHERE idrecibo = '$consec' AND vigencia='$_POST[vigencia]'";
+                            mysql_query($sqlr,$linkbd);
                             for($x=0;$x<count($_POST[dndescuentos]);$x++)
                             {
                                 $dd=$_POST[ddescuentos][$x];
                                 $sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."'";
                                 $resdes=mysql_query($sqlr,$linkbd);
                                 $valordes=0;
+                                
                                 while($rowdes=mysql_fetch_row($resdes))
                                 {
                                     if($rowdes[10]!='D' && $rowdes[10]!='N')
@@ -875,13 +878,12 @@ session_start();
                                             mysql_query($sqlr,$linkbd);
                                             
                                         }
-                                        $sqlr = "DELETE FROM pptoingtranpptosgr WHERE idrecibo = '$consec' AND vigencia='$_POST[vigencia]'";
-                                        mysql_query($sqlr,$linkbd);
+                                        
 
                                         $sqlr3="SELECT *FROM tesoretenciones_det_presu WHERE codigo='".$rowdes[1]."' ORDER BY vigencia DESC";//echo $sqlr3;
                                         $res3=mysql_query($sqlr3,$linkbd);
                                         $row3=mysql_fetch_assoc($res3);
-                                        
+
                                         $sqlr="insert into pptoingtranpptosgr (cuenta,idrecibo,valor,vigencia) values('".$row3['cuentapres']."',$consec,'".$_POST[ddesvalores][$x]."','".$_POST[vigencia]."')";
                                         mysql_query($sqlr,$linkbd);
                                     }
