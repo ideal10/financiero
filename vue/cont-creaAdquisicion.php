@@ -135,7 +135,7 @@
         $sqlr = 'INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES ("'.$_POST['codigo'].'", "'.$_POST['nombre'].'", \'3\', "'.$_POST['tipo'].'", \'\')';
 
         if(mysqli_query($linkbd, $sqlr)){
-
+            
             for($x = 0; $x < count($_POST['detallesAgr']); $x++){
 
                 $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);

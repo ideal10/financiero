@@ -39,13 +39,13 @@
 			<table class="inicio">
       			<tr>
         			<td class="titulos" colspan="2">.: Gesti&oacute; Funcionamiento </td>
-        			<td class="cerrar" style="width:7%;" ><a href="presu-principal.php">&nbsp;Cerrar</a></td>
+        			<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
       			
 				<tr>
                     <td>
                         <ol id="lista2">
-                            <li onClick="''" style="cursor:pointer;">Adquisici&oacute;n de bienes y servicios</li>
+                            <li onClick="location.href='cont-buscaAdquisicion.php'" style="cursor:pointer;">Adquisici&oacute;n de bienes y servicios</li>
                             <li onClick="''" style="cursor:pointer;">Transferencias corrientes</li>
                             <li onClick="''" style="cursor:pointer;">Transferencias de capital</li>
                             <li onClick="''" style="cursor:pointer;">Gastos de comercializaci&oacute;n y producci&oacute;n</li>

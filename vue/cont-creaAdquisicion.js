@@ -114,9 +114,11 @@ var app = new Vue({
                 detallesAgr.push(this.cuenta);
                 detallesAgr.push(this.nombreCuenta);
                 detallesAgr.push(this.cc);
+                //console.log(this.cc);
                 detallesAgr.push(this.debcred);
-
+                console.log(this.detallesAgr);
                 this.detalles.push(detallesAgr);
+                //console.log(this.detalles);
             }else{
                 alert('Falta informacion para agregar');
             }
@@ -149,8 +151,10 @@ var app = new Vue({
             if(this.nombre != '' && this.detalles.length > 0){
 
                 var formData = new FormData();
-
-                formData.append("detallesAgr[]", this.detalles);
+                for(var x = 0; x < this.detalles.length; x++){
+                    formData.append("detallesAgr[]", this.detalles[x]);
+                }
+                
                 formData.append("nombre", this.nombre);
                 formData.append("tipo", this.tipogf);
                 formData.append("codigo", this.numero);

@@ -279,7 +279,7 @@
                         <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
                         <tr><?php menu_desplegable("cont");?></tr>
                         <tr>
-                            <td colspan="3" class="cinta">
+                            <td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;">
                                 <a href="cont-creaAdquisicion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                                 <a href="#"  v-on:Click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
                                 <a href="cont-buscaAdquisicion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
