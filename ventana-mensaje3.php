@@ -4,6 +4,8 @@
 	require "comun.inc";
 	require"funciones.inc";
 	date_default_timezone_set("America/Bogota");
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
