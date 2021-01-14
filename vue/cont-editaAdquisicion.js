@@ -62,6 +62,7 @@ var app = new Vue({
                 app.tipoPago2 = response.data.tipoPago2;
                 app.tipoCentroCosto = response.data.centroCosto;
                 app.detallesFuncionamiento = response.data.datosFuncionamiento;
+                console.log(this.detallesFuncionamiento);
 
                 //console.log(response.data.datosFuncionamiento);
      
@@ -169,6 +170,8 @@ var app = new Vue({
                 detallesAgr.push(this.debcred);
                 //console.log(this.detallesAgr);
                 this.detalles.push(detallesAgr);
+
+                this.detallesFuncionamiento.push(detallesAgr);
                 console.log(this.detalles);
             }else{
                 alert('Falta informacion para agregar');
@@ -177,7 +180,7 @@ var app = new Vue({
 
         eliminarDetalle: function(detalleEliminar){
             this.removeItemFromArr(detalleEliminar);
-            this.detalleEliminar = detalleEliminar;
+            this.detalleEliminar.push(detalleEliminar);
              
         },
 
@@ -200,27 +203,35 @@ var app = new Vue({
             
         },
         guardar: function(){
-            if(this.nombre != '' && this.detalles.length > 0){
+            console.log(this.nombreMostrar);
+            console.log(this.detalles);
+            if(this.nombreMostrar != '' && (this.detalles.length > 0 || this.detalleEliminar.length > 0)){
     
                 var formData = new FormData();
-                for(var x = 0; x < this.detalles.length; x++){
-                    formData.append("detallesAgr[]", this.detalles[x]);
-                }
+    
+                if(this.detalles.length > 0)
+                    for(var x = 0; x < this.detalles.length; x++){
+                        formData.append("detallesAgr[]", this.detalles[x]);
+                    }
+
+                if(this.detalleEliminar.length > 0)
+                    for(var x = 0; x < this.detalleEliminar.length; x++){
+                        formData.append("detalleEliminar[]", this.detalleEliminar[x]);
+                    }
                 
                 formData.append("nombre", this.nombre);
                 formData.append("tipo", this.tipogf);
-                formData.append("codigo", this.numero);
+                formData.append("codigo", this.codigoMostrar);
     
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
-                
+                console.log(this.conceptoContableHermano);
                 axios.post('vue/cont-editaAdquisicion.php?action=guardar',
-                    formData
-                    )
+                    formData)
                     .then(function(response){
                         console.log(response.data);
                         if(response.data.insertaBien){
-                            location.href = "cont-editaAdquisicion.php";
+                            location.href = "cont-editaAdquisicion.php?is=" + app.codigoMostrar;
                         }
                 });
     

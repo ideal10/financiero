@@ -1,7 +1,7 @@
 <?php 
     require '../comun.inc';
     $linkbd = conectar_v7();
-    $linkbd -> set_charset("utf8");
+    $linkbd->set_charset("utf8");
 
     $out = array('error' => false);
 
@@ -54,13 +54,14 @@
 		array_push($fecha, $fechaExplode);
 		array_push($tipoPago1, $row['debito']);
 		array_push($tipoPago2, $row['credito']);
-		array_push($centroCosto, $row['cc']);
+        array_push($centroCosto, $row['cc']);
+        array_push($ids_det, $row['id_det']);
 
 	
 		$out['tipoPago1'] = $tipoPago1;
 		$out['tipoPago2'] = $tipoPago2;
 		$out['fecha'] = $fecha;
-		$out['centroCosto'] = $centroCosto;
+        $out['centroCosto'] = $centroCosto;
 		
 
         $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
@@ -92,39 +93,41 @@
         $out['centroCostos'] = $centroCostos;
 		
 		
-		$sqlr = ' SELECT fechainicial, cuenta, cc, debito   FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'GF\' ';
+		$sqlr = 'SELECT fechainicial, cuenta, cc, debito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'GF\' ';
 		
         $res = mysqli_query($linkbd, $sqlr);
-        
-       
 
 		$datosFuncionamiento = array();
-		$cont = 0;
-		while($row = mysqli_fetch_row($res))
+        $cont = 0;
+        
+		while($row = mysqli_fetch_assoc($res))
         {
-            $datosFuncionamiento[$cont][] = $row[0];
-			$datosFuncionamiento[$cont][]  = $row[1];
-            $datosFuncionamiento[$cont][] = $row[2];
+            $datosFuncionamiento[$cont][] = $row['fechainicial'];
+			$datosFuncionamiento[$cont][]  = $row['cuenta'];
 
-            $sql = 'SELECT nombre FROM cuentasnicsp WHERE cuenta='.$row[1].' ';
+            $sql = 'SELECT nombre FROM cuentasnicsp WHERE cuenta='.$row['cuenta'].' ';
             
             $res2 = mysqli_query($linkbd, $sql);
             
             $row2 = mysqli_fetch_assoc($res2);
 
-            
-
             $datosFuncionamiento[$cont][] = $row2['nombre'];
+
+            $datosFuncionamiento[$cont][] = $row['cc'];
             
-			$nataruleza = '';
+            $nataruleza = '';
+            
 			if($row[3] == 'S'){
 				$nataruleza = "DEBITO";
 			}else{
 				$nataruleza = "CREDITO";
-			}
-			$datosFuncionamiento[$cont][] = $nataruleza;
+            }
+            
+            $datosFuncionamiento[$cont][] = $nataruleza;
+            
+            $datosFuncionamiento[$cont][] = $row['id_det'];
 			
-			$cont+=1;
+			$cont += 1;
 		}
 		
 		
@@ -185,19 +188,11 @@
 
     }
 
-    if($action == "eliminar"){
-        $eliminarCuenta = array();
-        $eliminarCuenta = $_POST['cuentaEliminar'];
-
-        $sqlr = 'DELETE FROM conceptoscontables_det WHERE cuenta ="'.$eliminarCuental[1].'" AND fechainicial = "'.$eliminarCuenta[0].'" AND cc = "'.$eliminarCuenta[2].'" AND tipo = \'GF\' AND modulo = \'3\' ';
-        
-        mysqli_query($linkbd, $sqlr);
-
-    }
-
+    
 
     if($action == "guardar"){
 
+        /*
         $sqlr = 'DELETE FROM conceptoscontables WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
         
         mysqli_query($linkbd, $sqlr);
@@ -209,6 +204,7 @@
         $sqlrDelete = 'DELETE FROM conceptoscontableshermanos WHERE codigo = '.$_POST['codigo'].' AND tipo='.$_POST['tipo'].'';
 
         mysqli_query($linkbd, $sqlrDelete);
+        */
 
         if($_POST['codigo'] == 'principal'){
 
@@ -226,8 +222,47 @@
 
         $sqlr = 'INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES ("'.$_POST['codigo'].'", "'.$_POST['nombre'].'", \'3\', "'.$_POST['tipo'].'", \'\')';
 
-        if(mysqli_query($linkbd, $sqlr)){
-            
+        mysqli_query($linkbd, $sqlr);
+
+        $out['codigo'] = [];
+
+        array_push($out['codigo'], 'detalleEliminar');  
+    
+        if(isset($_POST['detalleEliminar']))
+
+            array_push($out['codigo'], $_POST['detalleEliminar']);
+
+            for($x = 0; $x < count($_POST['detalleEliminar']); $x++){
+
+                $detalleEliminar = explode(",", $_POST['detalleEliminar'][$x]);
+
+                $cred = '';
+                $deb = '';
+                $fecha = '';
+
+                if($detalleEliminar[4] == 'DEBITO'){
+                    $deb = 'S';
+                    $cred = 'N';
+                }else{
+                    $deb = 'N';
+                    $cred = 'S';
+                }
+
+                $fec = explode("/", $detalleEliminar[0]);
+
+                $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
+
+                $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar[5 ].'\'';
+                
+                $out['insertaBien'] = mysqli_query($linkbd, $sql);
+            }
+
+        array_push($out['codigo'], 'detallesAgr');    
+
+        if(isset($_POST['detallesAgr']))
+
+            array_push($out['codigo'], $_POST['detallesAgr']);
+
             for($x = 0; $x < count($_POST['detallesAgr']); $x++){
 
                 $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
@@ -255,13 +290,6 @@
                 $out['insertaBien'] = true;
 
             }
-
-        }else{
-
-            $out['insertaBien'] = false;
-
-        }
-
     }
 
     header("Content-type: application/json");
