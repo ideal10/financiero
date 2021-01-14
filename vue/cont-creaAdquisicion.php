@@ -13,7 +13,7 @@
 
     if($action == 'show'){
 
-        $sqlr = 'SELECT MAX(codigo) FROM conceptoscontables WHERE modulo=3 AND tipo=\'GF\' ORDER BY codigo DESC';
+        $sqlr = 'SELECT MAX(codigo) FROM conceptoscontables WHERE modulo=3 AND tipo=\'F2\' ORDER BY codigo DESC';
         $res = mysqli_query($linkbd, $sqlr);
         $row = mysqli_fetch_row($res);
 

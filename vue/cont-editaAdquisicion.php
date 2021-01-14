@@ -15,7 +15,7 @@
 
 		$codigoBuscar = $_GET['codigo'];
 
-		$sqlr = 'SELECT nombre FROM conceptoscontables WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'GF\'';
+		$sqlr = 'SELECT nombre FROM conceptoscontables WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\'';
 		
 		$res = mysqli_query($linkbd, $sqlr);
 
@@ -37,7 +37,7 @@
            $codigo = '0'.$codigo;
 	    }
 		
-		$sqlr = 'SELECT fechainicial, debito, credito, cc FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'GF\'';
+		$sqlr = 'SELECT fechainicial, debito, credito, cc FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\'';
 		
 		$res = mysqli_query($linkbd, $sqlr);
 

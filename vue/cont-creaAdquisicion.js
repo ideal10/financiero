@@ -10,7 +10,7 @@ var app = new Vue({
         vigencia:0,
         nombre: '',
         tipo: 'Gasto',
-        tipogf: 'GF',
+        tipogf: 'F2',
         correlacion: '',
         conceptos: [],
         conceptoContableHermano: '',
