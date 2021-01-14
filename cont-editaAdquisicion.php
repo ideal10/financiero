@@ -310,7 +310,7 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Nombre: </label>
 							</div>
 							<div class="col-md-7" style="padding: 4px">
-                                <input type="text" id="nombre" name="nombre" class="form-control" v-model='nombreMostrar'>
+                                <input type="text" id="nombreMostrar" name="nombreMostrar" class="form-control" v-model='nombreMostrar'>
 							</div>
 
                             <div class="col-md-1" style="display: grid; align-content:center;">
@@ -436,8 +436,8 @@
                                     <tr v-for="detalleFuncionamiento in detallesFuncionamiento"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalleFuncionamiento[0] }}</td>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalleFuncionamiento[1] }}</td>
-                                        <td style="font: 120% sans-serif; padding-left:10px"> {{ detalleFuncionamiento[3] }}</td>
-                                        <td style="font: 120% sans-serif; padding-left:10px">{{ detalleFuncionamiento[2] }}</td>
+                                        <td style="font: 120% sans-serif; padding-left:10px"> {{ detalleFuncionamiento[2] }}</td>
+                                        <td style="font: 120% sans-serif; padding-left:10px">{{ detalleFuncionamiento[3] }}</td>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalleFuncionamiento[4] }}</td>
                                         <td>
                                             <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle(detalleFuncionamiento)">Eliminar</button>
