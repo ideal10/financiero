@@ -333,7 +333,7 @@
 
                                     <label for="" style="font-weight: bold; margin-bottom: 0;" >Correlacion: </label>
 
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" style = "margin-left:20px;" v-model="correlacion" value="princiapal">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" style = "margin-left:20px;" v-model="correlacion" value="principal">
 
                                     <label class="form-check-label" for="inlineRadio1">Principal</label>
 

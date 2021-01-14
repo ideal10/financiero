@@ -53,6 +53,8 @@ var app = new Vue({
             await axios.post('vue/cont-editaAdquisicion.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
                 
+                console.log(response.data);
+
                 app.nombreMostrar = response.data.nombre;
                 app.numero = response.data.codigo;
                 app.conceptos = response.data.conceptos;
@@ -62,7 +64,8 @@ var app = new Vue({
                 app.tipoPago2 = response.data.tipoPago2;
                 app.tipoCentroCosto = response.data.centroCosto;
                 app.detallesFuncionamiento = response.data.datosFuncionamiento;
-                console.log(this.detallesFuncionamiento);
+                app.correlacion = response.data.correlacion;
+                app.conceptoContableHermano = response.data.conceptoContableHermano;
 
                 //console.log(response.data.datosFuncionamiento);
      

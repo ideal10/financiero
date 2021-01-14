@@ -281,6 +281,6 @@ $ntr = mysql_num_rows($resp);
         <script src="https://unpkg.com/vue-resource"></script>      
         <script src="https://cdn.jsdelivr.net/npm/vue"></script>       
         <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>                         
-        <script src="vue/cont-buscaAdquisicion.js"></script>
+        
 </body>
 </html>

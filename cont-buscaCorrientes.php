@@ -30,7 +30,7 @@
 				if((limreg==0)||(limreg==""))
 					limreg=10;
 				numpag++;
-				location.href="cont-editagastosfinanciacion.php?is="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="cont-editaCorrientes.php?is="+idcta;
 			}
 		</script>
 <script>
@@ -69,7 +69,7 @@ if (document.form2.documento.value!='')
 
 function validar(formulario)
 {
-document.form2.action="presu-buscaconcecontablescausa.php";
+document.form2.action="cont-buscaCorrientes.php";
 document.form2.submit();
 }
 
@@ -106,11 +106,12 @@ document.form2.razonsocial.value="";
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
+		<div id="myapp" style="height:inherit;">
         <table>
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><a href="cont-gastosfinanciacion.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a> <a href="cont-menupresupuesto.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+          		<td colspan="3" class="cinta"><a href="cont-creaCorrientes.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a> <a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
       		</tr>
 		</table>	
         <?php
@@ -130,15 +131,15 @@ document.form2.razonsocial.value="";
 			}
 		}
 		?>
- 		<form name="form2" method="post" action="cont-buscagastosfinanciacion.php">
+ 		<form name="form2" method="post" action="cont-buscaCorrientes.php">
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
        		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>"/>
          	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>"/>
          	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
 <table  class="inicio" align="center" >
       <tr >
-        <td class="titulos" colspan="2">:: Buscar Gasto de Financiaci&oacute;n</td>
-        <td style="width:7%" class="cerrar" ><a href="presu-principal.php">Cerrar</a></td>
+        <td class="titulos" colspan="2">:: Buscar Gasto de Funcionamiento</td>
+        <td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
       </tr>
       <tr >
 		<td style="width:3.5cm" class="saludo1">:. Codigo o Nombre:</td>
@@ -160,14 +161,14 @@ document.form2.razonsocial.value="";
 
 		if ($_POST[numres]!="-1"){ 
 			$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
-		}
+		}  
 
-$sqlr="select * from conceptoscontables where tipo='C' and modulo='3' ".$crit1." order by codigo";
+$sqlr="select * from conceptoscontables where tipo='F3' and modulo='3' ".$crit1." order by codigo";
 $resp = mysql_query($sqlr,$linkbd);
 $ntr = mysql_num_rows($resp);
 		$_POST[numtop]=$ntr;
 		$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-		$sqlr="select * from conceptoscontables where tipo='C' and modulo='3' ".$crit1." order by codigo ".$cond2;
+		$sqlr="select *	 from conceptoscontables where tipo='F3' and modulo='3' ".$crit1." order by codigo ".$cond2;
 		$resp = mysql_query($sqlr,$linkbd);			
 		$co='saludo1a';
 		$co2='saludo2';	
@@ -205,7 +206,7 @@ $ntr = mysql_num_rows($resp);
 				</td>
 			</tr>
 			<tr>
-				<td colspan='3'>Gastos de Financiaci&oacute;n Encontrados: $ntr</td>
+				<td colspan='3'>Gastos de Funcionamiento Encontrados: $ntr</td>
 			</tr>
 			<tr>
 				<td width='5%' class='titulos2'>Fecha</td>
@@ -275,5 +276,11 @@ $ntr = mysql_num_rows($resp);
 ?></div>
 </form>
  
+<div>
+	<script src="https://unpkg.com/vue"></script>
+        <script src="https://unpkg.com/vue-resource"></script>      
+        <script src="https://cdn.jsdelivr.net/npm/vue"></script>       
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>                         
+        
 </body>
 </html>

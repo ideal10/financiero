@@ -46,12 +46,12 @@
                     <td>
                         <ol id="lista2">
                             <li onClick="location.href='cont-buscaAdquisicion.php'" style="cursor:pointer;">Adquisici&oacute;n de bienes y servicios</li>
-                            <li onClick="''" style="cursor:pointer;">Transferencias corrientes</li>
-                            <li onClick="''" style="cursor:pointer;">Transferencias de capital</li>
-                            <li onClick="''" style="cursor:pointer;">Gastos de comercializaci&oacute;n y producci&oacute;n</li>
-                            <li onClick="''" style="cursor:pointer;">Adquisici&oacute;n de activos financieros</li>
-                            <li onClick="''" style="cursor:pointer;">Disminuci&oacute;n de pasivos</li>
-                            <li onClick="''" style="cursor:pointer;">Gastos por tributos, multas, sanciones e intereses de mora</li>
+                            <li onClick="location.href='cont-buscaCorrientes.php'" style="cursor:pointer;">Transferencias corrientes</li>
+                            <li onClick="location.href='cont-buscaCapital.php'" style="cursor:pointer;">Transferencias de capital</li>
+                            <li onClick="location.href='cont-buscaProduccion.php'" style="cursor:pointer;">Gastos de comercializaci&oacute;n y producci&oacute;n</li>
+                            <li onClick="location.href='cont-buscaActivos.php'" style="cursor:pointer;">Adquisici&oacute;n de activos financieros</li>
+                            <li onClick="location.href='cont-buscaPasivos.php'" style="cursor:pointer;">Disminuci&oacute;n de pasivos</li>
+                            <li onClick="location.href='cont-buscaGastos.php'" style="cursor:pointer;">Gastos por tributos, multas, sanciones e intereses de mora</li>
                         </ol>
                     </td>
 				</tr>							

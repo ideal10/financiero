@@ -40,7 +40,7 @@ var app = new Vue({
             .then((response) => {
                 //console.log(response.data.codigo);
                 app.numero = response.data.codigo;
-                ///console.log(response.data.conceptos);
+                console.log(response.data.conceptos);
                 app.conceptos = response.data.conceptos;
                 app.centroCostos = response.data.centroCostos;
                 // app.show_table_search = true

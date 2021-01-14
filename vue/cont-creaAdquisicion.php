@@ -27,11 +27,11 @@
             $codigo = '0'.$codigo;
         }
 
-        $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
+        $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos CH  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
 
-        $res=mysqli_query($linkbd, $sqlr);
+        $res = mysqli_query($linkbd, $sqlr);
 
-        while ($row =mysqli_fetch_row($res))
+        while ($row = mysqli_fetch_row($res))
         {
             array_push($conceptos, $row);
         }
@@ -106,19 +106,19 @@
 
     if($action == "guardar"){
 
-        $sqlr = 'DELETE FROM conceptoscontables WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
+        // $sqlr = 'DELETE FROM conceptoscontables WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
         
-        mysqli_query($linkbd, $sqlr);
+        // mysqli_query($linkbd, $sqlr);
 
-        $sqlr = 'DELETE FROM conceptoscontables_det WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
+        // $sqlr = 'DELETE FROM conceptoscontables_det WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
         
-        mysqli_query($linkbd, $sqlr);
+        // mysqli_query($linkbd, $sqlr);
 
-        $sqlrDelete = 'DELETE FROM conceptoscontableshermanos WHERE codigo = '.$_POST['codigo'].' AND tipo='.$_POST['tipo'].'';
+        // $sqlrDelete = 'DELETE FROM conceptoscontableshermanos WHERE codigo = '.$_POST['codigo'].' AND tipo='.$_POST['tipo'].'';
 
-        mysqli_query($linkbd, $sqlrDelete);
+        // mysqli_query($linkbd, $sqlrDelete);
 
-        if($_POST['codigo'] == 'principal'){
+        if($_POST['correlacion'] == 'principal'){
 
             $sql = 'INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, principal, usuario) VALUES ("'.$_POST['codigo'].'",\'3\',"'.$_POST['tipo'].'", \'1\',"'.$_SESSION['nickusu'].'")';
 

@@ -13,16 +13,37 @@
 
     if($action == 'show'){
 
-		$codigoBuscar = $_GET['codigo'];
+        $codigoBuscar = $_GET['codigo'];
+        
+        $principal = '';
+        $asociado = '';
 
-		$sqlr = 'SELECT nombre FROM conceptoscontables WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\'';
+		$sqlr = 'SELECT C.nombre, CH.principal, CH.asociado_a FROM conceptoscontables C, conceptoscontableshermanos CH WHERE C.modulo=3 AND C.codigo='.$codigoBuscar.' AND C.tipo=\'F2\' AND CH.modulo=3 AND CH.codigo='.$codigoBuscar.' AND CH.tipo=\'F2\'';
 		
 		$res = mysqli_query($linkbd, $sqlr);
 
         $row = mysqli_fetch_assoc($res);
 
+        $out['correlacion_debug'] = array();
+
+        $principal = $row['principal'];
+
+        array_push($out['correlacion_debug'], $principal);
+        
+        $asociado = $row['asociado_a'];
+
+        array_push($out['correlacion_debug'], $asociado);
+
+        array_push($out['correlacion_debug'], $row);
+
+        $out['correlacion'] = ($principal == '1' && isset($principal)) ? 'principal' : 'asociado';
+
+        $out['conceptoContableHermano'] = $asociado;
+
         $tipo = $_GET['tipogf'];
+
         $conceptos = array();
+
 		$codigo = '';
 
 		$nombre = array();
@@ -64,14 +85,17 @@
         $out['centroCosto'] = $centroCosto;
 		
 
-        $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
+        $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos CH  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
 
         $res=mysqli_query($linkbd, $sqlr);
 
-        while ($row =mysqli_fetch_row($res))
+
+
+        while ($row = mysqli_fetch_row($res))
         {
             array_push($conceptos, $row);
         }
+
 
 
         $sqlrS = 'SELECT id_cc, nombre FROM centrocosto WHERE estado=\'S\'';
@@ -93,7 +117,7 @@
         $out['centroCostos'] = $centroCostos;
 		
 		
-		$sqlr = 'SELECT fechainicial, cuenta, cc, debito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'GF\' ';
+		$sqlr = 'SELECT fechainicial, cuenta, cc, debito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\' ';
 		
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -206,7 +230,7 @@
         mysqli_query($linkbd, $sqlrDelete);
         */
 
-        if($_POST['codigo'] == 'principal'){
+        if($_POST['correlacion'] == 'principal'){
 
             $sql = 'INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, principal, usuario) VALUES ("'.$_POST['codigo'].'",\'3\',"'.$_POST['tipo'].'", \'1\',"'.$_SESSION['nickusu'].'")';
 

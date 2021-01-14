@@ -45,8 +45,8 @@
 				<tr>
                     <td>
                         <ol id="lista2">
-                            <li onClick="location.href=''" style="cursor:pointer;">Servicio de la deuda p&uacute;blica externa</li>
-                            <li onClick="location.href=''" style="cursor:pointer;">Transferencias corrientes</li>
+                            <li onClick="location.href='cont-servicios-buscaServicios.php'" style="cursor:pointer;">Servicio de la deuda p&uacute;blica externa</li>
+                            <li onClick="location.href='cont-servicios-buscaCorrientes.php'" style="cursor:pointer;">Transferencias corrientes</li>
                         </ol>
                     </td>
 				</tr>							
