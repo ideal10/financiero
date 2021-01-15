@@ -285,7 +285,7 @@
                                 <a href="cont-servicios-buscaCorrientes.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
                                 <a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-                                <a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a href="cont-menuServicio.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
                         </tr>
                     </table>

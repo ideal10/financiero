@@ -69,7 +69,7 @@ if (document.form2.documento.value!='')
 
 function validar(formulario)
 {
-document.form2.action="cont-buscaAdquision.php";
+document.form2.action="cont-inversion-buscaAdquisicion.php";
 document.form2.submit();
 }
 
