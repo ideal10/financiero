@@ -111,6 +111,14 @@ function generaSaldoCDP1($id_compro,$vigencia,$fecha,$cuenta='%')
 	$row=mysql_fetch_array($result);
 	return $row[0];
 }
+function generaSaldoCDPccpet($id_compro,$vigencia,$fecha,$cuenta='%')
+{
+	global $linkbd;
+	$sqlr = "select fx_ccpet_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha')";
+	$result=mysql_query($sqlr, $linkbd);			
+	$row=mysql_fetch_array($result);
+	return $row[0];
+}
 function generaSaldoRP($id_compro,$vigencia){
 	$fechaf=$vigencia."-01-01";
  	$fechaf2=$vigencia."-12-31";
@@ -355,25 +363,24 @@ function generaSaldoCcpet($cuenta, $vigencia, $servicio = '', $producto = '')
 	$fechaf = $vigencia."-01-01";
 	$fechaf2 = $vigencia."-12-31";
 
-	/*$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia  AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia  AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 	$valCDP=0.0;
 
-	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
+	$res=mysqli_query($linkbd,$querySalidaPresuDefi);
 
-	if(mysqli_num_rows($result)!=0)
+	if(mysqli_num_rows($res)!=0)
 	{
-		while($row=mysqli_fetch_array($result)){$valCDP=$row[0];}
+		while($row=mysqli_fetch_array($res)){$valCDP=$row[0];}
 	}
 	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia OR D.vigencia=$vigencia AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 	$valCDPRevers=0.0;
-	$result=mysqli_query($linkbd,$querySalidaPresuDefi);
-	if(mysqli_num_rows($result)!=0)
+	$res=mysqli_query($linkbd,$querySalidaPresuDefi);
+	if(mysqli_num_rows($res)!=0)
 	{
-		while($row=mysqli_fetch_array($result)){$valCDPRevers=$row[0];}
-	}*/
+		while($row=mysqli_fetch_array($res)){$valCDPRevers=$row[0];}
+	}
 
 	$total = 0;
-
 	$total = $result - $valCDP + $valCDPRevers;
 
 	return $total;

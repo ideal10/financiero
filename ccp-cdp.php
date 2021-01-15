@@ -330,7 +330,8 @@
  			  		$sqlr = "select * from ccpetinicialservicios where cuenta='$_POST[cuenta]'";
 			  		$res = mysql_query($sqlr, $linkbd);
 					//$row = mysql_fetch_row($res);
-					if(mysql_num_rows($res)!=0){
+					if(mysql_num_rows($res)!=0)
+					{
 						$tieneServicios = 'S';
 						$nombreServicio = buscaservicioccpetgastos($_POST['servicio']);
 						if($nombreServicio!='')
@@ -346,8 +347,10 @@
 					$sqlr = "select * from ccpetinicialigastosbienestransportables where cuenta='$_POST[cuenta]'";
 			  		$res = mysql_query($sqlr, $linkbd);
 					$row = mysql_fetch_row($res);
-					if(mysqli_num_rows($result)!=0){
-						$tieneProductos = 'S';
+
+					if(mysql_num_rows($res)!=0)
+					{
+						$tieneProductos = 'S';//echo "gola";
 						$nombreProducto = buscaproductoccpetgastos($_POST['producto']);
 						if($nombreProducto!='')
 			   			{
@@ -375,7 +378,15 @@
 						$ind=substr($_POST[cuenta],0,1);
 						//$reg=substr($_POST[cuenta],0,1);	
 					}
-			  						  	
+					else
+					{
+						$vsal=generaSaldoCcpet($_POST[cuenta],$vigenciai);
+						//echo '------------->'.$vsal.'<br>';
+						$_POST[saldo]=round($vsal,2);
+						$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai),2,',','.');
+						$ind=substr($_POST[cuenta],0,1);
+						//$reg=substr($_POST[cuenta],0,1);	
+					}				  	
 			   	}
 			  	else
 			  	{
