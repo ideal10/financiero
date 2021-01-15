@@ -69,7 +69,7 @@ if (document.form2.documento.value!='')
 
 function validar(formulario)
 {
-document.form2.action="cont-buscaAdquision.php";
+document.form2.action="cont-inversion-buscaCapital.php";
 document.form2.submit();
 }
 
@@ -163,12 +163,12 @@ document.form2.razonsocial.value="";
 			$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 		}  
 
-$sqlr="select * from conceptoscontables where tipo='I3' and modulo='3' ".$crit1." order by codigo";
+$sqlr="select * from conceptoscontables where tipo='I4' and modulo='3' ".$crit1." order by codigo";
 $resp = mysql_query($sqlr,$linkbd);
 $ntr = mysql_num_rows($resp);
 		$_POST[numtop]=$ntr;
 		$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-		$sqlr="select *	 from conceptoscontables where tipo='I3' and modulo='3' ".$crit1." order by codigo ".$cond2;
+		$sqlr="select *	 from conceptoscontables where tipo='I4' and modulo='3' ".$crit1." order by codigo ".$cond2;
 		$resp = mysql_query($sqlr,$linkbd);			
 		$co='saludo1a';
 		$co2='saludo2';	

@@ -111,7 +111,7 @@ document.form2.razonsocial.value="";
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><a href="cont-servicios-creaCorrientes.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a> <a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+          		<td colspan="3" class="cinta"><a href="cont-servicios-creaCorrientes.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a> <a href="cont-menuServicio.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
       		</tr>
 		</table>	
         <?php
