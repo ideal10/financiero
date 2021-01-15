@@ -14,7 +14,7 @@ if($action == 'show'){
     $vigencia = $_GET['vigencia'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo NOT LIKE '%2.3%' UNION SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo LIKE '%2.3.1%'";
+    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo ";
     $res=mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();
@@ -58,6 +58,27 @@ if($action == 'buscarClasificadores'){
     }
     elseif($cuenta_tipo3=='2.3.1.02'){
         $tipo='IT';
+    }
+    elseif($cuenta_tipo2=='2.3.2'){
+        $tipo='I2';
+    }
+    elseif($cuenta_tipo2=='2.3.3'){
+        $tipo='I3';
+    }
+    elseif($cuenta_tipo2=='2.3.4'){
+        $tipo='I4';
+    }
+    elseif($cuenta_tipo2=='2.3.5'){
+        $tipo='I5';
+    }
+    elseif($cuenta_tipo2=='2.3.6'){
+        $tipo='I6';
+    }
+    elseif($cuenta_tipo2=='2.3.7'){
+        $tipo='I7';
+    }
+    elseif($cuenta_tipo2=='2.3.8'){
+        $tipo='I8';
     }
     else{
         $tipo='404';
@@ -105,6 +126,27 @@ if($action=='searchFuente'){
     elseif($cuentaTipo3=='2.3.1.02'){
         $tipo2="IT";
     }
+    elseif($cuentaTipo2=='2.3.2'){
+        $tipo2='I2';
+    }
+    elseif($cuentaTipo2=='2.3.3'){
+        $tipo2='I3';
+    }
+    elseif($cuentaTipo2=='2.3.4'){
+        $tipo2='I4';
+    }
+    elseif($cuentaTipo2=='2.3.5'){
+        $tipo2='I5';
+    }
+    elseif($cuentaTipo2=='2.3.6'){
+        $tipo2='I6';
+    }
+    elseif($cuentaTipo2=='2.3.7'){
+        $tipo2='I7';
+    }
+    elseif($cuentaTipo2=='2.3.8'){
+        $tipo2='I8';
+    } 
     else{
         $tipo2="404";
         array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
@@ -187,6 +229,27 @@ if($action=='guardarTotal')
                 elseif($cuentaTipoC=='2.3.1.02'){
                     $tipoCuentaPresupuestal="IT";
                 }
+                elseif($cuentaTipoB=='2.3.2'){
+                    $tipoCuentaPresupuestal='I2';
+                }
+                elseif($cuentaTipoB=='2.3.3'){
+                    $tipoCuentaPresupuestal='I3';
+                }
+                elseif($cuentaTipoB=='2.3.4'){
+                    $tipoCuentaPresupuestal='I4';
+                }
+                elseif($cuentaTipoB=='2.3.5'){
+                    $tipoCuentaPresupuestal='I5';
+                }
+                elseif($cuentaTipoB=='2.3.6'){
+                    $tipoCuentaPresupuestal='I6';
+                }
+                elseif($cuentaTipoB=='2.3.7'){
+                    $tipoCuentaPresupuestal='I7';
+                }
+                elseif($cuentaTipoB=='2.3.8'){
+                    $tipoCuentaPresupuestal='I8';
+                } 
                 else{
                     $tipoCuentaPresupuestal="404";
                     array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
