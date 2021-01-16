@@ -38,7 +38,7 @@
         <form name="form2" method="post" action="">
 			<table class="inicio">
       			<tr>
-        			<td class="titulos" colspan="2">.: Gesti&oacute; Funcionamiento </td>
+        			<td class="titulos" colspan="2">.: Gesti&oacute;n Funcionamiento </td>
         			<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
       			
