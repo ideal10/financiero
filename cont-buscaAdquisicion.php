@@ -138,7 +138,7 @@ document.form2.razonsocial.value="";
          	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
 <table  class="inicio" align="center" >
       <tr >
-        <td class="titulos" colspan="2">:: Buscar Gasto de Funcionamiento</td>
+        <td class="titulos" colspan="2">:: Busca Gastos Adquisici&oacute;n de bienes y servicios</td>
         <td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
       </tr>
       <tr >

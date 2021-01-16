@@ -14,7 +14,7 @@ if($action == 'show'){
     $vigencia = $_GET['vigencia'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND codigo ";
+    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
     $res=mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();

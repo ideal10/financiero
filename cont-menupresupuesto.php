@@ -50,7 +50,7 @@
 							<li onClick="location.href='cont-menuFuncionamiento.php'" style="cursor:pointer;">Funcionamiento</li>
 							<li onClick="location.href='cont-menuServicio.php'" style="cursor:pointer;">Servicio de la deuda p&uacute;blica</li>
 							<li onClick="location.href='cont-menuInversion.php'" style="cursor:pointer;">Inversi&oacute;n</li>
-							<li onClick="location.href='cont-buscagastosoperacioncomercial.php'" style="cursor:pointer;">Gastos de operaci&oacute;n comercial</li>
+							
                         </ol>
                     </td>
 				</tr>							

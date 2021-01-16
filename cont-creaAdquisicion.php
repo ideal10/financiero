@@ -293,7 +293,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Gastos de Funcionamiento</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Gastos Adquisici&oacute;n de bienes y servicios</h5>
 					</div>
 				</div>
 

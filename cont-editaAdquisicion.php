@@ -293,7 +293,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Gastos de Funcionamiento</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Gastos Adquisici&oacute;n de bienes y servicios</h5>
 					</div>
 				</div>
                 
@@ -392,7 +392,7 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Tipo:</label>
 							</div>
                             <div class="col-md-2" style="padding: 4px">
-                                <select v-model="mostrarTipoPago" class="form-control select">
+                                <select v-model="debcred" class="form-control select">
                                     <option   v-for="option in debcredOpciones">
                                         {{ option }}
                                     </option>
@@ -415,7 +415,7 @@
                     </div>
                 </div>
 
-                <div class="row" style="margin: 10px -5px 0px">
+                <div class="row" style="margin: 10px -5px 0px; height:200px; width:99.6%; overflow-x:hidden;" >
 					<div class="col-12">
                         <table>
                             <thead>
@@ -474,7 +474,9 @@
                                                     </div>
                                                     
                                                     <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta"  v-model="searchCuenta.keywordCuenta">
+                                                        <!-- -------NUEVO----------- -->
+                                                        <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta"  v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
+                                                        <!-- ------------------------------ -->
                                                     </div>
                                                 </div>
                                                 <table>

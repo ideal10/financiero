@@ -31,6 +31,7 @@ var app = new Vue({
 
     mounted: function(){
         this.inicializaCodigo();
+        this.precargacuentas();
     },
 
     methods: {
@@ -47,9 +48,9 @@ var app = new Vue({
             });
         },
 
-        despliegamodal2: function()
-        {
-            app.showModal_cuentas = true
+        precargacuentas: function(){
+            
+            
             axios.post('vue/cont-creaAdquisicion.php?action=buscarCuentas')
             .then((response) => {
                 
@@ -57,6 +58,20 @@ var app = new Vue({
                 
             });
         },
+
+        despliegamodal2: function()
+        {
+            app.showModal_cuentas = true
+
+            axios.post('vue/cont-creaAdquisicion.php?action=buscarCuentas')
+            .then((response) => {
+                
+                
+                
+            });
+        },
+
+        
 
         buscarCta: function(){
 
@@ -68,7 +83,9 @@ var app = new Vue({
                     .then((response) => {
 
                         this.nombreCuenta = response.data.nombreCuenta;
+                        console.log(this.nombreCuenta);
                         this.debcred = response.data.naturalezaCuenta;
+                        console.log(this.debcred);
 
                         if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
                             alert('Esta cuenta no esta creada en el catalogo.');
@@ -118,6 +135,11 @@ var app = new Vue({
                 detallesAgr.push(this.debcred);
                 console.log(this.detallesAgr);
                 this.detalles.push(detallesAgr);
+                //-----NUEVO----
+                this.nombreCuenta = '';
+                this.cuenta = '';
+                this.searchCuenta.keywordCuenta = '';
+                //------------------
                 //console.log(this.detalles);
             }else{
                 alert('Falta informacion para agregar');
@@ -130,6 +152,7 @@ var app = new Vue({
                 this.nombreCuenta = cuentaSelec [1];
                 this.debcred = cuentaSelec [2];
                 this.showModal_cuentas = false;
+                
             }else{
                 alert('Debe seleccionar una cuenta de tipo Auxiliar');
             }

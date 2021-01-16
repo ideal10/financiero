@@ -173,13 +173,42 @@ var app = new Vue({
                 detallesAgr.push(this.debcred);
                 //console.log(this.detallesAgr);
                 this.detalles.push(detallesAgr);
+                //-------NUEVO---------
+                this.nombreCuenta = '';
+                this.cuenta = '';
+                this.searchCuenta.keywordCuenta = '';
+                //---------------------
 
                 this.detallesFuncionamiento.push(detallesAgr);
                 console.log(this.detalles);
+
+                
             }else{
                 alert('Falta informacion para agregar');
             }
         },
+
+        //-----NUEVO-----
+
+        searchMonitorCuenta: function(){
+            var keywordCuenta = app.toFormData(app.searchCuenta);
+            axios.post('vue/cont-editaAdquisicion.php?action=filtrarCuentas', keywordCuenta)
+            .then((response) => {
+                app.cuentasContables = response.data.cuentas;
+                console.log(response.data.cuentas);
+                
+            });
+        },
+
+        toFormData: function(obj){
+            var form_data = new FormData();
+            for(var key in obj){
+                form_data.append(key, obj[key]);
+            }
+            return form_data;
+        },
+
+        //----------------------------------
 
         eliminarDetalle: function(detalleEliminar){
             this.removeItemFromArr(detalleEliminar);
