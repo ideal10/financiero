@@ -153,12 +153,12 @@ $linkbd=conectar_bd();
 $crit1=" ";
 $crit2=" ";
 if ($_POST[numero]!="")
-$crit1=" and tesopazysalvo.idrecibo like '%".$_POST[numero]."%' ";
+$crit1=" and tesopazysalvo.id like '%".$_POST[numero]."%' ";
 if ($_POST[nombre]!="")
 $crit2=" and tesopazysalvo.codigocatastral like '%".$_POST[nombre]."%'  ";
 //sacar el consecutivo 
 //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-	$sqlr="select *from tesopazysalvo where tesopazysalvo.idrecibo>-1 ".$crit1.$crit2." order by tesopazysalvo.idrecibo DESC";
+	$sqlr="select *from tesopazysalvo where tesopazysalvo.idrecibo>-1 ".$crit1.$crit2." order by tesopazysalvo.id DESC";
 // echo "<div><div>sqlr:".$sqlr."</div></div>";
 $resp = mysql_query($sqlr,$linkbd);
 $ntr = mysql_num_rows($resp);
