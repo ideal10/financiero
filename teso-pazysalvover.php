@@ -354,7 +354,7 @@ $check3='checked';
 		 {
 		  ?>
           <script>
-          alert("Recibo de Caja Incorrecto");
+          //alert("Recibo de Caja Incorrecto");
 		  document.form2.recibo.focus();
 		  document.form2.recibo.select();
           </script>  
