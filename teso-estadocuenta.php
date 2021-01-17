@@ -727,7 +727,7 @@
 			   					if($vigusu==$r[0] && ($_POST[descuento]>0 or $condes==1))
 				 				{
 									$pdescuento=$_POST[descuento]/100; 					
-									//$tdescuentos+=round(($predial)*$pdescuento,0);
+									$tdescuentos+=round(($predial)*$pdescuento,0);
 				 				}
 				 				elseif ($interespredial=='inicioanio')//Si se cuentan los dias desde el principio del a�o 
 				   				{
