@@ -14,7 +14,33 @@
     if($action == 'show'){
 
         $codigoBuscar = $_GET['codigo'];
+
+        $numeroMax = array();
+
+        $sqlr = 'SELECT nombre FROM conceptoscontables WHERE tipo=\'F2\' ';
+
+        $res = mysqli_query($linkbd, $sqlr);
         
+        while ($row = mysqli_fetch_row($res))
+        {
+            array_push($numeroMax, $row);
+        }
+
+        $out['numeroMax'] = $numeroMax;
+
+        $sqlr = 'SELECT nombre FROM conceptoscontables WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\'';
+		
+		$res = mysqli_query($linkbd, $sqlr);
+
+        $row = mysqli_fetch_assoc($res);
+        
+        $nombreMostrar = '';
+
+        $nombreMostrar = $row['nombre'];
+
+        $out['nombreMostrar'] = $nombreMostrar;
+        
+
         $principal = '';
         $asociado = '';
 
@@ -46,11 +72,8 @@
 
 		$codigo = '';
 
-		$nombre = array();
-
-		array_push($nombre, $row['nombre']);
-
-		$out['nombre'] = $nombre;
+		
+        
         $codigo = $row[0]+1;
 
         if(strlen($codigo) === 1)
@@ -87,9 +110,7 @@
 
         $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos CH  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1'";
 
-        $res=mysqli_query($linkbd, $sqlr);
-
-
+        $res = mysqli_query($linkbd, $sqlr);
 
         while ($row = mysqli_fetch_row($res))
         {
@@ -157,11 +178,6 @@
 		
         //var_dump($cuentas);
         $out['datosFuncionamiento'] = $datosFuncionamiento;
-		
-	}
-	
-	if($action == 'mostrarCuentas'){
-
 		
 	}
 

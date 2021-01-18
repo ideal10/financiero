@@ -36,12 +36,17 @@ var app = new Vue({
         mostrarCentroCosto: '',
         detallesFuncionamiento: [],
         detalleEliminar: [],
+        numeroMax: 0,
+        paginaActual: 0,
+        page: 0,
+
 
 
     },
 
     mounted: function(){
         this.inicializaCodigo();
+        this.precargacuentas();
     },
 
     methods: {
@@ -52,10 +57,9 @@ var app = new Vue({
             //console.log(this.idcodigo);
             await axios.post('vue/cont-editaAdquisicion.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
-                
-                console.log(response.data);
 
-                app.nombreMostrar = response.data.nombre;
+                console.log(response.data.nombreMostrar);
+                app.nombreMostrar = response.data.nombreMostrar;
                 app.numero = response.data.codigo;
                 app.conceptos = response.data.conceptos;
                 app.centroCostos = response.data.centroCostos;
@@ -66,9 +70,11 @@ var app = new Vue({
                 app.detallesFuncionamiento = response.data.datosFuncionamiento;
                 app.correlacion = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
-
-                //console.log(response.data.datosFuncionamiento);
-     
+                console.log(response.data.numeroMax);
+                
+                app.paginaActual = this.idcodigo;
+                app.numeroMax = response.data.numeroMax.length;
+                console.log(this.numeroMax);
                 this.codigoMostrar = this.zfill(this.idcodigo, 2);
                 //console.log(response.data.conceptos);
                 //Sacar el tipo de pago credito o debito
@@ -94,6 +100,16 @@ var app = new Vue({
                 {
                     this.mostrarCentroCosto = "03 - ADMINISTRACIÓN";
                 }  
+            });
+        },
+        precargacuentas: function(){
+            
+            
+            axios.post('vue/cont-editaAdquisicion.php?action=buscarCuentas')
+            .then((response) => {
+                
+                app.cuentasContables = response.data.cuentas;
+                
             });
         },
 
@@ -122,10 +138,10 @@ var app = new Vue({
         despliegamodal2: function()
         {
             app.showModal_cuentas = true
-            axios.post('vue/cont-editaAdquisicion.php?action=buscarCuentas')
+
+            axios.post('vue/cont-creaAdquisicion.php?action=buscarCuentas')
             .then((response) => {
                 
-                app.cuentasContables = response.data.cuentas;
                 
             });
         },
@@ -271,6 +287,19 @@ var app = new Vue({
                 alert('Falta informacion para guardar.');
             }
         },
+
+        changePage: function(page){
+            this.page = page;
+            if(this.page>=0 && this.page<= this.numeroMax){
+                if(this.page >= 1 && this.page<= 9){
+                    this.page = this.zfill(this.page, 2);
+                    location.href="cont-editaAdquisicion.php?is="+this.page;
+                }
+                else if(this.page>=10){
+                    location.href="cont-editaAdquisicion.php?is="+this.page;
+                }
+            }
+        }
 
     },
 

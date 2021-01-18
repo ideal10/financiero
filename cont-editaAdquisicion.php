@@ -268,7 +268,7 @@
 			}
         </style>
 
-		<?php titlepag();?>
+		<?php titlepag(); ?>
     </head>
     <body>
         <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
@@ -304,7 +304,10 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Codigo:</label>
 							</div>
 							<div class="col-md-1" style="padding: 4px">
-                                <input type="text" id="numero" name="numero" class="form-control" v-model="codigoMostrar" >
+                                <a href="#" v-on:click="changePage( paginaActual - 1)" ><img src="imagenes/back.png"></a>
+                                <input type="text" id="numero" name="numero" class="form-control" v-model="codigoMostrar" style="display: inline;  width: 60%;" >
+                                <a href="#" v-on:click="changePage( paginaActual + 1)" ><img src="imagenes/next.png"></a> 
+                                <input type="hidden" v-model="paginaActual"/>
 							</div>
                             <div class="col-md-1" style="display: grid; align-content:center;">
 								<label for="" style="margin-bottom: 0; font-weight: bold">Nombre: </label>
@@ -522,7 +525,8 @@
                         </div>
                     </transition>
                 </div>
-                <input type="hidden" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>"/>  
+                <input type="hidden" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>"/>
+                
             </div>      
                  
         </div>
