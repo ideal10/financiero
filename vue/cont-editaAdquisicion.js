@@ -39,9 +39,7 @@ var app = new Vue({
         numeroMax: 0,
         paginaActual: 0,
         page: 0,
-
-
-
+        tieneHijos: false
     },
 
     mounted: function(){
@@ -59,18 +57,23 @@ var app = new Vue({
             .then((response) => {
 
                 console.log(response.data.nombreMostrar);
-                app.nombreMostrar = response.data.nombreMostrar;
-                app.numero = response.data.codigo;
-                app.conceptos = response.data.conceptos;
-                app.centroCostos = response.data.centroCostos;
-                app.fechaMostrar = response.data.fecha;
-                app.tipoPago1 = response.data.tipoPago1;
-                app.tipoPago2 = response.data.tipoPago2;
-                app.tipoCentroCosto = response.data.centroCosto;
-                app.detallesFuncionamiento = response.data.datosFuncionamiento;
-                app.correlacion = response.data.correlacion;
+
+                app.nombreMostrar           = response.data.nombreMostrar;
+                app.numero                  = response.data.codigo;
+                app.conceptos               = response.data.conceptos;
+                app.centroCostos            = response.data.centroCostos;
+                app.fechaMostrar            = response.data.fecha;
+                app.tipoPago1               = response.data.tipoPago1;
+                app.tipoPago2               = response.data.tipoPago2;
+                app.tipoCentroCosto         = response.data.centroCosto;
+                app.detallesFuncionamiento  = response.data.datosFuncionamiento;
+                app.correlacion             = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
+                app.tieneHijos              = response.data.tieneHijos;
+
                 console.log(response.data.numeroMax);
+
+                console.log(response.data);
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
@@ -109,6 +112,7 @@ var app = new Vue({
             .then((response) => {
                 
                 app.cuentasContables = response.data.cuentas;
+                console.log(response.data.cuentas);
                 
             });
         },
@@ -290,19 +294,22 @@ var app = new Vue({
 
         changePage: function(page){
             this.page = page;
-            if(this.page>=0 && this.page<= this.numeroMax){
-                if(this.page >= 1 && this.page<= 9){
-                    this.page = this.zfill(this.page, 2);
-                    location.href="cont-editaAdquisicion.php?is="+this.page;
-                }
-                else if(this.page>=10){
-                    location.href="cont-editaAdquisicion.php?is="+this.page;
-                }
+            if(this.page >= 0 && this.page <= this.numeroMax){
+                this.page = this.zfill(this.page, 2);
+                location.href = "cont-editaAdquisicion.php?is=" + this.page;
             }
+        },
+
+        checkCorrelacion: function(event){
+            
+            if(app.correlacion == 'principal' && app.tieneHijos === true)
+            {
+                alert('Tiene conceptos contables asociados');
+                event.preventDefault();
+            }
+
+            return;
         }
 
     },
-
-    
-
 })

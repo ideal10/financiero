@@ -268,7 +268,7 @@
 			}
         </style>
 
-		<?php titlepag(); ?>
+		<?php titlepag();?>
     </head>
     <body>
         <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;">
@@ -331,11 +331,11 @@
                         <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
                             <div class="col-md-2" style="padding: 10px">
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" v-model="correlacion" value="principal">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" v-on:click="checkCorrelacion($event)" v-model="correlacion" value="principal">
                                     <label class="form-check-label" for="inlineRadio1">Principal</label>
                                 </div>
                                 <div class="form-check form-check-inline">
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" v-model="correlacion" value="asociado">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" v-on:click="checkCorrelacion($event)" v-model="correlacion" value="asociado">
                                     <label class="form-check-label" for="inlineRadio2">Asociado</label>
                                 </div>
                             </div>

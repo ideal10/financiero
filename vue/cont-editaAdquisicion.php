@@ -39,7 +39,6 @@
         $nombreMostrar = $row['nombre'];
 
         $out['nombreMostrar'] = $nombreMostrar;
-        
 
         $principal = '';
         $asociado = '';
@@ -53,33 +52,27 @@
         $out['correlacion_debug'] = array();
 
         $principal = $row['principal'];
-
-        array_push($out['correlacion_debug'], $principal);
         
         $asociado = $row['asociado_a'];
 
-        array_push($out['correlacion_debug'], $asociado);
+        array_push($out['correlacion_debug'], $row['principal']);
+        array_push($out['correlacion_debug'], $row['asociado_a']);
 
-        array_push($out['correlacion_debug'], $row);
-
-        $out['correlacion'] = ($principal == '1' && isset($principal)) ? 'principal' : 'asociado';
+        $out['correlacion'] = ($principal === '1') ? 'principal' : 'asociado';
 
         $out['conceptoContableHermano'] = $asociado;
+
+        array_push($out['correlacion_debug'], $codigoBuscar);
+
+        $sqlr = 'SELECT codigo FROM conceptoscontableshermanos WHERE asociado_a = '.$codigoBuscar.' AND tipo=\'F2\'';
+
+        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlr));
+
+        $out['tieneHijos'] = isset($row);
 
         $tipo = $_GET['tipogf'];
 
         $conceptos = array();
-
-		$codigo = '';
-
-		
-        
-        $codigo = $row[0]+1;
-
-        if(strlen($codigo) === 1)
-        {
-           $codigo = '0'.$codigo;
-	    }
 		
 		$sqlr = 'SELECT fechainicial, debito, credito, cc FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\'';
 		
@@ -130,7 +123,7 @@
             array_push($centroCostos, $rowS);
         }
 
-		$vigencia=date(Y);
+		$vigencia = date('Y');
 
         // $out['codigo'] = $codigo;
         $out['vigencia'] = $vigencia;
