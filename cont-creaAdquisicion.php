@@ -328,17 +328,18 @@
                         <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
                             <div class="col-md-3" style="padding: 10px">
                             
-                                
                                 <div class="form-check form-check-inline" style = "margin-left:5px; margin-bottom: 0;">
 
                                     <label for="" style="font-weight: bold; margin-bottom: 0;" >Correlacion: </label>
 
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" style = "margin-left:20px;" v-model="correlacion" value="principal">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" style="margin-left:20px;" v-model="correlacion" value="principal">
 
                                     <label class="form-check-label" for="inlineRadio1">Principal</label>
 
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" style = "margin-left:20px;" v-model="correlacion" value="asociado">
+                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" style="margin-left:20px;" v-model="correlacion" value="asociado">
                                     <label class="form-check-label" for="inlineRadio2">Asociado</label>
+
+                                    <input class="form-check-input" type="hidden" name="inlineRadioOptions" id="inlineRadio3" style="margin-left:20px;" v-model="correlacion" value="">
 
                                 </div>
                                 <div class="form-check form-check-inline">

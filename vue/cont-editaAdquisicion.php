@@ -49,14 +49,9 @@
 
         $row = mysqli_fetch_assoc($res);
 
-        $out['correlacion_debug'] = array();
-
         $principal = $row['principal'];
         
         $asociado = $row['asociado_a'];
-
-        array_push($out['correlacion_debug'], $row['principal']);
-        array_push($out['correlacion_debug'], $row['asociado_a']);
 
         $out['correlacion'] = ($principal === '1') ? 'principal' : 'asociado';
 
@@ -225,104 +220,100 @@
 
     if($action == "guardar"){
 
-        /*
-        $sqlr = 'DELETE FROM conceptoscontables WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
-        
-        mysqli_query($linkbd, $sqlr);
-
-        $sqlr = 'DELETE FROM conceptoscontables_det WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
-        
-        mysqli_query($linkbd, $sqlr);
-
-        $sqlrDelete = 'DELETE FROM conceptoscontableshermanos WHERE codigo = '.$_POST['codigo'].' AND tipo='.$_POST['tipo'].'';
-
-        mysqli_query($linkbd, $sqlrDelete);
-        */
 
         if($_POST['correlacion'] == 'principal'){
 
-            $sql = 'INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, principal, usuario) VALUES ("'.$_POST['codigo'].'",\'3\',"'.$_POST['tipo'].'", \'1\',"'.$_SESSION['nickusu'].'")';
+            $sql = 'UPDATE conceptoscontableshermanos SET modulo=\'3\', tipo=\''.$_POST['tipo'].'\', principal=\'1\', asociado_a=\'\', usuario=\''.$_SESSION['nickusu'].'\' WHERE codigo=\''.$_POST['codigo'].'\'';
 
             mysqli_query($linkbd, $sql);
 
         }else{
 
-            $sql = 'INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, asociado_a, usuario) VALUES ("'.$_POST['codigo'].'",\'3\',"'.$_POST['tipo'].'", "'.$_POST['conceptoContableHermano'].'","'.$_SESSION['nickusu'].'")';
+            $sql = 'UPDATE conceptoscontableshermanos SET modulo=\'3\', tipo=\''.$_POST['tipo'].'\', principal=\'\', asociado_a=\''.$_POST['conceptoContableHermano'].'\', usuario=\''.$_SESSION['nickusu'].'\' WHERE codigo=\''.$_POST['codigo'].'\'';
 
             mysqli_query($linkbd, $sql);
 
         }
 
-        $sqlr = 'INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES ("'.$_POST['codigo'].'", "'.$_POST['nombre'].'", \'3\', "'.$_POST['tipo'].'", \'\')';
+        if(isset($_POST['nombre']))
+        {
+            $sqlr = 'INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES ("'.$_POST['codigo'].'", "'.$_POST['nombre'].'", \'3\', "'.$_POST['tipo'].'", \'\')';
 
-        mysqli_query($linkbd, $sqlr);
+            mysqli_query($linkbd, $sqlr);
 
-        $out['codigo'] = [];
+            $out['codigo'] = [];
 
-        array_push($out['codigo'], 'detalleEliminar');  
-    
-        if(isset($_POST['detalleEliminar']))
+            array_push($out['codigo'], 'detalleEliminar');  
+        
+            if(isset($_POST['detalleEliminar']))
+            {
 
-            array_push($out['codigo'], $_POST['detalleEliminar']);
+                array_push($out['codigo'], $_POST['detalleEliminar']);
 
-            for($x = 0; $x < count($_POST['detalleEliminar']); $x++){
+                for($x = 0; $x < count($_POST['detalleEliminar']); $x++){
 
-                $detalleEliminar = explode(",", $_POST['detalleEliminar'][$x]);
+                    $detalleEliminar = explode(",", $_POST['detalleEliminar'][$x]);
 
-                $cred = '';
-                $deb = '';
-                $fecha = '';
+                    $cred = '';
+                    $deb = '';
+                    $fecha = '';
 
-                if($detalleEliminar[4] == 'DEBITO'){
-                    $deb = 'S';
-                    $cred = 'N';
-                }else{
-                    $deb = 'N';
-                    $cred = 'S';
+                    if($detalleEliminar[4] == 'DEBITO'){
+                        $deb = 'S';
+                        $cred = 'N';
+                    }else{
+                        $deb = 'N';
+                        $cred = 'S';
+                    }
+
+                    $fec = explode("/", $detalleEliminar[0]);
+
+                    $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
+
+                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar[5 ].'\'';
+                    
+                    $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }
-
-                $fec = explode("/", $detalleEliminar[0]);
-
-                $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
-
-                $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar[5 ].'\'';
-                
-                $out['insertaBien'] = mysqli_query($linkbd, $sql);
             }
 
-        array_push($out['codigo'], 'detallesAgr');    
+            array_push($out['codigo'], 'detallesAgr');    
 
-        if(isset($_POST['detallesAgr']))
+            if(isset($_POST['detallesAgr']))
+            {
 
-            array_push($out['codigo'], $_POST['detallesAgr']);
+                array_push($out['codigo'], $_POST['detallesAgr']);
 
-            for($x = 0; $x < count($_POST['detallesAgr']); $x++){
+                for($x = 0; $x < count($_POST['detallesAgr']); $x++){
 
-                $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
+                    $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
 
-                $cred = '';
-                $deb = '';
-                $fecha = '';
+                    $cred = '';
+                    $deb = '';
+                    $fecha = '';
 
-                if($conceptos_det[4] == 'DEBITO'){
-                    $deb = 'S';
-                    $cred = 'N';
-                }else{
-                    $deb = 'N';
-                    $cred = 'S';
+                    if($conceptos_det[4] == 'DEBITO'){
+                        $deb = 'S';
+                        $cred = 'N';
+                    }else{
+                        $deb = 'N';
+                        $cred = 'S';
+                    }
+
+                    $fec = explode("/", $conceptos_det[0]);
+
+                    $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
+
+                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'")';
+                    
+                    mysqli_query($linkbd, $sql);
+
+                    
+
                 }
-
-                $fec = explode("/", $conceptos_det[0]);
-
-                $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
-
-                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'")';
-                
-                mysqli_query($linkbd, $sql);
-
-                $out['insertaBien'] = true;
-
             }
+        }
+        
+        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");

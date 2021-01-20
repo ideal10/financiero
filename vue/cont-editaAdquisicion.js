@@ -39,7 +39,8 @@ var app = new Vue({
         numeroMax: 0,
         paginaActual: 0,
         page: 0,
-        tieneHijos: false
+        tieneHijos: false,
+        changedCorrelacion: false
     },
 
     mounted: function(){
@@ -70,6 +71,9 @@ var app = new Vue({
                 app.correlacion             = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
                 app.tieneHijos              = response.data.tieneHijos;
+
+                if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
+                    app.correlacion = '';
 
                 console.log(response.data.numeroMax);
 
@@ -277,7 +281,7 @@ var app = new Vue({
     
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
-                console.log(this.conceptoContableHermano);
+
                 axios.post('vue/cont-editaAdquisicion.php?action=guardar',
                     formData)
                     .then(function(response){
@@ -287,14 +291,36 @@ var app = new Vue({
                         }
                 });
     
-            }else{
+            }
+            else if(this.changedCorrelacion)
+            {
+                var formData = new FormData();
+
+                formData.append("tipo", this.tipogf);
+                formData.append("codigo", this.codigoMostrar);
+
+                formData.append("correlacion", this.correlacion);
+                formData.append("conceptoContableHermano", this.conceptoContableHermano);
+
+                console.log(this.correlacion);
+
+                axios.post('vue/cont-editaAdquisicion.php?action=guardar', formData)
+                    .then(function(response){
+                        console.log(response.data);
+                        if(response.data.insertaBien){
+                            location.href = "cont-editaAdquisicion.php?is=" + app.codigoMostrar;
+                        }
+                    });
+            }
+            else
+            {
                 alert('Falta informacion para guardar.');
             }
         },
 
         changePage: function(page){
             this.page = page;
-            if(this.page >= 0 && this.page <= this.numeroMax){
+            if(this.page > 0 && this.page <= this.numeroMax){
                 this.page = this.zfill(this.page, 2);
                 location.href = "cont-editaAdquisicion.php?is=" + this.page;
             }
@@ -302,11 +328,13 @@ var app = new Vue({
 
         checkCorrelacion: function(event){
             
-            if(app.correlacion == 'principal' && app.tieneHijos === true)
+            if(this.correlacion == 'principal' && this.tieneHijos === true)
             {
                 alert('Tiene conceptos contables asociados');
                 event.preventDefault();
             }
+
+            this.changedCorrelacion = true;
 
             return;
         }

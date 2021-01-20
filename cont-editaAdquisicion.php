@@ -305,7 +305,7 @@
 							</div>
 							<div class="col-md-1" style="padding: 4px">
                                 <a href="#" v-on:click="changePage( paginaActual - 1)" ><img src="imagenes/back.png"></a>
-                                <input type="text" id="numero" name="numero" class="form-control" v-model="codigoMostrar" style="display: inline;  width: 60%;" >
+                                <input type="text" id="numero" name="numero" class="form-control" v-model="codigoMostrar" style="display: inline; width: 60%;" disabled>
                                 <a href="#" v-on:click="changePage( paginaActual + 1)" ><img src="imagenes/next.png"></a> 
                                 <input type="hidden" v-model="paginaActual"/>
 							</div>
@@ -320,8 +320,8 @@
 								<label for="" style="margin-bottom: 0; font-weight: bold">Tipo: </label>
 							</div>
 							<div class="col-md-1" style="display: grid; align-content:center;">
-                                <input name = "tipo" v-model = "tipo" class="form-control"  type = "text">
-                                <input name = "tipogf" v-model = "tipogf"  type = "hidden">
+                                <input name="tipo" v-model="tipo" class="form-control" type = "text" disabled>
+                                <input name="tipogf" v-model="tipogf"  type="hidden">
 							</div>
 						</div>
 					</div>

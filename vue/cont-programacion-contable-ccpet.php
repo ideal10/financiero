@@ -41,9 +41,6 @@ if($action == 'buscarClasificadores'){
     if ($cuenta_tipo=='2.2') {
         $tipo='SD';
     }
-    elseif ($cuenta_tipo2=='2.1.5') {
-        $tipo='GO';
-    }
     elseif ($cuenta_tipo3=='2.1.1.01') {
         $tipo='F';
     }
@@ -125,9 +122,6 @@ if($action=='searchFuente'){
     $tipo2="";
     if ($cuentaTipo1=='2.2') {
         $tipo2="SD";
-    }
-    elseif ($cuentaTipo2=='2.1.5') {
-        $tipo2="GO";
     }
     elseif ($cuentaTipo3=='2.1.1.01') {
         $tipo2="F";
@@ -251,9 +245,6 @@ if($action=='guardarTotal')
 
                 if ($cuentaTipoA=='2.2') {
                     $tipoCuentaPresupuestal="SD";
-                }
-                elseif ($cuentaTipoB=='2.1.5') {
-                    $tipoCuentaPresupuestal="GO";
                 }
                 elseif ($cuentaTipoC=='2.1.1.01') {
                     $tipoCuentaPresupuestal="F";
