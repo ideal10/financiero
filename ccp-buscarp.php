@@ -114,7 +114,7 @@
                                 $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
                                 $crit3=" and TB1.fecha between '$fechai' and '$fechaf'  ";
                             }
-                            $sqlr="SELECT TB1.* FROM ccpet_rp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 AND tipo_mov='201' ORDER BY TB1.consvigencia DESC";
+                            $sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 AND tipo_mov='201' ORDER BY TB1.consvigencia DESC";
                             $resp = mysql_query($sqlr,$linkbd);
                             $ntr = mysql_num_rows($resp);
                             $con=1;
@@ -147,7 +147,7 @@
                                     case "PR":	$imgsem="src='imagenes/sema_rojoON.jpg' title='Reversado Parcial'";break;
                                 }
 								$ntercero=buscatercero($row[5]);
-                                $sqlr2="select ccpet_cdp.objeto from ccpet_cdp where ccpet_cdp.consvigencia=$row[2] and ccpet_cdp.vigencia=$row[0] and tipo_mov='201' ";
+                                $sqlr2="select ccpetcdp.objeto from ccpetcdp where ccpetcdp.consvigencia=$row[2] and ccpetcdp.vigencia=$row[0] and tipo_mov='201' ";
                                 $resp2 = mysql_query($sqlr2,$linkbd);
                                 $r2 =mysql_fetch_row($resp2);
                                 $sqlr3="select concepto from ccpet_comprobante_cab where tipo_comp='7' and vigencia='$row[0]' and numerotipo='$row[1]'";
@@ -181,7 +181,7 @@
                     <label for="tab-2">RP Reversados</label>
                     <div class="content" style="overflow-x:hidden;"> 
                     	<?php
-							$sqlr="SELECT TB1.*,(select valor FROM ccpet_rp TB2 where TB2.consvigencia=TB1.consvigencia AND TB2.tipo_mov='201' AND TB2.vigencia = TB1.vigencia ) FROM ccpet_rp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
+							$sqlr="SELECT TB1.*,(select valor FROM ccpetrp TB2 where TB2.consvigencia=TB1.consvigencia AND TB2.tipo_mov='201' AND TB2.vigencia = TB1.vigencia ) FROM ccpetrp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
                            // echo $sqlr;
                             $resp = mysql_query($sqlr,$linkbd);
                             $ntr = mysql_num_rows($resp);
@@ -235,7 +235,7 @@
                     <label for="tab-3">RP Reversados Parcialmente</label>
                     <div class="content" style="overflow-x:hidden;"> 
                     	<?php
-						  $sqlr="SELECT TB1.* FROM ccpet_rp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
+						  $sqlr="SELECT TB1.* FROM ccpetrp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 
                             $resp = mysql_query($sqlr,$linkbd);
                             $ntr = mysql_num_rows($resp);
@@ -259,7 +259,7 @@
                             $iter2='zebra2';
                             while ($row =mysql_fetch_row($resp)) 
                             {
-								$sqlr1="SELECT sum(saldo) from pptorp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
+								$sqlr1="SELECT sum(saldo) from ccp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
 								$resp1 = mysql_query($sqlr1,$linkbd);
 								$row1 =mysql_fetch_row($resp1);
                                 echo "

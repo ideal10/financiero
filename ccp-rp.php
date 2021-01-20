@@ -1,7 +1,3 @@
-<?php //V 1001 20/12/16 Modificado implementacion de Reversion?> 
-<?php //V 1000 12/12/16 ?> 
-
-<!--V 1.0 24/02/2015-->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -243,7 +239,7 @@
 			//**** busca cuenta
 			if($_POST[bc]!='')
 			{
-				$nresul=buscacuentapres($_POST[cuenta],2);			
+				$nresul=buscacuentaccpetgastos($_POST[cuenta],2);			
 			  	if($nresul!='')
 			   	{
 			  		$_POST[ncuenta]=$nresul;
@@ -325,7 +321,7 @@
 				 $vigusu=$fecha1[3];
 				 if(isset($_POST[numerocdp])){
 					 if(!empty($_POST[numerocdp])){
-						// $_POST[saldocdp]=generaSaldoCDP1($_POST[numerocdp],$vigusu,$fechaf1);
+						// $_POST[saldocdp]=generaSaldoCDPccpet($_POST[numerocdp],$vigusu,$fechaf1);
 	
 					 }
 				 }
@@ -340,7 +336,7 @@
 					$_POST[cuentagas]=0;
 					$_POST[cuentaing2]=0;
 					$_POST[cuentagas2]=0;
-					$sqlr="select max(consvigencia) from ccpet_rp where vigencia=$_POST[vigencia] ";
+					$sqlr="select max(consvigencia) from ccpetrp where vigencia=$_POST[vigencia] ";
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res)){
 						$maximo=$r[0];
@@ -442,24 +438,24 @@
 									//$sqlr="Select * from pptocdp  where estado='S' and vigencia=$vigusu order by consvigencia";
 									if($_POST[nomina]=='1')
 									{
-										$sqlr="SELECT TB1.* FROM ccpet_cdp TB1, hum_nom_cdp_rp TB2 WHERE TB1.consvigencia=TB2.cdp AND TB2.rp='0' AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
+										$sqlr="SELECT TB1.* FROM ccpetcdp TB1, hum_nom_cdp_rp TB2 WHERE TB1.consvigencia=TB2.cdp AND TB2.rp='0' AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
 									}
 									else
 									{
 										$sqlr = "select tb1.id_cdp, tb1.vigencia, tb1.consvigencia,tb1.fecha,tb1.valor,tb1.estado,tb1.solicita,tb1.objeto,tb1.saldo,tb1.tipo_mov,tb1.user 
-										from  ccpet_cdp tb1 
+										from  ccpetcdp tb1 
 										where  tb1.tipo_mov='201'
 										and tb1.vigencia='$vigusu' 
 										union all 
 										select distinct(p.id_cdp) id_cdp, p.vigencia, p.consvigencia,p.fecha,p.valor,p.estado,p.solicita,p.objeto,p.saldo,p.tipo_mov,p.user
-										from ccpet_cdp p , ccpetcdp_detalle pd , pptocuentas p2 
+										from ccpetcdp p , ccpetcdp_detalle pd , pptocuentas p2 
 										where  p.vigencia = pd.vigencia 
 										and   p.consvigencia = pd.consvigencia 
 										and   pd.vigencia  = p2.vigencia 
 										and   pd.cuenta  = p2.cuenta 
 										and   p2.regalias ='S'
 										and   p.tipo_mov ='201'
-										and   not exists (select null from ccpet_cdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
+										and   not exists (select null from ccpetcdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
 										and   p2.vigenciarg like '%$vigusu%'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
 									}
@@ -468,7 +464,7 @@
 										$valorCDP = 0;
 										while ($row =mysql_fetch_row($resp)) 
 										{
-											$valorCDP = generaSaldoCDP1($row[2],$row[1],$fechaf1);
+											$valorCDP = generaSaldoCDPccpet($row[2],$row[1],$fechaf1);
 											if($valorCDP>0){
 												if($row[2]==$_POST[numerocdp])
 												{
@@ -587,10 +583,10 @@
 								while ($row =mysql_fetch_row($resp)) 
 								{
 									 $_POST[dcuentas][]=$row[3];
-									$nresul=buscacuentapres($row[3],2);			
+									$nresul=buscacuentaccpetgastos($row[3],2);			
 									$_POST[dncuentas][]=$nresul;
-									$_POST[dgastos][]=round(generaSaldoCDP1($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);
-									$_POST[dcdpgastos][]=round(generaSaldoCDP1($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
+									$_POST[dgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);
+									$_POST[dcdpgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
 									$nfuente=buscafuenteppto($row[3],$_POST[vigencia]);
 									$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 									$_POST[dcfuentes][]=$cdfuente;
@@ -677,7 +673,7 @@
 						while ($row =mysql_fetch_row($resp)) 
 						{
 							$_POST[dcuentas][]=$row[3];
-							$nresul=buscacuentapres($row[3],2);			
+							$nresul=buscacuentaccpetgastos($row[3],2);			
 							$_POST[dncuentas][]=$nresul;				 
 							$_POST[dgastos][]=generaSaldoRPxcuenta($_POST[rp],$row[3],$vigusu);
 							$nfuente=buscafuenteppto($row[3],$vigusu);
@@ -735,7 +731,7 @@
 						$bloq=bloqueos($_SESSION[cedulausu],$fechaf);
 						if($bloq>=1)
 						{	
-							$sqlr="select count(*) from ccpet_rp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero] AND tipo_mov='201'";
+							$sqlr="select count(*) from ccpetrp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero] AND tipo_mov='201'";
 							$res=mysql_query($sqlr,$linkbd);
 							while($r=mysql_fetch_row($res))
 							{
@@ -750,7 +746,7 @@
 								$sqlr="insert into pptorp_almacen (id_rp,destino,vigencia) values ('$_POST[numero]','".$_POST[destcompra]."','$_POST[vigencia]')";
 								mysql_query($sqlr,$linkbd);
 								//************** modificacion del presupuesto **************
-								$sqlr="insert into ccpet_rp (vigencia,consvigencia,fecha,idcdp,estado,tercero,valor,saldo,contrato,vigenciacdp,tipo_mov,detalle,user) values('$_POST[vigencia]','$_POST[numero]','$fechaf','$_POST[numerocdp]','S','$_POST[tercero]','$_POST[valorrp]','$_POST[valorrp]','$_POST[ncontrato]','$_POST[vigencia]','201','$_POST[objetorp]','".$_SESSION['nickusu']."')";
+								$sqlr="insert into ccpetrp (vigencia,consvigencia,fecha,idcdp,estado,tercero,valor,saldo,contrato,vigenciacdp,tipo_mov,detalle,user) values('$_POST[vigencia]','$_POST[numero]','$fechaf','$_POST[numerocdp]','S','$_POST[tercero]','$_POST[valorrp]','$_POST[valorrp]','$_POST[ncontrato]','$_POST[vigencia]','201','$_POST[objetorp]','".$_SESSION['nickusu']."')";
 								if (!mysql_query($sqlr,$linkbd))
 								{
 									$e =mysql_error(mysql_query($sqlr,$linkbd));
@@ -762,7 +758,7 @@
 		 							 mysql_query($sqlr,$linkbd);  
 		  							
 									
-									$sqlr="update ccpet_cdp set saldo=saldo-".$_POST[valorrp]." where vigencia=".$vigusu." and consvigencia=$_POST[numerocdp] AND tipo_mov='201'";
+									$sqlr="update ccpetcdp set saldo=saldo-".$_POST[valorrp]." where vigencia=".$vigusu." and consvigencia=$_POST[numerocdp] AND tipo_mov='201'";
 									mysql_query($sqlr,$linkbd);
 									
 									$sqlr="select sum(saldo) from ccpetcdp_detalle where consvigencia=$_POST[numerocdp] and vigencia=$_POST[vigencia] AND tipo_mov='201' ";	
@@ -770,7 +766,7 @@
 									$row =mysql_fetch_row($res); 
 									
 									if($row[0]==$_POST[valorrp]){
-										$sqlr="update ccpet_cdp set estado='C' where vigencia=".$vigusu." and consvigencia=$_POST[numerocdp] and tipo_mov='201'";
+										$sqlr="update ccpetcdp set estado='C' where vigencia=".$vigusu." and consvigencia=$_POST[numerocdp] and tipo_mov='201'";
 										mysql_query($sqlr,$linkbd); 
 									}
 									
@@ -835,14 +831,14 @@
 									// echo $gfecha;
 								if($_POST[tipomovimiento]=='401'){
 									
-									$sqlr="insert into ccpet_rp (vigencia,consvigencia,idcdp,estado,fecha,detalle,user,tipo_mov) values (".$vigusu.",'$_POST[rp]','$_POST[cdp]','R','$fechaf','$_POST[objetorp]','".$_SESSION['nickusu']."','401')";
+									$sqlr="insert into ccpetrp (vigencia,consvigencia,idcdp,estado,fecha,detalle,user,tipo_mov) values (".$vigusu.",'$_POST[rp]','$_POST[cdp]','R','$fechaf','$_POST[objetorp]','".$_SESSION['nickusu']."','401')";
 									mysql_query($sqlr,$linkbd);
-									$sql="UPDATE ccpet_rp SET estado='R' where consvigencia='$_POST[rp]' AND vigencia='$vigusu'  ";
+									$sql="UPDATE ccpetrp SET estado='R' where consvigencia='$_POST[rp]' AND vigencia='$vigusu'  ";
 									mysql_query($sql,$linkbd);
 									
 								}else if($_POST[tipomovimiento]=='402'){
 									
-									$sqlr="insert into ccpet_rp (vigencia,consvigencia,idcdp,fecha,detalle,user,tipo_mov) values (".$vigusu.",'$_POST[rp]','$_POST[cdp]','$fechaf','$_POST[objetorp]','".$_SESSION['nickusu']."','402')";
+									$sqlr="insert into ccpetrp (vigencia,consvigencia,idcdp,fecha,detalle,user,tipo_mov) values (".$vigusu.",'$_POST[rp]','$_POST[cdp]','$fechaf','$_POST[objetorp]','".$_SESSION['nickusu']."','402')";
 									mysql_query($sqlr,$linkbd);
 									// echo $sqlr."<br><br>";
 									
@@ -850,7 +846,7 @@
 							for($x=0;$x<count($_POST[dgastos]);$x++)
 							{
 								if($_POST[tipomovimiento]=='401'){
-									$sqlr="update ccpet_rp set saldo=saldo-".$_POST[dgastos][$x].", estado='RT' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and tipo_mov='201' ";
+									$sqlr="update ccpetrp set saldo=saldo-".$_POST[dgastos][$x].", estado='RT' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 									mysql_query($sqlr,$linkbd);
 									// echo $sqlr."<br><br>";
 									$sqlr="update ccpetrp_detalle set saldo=saldo-".$_POST[dgastos][$x].", estado='RT' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and cuenta='".$_POST[dcuentas][$x]."' and tipo_mov='201'";
@@ -866,7 +862,7 @@
 									// echo $sqlr."<br><br>";
 									
 								}else if($_POST[tipomovimiento]=='402'){
-									$sqlr="update ccpet_rp set saldo=saldo-".$_POST[dgastos][$x].", estado='RP' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and tipo_mov='201' ";
+									$sqlr="update ccpetrp set saldo=saldo-".$_POST[dgastos][$x].", estado='RP' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 									mysql_query($sqlr,$linkbd);
 									// echo $sqlr."<br><br>";
 									$sqlr="update ccpetrp_detalle set saldo=saldo-".$_POST[dgastos][$x].", estado='RP' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and cuenta='".$_POST[dcuentas][$x]."' and tipo_mov='201' ";
@@ -879,7 +875,7 @@
 								$sqlr="update ccpetcdp_detalle set saldo=saldo+".$_POST[dgastos][$x]." where  cuenta='".$_POST[dcuentas][$x]."' and consvigencia=$_POST[cdp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 								mysql_query($sqlr,$linkbd);
 								// echo $sqlr."<br><br>";
-								$sqlr="update ccpet_cdp set estado='S', saldo=saldo+".$_POST[dgastos][$x]." where consvigencia='$_POST[cdp]' and  vigencia='".$vigusu."' and tipo_mov='201'";
+								$sqlr="update ccpetcdp set estado='S', saldo=saldo+".$_POST[dgastos][$x]." where consvigencia='$_POST[cdp]' and  vigencia='".$vigusu."' and tipo_mov='201'";
 								mysql_query($sqlr,$linkbd);
 								// echo $sqlr."<br><br>";
 								//****modifica el comprobante ppto inicial ******		 

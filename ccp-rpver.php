@@ -45,13 +45,13 @@
 			{
 				var x = document.getElementById("tipomov").value;
 				document.form2.movimiento.value=x;
-				document.form2.action="presu-rpver.php";
+				document.form2.action="ccp-rpver.php";
 				document.form2.submit();
 			}
 			function validar2(formulario)
 			{
 				document.form2.chacuerdo.value=2;
-				document.form2.action="presu-cdp.php";
+				document.form2.action="ccp-cdp.php";
 				document.form2.submit();
 			}
 			function pdf()
@@ -87,7 +87,7 @@
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
-					document.form2.action="presu-rpver.php";
+					document.form2.action="ccp-rpver.php";
 					document.form2.submit();
 				}
 			}
@@ -98,7 +98,7 @@
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
-					document.form2.action="presu-rpver.php";
+					document.form2.action="ccp-rpver.php";
 					document.form2.submit();
 				}
 			}
@@ -106,7 +106,7 @@
 			{
 				document.form2.oculto.value=1;
 				document.form2.ncomp.value=document.form2.idcomp.value;
-				document.form2.action="presu-rpver.php";
+				document.form2.action="ccp-rpver.php";
 				document.form2.submit();
 			}
 		</script>
@@ -116,10 +116,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("presu");?></tr>
+			<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='presu-rp.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" onClick="#" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='presu-buscarp.php'" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("presu");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" ><img  src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='presu-buscarp.php'"class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-rp.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" onClick="#" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscarp.php'" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" ><img  src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-buscarp.php'"class="mgbt"/></td>
 			</tr>
 		</table>
 		<?php
@@ -131,7 +131,7 @@
 				$_POST[ncomp]=$_GET[is];
 				$_POST[idcomp]=$_GET[is];
 				$_POST[tipomov]='201';
-				$sqlr="select consvigencia from  pptorp where vigencia='$vigusu' and tipo_mov='201' ORDER BY consvigencia DESC";
+				$sqlr="select consvigencia from  ccpetrp where vigencia='$vigusu' and tipo_mov='201' ORDER BY consvigencia DESC";
 				$res=mysql_query($sqlr,$linkbd);
 				$r=mysql_fetch_row($res);
 	 			$_POST[maximo]=$r[0];
@@ -155,8 +155,8 @@
 			$_POST[numerocdp]="";
 			$_POST[estadoc]="";
 			$_POST[ncontrato]="";
-			$sqlr="select * from pptorp, pptocdp where pptorp.idcdp=pptocdp.consvigencia  and pptorp.consvigencia=$_POST[ncomp] and  pptorp.vigencia=$vigusu and pptocdp.tipo_mov='201' and pptorp.tipo_mov=$_POST[tipomov] ";
-			$res=mysql_query($sqlr,$linkbd); 
+			$sqlr="select * from ccpetrp, ccpetcdp where ccpetrp.idcdp=ccpetcdp.consvigencia  and ccpetrp.consvigencia=$_POST[ncomp] and  ccpetrp.vigencia=$vigusu and ccpetcdp.tipo_mov='201' and ccpetrp.tipo_mov=$_POST[tipomov] ";
+			$res=mysql_query($sqlr,$linkbd);
 			$cont=0;
 			while ($row=mysql_fetch_row($res)) 
  			{
@@ -218,7 +218,7 @@
 			<table class="inicio" width="99.6%" >
 				<tr>
 					<td class="titulos" colspan="10">.: Registro Presupuestal </td>
-					<td class="cerrar" style='width:7%' onClick="location.href='presu-principal.php'">Cerrar</td>
+					<td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="saludo1">N&uacute;mero:</td>
@@ -241,7 +241,7 @@
 						{
 							if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
 						}
-						$sql="SELECT tipo_mov FROM pptorp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
+						$sql="SELECT tipo_mov FROM ccpetrp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
 						$resultMov=mysql_query($sql,$linkbd);
 						$movimientos=Array();
 						$movimientos["201"]["nombre"]="201-Documento de Creacion";
@@ -316,7 +316,7 @@
 					<?php
 						if($_POST[movimiento]=='401' || $_POST[movimiento]=='402')
 						{
-							$sqlr="select detalle from pptorp where consvigencia=$_POST[idcomp] and vigencia=$_POST[vigencia] and tipo_mov like '4%' ";
+							$sqlr="select detalle from ccpetrp where consvigencia=$_POST[idcomp] and vigencia=$_POST[vigencia] and tipo_mov like '4%' ";
 							$resp = mysql_query($sqlr,$linkbd);
 							$row =mysql_fetch_row($resp);
 							$_POST[detaller]=$row[0];
@@ -344,14 +344,14 @@
 						$_POST[dfuentes]=array();	
 						$_POST[dcfuentes]=array();
 						if($_POST[movimiento]!='') 			 			 			 			 		   
-							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
+							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 						else
-							$sqlr="Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201' order by CUENTA";
+							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201' order by CUENTA";
 		 				$resp = mysql_query($sqlr,$linkbd);
 						while ($row =mysql_fetch_row($resp)) 
 						{
 							$_POST[dcuentas][]=$row[3];
- 	 						$nresul=buscacuentapres($row[3],2);			
+ 	 						$nresul=buscacuentaccpetgastos($row[3]);			
 							$_POST[dncuentas][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nresul);				 
 							$_POST[dgastos][]=$row[5];
 							$nfuente=buscafuenteppto($row[3],$vigusu);
@@ -404,8 +404,8 @@
  {
 	 ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 	 $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	 //************** modificacion del presupuesto **************
-	 $sqlr="UPDATE pptorp set fecha='$fechaf', contrato='$_POST[ncontrato]' where  vigencia='$vigusu' and consvigencia='$_POST[idcomp]' and tipo_mov='201' ";
+	 //************** modificacion del ccppuesto **************
+	 $sqlr="UPDATE ccpetrp set fecha='$fechaf', contrato='$_POST[ncontrato]' where  vigencia='$vigusu' and consvigencia='$_POST[idcomp]' and tipo_mov='201' ";
 	 if (!mysql_query($sqlr,$linkbd))
 	 {
 		 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

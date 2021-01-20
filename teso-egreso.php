@@ -210,6 +210,12 @@
 				pvig=parseFloat(document.form2.sumarbase.value);
 				pvig2=parseFloat(document.form2.pvigant.value);
 				valorp=document.form2.valor.value;
+				//alert(parseFloat(document.form2.iva.value));
+				var iva = document.form2.iva.value;
+				if(iva == '')
+				{
+					iva = 0;
+				}
 				document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(document.form2.iva.value);
 				descuentos=document.form2.totaldes.value;
 				valorc=valorp-descuentos;
