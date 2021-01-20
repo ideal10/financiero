@@ -17,7 +17,7 @@ var app = new Vue({
             var keyword = app.toFormData(app.search);
             axios.post('vue/ccp-cuin.php?action=search', keyword)
                 .then(function(response){
-                    
+                    //console.log(response.data);
                     app.results = response.data.codigos;
                     
                     if(response.data.codigos == ''){

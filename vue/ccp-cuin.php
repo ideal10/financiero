@@ -61,11 +61,28 @@ if($action=='show'){
 // }
 
 if($action=='search'){ 
+    $keyword=$_POST['keyword'];
+    var_dump($_POST);
+    echo "dd ".$keyword;
+   	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre, codigo_cuin) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+    $res=mysqli_query($linkbd,$sql);
+    $codigos = array();
+
+	while($row=mysqli_fetch_row($res))
+    {
+        array_push($codigos, $row);
+    }
+
+	$out['codigos'] = $codigos;
+}
+
+if($action=='searchCuin'){ 
     $keyword=$_POST['keywordCuin'];
     //var_dump($_POST);
     //echo "dd ".$keyword;
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+	$sql="SELECT * FROM ccpet_cuin WHERE concat_ws(' ', nit, nombre, codigo_cuin) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_cuin )";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 

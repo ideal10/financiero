@@ -666,7 +666,7 @@ var app = new Vue({
                 app.show_table_search = false
                 var keyword = app.toFormData(app.searchCuin);
                 //console.log(keyword);
-                axios.post('vue/ccp-cuin.php?action=search', keyword)
+                axios.post('vue/ccp-cuin.php?action=searchCuin', keyword)
                     .then(function(response){
                         
                         app.resultsCuin = response.data.codigos;
