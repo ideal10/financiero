@@ -216,7 +216,7 @@
 				{
 					iva = 0;
 				}
-				document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(document.form2.iva.value);
+				document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(iva);
 				descuentos=document.form2.totaldes.value;
 				valorc=valorp-descuentos;
 				document.form2.valorcheque.value=valorc;
