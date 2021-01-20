@@ -184,13 +184,12 @@ var app = new Vue({
                 formData.append("cuentaPresupuestal",this.tipoCuenta );
                 formData.append("conceptoContable", this.codigo_p);
                 formData.append("tipo", this.tipoCuentaContable);
-            
                 axios.post('vue/cont-programacion-contable-ccpet.php?action=guardarValorSolo',
                         formData
                     )
                     .then(function(response){
-                        //console.log(response.data);
-                        if(response.data.insertaBien){
+                        console.log(response.data);
+                        if(response.data.insertaBien[0] == "200 OK"){
                             app.showModal_fuentes = false;
                             app.buscarGastos();
                         }

@@ -15,7 +15,7 @@ if($action == 'show'){
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
     $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
-    $res=mysqli_query($linkbd,$sql);
+    $res = mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();
 
@@ -50,8 +50,26 @@ if($action == 'buscarClasificadores'){
     elseif ($cuenta_tipo3=='2.1.1.02') {
         $tipo='FT';
     }
-    elseif($cuenta_tipo2=='2.1.2'|| $cuenta_tipo2=='2.1.3'|| $cuenta_tipo2=='2.1.4'|| $cuenta_tipo2=='2.1.6'|| $cuenta_tipo2=='2.1.7'|| $cuenta_tipo2=='2.1.8'){
-        $tipo='GF'; 
+    elseif($cuenta_tipo2=='2.1.2'){
+        $tipo='F2'; 
+    }
+    elseif($cuenta_tipo2=='2.1.3'){
+        $tipo='F3'; 
+    }
+    elseif($cuenta_tipo2=='2.1.4'){
+        $tipo='F4'; 
+    }
+    elseif($cuenta_tipo2=='2.1.5'){
+        $tipo='F5'; 
+    }
+    elseif($cuenta_tipo2=='2.1.6'){
+        $tipo='F6'; 
+    }
+    elseif($cuenta_tipo2=='2.1.7'){
+        $tipo='F7'; 
+    }
+    elseif($cuenta_tipo2=='2.1.8'){
+        $tipo='F8'; 
     }
     elseif($cuenta_tipo3=='2.3.1.01'){
         $tipo='IN';
@@ -117,8 +135,26 @@ if($action=='searchFuente'){
     elseif ($cuentaTipo3=='2.1.1.02') {
         $tipo2="FT";
     }
-    elseif($cuentaTipo2=='2.1.2'|| $cuentaTipo2=='2.1.3'|| $cuentaTipo2=='2.1.4'|| $cuentaTipo2=='2.1.6'|| $cuentaTipo2=='2.1.7'|| $cuentaTipo2=='2.1.8' ){
-        $tipo2="GF";
+    elseif($cuentaTipo2=='2.1.2'){
+        $tipo2="F2";
+    }
+    elseif($cuentaTipo2=='2.1.3'){
+        $tipo2="F3";
+    }
+    elseif($cuentaTipo2=='2.1.4'){
+        $tipo2="F4";
+    }
+    elseif($cuentaTipo2=='2.1.5'){
+        $tipo2="F5";
+    }
+    elseif($cuentaTipo2=='2.1.6'){
+        $tipo2="F6";
+    }
+    elseif($cuentaTipo2=='2.1.7'){
+        $tipo2="F7";
+    }
+    elseif($cuentaTipo2=='2.1.8'){
+        $tipo2="F8";
     }
     elseif($cuentaTipo3=='2.3.1.01'){
         $tipo2="IN";
@@ -167,7 +203,10 @@ if($action=='searchFuente'){
 }
 
 
-if($action=='guardarValorSolo'){
+if($action == 'guardarValorSolo'){
+
+    $out['insertaBien'] = [];
+    $out['insertaBienDebug'] = [];
 
     $sqlr = "UPDATE ccpetcuentas_concepto_contable SET estado = 'N' WHERE cuenta_p='".$_POST['cuentaPresupuestal']."'";
     mysqli_query($linkbd, $sqlr);//echo $sqlr;
@@ -178,10 +217,12 @@ if($action=='guardarValorSolo'){
     if(mysqli_query($linkbd, $sql))
     {
         array_push($out['insertaBien'], "200 OK", " ");
-        array_push($out['insertaBienDebug'], "[guardarTotal] 200 OK");
+        array_push($out['insertaBienDebug'], "[guardarValorSolo] 200 OK");
     }
-    
-    
+    else
+    {
+        array_push($out['insertaBienDebug'], "[guardarValorSolo] 400 INSERT ERROR");
+    }
 }
 
 if($action=='guardarTotal')
@@ -220,8 +261,26 @@ if($action=='guardarTotal')
                 elseif ($cuentaTipoC=='2.1.1.02') {
                     $tipoCuentaPresupuestal="FT";
                 }
-                elseif($cuentaTipoB=='2.1.2' || $cuentaTipoB=='2.1.3'|| $cuentaTipoB=='2.1.4'|| $cuentaTipoB=='2.1.6'|| $cuentaTipoB=='2.1.7'|| $cuentaTipoB=='2.1.8'){
-                    $tipoCuentaPresupuestal="GF";
+                elseif($cuentaTipoB=='2.1.2'){
+                    $tipoCuentaPresupuestal="F2";
+                }
+                elseif($cuentaTipoB=='2.1.3'){
+                    $tipoCuentaPresupuestal="F3";
+                }
+                elseif($cuentaTipoB=='2.1.4'){
+                    $tipoCuentaPresupuestal="F4";
+                }
+                elseif($cuentaTipoB=='2.1.5'){
+                    $tipoCuentaPresupuestal="F5";
+                }
+                elseif($cuentaTipoB=='2.1.6'){
+                    $tipoCuentaPresupuestal="F6";
+                }
+                elseif($cuentaTipoB=='2.1.7'){
+                    $tipoCuentaPresupuestal="F7";
+                }
+                elseif($cuentaTipoB=='2.1.8'){
+                    $tipoCuentaPresupuestal="F8";
                 }
                 elseif($cuentaTipoC=='2.3.1.01'){
                     $tipoCuentaPresupuestal="IN";
