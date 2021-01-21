@@ -17,7 +17,7 @@ $objPHPExcel->getProperties()
         ->setCategory("reportes");
 
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
+$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
 $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('A1', 'Recaudo - Otros Recaudos');
 
@@ -38,7 +38,8 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('C2', 'Fecha')
 			->setCellValue('D2', 'Contribuyente')
 			->setCellValue('E2', 'Valor')
-			->setCellValue('F2', 'Estado');
+			->setCellValue('F2', 'Estado')
+			->setCellValue('G2', 'Factura');
 
 $i=3;
 $estado="";
@@ -53,12 +54,18 @@ while ($row =mysql_fetch_row($resp))
     }else if($row[7]=="N"){
         $estado="ANULADO";
     }
+
+    $sqlrf = "select factura_electronica from tesorecaudo_factura_elec where tesorecaudo_factura_elec.id_tesorecaudo = $row[0]";
+    $respf = mysql_query($sqlrf, $linkbd);
+    $rowf = mysql_fetch_row($respf);
+
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[6]));
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[4]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[5]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$estado);
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$rowf[0]);
     $i+=1;
  }
 
@@ -69,7 +76,7 @@ $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
 $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);  
+$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);   
 $objPHPExcel->getActiveSheet()->setTitle('Otros Recaudos');
 $objPHPExcel->setActiveSheetIndex(0);
 
