@@ -1,4 +1,6 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
@@ -79,16 +81,16 @@
 		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$posi", $ii, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$posi", $listasector[$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("B$posi", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listasector[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING);
 		$posi=$listantr[$ii]+$posi;
 	}
 	$i=3;
 	for($ii=0;$ii<count ($listaproyecto);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("C$i", $listaproyecto[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$i", $listafuente[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$i", $listarubro[$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaproyecto[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listafuente[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listarubro[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$i", round ($listacsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("G$i", round ($listassf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("H$i", round ($listasumcsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
