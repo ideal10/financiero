@@ -606,13 +606,13 @@ $sqlr="delete from comprobante_det where id_comp='28 $_POST[idcomp]'";
 		while($rowi=mysql_fetch_row($resi))
 		 {
 	    //**** busqueda concepto contable*****
-		$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+		$sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' and cc='".$_POST[cc]."' order by fechainicial asc";
 		$re=mysql_query($sq,$linkbd);
 		while($ro=mysql_fetch_assoc($re))
 		{
 			$_POST[fechacausa]=$ro["fechainicial"];
 		}
-		$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+		$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST[fechacausa]."' and cc='".$_POST[cc]."'";
 	//echo $sqlrc.'</br>';
 	 	 $resc=mysql_query($sqlrc,$linkbd);	  
 		 		//echo "con: $sqlrc <br>";	      
@@ -685,7 +685,7 @@ $sqlr="delete from comprobante_det where id_comp='28 $_POST[idcomp]'";
 	  	 echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 		  ?>
 		  <script>
-		  document.form2.submit();
+		  //document.form2.submit();
 		  </script>
 		  <?php
 		  }
