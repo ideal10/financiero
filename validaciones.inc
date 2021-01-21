@@ -318,7 +318,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
-function generaSaldoCcpet($cuenta, $vigencia, $servicio = '', $producto = '')
+function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto = '')
 {
 	$linkbd=conectar_v7();
 
@@ -328,7 +328,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $servicio = '', $producto = '')
 	{
 		$condProdcuto = "AND subclase = '$producto' ";
 	}
-	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' $condProdcuto";
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condProdcuto";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
@@ -339,21 +339,21 @@ function generaSaldoCcpet($cuenta, $vigencia, $servicio = '', $producto = '')
 	{
 		$condServicio = "AND subclase = '$servicio' ";
 	}
-	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' $condServicio";
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condServicio";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
 		$result += $row[0];
 	}
 
-	$sqlr = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente'";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
 		$result += $row[0];
 	}
 
-	$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta'";
+	$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente'";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{

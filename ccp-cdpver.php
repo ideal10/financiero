@@ -196,6 +196,8 @@
 		 	$_POST[dgastos]= array(); 
 		 	$_POST[dServProduct]= array(); 
 			$_POST[dnServProduct]= array(); 
+			$_POST[dfuentes]= array(); 
+			$_POST[dnfuentes]= array(); 
 			$sqlr="select distinct *from  ccpetcdp_detalle where  ccpetcdp_detalle.consvigencia=$_POST[ncomp] and ccpetcdp_detalle.vigencia='".$vigusu."' AND ccpetcdp_detalle.tipo_mov='$codMovimiento' ORDER BY CUENTA ";
 			$res=mysql_query($sqlr,$linkbd); 
 			$_POST[agregadet]='';
@@ -204,14 +206,22 @@
 		 	{				
 				$_POST[dcuentas][$cont]=$row[3];
 				$_POST[dncuentas][$cont]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",buscacuentaccpetgastos($row[3]));
-				$_POST[dgastos][$cont]=$row[5];
-				$nfuente=buscaservicioccpetgastos($row[4]);
-				if($nfuente == ''){
-					$nfuente=buscaproductoccpetgastos($row[4]);
+				$_POST[dgastos][$cont]=$row[6];
+				$nproductoservicio = buscaservicioccpetgastos($row[4]);
+				
+				if($nproductoservicio == ''){
+					$nproductoservicio = buscaproductoccpetgastos($row[4]);
+					
 				}
-	  	 		//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
+
+				$_POST['dfuentes'][$cont] = $row[5];
+				$nfuente = buscafuenteccpet($row[5]);
+				$_POST['dnfuentes'][$cont] = $nfuente;
+
+				//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));buscafuenteccpet
+				   
 		 		$_POST[dServProduct][]=$row[4];
-	  	 		$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
+	  	 		$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
 		 		$cont=$cont+1;
 		 	}
 		?>
@@ -303,6 +313,7 @@
                         <td class="titulos2">Cuenta</td>
                         <td class="titulos2"><center>Nombre Cuenta </center></td>
                         <td class="titulos2"><center>Fuente </center></td>
+                        <td class="titulos2"><center>Producto/Servicio </center></td>
                         <td class="titulos2"><center>Valor </center></td>
                     </tr>
                     <?php 
@@ -319,11 +330,14 @@
                             <input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
                             <input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
                             <input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
+                            <input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+                            <input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
                             <input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
                             <tr class=$iter1>
                                 <td style='width:10%;'>".$_POST[dcuentas][$x]."</td>
                                 <td style='width:32%;'>".$_POST[dncuentas][$x]."</td>
-                                <td style='width:45%;'>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
+                                <td style='width:20%;'>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
+                                <td style='width:20%;'>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
                                 <td style='width:13%;text-align:right;'>".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             </tr>";
                             $gas=$_POST[dgastos][$x];
@@ -343,7 +357,7 @@
                         <input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
                         <input type='hidden' name='letras' id='letras' value='$_POST[letras]'/>
                         <tr class=$iter1>
-                            <td colspan='3' style='text-align:right;'>Total:</td>
+                            <td colspan='4' style='text-align:right;'>Total:</td>
                             <td style='text-align:right;'>$_POST[cuentagas]</td>
                         </tr>
                         <tr>

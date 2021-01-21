@@ -50,9 +50,10 @@
 
             <div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
                 <?php
+                    $fuente = $_GET['fuente'];
                     $cuenta = $_GET['cuentaCcpet'];
 
-                    $sqlr = "Select * from ccpetinicialservicios where  cuenta = '$cuenta'";
+                    $sqlr = "Select * from ccpetinicialservicios where  cuenta = '$cuenta' and  fuente = '$fuente'";
                     
                     $resp = mysqli_query($linkbd, $sqlr);	
                     
@@ -67,7 +68,7 @@
                         $cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
                     }
                     
-					$sqlr = "Select subclase from ccpetinicialservicios where cuenta = '$cuenta'  order by subclase $cond2";
+					$sqlr = "Select subclase from ccpetinicialservicios where cuenta = '$cuenta' and  fuente = '$fuente' order by subclase $cond2";
                     $resp = mysqli_query($linkbd, $sqlr);
                     
 					$co = 'saludo1a';

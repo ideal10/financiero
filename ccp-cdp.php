@@ -189,22 +189,40 @@
 			function despliegamodal2(_valor,ventana)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){
+
+				if(_valor == "hidden")
+				{
 					document.getElementById('ventana2').src="";
 				}
-				else {
-					if(ventana==1){
+				else 
+				{
+					if(ventana == 1)
+					{
 						document.getElementById('ventana2').src="cuentasccpet-ventana01.php?ti=2";
-					}else if(ventana==2){
+					}
+					else if(ventana == 2)
+					{
 						document.getElementById('ventana2').src="cdp-reversar-ventana.php";
-					}else if(ventana==3){
+					}
+					else if(ventana == 3)
+					{
 						document.getElementById('ventana2').src="contra-soladquisicionesproyectos.php";
-					}else if(ventana==4){
+					}
+					else if(ventana == 4)
+					{
 						var cuenta = document.getElementById('cuenta').value;
-						document.getElementById('ventana2').src="servicioccpet-ventana01.php?cuentaCcpet=" + cuenta;
-					}else if(ventana==5){
+						var fuente = document.getElementById('fuente').value;
+						document.getElementById('ventana2').src="servicioccpet-ventana01.php?cuentaCcpet=" + cuenta + "&fuente=" + fuente;
+					}
+					else if(ventana == 5)
+					{
 						var cuenta = document.getElementById('cuenta').value;
-						document.getElementById('ventana2').src="productoccpet-ventana01.php?cuentaCcpet=" + cuenta;
+						var fuente = document.getElementById('fuente').value;
+						document.getElementById('ventana2').src="productoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&fuente=" + fuente;
+					}
+					else if(ventana ==  6)
+					{
+						document.getElementById('ventana2').src="fuenteccpet-ventana01.php";
 					}
 					
 				}
@@ -320,12 +338,23 @@
 			if($_POST[bc]!='')
 			{
 				//$tipo=substr($_POST[cuenta],0,1);			
-				$nresul=buscacuentaccpetgastos($_POST[cuenta]);	
+				$nresul = buscacuentaccpetgastos($_POST[cuenta]);	
 					
-				  		
 			  	if($nresul!='')
 			   	{
-			  		$_POST[ncuenta]=$nresul;
+					$_POST[ncuenta] = $nresul;
+
+					$nfuente = buscafuenteccpet($_POST[fuente]);
+					
+					if($nfuente != '')
+			   		{
+						$_POST[nfuente] = $nfuente;
+					}
+					else
+					{
+						$_POST[nfuente] = '';
+					}
+
 			  		//$sqlr="select *from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and vigencia=".$_POST[vigencia];
  			  		$sqlr = "select * from ccpetinicialservicios where cuenta='$_POST[cuenta]'";
 			  		$res = mysql_query($sqlr, $linkbd);
@@ -367,23 +396,32 @@
 					$fechaC = explode("/", $_POST['fecha']);
 			  		$vigenciai = $fechaC[2];
 					$clasifica = $fechaC[2];
-					  
+
 					  //echo $_POST[cuenta].'  '.$vigenciai.'   '.$vigusu.'<br>';
-					if(($tieneServicios == 'S' && $_POST['servicio'] != '') || ($tieneProductos == 'S' && $_POST['producto'] != ''))
+					if($tieneServicios == 'S' || $tieneProductos == 'S')
 					{
-						$vsal=generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['servicio'], $_POST['producto']);
-						//echo '------------->'.$vsal.'<br>';
-						$_POST[saldo]=round($vsal,2);
-						$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['servicio'], $_POST['producto']),2,',','.');
-						$ind=substr($_POST[cuenta],0,1);
-						//$reg=substr($_POST[cuenta],0,1);	
+						if($_POST['servicio'] != '' || $_POST['producto'] != '')
+						{
+							$vsal=generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'], $_POST['servicio'], $_POST['producto']);
+							//echo '------------->'.$vsal.'<br>';
+							$_POST[saldo]=round($vsal,2);
+							$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'], $_POST['servicio'], $_POST['producto']),2,',','.');
+							$ind=substr($_POST[cuenta],0,1);
+							//$reg=substr($_POST[cuenta],0,1);	
+						}
+						else
+						{
+							$_POST[saldo] = 0;
+							$_POST[calculado] = 0;
+							$_POST[valorvl]=0;
+						}
 					}
 					else
 					{
-						$vsal=generaSaldoCcpet($_POST[cuenta],$vigenciai);
+						$vsal=generaSaldoCcpet($_POST[cuenta], $vigenciai, $_POST['fuente']);
 						//echo '------------->'.$vsal.'<br>';
 						$_POST[saldo]=round($vsal,2);
-						$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai),2,',','.');
+						$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente']),2,',','.');
 						$ind=substr($_POST[cuenta],0,1);
 						//$reg=substr($_POST[cuenta],0,1);	
 					}				  	
@@ -392,7 +430,7 @@
 			  	{
 			  		$_POST[ncuenta]="";	
 			   		$_POST[fuente]="";				   
-			   		$_POST[cfuente]="";				   			   
+			   		$_POST[nfuente]="";				   			   
 			   		$_POST[valor]="";
 			   		
 			   	}
@@ -493,7 +531,7 @@
             <input type="hidden" name="vigenciafin" value="<?php echo $_POST[vigenciafin] ?>">
             <table class="inicio">
                 <tr>
-					<td colspan="8" class="titulos">Cuentas</td>
+					<td colspan="10" class="titulos">Cuentas</td>
 				</tr> 
 				<tr>
                     <td  class="saludo1" style="width:10%">Cuenta:</td>
@@ -505,8 +543,20 @@
 						<img src="imagenes/find02.png" style="width:20px;cursor:pointer;" class="icobut" onClick="despliegamodal2('visible',1);" title="Listado de Cuentas">
 					</td>
 
+                    <td style="width:30%">
+						<input type="text" name="ncuenta" id="ncuenta"  value="<?php echo $_POST[ncuenta]?>" style="width:96%;" readonly>
+					</td>
+
+					<td  class="saludo1" style="width:10%">Fuente:</td>
+
+                    <td style="width:15%" colspan="2">
+					
+						<input type="text" id="fuente" name="fuente" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[fuente]?>" onClick="document.getElementById('fuente').focus();document.getElementById('fuente').select();" style="width:80%;"/>
+						<img src="imagenes/find02.png" style="width:20px;cursor:pointer;" class="icobut" onClick="despliegamodal2('visible',6);" title="Listado de Fuentes">
+					</td>
+
                     <td style="width:60%">
-						<input type="text" name="ncuenta" id="ncuenta"  value="<?php echo $_POST[ncuenta]?>" style="width:80%;" readonly>
+						<input type="text" name="nfuente" id="nfuente"  value="<?php echo $_POST[nfuente]?>" style="width:100%;" readonly>
 					</td>
 				</tr>
 					<?php
@@ -521,8 +571,8 @@
 									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;" class="icobut" onClick="despliegamodal2('visible',4);" title="Servicios">
 								</td>
 
-								<td style="width:60%">
-									<input type="text" name="servicioNombre" id="servicioNombre" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['servicioNombre'] ?>" style="width:80%;"  readonly>
+								<td colspan="5" >
+									<input type="text" name="servicioNombre" id="servicioNombre" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['servicioNombre'] ?>" style="width:100%;"  readonly>
 								</td>
 							</tr>
 					<?php
@@ -539,8 +589,8 @@
 									<img src="imagenes/find02.png" style="width:20px;cursor:pointer;" class="icobut" onClick="despliegamodal2('visible',5);" title="Productos">
 								</td>
 
-								<td style="width:60%">
-									<input type="text" name="productoNombre" id="productoNombre" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['productoNombre'] ?>" style="width:80%;"  readonly>
+								<td colspan="5">
+									<input type="text" name="productoNombre" id="productoNombre" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['productoNombre'] ?>" style="width:100%;"  readonly>
 								</td>
 							</tr>
 					<?php
@@ -548,16 +598,14 @@
 					?>            
                 <tr> 
                     <td class="saludo1">Valor:</td>
-                    <td>
+                    <td colspan='2'>
                         <input type="hidden" name="valor" id="valor" value="<?php echo $_POST[valor]?>" /> 
                         <input type="text" name="valorvl" id="valorvl" data-a-sign="$" data-a-dec="<?php echo $_SESSION["spdecimal"];?>" data-a-sep="<?php echo $_SESSION["spmillares"];?>" data-v-min='0' onKeyUp="sinpuntitos3('valor','valorvl','".$_SESSION["spdecimal"]."');return tabular(event,this);" value="<?php echo $_POST[valorvl]; ?>" style='width:80%;text-align:right;' />
                     </td>		  
 					
-                    <td class="saludo1">Saldo:</td>
-                    <td><input type="text" name="saldo"  id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]?>" $state readonly>
-                 
-
-                        <input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" >
+                    <td class="saludo1">Saldo:
+						<input type="text" name="saldo"  id="saldo" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[saldo]?>" $state readonly>
+                        <input type="button" name="agregar" id="agregar"  style='margin-left:50px;' value="   Agregar   " onClick="agregardetalle()" >
                         <input type="hidden" value="0" name="agregadet">
                     </td>
 
@@ -569,8 +617,8 @@
                 <tr>
                     <td class="titulos2" style="width:8%">Cuenta</td>
                     <td class="titulos2" style="width:20%">Nombre Cuenta</td>
+                    <td class="titulos2">Fuente</td>
                     <td class="titulos2">Servicio / Producto</td>
-                    <td class="titulos2" style="width:20%"></td>
                     <td class="titulos2" style="width:12%">Valor</td>
                     <td class="titulos2" style="width:5%">Eliminar</td>
                 </tr>
@@ -588,6 +636,8 @@
                         unset($_POST[dgastos][$posi]);		 		 		 		 		 
                         unset($_POST[dServProduct][$posi]);		 		 
                         unset($_POST[dnServProduct][$posi]);		 
+                        unset($_POST[dfuentes][$posi]);		 
+                        unset($_POST[dnfuentes][$posi]);		 
                         unset($_POST[dmetas][$posi]);	
                         unset($_POST[dnmetas][$posi]);			 
                         $_POST[dcuentas]= array_values($_POST[dcuentas]); 
@@ -595,6 +645,8 @@
                         $_POST[dgastos]= array_values($_POST[dgastos]); 
                         $_POST[dnServProduct]= array_values($_POST[dnServProduct]); 		 		 		 		 
                         $_POST[dServProduct]= array_values($_POST[dServProduct]); 	
+                        $_POST[dfuentes]= array_values($_POST[dfuentes]); 	
+                        $_POST[dnfuentes]= array_values($_POST[dnfuentes]); 	
                         $_POST[dmetas]= array_values($_POST[dmetas]); 	
                         $_POST[dnmetas]= array_values($_POST[dnmetas]); 			 		 	 	
                         $_POST[elimina]='';	 		 		 		 
@@ -617,7 +669,8 @@
 								$_POST[dnServProduct][]=$_POST[productoNombre];
 							}
                             
-                            $_POST[dcfuentes][]=$_POST[cfuente];		 
+                            $_POST[dfuentes][]=$_POST[fuente];		 
+                            $_POST[dnfuentes][]=$_POST[nfuente];		 
                             $_POST[valor]=$_POST[valor];
                             $_POST[dgastos][]=$_POST[valor];
                             $_POST[dmetas][]=$_POST[codmet];		 
@@ -630,7 +683,7 @@
                                     //document.form2.nmeta.value='';								
                                     document.form2.ncuenta.value='';
                                     document.form2.fuente.value='';
-                                    document.form2.cfuente.value='';
+                                    document.form2.nfuente.value='';
                                     document.form2.valor.value=0;
                                     document.form2.valorvl.value='';	
                                     document.form2.saldo.value='';			
@@ -653,14 +706,16 @@
                         <input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
                         <input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
                         <input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
+                        <input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+                        <input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
                         <input type='hidden' name='dmetas[]' value='".$_POST[dmetas][$x]."'/>
                         <input type='hidden' name='dnmetas[]' value='".$_POST[dnmetas][$x]."'/>
                         <input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
                         <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>".$_POST[dcuentas][$x]."</td>
                             <td>".$_POST[dncuentas][$x]."</td>
+                            <td>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
                             <td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
-                            <td>".$_POST[dnmetas][$x]."</td>
                             <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
@@ -717,7 +772,7 @@
                                     for ($x=0;$x<count($_POST[dcuentas]);$x++)
                                     {
 
-                                        $sqlr="INSERT INTO ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dgastos][$x]."','S','".$_POST[dgastos][$x]."',0,'201')";
+                                        $sqlr="INSERT INTO ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."','".$_POST[dgastos][$x]."','S','".$_POST[dgastos][$x]."',0,'201')";
                                         $res=mysql_query($sqlr,$linkbd);
                                         //****crea comprobante presupuesto  cdp
                                       
@@ -727,8 +782,8 @@
 										
                                         echo "<script>despliegamodalm('visible','1','Se ha almacenado el CDP con Exito');</script>";
                                     }
-									$sqlr="INSERT INTO pptosaldocdp (cdp,saldo,vigencia) values('$_POST[numero]','$_POST[cuentagas]','$_POST[vigencia]')";
-									mysql_query($sqlr,$linkbd);
+									//$sqlr="INSERT INTO pptosaldocdp (cdp,saldo,vigencia) values('$_POST[numero]','$_POST[cuentagas]','$_POST[vigencia]')";
+									//mysql_query($sqlr,$linkbd);
                                 }
 								 
                             }

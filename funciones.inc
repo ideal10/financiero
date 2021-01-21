@@ -1645,6 +1645,26 @@ function buscacuentaccpetgastos($cuenta)
 
 	return $nombre;
 }
+
+function buscafuenteccpet($fuente)
+{
+	$conexion = conectar_v7();
+
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+	
+	$sqlr = "select fuente_financiacion from ccpet_fuentes where id_fuente='$fuente'";
+	
+	$res  =mysqli_query($conexion,$sqlr);
+
+	while($r=mysqli_fetch_row($res))
+	{
+		$valor2=$r[0];
+	}
+
+	$nombre=@$valor2;
+
+	return $nombre;
+}
 function buscacuentaprescxp($cuenta,$vigencia)//***** busca cuentas presupuestales
 {
 	$co=0;
