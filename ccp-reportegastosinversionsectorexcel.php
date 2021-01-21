@@ -74,14 +74,22 @@
 		$fposi=$posi +$listantr[$ii] -1;
 		$objPHPExcel->getActiveSheet()->mergeCells("A$posi:A$fposi");
 		$objPHPExcel->getActiveSheet()->mergeCells("B$posi:B$fposi");
+		$objPHPExcel->getActiveSheet()->mergeCells("H$posi:H$fposi");
+		$objPHPExcel->getActiveSheet()->mergeCells("I$posi:I$fposi");
 		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("A$posi")->getAlignment();
 		$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("B$posi")->getAlignment();
 		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("H$posi")->getAlignment();
+		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
+		$objAlign=$objPHPExcel->getActiveSheet()->getStyle("I$posi")->getAlignment();
+		$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$posi", $ii, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$posi", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listasector[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("B$posi", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listasector[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$posi", round ($listasumcsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$posi", round ($listasumssf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$posi=$listantr[$ii]+$posi;
 	}
 	$i=3;
@@ -92,9 +100,7 @@
 		->setCellValueExplicit ("D$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listafuente[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listarubro[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$i", round ($listacsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("G$i", round ($listassf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("H$i", round ($listasumcsf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", round ($listasumssf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("G$i", round ($listassf[$ii],0,PHP_ROUND_HALF_UP), PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
 		
 		$i++;
