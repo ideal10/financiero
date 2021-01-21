@@ -99,8 +99,7 @@ var app = new Vue({
 		searchGeneral2: {keywordGeneral: ''},
     },
     mounted: function(){
-        this.buscarGastos();
-		this.cargayears();
+        this.cargayears();
     },
     methods: {
 		cargayears: async function()
@@ -114,7 +113,8 @@ var app = new Vue({
 					if (idanio>=0){this.vigencia = response.data.anio[idanio][0];}
 					else{this.vigencia ='';}
 				}
-			);
+            );
+            this.buscarGastos();
 		},
         show_levels: function(codigo){
             
