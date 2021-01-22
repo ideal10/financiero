@@ -78,7 +78,7 @@
 					and p1.tipo_mov='201'
 					and p1.vigencia=$_POST[vigencia] 
 					and cd1.vigencia=$_POST[vigencia]
-					and fx_ppt_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fecha')>0
+					and fx_ccpet_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fecha')>0
 					union all
 					select distinct(p.vigencia) vigencia,p.consvigencia,p.detalle ,p.estado,cd.consvigencia,p.valor,p.saldo, p.tercero 
 					from ccpetrp p , ccpetcdp cd, pptocuentas p2, ccpetrp_detalle pd 
@@ -90,7 +90,7 @@
 					and pd.vigencia  = p2.vigencia 
 					and pd.cuenta    = p2.cuenta 
 					and p2.regalias ='S'
-					and fx_ppt_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fecha')>0
+					and fx_ccpet_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fecha')>0
 					and p2.vigenciarg like '%$_POST[vigencia]'";
 
 
