@@ -188,10 +188,10 @@
 			{
 				if(document.form2.tipomovimiento.value=='201'){
 					var _cons=document.getElementById('idcomp').value;
-					document.location.href = "teso-egresover.php?idop="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro=#";
+					document.location.href = "teso-egresoverccpet.php?idop="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro=#";
 				}else{
 					var _cons=document.getElementById('cxp').value;
-					document.location.href = "teso-egresover.php?idop="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro=#";
+					document.location.href = "teso-egresoverccpet.php?idop="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro=#";
 				}
 			}
 			function respuestaconsulta(pregunta)
@@ -209,7 +209,13 @@
 				pvig=parseFloat(document.form2.sumarbase.value);
 				pvig2=parseFloat(document.form2.pvigant.value);
 				valorp=document.form2.valor.value;
-				document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(document.form2.iva.value);
+				var iva = document.form2.iva.value;
+				if(iva == '')
+				{
+					iva = 0;
+				}
+				document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(iva);
+				//document.form2.base.value=parseFloat(valorp)+parseFloat(pvig)+parseFloat(pvig2)-parseFloat(document.form2.iva.value);
 				descuentos=document.form2.totaldes.value;
 				valorc=valorp-descuentos;
 				document.form2.valorcheque.value=valorc;
@@ -328,7 +334,7 @@
 				{
 					switch(_nomve)
 					{
-						case "1":	document.getElementById('ventana2').src="registro-ventana01.php?vigencia="+_vaux;break;
+						case "1":	document.getElementById('ventana2').src="registroccpet-ventana01.php?vigencia="+_vaux;break;
 						case "2":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso";break;
 						case "3":	document.getElementById('ventana2').src="reversar-cxp.php?vigencia="+_vaux;break;
 						case "4":	document.getElementById('ventana2').src="ventana-servicio.php?vigencia="+_vaux;break;
@@ -380,9 +386,9 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr class="cinta">
   				<td colspan="3" class="cinta">
-					<a href="teso-egreso.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
+					<a href="teso-egreso-ccpet.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
 					<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a href="teso-buscaegreso.php" accesskey="b" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="teso-buscaegresoccpet.php" accesskey="b" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  style="width:29px;height:25px;" title="Imprimir" /></a>
@@ -530,8 +536,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				}
  				if($_POST[brp]=='1' )
 			 	{
-			  		$nresul=buscaregistro($_POST[rp],$_POST[vigencia]);
-					$sqlr="select idcdp,vigenciacdp from pptorp where consvigencia=$_POST[rp] and vigencia=$_POST[vigencia] and tipo_mov='201' "; 
+			  		$nresul=buscaregistroccpet($_POST[rp],$_POST[vigencia]);
+					$sqlr="select idcdp,vigenciacdp from ccpetrp where consvigencia=$_POST[rp] and vigencia=$_POST[vigencia] and tipo_mov='201' "; 
 					
 					//echo $sqlr;
 					$resp = mysql_query($sqlr,$linkbd);
@@ -541,7 +547,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 			  			$_POST[cdp]=$row[0];
 			  			$vigencia=$_SESSION[vigencia];
 			  			//*** busca detalle cdp
-  						$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia, pptorp.valor,pptorp.saldo,pptorp.tercero, pptocdp.objeto from pptorp,pptocdp where pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia=".$_POST[rp]." and pptorp.vigencia=$_POST[vigencia] and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia='$row[1]' and pptorp.tipo_mov='201' and pptocdp.tipo_mov='201' order  by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
+  						$sqlr="select ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado,ccpetcdp.consvigencia, ccpetrp.valor,ccpetrp.saldo,ccpetrp.tercero, ccpetcdp.objeto from ccpetrp,ccpetcdp where ccpetcdp.consvigencia=$_POST[cdp] and ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetrp.consvigencia=".$_POST[rp]." and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetcdp.vigencia='$row[1]' and ccpetrp.tipo_mov='201' and ccpetcdp.tipo_mov='201' order  by ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado";
 						$resp = mysql_query($sqlr,$linkbd);
 						$row =mysql_fetch_row($resp);
 						$_POST[detallecdp]=$row[2];
@@ -549,11 +555,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$_POST[ntercero]=buscatercero($_POST[tercero]);
 						$_POST[regimen]=buscaregimen($_POST[tercero]);			
 						$_POST[valorrp]=$row[5];
-						$_POST[saldorp]=generaSaldoRP($_POST[rp],$_POST[vigencia]);
+						$_POST[saldorp]=generaSaldoRPccpet($_POST[rp],$_POST[vigencia]);
 						if(isset($_POST[sumarauto]) && !empty($_POST[sumarauto]) ){
 							$_POST[valor]=$_POST[sumarauto];
 						}else{
-							$_POST[valor]=generaSaldoRP($_POST[rp],$_POST[vigencia]);
+							$_POST[valor]=generaSaldoRPccpet($_POST[rp],$_POST[vigencia]);
 						}
 						
 						if($_POST[regimen]==1){$_POST[iva]=round($_POST[valor]-$_POST[valor]/(1.19),1);}
@@ -604,7 +610,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 	   				<div class="content" style="overflow-x:hidden;">
     					<table class="inicio" align="center" >
       						<tr>
-        						<td class="titulos" colspan="7">Liquidacion CxP</td>
+        						<td class="titulos" colspan="7">Liquidacion CxP CCPET</td>
                                 <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
       						</tr>
       						<tr>
@@ -756,14 +762,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							  	$_POST[rubros]=array();	  	  	  
 							  	$_POST[dnrecursos]=array();
 								$_POST[inicios]=array();
-	  							$sqlr="select *from pptorp_detalle where pptorp_detalle.consvigencia=(select pptorp.consvigencia from pptorp where consvigencia=".$_POST[rp]." and pptorp.vigencia=$_POST[vigencia] and pptorp.tipo_mov='201') and pptorp_detalle.vigencia=$_POST[vigencia] and pptorp_detalle.tipo_mov='201' ";
+	  							$sqlr="select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=(select ccpetrp.consvigencia from ccpetrp where consvigencia=".$_POST[rp]." and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201') and ccpetrp_detalle.vigencia=$_POST[vigencia] and ccpetrp_detalle.tipo_mov='201' ";
 								$res=mysql_query($sqlr,$linkbd);
 								while($r=mysql_fetch_row($res))
 	 							{
 	  								$consec=$r[0];	  
 	  								$_POST[dcuentas][]=$r[3];
 									if(isset($_POST[sumarauto]) && !empty($_POST[sumarauto])){
-										$totsaldo=generaSaldoRPxcuenta($r[2],$r[3],$_POST[vigencia]);
+										$totsaldo=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia]);
 										$saldo=$_POST[sumarauto];
 										if($saldo>0 ){
 											if($totsaldo>=$_POST[sumarauto]){
@@ -778,14 +784,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 										}
 										
 									}else{
-										$_POST[dvalores][]=generaSaldoRPxcuenta($r[2],$r[3],$_POST[vigencia]);
+										$_POST[dvalores][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia]);
 									}
 	  								
  									$_POST[dvaloresoc][]=$r[5];  
-	   								$_POST[dncuentas][]=buscacuentapres($r[3],2);	   
+	   								$_POST[dncuentas][]=buscacuentaccpetgastos($r[3]);	   
 	   								$_POST[rubros][]=$r[3];	
 									$_POST[inicios][]=$r[3];
-	   	 							$nfuente=buscafuenteppto($r[3],$_POST[vigencia]);
+	   	 							$nfuente=buscafuenteccpet($r[5]);
 			  	 					$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 					  				$_POST[drecursos][]=$cdfuente;
 					  				$_POST[dnrecursos][]=$nfuente;				 
@@ -868,7 +874,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								<input type='hidden' name='totalc' value='$_POST[totalc]'/>
 								<input type='hidden' name='letras' value='$_POST[letras]'/>
 								<tr class='$iter' style='text-align:right;'>
-									<td colspan='3'>Total:</td>
+									<td colspan='4'>Total:</td>
 									<td>$ $_POST[totalcf]</td>
 								</tr>
 								<tr class='titulos2'>
@@ -888,7 +894,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					 	//***** busca tercero
 			 			if($_POST[brp]=='1' )
 			 			{
-			  				$nresul=buscaregistro($_POST[rp],$_POST[vigencia]);
+			  				$nresul = buscaregistroccpet($_POST[rp],$_POST[vigencia]);
 			  				if($nresul!='')
 			   				{
 			  					$_POST[cdp]=$nresul;
@@ -1437,18 +1443,18 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$_POST[drecursos]=array();
 						$_POST[rubros]=array();	  	  	  
 						$_POST[dnrecursos]=array();	  	  
-						$sqlr="select *from pptorp_detalle where pptorp_detalle.consvigencia=$_POST[rp] and pptorp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201' ";
+						$sqlr="select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=$_POST[rp] and ccpetrp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201' ";
 						
 						$res=mysql_query($sqlr,$linkbd);
 						while($r=mysql_fetch_row($res))
 						{
 							$consec=$r[0];	  
 							$_POST[dcuentas][]=$r[3];
-						    $_POST[dvalores][]=generaSaldoRPxcuenta($r[2],$r[3],$_POST[vigencia]);		
-							$_POST[dvaloresoc][]=generaSaldoRPxcuenta($r[2],$r[3],$_POST[vigencia]);	  
-							$_POST[dncuentas][]=buscacuentapres($r[3],2);	   
+						    $_POST[dvalores][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia]);		
+							$_POST[dvaloresoc][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia]);	  
+							$_POST[dncuentas][]=buscacuentaccpetgastos($r[3]);	   
 							$_POST[rubros][]=$r[3];	   
-							$nfuente=buscafuenteppto($r[3],$_POST[vigencia]);
+							$nfuente=buscafuenteccpet($r[5]);
 							$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 							$_POST[drecursos][]=$cdfuente;
 							$_POST[dnrecursos][]=$nfuente;				 
@@ -1472,9 +1478,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							$_POST[dcuentas][]=$r[2];
 							$_POST[dvalores][]=$r[4];
 							$_POST[dvaloresoc][]=$r[4];	  
-							$_POST[dncuentas][]=buscacuentapres($r[2],2);	   
+							$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);	   
 							$_POST[rubros][]=$r[2];	   
-							$nfuente=buscafuenteppto($r[2],$_POST[vigencia]);
+							$nfuente=buscafuenteccpet($r[2]);
 							$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 							$_POST[drecursos][]=$cdfuente;
 							$_POST[dnrecursos][]=$nfuente;
@@ -1544,7 +1550,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					<input type='hidden' name='ccR' value='$_POST[ccR]'/>
 					<input type='hidden' name='terceroR' value='$_POST[terceroR]'/>
 					<tr class='$iter' style='text-align:right;'>
-						<td colspan='3'>Total:</td>
+						<td colspan='4'>Total:</td>
 						<td>$ $_POST[totalcf]</td>
 					</tr>
 					<tr class='titulos2'>
@@ -1928,22 +1934,22 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								{	
 									if($_POST[dcuentas][$x]==$_POST[rubros][$y])
 									{
-										$sqlr2="update pptorp_detalle set saldo=saldo-".$_POST[dvalores][$x]." where cuenta='".$_POST[dcuentas][$x]."' and consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201'";
+										$sqlr2="update ccpetrp_detalle set saldo=saldo-".$_POST[dvalores][$x]." where cuenta='".$_POST[dcuentas][$x]."' and consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201'";
 										$res2=mysql_query($sqlr2,$linkbd); 
 									}
 								}
 							}
 							//***ACTUALIZACION  DEL REGISTRO
-							$sqlr="update pptorp set saldo=saldo-".$_POST[valoregreso]." where consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201' ";
+							$sqlr="update ccpetrp set saldo=saldo-".$_POST[valoregreso]." where consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201' ";
 							$res=mysql_query($sqlr,$linkbd); 
 							
-							$sqlr="select saldo from pptorp where consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201'";
+							$sqlr="select saldo from ccpetrp where consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201'";
 							// echo $sqlr."<br>";
 							$res=mysql_query($sqlr,$linkbd); 
 							$row=mysql_fetch_row($res);
 							// echo $row[0];
 							if($row[0]==0){
-								$sqlr="update pptorp set estado='S' where consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201' ";
+								$sqlr="update ccpetrp set estado='S' where consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201' ";
 								$res=mysql_query($sqlr,$linkbd); 
 							}
 							//*******INCIO DE TABLAS DE TESORERIA **************
@@ -2069,7 +2075,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$sqlr="DELETE FROM comprobante_det where numerotipo='$_POST[cxp]' and tipo_comp='11'";
 						mysql_query($sqlr,$linkbd);
 						
-						$sqlr="update pptorp set valor=$_POST[valorcxp], saldo=$_POST[valorcxp] where consvigencia='$_POST[rp]' and vigencia='$_POST[vigencia]' and tipo_mov='201'";
+						$sqlr="update ccpetrp set valor=$_POST[valorcxp], saldo=$_POST[valorcxp] where consvigencia='$_POST[rp]' and vigencia='$_POST[vigencia]' and tipo_mov='201'";
 						// echo $sqlr;
 						mysql_query($sqlr,$linkbd);
 						$sqlr="update tesoordenpago set estado='R' where id_orden='$_POST[cxp]' and tipo_mov='201' ";
@@ -2080,7 +2086,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						mysql_query($sqlr,$linkbd);
 						for ($x=0;$x<count($_POST[dcuentas]);$x++)
 						{		
-							$sqlr="update pptorp_det set valor=$_POST[dvalores][$x] where consvigencia='$_POST[rp]' and vigencia='$_POST[vigencia]' and tipo_mov='201'";
+							$sqlr="update ccpetrp_det set valor=$_POST[dvalores][$x] where consvigencia='$_POST[rp]' and vigencia='$_POST[vigencia]' and tipo_mov='201'";
 							mysql_query($sqlr,$linkbd);
 						}
 						
@@ -2118,7 +2124,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								{	
 									if($_POST[dcuentas][$x]==$_POST[rubros][$y])
 									{
-										$sqlr2="update pptorp_detalle set saldo=saldo+".$_POST[dvalores][$x]." where cuenta='".$_POST[dcuentas][$x]."' and consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201' ";
+										$sqlr2="update ccpetrp_detalle set saldo=saldo+".$_POST[dvalores][$x]." where cuenta='".$_POST[dcuentas][$x]."' and consvigencia=".$_POST[rp]." and vigencia=".$vigusu." and tipo_mov='201' ";
 										$res2=mysql_query($sqlr2,$linkbd); 
 									}
 								}

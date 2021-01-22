@@ -157,7 +157,7 @@
 			function funcionmensaje()
 			{
 				var _cons=document.getElementById('egreso').value;
-				document.location.href = "teso-girarchequesver.php?idegre="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
+				document.location.href = "teso-girarchequesver-ccpet.php?idegre="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -186,9 +186,9 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-					<a onClick="location.href='teso-girarcheques.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="location.href='teso-girarcheques-ccpet.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-					<a class="mgbt" onClick="location.href='teso-buscagirarcheques.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a class="mgbt" onClick="location.href='teso-buscagirarcheques-ccpet.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a class="mgbt"><img src="imagenes/printd.png" /></a>
@@ -340,7 +340,7 @@
 	   				<div class="content" style="overflow-x:hidden;">
 	   					<table class="inicio" align="center" >
 	   						<tr>
-	     						<td colspan="7" class="titulos">Comprobante de Egreso</td>
+	     						<td colspan="7" class="titulos">Comprobante de Egreso CCPET</td>
                                 <td class="cerrar" style="width:7%;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
                          	</tr>
        						<tr>
@@ -580,9 +580,9 @@
 									{
 										
 										//$nombre=buscacuentapres($row2[2],2);
-										$nombre=buscacuentaprescxp($row2[2],$_POST[vigenciaop]);
-										$nfuente=buscafuenteppto($row2[2],$_POST[vigencia]);
-										$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
+										$nombre = buscacuentaccpetgastos($row2[2]);
+										$nfuente = buscafuenteccpet($row2[8]);
+										$cdfuente = substr($nfuente,0,strpos($nfuente,"_"));
 										$_POST[dcuentas][]=$row2[2];
 										$_POST[dncuentas][]=$nombre;
 										$_POST[drecursos][]=$nfuente;

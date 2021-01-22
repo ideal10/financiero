@@ -43,20 +43,27 @@
                     <td class="cerrar"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
     			</tr>
 			</table>
+			<?php 
+			$_POST['cuenta'] = $_GET['cuentaCcpet'];
+			$_POST['vigencia'] = $_GET['vigencia'];
+			?>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
     		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
        		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+       		<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'];?>"/>
+       		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'];?>"/>
 
             <div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
                 <?php
-
+					//$cuenta = $_GET['cuentaCcpet'];
+					
                     $sqlr = "Select * from 	ccpet_fuentes";
                     
                     $resp = mysqli_query($linkbd, $sqlr);	
                     
-                    $_POST['numtop']=mysqli_num_rows($resp);
-                    
+                    $_POST['numtop'] = mysqli_num_rows($resp);
+                    //var_dump(mysqli_num_rows($resp));
                     $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
                     $cond2="";
@@ -109,7 +116,7 @@
 									</select>
 								</td>
       						</tr>
-							<tr><td colspan='4'>Productos Encontrados: $_POST[numtop]</td></tr>
+							<tr><td colspan='4'></td></tr>
     						<tr>
       							<td class='titulos2' style='width:8%;'>Item</td>
       							<td class='titulos2' style='width:20%;'>Subclase</td>
@@ -118,18 +125,44 @@
     						</tr>";
 					while ($r = mysqli_fetch_row($resp)) 
 					{
-						echo "
+						if(tieneValor($r[0]))
+						{
+							echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\""; 
-						echo">
-								<td>$i</td>
-								<td >$r[0]</td>
-								<td>".ucwords(strtolower($r[1]))."</td>
-								<td> S </td></tr>";
-       					$aux=$co;
-        				$co=$co2;
-        				$co2=$aux;
-						$i=1+$i;
-   					}
+							echo">
+									<td>$i</td>
+									<td >$r[0]</td>
+									<td>".ucwords(strtolower($r[1]))."</td>
+									<td> S </td></tr>";
+							$aux=$co;
+							$co=$co2;
+							$co2=$aux;
+							$i=1+$i;
+						}
+						
+					}
+					function tieneValor($fuente)
+					{
+						$linkbd1 = conectar_v7();
+
+						$sqlrBT = 'SELECT * FROM ccpetinicialigastosbienestransportables WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'"  AND fuente='.$fuente;
+						$resBT = mysqli_query($linkbd1, $sqlrBT);
+
+						$sqlrS = 'SELECT * FROM ccpetinicialservicios WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente='.$fuente;
+						$resS = mysqli_query($linkbd1, $sqlrS);
+
+						$sqlrV = 'SELECT * FROM ccpetinicialvalorgastos WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente='.$fuente;
+						$resV = mysqli_query($linkbd1, $sqlrV);
+						//var_dump( mysqli_num_rows($resBT));
+						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0)
+						{
+							return true;
+						}
+						else
+						{
+							return false;
+						}
+					}
 					if ($_POST['numtop']==0)
 					{
 						echo "

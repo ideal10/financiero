@@ -166,6 +166,7 @@ EOD;
 			$pdf->MultiCell(160,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);	
 		}
 	}
+
 	$posy=$pdf->GetY();
 	$pdf->line(10,$posy+1,209,$posy+1);
 	$pdf->ln(2);
@@ -178,9 +179,10 @@ EOD;
 	$pdf->SetY($posy+1);
 	$pdf->Cell(0.1);
 	$pdf->Cell(32,5,"CODIGO",0,0,'C'); 
-	$pdf->Cell(69,5,'RUBRO',0,0,'C');
-	$pdf->Cell(63,5,'RECURSO',0,0,'C');
-	$pdf->Cell(35,5,'INGRESOS',0,1,'C');
+	$pdf->Cell(60,5,'RUBRO',0,0,'C');
+	$pdf->Cell(40,5,'FUENTE',0,0,'C');
+	$pdf->Cell(40,5,'PRODUCTO/SERVICIO',0,0,'C');
+	$pdf->Cell(30,5,'INGRESOS',0,1,'C');
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->ln(2);
 	//$posy=$pdf->GetY()+$_POST[desplaza];
@@ -192,12 +194,13 @@ EOD;
 		else{$pdf->SetFillColor(255,255,255);}
 		$posy=$pdf->GetY();
 		$pdf->Cell(32,4,''.$_POST[dcuentas][$con].$tops,0,0,'L',0);
-		$pdf->MultiCell(65,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]),0,'L',false,1,'','',true,4,false,true,19,'T',false);
+		$pdf->MultiCell(60,4,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]),0,'L',false,1,'','',true,4,false,true,19,'T',false);
 		$posyc=$pdf->GetY();
 		$pdf->SetY($posy);
 		$pdf->Cell(99);
-		$pdf->Cell(57,4,substr(''.(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dfuentes][$con])),0,28),0,0,'L',0);
-		$pdf->Cell(43,4,"$ ".number_format($_POST[dgastos][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,0,'R',0);
+		$pdf->Cell(40,4,substr(''.(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dnfuentes][$con])),0,28),0,0,'L',0);
+		$pdf->Cell(26,4,substr(''.(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].'-'.$_POST[dnServProduct][$con])),0,28),0,0,'L',0);
+		$pdf->Cell(30,4,"$ ".number_format($_POST[dgastos][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,0,'R',0);
 		$pdf->ln(4);	
 		$pdf->SetY($posyc+1);   
 		$con=$con+1;

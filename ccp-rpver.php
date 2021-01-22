@@ -221,7 +221,7 @@
 					<td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1">N&uacute;mero:</td>
+					<td class="saludo1" style="width:19%">N&uacute;mero:</td>
 					<input type="hidden" name="cuentacaja" value="<?php echo $_POST[cuentacaja]?>"/>
 					<input type="hidden" name="ncomp" value="<?php echo $_POST[ncomp]?>"/>
 					<input type="hidden" value="a" name="atras" ><input type="hidden" value="s" name="siguiente"/>
@@ -234,7 +234,8 @@
 					<td width="50"><input size="4" type="text" name="vigencia" value="<?php echo $_POST[vigencia] ?>" readonly></td>
 					<td width="30" class="saludo1">Contrato:</td>
 					<td width="60" ><input id="ncontrato" type="text" name="ncontrato" size="6" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)"  value="<?php echo $_POST[ncontrato]?>" ></td><td width="25" class="saludo1">Estado</td>
-					<td width="165" ><input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST[estadoc] ?>" size="6" readonly  <?php echo $color; ?>/>&nbsp;<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
+					<td style = 'width:10%' >
+						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST[estadoc] ?>" readonly  <?php echo $color; ?>/>&nbsp;<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
 					<?php
 						$codMovimiento='201';
 						if(isset($_POST['movimiento']))
@@ -263,7 +264,7 @@
 					</select></td>
 				</tr>
 				<tr>
-					<td width="125" class="saludo1">Numero CDP:</td>
+					<td class="saludo1">Numero CDP:</td>
 					<td width="298"><input name="numerocdp" type="text" id="numerocdp" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[numerocdp]?>" size="20" readonly></td>
 					<td width="79" class="saludo1">Fecha CDP:</td>
 					<td ><input name="fechacdp" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="30" value="<?php echo $_POST[fechacdp]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" readonly></td>
@@ -335,6 +336,7 @@
 						<td class="titulos2" style='width:10%'>Cuenta</td>
                         <td class="titulos2">Nombre Cuenta</td>
                         <td class="titulos2">Fuente</td>
+                        <td class="titulos2">Producto/Servicio</td>
                         <td class="titulos2" style='width:10%'>Valor</td>
 					</tr>
 					<?php
@@ -353,11 +355,21 @@
 							$_POST[dcuentas][]=$row[3];
  	 						$nresul=buscacuentaccpetgastos($row[3]);			
 							$_POST[dncuentas][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nresul);				 
-							$_POST[dgastos][]=$row[5];
-							$nfuente=buscafuenteppto($row[3],$vigusu);
-							$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
-							$_POST[dcfuentes][]=$cdfuente;
-							$_POST[dfuentes][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
+							$_POST[dgastos][]=$row[6];
+
+							$nfuente=buscafuenteccpet($row[5]);
+							//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
+							$_POST[dfuentes][] = $row[5];
+							$_POST[dnfuentes][] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
+
+							$nproductoservicio = buscaservicioccpetgastos($row[4]);
+				
+							if($nproductoservicio == ''){
+								$nproductoservicio = buscaproductoccpetgastos($row[4]);
+								
+							}
+							$_POST[dServProduct][]=$row[4];
+	  	 					$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
 						}
 						$co="zebra1";
 						$co2="zebra2";		
@@ -368,12 +380,15 @@
 							<tr class='$co'>
 								<input type='hidden' name='dcuentas[]' value='".$_POST[dcuentas][$x]."' />
 								<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
-								<input type='hidden' name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."'/>
+								<input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
 								<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+								<input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
+								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
 								<input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'>
 								<td>".$_POST[dcuentas][$x]."</td>
 								<td>".$_POST[dncuentas][$x]."</td>
-								<td>".$_POST[dfuentes][$x]."</td>
+								<td>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
+								<td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
 								<td style='text-align:right;'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 							</tr>";
 							$gas=$_POST[dgastos][$x];
@@ -389,7 +404,7 @@
 						<input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
 						<input type='hidden'  name='letras' id='letras' value='$_POST[letras]'/>
 						<tr class='$co' style='text-align:right;'>
-							<td colspan='3'>Total:</td>
+							<td colspan='4'>Total:</td>
 							<td>$ ".number_format($_POST[cuentagas],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 						</tr>
 						<tr>

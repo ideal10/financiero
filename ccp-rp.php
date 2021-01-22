@@ -239,7 +239,7 @@
 			//**** busca cuenta
 			if($_POST[bc]!='')
 			{
-				$nresul=buscacuentaccpetgastos($_POST[cuenta],2);			
+				$nresul=buscacuentaccpetgastos($_POST[cuenta]);			
 			  	if($nresul!='')
 			   	{
 			  		$_POST[ncuenta]=$nresul;
@@ -566,6 +566,7 @@
 							<td class="titulos2" style='width:12%'>Cuenta</td>
 							<td class="titulos2">Nombre Cuenta</td>
 							<td class="titulos2">Fuente</td>
+							<td class="titulos2">Producto/Servicio</td>
 							<td class="titulos2" style='width:10%'>Valor</td>
 						</tr>
 						<?php
@@ -583,14 +584,24 @@
 								while ($row =mysql_fetch_row($resp)) 
 								{
 									 $_POST[dcuentas][]=$row[3];
-									$nresul=buscacuentaccpetgastos($row[3],2);			
+									$nresul=buscacuentaccpetgastos($row[3]);			
 									$_POST[dncuentas][]=$nresul;
 									$_POST[dgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);
 									$_POST[dcdpgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
-									$nfuente=buscafuenteppto($row[3],$_POST[vigencia]);
-									$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
-									$_POST[dcfuentes][]=$cdfuente;
+									$nfuente=buscafuenteccpet($row[5]);
+
+									$_POST[dcfuentes][]=$nfuente;
 									$_POST[dfuentes][]=$nfuente;
+
+									$nproductoservicio = buscaservicioccpetgastos($row[4]);
+				
+									if($nproductoservicio == ''){
+										$nproductoservicio = buscaproductoccpetgastos($row[4]);
+										
+									}
+
+									$_POST[dServProduct][]=$row[4];
+	  	 							$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
 								}
 							}
 							$co="zebra1";
@@ -605,11 +616,14 @@
 								<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/'>
 								<input type='hidden' name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."'/>
 								<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+								<input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
+								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
 								<input type='hidden' name='dcdpgastos[]' value='".$_POST[dcdpgastos][$x]."'/>
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>".$_POST[dcuentas][$x]."</td>
 									<td>".$_POST[dncuentas][$x]."</td>
 									<td>".$_POST[dfuentes][$x]."</td>
+									<td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
 									<td><input type='text' name='dgastos[]' value='".$_POST[dgastos][$x]."' style='text-align:right; width:100%' class='inpnovisibles' onBlur='resumar()' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)'/></td>
 								</tr>";
 								//$cred= $vc[$x]*1;
@@ -632,7 +646,7 @@
 							<input type='hidden' id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]'/>
 							<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
 							<tr class=$co style='text-align:right;'>
-								<td colspan='3'>Total:</td>
+								<td colspan='4'>Total:</td>
 								<td>$ $_POST[cuentagas]</td>
 							</tr>
 							<tr class='titulos2'>
@@ -673,7 +687,7 @@
 						while ($row =mysql_fetch_row($resp)) 
 						{
 							$_POST[dcuentas][]=$row[3];
-							$nresul=buscacuentaccpetgastos($row[3],2);			
+							$nresul=buscacuentaccpetgastos($row[3]);			
 							$_POST[dncuentas][]=$nresul;				 
 							$_POST[dgastos][]=generaSaldoRPxcuenta($_POST[rp],$row[3],$vigusu);
 							$nfuente=buscafuenteppto($row[3],$vigusu);
@@ -772,10 +786,11 @@
 									
 									for($x=0;$x<count($_POST[dgastos]);$x++)
 			 						{
-			 							$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
-			 							mysql_query($sqlr,$linkbd); 
-										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dcfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'201')";
-			 							mysql_query($sqlr,$linkbd); 
+			 							//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
+			 							//mysql_query($sqlr,$linkbd); 
+										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'201')";
+										mysql_query($sqlr,$linkbd); 
+										 
 			 							$sqlr="update ccpetcdp_detalle set saldo=saldo-".$_POST[dgastos][$x]." where  cuenta='".$_POST[dcuentas][$x]."' and consvigencia=$_POST[numerocdp] and  vigencia=".$vigusu." and tipo_mov='201' ";
 			  							mysql_query($sqlr,$linkbd);
 			  									 

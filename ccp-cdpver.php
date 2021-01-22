@@ -220,8 +220,8 @@
 
 				//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));buscafuenteccpet
 				   
-		 		$_POST[dServProduct][]=$row[4];
-	  	 		$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
+		 		$_POST[dServProduct][$cont]=$row[4];
+	  	 		$_POST[dnServProduct][$cont]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
 		 		$cont=$cont+1;
 		 	}
 		?>
@@ -289,7 +289,7 @@
                 //**** busca cuenta
                 if($_POST[bc]!='')
                 {
-                    $nresul=buscacuentapres($_POST[cuenta],2);
+                    $nresul=buscacuentaccpetgastos($_POST[cuenta]);
                     if($nresul!='')
                     {
                         $_POST[ncuenta]=$nresul;

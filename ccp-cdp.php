@@ -222,7 +222,9 @@
 					}
 					else if(ventana ==  6)
 					{
-						document.getElementById('ventana2').src="fuenteccpet-ventana01.php";
+						var cuenta = document.getElementById('cuenta').value;
+						var vigencia = document.getElementById('vigencia').value;
+						document.getElementById('ventana2').src="fuenteccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia;
 					}
 					
 				}
@@ -653,9 +655,9 @@
                     }	 
                     if ($_POST[agregadet]=='1')
                     {			
-                        $ch=esta_en_array($_POST[dcuentas],$_POST[cuenta]);
-                        if($ch!='1')
-                        {			 
+                        //$ch=esta_en_array($_POST[dcuentas],$_POST[cuenta]);
+                        //if($ch!='1')
+                        //{			 
                             $cuentagas=0;
                             $cuentaing=0;
                             $diferencia=0;
@@ -689,8 +691,8 @@
                                     document.form2.saldo.value='';			
                                     document.form2.cuenta.focus();	
                                 </script>";
-                        }
-                        else {echo"<script>despliegamodalm('visible','2','Ya existe este Rubro en el CDP');</script>";}
+                        //}
+                        //else {echo"<script>despliegamodalm('visible','2','Ya existe este Rubro en el CDP');</script>";}
                     }
                 ?>
                 <input type='hidden' name='elimina' id='elimina'>
