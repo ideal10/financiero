@@ -30,7 +30,7 @@
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
-				location.href="serv-ladoseditar.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="serv-editaCliente.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -71,8 +71,8 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar este Lado','1');}
-				else{despliegamodalm('visible','4','Desea Desactivar este Lado','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar este Barrio','1');}
+				else{despliegamodalm('visible','4','Desea Desactivar este Barrio','2');}
 			}
 		</script>
 		<?php 
@@ -96,7 +96,7 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-lados.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-ladosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-crearCliente.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaCliente.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
 			</tr>
 		</table>
 		<?php
@@ -143,12 +143,12 @@
 				{
 					if(@ $_POST['cambioestado']=="1")
 					{
-						$sqlr="UPDATE srvlados SET estado='S' WHERE id='".$_POST['idestado']."'";
+						$sqlr="UPDATE srvbarrios SET estado='S' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					else
 					{
-						$sqlr="UPDATE srvlados SET estado='N' WHERE id='".$_POST['idestado']."'";
+						$sqlr="UPDATE srvbarrios SET estado='N' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
@@ -162,10 +162,10 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Lados</td>
+					<td class="titulos" colspan="4">:: Buscar Barrios</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
-				<tr >
+				<tr>
 					<td class="tamano01" style='width:4cm;'>:: C&oacute;digo o Nombre:</td>
 					<td ><input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
@@ -176,13 +176,13 @@
 			<?php
 				if (@ $_POST['nombre']!=""){$crit1="WHERE concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";}
 				else {$crit1='';}
-				$sqlr="SELECT * FROM srvlados $crit1";
+				$sqlr="SELECT * FROM srvnombreclientes $crit1";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop']=mysqli_num_rows($resp);
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$cond2="";
 				if (@ $_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
-				$sqlr="SELECT * FROM srvlados $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) DESC $cond2";
+				$sqlr="SELECT * FROM srvnombreclientes $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
 				$numcontrol=$_POST['nummul']+1;
@@ -222,10 +222,10 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='5'>Lados Encontrados: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='5'>Barrios Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>C�digo</td>
+							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";

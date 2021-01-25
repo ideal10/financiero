@@ -130,7 +130,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-barrioseditar.php?idban=" + idban;
+				document.location.href = "serv-editaCliente.php?idban=" + idban;
 			}
 			function respuestaModalBusqueda(pregunta, value, id)
 			{
