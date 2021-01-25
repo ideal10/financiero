@@ -614,7 +614,7 @@
 						<select name="variablepago" id="variablepago" style="width:100%;" onChange="cambiotippago();">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humvariables WHERE estado='S'";
+								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{

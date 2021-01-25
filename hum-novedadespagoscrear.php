@@ -11,15 +11,15 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: SPID - Gestion Humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js"></script>
+		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
-		 	/*boton1a*/
+			/*boton1a*/
 			.swslse
 			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
 			.swslse-checkbox {display: none;}
@@ -438,6 +438,17 @@
 											}
 											else {$valbasico=$valdias=$valdiasval=0;}
 											break;
+								case '08':	$sqlr6="SELECT transporte,btransporte FROM admfiscales WHERE vigencia='".$_POST['vigencia']."'";
+											$resp6 = mysql_query($sqlr6,$linkbd);
+											$row6 =mysql_fetch_row($resp6);
+											if($datos[0]<=$row6[1])
+											{
+												$valbasico=$row6[0];
+												$valdias='30';
+												$valdiasval=$row6[0];
+											}
+											else {$valbasico=$valdias=$valdiasval=0;}
+											break;
 								default:	$valbasico=$valdias=$valdiasval=0;
 							}
 							$_POST[vcodid][]='';
@@ -563,14 +574,14 @@
         			<td class="saludo1" style="width:2.2cm;">Fecha:</td>
                     <td style="width:14%;"><input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" style="width:75%;">&nbsp;<img src="imagenes/calendario04.png"  onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icoop"></td>
 					<td class="saludo1" style="width:2.2m;">Vigencia:</td> 
-                    <td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" style="width:80%;" readonly></td>
+                    <td style="width:10%;"><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" style="width:80%;"></td>
                     <td class="saludo1" style="width:2.2cm;">Mes:</td>
           			<td>
                     	<select name="periodo" id="periodo" >
-				  			<option value="-1">Seleccione ....</option>
+							<option value="-1">Seleccione ....</option>
 							<?php
-					 			$sqlr="Select * from meses where estado='S' ";
-		 						$resp = mysql_query($sqlr,$linkbd);
+								$sqlr="Select * from meses where estado='S' ";
+								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
 									if($row[0]==$_POST[periodo])
@@ -589,7 +600,7 @@
 						<select name="variablepago" id="variablepago" style="width:100%;" onChange="cambiotippago();">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humvariables WHERE estado='S'";
+								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 								$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
@@ -612,10 +623,10 @@
         			<td class="saludo1">Descripci&oacute;n:</td>
         			<td colspan="8"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion]?>" onKeyUp="return tabular(event,this)" style="width:100%;"></td>
 					<td style="padding-bottom:5px"><em class="botonflecha" onClick="despliegamodal2('visible','2');">Lista Funcionarios</em></td>
-       			</tr> 
+       			</tr>
       		</table>
 	    	<table class="inicio">
-	   			<tr><td colspan="10" class="titulos">Detalle Novedad de Pagos Funcionario</td></tr>                  
+	   			<tr><td colspan="10" class="titulos">Detalle Novedad de Pagos Funcionario</td></tr>
 	  		  	<tr>
                 	<td class="saludo1" style="width:2.5cm;">Empleado:</td>
           			<td style="width:15%"><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:80%;"/>&nbsp;&nbsp<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"></td>
@@ -900,7 +911,7 @@
 							$_POST[oculto]=1;
 						}
 						$co="saludo1a";
-		  				$co2="saludo2";
+						$co2="saludo2";
 						for ($x=0;$x<count($_POST[vidfun]);$x++)
 						{
 							echo"
@@ -960,18 +971,18 @@
 					<input type='hidden' name='elimina' id='elimina'/>
 				<table>
 			</div>
-   	 		<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<input type="hidden" name="cambios" id="cambios" value="1"/>
-    		<input type="hidden" name="bt" id="bt" value="0" >
+			<input type="hidden" name="bt" id="bt" value="0" >
 			<?php
 				if($_POST[bt]=='1')//***** busca tercero
 				{
 					$nresul=buscatercero($_POST[tercero]);
-			  		if($nresul!='')
-			   		{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('retencion').focus();</script>";}
-				 	else
+					if($nresul!='')
+					{echo"<script>document.getElementById('ntercero').value='$nresul';document.getElementById('retencion').focus();</script>";}
+					else
 					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento Incorrecto');</script>";}
-			 	}
+				}
 				if($_POST[oculto]=='2')
 				{
 					$_POST[codigo]=selconsecutivo('hum_novedadespagos','codigo');

@@ -133,7 +133,7 @@
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
 				else 
 				{	
-					document.getElementById('ventana2').src="ventana-cargafuncionarios01.php?documento=tercero&nombre=ntercero&codfun=codfun";
+					document.getElementById('ventana2').src="ventana-cargafuncionarios01.php?documento=tercero&nombre=ntercero";
 				}
 			}
 			function calculacuota()
@@ -182,8 +182,6 @@
 						$_POST['estado']=$row[9];
 						$_POST['swhabilitar']=$row[10];
 						$_POST['variablepago']=$row[11];
-						$_POST['origencobro']=$row[12];
-						$_POST['codfun']=$row[13];
 					}
 					$sql="SELECT COUNT(1) FROM humnominaretenemp WHERE id='".$_POST['codigo']."' AND estado='P' AND tipo_des='DS'";
 					$res=mysqli_query($linkbd,$sql);
@@ -249,7 +247,7 @@
 			<table class="inicio ancho">
 				<tr><td colspan="9" class="titulos">Detalle Descuento de Nomina</td></tr>
 				<tr>
-					<td class="tamano01" style="width:2.5cm;">Empleado:</td>
+					<td class="tamano01" style="width:2.5cm;">Funcionario:</td>
 					<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo @ $_POST['tercero']?>" style="width:100%;" autocomplete="off" <?php if ($_POST['npagos']>0){echo 'readonly';} else{echo" onDblClick=\"despliegamodal2('visible');\" class='colordobleclik'";}?>/></td>
 					<td colspan="6"><input type="text" name="ntercero" id="ntercero" value="<?php echo @ $_POST['ntercero']?>" style="width:100%;" readonly/></td>
 					<td style="width:10%;"></td>
@@ -281,7 +279,7 @@
 						<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;" <?php if ($_POST['npagos']>0){echo 'disabled';}?>>
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humvariables WHERE estado='S'";
+								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
@@ -310,16 +308,10 @@
 					<td style="width:10%;"><input type="text" name="cuotas" id="cuotas" value="<?php echo @ $_POST['cuotas']?>" class="tamano02" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="calculacuota();" style="width: 100%;" <?php if ($_POST['npagos']>0){echo 'readonly';}?>/></td>
 					<td class="tamano01" style="width:9%;">Valor Cuota:</td>
 					<td style="width:15%;"><input type="text" name="vcuotas" id="vcuotas" value="<?php echo @ $_POST['vcuotas']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%;" readonly></td>
-					<td class="tamano01">Origen:</td>
-					<td>
-						<select name="origencobro" id="origencobro" class="tamano02" style="width:100%;" <?php if ($_POST['npagos']>0){echo 'disabled';}?>>
-							<option value='E' <?php if ( $_POST['origencobro'] == 'E'){echo 'SELECTED';}?>>Externo</option>
-							<option value='I' <?php if ( $_POST['origencobro'] == 'I'){echo 'SELECTED';}?>>Interno</option>
-						</select>
-					</td>
+					<td></td>
+					<td></td>
 				</tr>
 			</table>
-			<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun'];?>"/>
 			<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST['npagos'];?>"/>
 			<div class="subpantallac5" style="height:39%; width:99.6%; margin-top:0px; overflow-x:hidden">
 				<table class='inicio' align='center' >
@@ -348,23 +340,13 @@
 							{
 								$fechanomina=date('d-m-Y',strtotime($row[4]));
 								$mesnomina=mesletras($row[5]);
-								if ($_POST['origencobro'] == 'I')
-								{
-									$egreso = "Pago Directo";
-									$fechaegreso = "Pago Directo";
-									$tercerore = "Pago Directo";
-									$cuentapre = "Pago Directo";
-								}
-								else
-								{
-									$sqleg = "SELECT T1.id_egreso, T1.ntercero_det, T1.cuentap, T2.fecha FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso=T2.id_egreso WHERE T1.id_orden='$row[0]' AND T1.ndes='".$_POST['codigo']."' AND T1.tipo='DS'";
-									$reseg = mysqli_query($linkbd,$sqleg);
-									$roweg = mysqli_fetch_row($reseg);
-									$egreso = "$roweg[0]";
-									$tercerore = "$roweg[1]";
-									$cuentapre = "$roweg[2]";
-									$fechaegreso = date('d-m-Y',strtotime($roweg[3]));
-								}
+								$sqleg = "SELECT T1.id_egreso, T1.ntercero_det, T1.cuentap, T2.fecha FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso=T2.id_egreso WHERE T1.id_orden='$row[0]' AND T1.ndes='".$_POST['codigo']."' AND T1.tipo='DS'";
+								$reseg = mysqli_query($linkbd,$sqleg);
+								$roweg = mysqli_fetch_row($reseg);
+								$egreso = "$roweg[0]";
+								$tercerore = "$roweg[1]";
+								$cuentapre = "$roweg[2]";
+								$fechaegreso = date('d-m-Y',strtotime($roweg[3]));
 								echo "
 								<tr class='$iter' style='text-transform:uppercase'>
 									<td style='text-align:center;'>$cont</td>
@@ -437,7 +419,7 @@
 						}
 						else
 						{
-							$sqlr="UPDATE humretenempleados SET descripcion='".$_POST['nombre']."',id_retencion='".$_POST['retencion']."',fecha='$fechaf', empleado='".$_POST['tercero']."',deuda='".$_POST['deuda']."',ncuotas='".$_POST['cuotas']."', valorcuota='".$_POST['vcuotas']."', habilitado='$valswhabilitar',tipopago='".$_POST['variablepago']."',modopago='".$_POST['origencobro']."', idfuncionario='".$_POST['codfun']."' WHERE id='".$_POST['codigo']."'";
+							$sqlr="UPDATE humretenempleados SET descripcion='".$_POST['nombre']."',id_retencion='".$_POST['retencion']."',fecha='$fechaf', empleado='".$_POST['tercero']."',deuda='".$_POST['deuda']."',ncuotas='".$_POST['cuotas']."', valorcuota='".$_POST['vcuotas']."', habilitado='$valswhabilitar',tipopago='".$_POST['variablepago']."' WHERE id='".$_POST['codigo']."'";
 						}
 						
 						if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','Error no se Actualizado el Descuento');</script>";}
