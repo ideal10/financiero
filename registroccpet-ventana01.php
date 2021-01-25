@@ -91,7 +91,7 @@
 					and pd.cuenta    = p2.cuenta 
 					and p2.regalias ='S'
 					and fx_ccpet_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fecha')>0
-					and p2.vigenciarg like '%$_POST[vigencia]'";
+					and p2.vigenciarg like '%$_POST[vigencia]'";//echo $sqlr;
 
 
 
