@@ -142,7 +142,7 @@
 			<table class="inicio ancho">
 				<tr><td colspan="9" class="titulos">Detalle Descuento de Nomina</td></tr>
 				<tr>
-					<td class="tamano01" style="width:2.5cm;">Empleado:</td>
+					<td class="tamano01" style="width:2.5cm;">Funcionario:</td>
 					<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo @ $_POST['tercero']?>" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
 					<td colspan="6"><input type="text" name="ntercero" id="ntercero" value="<?php echo @ $_POST['ntercero']?>" style="width:100%;" readonly/></td>
 					<td style="width:10%;"></td>
@@ -173,7 +173,7 @@
 						<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;">
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT codigo,nombre FROM humvariables WHERE estado='S'";
+								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
@@ -202,12 +202,9 @@
 					<td style="width:10%;"><input type="text" name="cuotas" id="cuotas" value="<?php echo @ $_POST['cuotas']?>" class="tamano02" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="calculacuota();" style="width: 100%;"/></td>
 					<td class="tamano01" style="width:9%;">Valor Cuota:</td>
 					<td style="width:15%;"><input type="text" name="vcuotas" id="vcuotas" value="<?php echo @ $_POST['vcuotas']?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" style="width: 100%;" readonly></td>
-					<td class="tamano01">Origen:</td>
+					<td></td>
 					<td>
-						<select name="origencobro" id="origencobro" class="tamano02" style="width:100%;">
-							<option value='E' "<?php if (@ $_POST['origencobro']=='E'){echo 'SELECTED';}?>">Externo</option>
-							<option value='I' "<?php if (@ $_POST['origencobro']=='I'){echo 'SELECTED';}?>">Interno</option>
-						</select>
+						
 					</td>
 				</tr>
 			</table>
@@ -223,7 +220,7 @@
 					$nr="1";
 					$_POST['codigo']=selconsecutivo('humretenempleados','id');
 					if(strlen($_POST['codigo'])==1){$_POST['codigo']='0'.$_POST['codigo'];}
-					$sqlr="INSERT INTO humretenempleados (id,descripcion,id_retencion,fecha,empleado,deuda,ncuotas,sncuotas,valorcuota,estado, habilitado,tipopago,modopago,idfuncionario) VALUES ('".$_POST['codigo']."','".$_POST['nombre']."','".$_POST['retencion']."','$fechaf','".$_POST['tercero']."','".$_POST['deuda']."','".$_POST['cuotas']."', '".$_POST['cuotas']."','".$_POST['vcuotas']."','S','H','".$_POST['variablepago']."','".$_POST['origencobro']."','".$_POST['codfun']."')";
+					$sqlr="INSERT INTO humretenempleados (id,descripcion,id_retencion,fecha,empleado,deuda,ncuotas,sncuotas,valorcuota,estado, habilitado,tipopago,idfuncionario) VALUES ('".$_POST['codigo']."','".$_POST['nombre']."','".$_POST['retencion']."','$fechaf','".$_POST['tercero']."','".$_POST['deuda']."','".$_POST['cuotas']."', '".$_POST['cuotas']."','".$_POST['vcuotas']."','S','H','".$_POST['variablepago']."','".$_POST['codfun']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 						{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humretenempleados');</script>";}
 					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
