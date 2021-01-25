@@ -1,12 +1,12 @@
 <?php
 ob_end_clean();
-//dorado//
+//sp12deoctubre//
 function datosiniciales()
 {
-	$datin[0] = 'ptorico';
+	$datin[0] = 'sp12deoctubre';
 	$datin[1] = 'localhost'; 
-	$datin[2] = 'spid';
-	$datin[3] = 'spidsoftware';
+	$datin[2] = 'root';
+	$datin[3] = '';
 	return $datin;
 }	
 function sesion()
@@ -26,7 +26,7 @@ function sesion()
 	$_SESSION["tiempo"]=time();*/
 	/*//pregunta si se ha inicado por la principal
 	if (!isset($_SESSION["usuario"]))
-		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASEÑA  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	*/
+		die("<br><br><br><div style='background-color:#0555aa;color:fff';><h4><img src='imagenes/gyc.png'  align='middle' >&nbsp;&nbsp;<img src='imagenes/pagar.png' widht='100' height='100' align='middle'  >&nbsp;&nbsp; &iexcl;&iexcl;&iexcl; SESION CADUCADA, VUELVA A INGRESAR EL USUARIO Y CONTRASEï¿½A  &nbsp;&nbsp; <img src='imagenes/alert.png' align='middle'  ></h4></div>");	*/
 }
 function conectar_bd()
 {
@@ -35,6 +35,13 @@ function conectar_bd()
 	die("no se puede conectar");
 	if(!mysql_select_db($datin[0]))
 	die("no se puede seleccionar bd");
+	return $conexion;
+}
+function conectar_v7()
+{
+	$datin=datosiniciales();
+	$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $datin[0]);
+	if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
 	return $conexion;
 }
 function conectar()
@@ -104,5 +111,45 @@ function view($sql,$return=''){
 		}
 	}
 	return $data;
+}
+function paginasnuevas($modulo)
+{
+	switch ($modulo)
+	{
+		case "cont":	
+			$pagina = "window.open('cont-principal.php');";
+			break;
+		case "meci":	
+			$pagina = "window.open('meci-principal.php');";
+			break;
+		case "teso":	
+			$pagina = "window.open('teso-principal.php');";
+			break;
+		case "hum":		
+			$pagina = "window.open('hum-principal.php');";
+			break;
+		case "plan":	
+			$pagina = "window.open('plan-principal.php');";
+			break;
+		case "inve":	
+			$pagina = "window.open('inve-principal.php');";
+			break;
+		case "adm":		
+			$pagina = "window.open('adm-principal.php');";
+			break;
+		case "presu":	
+			$pagina = "window.open('presu-principal.php');";
+			break;
+		case "contra":	
+			$pagina = "window.open('contra-principal.php');";
+			break;
+		case "serv":	
+			$pagina = "window.open('serv-principal.php');";
+			break;
+		case "ccpet":	
+			$pagina = "window.open('ccp-principal.php');";
+			break;
+	}
+	return $pagina;
 }
 ?>
