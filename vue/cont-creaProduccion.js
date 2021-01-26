@@ -25,12 +25,14 @@ var app = new Vue({
         centroCostos: [],
         cc: '',
         detalles: [],
+        numeroRecarga: '', //Variable usada para ir al editar de ese codigo despuès que se guarda
 
 
     },
 
     mounted: function(){
         this.inicializaCodigo();
+        this.precargacuentas();
     },
 
     methods: {
@@ -40,16 +42,19 @@ var app = new Vue({
             .then((response) => {
                 //console.log(response.data.codigo);
                 app.numero = response.data.codigo;
-                console.log(response.data.conceptos);
+                //console.log(response.data.conceptos);
                 app.conceptos = response.data.conceptos;
                 app.centroCostos = response.data.centroCostos;
                 // app.show_table_search = true
+                this.numeroRecarga = this.numero;
+                
+
             });
         },
 
-        despliegamodal2: function()
-        {
-            app.showModal_cuentas = true
+        precargacuentas: function(){
+            
+            
             axios.post('vue/cont-creaProduccion.php?action=buscarCuentas')
             .then((response) => {
                 
@@ -57,6 +62,20 @@ var app = new Vue({
                 
             });
         },
+
+        despliegamodal2: function()
+        {
+            app.showModal_cuentas = true
+
+            axios.post('vue/cont-creaProduccion.php?action=buscarCuentas')
+            .then((response) => {
+                
+                
+                
+            });
+        },
+
+        
 
         buscarCta: function(){
 
@@ -68,7 +87,9 @@ var app = new Vue({
                     .then((response) => {
 
                         this.nombreCuenta = response.data.nombreCuenta;
+                        console.log(this.nombreCuenta);
                         this.debcred = response.data.naturalezaCuenta;
+                        console.log(this.debcred);
 
                         if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
                             alert('Esta cuenta no esta creada en el catalogo.');
@@ -118,6 +139,11 @@ var app = new Vue({
                 detallesAgr.push(this.debcred);
                 console.log(this.detallesAgr);
                 this.detalles.push(detallesAgr);
+                //-----NUEVO----
+                this.nombreCuenta = '';
+                this.cuenta = '';
+                this.searchCuenta.keywordCuenta = '';
+                //------------------
                 //console.log(this.detalles);
             }else{
                 alert('Falta informacion para agregar');
@@ -130,6 +156,7 @@ var app = new Vue({
                 this.nombreCuenta = cuentaSelec [1];
                 this.debcred = cuentaSelec [2];
                 this.showModal_cuentas = false;
+                
             }else{
                 alert('Debe seleccionar una cuenta de tipo Auxiliar');
             }
@@ -168,7 +195,7 @@ var app = new Vue({
                     .then(function(response){
                         console.log(response.data);
                         if(response.data.insertaBien){
-                            location.href = "cont-creaProduccion.php";
+                            location.href="cont-editaProduccion.php?is="+app.numeroRecarga;
                         }
                 });
 

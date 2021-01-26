@@ -147,7 +147,7 @@ var app = new Vue({
         {
             app.showModal_cuentas = true
 
-            axios.post('vue/cont-creaAdquisicion.php?action=buscarCuentas')
+            axios.post('vue/cont-editaAdquisicion.php?action=buscarCuentas')
             .then((response) => {
                 
                 

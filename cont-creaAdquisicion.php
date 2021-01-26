@@ -361,7 +361,7 @@
                 
                 <div class="row" style="margin: 1px -5px 0px">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Crear Detalle Gasto de Funcionamiento</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Crear Detalle Gasto de Adquisici&oacute;n</h5>
 					</div>
 				</div>
                 
@@ -524,11 +524,13 @@
                                             <button type="button" class="btn btn-secondary" @click="showModal_cuentas = false">Cerrar</button>
                                         </div>
                                     </div>
+                                    
                                 </div>
                             </div>
                         </div>
                     </transition>
                 </div>
+                
             </div>             
         </div>
 

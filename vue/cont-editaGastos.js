@@ -36,12 +36,16 @@ var app = new Vue({
         mostrarCentroCosto: '',
         detallesFuncionamiento: [],
         detalleEliminar: [],
-
-
+        numeroMax: 0,
+        paginaActual: 0,
+        page: 0,
+        tieneHijos: false,
+        changedCorrelacion: false
     },
 
     mounted: function(){
         this.inicializaCodigo();
+        this.precargacuentas();
     },
 
     methods: {
@@ -52,23 +56,32 @@ var app = new Vue({
             //console.log(this.idcodigo);
             await axios.post('vue/cont-editaGastos.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
-                
-                console.log(response.data);
 
-                app.nombreMostrar = response.data.nombre;
-                app.numero = response.data.codigo;
-                app.conceptos = response.data.conceptos;
-                app.centroCostos = response.data.centroCostos;
-                app.fechaMostrar = response.data.fecha;
-                app.tipoPago1 = response.data.tipoPago1;
-                app.tipoPago2 = response.data.tipoPago2;
-                app.tipoCentroCosto = response.data.centroCosto;
-                app.detallesFuncionamiento = response.data.datosFuncionamiento;
-                app.correlacion = response.data.correlacion;
+                console.log(response.data.nombreMostrar);
+
+                app.nombreMostrar           = response.data.nombreMostrar;
+                app.numero                  = response.data.codigo;
+                app.conceptos               = response.data.conceptos;
+                app.centroCostos            = response.data.centroCostos;
+                app.fechaMostrar            = response.data.fecha;
+                app.tipoPago1               = response.data.tipoPago1;
+                app.tipoPago2               = response.data.tipoPago2;
+                app.tipoCentroCosto         = response.data.centroCosto;
+                app.detallesFuncionamiento  = response.data.datosFuncionamiento;
+                app.correlacion             = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
+                app.tieneHijos              = response.data.tieneHijos;
 
-                //console.log(response.data.datosFuncionamiento);
-     
+                if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
+                    app.correlacion = '';
+
+                console.log(response.data.numeroMax);
+
+                console.log(response.data);
+                
+                app.paginaActual = this.idcodigo;
+                app.numeroMax = response.data.numeroMax.length;
+                console.log(this.numeroMax);
                 this.codigoMostrar = this.zfill(this.idcodigo, 2);
                 //console.log(response.data.conceptos);
                 //Sacar el tipo de pago credito o debito
@@ -94,6 +107,17 @@ var app = new Vue({
                 {
                     this.mostrarCentroCosto = "03 - ADMINISTRACIÓN";
                 }  
+            });
+        },
+        precargacuentas: function(){
+            
+            
+            axios.post('vue/cont-editaGastos.php?action=buscarCuentas')
+            .then((response) => {
+                
+                app.cuentasContables = response.data.cuentas;
+                console.log(response.data.cuentas);
+                
             });
         },
 
@@ -122,10 +146,10 @@ var app = new Vue({
         despliegamodal2: function()
         {
             app.showModal_cuentas = true
+
             axios.post('vue/cont-editaGastos.php?action=buscarCuentas')
             .then((response) => {
                 
-                app.cuentasContables = response.data.cuentas;
                 
             });
         },
@@ -173,13 +197,42 @@ var app = new Vue({
                 detallesAgr.push(this.debcred);
                 //console.log(this.detallesAgr);
                 this.detalles.push(detallesAgr);
+                //-------NUEVO---------
+                this.nombreCuenta = '';
+                this.cuenta = '';
+                this.searchCuenta.keywordCuenta = '';
+                //---------------------
 
                 this.detallesFuncionamiento.push(detallesAgr);
                 console.log(this.detalles);
+
+                
             }else{
                 alert('Falta informacion para agregar');
             }
         },
+
+        //-----NUEVO-----
+
+        searchMonitorCuenta: function(){
+            var keywordCuenta = app.toFormData(app.searchCuenta);
+            axios.post('vue/cont-editaGastos.php?action=filtrarCuentas', keywordCuenta)
+            .then((response) => {
+                app.cuentasContables = response.data.cuentas;
+                console.log(response.data.cuentas);
+                
+            });
+        },
+
+        toFormData: function(obj){
+            var form_data = new FormData();
+            for(var key in obj){
+                form_data.append(key, obj[key]);
+            }
+            return form_data;
+        },
+
+        //----------------------------------
 
         eliminarDetalle: function(detalleEliminar){
             this.removeItemFromArr(detalleEliminar);
@@ -228,7 +281,7 @@ var app = new Vue({
     
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
-                console.log(this.conceptoContableHermano);
+
                 axios.post('vue/cont-editaGastos.php?action=guardar',
                     formData)
                     .then(function(response){
@@ -238,13 +291,53 @@ var app = new Vue({
                         }
                 });
     
-            }else{
+            }
+            else if(this.changedCorrelacion)
+            {
+                var formData = new FormData();
+
+                formData.append("tipo", this.tipogf);
+                formData.append("codigo", this.codigoMostrar);
+
+                formData.append("correlacion", this.correlacion);
+                formData.append("conceptoContableHermano", this.conceptoContableHermano);
+
+                console.log(this.correlacion);
+
+                axios.post('vue/cont-editaGastos.php?action=guardar', formData)
+                    .then(function(response){
+                        console.log(response.data);
+                        if(response.data.insertaBien){
+                            location.href = "cont-editaGastos.php?is=" + app.codigoMostrar;
+                        }
+                    });
+            }
+            else
+            {
                 alert('Falta informacion para guardar.');
             }
         },
 
+        changePage: function(page){
+            this.page = page;
+            if(this.page > 0 && this.page <= this.numeroMax){
+                this.page = this.zfill(this.page, 2);
+                location.href = "cont-editaGastos.php?is=" + this.page;
+            }
+        },
+
+        checkCorrelacion: function(event){
+            
+            if(this.correlacion == 'principal' && this.tieneHijos === true)
+            {
+                alert('Tiene conceptos contables asociados');
+                event.preventDefault();
+            }
+
+            this.changedCorrelacion = true;
+
+            return;
+        }
+
     },
-
-    
-
 })

@@ -1,4 +1,3 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -31,7 +30,8 @@
 					limreg=10;
 				numpag++;
 				location.href="cont-inversion-editaAdquisicion.php?is="+idcta;
-			}
+            }
+            
 		</script>
 <script>
 //************* ver reporte ************
@@ -111,7 +111,13 @@ document.form2.razonsocial.value="";
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("cont");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><a href="cont-inversion-creaAdquisicion.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a> <a href="cont-menuInversion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+          		<td colspan="3" class="cinta">
+                    <a href="cont-inversion-creaAdquisicion.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/>
+                    <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a>
+                    <a href="cont-menuInversion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
       		</tr>
 		</table>	
         <?php
@@ -138,7 +144,7 @@ document.form2.razonsocial.value="";
          	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
 <table  class="inicio" align="center" >
       <tr >
-        <td class="titulos" colspan="2">:: Buscar Gasto de Funcionamiento</td>
+        <td class="titulos" colspan="2">:: Busca Adquisici&oacute;n de bienes y servicios</td>
         <td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
       </tr>
       <tr >
@@ -206,7 +212,7 @@ $ntr = mysql_num_rows($resp);
 				</td>
 			</tr>
 			<tr>
-				<td colspan='3'>Gastos de Funcionamiento Encontrados: $ntr</td>
+				<td colspan='3'>Adquisici&oacute;n de Bienes y Servicios Encontrados: $ntr</td>
 			</tr>
 			<tr>
 				<td width='5%' class='titulos2'>Fecha</td>

@@ -138,7 +138,7 @@ document.form2.razonsocial.value="";
          	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
 <table  class="inicio" align="center" >
       <tr >
-        <td class="titulos" colspan="2">:: Buscar Gasto de Funcionamiento</td>
+        <td class="titulos" colspan="2">:: Busca Gastos Transferencias de Capital</td>
         <td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
       </tr>
       <tr >
@@ -206,7 +206,7 @@ $ntr = mysql_num_rows($resp);
 				</td>
 			</tr>
 			<tr>
-				<td colspan='3'>Gastos de Funcionamiento Encontrados: $ntr</td>
+				<td colspan='3'>Gastos de Capital Encontrados: $ntr</td>
 			</tr>
 			<tr>
 				<td width='5%' class='titulos2'>Fecha</td>

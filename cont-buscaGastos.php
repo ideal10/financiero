@@ -1,4 +1,3 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -31,7 +30,8 @@
 					limreg=10;
 				numpag++;
 				location.href="cont-editaGastos.php?is="+idcta;
-			}
+            }
+            
 		</script>
 <script>
 //************* ver reporte ************
@@ -69,7 +69,7 @@ if (document.form2.documento.value!='')
 
 function validar(formulario)
 {
-document.form2.action="cont-buscaAdquision.php";
+document.form2.action="cont-buscaGastos.php";
 document.form2.submit();
 }
 
@@ -138,7 +138,7 @@ document.form2.razonsocial.value="";
          	<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>"/>
 <table  class="inicio" align="center" >
       <tr >
-        <td class="titulos" colspan="2">:: Buscar Gasto de Funcionamiento</td>
+        <td class="titulos" colspan="2">:: Busca Gastos por Tributos, Multas, Sanciones e Intereses de Mora</td>
         <td style="width:7%" class="cerrar" ><a href="cont-principal.php">Cerrar</a></td>
       </tr>
       <tr >
@@ -206,7 +206,7 @@ $ntr = mysql_num_rows($resp);
 				</td>
 			</tr>
 			<tr>
-				<td colspan='3'>Gastos de Funcionamiento Encontrados: $ntr</td>
+				<td colspan='3'>Gastos por Tributos, Multas, Sanciones e Intereses de Mora Encontrados: $ntr</td>
 			</tr>
 			<tr>
 				<td width='5%' class='titulos2'>Fecha</td>

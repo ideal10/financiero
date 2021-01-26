@@ -1,4 +1,3 @@
-<!--V 1000 14/12/16 -->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -31,7 +30,8 @@
 					limreg=10;
 				numpag++;
 				location.href="cont-editaAdquisicion.php?is="+idcta;
-			}
+            }
+            
 		</script>
 <script>
 //************* ver reporte ************
@@ -69,7 +69,7 @@ if (document.form2.documento.value!='')
 
 function validar(formulario)
 {
-document.form2.action="cont-buscaAdquision.php";
+document.form2.action="cont-buscaAdquisicion.php";
 document.form2.submit();
 }
 
@@ -206,7 +206,7 @@ $ntr = mysql_num_rows($resp);
 				</td>
 			</tr>
 			<tr>
-				<td colspan='3'>Gastos de Funcionamiento Encontrados: $ntr</td>
+				<td colspan='3'>Gastos de Adquisici&oacute;n Encontrados: $ntr</td>
 			</tr>
 			<tr>
 				<td width='5%' class='titulos2'>Fecha</td>
