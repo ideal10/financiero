@@ -73,7 +73,7 @@
                         $cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
                     }
                     
-					$sqlr = "Select id_fuente, fuente_financiacion from ccpet_fuentes  order by id_fuente $cond2";
+					$sqlr = "Select id_fuente, fuente_financiacion from ccpet_fuentes  order by id_fuente";
                     $resp = mysqli_query($linkbd, $sqlr);
                     
 					$co = 'saludo1a';
