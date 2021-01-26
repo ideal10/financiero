@@ -427,7 +427,7 @@
 											$valdias='30';
 											$valdiasval=$datos[0];
 											break;
-								case '07':	$sqlr6="SELECT alimentacion,balimentacion FROM admfiscales WHERE vigencia='$_POST[vigencia]'";
+								case '04':	$sqlr6="SELECT alimentacion,balimentacion FROM admfiscales WHERE vigencia='".$_POST['vigencia']."'";
 											$resp6 = mysql_query($sqlr6,$linkbd);
 											$row6 =mysql_fetch_row($resp6);
 											if($datos[0]<=$row6[1])
@@ -438,7 +438,7 @@
 											}
 											else {$valbasico=$valdias=$valdiasval=0;}
 											break;
-								case '08':	$sqlr6="SELECT transporte,btransporte FROM admfiscales WHERE vigencia='".$_POST['vigencia']."'";
+								case '05':	$sqlr6="SELECT transporte,btransporte FROM admfiscales WHERE vigencia='".$_POST['vigencia']."'";
 											$resp6 = mysql_query($sqlr6,$linkbd);
 											$row6 =mysql_fetch_row($resp6);
 											if($datos[0]<=$row6[1])
@@ -524,7 +524,7 @@
 									$_POST[salbasico]=$row2[1];
 									$vlectura="readonly";
 									break;
-						case '07':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
+						case '04':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
 									FROM hum_funcionarios
 									WHERE (item = 'VALESCALA') AND codfun='$_POST[codfun]' AND estado='S'
 									GROUP BY codfun";
@@ -538,7 +538,7 @@
 									else{$_POST[salbasico]=0;}
 									$vlectura="readonly";
 									break;
-						case '08':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
+						case '05':	$sqlr="SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
 									FROM hum_funcionarios
 									WHERE (item = 'VALESCALA') AND codfun='$_POST[codfun]' AND estado='S'
 									GROUP BY codfun";
@@ -560,7 +560,7 @@
 				{
 					$_POST[valdias]=round (($_POST[salbasico]/30)*$_POST[diasn],0,PHP_ROUND_HALF_DOWN);
 				}
-				else if($_POST[variablepago]=='01' || $_POST[variablepago]=='07' || $_POST[variablepago]=='08'){$_POST[valdias]=0;}
+				else if($_POST[variablepago]=='01' || $_POST[variablepago]=='04' || $_POST[variablepago]=='05'){$_POST[valdias]=0;}
 			 ?>
 			<input type="hidden" name="lfuncionarios" id="lfuncionarios" value="<?php echo $_POST[lfuncionarios];?>"/>
     		<table class="inicio" align="center" >
