@@ -405,7 +405,7 @@
 									if($diasvaca==""){$diasvaca=0;}
 									$diasnovedad=$diasinca+$diasvaca;
 									$diasla=$rowf[4]-$diasnovedad;
-									if($datos[23]==30){$verper="MENSUAL";}							
+									if($datos[23]==30){$verper="MENSUAL";}
 									else {$verper="QUINCENAL";}
 									$diastr=$datos[23]-$diasnovedad;
 									$sqlrtp="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$datos[17]' AND estado='S'";
@@ -675,9 +675,9 @@
 								{
 									switch(true)
 									{
-										case ($vtiponum[$xtipos]=='07') && ($_POST[anauxalim]=='S') && ($_POST[funcionarios01]!=""):	
+										case ($vtiponum[$xtipos]=='04') && ($_POST[anauxalim]=='S') && ($_POST[funcionarios01]!=""):	
 											$nomv='funcionarios01';break;
-										case ($vtiponum[$xtipos]=='08') && ($_POST[anauxtrans]=='S') && ($_POST[funcionarios01]!=""):	
+										case ($vtiponum[$xtipos]=='05') && ($_POST[anauxtrans]=='S') && ($_POST[funcionarios01]!=""):	
 											$nomv='funcionarios01';break;
 										default: $nomv="funcionarios".$vtiponum[$xtipos];
 									}

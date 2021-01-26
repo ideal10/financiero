@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require"comun.inc";
 	require "funciones.inc";
@@ -140,7 +139,8 @@
                         <select name="sueldo" id="sueldo" style="width:100%" >
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+								$sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
+                                //$sqlr="Select * from humvariables  where estado='S' order by codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -155,7 +155,7 @@
                         <select name="primnav" id="primnav" style="width:100%;">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -172,7 +172,7 @@
                         <select name="primvac" id="primvac" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -187,7 +187,7 @@
                         <select name="indevac" id="indevac" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -204,7 +204,7 @@
                         <select name="bondir" id="bondir" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -219,7 +219,7 @@
                         <select name="intcesa" id="intcesa" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -236,7 +236,7 @@
                         <select name="subalim" id="subalim" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -251,7 +251,7 @@
                         <select name="auxtrans" id="auxtrans" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -268,7 +268,7 @@
                         <select name="auxcesa" id="auxcesa" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -283,7 +283,7 @@
                         <select name="recnoct" id="recnoct" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -300,7 +300,7 @@
                         <select name="horextdiu" id="horextdiu" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -315,7 +315,7 @@
                         <select name="horextnoct" id="horextnoct" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -332,7 +332,7 @@
                         <select name="hororddom" id="hororddom" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {			
@@ -347,7 +347,7 @@
                         <select name="horextdiudom" id="horextdiudom" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -364,7 +364,7 @@
                         <select name="horextnoctdom" id="horextnoctdom" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -379,7 +379,7 @@
                         <select name="incapacidades" id="incapacidades" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humvariables  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -397,7 +397,7 @@
                         <select name="cajacomp" id="cajacomp" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -412,7 +412,7 @@
                         <select name="icbf" id="icbf" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -429,7 +429,7 @@
                         <select name="sena" id="sena" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -444,7 +444,7 @@
                         <select name="iti" id="iti" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -462,7 +462,7 @@
                         <select name="esap" id="esap" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -477,7 +477,7 @@
                         <select name="arp" id="arp" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -494,7 +494,7 @@
                         <select name="saludemr" id="saludemr" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -509,7 +509,7 @@
                         <select name="saludemp" id="saludemp" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -526,7 +526,7 @@
                         <select name="pensionemr" id="pensionemr" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -541,7 +541,7 @@
                         <select name="pensionemp" id="pensionemp" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -558,7 +558,7 @@
                         <select name="provcesa" id="provcesa" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
@@ -573,7 +573,7 @@
                         <select name="intcesapara" id="intcesapara" style="width:100%">
                             <option value="-1">Seleccione ....</option>
                             <?php
-                                $sqlr="Select * from humparafiscales  where estado='S' order by codigo";
+                                $sqlr="SELECT codigo,nombre FROM humparafiscalesccpet WHERE estado='S' ORDER BY codigo";
                                 $resp = mysql_query($sqlr,$linkbd);
                                 while ($row =mysql_fetch_row($resp)) 
                                 {
