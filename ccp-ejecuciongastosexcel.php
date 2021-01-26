@@ -188,7 +188,7 @@
 
 		//$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
 
-		$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST[codigo][$xx]."' AND codproyecto='".$_POST[idproyecto][$xx]."' $critinv1";//echo $sqlr."<br>";
+		$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST[codigo][$xx]."' $critinv1";//echo $sqlr."<br>";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
