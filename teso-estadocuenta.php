@@ -770,7 +770,7 @@
 								$diascobro1=$diascobro;
 							}
 							$baseParaBomberilAmbiental = 0;
-							$baseParaBomberilAmbiental = $predial-$tdescuentos;
+							$baseParaBomberilAmbiental = $predial;
 							$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
 
 							$res3=mysql_query($sqlr2,$linkbd);
@@ -895,6 +895,8 @@
 										}	
 										if( $_POST[basepredialamb]==2)
 										{	
+											$baseParaBomberilAmbiental = 0;
+											$baseParaBomberilAmbiental = $predial-$tdescuentos;
 					  						$valoringreso[1]=round($baseParaBomberilAmbiental*($r3[5]/100),0);
 					  						$valoringresos+=round($baseParaBomberilAmbiental*($r3[5]/100),0);
 										}
