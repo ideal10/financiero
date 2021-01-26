@@ -317,6 +317,7 @@
 			$vigencia=$vigusu;
 			$tieneServicios = '';
 			$tieneProductos = '';
+			$tieneInversion = '';
 
 			if($_POST[oculto]=='')
 			{
@@ -391,6 +392,43 @@
 						{
 							$_POST['productoNombre'] = '';
 						}
+					}
+
+					$sqlr = "select * from ccpproyectospresupuesto_presupuesto where rubro='$_POST[cuenta]'";
+			  		$res = mysql_query($sqlr, $linkbd);//echo $sqlr;
+					$row = mysql_fetch_row($res);
+
+					if(mysql_num_rows($res)!=0)
+					{
+						$tieneInversion = 'S';//echo "gola";
+						if($row[11] != '')
+						{
+							$tieneProductos = 'S';
+							$nombreProducto = buscaproductoccpetgastos($_POST['producto']);
+							if($nombreProducto!='')
+							{
+								$_POST['productoNombre'] = $nombreProducto;
+							}
+							else
+							{
+								$_POST['productoNombre'] = '';
+							}
+						}
+						else if($row[10] != '')
+						{//echo  'vamos bien jefe';
+							$tieneServicios = 'S';
+							$nombreServicio = buscaservicioccpetgastos($_POST['servicio']);
+							if($nombreServicio!='')
+							{
+								$_POST['servicioNombre'] = $nombreServicio;
+							}
+							else
+							{
+								$_POST['servicioNombre'] = '';
+							}
+							
+						}
+						
 					}
 
 			  		$_POST[valor]=0;		  
