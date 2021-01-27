@@ -54,7 +54,7 @@
 					$cuenta = $_GET['cuentaCcpet'];
 					
 					$tipoGasto = substr($cuenta, 0,3);
-					echo $tipoGasto;
+					
 					if($tipoGasto == '2.3')
 					{
 						$sqlr = "Select * from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente'";
@@ -63,7 +63,7 @@
 					{
 						$sqlr = "Select * from ccpetinicialservicios where  cuenta = '$cuenta' and  fuente = '$fuente'";
 					}
-                    echo $sqlr;
+                    
                     $resp = mysqli_query($linkbd, $sqlr);	
                     
                     $_POST['numtop']=mysqli_num_rows($resp);
