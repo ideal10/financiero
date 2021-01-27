@@ -4474,23 +4474,13 @@ function delnominaxx($idnom)
 function quitarcomas($quitarcom)
 {
 	return str_replace(',','',$quitarcom);
-
-
-
 }
-function cambiar_fecha($fecha){
+function cambiar_fecha($fecha)
+{
 	$fecha=str_replace('/','-',$fecha);
 	$arrfec=explode('-',$fecha);
 	$nfecha=$arrfec[2].'-'.$arrfec[1].'-'.$arrfec[0];
 	return $nfecha;
-}
-function buscaporcentajeparafiscal($codigo, $tipo)
-{
-	$linkbd=conectar_v7();
-	$sqlr="SELECT porcentaje FROM humparafiscales WHERE tipo='$tipo' AND estado='S' AND codigo='$codigo'";
-	$resp = mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($resp);
-	return $row[0];
 }
 function buscaconcontalbles($codigo,$concepto,$vigencia)
 {
