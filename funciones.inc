@@ -4820,14 +4820,6 @@ function nombrefuncionario($codigo)
 		$row = mysql_fetch_row($res);
 		return ccfuncionario($row[0],'2');
 	}
-	function buscavariblespagonomina($codigo)
-	{
-		$linkbd=conectar_v7();
-		$sql="SELECT nombre FROM humvariables WHERE codigo='$codigo'";
-		$res=mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
-		return $row[0];
-	}
 	function cargofuncionario($codigo)
 	{
 		$linkbd=conectar_v7();
