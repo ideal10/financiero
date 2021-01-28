@@ -16,9 +16,8 @@
 		<script>
 			function recarga()
 			{
-				var pagina="index2.php";
-				location.href=pagina;
-			} 
+				window.open('../Spid.php?pagina=index2.php','','');
+			}
 			setTimeout ("recarga()", 3000);
 		</script>
 		<div style="align-content: center;"><img src="imagenes/FONDO-2.png" align="absmiddle" style="width: 100%;"></div>
