@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -316,8 +317,8 @@
 								<td>
 									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
-										<option value="F"<?php if(@$_POST['tpresupuesto']=='F'){echo" SELECTED";}?>>FUNCIONAMIENTO</option>
-										<option value="I"<?php if(@$_POST['tpresupuesto']=='I'){echo" SELECTED";}?>>INVERSION</option>
+										<option value="F"<?php if(@$_POST['tpresupuesto']=='F'){echo" SELECTED";$_POST['tpresupuestop']='F';}?>>FUNCIONAMIENTO</option>
+										<option value="I"<?php if(@$_POST['tpresupuesto']=='I'){echo" SELECTED";if($_POST['tpresupuestop']==''){$_POST['tpresupuestop']='I';}}?>>INVERSION</option>
 									</select>
 								</td>
 								<?php
@@ -401,7 +402,28 @@
 										?>
 									</select>
 								</td>
-							</tr> 
+							</tr>
+							<tr>
+								<td class="tamano01">.: Tipo Presupuesto:</td>
+								<td>
+									<select name="tpresupuestop" id="tpresupuestop" style="width:80%;" onChange="document.form2.submit();" >
+										<option value="">Seleccione ....</option>
+										<?php
+											if ($_POST['tpresupuesto']=='F')
+											{
+												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
+											}
+											else
+											{
+												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
+												else {echo"<option value='F'>FUNCIONAMIENTO</option>";}
+												if(@$_POST['tpresupuestop']=='I'){echo"<option value='I' SELECTED>INVERSION</option>";}
+												else {echo"<option value='I'>INVERSION</option>";}
+											}
+										?>
+									</select>
+								</td>
+							</tr>
 						</table>
 						<table class="inicio ancho">
 							<tr><td class="titulos" colspan="19">.: Porcentajes</td></tr>
@@ -489,8 +511,10 @@
 					('$idfuncionario','PORICBF','".$_POST['poricbf']."','37','$fechaini','0000-00-00','S'),
 					('$idfuncionario','PORSENA','".$_POST['porsena']."','38','$fechaini','0000-00-00','S'),
 					('$idfuncionario','PORINTE','".$_POST['porinte']."','39','$fechaini','0000-00-00','S'),
-					('$idfuncionario','PORESAP','".$_POST['poresap']."','40','$fechaini','0000-00-00','S')"; 
+					('$idfuncionario','PORESAP','".$_POST['poresap']."','40','$fechaini','0000-00-00','S'),
+					('$idfuncionario','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','$fechaini','0000-00-00','S')"; 
 					if (!mysqli_query($linkbd,$sqlr))
+						
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
