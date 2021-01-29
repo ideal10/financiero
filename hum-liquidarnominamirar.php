@@ -1,6 +1,7 @@
 <?php
 	require"comun.inc";
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	sesion();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
