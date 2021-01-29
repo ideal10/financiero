@@ -2163,7 +2163,8 @@
 			<input type="hidden" name="saldocuentas"id="saldocuentas" value="<?php echo @ $_POST['saldocuentas'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="0"/>
 			<?php 
-				if($_POST[oculto]==2 && $_POST[saldocuentas]=="0")
+				//if($_POST[oculto]==2 && $_POST[saldocuentas]=="0")
+				if($_POST[oculto]==2)
 				{
 					$_POST[idcomp]=selconsecutivo('humnomina','id_nom');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
