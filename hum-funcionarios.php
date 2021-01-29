@@ -130,15 +130,15 @@
 				if(@ $_POST['oculto']=="")
 				{
 					$_POST['tabgroup1']=1;
-					$_POST['porsf']=buscaporcentajeparafiscal('08','D');
-					$_POST['porse']=buscaporcentajeparafiscal('07','A');
-					$_POST['porpf']=buscaporcentajeparafiscal('10','D');
-					$_POST['porpe']=buscaporcentajeparafiscal('09','A');
-					$_POST['porccf']=buscaporcentajeparafiscal('01','A');
-					$_POST['poricbf']=buscaporcentajeparafiscal('02','A');
-					$_POST['porsena']=buscaporcentajeparafiscal('03','A');
-					$_POST['porinte']=buscaporcentajeparafiscal('04','A');
-					$_POST['poresap']=buscaporcentajeparafiscal('05','A');
+					$_POST['porsf']=buscaporcentajeparafiscalglobal('34');
+					$_POST['porse']=buscaporcentajeparafiscalglobal('26');
+					$_POST['porpf']=buscaporcentajeparafiscalglobal('35');
+					$_POST['porpe']=buscaporcentajeparafiscalglobal('25');
+					$_POST['porccf']=buscaporcentajeparafiscalglobal('28');
+					$_POST['poricbf']=buscaporcentajeparafiscalglobal('30');
+					$_POST['porsena']=buscaporcentajeparafiscalglobal('31');
+					$_POST['porinte']=buscaporcentajeparafiscalglobal('33');
+					$_POST['poresap']=buscaporcentajeparafiscalglobal('32');
 				}
 				switch($_POST['tabgroup1'])
 				{

@@ -211,19 +211,28 @@
 					$_POST['uniejecutora']=$datos[28];
 					$_POST['tpresupuesto']=$datos[29];
 					$_POST['nomproyecto']=$datos[30];
-					$_POST['porsf']=$datos[31];
-					$_POST['porse']=$datos[32];
-					$_POST['porpf']=$datos[33];
-					$_POST['porpe']=$datos[34];
-					$_POST['porccf']=$datos[35];
-					$_POST['poricbf']=$datos[36];
-					$_POST['porsena']=$datos[37];
-					$_POST['porinte']=$datos[38];
-					$_POST['poresap']=$datos[39];
+					if($datos[31]==''){$_POST['porsf']=buscaporcentajeparafiscalglobal('34');}
+					else {$_POST['porsf']=$datos[31];}
+					if($datos[32]==''){$_POST['porse']=buscaporcentajeparafiscalglobal('26');}
+					else {$_POST['porse']=$datos[32];}
+					if($datos[33]==''){$_POST['porpf']=buscaporcentajeparafiscalglobal('35');}
+					else {$_POST['porpf']=$datos[33];}
+					if($datos[34]==''){$_POST['porpe']=buscaporcentajeparafiscalglobal('25');}
+					else {$_POST['porpe']=$datos[34];}
+					if($datos[35]==''){$_POST['porccf']=buscaporcentajeparafiscalglobal('28');}
+					else {$_POST['porccf']=$datos[35];}
+					if($datos[36]==''){$_POST['poricbf']=buscaporcentajeparafiscalglobal('30');}
+					else {$_POST['poricbf']=$datos[36];}
+					if($datos[37]==''){$_POST['porsena']=buscaporcentajeparafiscalglobal('31');}
+					else {$_POST['porsena']=$datos[37];}
+					if($datos[38]==''){$_POST['porinte']=buscaporcentajeparafiscalglobal('33');}
+					else {$_POST['porinte']=$datos[38];}
+					if($datos[39]==''){$_POST['poresap']=buscaporcentajeparafiscalglobal('32');}
+					else {$_POST['poresap']=$datos[39];}
 					$_POST['tpresupuestop']=$datos[40];
 					$sqlr="SELECT id_tercero FROM terceros where cedulanit='$datos[5]' AND estado='S'";
-					$res=mysql_query($sqlr,$linkbd);
-					$r=mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sqlr);
+					$r=mysqli_fetch_row($res);
 					$_POST[idterc]=$r[0];
 				}
 				switch($_POST['tabgroup1'])
@@ -577,329 +586,329 @@
 					{
 						
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[25]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]', 'ESTGEN','$actfun','26','$fechaini','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[idcargoad]!=$bdatos[0])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[0]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]', 'IDCARGO','$_POST[idcargoad]','1','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[nomcargoad]!=$bdatos[1])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[1]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMCARGO','$_POST[nomcargoad]','2','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[cargo]!=$bdatos[2])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[2]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','IDESCALA','$_POST[cargo]','3','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[nivsal]!=$bdatos[3])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[3]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','INOMESCALA','$_POST[nivsal]','4','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[asigbas]!=$bdatos[4])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[4]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','VALESCALA','$_POST[asigbas]','5','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[tercero]!=$bdatos[5])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[5]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','DOCTERCERO','$_POST[tercero]','6','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[ntercero]!=$bdatos[6])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[6]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMTERCERO','$_POST[ntercero]','7','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[direccion]!=$bdatos[7])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[7]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','DIRTERCERO','$_POST[direccion]','8','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[telefono]!=$bdatos[8])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[8]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','TELTERCERO','$_POST[telefono]','9','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[celular]!=$bdatos[9])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[9]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','CELTERCERO','$_POST[celular]','10','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[email]!=$bdatos[10])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[10]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','EMATERCERO','$_POST[email]','11','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[tercerocta]!=$bdatos[11])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[11]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NUMCUENTA','$_POST[tercerocta]','12','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[bancocta]!=$bdatos[12])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[12]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMCUENTA','$_POST[bancocta]','13','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[eps]!=$bdatos[13])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[13]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NUMEPS','$_POST[eps]','14','$fechainieps','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[neps]!=$bdatos[14])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[14]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMEPS','$_POST[neps]','15','$fechainieps','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[arp]!=$bdatos[15])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[15]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NUMARL','$_POST[arp]','16','$fechainiarl','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[narp]!=$bdatos[16])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[16]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMARL','$_POST[narp]','17','$fechainiarl','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[afp]!=$bdatos[17])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[17]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NUMAFP','$_POST[afp]','18','$fechainiafp','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[nafp]!=$bdatos[18])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[18]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMAFP','$_POST[nafp]','19','$fechainiafp','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[fondocesa]!=$bdatos[19])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[19]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NUMFDC','$_POST[fondocesa]','20','$fechainiafp','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[nfondocesa]!=$bdatos[20])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[20]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMFDC','$_POST[nfondocesa]','21','$fechainiafp','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[numcc]!=$bdatos[21])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[21]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NUMCC','$_POST[numcc]','22','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[nomcc]!=$bdatos[22])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[22]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMCC','$_POST[nomcc]','23','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[tperiodo]!=$bdatos[23])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[23]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','PERLIQ','$_POST[tperiodo]','24','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if( $_POST[pagces]!=$bdatos[24])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[24]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','TPCESANTIAS','$_POST[pagces]','25','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST[nivelarl]!=$bdatos[26])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[26]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NIVELARL','$_POST[nivelarl]','27','$_POST[fechamodi]','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['pvinculacion']!=$bdatos[27])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[27]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','TVINCULACION','".$_POST['pvinculacion']."','28','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['uniejecutora']!=$bdatos[28])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[28]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','UNIEJECUTORA','".$_POST['uniejecutora']."','29','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['tpresupuesto']!=$bdatos[29])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[29]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','TPRESUPUESTO','".$_POST['tpresupuesto']."','30','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['nomproyecto']!=$bdatos[30])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[30]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PROYECTOINV','".$_POST['nomproyecto']."','31','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porsf']!=$bdatos[31])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[31]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORSF','".$_POST['porsf']."','32','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porse']!=$bdatos[32])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[32]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORSE','".$_POST['porse']."','33','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porpf']!=$bdatos[33])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[33]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORPF','".$_POST['porpf']."','34','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porpe']!=$bdatos[34])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[34]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORPE','".$_POST['porpe']."','35','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porccf']!=$bdatos[35])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[35]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORCCF','".$_POST['porccf']."','36','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['poricbf']!=$bdatos[36])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[36]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORICBF','".$_POST['poricbf']."','37','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porsena']!=$bdatos[37])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[37]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORSENA','".$_POST['porsena']."','38','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['porinte']!=$bdatos[38])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[38]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORINTE','".$_POST['porinte']."','39','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['poresap']!=$bdatos[39])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[39]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PORESAP','".$_POST['poresap']."','40','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if($_POST['tpresupuestop']!=$bdatos[40])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[40]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','".$_POST['fechamodi']."','0000-00-00','S')";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
 					if ($bsave==1){echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito el funcionario');</script>";}
