@@ -5,7 +5,7 @@
 	require"funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
@@ -19,75 +19,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label 
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner 
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after 
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px; 
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0; 
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
-		</style>
+	
 		<script>
 
 			function despliegamodal2(_valor, _table)
@@ -105,7 +37,8 @@
             function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor == "hidden") {
+                if(_valor == "hidden") 
+                {
                     document.getElementById('ventanam').src = "";
                 }
 				else
@@ -126,12 +59,15 @@
                             break;	
 					}
 				}
-			}
+            }
+            
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
 				document.location.href = "serv-editaCliente.php?idban=" + idban;
-			}
+            }
+            
+            //Inserta en el input cuando se selecciona un barrio, zona, lado y ruta.
 			function respuestaModalBusqueda(pregunta, value, id)
 			{
 				switch(pregunta)
@@ -181,43 +117,48 @@
 				else {
                     despliegamodalm('visible', '2', 'Falta información para crear el Barrio');
                 }
-			}
-			function cambiocheck()
-			{
-                var myonoffswitch = document.getElementById('myonoffswitch');
-
-				myonoffswitch.value = (myonoffswitch.value == 'S') ? 'N' : 'S';
-				document.form2.submit();
-			}
-		</script>
-		<?php titlepag();?>
-	</head>
+                
+            }
+            
+        </script>
+        
+        <?php titlepag();?>
+        
+    </head>
+    
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("serv");?></tr>
+			<tr>
+                <script>barra_imagenes("serv");</script><?php cuadro_titulos();?>
+            </tr>
+
+			<tr>
+                <?php menu_desplegable("serv");?>
+            </tr>
+
 			<tr>
 				<td colspan="3" class="cinta">
-		 
 					<a href="serv-crearCliente.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 					<a href="serv-buscaCliente.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a href="#" onClick="window.open('serv-principal.php');" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				</td>
-			</tr>
-		</table>
+            </tr>
+        </table>
+        
 		<div id="bgventanamodalm" class="bgventanamodalm">
-			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
-			</div>
+		<div id="ventanamodalm" class="ventanamodalm">
+			<IFRAME  name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 		</div>
-		<form name="form2" method="post" action="">
+        </div>
+        
+		<form name="form2" method="post" >
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == '')
 				{
-					$_POST['onoffswitch']="S";
+					$_POST['onoffswitch'] = 'S';
 					$_POST['codban'] = selconsecutivo('srvbarrios','id');
 				}
 			?>
@@ -229,13 +170,13 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 					<td style="width:15%;">
-                        <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" style="width:100%;height:30px;">
+                        <input type="text" name='codban' id='codban' onKeyUp="return tabular(event,this)" style="width:100%;height:30px;">
                     </td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
 
 					<td>
-                        <input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+                        <input type="text" name='nomban' id='nomban' value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;"/>
                     </td>
 				</tr>
 
@@ -243,51 +184,58 @@
 					<td class="tamano01">Documento:</td>
 
 					<td>
-						<input type="text" name="documento" id="documento" value="<?php echo @ $_POST['documento'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+						<input type="text" name='documento' id='documento' value="<?php echo @ $_POST['documento'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+                    </td>
+                    
+                    <td class="tamano01">Codigo Catastral:</td>
+
+					<td >
+						<input type="text" name='catastral' id='catastral' value="<?php echo @ $_POST['catastral'];?>" style="width:20%;height:30px;text-transform:uppercase"/>
 					</td>
-					
-					<td class="tamano01" style="width:3cm;">Barrio:</td>
-
-                    <td>
-						<input type="text" name="nomcargoad" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:87%;height: 30px;" >
-
-                        <input type="hidden" name="id_barrio" id="id_barrio" value="<?php echo $_POST['id_barrio']?>">
-
-						<img class="icobut" src="imagenes/find02.png" title="Lista de Barrios" onClick="despliegamodal2('visible', 'srvbarrios');"/>
-					</td>
-
+										
 				</tr>
 
 				<tr>
+
+                    <td class="tamano01" style="width:3cm;">Barrio:</td>
+
+                    <td>
+                        <input type="text" name='nomcargoad' id='barrio' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:87%;height: 30px;" readonly>
+
+                        <input type="hidden" name='id_barrio' id='id_barrio' value="<?php echo $_POST['id_barrio']?>">
+
+                        <img class="icobut" src="imagenes/find02.png" title="Lista de Barrios" onClick="despliegamodal2('visible', 'srvbarrios');"/>
+                    </td>
+
 					<td class="tamano01" style="width:3cm;">Zona:</td>
 					
 					<td>
-						<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width: 87%; height: 30px;">
+						<input type="text" name='zona' id='zona' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width: 20%; height: 30px;"readonly>
 
-                        <input type="hidden" name="id_zona" id="id_zona" value="<?php echo $_POST['id_zona']?>">
+                        <input type="hidden" name='id_zona' id='id_zona' value="<?php echo $_POST['id_zona']?>">
 
 						<img class="icobut" src="imagenes/find02.png" title="Lista de Zonas" onClick="despliegamodal2('visible', 'srvzonas');"/>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Lado:</td>
-
-                    <td>
-						<input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="height: 30px;">
-
-                        <input type="hidden" name="id_lado" id="id_lado" value="<?php echo $_POST['id_lado']?>">
-
-						<img class="icobut" src="imagenes/find02.png" title="Lista de Lados" onClick="despliegamodal2('visible', 'srvlados');"/>
 					</td>
 					
 				</tr>
 
 				<tr>
 
-				<td class="tamano01" style="width:3cm;">Ruta:</td>
-                    <td>
-                        <input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:87%;height: 30px;">
+                    <td class="tamano01" style="width:3cm;">Lado:</td>
 
-                        <input type="hidden" name="id_ruta" id="id_ruta" value="<?php echo $_POST['id_ruta']?>">
+                    <td>
+                        <input type="text" name='lado' id='lado' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:87%;height: 30px;"readonly>
+
+                        <input type="hidden" name='id_lado' id='id_lado' value="<?php echo $_POST['id_lado']?>">
+
+                        <img class="icobut" src="imagenes/find02.png" title="Lista de Lados" onClick="despliegamodal2('visible', 'srvlados');"/>
+                    </td>
+
+                    <td class="tamano01" style="width:3cm;">Ruta:</td>
+                    <td>
+                        <input type="text" name='ruta' id='ruta' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:20%;height: 30px;"readonly>
+
+                        <input type="hidden" name='id_ruta' id='id_ruta' value="<?php echo $_POST['id_ruta']?>">
 
                         <img class="icobut" src="imagenes/find02.png" title="Lista de Rutas" onClick="despliegamodal2('visible', 'srvrutas');"/>
                     </td>
@@ -300,19 +248,34 @@
 				{
                     $fecha_creacion = date('Y-m-d');
                     
-                    $sqlr = 'INSERT INTO srvclientes (cod_usuario, fecha_creacion, estado, id_zona, id_lado, id_ruta, id_barrio) VALUES (\''.$_POST['codban'].'\', \''.$fecha_creacion.'\', \'S\', \''.$_POST['id_zona'].'\', \''.$_POST['id_lado'].'\', \''.$_POST['id_ruta'].'\', \''.$_POST['id_barrio'].'\')';
+                    $sqlr = 'INSERT INTO srvclientes (cod_usuario,cod_catastral, fecha_creacion, estado, id_zona, id_lado, id_ruta, id_barrio) VALUES (\''.$_POST['codban'].'\',\''.$_POST['catastral'].'\', \''.$fecha_creacion.'\', \'S\', \''.$_POST['id_zona'].'\', \''.$_POST['id_lado'].'\', \''.$_POST['id_ruta'].'\', \''.$_POST['id_barrio'].'\')';
                     
-                    $queryString_srvnombreclientes = 'INSERT INTO srvnombreclientes (cod_usuario, nombre_cliente, documento) VALUES (\''.$_POST['codban'].'\', \''.$_POST['nomban'].'\', \''.$_POST['documento'].'\')';
-                    
-                    if (!mysqli_query($linkbd, $sqlr) || !mysqli_query($linkbd, $queryString_srvnombreclientes))
+                    if (!mysqli_query($linkbd, $sqlr))
 					{
                         $e = mysqli_error($linkbd);
                         
-						echo "<script>despliegamodalm('visible', '2', 'No se pudo ejecutar la petición: $e');</script>";
+                        echo "<script> despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion:  ');</script>";
+                        
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible', '1', 'Se ha almacenado con Exito');</script>";
+                        echo "<script>despliegamodalm('visible', '1', 'Se ha almacenado con Exito');</script>";
+                        echo"<script>location.href='serv-crearCliente.php'</script>";
+					}
+
+                    $queryString_srvnombreclientes = 'INSERT INTO srvnombreclientes (cod_usuario, nombre_cliente, documento) VALUES (\''.$_POST['codban'].'\', \''.$_POST['nomban'].'\', \''.$_POST['documento'].'\')';
+                    
+                    if (!mysqli_query($linkbd, $queryString_srvnombreclientes))
+					{
+                        $e = mysqli_error($linkbd);
+                        
+                        echo "<script> despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion: ');</script>";
+                        
+					}
+					else 
+					{
+                        echo "<script>despliegamodalm('visible', '1', 'Se ha almacenado con Exito');</script>";
+                        echo"<script>location.href='serv-crearCliente.php'</script>";
 					}
 				}
 			?> 
