@@ -341,7 +341,7 @@
 							$_POST[tipoacti]='S';
 							if(($_POST[tpcheck]==$vtiponum[$xtipos])){$vcheck='checked';}
 							else {$vcheck='';}
-							$nomtitulo=buscavariblespagonomina($vtiponum[$xtipos]);
+							$nomtitulo=nombrevariblespagonomina($vtiponum[$xtipos]);
 							$vtab="tab-$vtiponum[$xtipos]";
 							$nomv="funcionarios".$vtiponum[$xtipos];
 							echo"
@@ -495,7 +495,7 @@
 							$_POST[tipoacti]='S';
 							if($_POST[tpcheck]==$vtiponum[$xtipos]){$vcheck='checked';}
 							else {$vcheck='';}
-							$nomtitulo=buscavariblespagonomina($vtiponum[$xtipos]);
+							$nomtitulo=nombrevariblespagonomina($vtiponum[$xtipos]);
 							$vtab="tab-$vtiponum[$xtipos]";
 							switch(true)
    							{

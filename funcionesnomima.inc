@@ -152,7 +152,7 @@
 		$row2=mysqli_fetch_row($res2);
 		if($row2[0]=='')
 		{
-			echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0]) - ";
+			//echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0]) - ";
 		}
 		return $row2[0];
 	}

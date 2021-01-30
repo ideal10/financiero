@@ -344,7 +344,7 @@
 								if($rowt[21]!=""){$diasnove="$rowt[21]";}
 								else {$diasnove="0";}
 								if($rowt[36]=='01'){$tipodepago="$rowt[37]";}
-								else {$tipodepago=buscavariblespagonomina($rowt[36]);}
+								else {$tipodepago=nombrevariblespagonomina($rowt[36]);}
 								echo "
 								<tr  class='$iter'>
 									<td style='font-size:10px; text-align:center;'>$con</td>

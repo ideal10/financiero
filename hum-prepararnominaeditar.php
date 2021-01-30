@@ -90,7 +90,7 @@
 					if (mysql_num_rows($res) > 0) 
 					{
 						$_POST[tiponum]='01';
-						$_POST[tiponom]="01 - ".buscavariblespagonomina('01');
+						$_POST[tiponom]="01 - ".nombrevariblespagonomina('01');
 						$_POST[tpcheck]='01';
 					}
 					$sql="SELECT DISTINCT codpag FROM hum_otrospagos WHERE codpre='$_GET[idpre]' ORDER BY codpag"; 
@@ -100,13 +100,13 @@
 						if($_POST[tiponum]=='')
 						{
 							$_POST[tiponum]=(string)$row[0];
-							$_POST[tiponom]="$row[0] - ".buscavariblespagonomina($row[0]);
+							$_POST[tiponom]="$row[0] - ".nombrevariblespagonomina($row[0]);
 							$_POST[tpcheck]=(string)$row[0];
 						}
 						else
 						{
 							$_POST[tiponum]=$_POST[tiponum]."<->".(string)$row[0];
-							$_POST[tiponom]=$_POST[tiponom]."<->"."$row[0] - ".buscavariblespagonomina($row[0]);
+							$_POST[tiponom]=$_POST[tiponom]."<->"."$row[0] - ".nombrevariblespagonomina($row[0]);
 						}
 					}
 					$_POST[tipoacti]="N";

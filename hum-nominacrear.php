@@ -1060,7 +1060,6 @@
 					}
 					//calcula el listado de otros pagos
 					$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='$_POST[idpreli]'  ORDER BY T1.id_det";
-					//$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='$_POST[idpreli]' AND NOT EXISTS(SELECT 1 FROM hum_prenomina_det T2 WHERE T2.codigo='$_POST[idpreli]' AND T2.codigofun=T1.codigofun) ORDER BY T1.id_det"; 
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
