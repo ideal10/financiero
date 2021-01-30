@@ -154,11 +154,11 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				if ($_POST[oculto]=="")
+				if ($_POST['oculto']=="")
 				{
 					$_POST['tabgroup1']=1;
-					$_POST[fechamodi]=date('Y-m-d');
-					$_POST[idfun]=$_GET[idfun];
+					$_POST['fechamodi']=date('Y-m-d');
+					$_POST['idfun']=$_GET['idfun'];
 					$sqlr="
 					SELECT GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->'),
 					GROUP_CONCAT(fechain ORDER BY valor SEPARATOR '<->'),
@@ -171,42 +171,42 @@
 					$row =mysqli_fetch_row($resp);
 					$datos = explode('<->', $row[0]);
 					$fechas= explode('<->', $row[1]);
-					$_POST[basdatos]=$row[0];
-					$_POST[basfechas]=$row[1];
-					$_POST[basids]=$row[2];
-					$_POST[fechain]=date('d/m/Y',strtotime($fechas[25]));
-					$_POST[nomcargoad]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[1]);
-					$_POST[idcargoad]=$datos[0];
-					$_POST[tercero]=$datos[5];
-					$_POST[ntercero]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[6]);
-					$_POST[direccion]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[7]);
-					$_POST[telefono]=$datos[8];
-					$_POST[celular]=$datos[9];
-					$_POST[email]=$datos[10];
-					$_POST[tercerocta]=$datos[11];
-					$_POST[bancocta]=$datos[12];
-					$_POST[eps]=$datos[13];
-					$_POST[neps]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[14]);
-					$_POST[fechaeps]=date('d/m/Y',strtotime($fechas[13]));
-					$_POST[arp]=$datos[15];
-					$_POST[narp]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[16]);
-					$_POST[fechaarl]=date('d/m/Y',strtotime($fechas[15]));
-					$_POST[afp]=$datos[17];
-					$_POST[nafp]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[18]);
-					$_POST[fechaafp]=date('d/m/Y',strtotime($fechas[17]));
-					$_POST[fondocesa]=$datos[19];
-					$_POST[nfondocesa]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$datos[20]);
-					$_POST[fechafdc]=date('d/m/Y',strtotime($fechas[19]));
-					$_POST[cargo]=$datos[2];
-					$_POST[nivsal]=$datos[3];
-					$_POST[asigbas2]="$ ".number_format($datos[4], 0, ',', '.');
-					$_POST[asigbas]=$datos[4];
-					$_POST[tperiodo]=$datos[23];
-					$_POST[numcc]=$datos[21];
-					$_POST[nomcc]=$datos[22];
-					$_POST[pagces]=$datos[24];
-					$_POST[swfun]=$datos[25];
-					$_POST[nivelarl]=$datos[26];
+					$_POST['basdatos']=$row[0];
+					$_POST['basfechas']=$row[1];
+					$_POST['basids']=$row[2];
+					$_POST['fechain']=date('d/m/Y',strtotime($fechas[25]));
+					$_POST['nomcargoad']=$datos[1];
+					$_POST['idcargoad']=$datos[0];
+					$_POST['tercero']=$datos[5];
+					$_POST['ntercero']=$datos[6];
+					$_POST['direccion']=$datos[7];
+					$_POST['telefono']=$datos[8];
+					$_POST['celular']=$datos[9];
+					$_POST['email']=$datos[10];
+					$_POST['tercerocta']=$datos[11];
+					$_POST['bancocta']=$datos[12];
+					$_POST['eps']=$datos[13];
+					$_POST['neps']=$datos[14];
+					$_POST['fechaeps']=date('d/m/Y',strtotime($fechas[13]));
+					$_POST['arp']=$datos[15];
+					$_POST['narp']=$datos[16];
+					$_POST['fechaarl']=date('d/m/Y',strtotime($fechas[15]));
+					$_POST['afp']=$datos[17];
+					$_POST['nafp']=$datos[18];
+					$_POST['fechaafp']=date('d/m/Y',strtotime($fechas[17]));
+					$_POST['fondocesa']=$datos[19];
+					$_POST['nfondocesa']=$datos[20];
+					$_POST['fechafdc']=date('d/m/Y',strtotime($fechas[19]));
+					$_POST['cargo']=$datos[2];
+					$_POST['nivsal']=$datos[3];
+					$_POST['asigbas2']="$ ".number_format($datos[4], 0, ',', '.');
+					$_POST['asigbas']=$datos[4];
+					$_POST['tperiodo']=$datos[23];
+					$_POST['numcc']=$datos[21];
+					$_POST['nomcc']=$datos[22];
+					$_POST['pagces']=$datos[24];
+					$_POST['swfun']=$datos[25];
+					$_POST['nivelarl']=$datos[26];
 					$_POST['pvinculacion']=$datos[27];
 					$_POST['uniejecutora']=$datos[28];
 					$_POST['tpresupuesto']=$datos[29];
