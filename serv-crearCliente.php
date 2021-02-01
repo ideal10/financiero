@@ -115,7 +115,7 @@
                     despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
                 }
 				else {
-                    despliegamodalm('visible', '2', 'Falta información para crear el Barrio');
+                    despliegamodalm('visible', '2', 'Falta información para crear el cliente');
                 }
                 
             }
@@ -254,13 +254,23 @@
 					{
                         $e = mysqli_error($linkbd);
                         
-                        echo "<script> despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion:  ');</script>";
+                        echo "
+                            <script> 
+                                despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion, recuerde que el codigo y codigo catastral son unicos:  ');
+                            </script>";
                         
 					}
 					else 
 					{
-                        echo "<script>despliegamodalm('visible', '1', 'Se ha almacenado con Exito');</script>";
-                        echo"<script>location.href='serv-crearCliente.php'</script>";
+                        echo "
+                            <script>
+                                despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
+                            </script>";
+
+                        echo"
+                            <script>
+                                location.href='serv-crearCliente.php'
+                            </script>";
 					}
 
                     $queryString_srvnombreclientes = 'INSERT INTO srvnombreclientes (cod_usuario, nombre_cliente, documento) VALUES (\''.$_POST['codban'].'\', \''.$_POST['nomban'].'\', \''.$_POST['documento'].'\')';
@@ -269,13 +279,22 @@
 					{
                         $e = mysqli_error($linkbd);
                         
-                        echo "<script> despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion: ');</script>";
+                        echo "
+                            <script> 
+                                despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion: ');
+                            </script>";
                         
 					}
 					else 
 					{
-                        echo "<script>despliegamodalm('visible', '1', 'Se ha almacenado con Exito');</script>";
-                        echo"<script>location.href='serv-crearCliente.php'</script>";
+                        echo "
+                            <script>
+                                despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
+                            </script>";
+                        echo"
+                            <script>
+                                location.href='serv-crearCliente.php'
+                            </script>";
 					}
 				}
 			?> 

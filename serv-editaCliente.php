@@ -186,7 +186,7 @@
                 }
                 else 
                 {
-                    despliegamodalm('visible','2','Falta informaci�n para crear el Barrio');
+                    despliegamodalm('visible','2','Falta informacion para modificar el cliente');
                 }
             }
             
@@ -376,7 +376,7 @@
                     <td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
                     <td style="width:15%;">
 
-                        <input type="hidden" name="codigoAntiguo" id="codigoAntiguo" value="<?php echo $_POST['codigoAntiguo']?>">
+                        <input type="hidden" name="codigoAntiguo" id="codigoAntiguo" value="<?php echo $_POST['codigoAntiguo']?>" readonly>
                         <input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style="width:100%;height:30px;text-transform:uppercase" />
 
                     </td>
@@ -461,6 +461,7 @@
                     if(@ $_POST['oculto'] == "2")
                     {
                         $fecha_creacion = date('Y-m-d');
+                        $not = $_POST['codban'];
                         if (@ $_POST['onoffswitch'] != 'S')
                         {
                             $valest = 'N';
@@ -469,53 +470,102 @@
                         {
                             $valest = 'S';
                         }
-                    
-                        $sqlr = " "
-
-                        if($_POST['nomban'] != $_POST['nombreAntiguo'])
+   
+                    /*    
+                        $sqlr = " SELECT cod_usuario, cod_catastral FROM srvclientes WHERE id NOT LIKE '%$not%' ";
+                        $res = mysqli_query($linkbd, $sqlr);
+                        $codigosUsuarios = array();
+                        $codigosCatastral = array();
+                        $contadorUsuarios = 0;
+                        $contadorCatastral = 0;
+                        while($row = mysqli_fetch_assoc($res))
                         {
-                    
-                            $sqlr1 = " INSERT INTO srvnombreclientes (nombre_cliente, cod_usuario, documento, estado) VALUE ('".$_POST['nomban']."', '".$_POST['codigo']."', '".$_POST['documento']."', 'S' )";
-                            mysqli_query($linkbd, $sqlr1);
-
-                            $sqlr2 = " UPDATE srvnombreclientes SET estado='N' WHERE id='".$_GET['idban']."' AND nombre_cliente='".$_POST['nombreAntiguo']."' ";
-                            mysqli_query($linkbd, $sqlr2);
+                            array_push($codigosUsuarios, $row['cod_usuario']);
                             
-                            $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
-                            
-                            if (!mysqli_query($linkbd,$sqlr))
+                            array_push($codigosCatastral, $row['cod_catastral']);
+                        } 
+                        
+                        for($i = 0 ; $i < count($codigoUsuarios) ; $i++)
+                        {
+                            if($_POST['codigo'] == $codigosUsuarios[$i])
                             {
-                                $e =mysqli_error(mysqli_query($linkbd,$sqlr));
-                                echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');</script>";
+                                $contadorUsuarios++;
                             }
-                            else 
-                            {
-                                echo "<script>
-                                        despliegamodalm('visible','3','Se ha Editado con Exito');
-                                     </script>";
-                            }
-                            
                         }
-                        else
+                        
+                        for($i = 0 ;  $i < count($codigosCatastral) ; $i++)
                         {
-                            $sqlr1 = "UPDATE srvnombreclientes SET nombre_cliente='".$_POST['nomban']."', cod_usuario='".$_POST['codigo']."', documento='".$_POST['documento']."', estado='$valest' WHERE id='".$_POST['codban']."' ";
-
-                            $sqlr ="UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
-
-                            if (!mysqli_query($linkbd,$sqlr))
+                            if($_POST['catastral'] == $codigosCatastral[$i])
                             {
-                                $e =mysqli_error(mysqli_query($linkbd,$sqlr));
+                                $contadorCatastral++;
+                            }
+                        }
+                        if($contadorCatastral < 0 || $contadorUsuarios < 0)
+                        {
+                        }
 
-                                echo"<script>
-                                        despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');
-                                    </script>";
-                            }
-                            else 
+                        elseif($contadorUsuarios > 0 || $contadorCatastral > 0)
+                        {
+                            echo"
+                                <script>
+                                        despliegamodalm('visible','2','No se puede ejecutar porque el codigo o codigo catastral ya esta en uso');
+                                </script>";
+                        }
+                        */
+                                
+                            if($_POST['nomban'] != $_POST['nombreAntiguo'])
                             {
-                                echo "<script>despliegamodalm('visible','3','Se ha Editado con Exito');</script>";
+                        
+                                $sqlr1 = " INSERT INTO srvnombreclientes (nombre_cliente, cod_usuario, documento, estado) VALUE ('".$_POST['nomban']."', '".$_POST['codigo']."', '".$_POST['documento']."', 'S' )";
+                                mysqli_query($linkbd, $sqlr1);
+
+                                $sqlr2 = " UPDATE srvnombreclientes SET estado='N' WHERE id='".$_GET['idban']."' AND nombre_cliente='".$_POST['nombreAntiguo']."' ";
+                                mysqli_query($linkbd, $sqlr2);
+                                
+                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
+                                
+                                if (!mysqli_query($linkbd,$sqlr))
+                                {
+                                    $e = mysqli_error(mysqli_query($linkbd,$sqlr));
+                                    echo"
+                                        <script>
+                                            despliegamodalm('visible','2','No se pudo ejecutar la peticion: ');
+                                        </script>";
+                                }
+                                else 
+                                {
+                                    echo "<script>
+                                            despliegamodalm('visible','3','Se ha Editado con Exito');
+                                        </script>";
+                                }
+                                
                             }
-                        }                        
-                    }
+                            
+                            elseif ($_POST['nomban'] == $_POST['nombreAntiguo'])
+                            {
+                                
+                                $sqlr1 = " UPDATE srvnombreclientes SET nombre_cliente='".$_POST['nomban']."', cod_usuario='".$_POST['codigo']."', documento='".$_POST['documento']."', estado='$valest' WHERE id='".$_POST['codban']."' ";
+
+                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE cod_usuario='".$_POST['codigo']."' ";
+
+                                if (!mysqli_query($linkbd,$sqlr))
+                                {
+                                    $e = mysqli_error(mysqli_query($linkbd,$sqlr));
+
+                                    echo"
+                                        <script>
+                                            despliegamodalm('visible','2',No se pudo ejecutar la peticion: ');
+                                        </script>";
+                                }
+                                else 
+                                {
+                                    echo "
+                                        <script>
+                                            despliegamodalm('visible','3','Se ha Editado con Exito');
+                                        </script>";
+                                }
+                            }
+                        }
             ?>
                 <table class="inicio" style="width: 50%;">
                     <div id="bgventanamodalm" class="bgventanamodalm">
@@ -582,9 +632,14 @@
                         echo "</form> </table>";	
                         ?>
                        
-                            <input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>">
-                            <input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>">
-                            <input type="hidden" name="numtop" id="numtop" value="<?php echo @ $_POST['numtop'];?>" />
-                                             
+                    <input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>">
+                    <input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>">
+                    <input type="hidden" name="numtop" id="numtop" value="<?php echo @ $_POST['numtop'];?>" />
+
+                    <div id="bgventanamodal2">
+                    <div id="ventanamodal2">
+                        <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+                    </div>
+                </div>                  
     </body>   
 </html>
