@@ -49,6 +49,7 @@
 	function nombrevariblespagonomina($codigo)
 	{
 		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
 		$sql="SELECT nombre FROM ccpethumvariables WHERE codigo='$codigo'";
 		$res=mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($res);
@@ -207,6 +208,7 @@
 	function nombrecuentapresu($cuenta)
 	{
 		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
 		$sqlr="SELECT nombre FROM cuentasccpet WHERE codigo='$cuenta'";
 		$res=mysqli_query($linkbd,$sqlr);
 		$r=mysqli_fetch_row($res);

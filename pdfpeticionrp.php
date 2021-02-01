@@ -2,12 +2,14 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($res))
@@ -22,7 +24,7 @@
 			$res2=mysqli_query($linkbd,$sqlr2);
 			while($row2=mysqli_fetch_row($res2))
 			{
-				if($row2[0]!=''){$descrip=utf8_decode($row2[0]);}
+				if($row2[0]!=''){$descrip=$row2[0];}
 			}
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
@@ -94,6 +96,7 @@
 		public function Footer() 
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
@@ -145,17 +148,17 @@ EOD;
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->SetFont('Times','',8);
-	$pdf->SetY(68);   
+	$pdf->SetY(68);
 	$con=0;
 	while ($con<count($_POST['rubrosp']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else {$pdf->SetFillColor(255,255,255);}
-		$desrubro=utf8_decode($_POST['nrubrosp'][$con]);
+		$desrubro=$_POST['nrubrosp'][$con];
 		$pdf->Cell(30,4,''.$_POST['rubrosp'][$con],0,0,'L',1);
 		$pdf->Cell(135,4,substr(''.$desrubro,0,80),0,0,'L',1);
 		$pdf->Cell(34,4,''.number_format($_POST['vrubrosp'][$con],2),0,0,'R',1);
-		$pdf->ln(4);	
+		$pdf->ln(4);
 		$con=$con+1;
 	}
 	$pdf->SetFont('helvetica','B',10);
@@ -168,6 +171,7 @@ EOD;
 	
 	$pdf->ln(10);
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S' AND fecha < '".$_POST['fecha']."' ORDER BY orden";
 	$res=mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_row($res))
@@ -179,7 +183,7 @@ EOD;
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();
-		if($v>=251){ 
+		if($v>=251){
 			$pdf->AddPage();
 			$pdf->ln(20);
 			$v=$pdf->gety();
@@ -192,17 +196,17 @@ EOD;
 				$pdf->Line(17,$v,107,$v);
 				$pdf->Line(112,$v,202,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x+1]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x+1]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 			}
 			else
 			{
 				$pdf->Line(50,$v,160,$v);
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['ppto'][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nomcargo'][$x]),0,0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.$_POST['nomcargo'][$x],0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3=$pdf->gety();
 		}

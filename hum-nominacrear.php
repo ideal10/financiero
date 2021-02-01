@@ -8,7 +8,6 @@
 	sesion();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -1837,7 +1836,7 @@
 								<td class="titulos">Fuente</td>
 								<td class="titulos">Proyecto</td>
 								<td class="titulos">Valor</td>
-								 <td class="titulos" style='width:5%'>Saldo</td>
+								<td class="titulos" style='width:5%'>Saldo</td>
 							</tr>
 							<?php
 								$totalrubro=0;
@@ -1875,14 +1874,14 @@
 											}
 											echo "
 											<input type='hidden' name='rubrosp[]' value='$datoscuenta[0]'/>
-											<input type='hidden' name='nrubrosp[]' value='".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ncta))."'/>
+											<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'/>
 											<input type='hidden' name='fuente[]' value='$nfuente'/>
 											<input type='hidden' name='nproyecto[]' value='$datoscuenta[1]'/>
 											<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
 											<input type='hidden' name='vsaldo[]' value='$saldo'/>
 											<tr class='$iter'>
 												<td>$datoscuenta[0]</td>
-												<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ncta))."</td>
+												<td>".strtoupper($ncta)."</td>
 												<td>$nfuente</td>
 												<td>$datoscuenta[1]</td>
 												<td style='text-align:right;'>".number_format($valfuente,0)."</td>

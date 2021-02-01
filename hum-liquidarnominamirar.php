@@ -1,23 +1,26 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require 'comun.inc';
+	require 'funciones.inc';
 	require 'funcionesnomima.inc';
+	require 'validaciones.inc';
 	sesion();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd=conectar_bd();
+	//$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Gestion Humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script src="css/calendario.js"></script>
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function excell()
@@ -40,21 +43,21 @@
 		<?php titlepag();?>
 	</head>
 	<body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
 		<table>
-            <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img class="mgbt" src="imagenes/busca.png" onClick="location.href='hum-liquidarnominabuscar.php'" title="Buscar"/><img class="mgbt" src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
-         	</tr>	
-		</table>	
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img class="mgbt" src="imagenes/busca.png" onClick="location.href='hum-liquidarnominabuscar.php'" title="Buscar"/><img class="mgbt" src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+			</tr>
+		</table>
  		<form name="form2" method="post" action="">
 			<?php
 				$_POST[idcomp]=$_GET[idnomi];
 				$listaempleados=array();
 				$listadocumentos=array();
-				$listasalariobasico=array();	
+				$listasalariobasico=array();
 				$listadevengados=array();
 				$listaauxalimentacion=array();
 				$listaauxtrasporte=array();
@@ -113,14 +116,13 @@
 				$_POST[periodo]=$rowm[0];
 				$_POST[periodonom]=$rowm[1];
 				$_POST[periodonom]=$rowm[2]; 
-				if ($rowg[5]=='1'){$_POST[mesnumv]="1 Quincena";}				
+				if ($rowg[5]=='1'){$_POST[mesnumv]="1 Quincena";}
 				else {$_POST[mesnumv]="2 Quincena";}
 				$_POST[mesnum]=$rowg[5];
 				$_POST[cperiodo]="2";
 				//*****parametros de nomina
 				$_POST[tabgroup1]=1;
-		 			 				 		
-				//*** fin parametros de nomina *******					
+				//*** fin parametros de nomina
 		 	$pf[]=array();
 		 	$pfcp=array();	
 			switch($_POST[tabgroup1])
@@ -129,55 +131,54 @@
 				case 2:$check2='checked';break;
 				case 3:$check3='checked';break;
 				case 4:$check4='checked';break;
-			}		 
+			}
 		?>
-            
 			<table  class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="8" style='width:93%'>:: Liquidar Nomina</td>
-                    <td class="cerrar" style='width:7%'><a href="hum-principal.php">Cerrar</a></td>
-      			</tr>
-      			<tr>
-                	<td class="saludo1" style='width:10%'>No Liquidacion:</td>
-                    <td style='width:12%'><input name="idcomp" type="text" value="<?php echo $_POST[idcomp]?>" style='width:100%' readonly></td>
-                    <td class="saludo1" style='width:5%'>Fecha:</td>
-                    <td style='width:10%'><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" style='width:100%' readonly></td>
-                    <td class="saludo1" style='width:5%'>Vigencia:</td> 
-                    <td colspan="3"><input name="vigencia" type="text"  value="<?php echo $_POST[vigencia]?>" style='width:100%' readonly></td>
-	    		</tr>
-      			<tr>
-        			<td class="saludo1">Periodo Liquidar:</td>
+				<tr>
+					<td class="titulos" colspan="8" style='width:93%'>:: Liquidar Nomina</td>
+					<td class="cerrar" style='width:7%'><a href="hum-principal.php">Cerrar</a></td>
+				</tr>
+				<tr>
+					<td class="saludo1" style='width:10%'>No Liquidacion:</td>
+					<td style='width:12%'><input name="idcomp" type="text" value="<?php echo $_POST[idcomp]?>" style='width:100%' readonly></td>
+					<td class="saludo1" style='width:5%'>Fecha:</td>
+					<td style='width:10%'><input name="fecha" type="text" value="<?php echo $_POST[fecha]?>" style='width:100%' readonly></td>
+					<td class="saludo1" style='width:5%'>Vigencia:</td> 
+					<td colspan="3"><input name="vigencia" type="text"  value="<?php echo $_POST[vigencia]?>" style='width:100%' readonly></td>
+				</tr>
+				<tr>
+					<td class="saludo1">Periodo Liquidar:</td>
 					<td>
-                    	<input name="tperiodov" id="tperiodov" type="text" value="<?php echo $_POST[tperiodov];?>" readonly> 
+						<input name="tperiodov" id="tperiodov" type="text" value="<?php echo $_POST[tperiodov];?>" readonly> 
 						<input name="tperiodo" id="tperiodo" type="hidden" value="<?php echo $_POST[tperiodo];?>" >  
-                        <input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom]?>" >
-                        <input name="cperiodo" type="hidden" value="">
+						<input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom]?>" >
+						<input name="cperiodo" type="hidden" value="">
 					</td>
-        			<td class="saludo1">Dias:</td>
-        			<td>
-                    	<input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo]?>"  readonly>
-         				<input name="oculto" type="hidden" value="1">
-                   	</td>
-          			<td class="saludo1">CC:</td>
-          			<td>
-                    	<input type="text" name="ccv" id="ccv" value="<?php echo $_POST[ccv];?>" readonly>
-                        <input type="hidden" name="cc" id="cc" value="<?php echo $_POST[cc];?>" >
-          			</td>
-          			<td class="saludo1" colspan="1">Mes:</td>
-          			<td>
-                    	<input type="text" name="periodov" id="periodov" value="<?php echo $_POST[periodov];?>" readonly/>
-                        <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo];?>" readonly/>
-		  				<input <?php if($_POST[tperiodo]!='1'){echo "type='text'";}else{echo "type='hidden'";}?> name="mesnumv" id="mesnumv" value="<?php echo $_POST[mesnumv];?>" style='width:30%' readonly> 
-                        <input type="hidden" name="mesnum" id="mesnum" value="<?php echo $_POST[mesnum];?>"/> 
-           			</td>
-       			</tr>                       
-    		</table>    
+					<td class="saludo1">Dias:</td>
+					<td>
+						<input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo]?>"  readonly>
+						<input name="oculto" type="hidden" value="1">
+					</td>
+					<td class="saludo1">CC:</td>
+					<td>
+						<input type="text" name="ccv" id="ccv" value="<?php echo $_POST[ccv];?>" readonly>
+						<input type="hidden" name="cc" id="cc" value="<?php echo $_POST[cc];?>" >
+					</td>
+					<td class="saludo1" colspan="1">Mes:</td>
+					<td>
+						<input type="text" name="periodov" id="periodov" value="<?php echo $_POST[periodov];?>" readonly/>
+						<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo];?>" readonly/>
+						<input <?php if($_POST[tperiodo]!='1'){echo "type='text'";}else{echo "type='hidden'";}?> name="mesnumv" id="mesnumv" value="<?php echo $_POST[mesnumv];?>" style='width:30%' readonly> 
+						<input type="hidden" name="mesnum" id="mesnum" value="<?php echo $_POST[mesnum];?>"/> 
+					</td>
+				</tr>
+			</table>
 			<div class="tabscontra" style="height:63.5%; width:99.6%;">
- 				<div class="tab">
-       				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
-	   				<label for="tab-1">Liquidacion Empleados</label>
-	   				<div class="content">
-      				<?php
+				<div class="tab">
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
+					<label for="tab-1">Liquidacion Empleados</label>
+					<div class="content">
+					<?php
 						$crit1=" ";
 						$crit2=" ";
 						echo "
@@ -199,7 +200,7 @@
 								<th class='titulos2'>OTROS</th>
 								<th class='titulos2'>TOT DEV</th>
 								<th class='titulos2'>IBC</th>
-								<th class='titulos2'>BASE PARAFISCALES</th>									
+								<th class='titulos2'>BASE PARAFISCALES</th>
 								<th class='titulos2'>BASE ARP</th>
 								<th class='titulos2'>ARP</th>
 								<th class='titulos2'>SALUD EMPLEADO</th>
@@ -593,32 +594,32 @@
 							</tr>
 						</table>";
 					?>
-                    </div>
+					</div>
 				</div>
-    			<div class="tab">
-       				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-	   				<label for="tab-2">Aportes Parafiscales</label>
-	   				<div class="content" style="overflow-x:hidden;">
+				<div class="tab">
+					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
+					<label for="tab-2">Aportes Parafiscales</label>
+					<div class="content" style="overflow-x:hidden;">
 						<table class="inicio">
 							<tr>
 								<td class="titulos" style="width:8%">Codigo</td>
-                                <td class="titulos" style="width:20%">Aportes Parafiscales</td>
-                                <td class="titulos" style="width:8%">Porcentaje</td>
-                                <td class="titulos" style="width:10%">Valor</td>
-                                <td class="titulos" >descripci&oacute;n</td>
-							</tr>	
+								<td class="titulos" style="width:20%">Aportes Parafiscales</td>
+								<td class="titulos" style="width:8%">Porcentaje</td>
+								<td class="titulos" style="width:10%">Valor</td>
+								<td class="titulos" >descripci&oacute;n</td>
+							</tr>
 							<?php
 								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='$_POST[idcomp]' GROUP BY id_parafiscal";
-	 							$resp2 = mysql_query($sqlr,$linkbd);
-	 							$iter="zebra1";
+								$resp2 = mysql_query($sqlr,$linkbd);
+								$iter="zebra1";
 								$iter2="zebra2";
-	 							while($row2 =mysql_fetch_row($resp2))
-	  							{
+								while($row2 =mysql_fetch_row($resp2))
+								{
 									$sqlrtipo="SELECT tipo, nombre FROM humparafiscales WHERE codigo='$row2[0]'";
-	 								$resptipo = mysql_query($sqlrtipo,$linkbd);
+									$resptipo = mysql_query($sqlrtipo,$linkbd);
 									$rowtipo=mysql_fetch_row($resptipo);
 									
-  	 								echo "
+									echo "
 									<tr class='$iter'>
 										<input type='hidden' name='codpara[]' value='$row2[0]'/>
 										<input type='hidden' name='codnpara[]' value='$rowtipo[1]'/>
@@ -636,7 +637,7 @@
 									$iter=$iter2;
 									$iter2=$aux;
 								}
-								echo "
+								echo"
 								<tr>
 									<td></td>
 									<td colspan='2' style='text-align:right;'>TOTAL SALUD: </td>
@@ -652,46 +653,55 @@
 						</table>
 					</div>
 				</div>
-    			<div class="tab">
-       				<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
-	   				<label for="tab-3">Presupuesto</label>
-	   				<div class="content" style="overflow-x:hidden;">
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
+					<label for="tab-3">Presupuesto</label>
+					<div class="content" style="overflow-x:hidden;">
 						<table class="inicio">
 							<tr>
 								<td class="titulos">Cuenta Presupuestal</td>
-                                <td class="titulos">Nombre Cuenta Presupuestal</td>
-                                <td class="titulos">Valor</td>
-                         	</tr>
+								<td class="titulos">Nombre Cuenta Presupuestal</td>
+								<td class="titulos">Fuente</td>
+								<td class="titulos">Proyecto</td>
+								<td class="titulos">Valor</td>
+							</tr>
 							<?php
-								$sqlr="select * from  humnom_presupuestal where id_nom=$_POST[idcomp]";
-	 							$resp2 = mysql_query($sqlr,$linkbd);
-	 							$co=0;
+								$sqlr="SELECT cuenta,valor,fuente,proyecto FROM humnom_presupuestal WHERE id_nom='".$_POST['idcomp']."'";
+								$resp2 = mysql_query($sqlr,$linkbd);
+								$co=0;
 								$totalrubro=0;
-	 							while($row2 =mysql_fetch_row($resp2))
-	  							{								
-								$valrubros=$row2[2];
-  									if($valrubros>0)
-  									{
-										$ncta=existecuentain($row2[1]);
-  										echo "
+								while($row2 =mysql_fetch_row($resp2))
+								{
+								$valrubros=$row2[1];
+									if($valrubros>0)
+									{
+										$ncta=nombrecuentapresu($row2[0]);
+										echo "
+										<input type='hidden' name='rubrosp[]' value='$row2[0]'>
+										<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'>
+										<input type='hidden' name='fuente[]' value='$row2[2]'/>
+										<input type='hidden' name='nproyecto[]' value='$datoscuenta[1]'/>
+										<input type='hidden' name='vrubrosp[]' value='$valrubros'>
 										<tr class='saludo3'>
-											<td ><input type='hidden' name='rubrosp[]' value='$row2[1]'>$row2[1]</td>
-											<td><input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'>".strtoupper($ncta)."</td>
-											<td align='right'><input type='hidden' name='vrubrosp[]' value='$valrubros'>".number_format($valrubros,2)."</td>
+											<td>$row2[0]</td>
+											<td>".strtoupper($ncta)."</td>
+											<td>$row2[2]</td>
+											<td>$row2[3]</td>
+											<td align='right'>".number_format($valrubros,2)."</td>
 										</tr>";
 										$totalrubro+=$valrubros;
 									}
  								}
 							?>
 							<tr class='saludo3'>
-                            	<td></td>
-                                <td>Total:</td>
-                                <td align='right'><?php echo number_format($totalrubro,2) ?></td>
-                         	</tr> 
+								<td></td>
+								<td>Total:</td>
+								<td align='right'><?php echo number_format($totalrubro,2) ?></td>
+							</tr> 
 						</table>
 					</div>
 				</div>
 			</div>
-</form>
-</body>
+		</form>
+	</body>
 </html>
