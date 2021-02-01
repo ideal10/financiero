@@ -170,7 +170,7 @@
 								if($rowdl[1]=='nomina'){$diasla=$diasla+$rowdl[0];}
 								else{$diasnov=$diasnov+$rowdl[0];}
 							}
-							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='07'";
+							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='04'";
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub);
 							if(@ $rowsub[0]!='')
@@ -182,7 +182,7 @@
 							{
 								$pagosubali=$rowt[6];
 							}
-							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='08'";
+							$sqlsub="SELECT totaldev FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'";
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub);
 							if(@ $rowsub[0]!='')
@@ -194,7 +194,7 @@
 							{
 								$pagosubtrans=$rowt[6];
 							}
-							$sqlsub="SELECT SUM(totaldev) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '07' AND tipopago <> '08'" ;
+							$sqlsub="SELECT SUM(totaldev) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ;
 							$ressub = mysqli_query($linkbd,$sqlsub);
 							$rowsub =mysqli_fetch_row($ressub2);
 							if(@ $rowsub[0]!='')
