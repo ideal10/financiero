@@ -1,24 +1,25 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Spid - Gestion Humana</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script>
+		<script>
 			function deshacerli(idliq)
 			{
 				document.getElementById('desdel').value=idliq;
@@ -64,37 +65,37 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none;"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-            <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("hum");?></tr>
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
-       		</tr>	
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+			</tr>	
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-            <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-            </IFRAME>
-         </div>
-        </div>
- 		<form name="form2" id="form2" method="post" action="hum-liquidarnominabuscar.php">
-        	<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
-            <table class="inicio">
-                <tr>
-                    <td class="titulos" colspan="6" >:. Buscar Nomina Liquidada</td>
-                    <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
-                </tr>
-                <tr>
-                    <td  class="saludo1">Liquidacion:</td>
-                    <td ><input type="text" name="numero" id="nuemro" value="<?php echo $_POST[numero];?>" ></td>
-                </tr>                       
-            </table> 
-            <input type="hidden" name="oculto" id="oculto" value="1"/>   
-            <input type="hidden" name="desdel" id="desdel" value="<?php echo $_POST[desdel];?>"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+			</IFRAME>
+		</div>
+		</div>
+		<form name="form2" id="form2" method="post" action="hum-liquidarnominabuscar.php">
+			<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
+			<table class="inicio">
+				<tr>
+					<td class="titulos" colspan="6" >:. Buscar Nomina Liquidada</td>
+					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+				</tr>
+				<tr>
+					<td  class="saludo1">Liquidacion:</td>
+					<td ><input type="text" name="numero" id="nuemro" value="<?php echo $_POST[numero];?>" ></td>
+				</tr>                       
+			</table> 
+			<input type="hidden" name="oculto" id="oculto" value="1"/>   
+			<input type="hidden" name="desdel" id="desdel" value="<?php echo $_POST[desdel];?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
-      		<?php
+			<?php
 				if($_POST[oculto]=="3")
 				{
 					$sqlr ="DELETE FROM humnomina WHERE id_nom='$_POST[desdel]'";//1
@@ -114,6 +115,8 @@
 					$sqlr ="DELETE FROM humnomina_parafiscales WHERE id_nom='$_POST[desdel]'";//8
 					mysql_query($sqlr,$linkbd);
 					$sqlr ="DELETE FROM humnom_presupuestal WHERE id_nom='$_POST[desdel]'";//9
+					mysql_query($sqlr,$linkbd);
+					$sqlr="UPDATE hum_prenomina SET num_liq='' WHERE num_liq='$_POST[desdel]'";//10
 					mysql_query($sqlr,$linkbd);
 				}
 				if($_POST[oculto]=="4")
