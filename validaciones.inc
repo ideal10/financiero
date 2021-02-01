@@ -405,6 +405,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 	{
 		$condServicio = "AND subclase = '$servicio' ";
 	}
+
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condServicio";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
@@ -438,15 +439,16 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 	{
 		while($row=mysqli_fetch_array($res)){$valCDP=$row[0];}
 	}
-	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia OR D.vigencia=$vigencia AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+	/*$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia OR D.vigencia=$vigencia AND D.tipo_mov like'4%' AND D.consvigencia=C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";echo $querySalidaPresuDefi.'<br>';
 	$valCDPRevers=0.0;
 	$res=mysqli_query($linkbd,$querySalidaPresuDefi);
 	if(mysqli_num_rows($res)!=0)
 	{
 		while($row=mysqli_fetch_array($res)){$valCDPRevers=$row[0];}
-	}
+	}*/
 
 	$total = 0;
+	//echo $valCDPRevers.'<br>';
 	$total = $result - $valCDP + $valCDPRevers;
 	
 	return $total;
