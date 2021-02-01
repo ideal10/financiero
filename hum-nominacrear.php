@@ -1059,7 +1059,7 @@
 						}
 					}
 					//calcula el listado de otros pagos
-					$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='$_POST[idpreli]'  ORDER BY T1.id_det";
+					$sqlr="SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre='".$_POST['idpreli']."'  ORDER BY T1.id_det";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
@@ -1835,6 +1835,7 @@
 								<td class="titulos">Cuenta Presupuestal</td>
 								<td class="titulos">Nombre Cuenta Presupuestal</td>
 								<td class="titulos">Fuente</td>
+								<td class="titulos">Proyecto</td>
 								<td class="titulos">Valor</td>
 								 <td class="titulos" style='width:5%'>Saldo</td>
 							</tr>
@@ -1844,11 +1845,12 @@
 								$iter2="zebra2";
 								foreach($pfcp as $k => $valrubros)
 								{
-									$ncta=nombrecuentapresu($k);
+									$datoscuenta=explode('<_>', $k);
+									$ncta=nombrecuentapresu($datoscuenta[0]);
 									if($valrubros>0)
 									{
 										$saldo=$fuente="";
-										$fuente=verificarsaldocuentas($k, $_POST['vigencia'], $valrubros);
+										$fuente=verificarsaldocuentas($datoscuenta[0],$_POST['vigencia'],$valrubros,$datoscuenta[1]);
 										$conta=count($fuente);
 										for($x=0;$x<$conta;$x++)
 										{
@@ -1872,15 +1874,17 @@
 												$valfuente=$datosfuente[1];
 											}
 											echo "
-											<input type='hidden' name='rubrosp[]' value='$k'/>
+											<input type='hidden' name='rubrosp[]' value='$datoscuenta[0]'/>
 											<input type='hidden' name='nrubrosp[]' value='".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ncta))."'/>
 											<input type='hidden' name='fuente[]' value='$nfuente'/>
+											<input type='hidden' name='nproyecto[]' value='$datoscuenta[1]'/>
 											<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
 											<input type='hidden' name='vsaldo[]' value='$saldo'/>
 											<tr class='$iter'>
-												<td>$k</td>
+												<td>$datoscuenta[0]</td>
 												<td>".strtoupper(iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$ncta))."</td>
 												<td>$nfuente</td>
+												<td>$datoscuenta[1]</td>
 												<td style='text-align:right;'>".number_format($valfuente,0)."</td>
 												<td $color>".$saldo."</td>
 											</tr>";
@@ -2347,7 +2351,8 @@
 							$valrubros=$_POST['vrubrosp'][$rb];
 							$infuentes=$_POST['fuente'][$rb];
 							$incuentap=$_POST['rubrosp'][$rb];
-							$sqlrp="INSERT INTO humnom_presupuestal (id_nom,cuenta,valor,estado,fuente) VALUES ($id,'$incuentap',$valrubros,'S','$infuentes')";
+							$numproy=$_POST['nproyecto'][$rb];
+							$sqlrp="INSERT INTO humnom_presupuestal (id_nom,cuenta,valor,estado,fuente,proyecto) VALUES ($id,'$incuentap',$valrubros,'S','$infuentes','$numproy')";
 							mysql_query($sqlrp,$linkbd);
 						}	
 						echo "<script>funcionmensaje();</script>";

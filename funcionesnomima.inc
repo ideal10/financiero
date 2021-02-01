@@ -90,7 +90,7 @@
 	function buscacuentapresupuestalccp($tipo,$codfun,$modo,$mpension)
 	{
 		$linkbd=conectar_v7();
-		$tipmov='';
+		$tipmov=$tipopresupuesto='';
 		$sqlrfun="
 		SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
 		FROM hum_funcionarios 
@@ -102,6 +102,7 @@
 		$tipos = explode('<->', $rowfun[0]);
 		if($modo=='1')
 		{
+			$tipopresupuesto=$tipos[1];
 			if($tipos[0]=='T')
 			{
 				if($tipos[1]=='F'){$sqlr1="SELECT funtemporal FROM ccpethumvariables WHERE codigo='$tipo'";$tipmov='FT';}
@@ -118,6 +119,7 @@
 			//if($mpension=='PR'){$mpension='privado';}
 			//elseif($mpension=='PB'){$mpension='publico';}
 			if($mpension!='N/A'){$mpension='privado';}
+			$tipopresupuesto=$tipos[2];
 			if($tipos[0]=='T')
 			{
 				if($tipos[2]=='F')
@@ -152,9 +154,23 @@
 		$row2=mysqli_fetch_row($res2);
 		if($row2[0]=='')
 		{
-			//echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0]) - ";
+			//echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0])($modo) - ";
 		}
-		return $row2[0];
+		if($tipopresupuesto=='F'){return $row2[0];}
+		else 
+		{
+			$sqlrfun2="
+			SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
+			FROM hum_funcionarios 
+			WHERE (item = 'PROYECTOINV') AND estado='S' AND codfun='$codfun'
+			GROUP BY codfun
+			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+			$respfun2 = mysqli_query($linkbd,$sqlrfun2);
+			$rowfun2 =mysqli_fetch_row($respfun2);
+			if($rowfun2[0]!=''){;return $row2[0]."<_>".$rowfun2[0];}
+			else {return $row2[0]."<_>NO";}
+		}
+		
 	}
 	function porcentajearl($codfun)
 	{
@@ -196,7 +212,7 @@
 		$r=mysqli_fetch_row($res);
 		return $r[0];
 	}
-	function verificarsaldocuentas($cuenta, $vigencia, $valor)
+	function verificarsaldocuentas($cuenta,$vigencia,$valor,$proyecto)
 	{
 		$linkbd=conectar_v7();
 		$totalfuentes=0;
