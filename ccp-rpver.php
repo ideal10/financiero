@@ -1,27 +1,26 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SPID - Presupuesto</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: SPID - Presupuesto</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function guardar()
 			{
@@ -132,8 +131,8 @@
 				$_POST[idcomp]=$_GET[is];
 				$_POST[tipomov]='201';
 				$sqlr="select consvigencia from  ccpetrp where vigencia='$vigusu' and tipo_mov='201' ORDER BY consvigencia DESC";
-				$res=mysql_query($sqlr,$linkbd);
-				$r=mysql_fetch_row($res);
+				$res=mysqli_query($linkbd,$sqlr);
+				$r=mysqli_fetch_row($res);
 	 			$_POST[maximo]=$r[0];
 			}
 			$_POST[dcuentas]=array();
@@ -141,14 +140,14 @@
 			$_POST[dingresos]=array();
 			$_POST[dgastos]=array();
 			$_POST[drecursos]=array();
-			$_POST[dnrecursos]=array();		
-			$_POST[fechacdp]="";	
-			$_POST[fecha]="";	
-			$_POST[solicita]=""; 	
-			$_POST[objeto]=""; 	
+			$_POST[dnrecursos]=array();
+			$_POST[fechacdp]="";
+			$_POST[fecha]="";
+			$_POST[solicita]="";
+			$_POST[objeto]=""; 
 			$_POST[valorrp]="";
 			$_POST[saldo]="";
-			$_POST[vigencia]=""; 	
+			$_POST[vigencia]="";
 			$_POST[tercero]="";
 			$_POST[ntercero]="";
 			$_POST[estado]="";
@@ -156,9 +155,9 @@
 			$_POST[estadoc]="";
 			$_POST[ncontrato]="";
 			$sqlr="select * from ccpetrp, ccpetcdp where ccpetrp.idcdp=ccpetcdp.consvigencia  and ccpetrp.consvigencia=$_POST[ncomp] and  ccpetrp.vigencia=$vigusu and ccpetcdp.tipo_mov='201' and ccpetrp.tipo_mov=$_POST[tipomov] ";
-			$res=mysql_query($sqlr,$linkbd);
+			$res=mysqli_query($linkbd,$sqlr);
 			$cont=0;
-			while ($row=mysql_fetch_row($res)) 
+			while ($row=mysqli_fetch_row($res)) 
  			{
 				switch($row[3])
 				{
@@ -176,8 +175,8 @@
 								break;
 				}
 				$sqlr1="select concepto from pptocomprobante_cab where tipo_comp='7' and vigencia='$vigusu' and numerotipo='$_POST[ncomp]'";
-				$res1=mysql_query($sqlr1,$linkbd); 
-				$row1=mysql_fetch_row($res1);
+				$res1=mysqli_query($linkbd,$sqlr1); 
+				$row1=mysqli_fetch_row($res1);
 				$separar=explode(' - ',$row[16]);
 				$_POST[numerocdp]=$row[2];
 				$_POST[numero]=$_POST[ncomp];
@@ -189,13 +188,13 @@
 				$p2=substr($row[4],5,2);
 				$p3=substr($row[4],8,2);
 				$_POST[fecha]=$p3."/".$p2."/".$p1;	
-				$_POST[solicita]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[19]);
-				$_POST[objeto]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[11]); 	
+				$_POST[solicita]=$row[19];
+				$_POST[objeto]=$row[11];
 				$_POST[valorrp]=$row[6];
 				$_POST[saldo]=generaSaldoRP($_POST[idcomp],$vigusu);
-				$_POST[vigencia]=$row[0]; 	
+				$_POST[vigencia]=$row[0];
 				$_POST[tercero]=$row[5];
-				$_POST[ntercero]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",buscatercero($_POST[tercero]));
+				$_POST[ntercero]=buscatercero($_POST[tercero]);
 				$_POST[estado]=$row[3];
 				$_POST[ncontrato]=$row[8];
 				$cont=$cont+1;
@@ -211,7 +210,7 @@
 	 			$_POST[dnrecursos]=array();	
 				$_POST[diferencia]=0;
 				$_POST[cuentagas]=0;
-				$_POST[cuentaing]=0;																			
+				$_POST[cuentaing]=0;
 			}	 
 		?>
 		<form name="form2" method="post" action="">
@@ -243,7 +242,7 @@
 							if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
 						}
 						$sql="SELECT tipo_mov FROM ccpetrp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
-						$resultMov=mysql_query($sql,$linkbd);
+						$resultMov=mysqli_query($linkbd,$sql);
 						$movimientos=Array();
 						$movimientos["201"]["nombre"]="201-Documento de Creacion";
 						$movimientos["201"]["estado"]="";
@@ -251,7 +250,7 @@
 						$movimientos["401"]["estado"]="";
 						$movimientos["402"]["nombre"]="402-Reversion Parcial";
 						$movimientos["402"]["estado"]="";
-						while($row = mysql_fetch_row($resultMov))
+						while($row = mysqli_fetch_row($resultMov))
 						{
 							$mov=$movimientos[$row[0]]["nombre"];
 							$movimientos[$codMovimiento]["estado"]="selected";
@@ -285,14 +284,14 @@
 					<td class="saludo1">Saldo:</td>
 					<td><input name="saldo" type="text" value="<?php echo $_POST[saldo]?>" size="30" readonly></td>
 					<td class="saludo1" style="width:10%">Destino de compra:</td>
-            <td width="21%"> 
+			<td width="21%"> 
 							<select name="destcompra" id="destcompra" style="width: 95%">
 								<?php
 									if($_POST[oculto]!='2')
 									{
 										$sq = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
-										$resalma = mysql_query($sq,$linkbd);
-										$rowalma = mysql_fetch_row($resalma);
+										$resalma = mysqli_query($linkbd,$sq);
+										$rowalma = mysqli_fetch_row($resalma);
 										$_POST[destcompra] = '';
 										if($rowalma[0]!='')
 										{
@@ -301,8 +300,8 @@
 									}
 									
 									$sql="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
-									$result=mysql_query($sql,$linkbd);
-									while($row = mysql_fetch_row($result)){
+									$result=mysqli_query($linkbd,$sql);
+									while($row = mysqli_fetch_row($result)){
 										if($_POST[destcompra]==$row[0]){
 											echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 										}else{
@@ -318,8 +317,8 @@
 						if($_POST[movimiento]=='401' || $_POST[movimiento]=='402')
 						{
 							$sqlr="select detalle from ccpetrp where consvigencia=$_POST[idcomp] and vigencia=$_POST[vigencia] and tipo_mov like '4%' ";
-							$resp = mysql_query($sqlr,$linkbd);
-							$row =mysql_fetch_row($resp);
+							$resp = mysqli_query($linkbd,$sqlr);
+							$row =mysqli_fetch_row($resp);
 							$_POST[detaller]=$row[0];
 							echo"
 							<td class='saludo1'>Detalle Reversion:</td>
@@ -329,15 +328,15 @@
 					?>
 				</tr>
 			</table>
-        	<div class="subpantalla" style="height:55.5%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:55.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
 					<tr><td class="titulos" colspan="5">Detalle RP</td></tr>
 					<tr>
 						<td class="titulos2" style='width:10%'>Cuenta</td>
-                        <td class="titulos2">Nombre Cuenta</td>
-                        <td class="titulos2">Fuente</td>
-                        <td class="titulos2">Producto/Servicio</td>
-                        <td class="titulos2" style='width:10%'>Valor</td>
+						<td class="titulos2">Nombre Cuenta</td>
+						<td class="titulos2">Fuente</td>
+						<td class="titulos2">Producto/Servicio</td>
+						<td class="titulos2" style='width:10%'>Valor</td>
 					</tr>
 					<?php
 						$_POST[dcuentas]=array();
@@ -345,22 +344,22 @@
 						$_POST[dgastos]=array();
 						$_POST[dfuentes]=array();	
 						$_POST[dcfuentes]=array();
-						if($_POST[movimiento]!='') 			 			 			 			 		   
+						if($_POST[movimiento]!='')
 							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 						else
 							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201' order by CUENTA";
-		 				$resp = mysql_query($sqlr,$linkbd);
-						while ($row =mysql_fetch_row($resp)) 
+		 				$resp = mysqli_query($linkbd,$sqlr);
+						while ($row =mysqli_fetch_row($resp))
 						{
 							$_POST[dcuentas][]=$row[3];
- 	 						$nresul=buscacuentaccpetgastos($row[3]);			
-							$_POST[dncuentas][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nresul);				 
+ 	 						$nresul=buscacuentaccpetgastos($row[3]);
+							$_POST[dncuentas][]=$nresul;
 							$_POST[dgastos][]=$row[6];
 
 							$nfuente=buscafuenteccpet($row[5]);
 							//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 							$_POST[dfuentes][] = $row[5];
-							$_POST[dnfuentes][] = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nfuente);
+							$_POST[dnfuentes][] = $nfuente;
 
 							$nproductoservicio = buscaservicioccpetgastos($row[4]);
 				
@@ -369,7 +368,7 @@
 								
 							}
 							$_POST[dServProduct][]=$row[4];
-	  	 					$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
+	  	 					$_POST[dnServProduct][]=$nproductoservicio;
 						}
 						$co="zebra1";
 						$co2="zebra2";		
@@ -421,7 +420,7 @@
 	 $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	 //************** modificacion del ccppuesto **************
 	 $sqlr="UPDATE ccpetrp set fecha='$fechaf', contrato='$_POST[ncontrato]' where  vigencia='$vigusu' and consvigencia='$_POST[idcomp]' and tipo_mov='201' ";
-	 if (!mysql_query($sqlr,$linkbd))
+	 if (!mysqli_query($linkbd,$sqlr))
 	 {
 		 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 		 echo "Ocurri� el siguiente problema:<br>";
@@ -433,13 +432,13 @@
 		 echo "<table class='inicio'><tr><td class='saludo1'>Se ha Modificado con Exito <img src='imagenes\confirm.png'></center></tr></table>";
 	 }
 	 $sqexis = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
-	 $resexis = mysql_query($sqexis,$linkbd);
-	 $rowexis = mysql_fetch_row($resexis);
+	 $resexis = mysqli_query($linkbd,$sqexis);
+	 $rowexis = mysqli_fetch_row($resexis);
 	 if($rowexis[0]!='')
 	 {
 	//	echo "hola".$_POST[destcompra];
 		 $sqlupdate = "UPDATE pptorp_almacen SET destino='$_POST[destcompra]' WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
-		 if (!mysql_query($sqlupdate,$linkbd))
+		 if (!mysqli_query($linkbd,$sqlupdate))
 		 {
 			 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlupdate</b></font></p>";
 			 echo "Ocurri� el siguiente problema:<br>";
@@ -450,7 +449,7 @@
 	 else
 	 {
 		 $sqlrinsert = "insert into pptorp_almacen (id_rp,destino,vigencia) values ('$_POST[idcomp]','".$_POST[destcompra]."','$_POST[vigencia]')";
-		 if (!mysql_query($sqlrinsert,$linkbd))
+		 if (!mysqli_query($linkbd,$sqlrinsert))
 		 {
 			 echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlrinsert</b></font></p>";
 			 echo "Ocurri� el siguiente problema:<br>";
