@@ -159,7 +159,7 @@
 				if(@ $_POST['oculto'] == '')
 				{
 					$_POST['onoffswitch'] = 'S';
-					$_POST['codban'] = selconsecutivo('srvbarrios','id');
+					$_POST['codban'] = selconsecutivo('srvnombreclientes','id');
 				}
 			?>
 			<table class="inicio">

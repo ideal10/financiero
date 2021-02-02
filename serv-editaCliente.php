@@ -16,7 +16,7 @@
     
     $altura = $_GET['altura'];
     
-	$filtro = "'".$_GET['filtro']."'";
+	$filtro = " '".$_GET['filtro']."' ";
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
 ?>
@@ -150,7 +150,7 @@
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-                if(_valor=="hidden")
+                if(_valor == "hidden")
                 {
                     document.getElementById('ventanam').src="";
                 }
@@ -192,13 +192,13 @@
             
 			function cambiocheck()
 			{
-                if(document.getElementById('myonoffswitch').value=='S')
+                if(document.getElementById('myonoffswitch').value == 'S')
                 {
-                    document.getElementById('myonoffswitch').value='N';
+                    document.getElementById('myonoffswitch').value = 'N';
                 }
                 else
                 {
-                    document.getElementById('myonoffswitch').value='S';
+                    document.getElementById('myonoffswitch').value = 'S';
                 }
 
 				document.form2.submit();
@@ -214,12 +214,12 @@
 			{
 				var maximo = document.getElementById('maximo').value;
 				var actual = document.getElementById('codban').value;
-				actual = parseFloat(actual)+1;
-				if(actual<=parseFloat(maximo))
+				actual = parseFloat(actual) + 1;
+				if(actual <= parseFloat(maximo))
 				{
-                    if(actual<10)
+                    if(actual < 10)
                     {
-                        actual="0"+actual;
+                        actual = "0" + actual;
                     }
 
 					location.href="serv-editaCliente.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
@@ -230,10 +230,10 @@
 			{
 				var minimo = document.getElementById('minimo').value;
 				var actual = document.getElementById('codban').value;
-				actual = parseFloat(actual)-1;
-				if(actual>=parseFloat(minimo))
+				actual = parseFloat(actual) - 1;
+				if(actual >= parseFloat(minimo))
 				{
-					if(actual<10){actual = "0"+actual;}
+					if(actual < 10){actual = "0" + actual;}
 					location.href = "serv-editaCliente.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
@@ -314,7 +314,7 @@
                     $_POST ['id_ruta'] = $row['id_ruta'];
 
 
-                    $sqlr = "SELECT nombre FROM srvbarrios WHERE id='".$_POST['id_barrio']."' ";
+                    $sqlr = "SELECT nombre FROM srvbarrios WHERE id = '".$_POST['id_barrio']."' ";
 
                     $resp = mysqli_query($linkbd, $sqlr);
 
@@ -357,12 +357,12 @@
 				</tr>
 				<tr>                             
 					<td class="tamano01" style="width:3cm;">ID: </td>
-                    <td style="width:15%;">
-                        <img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>
+                    <td style="width:15%; text-align: center;">
+                        <!-- <img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/> -->
 
-                        <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px; text-align: center;" readonly/>
+                        <input type="text" name="codban" id="codban"  value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px; text-align: center;" readonly/>
 
-                        <img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/>
+                        <!-- <img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/> -->
                     </td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
@@ -376,14 +376,14 @@
                     <td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
                     <td style="width:15%;">
 
-                        <input type="hidden" name="codigoAntiguo" id="codigoAntiguo" value="<?php echo $_POST['codigoAntiguo']?>" readonly>
-                        <input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style="width:100%;height:30px;text-transform:uppercase" />
+                        <input type="hidden" name="codigoAntiguo" id="codigoAntiguo" value="<?php echo $_POST['codigoAntiguo']?>" >
+                        <input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style="width:100%;height:30px;text-transform:uppercase"readonly />
 
                     </td>
 
                     <td class="tamano01">Codigo Catastral:</td>
 					<td>
-						<input type="text" name="catastral" id="catastral" value="<?php echo @ $_POST['catastral'];?>" style="width:20%;height:30px;text-transform:uppercase" />
+						<input type="text" name="catastral" id="catastral" value="<?php echo @ $_POST['catastral'];?>" style="width:20%;height:30px;text-transform:uppercase" readonly/>
 					</td>
                 </tr>
 
@@ -412,7 +412,7 @@
                     <td class="tamano01" style="width:3cm;">Barrio:</td>
 
                     <td>
-                        <input type="text" name="barrio" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['barrio']?>" style="width:87%;height: 30px;" readonly>
+                        <input type="text" name="barrio" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['barrio']?>" style="width:87%;height: 30px;" >
 
                         <input type="hidden" name="id_barrio" id="id_barrio" value="<?php echo @ $_POST['id_barrio']?>">
 
@@ -422,7 +422,7 @@
 					<td class="tamano01" style="width:3cm;">Zona:</td>
 					
 					<td>
-						<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:20%; height: 30px;" readonly>
+						<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:20%; height: 30px;" >
 
                         <input type="hidden" name="id_zona" id="id_zona" value="<?php echo $_POST['id_zona']?>">
 
@@ -434,7 +434,7 @@
                     <td class="tamano01" style="width:3cm;">Lado:</td>
 
                     <td>
-                        <input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:87%;height: 30px;" readonly>
+                        <input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:87%;height: 30px;" >
 
                         <input type="hidden" name="id_lado" id="id_lado" value="<?php echo $_POST['id_lado']?>">
 
@@ -444,7 +444,7 @@
                     <td class="tamano01" style="width:3cm;">Ruta:</td>
 
                     <td>
-                        <input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:20%;height: 30px;" readonly>
+                        <input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:20%;height: 30px;" >
 
                         <input type="hidden" name="id_ruta" id="id_ruta" value="<?php echo $_POST['id_ruta']?>">
 
@@ -472,6 +472,8 @@
                         }
    
                     /*    
+                        //comprobación de que no exista ya el codigo de usuario y codigo catastral.
+
                         $sqlr = " SELECT cod_usuario, cod_catastral FROM srvclientes WHERE id NOT LIKE '%$not%' ";
                         $res = mysqli_query($linkbd, $sqlr);
                         $codigosUsuarios = array();
@@ -502,6 +504,59 @@
                         }
                         if($contadorCatastral < 0 || $contadorUsuarios < 0)
                         {
+                            if($_POST['nomban'] != $_POST['nombreAntiguo'])
+                            {
+                        
+                                $sqlr1 = " INSERT INTO srvnombreclientes (nombre_cliente, cod_usuario, documento, estado) VALUE ('".$_POST['nomban']."', '".$_POST['codigo']."', '".$_POST['documento']."', 'S' )";
+                                mysqli_query($linkbd, $sqlr1);
+
+                                $sqlr2 = " UPDATE srvnombreclientes SET estado='N' WHERE id='".$_GET['idban']."' AND nombre_cliente='".$_POST['nombreAntiguo']."' ";
+                                mysqli_query($linkbd, $sqlr2);
+                                
+                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
+                                
+                                if (!mysqli_query($linkbd,$sqlr))
+                                {
+                                    $e = mysqli_error(mysqli_query($linkbd,$sqlr));
+                                    echo"
+                                        <script>
+                                            despliegamodalm('visible','2','No se pudo ejecutar la peticion: ');
+                                        </script>";
+                                }
+                                else 
+                                {
+                                    echo "
+                                        <script>
+                                            despliegamodalm('visible','3','Se ha Editado con Exito');
+                                        </script>";
+                                }
+                                
+                            }
+                            
+                            elseif ($_POST['nomban'] == $_POST['nombreAntiguo'])
+                            {
+                                
+                                $sqlr1 = " UPDATE srvnombreclientes SET nombre_cliente='".$_POST['nomban']."', cod_usuario='".$_POST['codigo']."', documento='".$_POST['documento']."', estado='$valest' WHERE id='".$_POST['codban']."' ";
+
+                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE cod_usuario='".$_POST['codigo']."' ";
+
+                                if (!mysqli_query($linkbd,$sqlr))
+                                {
+                                    $e = mysqli_error(mysqli_query($linkbd,$sqlr));
+
+                                    echo"
+                                        <script>
+                                            despliegamodalm('visible','2',No se pudo ejecutar la peticion: ');
+                                        </script>";
+                                }
+                                else 
+                                {
+                                    echo "
+                                        <script>
+                                            despliegamodalm('visible','3','Se ha Editado con Exito');
+                                        </script>";
+                                }
+                            }
                         }
 
                         elseif($contadorUsuarios > 0 || $contadorCatastral > 0)
@@ -510,7 +565,7 @@
                                 <script>
                                         despliegamodalm('visible','2','No se puede ejecutar porque el codigo o codigo catastral ya esta en uso');
                                 </script>";
-                        }
+                        }   
                         */
                                 
                             if($_POST['nomban'] != $_POST['nombreAntiguo'])
@@ -534,7 +589,8 @@
                                 }
                                 else 
                                 {
-                                    echo "<script>
+                                    echo "
+                                        <script>
                                             despliegamodalm('visible','3','Se ha Editado con Exito');
                                         </script>";
                                 }
@@ -574,7 +630,7 @@
                         </div>
                     </div>
 
-                    <form name="form2" method="post" action="">
+                    <form name="form2" method="post">
                             
                 </table>
                                             
@@ -582,7 +638,7 @@
                     
                     <?php
                         
-                        $sqlr = " SELECT id, nombre_cliente FROM srvnombreclientes WHERE cod_usuario='".$_POST['codigoAntiguo']."' AND estado='N' ";
+                        $sqlr = " SELECT id, nombre_cliente, documento FROM srvnombreclientes WHERE cod_usuario='".$_POST['codigoAntiguo']."' AND estado='N' ";
 
                         $resp = mysqli_query($linkbd,$sqlr);
 
@@ -602,11 +658,12 @@
                                 <tr>
                                     <td class='titulos2' style='width:5%;'>Item</td>
                                     <td class='titulos2' >Nombre</td>
+                                    <td class='titulos2' style='width:25%' >Documento</td>
                                 </tr>";
 
-                            $iter='saludo1a';
-                            $iter2='saludo2';
-                            $filas=1;
+                            $iter = 'saludo1a';
+                            $iter2 = 'saludo2';
+                            $filas = 1;
 
                             while ($row = mysqli_fetch_row($resp))
                             {
@@ -618,12 +675,13 @@
                                 echo"<tr class='$iter' style='text-transform:uppercase; $estilo'>
                                         <td class='icoop'>$con2</td>
                                         <td class='icoop'>$row[1]</td>
+                                        <td class='icoop'>$row[2]</td>
                                     </tr>";
 
-                                $con+=1;
-                                $aux=$iter;
-                                $iter=$iter2;
-                                $iter2=$aux;
+                                $con += 1;
+                                $aux = $iter;
+                                $iter = $iter2;
+                                $iter2 = $aux;
                                 $filas++;
                             }
 

@@ -21,23 +21,31 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
+        //reedirección hacia el editar
 			function verUltimaPos(idcta, filas, filtro)
 			{
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
 				var numpag=$('#nummul').val();
 				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag=="")){numpag=0;}
-				if((limreg==0)||(limreg=="")){limreg=10;}
+                if((numpag <= 0)||(numpag == ""))
+                {
+                    numpag = 0;
+                }
+                if((limreg == 0)||(limreg == ""))
+                {
+                    limreg = 10;
+                }
 				numpag++;
 				location.href="serv-editaCliente.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
             }
             
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
                 document.getElementById("bgventanamodalm").style.visibility=_valor;
                 
-                if(_valor=="hidden")
+                if(_valor == "hidden")
                 {
                     document.getElementById('ventanam').src="";
                 }
@@ -56,7 +64,7 @@
             
 			function respuestaconsulta(estado,pregunta)
 			{
-				if(estado=="S")
+				if(estado == "S")
 				{
 					switch(pregunta)
 					{
@@ -85,13 +93,13 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-                if(valor==1)
+                if(valor == 1)
                 {
-                    despliegamodalm('visible','4','Desea activar este Barrio','1');
+                    despliegamodalm('visible','4','Desea activar este cliente','1');
                 }
                 else
                 {
-                    despliegamodalm('visible','4','Desea Desactivar este Barrio','2');
+                    despliegamodalm('visible','4','Desea Desactivar este cliente','2');
                 }
             }
             
@@ -99,9 +107,9 @@
         
 		<?php 
 			titlepag();
-            $scrtop= @ $_GET['scrtop'];
+            $scrtop = @ $_GET['scrtop'];
             
-            if($scrtop=="") $scrtop=0;
+            if($scrtop == "") $scrtop = 0;
             
             echo
             "<script>
@@ -111,9 +119,9 @@
 				}
             </script>";
             
-			$gidcta=@ $_GET['idcta'];
+			$gidcta = @ $_GET['idcta'];
 			if(isset($_GET['filtro']))
-			$_POST['nombre']=$_GET['filtro'];
+			$_POST['nombre'] = $_GET['filtro'];
         ?>
         
     </head>
@@ -150,9 +158,9 @@
                 $_POST['nummul'] = 0;
             }
             
-			if(@ $_GET['numpag']!="")
+			if(@ $_GET['numpag'] != "")
 			{
-				if(@ $_POST['oculto']!=2)
+				if(@ $_POST['oculto'] != 2)
 				{
 					$_POST['numres'] = $_GET['limreg'];
 					$_POST['numpos'] = $_GET['limreg']*($_GET['numpag']-1);
@@ -186,9 +194,9 @@
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo @ $_POST['idestado'];?>">
             
             <?php
-				if(@ $_POST['cambioestado']!="")
+				if(@ $_POST['cambioestado'] != "")
 				{
-					if(@ $_POST['cambioestado']=="1")
+					if(@ $_POST['cambioestado'] == "1")
 					{
 						$sqlr="UPDATE srvnombreclientes SET estado='S' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
@@ -233,8 +241,14 @@
             <?php
                 echo "<script>console.log('".$_POST['nombre']."')</script>";
 
-				if (@ $_POST['nombre']!=""){$crit1="WHERE concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";}
-                else {$crit1='';}
+                if (@ $_POST['nombre'] != "")
+                {
+                    $crit1 = "WHERE concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";
+                }
+                else 
+                {
+                    $crit1 = '';
+                }
                 
                 $sqlr = "SELECT * FROM srvnombreclientes $crit1 ";
                 
@@ -246,15 +260,18 @@
                 
                 $cond2 = '';
                 
-                if (@ $_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
-                
-                $sqlr = "SELECT * FROM srvnombreclientes WHERE estado = 'S' $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2 ";
+                if (@ $_POST['numres'] != "-1")
+                {
+                    $cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+                }
+                //llama la base de datos donde se encuentra el nombre de cliente y documento
+                $sqlr = " SELECT * FROM srvnombreclientes WHERE estado = 'S' $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2 ";
                 
                 $resp = mysqli_query($linkbd,$sqlr);
                 
                 $con = 1;
                 
-                $numcontrol = $_POST['nummul']+1;
+                $numcontrol = $_POST['nummul'] + 1;
                 
 				if(($nuncilumnas == $numcontrol) || (@ $_POST['numres'] == "-1"))
 				{
@@ -278,7 +295,7 @@
 					$imagensback = " <img src='imagenes/skip_back01.png' style='width:16px;cursor:pointer;' title='Inicio' onClick='saltocol(\"1\")'> ";
                 }
                 
-                $con=1;
+                $con = 1;
                 
 				echo "
 					<table class='inicio'>
@@ -286,12 +303,12 @@
 							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
                                 <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-                                    <option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-                                    <option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-                                    <option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-                                    <option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-                                    <option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-                                    <option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+                                    <option value='10'"; if (@ $_POST['renumres'] == '10'){echo 'selected';} echo ">10</option>
+                                    <option value='20'"; if (@ $_POST['renumres'] == '20'){echo 'selected';} echo ">20</option>
+                                    <option value='30'"; if (@ $_POST['renumres'] == '30'){echo 'selected';} echo ">30</option>
+                                    <option value='50'"; if (@ $_POST['renumres'] == '50'){echo 'selected';} echo ">50</option>
+                                    <option value='100'"; if (@ $_POST['renumres'] == '100'){echo 'selected';} echo ">100</option>
+                                    <option value='-1'"; if (@ $_POST['renumres'] == '-1'){echo 'selected';} echo ">Todos</option>
                                 </select>
 						    </td>
                         </tr>
@@ -307,15 +324,15 @@
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
                         </tr> ";
                         
-                        $iter='saludo1a';
+                        $iter = 'saludo1a';
                         
-                        $iter2='saludo2';
+                        $iter2 = 'saludo2';
                         
-                        $filas=1;
+                        $filas = 1;
                         
 						while ($row = mysqli_fetch_row($resp))
 						{
-							$con2 = $con+ $_POST['numpos'];
+							$con2 = $con + $_POST['numpos'];
 							if($row[4] == 'S')
 							{
 								$imgsem = "src = 'imagenes/sema_verdeON.jpg' title = 'Activo'";
@@ -326,7 +343,7 @@
 							{
 								$imgsem = "src = 'imagenes/sema_rojoON.jpg' title = 'Inactivo'";
 								$coloracti = "#C00";
-								$_POST['lswitch1'][$row[0]]=1;
+								$_POST['lswitch1'][$row[0]] = 1;
 							}
 							if($gidcta != '')
 							{
@@ -391,27 +408,27 @@
 								<a>$imagensback</a>&nbsp;
                                 <a>$imagenback</a>&nbsp;&nbsp;";
                                 
-                                if($nuncilumnas<=9)
+                                if($nuncilumnas <= 9)
                                 {
-                                    $numfin=$nuncilumnas;
+                                    $numfin = $nuncilumnas;
                                 }
                                 else
                                 {
-                                    $numfin=9;
+                                    $numfin = 9;
                                 }
                                 
                                 for($xx = 1; $xx <= $numfin; $xx++)
 				                {
-                                    if($numcontrol<=9)
+                                    if($numcontrol <= 9)
                                     {
-                                        $numx=$xx;
+                                        $numx = $xx;
                                     }
                                     else
                                     {
-                                        $numx=$xx+($numcontrol-9);
+                                        $numx = $xx + ($numcontrol - 9);
                                     }
 
-                                    if($numcontrol==$numx)
+                                    if($numcontrol == $numx)
                                     {
                                         echo"<a onClick='saltocol(\"$numx\")'; style='color:#24D915;cursor:pointer;'> $numx </a>";
                                     }
