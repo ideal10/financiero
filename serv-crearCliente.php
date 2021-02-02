@@ -190,7 +190,7 @@
                     <td class="tamano01">Codigo Catastral:</td>
 
 					<td >
-						<input type="text" name='catastral' id='catastral' value="<?php echo @ $_POST['catastral'];?>" style="width:20%;height:30px;text-transform:uppercase"/>
+						<input type="text" name='catastral' id='catastral' value="<?php echo @ $_POST['catastral'];?>" style="width:25%;height:30px;text-transform:uppercase"/>
 					</td>
 										
 				</tr>
@@ -200,21 +200,19 @@
                     <td class="tamano01" style="width:3cm;">Barrio:</td>
 
                     <td>
-                        <input type="text" name='nomcargoad' id='barrio' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:87%;height: 30px;" readonly>
+                        <input type="text" name='nomcargoad' id='barrio' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvbarrios');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name='id_barrio' id='id_barrio' value="<?php echo $_POST['id_barrio']?>">
-
-                        <img class="icobut" src="imagenes/find02.png" title="Lista de Barrios" onClick="despliegamodal2('visible', 'srvbarrios');"/>
+  
                     </td>
 
 					<td class="tamano01" style="width:3cm;">Zona:</td>
 					
 					<td>
-						<input type="text" name='zona' id='zona' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width: 20%; height: 30px;"readonly>
+						<input type="text" name='zona' id='zona' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width: 25%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name='id_zona' id='id_zona' value="<?php echo $_POST['id_zona']?>">
 
-						<img class="icobut" src="imagenes/find02.png" title="Lista de Zonas" onClick="despliegamodal2('visible', 'srvzonas');"/>
 					</td>
 					
 				</tr>
@@ -224,20 +222,17 @@
                     <td class="tamano01" style="width:3cm;">Lado:</td>
 
                     <td>
-                        <input type="text" name='lado' id='lado' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:87%;height: 30px;"readonly>
+                        <input type="text" name='lado' id='lado' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name='id_lado' id='id_lado' value="<?php echo $_POST['id_lado']?>">
-
-                        <img class="icobut" src="imagenes/find02.png" title="Lista de Lados" onClick="despliegamodal2('visible', 'srvlados');"/>
                     </td>
 
                     <td class="tamano01" style="width:3cm;">Ruta:</td>
                     <td>
-                        <input type="text" name='ruta' id='ruta' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:20%;height: 30px;"readonly>
+                        <input type="text" name='ruta' id='ruta' onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:25%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name='id_ruta' id='id_ruta' value="<?php echo $_POST['id_ruta']?>">
 
-                        <img class="icobut" src="imagenes/find02.png" title="Lista de Rutas" onClick="despliegamodal2('visible', 'srvrutas');"/>
                     </td>
                 </tr>
 
