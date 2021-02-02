@@ -16,7 +16,9 @@
 		<script>
 			function recarga()
 			{
-				window.open('../Spid.php?pagina=index2.php','','');
+				//window.open('../Spid.php?pagina=index2.php','','');
+				var pagina="index2.php";
+				location.href=pagina;
 			}
 			setTimeout ("recarga()", 3000);
 		</script>
