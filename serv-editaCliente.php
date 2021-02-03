@@ -165,6 +165,11 @@
 					}
 				}
             }
+            function funcionmensaje()
+			{
+				var idban = document.getElementById('codban').value;
+				document.location.href = "serv-editaCliente.php?idban="+idban;
+            }
             
 			function respuestaconsulta(pregunta)
 			{
@@ -272,10 +277,12 @@
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action="">
+		<form name="form2" method="post" action="" >
 			<?php
 				if(@ $_POST['oculto'] == '')
 				{
+                    $_POST['codban'] = selconsecutivo('srvnombreclientes','id');
+
                     $sqlr = "SELECT MIN(id), MAX(id) FROM srvnombreclientes";
                     
                     $res = mysqli_query($linkbd,$sqlr);
@@ -491,7 +498,9 @@
                                     echo "
                                         <script>
                                             despliegamodalm('visible','3','Se ha Editado con Exito');
+                                            
                                         </script>";
+                                       
                                 }
                                 
                             }
@@ -518,6 +527,7 @@
                                         <script>
                                             despliegamodalm('visible','3','Se ha Editado con Exito');
                                         </script>";
+                                        
                                 }
                             }
                         }
@@ -525,8 +535,8 @@
                 </table>
                 
                                
-                    <div class="subpantallac5" style="height:69%; width:50%; margin-top:0px; overflow-x:hidden" id="divdet">
-                    
+                    <div class="subpantallac5" style="height:50%; width:50%; margin-top:0px; overflow-x:hidden" id="divdet" >
+                    <div class="modal-content" scrollable>
                     <?php
                         
                         $sqlr = " SELECT id, nombre_cliente, documento FROM srvnombreclientes WHERE cod_usuario='".$_POST['codigoAntiguo']."' AND estado='N' ";
@@ -541,11 +551,6 @@
                                     <td colspan='4' class='titulos'>Clientes antiguos asociados con la cuenta:</td>
                                     
                                 </tr>
-
-                                <tr>
-                                    <td colspan='5'>Clientes Encontrados: ".$_POST['numtop']." </td>
-                                </tr>
-
                                 <tr>
                                     <td class='titulos2' style='width:5%;'>Item</td>
                                     <td class='titulos2' >Nombre</td>
@@ -577,6 +582,7 @@
                             }
                         
                         echo "</div>
+                        </div>
                         </table>";	
                         ?>
                     

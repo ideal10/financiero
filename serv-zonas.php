@@ -1,11 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_bd();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
@@ -121,10 +121,16 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear la Zona');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+				if (validacion01.trim() != '' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaciï¿½n para crear la Zona');
+				}
 			}
 			function cambiocheck()
 			{
@@ -152,10 +158,10 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvzonas','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvzonas','id');
 				}
 			?>
 			<table class="inicio">
@@ -184,16 +190,22 @@
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvzonas','id');
-					$sqlr="INSERT INTO srvzonas (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
+					if (@ $_POST['onoffswitch'] != 'S')
+					{
+						$valest='N';
+					}
+					else 
+					{
+						$valest='S';
+					}
+					$_POST['codban'] = selconsecutivo('srvzonas','id');
+					$sqlr = "INSERT INTO srvzonas (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

@@ -243,14 +243,14 @@
 
                 if (@ $_POST['nombre'] != "")
                 {
-                    $crit1 = "WHERE concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";
+                    $crit1 = "WHERE  concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";
                 }
                 else 
                 {
                     $crit1 = '';
                 }
                 
-                $sqlr = "SELECT * FROM srvnombreclientes $crit1 ";
+                $sqlr = "SELECT * FROM srvnombreclientes WHERE estado = 'S' $crit1 ";
                 
                 $resp = mysqli_query($linkbd,$sqlr);
                 

@@ -64,7 +64,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-editaCliente.php?idban=" + idban;
+				document.location.href = "serv-editaCliente.php?idban="+idban;
             }
             
             //Inserta en el input cuando se selecciona un barrio, zona, lado y ruta.
@@ -170,7 +170,8 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 					<td style="width:15%;">
-                        <input type="text" name='codban' id='codban' onKeyUp="return tabular(event,this)" style="width:100%;height:30px;">
+						<input type="hidden" name='codban' id='codban' value="<?php echo $_POST['codban']?>">
+                        <input type="text" name='codigo' id='codigo' onKeyUp="return tabular(event,this)" style="width:100%;height:30px;">
                     </td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
@@ -243,7 +244,7 @@
 				{
                     $fecha_creacion = date('Y-m-d');
                     
-                    $sqlr = 'INSERT INTO srvclientes (cod_usuario,cod_catastral, fecha_creacion, estado, id_zona, id_lado, id_ruta, id_barrio) VALUES (\''.$_POST['codban'].'\',\''.$_POST['catastral'].'\', \''.$fecha_creacion.'\', \'S\', \''.$_POST['id_zona'].'\', \''.$_POST['id_lado'].'\', \''.$_POST['id_ruta'].'\', \''.$_POST['id_barrio'].'\')';
+                    $sqlr = 'INSERT INTO srvclientes (cod_usuario,cod_catastral, fecha_creacion, estado, id_zona, id_lado, id_ruta, id_barrio) VALUES (\''.$_POST['codigo'].'\',\''.$_POST['catastral'].'\', \''.$fecha_creacion.'\', \'S\', \''.$_POST['id_zona'].'\', \''.$_POST['id_lado'].'\', \''.$_POST['id_ruta'].'\', \''.$_POST['id_barrio'].'\')';
                     
                     if (!mysqli_query($linkbd, $sqlr))
 					{
@@ -259,16 +260,12 @@
 					{
                         echo "
                             <script>
-                                despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
-                            </script>";
-
-                        echo"
-                            <script>
-                                location.href='serv-crearCliente.php'
+								despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
+								
                             </script>";
 					}
 
-                    $queryString_srvnombreclientes = 'INSERT INTO srvnombreclientes (cod_usuario, nombre_cliente, documento) VALUES (\''.$_POST['codban'].'\', \''.$_POST['nomban'].'\', \''.$_POST['documento'].'\')';
+                    $queryString_srvnombreclientes = 'INSERT INTO srvnombreclientes (cod_usuario, nombre_cliente, documento) VALUES (\''.$_POST['codigo'].'\', \''.$_POST['nomban'].'\', \''.$_POST['documento'].'\')';
                     
                     if (!mysqli_query($linkbd, $queryString_srvnombreclientes))
 					{
@@ -285,10 +282,6 @@
                         echo "
                             <script>
                                 despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
-                            </script>";
-                        echo"
-                            <script>
-                                location.href='serv-crearCliente.php'
                             </script>";
 					}
 				}

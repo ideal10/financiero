@@ -1,10 +1,10 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
@@ -106,7 +106,7 @@
 			}
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('codban').value;
+				var idban = document.getElementById('codban').value;
 				document.location.href = "serv-barrioseditar.php?idban="+idban;
 			}
 			function respuestaconsulta(pregunta)
@@ -120,15 +120,27 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el Barrio');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+				if (validacion01.trim()!='' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaciï¿½n para crear el Barrio');
+				}
 			}
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value == 'S')
+				{
+					document.getElementById('myonoffswitch').value='N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value='S';
+				}
 				document.form2.submit();
 			}
 		</script>
@@ -151,10 +163,10 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvbarrios','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvbarrios','id');
 				}
 			?>
 			<table class="inicio">
@@ -183,16 +195,22 @@
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvbarrios','id');
-					$sqlr="INSERT INTO srvbarrios (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
+					if (@ $_POST['onoffswitch'] != 'S')
+					{
+						$valest = 'N';
+					}
+					else 
+					{
+						$valest = 'S';
+					}
+					$_POST['codban'] = selconsecutivo('srvbarrios','id');
+					$sqlr = " INSERT INTO srvbarrios (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

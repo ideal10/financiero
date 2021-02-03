@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -107,7 +107,7 @@
 			}
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('codban').value;
+				var idban = document.getElementById('codban').value;
 				document.location.href = "serv-intereseseditar.php?idban="+idban;
 			}
 			function respuestaconsulta(pregunta)
@@ -121,28 +121,46 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el interes');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+				if(validacion01.trim()!='' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaciï¿½n para crear el interes');
+				}
 			}
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value == 'S')
+				{
+					document.getElementById('myonoffswitch').value = 'N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value = 'S';
+				}
 				document.form2.submit();
 			}
 			function despliegamodal2(_valor)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src = "";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src = "cuentasppto-ventana1.php?ti=1";
+				}
 			}
 			function buscacta()
 			{
-				if (document.form2.cuenta.value!="")
+				if (document.form2.cuenta.value! = "")
 				{
-					document.form2.bc.value='1';
+					document.form2.bc.value = '1';
 					document.form2.submit();
 				}
 			}
@@ -166,16 +184,22 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvintereses','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvintereses','id');
 				}
-				if(@ $_POST['bc']!='')
+				if(@ $_POST['bc'] != '')
 				{
-					$nresul=buscacuentapres(@ $_POST['cuenta'],1);
-					if($nresul!=''){$_POST['ncuenta']=utf8_decode($nresul);}
-					else{$_POST['ncuenta']="";}
+					$nresul = buscacuentapres(@ $_POST['cuenta'],1);
+					if($nresul!='')
+					{
+						$_POST['ncuenta']=utf8_decode($nresul);
+					}
+					else
+					{
+						$_POST['ncuenta']="";
+					}
 				}
 			?>
 			<table class="inicio ancho">
@@ -210,11 +234,13 @@
 						<select name="concecont" id="concecont" style="width:45%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SI' ORDER BY codigo";
+								$sqlr = " SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SI' ORDER BY codigo ";
+
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
+
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if(@ $_POST['concecont']==$row[0])
+									if(@ $_POST['concecont'] == $row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 									}
@@ -228,16 +254,23 @@
 			<input type="hidden" name="bc" id="bc" value=""/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvintereses','id');
-					$sqlr="INSERT INTO srvintereses (id,nombre,cuenta_p,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest')";
+					if (@ $_POST['onoffswitch']!='S')
+					{
+						$valest='N';
+					}
+					else 
+					{
+						$valest='S';
+					}
+
+					$_POST['codban'] = selconsecutivo('srvintereses','id');
+					$sqlr = " INSERT INTO srvintereses (id,nombre,cuenta_p,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest') ";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{
