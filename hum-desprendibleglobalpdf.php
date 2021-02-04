@@ -2,6 +2,7 @@
 	require_once 'tcpdf/tcpdf_include.php';
 	require 'comun.inc';
 	require 'funciones.inc';
+	require 'funcionesnomima.inc';
 	sesion();
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 

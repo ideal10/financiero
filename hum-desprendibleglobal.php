@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require"comun.inc";
 	require"funciones.inc";
+	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
