@@ -405,7 +405,21 @@
 						<td class="saludo1">Nomina:</td>
 						<td >
 							<?php 
-								if ($_POST[nomina]=='1'){$chk2='checked';}
+								
+								if(isset($_POST['numerocdp']) && $_POST['numerocdp']!='-1'){
+									$sqlrNom = 'SELECT * FROM hum_nom_cdp_rp WHERE cdp = '.$_POST['numerocdp'].' AND vigencia='.$_POST['vigencia'];
+									$resultNom = mysql_query($sqlrNom, $linkbd);
+									if(mysql_fetch_row($resultNom))
+									{
+										$_POST['nomina'] = '1';
+									}
+									else
+									{
+										$_POST['nomina'] = '';
+									}
+
+								}
+								if ($_POST['nomina']=='1'){$chk2='checked';}
 								else {$chk2='';}
 							?>
 							<input type="checkbox" name="nomina" id="nomina" value="1" <?php echo $chk2 ?> onChange="document.form2.submit();"/>
@@ -590,8 +604,8 @@
 									$_POST[dcdpgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
 									$nfuente=buscafuenteccpet($row[5]);
 
-									$_POST[dcfuentes][]=$nfuente;
-									$_POST[dfuentes][]=$nfuente;
+									$_POST[dcfuentes][] = $nfuente;
+									$_POST[dfuentes][] = $row[5];
 
 									$nproductoservicio = buscaservicioccpetgastos($row[4]);
 				
@@ -622,7 +636,7 @@
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>".$_POST[dcuentas][$x]."</td>
 									<td>".$_POST[dncuentas][$x]."</td>
-									<td>".$_POST[dfuentes][$x]."</td>
+									<td>".$_POST[dcfuentes][$x]."</td>
 									<td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
 									<td><input type='text' name='dgastos[]' value='".$_POST[dgastos][$x]."' style='text-align:right; width:100%' class='inpnovisibles' onBlur='resumar()' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)'/></td>
 								</tr>";
