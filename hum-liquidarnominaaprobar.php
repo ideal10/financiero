@@ -4,13 +4,12 @@
 	require"comun.inc";
 	require"funciones.inc";
 	require"funciones_nomina.inc";
-	require 'funcionesnomima.inc';
 	sesion();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -194,7 +193,7 @@
 									<select name="rp" id="rp" onChange="validar()" style="width:100%">
 										<option value="-1">Sel ...</option>
 										<?php
-											$sqlr="SELECT DISTINCT TB1.rp,TB2.valor,TB2.idcdp,TB1.vigencia,TB3.objeto FROM hum_nom_cdp_rp TB1 INNER JOIN pptorp TB2 ON TB1.rp=TB2.consvigencia AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' INNER JOIN pptocdp TB3 ON TB3.consvigencia=TB2.idcdp AND TB3.vigencia='$vigusu'";
+											$sqlr="SELECT DISTINCT TB1.rp,TB2.valor,TB2.idcdp,TB1.vigencia,TB3.objeto FROM hum_nom_cdp_rp TB1 INNER JOIN ccpetrp TB2 ON TB1.rp=TB2.consvigencia AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' INNER JOIN ccpetcdp TB3 ON TB3.consvigencia=TB2.idcdp AND TB3.vigencia='$vigusu'";
 											$resp = mysqli_query($linkbd,$sqlr);
 											while ($row =mysqli_fetch_row($resp))
 											{
@@ -419,7 +418,7 @@
 								<td class="titulos" >descripci&oacute;n</td>
 							</tr>
 							<?php
-								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='".$_POST['idcomp']."' GROUP BY id_parafiscal";echo
+								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='".$_POST['idcomp']."' GROUP BY id_parafiscal";
 								$resp2 = mysqli_query($linkbd,$sqlr);
 								$iter="zebra1";
 								$iter2="zebra2";
@@ -530,10 +529,10 @@
 					if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','No se Pudo Aprobrar la Nomina');</script>";}
 					else
 					{
-						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='".$_POST['idliq']."'";
+						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='".$_POST['idliq']."'"; 
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='".$_POST['idliq']."'";
-						mysql_query($linkbd,$sqlr);
+						mysqli_query($linkbd,$sqlr);
 						echo"<script>despliegamodalm('visible','3','Registros Exitosos:$cex   -   Registros Erroneos: $cerr');</script>";
 						//*****cargue comprobante de nomina desde el precomprobante
 						$sqlr="SELECT * FROM admfiscales WHERE vigencia='$vigenomina'";
