@@ -4,6 +4,7 @@
 	require"comun.inc";
 	require"funciones.inc";
 	require"funciones_nomina.inc";
+	require 'funcionesnomima.inc';
 	sesion();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -418,7 +419,7 @@
 								<td class="titulos" >descripci&oacute;n</td>
 							</tr>
 							<?php
-								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='".$_POST['idcomp']."' GROUP BY id_parafiscal";
+								$sqlr="SELECT id_parafiscal, porcentaje, SUM(valor) FROM humnomina_parafiscales WHERE id_nom='".$_POST['idcomp']."' GROUP BY id_parafiscal";echo
 								$resp2 = mysqli_query($linkbd,$sqlr);
 								$iter="zebra1";
 								$iter2="zebra2";
@@ -529,7 +530,7 @@
 					if (!mysqli_query($linkbd,$sqlr)) {echo"<script>despliegamodalm('visible','2','No se Pudo Aprobrar la Nomina');</script>";}
 					else
 					{
-						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='".$_POST['idliq']."'"; 
+						$sqlr="UPDATE humnomina SET estado='P' WHERE id_nom='".$_POST['idliq']."'";
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="UPDATE humnom_presupuestal SET estado='P' WHERE id_nom='".$_POST['idliq']."'";
 						mysql_query($linkbd,$sqlr);
@@ -1176,6 +1177,7 @@
 							}
 						}
 					}
+					/*
 					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$lastday = mktime (0,0,0,$_POST['periodo'],1,$vigenomina);
@@ -1185,7 +1187,7 @@
 					{
 						$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('4 ".$_POST['idliq']."','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]', '$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '$vigenomina')";
 						mysqli_query($linkbd,$sqlr);
-					}
+					}*/
 				}
 			?>
 		</form>
