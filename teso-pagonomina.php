@@ -931,6 +931,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 								//***parafiscales *** aportes ***
 								$ctapres=buscacuentapresupuestalccp($row2[2],$row2[12],'1');
 								$tipop=$row2[2];
+								$tipopnom=nombrevariblespagonomina($row2[2]);
 								$vcpemp[$row2[3]]=$ctapres;
 								$vccemp[$row2[3]]=$ccpersona;
 								$ch=esta_en_array($_POST[conciliados], $i);
@@ -966,7 +967,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 									<td>$row2[3]</td>
 									<td>$ntercero</td>
 									<td>$ccpersona</td>
-									<td>Salario Empleado</td>
+									<td>$tipopnom</td>
 									<td>$ctapres</td>
 									<td style='text-align:right;'>$ ".number_format(round($row2[0], 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
 									<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($row2[3],$i);'  $dsb  class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
@@ -1190,7 +1191,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 							$ch=esta_en_array($_POST[conciliados], $i);
 							if($ch==1){$chk="checked";}	
 							$ntercero=buscatercero($row2[7]);
-							$deudor=buscatercero($row2[2]);echo $row2[2];
+							$deudor=buscatercero($row2[2]);
 							$valores=$row2[6]; 
 							$descripdes=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row2[9]);
 							echo "
