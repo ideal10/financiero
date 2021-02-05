@@ -1728,7 +1728,7 @@ $sqlr="select  sueldo, cajacompensacion, icbf,sena,iti,esap,arp,salud_empleador,
 												$ntercero=buscatercero($rowtt[3]);
 												//$ctapres=buscavariablepago($rowtt[2],$rowtt[1]);
 												$ctapres=buscacuentapresupuestalccp($rowtt[2],$_POST['idfuncionario'][$jp],'1');
-												$tipopago=nombrecuentapresu($ctapres);
+												$tipopago=nombrevariblespagonomina($rowtt[2]);
 												echo "
 												<input type='hidden' name='tedet[]' value='$rowtt[2]'/>
 												<input type='hidden' name='idedescuento[]' value=''/>
