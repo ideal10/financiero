@@ -452,12 +452,12 @@
 									//$sqlr="Select * from pptocdp  where estado='S' and vigencia=$vigusu order by consvigencia";
 									if($_POST[nomina]=='1')
 									{
-										$sqlr="SELECT TB1.* FROM ccpetcdp TB1, hum_nom_cdp_rp TB2 WHERE TB1.consvigencia=TB2.cdp AND TB2.rp='0' AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
+										$sqlr="SELECT TB1.* FROM ccpetcdp TB1, hum_nom_cdp_rp TB2  WHERE TB1.consvigencia=TB2.cdp AND TB2.rp='0' AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' AND TB1.tipo_mov='201' AND TB1.consvigencia = TB2.consvigencia ORDER BY TB1.consvigencia";
 									}
 									else
 									{
-										$sqlr = "select tb1.id_cdp, tb1.vigencia, tb1.consvigencia,tb1.fecha,tb1.valor,tb1.estado,tb1.solicita,tb1.objeto,tb1.saldo,tb1.tipo_mov,tb1.user 
-										from  ccpetcdp tb1 
+										$sqlr = "select tb1.id_cdp, tb1.vigencia, tb1.consvigencia,tb1.fecha,tb1.valor,tb1.estado,tb1.solicita,tb1.objeto,tb1.saldo,tb1.tipo_mov,tb1.user
+										from  ccpetcdp tb1
 										where  tb1.tipo_mov='201'
 										and tb1.vigencia='$vigusu' 
 										union all 
@@ -472,6 +472,7 @@
 										and   not exists (select null from ccpetcdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
 										and   p2.vigenciarg like '%$vigusu%'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
+										
 									}
 										
 										$resp = mysql_query($sqlr,$linkbd);
@@ -600,8 +601,10 @@
 									 $_POST[dcuentas][]=$row[3];
 									$nresul=buscacuentaccpetgastos($row[3]);			
 									$_POST[dncuentas][]=$nresul;
-									$_POST[dgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);
-									$_POST[dcdpgastos][]=round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3]),2);				 
+									$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
+									$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
+									//$_POST[dgastos][] = $row[6];
+									//$_POST[dcdpgastos][] = $row[6];
 									$nfuente=buscafuenteccpet($row[5]);
 
 									$_POST[dcfuentes][] = $nfuente;
