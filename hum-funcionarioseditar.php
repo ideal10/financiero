@@ -62,6 +62,7 @@
 						case "4":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=afp&nobjeto=nafp&nfoco=fondocesa";break;
 						case "5":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=fondocesa&nobjeto=nfondocesa&nfoco=cargo";break;
 						case "6":	document.getElementById('ventana2').src="nivelsalarial-ventana01.php";break;
+						case "7":	document.getElementById('ventana2').src="proyinversion-ventana01.php";break;
 					}
 				}
 			}
