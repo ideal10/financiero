@@ -221,12 +221,16 @@
 		{
 			$sqlr = "SELECT id_fuente,valorcsf,valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto = '$proyecto'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($row = mysqli_fetch_row($res))
+			if(mysqli_num_rows($res)!=0)
 			{
-				if($row[0]>0){$valorcuentaproy=$row[1];}
-				else{$valorcuentaproy=$row[2];}
+				while($row = mysqli_fetch_row($res))
+				{
+					if($row[1]>0){$valorcuentaproy=$row[1];}
+					else{$valorcuentaproy=$row[2];}
+					$retorno[]= "$row[0]<->$valorcuentaproy";
+				}
 			}
-			$retorno[]= $row[0].'<->'.$valorcuentaproy;
+			else{$retorno[] = 'NO';}
 		}
 		else
 		{
