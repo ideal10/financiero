@@ -223,11 +223,11 @@
 			$res = mysqli_query($linkbd, $sqlr);
 			if(mysqli_num_rows($res)!=0)
 			{
-				while($row = mysqli_fetch_row($res))
+				$row = mysqli_fetch_row($res);
 				{
 					if($row[1]>0){$valorcuentaproy=$row[1];}
 					else{$valorcuentaproy=$row[2];}
-					$retorno[]= "$row[0]<->$valorcuentaproy";
+					$retorno[]= "$row[0]<->$valor";
 				}
 			}
 			else{$retorno[] = 'NO';}
