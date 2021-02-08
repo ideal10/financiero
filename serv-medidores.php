@@ -1,11 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_bd();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	error_reporting(E_ALL);
@@ -90,11 +90,15 @@
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
+
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventanam').src="";
+				}
 				else
 				{
 					switch(_tip)
@@ -106,11 +110,13 @@
 					}
 				}
 			}
+
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('codban').value;
+				var idban = document.getElementById('codban').value;
 				document.location.href = "serv-medidoreseditar.php?idban="+idban;
 			}
+
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -120,22 +126,40 @@
 								break;
 				}
 			}
+
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el Medidor');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+
+				if (validacion01.trim() != '' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaci&oacute;n para crear el Medidor');
+				}
 			}
+
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value == 'S')
+				{
+					document.getElementById('myonoffswitch').value = 'N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value = 'S';
+				}
 				document.form2.submit();
 			}
 		</script>
+
 		<?php titlepag();?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -152,13 +176,15 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
+
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvmedidores','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvmedidores','id');
 				}
 			?>
+
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="8">.: Ingresar Medidor</td>
@@ -181,7 +207,7 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">Referencia:</td>
 					<td><input type="text" name="vrefe" id="vrefe" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vrefe'];?>" style="width:100%;height:30px;"/></td>
-					<td class="tamano01" style="width:3cm;">diametro:</td>
+					<td class="tamano01" style="width:3cm;">Diametro:</td>
 					<td style="width:15%;"><input type="text" name="vdiam" id="vdiam" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vdiam'];?>" style="width:100%;height:30px;"/></td>
 					<td class="tamano01" style="width:3cm;">Activaci&oacute;n:</td>
 					<td><input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;" readonly/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:25px;"></a></td>
@@ -198,23 +224,42 @@
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					$_POST['codban']=selconsecutivo('srvmedidores','id');
-					$sqlr="INSERT INTO srvmedidores (id,descripcion,fabricante,marca,serial,referencia,diametro,fecha_activacion, estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vfabri']."','".$_POST['vmarca']."', '".$_POST['vserial']."','".$_POST['vrefe']."','".$_POST['vdiam']."','$fechaf','$valest')";
-					if (!mysqli_query($linkbd,$sqlr))
+					if (@ $_POST['onoffswitch'] != 'S')
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$valest = 'N';
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						$valest = 'S';
+					}
+
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+
+					$_POST['codban'] = selconsecutivo('srvmedidores','id');
+
+					$sqlr = " INSERT INTO srvmedidores (id,descripcion,fabricante,marca,serial,referencia,diametro,fecha_activacion, estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vfabri']."','".$_POST['vmarca']."', '".$_POST['vserial']."','".$_POST['vrefe']."','".$_POST['vdiam']."','$fechaf','$valest') ";
+
+					if (!mysqli_query($linkbd,$sqlr))
+					{
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+
+						echo"
+						<script>
+							despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');
+						</script>";
+					}
+					else 
+					{
+						echo "
+						<script>
+							despliegamodalm('visible','1','Se ha almacenado con Exito');
+						</script>";
 					}
 				}
 			?>

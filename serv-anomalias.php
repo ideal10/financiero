@@ -1,10 +1,10 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	error_reporting(E_ALL);
@@ -88,11 +88,16 @@
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
+
 		<script>
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventanam').src = "";
+				}
 				else
 				{
 					switch(_tip)
@@ -104,36 +109,59 @@
 					}
 				}
 			}
+
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('codban').value;
+				var idban = document.getElementById('codban').value;
+
 				document.location.href = "serv-anomaliaseditar.php?idban="+idban;
 			}
+
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
 				{
-					case "1":	document.form2.oculto.value='2';
+					case "1":	document.form2.oculto.value = '2';
 								document.form2.submit();
 								break;
 				}
 			}
+
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear la Anomalia');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+
+				if (validacion01.trim() != '' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaci&oacute;n para crear la Anomalia');
+				}
 			}
+
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value == 'S')
+				{
+					document.getElementById('myonoffswitch').value = 'N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value = 'S';
+				}
+
 				document.form2.submit();
 			}
+
 		</script>
+
 		<?php titlepag();?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -150,13 +178,15 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
+
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvanomalias','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvanomalias','id');
 				}
 			?>
+
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="4">.: Ingresar Anomalia</td>
@@ -182,24 +212,42 @@
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvanomalias','id');
-					$sqlr="INSERT INTO srvanomalias (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
-					if (!mysqli_query($linkbd,$sqlr))
+					if (@ $_POST['onoffswitch'] != 'S')
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$valest = 'N';
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						$valest = 'S';
+					}
+
+					$_POST['codban'] = selconsecutivo('srvanomalias','id');
+
+					$sqlr = " INSERT INTO srvanomalias (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest') ";
+
+					if (!mysqli_query($linkbd,$sqlr))
+					{
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+
+						echo"
+						<script>
+							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');
+						</script>";
+					}
+					else 
+					{
+						echo "
+						<script>
+							despliegamodalm('visible','1','Se ha almacenado con Exito');
+						</script>";
 					}
 				}
 			?>
+			
 		</form>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">

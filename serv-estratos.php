@@ -1,15 +1,16 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
 ?>
+
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
@@ -89,11 +90,16 @@
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
+
 		<script>
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventanam').src = "";
+				}
 				else
 				{
 					switch(_tip)
@@ -105,11 +111,13 @@
 					}
 				}
 			}
+
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('codban').value;
+				var idban = document.getElementById('codban').value;
 				document.location.href = "serv-estratoseditar.php?idban="+idban;
 			}
+
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -119,22 +127,41 @@
 								break;
 				}
 			}
+
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el Estrato');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+
+				if (validacion01.trim() != '' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaciï¿½n para crear el Estrato');
+				}
 			}
+
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value == 'S')
+				{
+					document.getElementById('myonoffswitch').value = 'N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value = 'S';
+				}
 				document.form2.submit();
 			}
+
 		</script>
+
 		<?php titlepag();?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -151,13 +178,15 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
+
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvestratos','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvestratos','id');
 				}
 			?>
+
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="6">.: Ingresar Estrato</td>
@@ -176,18 +205,25 @@
 					<td style="width:15%;">
 						<select name="vuso" id="vuso" style="width:100%">
 							<option value="-1">:: Seleccione Barrio ::</option>
+							
 							<?php
-								$sqlr="SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id;";
+								$sqlr = " SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id; ";
+
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
+
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if($_POST['vuso']==$row[0])
+									if($_POST['vuso'] == $row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+									else 
+									{
+										echo "<option value='$row[0]'>$row[1]</option>no";
+									}
 								}
 							?>
+
 						</select>
 					</td>
 					<td class="tamano01" style="width:3cm;">Estado:</td>
@@ -203,24 +239,41 @@
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvestratos','id');
-					$sqlr="INSERT INTO srvestratos (id,descripcion,tipo,uso,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vtipo']."','".$_POST['vuso']."','$valest')";
-					if (!mysqli_query($linkbd,$sqlr))
+					if (@ $_POST['onoffswitch'] != 'S')
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$valest = 'N';
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						$valest = 'S';
+					}
+					$_POST['codban'] = selconsecutivo('srvestratos','id');
+
+					$sqlr = " INSERT INTO srvestratos (id,descripcion,tipo,uso,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vtipo']."','".$_POST['vuso']."','$valest') ";
+
+					if (!mysqli_query($linkbd,$sqlr))
+					{
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+
+						echo"
+						<script>
+							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');
+							</script>";
+					}
+					else 
+					{
+						echo "
+						<script>
+							despliegamodalm('visible','1','Se ha almacenado con Exito');
+						</script>";
 					}
 				}
 			?>
+			
 		</form>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">

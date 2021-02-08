@@ -1,10 +1,10 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	error_reporting(E_ALL);
@@ -24,7 +24,10 @@
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventanam').src = "";
+				}
 				else
 				{
 					switch(_tip)
@@ -36,21 +39,27 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "serv-tasainteres.php";}
+
+			function funcionmensaje()
+			{
+				document.location.href = "serv-tasainteres.php";
+			}
+
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
 				{
 					case "1":
-						document.form2.oculto.value='2';
+						document.form2.oculto.value = '2';
 						document.form2.submit();
 						break;
 					case "2":
-						document.form2.oculto.value="3";
+						document.form2.oculto.value = "3";
 						document.form2.submit();
 						break;
 				}
 			}
+
 			function guardar()
 			{
 				var valc01=document.getElementById('incopri').value;
@@ -77,34 +86,51 @@
 				var valm10=document.getElementById('incodec').value;
 				var valm11=document.getElementById('incoonc').value;
 				var valm12=document.getElementById('incodoc').value;
-				if (valc01.trim()!='' && valc02.trim()!='' && valc03.trim()!='' && valc04.trim()!='' && valc05.trim()!='' && valc06.trim()!='' && valc07.trim()!='' && valc08.trim()!='' && valc09.trim()!='' && valc10.trim()!='' && valc11.trim()!='' && valc12.trim()!='' && valm01.trim()!='' && valm02.trim()!='' && valm03.trim()!='' && valm04.trim()!='' && valm05.trim()!='' && valm06.trim()!='' && valm07.trim()!='' && valm08.trim()!='' && valm09.trim()!='' && valm10.trim()!='' && valm11.trim()!='' && valm12.trim()!='')
-				{despliegamodalm('visible','4','Esta Seguro de Agregar las Tasas de Interes','1');}
-				else {despliegamodalm('visible','2','No puede dejar campos nulos para Agregar las Tasa de Interes');}
+
+				if (valc01.trim() != '' && valc02.trim() != '' && valc03.trim() != '' && valc04.trim() != '' && valc05.trim() != '' && valc06.trim() != '' && valc07.trim() != '' && valc08.trim()!='' && valc09.trim()!='' && valc10.trim() != '' && valc11.trim() != '' && valc12.trim() != '' && valm01.trim() != '' && valm02.trim() != '' && valm03.trim() != '' && valm04.trim() != '' && valm05.trim() != '' && valm06.trim() != '' && valm07.trim() != '' && valm08.trim() != '' && valm09.trim() != '' && valm10.trim() != '' && valm11.trim() != '' && valm12.trim() != '')
+				{
+					despliegamodalm('visible','4','Esta Seguro de Agregar las Tasas de Interes','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','No puede dejar campos nulos para Agregar las Tasa de Interes');
+				}
 			}
+
 			function cambiovigencia()
 			{
 				despliegamodalm('visible','4','Esta Seguro cambiar de vigencia, los datos que no se guardaron se perderan','2');
 			}
+
 		</script>
+
 		<?php 
 			titlepag();
+
 			function imgresobase($mes,$vigencia,$porcentaje,$tipo)
 			{
-				$linkbd=conectar_v7();
-				$sqlr="SELECT MAX(id) FROM srvtasa_interes WHERE mes = '$mes'AND estado = 'S' AND vigencia = '$vigencia' AND tipo = '$tipo'";
+				$linkbd = conectar_v7();
+				$sqlr = " SELECT MAX(id) FROM srvtasa_interes WHERE mes = '$mes'AND estado = 'S' AND vigencia = '$vigencia' AND tipo = '$tipo' ";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$row =mysqli_fetch_row($resp);
-				if($row[0]!='')
+				$row = mysqli_fetch_row($resp);
+
+				if($row[0] != '')
 				{
-					$sqlup ="UPDATE srvtasa_interes SET estado='N' WHERE id='$row[0]'";
+					$sqlup = " UPDATE srvtasa_interes SET estado='N' WHERE id='$row[0]' ";
+
 					mysqli_query($linkbd,$sqlup);
 				}
-				$codid=selconsecutivo('srvtasa_interes','id');
-				$sqlup="INSERT INTO srvtasa_interes (id,vigencia,mes,porcentaje,tipo,estado) VALUES ('$codid','$vigencia','$mes','$porcentaje','$tipo','S')";
+
+				$codid = selconsecutivo('srvtasa_interes','id');
+
+				$sqlup = " INSERT INTO srvtasa_interes (id,vigencia,mes,porcentaje,tipo,estado) VALUES ('$codid','$vigencia','$mes','$porcentaje','$tipo','S') ";
+
 				mysqli_query($linkbd,$sqlup);
 			}
 		?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -121,9 +147,13 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
+
 			<?php
-				if(@ $_POST['oculto']==""){$_POST['vigenciat']=date('Y');}
-				if(@ $_POST['oculto']=="" || @ $_POST['oculto']=='3')
+				if(@ $_POST['oculto'] == "")
+				{
+					$_POST['vigenciat'] = date('Y');
+				}
+				if(@ $_POST['oculto'] == ""  ||  @ $_POST['oculto'] == '3')
 				{
 					//INTERESES CORRIENTES
 					$_POST['incopri']=$_POST['incoseg']=$_POST['incoter']=$_POST['incocua']=$_POST['incoqui']=$_POST['incosex']="0";
@@ -135,71 +165,156 @@
 					$_POST['inmosep']=$_POST['inmooct']=$_POST['inmonov']=$_POST['inmodec']=$_POST['inmoonc']=$_POST['inmodoc']="0";
 					$_POST['inmopric']=$_POST['inmosegc']=$_POST['inmoterc']=$_POST['inmocuac']=$_POST['inmoquic']=$_POST['inmosexc']="0";
 					$_POST['inmosepc']=$_POST['inmooctc']=$_POST['inmonovc']=$_POST['inmodecc']=$_POST['inmooncc']=$_POST['inmodocc']="0";
-					$sqlr="SELECT id,mes,porcentaje,tipo FROM srvtasa_interes WHERE estado='S' AND vigencia='".$_POST['vigenciat']."' ORDER BY mes ASC, id DESC";
+
+					$sqlr = " SELECT id,mes,porcentaje,tipo FROM srvtasa_interes WHERE estado='S' AND vigencia='".$_POST['vigenciat']."' ORDER BY mes ASC, id DESC ";
+
 					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp))
+					while ($row = mysqli_fetch_row($resp))
 					{
 						switch($row[1])
 						{
 							case 1:
 							{
-								if($row[3]=='C'){$_POST['incopri']=$_POST['incopric']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmopri']=$_POST['inmopric']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incopri']=$_POST['incopric']=$row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmopri'] = $_POST['inmopric'] = $row[2];
+								}
 							}break;
+
 							case 2:
 							{
-								if($row[3]=='C'){$_POST['incoseg']=$_POST['incosegc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmoseg']=$_POST['inmosegc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incoseg']=$_POST['incosegc']=$row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmoseg']=$_POST['inmosegc']=$row[2];
+								}
 							}break;
+
 							case 3:
 							{
-								if($row[3]=='C'){$_POST['incoter']=$_POST['incoterc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmoter']=$_POST['inmoterc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incoter'] = $_POST['incoterc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmoter'] = $_POST['inmoterc'] = $row[2];
+								}
 							}break;
+
 							case 4:
 							{
-								if($row[3]=='C'){$_POST['incocua']=$_POST['incocuac']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmocua']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incocua'] = $_POST['incocuac'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmocua'] = $row[2];
+								}
 							}break;
+
 							case 5:
 							{
-								if($row[3]=='C'){$_POST['incoqui']=$_POST['incoquic']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmoqui']=$_POST['inmoquic']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incoqui'] = $_POST['incoquic'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmoqui'] = $_POST['inmoquic'] = $row[2];
+								}
 							}break;
+
 							case 6:
 							{
-								if($row[3]=='C'){$_POST['incosex']=$_POST['incosexc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmosex']=$_POST['inmosexc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incosex'] = $_POST['incosexc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmosex'] = $_POST['inmosexc'] = $row[2];
+								}
 							}break;
+							
 							case 7:
 							{
-								if($row[3]=='C'){$_POST['incosep']=$_POST['incosepc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmosep']=$_POST['inmosepc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incosep'] = $_POST['incosepc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmosep'] = $_POST['inmosepc'] = $row[2];
+								}
 							}break;
+
 							case 8:
 							{
-								if($row[3]=='C'){$_POST['incooct']=$_POST['incooctc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmooct']=$_POST['inmooctc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incooct'] = $_POST['incooctc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmooct'] = $_POST['inmooctc'] = $row[2];
+								}
 							}break;
+
 							case 9:
 							{
-								if($row[3]=='C'){$_POST['inconov']=$_POST['inconovc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmonov']=$_POST['inmonovc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['inconov'] = $_POST['inconovc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmonov'] = $_POST['inmonovc'] = $row[2];
+								}
 							}break;
+
 							case 10:
 							{
-								if($row[3]=='C'){$_POST['incodec']=$_POST['incodecc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmodec']=$_POST['inmodecc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incodec'] = $_POST['incodecc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmodec'] = $_POST['inmodecc'] = $row[2];
+								}
 							}break;
+
 							case 11:
 							{
-								if($row[3]=='C'){$_POST['incoonc']=$_POST['incooncc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmoonc']=$_POST['inmooncc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incoonc'] = $_POST['incooncc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmoonc'] = $_POST['inmooncc'] = $row[2];
+								}
 							}break;
+
 							case 12:
 							{
-								if($row[3]=='C'){$_POST['incodoc']=$_POST['incodocc']=$row[2];}
-								elseif($row[3]=='M'){$_POST['inmodoc']=$_POST['inmodocc']=$row[2];}
+								if($row[3] == 'C')
+								{
+									$_POST['incodoc'] = $_POST['incodocc'] = $row[2];
+								}
+								elseif($row[3] == 'M')
+								{
+									$_POST['inmodoc'] = $_POST['inmodocc'] = $row[2];
+								}
 							}break;
 						}
 					}
@@ -214,15 +329,24 @@
 					<td class="tamano01" style="width:2cm;">Vigencia:</td>
 					<td>
 						<select name="vigenciat" id="vigenciat" style="width:100%;" onChange="cambiovigencia();">
+
 							<?php
 							$anini=2050;
-							for($y=0;$y<100;$y++)
+
+							for($y = 0; $y < 100; $y++)
 							{
-								$anfin=$anini-$y;
-								if($anfin==$_POST['vigenciat']){echo "<option value='$anfin' SELECTED>$anfin</option>";}
-								else {echo "<option value='$anfin'>$anfin</option>";}
+								$anfin = $anini - $y;
+
+								if($anfin == $_POST['vigenciat'])
+								{
+									echo "<option value='$anfin' SELECTED>$anfin</option>";}
+								else 
+								{
+									echo "<option value='$anfin'>$anfin</option>";
+								}
 							}
 							?>
+							
 						</select>
 					</td>
 				</tr>

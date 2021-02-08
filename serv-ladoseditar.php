@@ -4,17 +4,18 @@
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$idcta=$_GET['idcta'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+	$scroll = $_GET['scrtop'];
+	$totreg = $_GET['totreg'];
+	$idcta = $_GET['idcta'];
+	$altura = $_GET['altura'];
+	$filtro = "'".$_GET['filtro']."'";
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
 ?>
+
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
@@ -94,11 +95,15 @@
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
 			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
+
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventanam').src = "";
+				}
 				else
 				{
 					switch(_tip)
@@ -110,7 +115,9 @@
 					}
 				}
 			}
+
 			function funcionmensaje(){}
+
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -120,57 +127,91 @@
 								break;
 				}
 			}
+
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta información para Modificar el Lado');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+
+				if (validacion01.trim() != '' && validacion02.trim()) 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaciï¿½n para Modificar el Lado');
+				}
 			}
+
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value == 'S')
+				{
+					document.getElementById('myonoffswitch').value = 'N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value = 'S';
+				}
+
 				document.form2.submit();
 			}
+
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
-				var idcta=document.getElementById('codban').value;
+				var idcta = document.getElementById('codban').value;
 				location.href="serv-ladosbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
+
 			function adelante(scrtop, numpag, limreg, filtro)
 			{
-				var maximo=document.getElementById('maximo').value;
-				var actual=document.getElementById('codban').value;
-				actual=parseFloat(actual)+1;
-				if(actual<=parseFloat(maximo))
+				var maximo = document.getElementById('maximo').value;
+				var actual = document.getElementById('codban').value;
+				actual = parseFloat(actual) + 1;
+
+				if(actual <= parseFloat(maximo))
 				{
-					if(actual<10){actual="0"+actual;}
+					if(actual < 10)
+					{
+						actual = "0" + actual;
+					}
 					location.href="serv-ladoseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
+
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
-				var minimo=document.getElementById('minimo').value;
-				var actual=document.getElementById('codban').value;
-				actual=parseFloat(actual)-1;
-				if(actual>=parseFloat(minimo))
+				var minimo = document.getElementById('minimo').value;
+				var actual = document.getElementById('codban').value;
+				actual = parseFloat(actual) - 1;
+
+				if(actual >= parseFloat(minimo))
 				{
-					if(actual<10){actual="0"+actual;}
+					if(actual < 10)
+					{
+						actual = "0" + actual;
+					}
+
 					location.href="serv-ladoseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
+
 		</script>
+
 		<?php titlepag();?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
+
 		<?php
-			$numpag=@ $_GET['numpag'];
-			$limreg=@ $_GET['limreg'];
-			$scrtop=26*$totreg;
+			$numpag = @ $_GET['numpag'];
+			$limreg = @ $_GET['limreg'];
+			$scrtop = 26*$totreg;
 		?>
+
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
@@ -184,24 +225,33 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
+
 			<?php
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
 					
-					$sqlr="SELECT MIN(id), MAX(id) FROM srvlados";
-					$res=mysqli_query($linkbd,$sqlr);
-					$r=mysqli_fetch_row($res);
-					$_POST['minimo']=$r[0];
-					$_POST['maximo']=$r[1];
-					$sqlr="SELECT * FROM srvlados WHERE id='".$_GET['idban']."'";
+					$sqlr = " SELECT MIN(id), MAX(id) FROM srvlados ";
+
+					$res = mysqli_query($linkbd,$sqlr);
+
+					$r = mysqli_fetch_row($res);
+
+					$_POST['minimo'] = $r[0];
+					$_POST['maximo'] = $r[1];
+
+					$sqlr = " SELECT * FROM srvlados WHERE id='".$_GET['idban']."' ";
+
 					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp); 
-					$_POST['codban']=$row[0];
-					$_POST['nomban']=$row[1];
-					$_POST['onoffswitch']=$row[2];
+
+					$row = mysqli_fetch_row($resp); 
+
+					$_POST['codban'] = $row[0];
+					$_POST['nomban'] = $row[1];
+					$_POST['onoffswitch'] = $row[2];
 
 				}
 			?>
+
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="4">.: Editar Lado</td>
@@ -209,7 +259,10 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
+					<td style="width:15%;">
+						<img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;" readonly/>&nbsp;
+						<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
 					<td><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
 				</tr>
@@ -229,20 +282,35 @@
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+
 			<?php
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$sqlr ="UPDATE srvlados SET nombre='".$_POST['nomban']."',estado='$valest' WHERE id='".$_POST['codban']."'";
-					if (!mysqli_query($linkbd,$sqlr))
+					if (@ $_POST['onoffswitch'] != 'S')
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$valest = 'N';
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','3','Se ha Edito con Exito');</script>";
+						$valest = 'S';
+					}
+
+					$sqlr = " UPDATE srvlados SET nombre='".$_POST['nomban']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
+
+					if (!mysqli_query($linkbd,$sqlr))
+					{
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						echo"
+							<script>
+								despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');
+							</script>";
+					}
+					else 
+					{
+						echo "
+							<script>
+								despliegamodalm('visible','3','Se ha Edito con Exito');
+							</script>";
 					}
 				}
 			?>

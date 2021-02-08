@@ -1,10 +1,10 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
@@ -93,7 +93,10 @@
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				if(_valor == "hidden")
+				{
+					document.getElementById('ventanam').src="";
+				}
 				else
 				{
 					switch(_tip)
@@ -107,7 +110,7 @@
 			}
 			function funcionmensaje()
 			{
-				var idban=document.getElementById('codban').value;
+				var idban = document.getElementById('codban').value;
 				document.location.href = "serv-rutaseditar.php?idban="+idban;
 			}
 			function respuestaconsulta(pregunta)
@@ -129,7 +132,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear la Ruta');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para crear la Ruta');}
 			}
 			function cambiocheck()
 			{
@@ -148,7 +151,7 @@
 			}
 			function eliminar(variable)
 			{
-				document.getElementById('elimina').value=variable;
+				document.getElementById('elimina').value = variable;
 				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
 			}
 		</script>
@@ -171,10 +174,10 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php 
-				if(@ $_POST['oculto']=="")
+				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch']="S";
-					$_POST['codban']=selconsecutivo('srvrutas','id');
+					$_POST['onoffswitch'] = "S";
+					$_POST['codban'] = selconsecutivo('srvrutas','id');
 				}
 			?>
 			<table class="inicio ancho">
@@ -184,9 +187,13 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
+					<td style="width:15%;">
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/>
+					</td>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td colspan="2"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
+					<td colspan="2">
+						<input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+					</td>
 				</tr>
 				<tr>
 					<td class="tamano01">Estado:</td>
@@ -204,16 +211,19 @@
 						<select name="idbarrio" id="idbarrio" style="width:100%">
 							<option value="-1">:: Seleccione Barrio ::</option>
 							<?php
-								$sqlr="SELECT T1.id,T1.nombre FROM srvbarrios AS T1 LEFT JOIN srvrutas_barrios AS T2 ON T1.id=T2.id_barrio AND T2.estado ='S' WHERE T2.id_barrio IS null AND T1.estado = 'S' ORDER BY T1.nombre;";
+								$sqlr = "SELECT T1.id,T1.nombre FROM srvbarrios AS T1 LEFT JOIN srvrutas_barrios AS T2 ON T1.id=T2.id_barrio AND T2.estado ='S' WHERE T2.id_barrio IS null AND T1.estado = 'S' ORDER BY T1.nombre;";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if($_POST['idbarrio']==$row[0])
+									if($_POST['idbarrio'] == $row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-										$_POST['nombarrio']=$row[1];
+										echo "<option value = '$row[0]' SELECTED>$row[1]</option>";
+										$_POST['nombarrio'] = $row[1];
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+									else 
+									{
+										echo "<option value='$row[0]'>$row[1]</option>no";
+									}
 								}
 							?>
 						</select>
@@ -232,19 +242,19 @@
 						<td style="width:8%">Eliminar</td>
 					</tr>
 					<?php
-						if (@ $_POST['oculto']=='3')
+						if (@ $_POST['oculto'] == '3')
 						{
-							$posi=$_POST['elimina'];
+							$posi = $_POST['elimina'];
 							unset($_POST['idbar'][$posi]);
 							unset($_POST['nbarrio'][$posi]);
-							$_POST['idbar']= array_values($_POST['idbar']);
-							$_POST['nbarrio']= array_values($_POST['nbarrio']);
-							$_POST['elimina']='';
+							$_POST['idbar'] = array_values($_POST['idbar']);
+							$_POST['nbarrio'] = array_values($_POST['nbarrio']);
+							$_POST['elimina'] = '';
 						}
-						if (@ $_POST['oculto']=='4')//agregar un barrio
+						if (@ $_POST['oculto'] == '4')//agregar un barrio
 						{
-							$_POST['idbar'][]=$_POST['idbarrio'];
-							$_POST['nbarrio'][]=$_POST['nombarrio'];
+							$_POST['idbar'][] = $_POST['idbarrio'];
+							$_POST['nbarrio'][] = $_POST['nombarrio'];
 							echo"
 							<script>
 								document.getElementById('idbarrio').value='-1';
@@ -256,7 +266,7 @@
 					<?php
 						$co="saludo1a";
 						$co2="saludo2";
-						for ($x=0;$x < count($_POST['idbar']);$x++)
+						for ($x = 0 ; $x < count($_POST['idbar']) ; $x++)
 						{
 							echo"
 							<input type='hidden' name='idbar[]' value='".$_POST['idbar'][$x]."'/>
@@ -267,37 +277,50 @@
 								<td>&nbsp;".$_POST['nbarrio'][$x]."</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-							$aux=$co;
-							$co=$co2;
-							$co2=$aux;
+
+							$aux = $co;
+							$co  = $co2;
+							$co2 = $aux;
 						}
 					?>
-					<script>document.form2.idbar.</script>
+					<script>
+						document.form2.idbar.
+					</script>
 				</table>
 			</div>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@ $_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvrutas','id');
-					$sqlr="INSERT INTO srvrutas (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '$valest')";
-					if (!mysqli_query($linkbd,$sqlr))
+					if (@ $_POST['onoffswitch'] != 'S')
 					{
-						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						$valest = 'N';
 					}
 					else 
 					{
-						for ($x=0;$x < count($_POST['idbar']);$x++)
+						$valest='S';
+					}
+					$_POST['codban'] = selconsecutivo('srvrutas','id');
+					$sqlr = "INSERT INTO srvrutas (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '$valest')";
+
+					if (!mysqli_query($linkbd,$sqlr))
+					{
+						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
+					}
+					else 
+					{
+						for ($x = 0 ; $x < count($_POST['idbar']) ; $x++)
 						{
-							$idunion=selconsecutivo('srvrutas_barrios','id');
-							$sqlt="INSERT INTO srvrutas_barrios (id,id_ruta,id_barrio,estado) VALUES ('$idunion', '".$_POST['codban']."','".$_POST['idbar'][$x]."','S')";
+							$idunion = selconsecutivo('srvrutas_barrios','id');
+							$sqlt = "INSERT INTO srvrutas_barrios (id,id_ruta,id_barrio,estado) VALUES ('$idunion', '".$_POST['codban']."','".$_POST['idbar'][$x]."','S')";
+
 							mysqli_query($linkbd,$sqlt);
 							
 						}
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						echo "	<script>
+									despliegamodalm('visible','1','Se ha almacenado con Exito');
+							 	</script>";
 					}
 				}
 			?>

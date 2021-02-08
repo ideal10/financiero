@@ -204,7 +204,7 @@
 					}
 					else 
 					{
-						$valest='S';
+						$valest = 'S';
 					}
 					$_POST['codban'] = selconsecutivo('srvlados','id');
 					$sqlr = " INSERT INTO srvlados (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
