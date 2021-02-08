@@ -990,24 +990,28 @@
 									{
 										if($aviinteres>0)
 										{
-											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
+											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial<='".$_POST['fecha']."')";
 											$res2=mysql_query($sqlr2,$linkbd);
 											while($row2=mysql_fetch_row($res2))
 											{
 												if($row2[3]=='N')
 												{
-													if($row2[6]=='S')
-													{				 
-														$valordeb=$aviinteres;
-														$valorcred=0;
-													}
-													else
-													{
-														$valorcred=$aviinteres;
-														$valordeb=0;
-													}
-													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 $_POST[idcomp]', '$row2[4]','$_POST[tercero]', '$row2[5]','Intereses Avisos y Tableros $_POST[ageliquida]','','$valordeb', '$valorcred','1','$_POST[vigencia]')";
-													mysql_query($sqlr,$linkbd);	
+													$valordeb=$aviinteres;
+													$valorcred=0;
+													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
+													mysql_query($sqlr,$linkbd);
+												}
+											}
+											$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND debito='N' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P17' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
+											$res2=mysql_query($sqlr2,$linkbd);
+											while($row2=mysql_fetch_row($res2))
+											{
+												if($row2[3]=='N')
+												{
+													$valorcred=$aviinteres;
+													$valordeb=0;
+													$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('3 ".$_POST['idcomp']."', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1','".$_POST['vigencia']."')";
+													mysql_query($sqlr,$linkbd);
 												}
 											}
 										}
