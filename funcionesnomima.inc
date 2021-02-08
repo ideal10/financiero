@@ -217,65 +217,79 @@
 	function verificarsaldocuentas($cuenta,$vigencia,$valor,$proyecto)
 	{
 		$linkbd=conectar_v7();
-		$totalfuentes=0;
-		$sqlr = "SELECT fuente,SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' GROUP BY fuente";
-		$res = mysqli_query($linkbd, $sqlr);
-		while($row = mysqli_fetch_row($res))
+		if($proyecto!='')
 		{
-			$fuente[] = $row[0];
-			$valorfuente[]= $row[1];
-			$totalfuentes += $row[1];
-		}
-		if($totalfuentes >= $valor)
-		{
-			$fechaf = $vigencia."-01-01";
-			$fechaf2 = $vigencia."-12-31";
-			$conta=count($fuente);
-			$x=$total=$bandera=0;
-			$solofuentes='';
-			$valortr=$valor;
-			do
+			$sqlr = "SELECT id_fuente,valorcsf,valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto = '$proyecto'";
+			$res = mysqli_query($linkbd, $sqlr);
+			while($row = mysqli_fetch_row($res))
 			{
-				$valCDP=0.0;
-				$valCDPRevers=0.0;
-				$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE D.cuenta = '$cuenta' AND D.vigencia = '$vigencia' AND D.vigencia = C.vigencia AND D.tipo_mov = '201' AND D.consvigencia = C.consvigencia AND C.tipo_mov = '201' AND C.vigencia = '$vigencia' AND D.fuente = '$fuente[$x]' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
-				$res=mysqli_query($linkbd,$querySalidaPresuDefi);
-				if(mysqli_num_rows($res)!=0)
-				{
-					while($row=mysqli_fetch_array($res)){$valCDP = $row[0];}
-				}
-				$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE D.cuenta = '$cuenta' AND D.vigencia = '$vigencia' OR D.vigencia = '$vigencia' AND D.tipo_mov like'4%' AND D.consvigencia = C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia =' $vigencia' AND D.fuente = '$fuente[$x]' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
-				$res=mysqli_query($linkbd,$querySalidaPresuDefi);
-				if(mysqli_num_rows($res)!=0)
-				{
-					while($row=mysqli_fetch_array($res)){$valCDPRevers=$row[0];}
-				}
-				$totaldisponible = $valorfuente[$x] - $valCDP + $valCDPRevers;
-				$total = $totaldisponible - $valortr;
-				if($solofuentes==''){$solofuentes=$fuente[$x];}
-				else {$solofuentes=$solofuentes."-".$fuente[$x];}
-				if($total>=0)
-				{
-					$bandera=1;
-					$retorno[]= $fuente[$x].'<->'.$valortr;
-				}
-				else
-				{
-					$retorno[]= $fuente[$x].'<->'.$totaldisponible;
-					$valortr=abs($total);
-				}
-				$x++;
-			}while (($x < $conta) && ($bandera==0));
-			if($bandera==0)
-			{
-				unset($retorno);
-				$retorno[]= $solofuentes;
+				if($row[0]>0){$valorcuentaproy=$row[1];}
+				else{$valorcuentaproy=$row[2];}
 			}
+			$retorno[]= $row[0].'<->'.$valorcuentaproy;
 		}
 		else
 		{
-			$retorno[] = 'NO';
-			
+			$totalfuentes=0;
+			$sqlr = "SELECT fuente,SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' GROUP BY fuente";
+			$res = mysqli_query($linkbd, $sqlr);
+			while($row = mysqli_fetch_row($res))
+			{
+				$fuente[] = $row[0];
+				$valorfuente[]= $row[1];
+				$totalfuentes += $row[1];
+			}
+			if($totalfuentes >= $valor)
+			{
+				$fechaf = $vigencia."-01-01";
+				$fechaf2 = $vigencia."-12-31";
+				$conta=count($fuente);
+				$x=$total=$bandera=0;
+				$solofuentes='';
+				$valortr=$valor;
+				do
+				{
+					$valCDP=0.0;
+					$valCDPRevers=0.0;
+					$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE D.cuenta = '$cuenta' AND D.vigencia = '$vigencia' AND D.vigencia = C.vigencia AND D.tipo_mov = '201' AND D.consvigencia = C.consvigencia AND C.tipo_mov = '201' AND C.vigencia = '$vigencia' AND D.fuente = '$fuente[$x]' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+					$res=mysqli_query($linkbd,$querySalidaPresuDefi);
+					if(mysqli_num_rows($res)!=0)
+					{
+						while($row=mysqli_fetch_array($res)){$valCDP = $row[0];}
+					}
+					$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE D.cuenta = '$cuenta' AND D.vigencia = '$vigencia' OR D.vigencia = '$vigencia' AND D.tipo_mov like'4%' AND D.consvigencia = C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia =' $vigencia' AND D.fuente = '$fuente[$x]' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
+					$res=mysqli_query($linkbd,$querySalidaPresuDefi);
+					if(mysqli_num_rows($res)!=0)
+					{
+						while($row=mysqli_fetch_array($res)){$valCDPRevers=$row[0];}
+					}
+					$totaldisponible = $valorfuente[$x] - $valCDP + $valCDPRevers;
+					$total = $totaldisponible - $valortr;
+					if($solofuentes==''){$solofuentes=$fuente[$x];}
+					else {$solofuentes=$solofuentes."-".$fuente[$x];}
+					if($total>=0)
+					{
+						$bandera=1;
+						$retorno[]= $fuente[$x].'<->'.$valortr;
+					}
+					else
+					{
+						$retorno[]= $fuente[$x].'<->'.$totaldisponible;
+						$valortr=abs($total);
+					}
+					$x++;
+				}while (($x < $conta) && ($bandera==0));
+				if($bandera==0)
+				{
+					unset($retorno);
+					$retorno[]= $solofuentes;
+				}
+			}
+			else
+			{
+				$retorno[] = 'NO';
+
+			}
 		}
 		return $retorno;
 	}
