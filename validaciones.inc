@@ -390,11 +390,14 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 
 	$result = 0;
 	$condProdcuto = '';
+	$condServicio = '';
+	$condProctoInv = '';
 	$critCdp = '';
 	if($producto != '')
 	{
 		$condProdcuto = "AND subclase = '$producto' ";
 		$critCdp = " AND D.productoservicio = '$servicio' ";
+		$condProctoInv = "AND subproducto = '$producto' ";
 	}
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condProdcuto";
 	$res = mysqli_query($linkbd, $sqlr);
@@ -407,6 +410,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 	{
 		$condServicio = "AND subclase = '$servicio' ";
 		$critCdp = " AND D.productoservicio = '$servicio' ";
+		//$condProctoInv = "AND subclase = '$producto' ";
 	}
 
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condServicio";
@@ -423,7 +427,8 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 		$result += $row[0];
 	}
 
-	$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente'";
+
+	$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente' $condProctoInv $condServicio ";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
