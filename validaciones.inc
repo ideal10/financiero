@@ -438,7 +438,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 	$fechaf = $vigencia."-01-01";
 	$fechaf2 = $vigencia."-12-31";
 
-	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia  AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia   AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' $critCdp GROUP BY D.cuenta";
+	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia  AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia  AND fuente = '$fuente' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' $critCdp GROUP BY D.cuenta";
 	$valCDP=0.0;
 
 	$res=mysqli_query($linkbd,$querySalidaPresuDefi);
