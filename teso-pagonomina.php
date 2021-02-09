@@ -1452,7 +1452,7 @@
 									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 									if($row2[5]=='P')
 									{
-										$dsb=" disabled";					
+										$dsb=" disabled";
 										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 									}	
 									$ch=esta_en_array($_POST[conciliados], $i);
@@ -1657,8 +1657,8 @@
 									if($_POST[cb]!="")
 									{
 										$sqlc="select cheque from tesocheques where cuentabancaria='$_POST[cb]' and estado='S' order by cheque asc";
-										$resc = mysql_query($sqlc,$linkbd);
-										$rowc =mysql_fetch_row($resc);
+										$resc = mysqli_query($linkbd,$sqlc);
+										$rowc =mysqli_fetch_row($resc);
 										if($rowc[0]!=''){echo "<script>document.form2.ncheque.value='$rowc[0]';</script>";}
 									}
 								}//cierre del if de cheques
@@ -1743,8 +1743,8 @@
 									if($_POST[tdet][$jp]!='PR' && $_POST[tdet][$jp]!='SE' && $_POST[tdet][$jp]!='SR' && $_POST[tdet][$jp]!='PE' && $_POST[tdet][$jp]!='F' && $_POST[tdet][$jp]!='DS' && $_POST[tdet][$jp]!='DR')
 									{
 										$sqlr="SELECT * FROM humnomina WHERE id_nom=$_POST[orden]";
-										$resp = mysql_query($sqlr,$linkbd);
-										$row =mysql_fetch_row($resp);
+										$resp = mysqli_query($linkbd,$sqlr);
+										$row =mysqli_fetch_row($resp);
 										$concepegre="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";
 										echo"
 		 									<script>	
@@ -1754,8 +1754,8 @@
 											</script>";
 										//$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp), SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='$_POST[orden]' AND cedulanit='".$_POST[dcuentas][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
 										$sqlrtt="SELECT SUM(netopagar),cc,tipopago,cedulanit,estado,SUM(totaldev),salbas,SUM(arp),SUM(salud),SUM(pension), SUM(fondosolid),SUM(otrasdeduc) FROM humnomina_det WHERE id_nom='".$_POST['orden']."' AND idfuncionario = '".$_POST['idfuncionario'][$jp]."' GROUP BY tipopago,idfuncionario ORDER BY cedulanit,tipopago";
-										$restt= mysql_query($sqlrtt,$linkbd);
-										while($rowtt=mysql_fetch_row($restt))
+										$restt= mysqli_query($linkbd,$sqlrtt);
+										while($rowtt=mysqli_fetch_row($restt))
 										{
 											if($rowtt[0]>0)
 											{
@@ -1814,7 +1814,7 @@
 										$iter=$aux;
 									}
 		 						}		 
-								$_POST[valoregreso]=$totalpagos;	
+								$_POST[valoregreso]=$totalpagos;
 								echo"
         							<script>			
        									document.form2.valorpagar.value='$totalpagos';    
