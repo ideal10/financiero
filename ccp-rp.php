@@ -829,7 +829,7 @@
 			 						{
 			 							//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 			 							//mysql_query($sqlr,$linkbd); 
-										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'201')";
+										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov,proyecto) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201','".$_POST['dproyecto'][$x]."')";
 										mysql_query($sqlr,$linkbd); 
 										 
 			 							$sqlr="update ccpetcdp_detalle set saldo=saldo-".$_POST[dgastos][$x]." where  cuenta='".$_POST[dcuentas][$x]."' and consvigencia=$_POST[numerocdp] and  vigencia=".$vigusu." and tipo_mov='201' ";
@@ -838,8 +838,6 @@
 			 						}
 			 						if($_POST[nomina]=='1')
 			  						{
-			 							$sqlr="Insert into humnom_rp (consvigencia,vigencia,estado) values ('$_POST[numero]','$vigusu','S')";
-			 							mysql_query($sqlr,$linkbd); 
 										$sqlrco ="UPDATE hum_nom_cdp_rp SET rp='$_POST[numero]' WHERE cdp='$_POST[numerocdp]' AND vigencia='$_POST[vigencia]'";
 										mysql_query($sqlrco,$linkbd);
 			  						}
