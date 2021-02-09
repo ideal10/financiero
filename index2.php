@@ -3,13 +3,21 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
+	require_once 'PHPExcel/Classes/PHPExcel.php';
+	$archivo = "informacion/listacamposnuevos.xlsx";
+	$inputFileType = PHPExcel_IOFactory::identify($archivo);
+	$objReader = PHPExcel_IOFactory::createReader($inputFileType);
+	$objPHPExcel = $objReader->load($archivo);
+	$sheet = $objPHPExcel->getSheet(0); 
+	$highestRow = $sheet->getHighestRow(); 
+	$highestColumn = $sheet->getHighestColumn();
 	session_start();
 	session_destroy();
 	date_default_timezone_set("America/Bogota");
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -97,10 +105,57 @@
 					$archivo = '.env';
 					$contenido = file_get_contents($archivo);
 					$contenido = explode("\n",$contenido);
-					$_POST['basesfun']=str_replace('DB_NAME=','',$contenido[1]); 
+					$_POST['basesfun']=str_replace('DB_NAME=','',$contenido[1]);
+					//actualizar tablas
+					$num=0;
+					for ($row = 2; $row <= $highestRow; $row++)
+					{
+						$num++;
+						$tipo = $sheet->getCell("A".$row)->getValue();
+						$nomtabla = $sheet->getCell("B".$row)->getValue();
+						$nomcampo = $sheet->getCell("C".$row)->getValue();
+						$instruccion = $sheet->getCell("D".$row)->getValue();
+						switch ($tipo)
+						{
+							case "1"://******Crear campos en la tabla si no existen
+							{
+								if($nomtabla != '' && $nomcampo != '')
+								{
+									$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){}
+									else
+									{
+										if($instruccion != '')
+										{
+											$sqlrat=$instruccion;
+											mysqli_query($linkbd,$sqlrat);
+										}
+									}
+								}
+							}break;
+							case "2"://******Crear la tabla si no existen
+							{
+								if($nomtabla != '')
+								{
+									$sqlrcb="SHOW TABLES LIKE '$nomtabla'";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){}
+									else
+									{
+										if($instruccion != '')
+										{
+											$sqlrat=$instruccion;
+											mysqli_query($linkbd,$sqlrat);
+										}
+									}
+								}
+							}
+						}
+					}
 				}
 			?>
-			<div  style="margin: 15px auto; padding-bottom: 30px; padding-top:30px; padding-left: 250px; padding-right: 250px;   width:35%;   ">
+			<div  style="margin: 15px auto; padding-bottom: 30px; padding-top:30px; padding-left: 250px; padding-right: 250px;   width:35%;">
 				<div><img src="imagenes/FONDO-2.png" align="absmiddle" style="width:100%; margin-bottom:10px; margin-top: 50px;"></div>
 				<table class="inicio"  style=" padding: 0; position: relative; width: 100%;height: 15.5em; list-style: none; border: 3px solid #eee; border-radius: 5px; box-shadow: 0 0 10px #000; overflow: hidden;">
 					<tr>
