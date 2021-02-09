@@ -342,21 +342,21 @@
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 					//************CREACION DEL COMPROBANTE CONTABLE ************************
 					$sqlr="SELECT count(*) FROM tesoegresosnomina WHERE id_egreso=".$_POST['egreso']." AND estado ='S'";
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
+					$res=mysqli_query($linkbd,$sqlr);
+					$row=mysqli_fetch_row($res);
 					$nreg=$row[0];
 					if ($nreg==0)
 					{
 						$debitos=array_sum($_POST[devalores]);
 						if($_POST[tipop]=='cheque')
 						{
-							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago,id_comp) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ncheque]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','0')";  
+							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ncheque]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";  
 						}
 						else
 						{
-							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago,id_comp) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ntransfe]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','0')";
+							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ntransfe]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";
 						}
-						if (!mysql_query($sqlr,$linkbd))
+						if (!mysqli_query($linkbd,$sqlr))
 						{
 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
 							echo "Ocurrió el siguiente problema:<br>";
@@ -365,21 +365,21 @@
 						}
 						else
 						{
-							$ideg=mysql_insert_id();
+							$ideg=mysqli_insert_id();
 							$_POST[egreso]=$ideg;	
 							$sqlr="SELECT fecha FROM humnomina WHERE id_nom='$_POST[orden]'";
-							$resp=mysql_query($sqlr,$linkbd);
-							$row=mysql_fetch_row($resp);
-							$fechacuantas=$row[0];		
-							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";		 
-							$sqlr="update tesoegresosnominachequeras set consecutivo=consecutivo+1 where cuentabancaria='$_POST[cb]'  and estado='S'";		  
-							mysql_query($sqlr,$linkbd); 
+							$resp=mysqli_query($linkbd,$sqlr);
+							$row=mysqli_fetch_row($resp);
+							$fechacuantas=$row[0];
+							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
+							$sqlr="update tesoegresosnominachequeras set consecutivo=consecutivo+1 where cuentabancaria='$_POST[cb]'  and estado='S'";
+							mysqli_query($linkbd,$sqlr);
 							$sqlr="insert into tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('$_POST[ncheque]',$ideg, 'S','')";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd,$sqlr);
 							for($y=0;$y<count($_POST[decuentas]);$y++)
 							{
 								$sqlr="insert into tesoegresosnomina_det (id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,valor,estado, ndes,valordevengado) values ('$ideg','$_POST[orden]','".$_POST[tedet][$y]."','".$_POST[decuentas][$y]."','".$_POST[dencuentas][$y]."','".$_POST[derecursos][$y]."','".$_POST[deccs][$y]."','".$_POST[devalores][$y]."','S','".$_POST[idedescuento][$y]."','".$_POST[salariodevengado][$y]."')";
-								mysql_query($sqlr,$linkbd);
+								mysqli_query($linkbd,$sqlr);
 							}
 							//***********crear el contabilidad
 							
@@ -404,14 +404,14 @@
 											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
 											{
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleador','',".$_POST[devalores][$y].",0,'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 												//**BANCO
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleador Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='SR'";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'SE':	//**** Tipo SE: Pago Salud Empleado ****
 									{ 
@@ -424,13 +424,13 @@
 											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
 											{
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleado','',".$_POST[devalores][$y].",0,'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);//**BANCO
+												mysqli_query($linkbd,$sqlr);//**BANCO
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago Salud Empleado Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='SE'";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'PR':	//**** Tipo PR: Pago Pension Empresa ****
 									{
@@ -443,14 +443,14 @@
 											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
 											{
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleador','',".$_POST[devalores][$y].",0,'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 												//**BANCO
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleador Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='PR'";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'PE':	//**** Tipo PE: Pago Pension Empleado ****
 									{ 
@@ -463,13 +463,13 @@
 											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
 											{
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleado','', ".$_POST[devalores][$y].",0,'1' ,'$vigusu')";
-												mysql_query($sqlr,$linkbd);//**BANCO
+												mysqli_query($linkbd,$sqlr);//**BANCO
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Pension Empleado Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='PE'";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'F':	//**** Tipo F: Pago Parafiscales ****
 									{
@@ -483,31 +483,31 @@
 											{
 												$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('17 $ideg','$ctacont','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales $ncppto', '',".$_POST[devalores][$y].",0,'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 											if('S'==$cuentas[$zt][2])
 											{
 												$valorp=$_POST[devalores][$y];
 												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago parafiscales Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="UPDATE humnomina_parafiscales SET estado='P' WHERE id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND id_parafiscal='".$_POST[idedescuento][$y]."'";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'DS':	//***+ Tipo DS: Pago Descuentos Empleado ****
 									{
 										$valorp=$_POST[devalores][$y];
 										$sqlr="SELECT id_retencion FROM humretenempleados WHERE id='".$_POST[idedescuento][$y]."'";
-										$respr=mysql_query($sqlr,$linkbd);
-										$rret=mysql_fetch_row($respr);
+										$respr=mysqli_query($linkbd,$sqlr);
+										$rret=mysqli_fetch_row($respr);
 										$sq="SELECT fechainicial FROM humvariablesretenciones_det WHERE codigo='$rret[0]' AND fechainicial<'$fechaf' AND cuenta!='' order by fechainicial asc";
-										$re=mysql_query($sq,$linkbd);
-										while($ro=mysql_fetch_assoc($re))
+										$re=mysqli_query($linkbd,$sq);
+										while($ro=mysqli_fetch_assoc($re))
 										{$_POST[fechacausa]=$ro["fechainicial"];}
 										$sqlr="select distinct * from humvariablesretenciones,humvariablesretenciones_det where humvariablesretenciones.codigo ='$rret[0]' and humvariablesretenciones.codigo=humvariablesretenciones_det.codigo  AND humvariablesretenciones_det.fechainicial='$_POST[fechacausa]'";
-										$respr=mysql_query($sqlr,$linkbd);
-										while ($rowr=mysql_fetch_row($respr)) 
+										$respr=mysqli_query($linkbd,$sqlr);
+										while ($rowr=mysqli_fetch_row($respr)) 
 										{
 											$ctacont=$rowr[8];
 											if('S'==$rowr[10])
@@ -516,31 +516,31 @@
 												$credito=0;
 												$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$rowr[8]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $ncppto','',".$_POST[devalores][$y].", 0,'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 											if('S'==$rowr[9])
 											{
 												$valorp=$_POST[devalores][$y];
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="update humnominaretenemp SET estado = 'P' WHERE `id`='".$_POST[idedescuento][$y]."' and id_nom='$_POST[orden]'";
-										$respr=mysql_query($sqlr,$linkbd);
+										$respr=mysqli_query($linkbd,$sqlr);
 									}break;
 									case 'RE':	//***+ Tipo DR: Pago Retenciones Empleado ****
 									{
 										$valorp=$_POST[devalores][$y];
 										$sqlr="SELECT tiporetencion FROM hum_retencionesfun WHERE id='".$_POST[idedescuento][$y]."'";
-										$respr=mysql_query($sqlr,$linkbd);
-										$rret=mysql_fetch_row($respr);
+										$respr=mysqli_query($linkbd,$sqlr);
+										$rret=mysqli_fetch_row($respr);
 										$sq="SELECT fechainicial FROM humvariablesretenciones_det WHERE codigo='$rret[0]' AND fechainicial<'$fechaf' AND cuenta!='' order by fechainicial asc";
-										$re=mysql_query($sq,$linkbd);
-										while($ro=mysql_fetch_assoc($re))
+										$re=mysqli_query($linkbd,$sq);
+										while($ro=mysqli_fetch_assoc($re))
 										{$_POST[fechacausa]=$ro["fechainicial"];}
 										$sqlr="select distinct * from humvariablesretenciones,humvariablesretenciones_det where humvariablesretenciones.codigo ='$rret[0]' and humvariablesretenciones.codigo=humvariablesretenciones_det.codigo  AND humvariablesretenciones_det.fechainicial='$_POST[fechacausa]'";
-										$respr=mysql_query($sqlr,$linkbd);
-										while ($rowr=mysql_fetch_row($respr)) 
+										$respr=mysqli_query($linkbd,$sqlr);
+										while ($rowr=mysqli_fetch_row($respr)) 
 										{
 											$ctacont=$rowr[8];
 											if('S'==$rowr[10])
@@ -549,17 +549,17 @@
 												$credito=0;
 												$ncppto=buscacuentapres($_POST[derecursos][$y],2);
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$rowr[8]','$_POST[tercero]','".$_POST[deccs][$y]."','Pago $ncppto','',".$_POST[devalores][$y].", 0,'1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 											if('S'==$rowr[9])
 											{
 												$valorp=$_POST[devalores][$y];
 												$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Banco $ncppto','$_POST[cheque]  $_POST[ntransfe]',0,'$valorp','1','$vigusu')";
-												mysql_query($sqlr,$linkbd);
+												mysqli_query($linkbd,$sqlr);
 											}
 										}
 										$sqlr="update humnominaretenemp SET estado = 'P' WHERE `id`='".$_POST[idedescuento][$y]."' and id_nom='$_POST[orden]'";
-										$respr=mysql_query($sqlr,$linkbd);
+										$respr=mysqli_query($linkbd,$sqlr);
 									}break;
 									default:	//**** Tipo N: Pago Salarios ****
 									{
@@ -637,7 +637,7 @@
 											}
 										}*/
 										$sqlr="UPDATE humnomina_det SET estado='P' WHERE cedulanit='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]'";
-										mysql_query($sqlr,$linkbd);
+										mysqli_query($linkbd,$sqlr);
 									}
 								}
 							}
