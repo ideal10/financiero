@@ -452,7 +452,7 @@
 									//$sqlr="Select * from pptocdp  where estado='S' and vigencia=$vigusu order by consvigencia";
 									if($_POST[nomina]=='1')
 									{
-										$sqlr="SELECT TB1.* FROM ccpetcdp TB1, hum_nom_cdp_rp TB2  WHERE TB1.consvigencia=TB2.cdp AND TB2.rp='0' AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' AND TB1.tipo_mov='201' AND TB1.consvigencia = TB2.consvigencia ORDER BY TB1.consvigencia";
+										$sqlr="SELECT TB1.* FROM ccpetcdp TB1, hum_nom_cdp_rp TB2  WHERE TB1.consvigencia=TB2.cdp AND TB2.rp='0' AND TB1.estado='S' AND TB1.vigencia='$vigusu' AND TB2.vigencia='$vigusu' AND TB1.tipo_mov='201'  ORDER BY TB1.consvigencia";
 									}
 									else
 									{
