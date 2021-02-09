@@ -587,42 +587,66 @@
 						<?php
 							if ($_POST[oculto]==1)
 							{
-								$_POST[dcuentas]=array();
-								$_POST[dncuentas]=array();
-								$_POST[dgastos]=array();
-								$_POST[dfuentes]=array();	
-								$_POST[dcfuentes]=array();	
+								$_POST['dcuentas']=array();
+								$_POST['dncuentas']=array();
+								$_POST['dgastos']=array();
+								$_POST['dfuentes']=array();
+								$_POST['dcfuentes']=array();
+								$_POST['dproyectos']=array();
 								$saldoscdpdet=array();
 								$valorcdpor=array();
-								$sqlr="Select * from ccpetcdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								if ($_POST['nomina']!='1')
 								{
-									 $_POST[dcuentas][]=$row[3];
-									$nresul=buscacuentaccpetgastos($row[3]);			
-									$_POST[dncuentas][]=$nresul;
-									$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
-									$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
-									//$_POST[dgastos][] = $row[6];
-									//$_POST[dcdpgastos][] = $row[6];
-									$nfuente=buscafuenteccpet($row[5]);
+									$sqlr="Select * from ccpetcdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
+									$resp = mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($resp)) 
+									{
 
-									$_POST[dcfuentes][] = $nfuente;
-									$_POST[dfuentes][] = $row[5];
+										 $_POST[dcuentas][]=$row[3];
+										$nresul=buscacuentaccpetgastos($row[3]);
+										$_POST[dncuentas][]=$nresul;
+										$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
+										$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
+										//$_POST[dgastos][] = $row[6];
+										//$_POST[dcdpgastos][] = $row[6];
+										$nfuente=buscafuenteccpet($row[5]);
 
-									$nproductoservicio = buscaservicioccpetgastos($row[4]);
-				
-									if($nproductoservicio == ''){
-										$nproductoservicio = buscaproductoccpetgastos($row[4]);
-										
+										$_POST[dcfuentes][] = $nfuente;
+										$_POST[dfuentes][] = $row[5];
+
+										$nproductoservicio = buscaservicioccpetgastos($row[4]);
+
+										if($nproductoservicio == ''){
+											$nproductoservicio = buscaproductoccpetgastos($row[4]);
+
+										}
+
+										$_POST[dServProduct][]=$row[4];
+										$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
 									}
-
-									$_POST[dServProduct][]=$row[4];
-	  	 							$_POST[dnServProduct][]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$nproductoservicio);
+								}
+								else
+								{
+									$sqlr="Select * from ccpetcdp_detalle  where vigencia='".$_POST['vigenciaCDP']."' and consvigencia='".$_POST['numerocdp']."' AND tipo_mov='201' order by consvigencia";
+									$resp = mysql_query($sqlr,$linkbd);
+									while ($row =mysql_fetch_row($resp)) 
+									{
+										$_POST['dcuentas'][]=$row[3];
+										$nresul=buscacuentaccpetgastos($row[3]);
+										$_POST['dncuentas'][]=$nresul;
+										$nfuente = buscafuenteccpet($row[5]);
+										$_POST['dcfuentes'][] = $nfuente;
+										$_POST['dfuentes'][] = $row[5];
+										$_POST['dgastos'][] = $row[6];
+										$_POST['dproyecto'][] = $row[11];
+										$_POST['dcdpgastos'][] = 0;
+										$_POST['dServProduct'][] ='';
+										$_POST['dnServProduct'][] ='';
+									}
 								}
 							}
 							$co="zebra1";
-							$co2="zebra2";		
+							$co2="zebra2";
 							$_POST[cuentagas]=0;
 							$_POST[cuentagas2]=0;
 							$_POST[letras]='';

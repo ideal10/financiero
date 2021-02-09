@@ -267,6 +267,7 @@
 					$_POST[dgastos]=array();
 					$_POST[dcfuentes]=array();
 					$_POST[dfuentes]=array();
+					$_POST[dproyectos]=array();
 					$_POST[cuentagas2]=0;
 					$_POST[cuentagas]=0;
 				}
@@ -276,10 +277,12 @@
 				$cont=0;
 				while ($row=mysqli_fetch_row($res))
 				{
+					$busproyecto = explode(' - ', $row[3]);
 					$_POST[dcuentas][$cont]=$row[0];
 					$_POST[dncuentas][$cont]=nombrecuentapresu($row[0]);
 					$_POST[dgastos][$cont]=$row[1];
 					$_POST[dcfuentes][$cont]=$row[2];
+					$_POST[dproyectos][$cont]=$busproyecto[0];
 					if($row[2]!='NO'){$_POST[dfuentes][$cont]=buscafuenteccpet($row[2]);}
 					else {$_POST[dfuentes][$cont]=$row[2];}
 					$cont=$cont+1;
@@ -490,6 +493,7 @@
 							<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
 							<input type='hidden' name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."'/>
 							<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+							<input type='hidden' name='dproyectos[]' value='".$_POST[dproyectos][$x]."'/>
 							<input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -574,8 +578,8 @@
 							}
 							for ($x=0;$x<count($_POST['dcuentas']);$x++)
 							{
-								$sqlr="insert into ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) 
-								values('".$_POST['vigencia']."','".$_POST['numero']."','".$_POST['dcuentas'][$x]."','','".$_POST['dcfuentes'][$x]."', ".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201')";
+								$sqlr="insert into ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov,proyecto) 
+								values('".$_POST['vigencia']."','".$_POST['numero']."','".$_POST['dcuentas'][$x]."','','".$_POST['dcfuentes'][$x]."', '".$_POST['dgastos'][$x]."','S','".$_POST['dgastos'][$x]."',0,'201','".$_POST['dproyectos'][$x]."')";
 								mysqli_query($linkbd,$sqlr);
 							}
 						}
