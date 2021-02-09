@@ -350,11 +350,11 @@
 						$debitos=array_sum($_POST[devalores]);
 						if($_POST[tipop]=='cheque')
 						{
-							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ncheque]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";  
+							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago,id_comp) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ncheque]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','0')";  
 						}
 						else
 						{
-							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ntransfe]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]')";
+							$sqlr="insert into tesoegresosnomina (id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco, cheque,tercero,cuentabanco,estado,pago,id_comp) values ('$_POST[orden]','$fechaf','$vigusu','$_POST[valorpagar]',0,'$_POST[valorpagar]', '$_POST[concepto]','$_POST[banco]','$_POST[ntransfe]','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','0')";
 						}
 						if (!mysql_query($sqlr,$linkbd))
 						{
