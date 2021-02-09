@@ -365,8 +365,8 @@
 						}
 						else
 						{
-							$ideg=mysqli_insert_id();
-							$_POST[egreso]=$ideg;	
+							//$ideg=mysqli_insert_id();
+							$ideg= $_POST['egreso'];
 							$sqlr="SELECT fecha FROM humnomina WHERE id_nom='$_POST[orden]'";
 							$resp=mysqli_query($linkbd,$sqlr);
 							$row=mysqli_fetch_row($resp);
