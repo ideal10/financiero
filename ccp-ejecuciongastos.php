@@ -76,7 +76,7 @@
                                 {
                                     echo "<option value=$row[0] ";
                                     $i=$row[0];
-                                    if($i==$_POST[unidadEjecutora])
+                                    if($i==$_POST['unidadEjecutora'])
                                     {
                                         echo "SELECTED";
                                     }
@@ -91,8 +91,8 @@
                     <div class="col-md-2" style="padding: 4px">
                         <select name="medioDePago" id="medioDePago" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
                             <option value=''>Todos</option>
-                            <option value='CSF' <?php if($_POST[medioDePago]=='CSF') echo "SELECTED"; ?>>CSF</option>
-                            <option value='SSF' <?php if($_POST[medioDePago]=='SSF') echo "SELECTED"; ?>>SSF</option>
+                            <option value='CSF' <?php if($_POST['medioDePago']=='CSF') echo "SELECTED"; ?>>CSF</option>
+                            <option value='SSF' <?php if($_POST['medioDePago']=='SSF') echo "SELECTED"; ?>>SSF</option>
 			            </select>
                     </div>
 
@@ -109,7 +109,7 @@
                                     
                                     echo "<option value=$row[0] ";
                                     $i=$row[0];
-                                    if($i==$_POST[vigencia])
+                                    if($i==$_POST['vigencia'])
                                     {
                                         echo "SELECTED";
                                     }
@@ -221,11 +221,25 @@
                             }else if($row_cuneta[0] > 0){
                                 $valorTotal = $row_cuneta[0];
                             }
-
-                            $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
-                            $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
-                            $row_cuneta = mysqli_fetch_row($res_cuenta);
-                            if($row_cuneta[0] > 0  && strlen($row[0])>2){
+                            $valorCuenta = 0;
+                            if($_POST['medioDePago'] == 'SSF'){
+                                $sql_cuenta = "SELECT sum(CPP.valorssf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                                $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                $valor_cuenta = $row_cuneta[0];
+                            }else if($_POST['medioDePago'] == 'CSF'){
+                                $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                                $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                $valor_cuenta = $row_cuneta[0];
+                            }else{
+                                $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej, sum(CPP.valorssf) FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                                $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                $valor_cuenta = $row_cuneta[0] + $row_cuneta[3];
+                            }
+                            
+                            if($valor_cuenta > 0  && strlen($row[0])>2){
                                 echo "
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
@@ -239,14 +253,14 @@
                                         </td>
                                         <td>$row[0]</td>
                                         <td>$row[1]</td>
-                                        <td style='width: 300px'>$ ".number_format($row_cuneta[0], 2, ',', '.')."</td>
+                                        <td style='width: 300px'>$ ".number_format($valor_cuenta, 2, ',', '.')."</td>
                                     </tr>
                                     <input type='hidden' name='codigo[]' value='$row[0]'>
                                     <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
                                     <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
                                     <input type='hidden' name='nombre[]' value='$row[1]'>
                                     <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
-                                    <input type='hidden' name='tipo[]' value='$row[2]'>
+                                    <input type='hidden' name='tipo[]' value='$valor_cuenta'>
                                     <tr cellspacing='0' cellpadding='0' style = ''>
                                         <td align='center' style='padding: 0px !important; border: 0px'></td>
                                         <td colspan='3' align='right' style='padding: 0px !important; border: 0px'>
