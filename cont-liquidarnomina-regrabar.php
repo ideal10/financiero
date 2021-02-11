@@ -4,6 +4,7 @@
 	require"comun.inc";
 	require"funciones.inc";
 	require"funciones_nomina.inc";
+	require 'funcionesnomima.inc';
 	sesion();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -107,7 +108,7 @@
 									$_POST[tperiodo]=$row[2];	
 									$_POST[periodo]=$row[3];
 									$_POST[cc]=$row[6];
-									$_POST[diasperiodo]=$row[4];				  
+									$_POST[diasperiodo]=$row[4];
 									ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[1],$fecha);
 									$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 									$_POST[fecha]=$fechaf;
@@ -198,26 +199,48 @@
 				?>
 				<td>
 					<?php
-						$sqlr="select sueldo, cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador, pension_empleado,sub_alimentacion,aux_transporte,prima_navidad  from humparametrosliquida ";
-						$resp = mysql_query($sqlr,$linkbd);
-						while ($row =mysql_fetch_row($resp)) 
+						if('S'=='S')
 						{
-							$_POST[psalmin]=$row[0];
-							$_POST[pcajacomp]=$row[1];
-							$_POST[picbf]=$row[2];
-							$_POST[psena]=$row[3];
-							$_POST[piti]=$row[4];
-							$_POST[pesap]=$row[5];
-							$_POST[parp]=$row[6];
-							$_POST[psalud_empleador]=$row[7];
-							$_POST[psalud_empleado]=$row[8];
-							$_POST[ppension_empleador]=$row[9];
-							$_POST[ppension_empleado]=$row[10];
-							$_POST[palim]=$row[11];
-							$_POST[ptransp]=$row[12];
+							$_POST[psalmin]='01';
+							$_POST[pcajacomp]='01';
+							$_POST[picbf]='02';
+							$_POST[psena]='03';
+							$_POST[piti]='04';
+							$_POST[pesap]='05';
+							$_POST[parp]='06';
+							$_POST[psalud_empleador]='07';
+							$_POST[psalud_empleado]='08';
+							$_POST[ppension_empleador]='09';
+							$_POST[ppension_empleado]='10';
+							$_POST[palim]='07';
+							$_POST[ptransp]='08';
 							$_POST[pbfsol]=$_POST[ppension_empleado];
-							$_POST[tprimanav]=$row[13];
+							$_POST[tprimanav]='03';
 						}
+						else
+						{
+							$sqlr="select sueldo, cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador, pension_empleado,sub_alimentacion,aux_transporte,prima_navidad  from humparametrosliquida ";
+							$resp = mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($resp)) 
+							{
+								$_POST[psalmin]=$row[0];
+								$_POST[pcajacomp]=$row[1];
+								$_POST[picbf]=$row[2];
+								$_POST[psena]=$row[3];
+								$_POST[piti]=$row[4];
+								$_POST[pesap]=$row[5];
+								$_POST[parp]=$row[6];
+								$_POST[psalud_empleador]=$row[7];
+								$_POST[psalud_empleado]=$row[8];
+								$_POST[ppension_empleador]=$row[9];
+								$_POST[ppension_empleado]=$row[10];
+								$_POST[palim]=$row[11];
+								$_POST[ptransp]=$row[12];
+								$_POST[pbfsol]=$_POST[ppension_empleado];
+								$_POST[tprimanav]=$row[13];
+							}
+						}
+						
 					?>
 					<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST[cajacomp]?>" >
 					<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST[icbf]?>" >
