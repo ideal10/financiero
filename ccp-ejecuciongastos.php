@@ -188,7 +188,7 @@
                             $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $crit $crit1 $crit2";
                             $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
                             $row_cuneta = mysqli_fetch_row($res_cuenta);
-                            if($row_cuneta[0] > 0 && strlen($row[0])>2){
+                            if($row_cuneta[0] > 0 && strlen($row[0])>3){
                                 echo "
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
@@ -237,9 +237,12 @@
                                 $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
                                 $row_cuneta = mysqli_fetch_row($res_cuenta);
                                 $valor_cuenta = $row_cuneta[0] + $row_cuneta[3];
+                                if($row[0] == ''){
+
+                                }
                             }
                             
-                            if($valor_cuenta > 0  && strlen($row[0])>2){
+                            if($valor_cuenta > 0  && strlen($row[0])>3){
                                 echo "
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
@@ -259,8 +262,8 @@
                                     <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
                                     <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
                                     <input type='hidden' name='nombre[]' value='$row[1]'>
-                                    <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
-                                    <input type='hidden' name='tipo[]' value='$valor_cuenta'>
+                                    <input type='hidden' name='valor[]' value='$valor_cuenta'>
+                                    <input type='hidden' name='tipo[]' value='$row[2]'>
                                     <tr cellspacing='0' cellpadding='0' style = ''>
                                         <td align='center' style='padding: 0px !important; border: 0px'></td>
                                         <td colspan='3' align='right' style='padding: 0px !important; border: 0px'>
@@ -269,8 +272,8 @@
                                     </tr>";
 
                                     $i++;
-                            }else if($row_cuneta[0] > 0){
-                                $valorTotal += $row_cuneta[0];
+                            }else if($valor_cuenta > 0){
+                                $valorTotal += $valor_cuenta;
                                 echo "
                                     <tr style='$negrilla font-size: 130%'>
                                         <td style='padding-left: 40px; padding-top: 15px'>";
