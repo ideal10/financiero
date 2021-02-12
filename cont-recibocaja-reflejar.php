@@ -1934,8 +1934,10 @@
 										}
 									}
 									//$totalica01=$industria+$indinteres+$sanciones-$descuenindus;
-									$totalica01=$industria+$indinteres+$sanciones;
-									$totalica=$industria+$indinteres+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor-$exoneracion;
+									//$totalica01=$industria+$indinteres+$sanciones;
+									$totalica01=$industria+$sanciones;
+									//$totalica=$industria+$indinteres+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor-$exoneracion;
+									$totalica=$industria+$sanciones-$descuenindus-$retenciones-$antivigant-$saldoafavor-$exoneracion;
 									$totalbombe=$bomberil+$interesesbom;
 									$totalbombe01=$bomberil+$interesesbom-$descuenbombe;
 									$totalavisos=$avisos+$interesesavi;
@@ -2332,6 +2334,33 @@
 																$valorcred=0;
 																$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]', '".$_POST['tercero']."','$row2[5]','Descuento Avisos y Tableros ".$_POST['ageliquida']."','','$valordeb', '$valorcred','1', '".$_POST['vigencia']."')";
 																mysql_query($sqlr,$linkbd);
+															}
+														}
+													}
+												}
+											}break;
+											case 'P16'://*****INTERESES INDUSTRIA
+											{
+												if($indinteres>0)
+												{
+													$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='$fechaf')";
+													$res2=mysql_query($sqlr2,$linkbd);
+													while($row2=mysql_fetch_row($res2))
+													{
+														if($row2[3]=='N')
+														{
+															$valordeb=0;
+															$valorcred=$indinteres;
+															$cuentacbr=$cuentacb;
+															$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$row2[4]','".$_POST['tercero']."', '$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+															$valorcred=0;
+															$valordeb=$indinteres;
+															$sqlr="insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacbr','".$_POST['tercero']."', '$row2[5]','Intereses Industria y Comercio ".$_POST['ageliquida']."','','$valordeb','$valorcred','1', '".$_POST['vigencia']."')";
+															mysql_query($sqlr,$linkbd);
+															if($_POST['cuentabanco']==$cuentacbr)
+															{
+																$valorcuentabanco=$valorcuentabanco+($valordeb-0);
 															}
 														}
 													}
