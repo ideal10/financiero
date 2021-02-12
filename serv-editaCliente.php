@@ -105,6 +105,12 @@
         
 		<script>
 
+            function validar(formulario)
+			{
+				document.getElementById('oculto').value = '7';
+				document.form2.submit();
+			}
+
             function despliegamodal2(_valor, _table)
             {
                 document.getElementById('bgventanamodal2').style.visibility = _valor;
@@ -112,10 +118,20 @@
                 {
                     document.getElementById('ventana2').src = '';
                 }
-                else 
-                {
+				else 
+				{
                     document.getElementById('ventana2').src = 'barrios-ventana01.php?table=' + _table;
-                }
+				}
+
+				if(_table == 'srvterceros')
+				{
+					document.getElementById('ventana2').src = 'terceros-ventana01.php?table=' + _table;
+				}
+
+				if(_table == 'srvmedidores')
+				{
+					document.getElementById('ventana2').src = 'medidor-ventana01.php?table=' + _table;
+				}
             }
 
             function respuestaModalBusqueda(pregunta, value, id)
@@ -141,11 +157,48 @@
                         document.getElementById('ruta').value = value;
                         document.getElementById('id_ruta').value = id;
 						break;
+
+                    	case 'srvmedidores':
+						document.getElementById('contador').value = value;
+						document.getElementById('id_contador').value = id;
+						break;
+
+					case 'srvfrecuencias':
+						document.getElementById('frecuencias').value = value;
+						document.getElementById('id_frecuencias').value = id;
+						break;
+	
+                }
+
+                document.getElementById('bgventanamodal2').style.visibility = 'hidden';
+            }
+
+            function respuestaModalBusqueda2(pregunta, id, razonsocial, nombre1, nombre2, apellido1, apellido2)
+            {
+                switch(pregunta)
+                {
+                    case 'srvterceros': 
+                        document.getElementById('id_tercero').value = id;
+                        document.getElementById('razonsocial').value = razonsocial;
+                        document.getElementById('nombre1').value = nombre1;
+                        document.getElementById('nombre2').value = nombre2;
+                        document.getElementById('apellido1').value = apellido1;
+                        document.getElementById('apellido2').value = apellido2;
+                        break;	
+                }
+
+                if (document.getElementById('razonsocial').value != '') 
+                {
+                    document.getElementById('ntercero').value = razonsocial;
+                } 
+                else 
+                {	
+                    var nombreCompleto = nombre1 + ' ' + nombre2 + ' ' + apellido1 + ' ' + apellido2;
+                    document.getElementById('ntercero').value = nombreCompleto;
                 }
                 
                 document.getElementById('bgventanamodal2').style.visibility = 'hidden';
-
-            }
+            }    
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -301,14 +354,15 @@
                     
 					$_POST['codban'] = $row[0];
                     $_POST['nomban'] = $row[1];
-                    $_POST['nombreAntiguo'] = $row[1];
+                    $_POST['ntercero'] = $row[1];
                     $_POST['codigo'] = $row[2];
                     $_POST['codigoAntiguo'] = $row[2];
                     $_POST['documento'] = $row[3];
-                    $_POST['onoffswitch'] = $row[4];
-
+                    $_POST['onoffswitch'] = $row[6];
+                    $_POST['dpto'] = $row[4];
+                    $_POST['mnpio'] = $row[5];
                     
-                    $sqlr = "SELECT cod_catastral,id_barrio, id_zona, id_lado, id_ruta FROM srvclientes WHERE cod_usuario='".$_POST['codigo']."'";
+                    $sqlr = "SELECT prefijo, cod_catastral,id_barrio, id_zona, id_lado, id_ruta, id_medidor, id_frecuencia_cobro FROM srvclientes WHERE cod_usuario='".$_POST['codigo']."'";
 
                     $resp = mysqli_query($linkbd, $sqlr);
 
@@ -319,6 +373,9 @@
                     $_POST ['id_zona'] = $row['id_zona'];
                     $_POST ['id_lado'] = $row['id_lado'];
                     $_POST ['id_ruta'] = $row['id_ruta'];
+                    $_POST ['id_contador'] = $row['id_medidor'];
+                    $_POST ['id_frecuencia'] = $row['id_frecuencia_cobro'];
+                    $_POST ['codprefijo'] = $row['prefijo'];
 
 
                     $sqlr = "SELECT nombre FROM srvbarrios WHERE id = '".$_POST['id_barrio']."' ";
@@ -355,11 +412,31 @@
                     $row = mysqli_fetch_assoc($resp);
 
                     $_POST ['ruta'] = $row['nombre'];
+
+
+                    $sqlr = "SELECT descripcion FROM srvmedidores WHERE id='".$_POST['id_contador']."' ";
+
+                    $resp = mysqli_query($linkbd, $sqlr);
+
+                    $row = mysqli_fetch_assoc($resp);
+
+                    $_POST['contador'] = $row['descripcion'];
+
+
+                    $sqlr = "SELECT nombre FROM srvfrecuencias WHERE id='".$_POST['id_frecuencia']."' ";
+
+                    $resp = mysqli_query($linkbd, $sqlr);
+
+                    $row = mysqli_fetch_assoc($resp);
+
+                    $_POST['frecuencias'] = $row['nombre'];
+
+
 				}
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">.: Editar Cliente</td>
+					<td class="titulos" colspan="6">.: Editar Cliente</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>                             
@@ -372,46 +449,92 @@
                         <!-- <img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/> -->
                     </td>
 
-					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td>
-                        <input type="hidden" name="nombreAntiguo" id="nombreAntiguo" value="<?php echo $_POST['nombreAntiguo']?>">
-                        <input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;"/>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-                    <td style="width:15%;">
+                    <td class="tamano01" style="width:3cm;">C&oacute;digo Cliente:</td>
+                    <td style="width:20%;">
 
                         <input type="hidden" name="codigoAntiguo" id="codigoAntiguo" value="<?php echo $_POST['codigoAntiguo']?>" >
-                        <input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style="width:100%;height:30px;text-transform:uppercase"readonly />
+                        <input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align: center;"readonly />
 
                     </td>
 
-                    <td class="tamano01">Codigo Catastral:</td>
+                    <td class="tamano01" style="width:3cm;">Codigo Catastral:</td>
 					<td>
-						<input type="text" name="catastral" id="catastral" value="<?php echo @ $_POST['catastral'];?>" style="width:25%;height:30px;text-transform:uppercase" readonly/>
+						<input type="text" name="catastral" id="catastral" value="<?php echo @ $_POST['catastral'];?>" style="width:50%;height:30px;text-transform:uppercase; text-align: center;" readonly/>
 					</td>
+
                 </tr>
 
                 <tr>
-					<td class="tamano01">Documento:</td>
-					<td>
-						<input type="text" name="documento" id="documento" value="<?php echo @ $_POST['documento'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
-					</td>
-                    
-                    <td class="tamano01">Estado:</td>
+                    <td class="tamano01">Tercero:</td>
+					<td style="width:15%;">
+						<input type="text" name="terceros" id="terceros"  onBlur="buscar('1')" value="<?php echo @$_POST['terceros']?>" onclick = "despliegamodal2('visible', 'srvterceros');" style="width:100%;height:30px;" class="colordobleclik"  readonly />
 
+                        <input type="hidden" name='id_tercero' id='id_tercero' value="<?php echo $_POST['id_tercero']?>">
+						<input type="hidden" name='razonsocial' id='razonsocial' value="<?php echo $_POST['razonsocial']?>">
+						<input type="hidden" name='nombre1' id='nombre1' value="<?php echo $_POST['nombre1']?>">
+						<input type="hidden" name='nombre2' id='nombre2' value="<?php echo $_POST['nombre2']?>">
+						<input type="hidden" name='apellido1' id='apellido1' value="<?php echo $_POST['apellido1']?>">
+						<input type="hidden" name='apellido2' id='apellido2' value="<?php echo $_POST['apellido2']?>">
+                    </td>
+                    <td colspan="3">
+						<input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%;height:30px; text-align: center;" readonly>
+					</td>
+   
+                </tr>
+
+                <tr>
+                    <td class="saludo1">:: Dpto :</td>
+        				<td>
+                            
+                    		<select name="dpto" id="dpto" onChange="validar()" style="width:100%;height:30px;">
+                            	<option value="-1">:::: Seleccione Departamento :::</option>
+                            
+            					<?php
+                            	$sqlr = " SELECT * FROM danedpto ORDER BY nombredpto ";
+                                     
+                            	$resp = mysqli_query($linkbd, $sqlr);
+                                 
+				    			while ($row =mysqli_fetch_row($resp)) 
+				    			{
+                                    if($row[1] == $_POST['dpto'])
+                                     {
+                                         echo "<option value=$row[1] SELECTED>$row[2]</option>";
+                                    }
+                                    else 
+                                    {
+                                        echo "<option value=$row[1]>$row[2]</option>";
+                                    }  
+								}
+                    	        ?>
+                              
+          				</select>
+        			</td>
+        			<td class="saludo1">:: Municipio :</td>
+        			<td>
+                    	<select name="mnpio" id="mnpio" onChange="document.form2.submit();" style="width:100%;height:30px;">
+                            <option value="-1">:::: Seleccione Municipio ::::</option>
+                            
+              				<?php
+                                $sqlr = " SELECT * FROM danemnpio WHERE  danemnpio.danedpto='$_POST[dpto]' ORDER BY nom_mnpio ";
+                                     
+                                $resp = mysqli_query($linkbd, $sqlr);
+                                  
+				    			while ($row = mysqli_fetch_row($resp)) 
+				    			{
+                                    if($row[2] == $_POST['mnpio'])
+                                    {
+                                        echo "<option value=$row[2] SELECTED>$row[3]</option>";
+                                    }
+					  				echo "<option value=$row[2]>$row[3]</option>";	  
+								}
+                            ?>      
+                              
+        				</select> 
+        			</td>
+
+					<td class="tamano01">Prefijo:</td>
 					<td>
-						<div class="onoffswitch">
-                            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-                            
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-                            </label>
-                            
-						</div>
+						<input type="text" name="codprefijo" id="codprefijo" value="<?php echo @ $_POST['dpto'].$_POST['mnpio'];?>" style="width:50%;height:30px;" readonly/>	
 					</td>
 				</tr>
 
@@ -419,7 +542,7 @@
                     <td class="tamano01" style="width:3cm;">Barrio:</td>
 
                     <td>
-                        <input type="text" name="barrio" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['barrio']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvbarrios');"  class="colordobleclik" >
+                        <input type="text" name="barrio" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['barrio']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvbarrios');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name="id_barrio" id="id_barrio" value="<?php echo @ $_POST['id_barrio']?>">
                         
@@ -428,7 +551,7 @@
 					<td class="tamano01" style="width:3cm;">Zona:</td>
 					
 					<td>
-						<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:25%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" >
+						<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name="id_zona" id="id_zona" value="<?php echo $_POST['id_zona']?>">
 						
@@ -439,7 +562,7 @@
                     <td class="tamano01" style="width:3cm;">Lado:</td>
 
                     <td>
-                        <input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" >
+                        <input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name="id_lado" id="id_lado" value="<?php echo $_POST['id_lado']?>">
                     
@@ -448,12 +571,28 @@
                     <td class="tamano01" style="width:3cm;">Ruta:</td>
 
                     <td>
-                        <input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:25%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" >
+                        <input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
 
                         <input type="hidden" name="id_ruta" id="id_ruta" value="<?php echo $_POST['id_ruta']?>">
 
                     </td>
                 </tr>
+
+                <tr>
+					<td class="tamano01" style="width: 3cm;">Medidor:</td>
+					<td>
+						<input type="text" name="contador" id="contador" value="<?php echo $_POST['contador']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvmedidores');"  class="colordobleclik" readonly>
+
+						<input type="hidden" name='id_contador' id='id_contador' value="<?php echo $_POST['id_contador']?>">
+					</td>
+
+					<td class="tamano01" style="width: 3cm;">Frecuencia de Cobro </td>
+					<td>
+						<input type="text" name="frecuencias" id="frecuencias" value="<?php echo $_POST['frecuencias']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvfrecuencias');"  class="colordobleclik" readonly>
+
+						<input type="hidden" name='id_frecuencias' id='id_frecuencias' value="<?php echo $_POST['id_frecuencias']?>">
+					</td>
+				</tr>
             </table>
 
                 <input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>

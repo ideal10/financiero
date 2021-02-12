@@ -3,7 +3,7 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 	$linkbd = conectar_v7();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	
@@ -36,7 +36,7 @@
 	</head>
 	<body>
   		<form action="" method="post" enctype="multipart/form-data" name="form2">
-        	<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
+        	<?php if($_POST['oculto']==""){$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;}?>
 			<table class="inicio" align="center">
       			<tr>
                     <?php
@@ -55,6 +55,15 @@
                                 case 'srvlados':
                                     echo '<td class="titulos" colspan="4">:: Buscar Lados</td>';
                                     break;
+								case 'srvcontador':
+									echo '<td class="titulos" colspan="4">:: Buscar Contador</td>';	
+									break;
+								case 'srvfrecuencias':
+									echo '<td class="titulos" colspan="4">:: Buscar Frecuencia de Cobro</td>';
+									break;
+								case 'srvterceros':
+									echo '<td class="titulos" colspan="4">:: Buscar Tercero</td>';
+									break;
                             }
                         }
                     ?>
@@ -211,7 +220,7 @@
 						</tr>
 					</table>";
 			?>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop];?>" />
+            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>
