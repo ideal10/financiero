@@ -4,7 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
@@ -24,10 +24,11 @@
         //reedirección hacia el editar
 			function verUltimaPos(idcta, filas, filtro)
 			{
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
+				var scrtop = $('#divdet').scrollTop();
+				var altura = $('#divdet').height();
+				var numpag = $('#nummul').val();
+				var limreg = $('#numres').val();
+
                 if((numpag <= 0)||(numpag == ""))
                 {
                     numpag = 0;
@@ -243,7 +244,7 @@
 
                 if (@ $_POST['nombre'] != "")
                 {
-                    $crit1 = "WHERE  concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";
+                    $crit1 = "AND  concat_ws(' ',cod_usuario,nombre) LIKE '%".$_POST['nombre']."%'";
                 }
                 else 
                 {
@@ -300,7 +301,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
                                 <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
                                     <option value='10'"; if (@ $_POST['renumres'] == '10'){echo 'selected';} echo ">10</option>
@@ -314,12 +315,13 @@
                         </tr>
                         
                         <tr>
-                            <td colspan='5'>Clientes Encontrados: ".$_POST['numtop']."</td>
+                            <td colspan='6'>Clientes Encontrados: ".$_POST['numtop']."</td>
                         </tr>
 
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
+							<td class='titulos2' style='width:3%;'>Item</td>
+							<td class='titulos2' style='width:10%;'>C&oacute;digo Usuario</td>
+							<td class='titulos2' style='width:10%;'>C&oacute;digo Catastral</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
                         </tr> ";
@@ -333,7 +335,7 @@
 						while ($row = mysqli_fetch_row($resp))
 						{
 							$con2 = $con + $_POST['numpos'];
-							if($row[4] == 'S')
+							if($row[6] == 'S')
 							{
 								$imgsem = "src = 'imagenes/sema_verdeON.jpg' title = 'Activo'";
 								$coloracti = "#0F0";  
@@ -367,6 +369,7 @@
                                 <tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
                                     <td class='icoop'>$con2</td>
                                     <td class='icoop'>$row[2]</td>
+									<td class='icoop'>$row[3]</td>
                                     <td class='icoop'>$row[1]</td>
                                     <td class='icoop' style='text-align:center;'>
                                         <img $imgsem style='width:20px'/>
