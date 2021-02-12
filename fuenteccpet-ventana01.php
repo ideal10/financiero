@@ -145,16 +145,16 @@
 					{
 						$linkbd1 = conectar_v7();
 
-						$sqlrBT = 'SELECT * FROM ccpetinicialigastosbienestransportables WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'"  AND fuente='.$fuente;
+						$sqlrBT = 'SELECT * FROM ccpetinicialigastosbienestransportables WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'"  AND fuente="'.$fuente.'"';
 						$resBT = mysqli_query($linkbd1, $sqlrBT);
 
-						$sqlrS = 'SELECT * FROM ccpetinicialservicios WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente='.$fuente;
+						$sqlrS = 'SELECT * FROM ccpetinicialservicios WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente="'.$fuente.'"';
 						$resS = mysqli_query($linkbd1, $sqlrS);
 
-						$sqlrV = 'SELECT * FROM ccpetinicialvalorgastos WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente='.$fuente;
+						$sqlrV = 'SELECT * FROM ccpetinicialvalorgastos WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente="'.$fuente.'"';
 						$resV = mysqli_query($linkbd1, $sqlrV);
 
-						$sqlrP = 'SELECT * FROM ccpproyectospresupuesto_presupuesto WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente='.$fuente;
+						$sqlrP = 'SELECT * FROM ccpproyectospresupuesto_presupuesto WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente="'.$fuente.'"';
 						$resP = mysqli_query($linkbd1, $sqlrP);//echo $sqlrP.'<br>';
 						//var_dump( mysqli_num_rows($resBT));
 						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0)
