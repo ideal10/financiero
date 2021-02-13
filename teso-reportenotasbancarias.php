@@ -237,7 +237,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				}
 				//sacar el consecutivo 
 				$sqlr="select *from tesonotasbancarias_cab,tesonotasbancarias_det where tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab and tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_notaban DESC";
-				//echo "<div><div>sqlr:".$sqlr."</div></div>";
+				echo "<div><div>sqlr:".$sqlr."</div></div>";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
 				$con=1;
