@@ -270,8 +270,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[1]";
 							$resn=mysql_query($sqlr,$linkbd);
 							$rn=mysql_fetch_row($resn);
-							$sqlr1="select *from tesobancosctas tb1,cuentas tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
-							$res1=mysql_query($sqlr1,$linkbd); echo $sqlr1."<br>";
+							$sqlr1="select *from tesobancosctas tb1,cuentasnicsp tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
+							$res1=mysql_query($sqlr1,$linkbd);
 							$rn1=mysql_fetch_assoc($res1);
 							echo "
 								<tr class='$iter'>
