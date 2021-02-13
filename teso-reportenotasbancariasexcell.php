@@ -89,7 +89,7 @@
 		$crit2=" and tesonotasbancarias_cab.fecha between '$fechaf' AND '$fechaf2'";
 	}
 	$cont=4;
-	$sqlr="select *from tesonotasbancarias_cab,tesonotasbancarias_det where tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab and tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_notaban DESC";
+	$sqlr="select *from tesonotasbancarias_cab,tesonotasbancarias_det where tesonotasbancarias_cab.id_comp=tesonotasbancarias_det.id_notabancab and tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_notaban DESC";
 //	echo "hola".$_POST[idnota];
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp)) 
@@ -98,13 +98,13 @@
 			$imgsem="ACTIVO"; 	 				  
 		if($row[4]=='N')
 			$imgsem="ANULADO";
-		$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[0]";
+		$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[1]";
 		$resn=mysql_query($sqlr,$linkbd);
 		$rn=mysql_fetch_row($resn);
-		$sqlr1="select *from tesobancosctas tb1,cuentas tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
+		$sqlr1="select *from tesobancosctas tb1,cuentasnicsp tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
 		$res1=mysql_query($sqlr1,$linkbd);
 		$rn1=mysql_fetch_assoc($res1);
-		$objWorksheet->fromArray(array($row[0],date('d-m-Y',strtotime($row[2])),$row[5],$rn[0],$rn1["ncuentaban"],$rn1["nombre"],$imgsem),NULL,"A$cont");
+		$objWorksheet->fromArray(array($row[1],date('d-m-Y',strtotime($row[2])),$row[5],$rn[0],$rn1["ncuentaban"],$rn1["nombre"],$imgsem),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:G$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("D$cont:D$cont")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
