@@ -267,7 +267,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 				  
 							if($row[4]=='N')
 								$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-							$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[0]";
+							$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[1]";
 							$resn=mysql_query($sqlr,$linkbd);
 							$rn=mysql_fetch_row($resn);
 							$sqlr1="select *from tesobancosctas tb1,cuentas tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
@@ -276,7 +276,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							echo "
 								<tr class='$iter'>
 									<td >
-										<input type='hidden' name='idnota[]' value='$row[0]'>$row[0]
+										<input type='hidden' name='idnota[]' value='$row[1]'>$row[1]
 									</td>
 									<td >
 										<input type='hidden' name='fecha[]' value='$row[2]'>$row[2]
