@@ -2416,6 +2416,7 @@ function sumamesesfecha($fechainicial,$meses)
 function buscafuenteppto($rubro,$vigencia)
 {
 	$conexion = conectar_v7();
+	$conexion -> set_charset("utf8");
 	$ind=substr($rubro,0,1);
 	$sqlr="SELECT clasificacion FROM pptocuentas WHERE cuenta='$rubro' AND (vigencia='$vigencia' OR vigenciaf='$vigencia')";
 	$res=mysqli_query($conexion,$sqlr);

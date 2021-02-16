@@ -296,7 +296,7 @@ $check3='checked';
 	 $_POST[dvalores]=array();
 
 	 $linkbd=conectar_bd();
-	 $sqlr="select *from tesopredios where cedulacatastral=".$_POST[codcat]." ";
+	 $sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcat]."' ";
 	 //echo "s:$sqlr";
 	 $res=mysql_query($sqlr,$linkbd);
 	 while($row=mysql_fetch_row($res))
@@ -541,7 +541,7 @@ $check3='checked';
 			  $tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1);
 			  $cuentavigencias=0;
 			  $tdescuentos=0;
-			$sqlr="Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral=$_POST[catastral] and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral order by tesoprediosavaluos.vigencia ASC";		
+			$sqlr="Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral='".$_POST[catastral]."' and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral order by tesoprediosavaluos.vigencia ASC";		
 			$res=mysql_query($sqlr,$linkbd);
 			$cuentavigencias = mysql_num_rows($res);
 			while($r=mysql_fetch_row($res))

@@ -236,7 +236,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					$crit2=" and tesonotasbancarias_cab.fecha between '$fechaf' AND '$fechaf2'";
 				}
 				//sacar el consecutivo 
-				$sqlr="select *from tesonotasbancarias_cab,tesonotasbancarias_det where tesonotasbancarias_cab.id_notaban=tesonotasbancarias_det.id_notabancab and tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_notaban DESC";
+				$sqlr="select *from tesonotasbancarias_cab,tesonotasbancarias_det where tesonotasbancarias_cab.id_comp=tesonotasbancarias_det.id_notabancab and tesonotasbancarias_cab.estado<>'' ".$crit1.$crit2." order by tesonotasbancarias_cab.id_comp DESC";
 				//echo "<div><div>sqlr:".$sqlr."</div></div>";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
@@ -267,16 +267,16 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 				  
 							if($row[4]=='N')
 								$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-							$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[0]";
+							$sqlr="Select sum(valor),ncuentaban from tesonotasbancarias_det where id_notabancab=$row[1]";
 							$resn=mysql_query($sqlr,$linkbd);
 							$rn=mysql_fetch_row($resn);
-							$sqlr1="select *from tesobancosctas tb1,cuentas tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
+							$sqlr1="select *from tesobancosctas tb1,cuentasnicsp tb2 where tb1.cuenta=tb2.cuenta and tb1.ncuentaban='$rn[1]'";
 							$res1=mysql_query($sqlr1,$linkbd);
 							$rn1=mysql_fetch_assoc($res1);
 							echo "
 								<tr class='$iter'>
 									<td >
-										<input type='hidden' name='idnota[]' value='$row[0]'>$row[0]
+										<input type='hidden' name='idnota[]' value='$row[1]'>$row[1]
 									</td>
 									<td >
 										<input type='hidden' name='fecha[]' value='$row[2]'>$row[2]
