@@ -236,9 +236,10 @@
             
 			function guardar()
 			{
-				var validacion01 = document.getElementById('codban').value;
-				var validacion02 = document.getElementById('nomban').value;
-                if (validacion01.trim() != '' && validacion02.trim()) 
+				var validacion01 = document.getElementById('codigo').value;
+				var validacion02 = document.getElementById('ntercero').value;
+                var validacion03 = document.getElementById('catastral').value;
+                if (validacion01.trim() != '' && validacion02.trim() && validacion03.trim() != '') 
                 {
                     despliegamodalm('visible','4','Esta Seguro de Modificar','1');
                 }
@@ -352,30 +353,32 @@
                     
                     $row = mysqli_fetch_row($resp); 
                     
-					$_POST['codban'] = $row[0];
-                    $_POST['nomban'] = $row[1];
-                    $_POST['ntercero'] = $row[1];
-                    $_POST['codigo'] = $row[2];
-                    $_POST['codigoAntiguo'] = $row[2];
-                    $_POST['documento'] = $row[3];
-                    $_POST['onoffswitch'] = $row[6];
-                    $_POST['dpto'] = $row[4];
-                    $_POST['mnpio'] = $row[5];
+					$_POST['codban']         = $row[0];
+                    $_POST['ntercero']       = $row[1];
+                    $_POST['terceroAntiguo'] = $row[1];
+                    $_POST['ntercero']       = $row[1];
+                    $_POST['codigo']         = $row[2];
+                    $_POST['codigoAntiguo']  = $row[2];
+                    $_POST['documento']      = $row[3];
+                    $_POST['onoffswitch']    = $row[6];
+                    $_POST['dpto']           = $row[4];
+                    $_POST['mnpio']          = $row[5];
                     
-                    $sqlr = "SELECT prefijo, cod_catastral,id_barrio, id_zona, id_lado, id_ruta, id_medidor, id_frecuencia_cobro FROM srvclientes WHERE cod_usuario='".$_POST['codigo']."'";
+                    $sqlr = "SELECT prefijo, cod_catastral,id_barrio, id_zona, id_lado, id_ruta, id_medidor, id_frecuencia_cobro, id_cliente_servicio_tercero FROM srvclientes WHERE cod_usuario='".$_POST['codigo']."'";
 
                     $resp = mysqli_query($linkbd, $sqlr);
 
                     $row = mysqli_fetch_assoc($resp);
 
-                    $_POST ['catastral'] = $row['cod_catastral'];
-                    $_POST ['id_barrio'] = $row['id_barrio'];
-                    $_POST ['id_zona'] = $row['id_zona'];
-                    $_POST ['id_lado'] = $row['id_lado'];
-                    $_POST ['id_ruta'] = $row['id_ruta'];
-                    $_POST ['id_contador'] = $row['id_medidor'];
-                    $_POST ['id_frecuencia'] = $row['id_frecuencia_cobro'];
-                    $_POST ['codprefijo'] = $row['prefijo'];
+                    $_POST ['catastral']     = $row['cod_catastral'];
+                    $_POST ['id_barrio']     = $row['id_barrio'];
+                    $_POST ['id_zona']       = $row['id_zona'];
+                    $_POST ['id_lado']       = $row['id_lado'];
+                    $_POST ['id_ruta']       = $row['id_ruta'];
+                    $_POST ['id_contador']   = $row['id_medidor'];
+                    $_POST ['id_frecuencias']= $row['id_frecuencia_cobro'];
+                    $_POST ['codprefijo']    = $row['prefijo'];
+                    $_POST ['id_tercero']    = $row['id_cliente_servicio_tercero'];
 
 
                     $sqlr = "SELECT nombre FROM srvbarrios WHERE id = '".$_POST['id_barrio']."' ";
@@ -423,7 +426,7 @@
                     $_POST['contador'] = $row['descripcion'];
 
 
-                    $sqlr = "SELECT nombre FROM srvfrecuencias WHERE id='".$_POST['id_frecuencia']."' ";
+                    $sqlr = "SELECT nombre FROM srvfrecuencias WHERE id='".$_POST['id_frecuencias']."' ";
 
                     $resp = mysqli_query($linkbd, $sqlr);
 
@@ -477,6 +480,7 @@
 						<input type="hidden" name='apellido2' id='apellido2' value="<?php echo $_POST['apellido2']?>">
                     </td>
                     <td colspan="3">
+                        <input type="hidden" name='terceroAntiguo' id='terceroAntiguo' value="<?php echo $_POST['terceroAntiguo']?>">
 						<input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%;height:30px; text-align: center;" readonly>
 					</td>
    
@@ -613,16 +617,16 @@
                             $valest = 'S';
                         }
                                 
-                            if($_POST['nomban'] != $_POST['nombreAntiguo'])
+                            if($_POST['ntercero'] != $_POST['terceroAntiguo'])
                             {
                         
-                                $sqlr1 = " INSERT INTO srvnombreclientes (nombre_cliente, cod_usuario, documento, estado) VALUE ('".$_POST['nomban']."', '".$_POST['codigo']."', '".$_POST['documento']."', 'S' )";
+                                $sqlr1 = " INSERT INTO srvnombreclientes (nombre, cod_usuario, cod_catastral, depto, mnpio, estado) VALUE ('".$_POST['ntercero']."', '".$_POST['codigo']."', '".$_POST['catastral']."', '".$_POST['dpto']."', '".$_POST['mnpio']."',  'S' )";
                                 mysqli_query($linkbd, $sqlr1);
 
-                                $sqlr2 = " UPDATE srvnombreclientes SET estado='N' WHERE id='".$_GET['idban']."' AND nombre_cliente='".$_POST['nombreAntiguo']."' ";
+                                $sqlr2 = " UPDATE srvnombreclientes SET estado='N' WHERE id='".$_GET['idban']."' AND nombre ='".$_POST['terceroAntiguo']."' ";
                                 mysqli_query($linkbd, $sqlr2);
                                 
-                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
+                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."', prefijo='".$_POST['codprefijo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."', id_medidor='".$_POST['id_contador']."', id_frecuencia_cobro='".$_POST['id_frecuencias']."',id_cliente_servicio_tercero='".$_POST['id_tercero']."', estado='$valest' WHERE id='".$_POST['codban']."' ";
                                 
                                 if (!mysqli_query($linkbd,$sqlr))
                                 {
@@ -644,12 +648,29 @@
                                 
                             }
                             
-                            elseif ($_POST['nomban'] == $_POST['nombreAntiguo'])
+                            elseif ($_POST['ntercero'] == $_POST['terceroAntiguo'])
                             {
-                                
-                                $sqlr1 = " UPDATE srvnombreclientes SET nombre_cliente='".$_POST['nomban']."', cod_usuario='".$_POST['codigo']."', documento='".$_POST['documento']."', estado='$valest' WHERE id='".$_POST['codban']."' ";
+                                ECHO "DEBERIA ENTRAR AQUI";
+                                $sqlr1 = " UPDATE srvnombreclientes SET nombre='".$_POST['ntercero']."', cod_usuario='".$_POST['codigo']."', cod_catastral='".$_POST['catastral']."', depto='".$_POST['dpto']."', mnpio='".$_POST['mnpio']."' ,estado='S' WHERE id='".$_POST['codban']."' ";
+                                if (!mysqli_query($linkbd,$sqlr1))
+                                {
+                                    $e = mysqli_error(mysqli_query($linkbd,$sqlr1));
 
-                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."',estado='$valest' WHERE cod_usuario='".$_POST['codigo']."' ";
+                                    echo"
+                                        <script>
+                                            despliegamodalm('visible','2',No se pudo ejecutar la peticion: ');
+                                        </script>";
+                                }
+                                else 
+                                {
+                                    echo "
+                                        <script>
+                                            despliegamodalm('visible','3','Se ha Editado con Exito');
+                                        </script>";
+                                        
+                                }
+
+                                $sqlr = " UPDATE srvclientes SET cod_usuario='".$_POST['codigo']."', prefijo='".$_POST['codprefijo']."',cod_catastral='".$_POST['catastral']."',fecha_creacion='$fecha_creacion',id_barrio='".$_POST['id_barrio']."',id_zona='".$_POST['id_zona']."',id_lado='".$_POST['id_lado']."',id_ruta='".$_POST['id_ruta']."', id_medidor='".$_POST['id_contador']."', id_frecuencia_cobro='".$_POST['id_frecuencias']."',id_cliente_servicio_tercero='".$_POST['id_tercero']."', estado='S' WHERE id='".$_POST['codban']."' ";
 
                                 if (!mysqli_query($linkbd,$sqlr))
                                 {
