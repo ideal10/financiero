@@ -582,7 +582,9 @@
 							<td class="titulos2">Nombre Cuenta</td>
 							<td class="titulos2">Fuente</td>
 							<td class="titulos2">Producto/Servicio</td>
+							<td class="titulos2">Indicador Producto</td>
 							<td class="titulos2" style='width:10%'>Valor</td>
+							<td class="titulos2">Medio de Pago</td>
 						</tr>
 						<?php
 							if ($_POST[oculto]==1)
