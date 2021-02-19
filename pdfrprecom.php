@@ -179,10 +179,11 @@ EOD;
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 	$pdf->Cell(0.1);
-	$pdf->Cell(32,5,"CODIGO",1,0,'C'); 
-	$pdf->Cell(90,5,'RUBRO',1,0,'C');
-	$pdf->Cell(78,5,'FUENTE',1,0,'C');
-	$pdf->Cell(50,5,'PRODUCTO/SERVICIO',1,0,'C');
+	$pdf->Cell(25,5,"CODIGO",1,0,'C'); 
+	$pdf->Cell(70,5,'RUBRO',1,0,'C');
+	$pdf->Cell(60,5,'FUENTE',1,0,'C');
+	$pdf->Cell(40,5,'PRODUCTO/SERVICIO',1,0,'C');
+	$pdf->Cell(55,5,'INDICADOR PRODUCTO',1,0,'C');
 	$pdf->Cell(30,5,'INGRESOS',1,1,'C');
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->ln(2);
@@ -209,10 +210,11 @@ EOD;
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$pdf->SetFont('times','',9);
-		$pdf->Cell(32,$altura,"  ".$_POST[dcuentas][$con],1,0,'L',true,0,0,false,'T','C');
-		$pdf->MultiCell(90,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(78,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dfuentes][$con].' - '.$_POST[dnfuentes][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->Cell(25,$altura,"  ".$_POST[dcuentas][$con],1,0,'L',true,0,0,false,'T','C');
+		$pdf->MultiCell(70,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(60,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dfuFentes][$con].' - '.$_POST[dnfuentes][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(40,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(55,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dindicador][$con].' - '.$_POST[dnindicador][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(30,$altura,"$ ".number_format($_POST[dgastos][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
 	}	

@@ -219,8 +219,26 @@
             </div>
         </div>
 		<?php
+			function buscaindicadorccpet($codigoIndicador)
+			{
+				$conexion = conectar_v7();
 			
- 				
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+				
+				$sqlr = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador='$codigoIndicador'";
+				
+				$res  =mysqli_query($conexion,$sqlr);
+			
+				while($r=mysqli_fetch_row($res))
+				{
+					$valor2=$r[0];
+				}
+			
+				$nombre=@$valor2;
+			
+				return $nombre;
+			}
+	
 			if($_POST[oculto]==''){
 				$_POST[tipomovimiento]='201';
 			}
@@ -583,8 +601,9 @@
 							<td class="titulos2">Fuente</td>
 							<td class="titulos2">Producto/Servicio</td>
 							<td class="titulos2">Indicador Producto</td>
-							<td class="titulos2" style='width:10%'>Valor</td>
 							<td class="titulos2">Medio de Pago</td>
+							<td class="titulos2" style='width:10%'>Valor</td>
+							
 						</tr>
 						<?php
 							if ($_POST[oculto]==1)
@@ -594,7 +613,10 @@
 								$_POST['dgastos']=array();
 								$_POST['dfuentes']=array();
 								$_POST['dcfuentes']=array();
+								$_POST['dindicador']=array();
+								$_POST['dcindicador']=array();
 								$_POST['dproyectos']=array();
+								$_POST['medioPago']=array();
 								$saldoscdpdet=array();
 								$valorcdpor=array();
 								if ($_POST['nomina']!='1')
@@ -612,9 +634,15 @@
 										//$_POST[dgastos][] = $row[6];
 										//$_POST[dcdpgastos][] = $row[6];
 										$nfuente=buscafuenteccpet($row[5]);
+										$nindicador=buscaindicadorccpet($row[11]);
 
 										$_POST[dcfuentes][] = $nfuente;
 										$_POST[dfuentes][] = $row[5];
+										$_POST[dcindicador][] = $nindicador;
+										$_POST[dindicador][] = $row[11];
+
+										$_POST[medioPago][] = $row[12];
+										
 
 										$nproductoservicio = buscaservicioccpetgastos($row[4]);
 
@@ -637,13 +665,17 @@
 										$nresul=buscacuentaccpetgastos($row[3]);
 										$_POST['dncuentas'][]=$nresul;
 										$nfuente = buscafuenteccpet($row[5]);
+										$nindicador = buscaindicadorccpet($row[11]);
 										$_POST['dcfuentes'][] = $nfuente;
 										$_POST['dfuentes'][] = $row[5];
+										$_POST['dcindicador'][] = $nindicador;
+										$_POST['dindicador'][] = $row[11];
 										$_POST['dgastos'][] = $row[6];
 										$_POST['dproyecto'][] = $row[11];
 										$_POST['dcdpgastos'][] = 0;
 										$_POST['dServProduct'][] ='';
 										$_POST['dnServProduct'][] ='';
+										$_POST['medioPago'][] = $row[12];
 									}
 								}
 							}
@@ -659,15 +691,21 @@
 								<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/'>
 								<input type='hidden' name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."'/>
 								<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+								<input type='hidden' name='dcindicador[]' value='".$_POST[dcindicador][$x]."'/>
+								<input type='hidden' name='dindicador[]' value='".$_POST[dindicador][$x]."'/>
 								<input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
 								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
 								<input type='hidden' name='dcdpgastos[]' value='".$_POST[dcdpgastos][$x]."'/>
+								<input type='hidden' name='medioPago[]' value='".$_POST[medioPago][$x]."'/>
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>".$_POST[dcuentas][$x]."</td>
 									<td>".$_POST[dncuentas][$x]."</td>
 									<td>".$_POST[dcfuentes][$x]."</td>
 									<td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
+									<td>".$_POST[dcindicador][$x]."</td>
+									<td>".$_POST[medioPago][$x]."</td>
 									<td><input type='text' name='dgastos[]' value='".$_POST[dgastos][$x]."' style='text-align:right; width:100%' class='inpnovisibles' onBlur='resumar()' onKeyPress='javascript:return solonumeros(event)' onKeyUp='return tabular(event,this)'/></td>
+									
 								</tr>";
 								//$cred= $vc[$x]*1;
 								$gas=$_POST[dgastos][$x];
@@ -679,7 +717,7 @@
 								$total=number_format($total,2,",","");
 								$_POST[cuentagas]=number_format($cuentagas,2,".",",");
 								$resultado = convertir($_POST[cuentagas2]);
-								$_POST[letras]=$resultado." PESOS";
+								$_POST[letras]=$resultado." DE PESOS";
 								$aux=$co;
 								$co=$co2;
 								$co2=$aux;
@@ -723,7 +761,10 @@
 						$_POST[dncuentas]=array();
 						$_POST[dgastos]=array();
 						$_POST[dfuentes]=array();	
-						$_POST[dcfuentes]=array();			 			 			 			 			 		   
+						$_POST[dcfuentes]=array();
+						$_POST[dindicador]=array();
+						$_POST[dcindicador]=array();
+						$_POST[medioPago]=array();		 			 			 			 		   
 						$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[rp] AND tipo_mov='201' order by CUENTA";
 						//echo $sqlr;
 						$resp = mysql_query($sqlr,$linkbd);
@@ -735,15 +776,36 @@
 							$_POST[dgastos][]=generaSaldoRPxcuenta($_POST[rp],$row[3],$vigusu);
 							$nfuente=buscafuenteppto($row[3],$vigusu);
 							$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
+							$nindicador=buscafuenteppto($row[3],$vigusu);
+							$cdindicador=substr($nfuente,0,strpos($nindicador,"_"));
 							// echo "cc ".$cdfuente;
 							$_POST[dcfuentes][]=$cdfuente;
 							$_POST[dfuentes][]=$nfuente;
+							$_POST[dcindicador][]=$cdindicador;
+							$_POST[dindicador][]=$nindicador;
+							// $_POST[medioPago][]=$row[12];
 						}
 						$co="zebra1";
 						$co2="zebra2";						
 						for ($x=0;$x< count($_POST[dcuentas]);$x++)
 						{
-							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'></td><td ><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."' type='hidden'><input name='dfuentes[]' value='".$_POST[dfuentes][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dgastos[]' value='".$_POST[dgastos][$x]."' type='text' style='text-align:right; width:100%' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'></td></tr>";
+							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+								<td>
+									<input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'>
+								</td>
+								<td >
+									<input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'>
+								</td>
+								<td>
+									<input name='dcfuentes[]' value='".$_POST[dcfuentes][$x]."' type='hidden'><input name='dfuentes[]' value='".$_POST[dfuentes][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'>
+								</td>
+								<td>
+									<input name='dgastos[]' value='".$_POST[dgastos][$x]."' type='text' style='text-align:right; width:100%' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'>
+								</td>
+								<td>
+									<input name='dcindicador[]' value='".$_POST[dcindicador][$x]."' type='hidden'><input name='dindicador[]' value='".$_POST[dindicador][$x]."' type='text' style='width:100%' readonly class='inpnovisibles'>
+								</td>
+							</tr>";
 			//		 		$cred= $vc[$x]*1;
 							$gas=$_POST[dgastos][$x];
 			//		 		$cred=number_format($cred,2,".","");
@@ -755,7 +817,7 @@
 							$total=number_format($total,2,",","");
 							$_POST[cuentagas]=number_format($cuentagas,2,".",",");
 								$resultado = convertir($_POST[cuentagas2]);
-							$_POST[letras]=$resultado." PESOS";
+							$_POST[letras]=$resultado." DE PESOS";
 							$aux=$co;
 							$co=$co2;
 							$co2=$aux;
@@ -831,7 +893,7 @@
 			 						{
 			 							//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 			 							//mysql_query($sqlr,$linkbd); 
-										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov,proyecto) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201','".$_POST['dproyecto'][$x]."')";
+										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, proyecto) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."','".$_POST['dproyecto'][$x]."')";
 										mysql_query($sqlr,$linkbd); 
 										 
 			 							$sqlr="update ccpetcdp_detalle set saldo=saldo-".$_POST[dgastos][$x]." where  cuenta='".$_POST[dcuentas][$x]."' and consvigencia=$_POST[numerocdp] and  vigencia=".$vigusu." and tipo_mov='201' ";
@@ -908,7 +970,7 @@
 									$sqlr="update ccpetrp_detalle set saldo=saldo-".$_POST[dgastos][$x].", estado='RT' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and cuenta='".$_POST[dcuentas][$x]."' and tipo_mov='201'";
 									mysql_query($sqlr,$linkbd);
 
-									$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[rp]','".$_POST[dcuentas][$x]."','".$_POST[dcfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'401')";
+									$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago) values('$_POST[vigencia]','$_POST[rp]','".$_POST[dcuentas][$x]."','".$_POST[dcfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'401','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."')";
 									mysql_query($sqlr,$linkbd); 
 									// echo $sqlr."<br><br>";
 									 
@@ -923,7 +985,7 @@
 									// echo $sqlr."<br><br>";
 									$sqlr="update ccpetrp_detalle set saldo=saldo-".$_POST[dgastos][$x].", estado='RP' where consvigencia=$_POST[rp] and  vigencia=".$vigusu." and cuenta='".$_POST[dcuentas][$x]."' and tipo_mov='201' ";
 									mysql_query($sqlr,$linkbd);
-									$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[rp]','".$_POST[dcuentas][$x]."','".$_POST[dcfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'402')";
+									$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov,indicador_producto, medio_pago) values('$_POST[vigencia]','$_POST[rp]','".$_POST[dcuentas][$x]."','".$_POST[dcfuentes][$x]."',".$_POST[dgastos][$x].",'S',".$_POST[dgastos][$x].",0,'402','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."')";
 									mysql_query($sqlr,$linkbd); 
 									
 								}
