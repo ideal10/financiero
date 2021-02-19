@@ -122,6 +122,26 @@
 			</tr>
 		</table>
 		<?php
+			function buscaindicadorccpet($codigoIndicador)
+			{
+				$conexion = conectar_v7();
+			
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+				
+				$sqlr = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador='$codigoIndicador'";
+				
+				$res  =mysqli_query($conexion,$sqlr);
+			
+				while($r=mysqli_fetch_row($res))
+				{
+					$valor2=$r[0];
+				}
+			
+				$nombre=@$valor2;
+			
+				return $nombre;
+			}
+	
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
 			$oculto=$_POST['oculto'];
 			if(!$_POST[oculto])
@@ -336,14 +356,19 @@
 						<td class="titulos2">Nombre Cuenta</td>
 						<td class="titulos2">Fuente</td>
 						<td class="titulos2">Producto/Servicio</td>
+						<td class="titulos2">Indicador Producto</td>
+						<td class="titulos2">Medio de Pago</td>
 						<td class="titulos2" style='width:10%'>Valor</td>
 					</tr>
 					<?php
 						$_POST[dcuentas]=array();
 						$_POST[dncuentas]=array();
 						$_POST[dgastos]=array();
-						$_POST[dfuentes]=array();	
+						$_POST[dfuentes]=array();
 						$_POST[dcfuentes]=array();
+						$_POST[dindicador]=array();
+						$_POST[dcindicador]=array();
+						$_POST[medioPago]=array();
 						if($_POST[movimiento]!='')
 							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 						else
@@ -357,9 +382,13 @@
 							$_POST[dgastos][]=$row[6];
 
 							$nfuente=buscafuenteccpet($row[5]);
+							$nindicador=buscaindicadorccpet($row[11]);
 							//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));
 							$_POST[dfuentes][] = $row[5];
 							$_POST[dnfuentes][] = $nfuente;
+							$_POST[dindicador][] = $row[11];
+							$_POST[dnindicador][] = $nindicador;
+							$_POST[medioPago][] = $row[12];
 
 							$nproductoservicio = buscaservicioccpetgastos($row[4]);
 				
@@ -381,6 +410,9 @@
 								<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
 								<input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
 								<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
+								<input type='hidden' name='dindicador[]' value='".$_POST[dindicador][$x]."'/>
+								<input type='hidden' name='dnindicador[]' value='".$_POST[dnindicador][$x]."'/>
+								<input type='hidden' name='medioPago[]' value='".$_POST[medioPago][$x]."'/>
 								<input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
 								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
 								<input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'>
@@ -388,6 +420,8 @@
 								<td>".$_POST[dncuentas][$x]."</td>
 								<td>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
 								<td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
+								<td>".$_POST[dindicador][$x]." - ".$_POST[dnindicador][$x]."</td>
+								<td>".$_POST[medioPago][$x]."</td>
 								<td style='text-align:right;'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 							</tr>";
 							$gas=$_POST[dgastos][$x];
@@ -403,12 +437,12 @@
 						<input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
 						<input type='hidden'  name='letras' id='letras' value='$_POST[letras]'/>
 						<tr class='$co' style='text-align:right;'>
-							<td colspan='4'>Total:</td>
+							<td colspan='6'>Total:</td>
 							<td>$ ".number_format($_POST[cuentagas],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 						</tr>
 						<tr>
 							<td class='saludo1'>Son:</td>
-							<td class='saludo1' colspan= '4'>$_POST[letras]</td>
+							<td class='saludo1' colspan= '6'>$_POST[letras]</td>
 						</tr>";
 		?>
 		</table>

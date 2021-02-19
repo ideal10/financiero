@@ -115,6 +115,8 @@
 						$nomtabla = $sheet->getCell("B".$row)->getValue();
 						$nomcampo = $sheet->getCell("C".$row)->getValue();
 						$instruccion = $sheet->getCell("D".$row)->getValue();
+						$nomcampo2 = $sheet->getCell("E".$row)->getValue();
+						$instruccion2 = $sheet->getCell("F".$row)->getValue();
 						switch ($tipo)
 						{
 							case "1"://******Crear campos en la tabla si no existen
@@ -150,7 +152,40 @@
 										}
 									}
 								}
-							}
+							}break;
+							case "3"://******modificar nombre campo o Crear campo en la tabla si no existen
+							{
+								if($nomtabla != '' && $nomcampo != '')
+								{
+									$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 )
+									{
+										if($instruccion != '')
+										{
+											$sqlrat=$instruccion;
+											mysqli_query($linkbd,$sqlrat);
+										}
+									}
+									else
+									{
+										if($nomcampo2 != '')
+										{
+											$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo2'";
+											$rescb=mysqli_query($linkbd,$sqlrcb);
+											if ( mysqli_num_rows($rescb) == 1 ){}
+											else
+											{
+												if($instruccion2 != '')
+												{
+													$sqlrat=$instruccion2;
+													mysqli_query($linkbd,$sqlrat);
+												}
+											}
+										}
+									}
+								}
+							}break;
 						}
 					}
 				}
