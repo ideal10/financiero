@@ -302,7 +302,7 @@
 
 		//$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
 
-		$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase, codproyecto FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST['codigo'][$xx]."' $critinv1";//echo $sqlr."<br>";
+		$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase, codproyecto FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST['codigo'][$xx]."' $critinv1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -340,24 +340,25 @@
 					$nombreCuinProducto = $row_bienes[0];
 				}
 
-				$sqlr_producto = "SELECT programa, sector FROM ccpproyectospresupuesto_productos WHERE codproyecto=".$row[7];
+				$sqlr_producto = "SELECT programa, sector, producto FROM ccpproyectospresupuesto_productos WHERE codproyecto=".$row[7];
 				$res_producto = mysqli_query($linkbd, $sqlr_producto);
 				$row_producto = mysqli_fetch_array($res_producto);
 
 
-				$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='".$_POST['codigo'][$xx]."' AND productoservicio = ".$codigoProducto." AND fuente = ".$row[0]." AND indicador_producto like '".$row_producto[0]."%' AND medio_pago='".$row[1]."'";
+				$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='".$_POST['codigo'][$xx]."' AND productoservicio = ".$codigoProducto." AND fuente = ".$row[0]." AND indicador_producto like '".$row_producto[2]."%' AND medio_pago='".$row[1]."'";
 				$res_cdp = mysqli_query($linkbd, $sqlr_cdp);
+				
 				$row_cdp = mysqli_fetch_array($res_cdp);
 
-				$sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='".$_POST['codigo'][$xx]."' AND productoservicio = ".$codigoProducto." AND fuente = ".$row[0]." AND indicador_producto like '".$row_producto[0]."%' AND medio_pago='".$row[1]."'";
+				$sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='".$_POST['codigo'][$xx]."' AND productoservicio = ".$codigoProducto." AND fuente = ".$row[0]." AND indicador_producto like '".$row_producto[2]."%' AND medio_pago='".$row[1]."'";
 				$res_rp = mysqli_query($linkbd, $sqlr_rp);
 				$row_rp = mysqli_fetch_array($res_rp);
 
-				$sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='".$_POST['codigo'][$xx]."' AND productoservicio = ".$codigoProducto." AND fuente = ".$row[0]." AND indicador_producto like '".$row_producto[0]."%' AND medio_pago='".$row[1]."'";
+				$sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='".$_POST['codigo'][$xx]."' AND productoservicio = ".$codigoProducto." AND fuente = ".$row[0]." AND indicador_producto like '".$row_producto[2]."%' AND medio_pago='".$row[1]."'";
 				$res_cxp = mysqli_query($linkbd, $sqlr_cxp);
 				$row_cxp = mysqli_fetch_array($res_cxp);
 
-				$sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '".$_POST['codigo'][$xx]."' AND TE.vigencia='$_POST[vigencia]' AND TD.vigencia='$_POST[vigencia]' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$codigoProducto." AND TD.fuente = ".$row[0]." AND TD.indicador_producto like '".$row_producto[0]."%' AND TD.medio_pago='".$row[1]."'";
+				$sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '".$_POST['codigo'][$xx]."' AND TE.vigencia='$_POST[vigencia]' AND TD.vigencia='$_POST[vigencia]' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$codigoProducto." AND TD.fuente = ".$row[0]." AND TD.indicador_producto like '".$row_producto[2]."%' AND TD.medio_pago='".$row[1]."'";
 				$res_egreso = mysqli_query($linkbd, $sqlr_egreso);
 				$row_egreso = mysqli_fetch_row($res_egreso);
 
