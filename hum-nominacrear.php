@@ -1192,7 +1192,7 @@
 							$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
 							$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[5],'2','N/A')]+=$valesap;
 							$pf[$_POST[tesap]][$row[9]]+=$valesap;
-							if($row[2]=='16')
+							if($row[2]=='161111')
 							{
 								if($row[11]!=30)
 								{
