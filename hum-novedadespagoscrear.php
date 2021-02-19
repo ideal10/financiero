@@ -497,7 +497,7 @@
 				}
 				if($_POST[cambios]==2)
 				{
-					$sqlr="SELECT pparafiscal,psalud,ppension,parl FROM humvariables WHERE codigo='$_POST[variablepago]'";
+					$sqlr="SELECT pparafiscal,psalud,ppension,parl FROM ccpethumvariables WHERE codigo='$_POST[variablepago]'";
 					$resp = mysql_query($sqlr,$linkbd);
 					$row =mysql_fetch_row($resp);
 					$_POST[swslse]=$row[1];
