@@ -122,26 +122,6 @@
 			</tr>
 		</table>
 		<?php
-			function buscaindicadorccpet($codigoIndicador)
-			{
-				$conexion = conectar_v7();
-			
-				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				
-				$sqlr = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador='$codigoIndicador'";
-				
-				$res  =mysqli_query($conexion,$sqlr);
-			
-				while($r=mysqli_fetch_row($res))
-				{
-					$valor2=$r[0];
-				}
-			
-				$nombre=@$valor2;
-			
-				return $nombre;
-			}
-	
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
 			$oculto=$_POST['oculto'];
 			if(!$_POST[oculto])

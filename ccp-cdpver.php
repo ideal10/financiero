@@ -191,13 +191,16 @@
 				$_POST[objeto]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
 				$_POST[numero]=$row[2];
 			}
-		 	$_POST[dcuentas]= array(); 		 
-		 	$_POST[dncuentas]= array(); 		 
-		 	$_POST[dgastos]= array(); 
-		 	$_POST[dServProduct]= array(); 
-			$_POST[dnServProduct]= array(); 
-			$_POST[dfuentes]= array(); 
-			$_POST[dnfuentes]= array(); 
+		 	$_POST[dcuentas]      = array(); 		 
+		 	$_POST[dncuentas]     = array(); 		 
+		 	$_POST[dgastos]       = array(); 
+		 	$_POST[dServProduct]  = array(); 
+			$_POST[dnServProduct] = array(); 
+			$_POST[dIndicador]    = array();
+			$_POST[dnIndicador]   = array();
+			$_POST[dfuentes]	  = array(); 
+			$_POST[dnfuentes]	  = array(); 
+			$_POST[medioPago]     = array();
 			$sqlr="select distinct *from  ccpetcdp_detalle where  ccpetcdp_detalle.consvigencia=$_POST[ncomp] and ccpetcdp_detalle.vigencia='".$vigusu."' AND ccpetcdp_detalle.tipo_mov='$codMovimiento' ORDER BY CUENTA ";
 			$res=mysql_query($sqlr,$linkbd); 
 			$_POST[agregadet]='';
@@ -217,6 +220,12 @@
 				$_POST['dfuentes'][$cont] = $row[5];
 				$nfuente = buscafuenteccpet($row[5]);
 				$_POST['dnfuentes'][$cont] = $nfuente;
+
+				$_POST['dIndicador'][$cont] = $row[11];
+				$nIndicador = buscaindicadorccpet($row[11]);
+				$_POST['dnIndicador'][$cont] = $nIndicador;
+
+				$_POST['medioPago'][$cont] = $row[12];
 
 				//$cdfuente=substr($nfuente,0,strpos($nfuente,"_"));buscafuenteccpet
 				   
@@ -308,12 +317,14 @@
             ?>
             <div class="subpantalla" style="height:57%; width:99.6%; overflow-x:hidden;">
                 <table class="inicio" width="99%">
-                    <tr> <td class="titulos" colspan="5">Detalle CDP</td></tr>
+                    <tr> <td class="titulos" colspan="7">Detalle CDP</td></tr>
                     <tr>
                         <td class="titulos2">Cuenta</td>
                         <td class="titulos2"><center>Nombre Cuenta </center></td>
                         <td class="titulos2"><center>Fuente </center></td>
                         <td class="titulos2"><center>Producto/Servicio </center></td>
+						<td class="titulos2"><center>Indicador Producto</center></td>
+						<td class="titulos2"><center>Medio de Pago</center></td>
                         <td class="titulos2"><center>Valor </center></td>
                     </tr>
                     <?php 
@@ -332,12 +343,18 @@
                             <input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
                             <input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
                             <input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
+							<input type='hidden' name='dIndicador[]' value='".$_POST[dIndicador][$x]."'/>
+							<input type='hidden' name='dnIndicador[]' value='".$_POST[dnIndicador][$x]."'/>
+							<input type='hidden' name='medioPago[]' value='".$_POST[medioPago][$x]."'/>
                             <input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
+
                             <tr class=$iter1>
                                 <td style='width:10%;'>".$_POST[dcuentas][$x]."</td>
                                 <td style='width:32%;'>".$_POST[dncuentas][$x]."</td>
                                 <td style='width:20%;'>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
                                 <td style='width:20%;'>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
+								<td style='width:20%;'>".$_POST[dIndicador][$x]." - ".$_POST[dnIndicador][$x]."</td>
+								<td style='width:32%;'>".$_POST[medioPago][$x]."</td>
                                 <td style='width:13%;text-align:right;'>".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             </tr>";
                             $gas=$_POST[dgastos][$x];
@@ -357,12 +374,12 @@
                         <input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
                         <input type='hidden' name='letras' id='letras' value='$_POST[letras]'/>
                         <tr class=$iter1>
-                            <td colspan='4' style='text-align:right;'>Total:</td>
+                            <td colspan='6' style='text-align:right;'>Total:</td>
                             <td style='text-align:right;'>$_POST[cuentagas]</td>
                         </tr>
                         <tr>
                             <td class='saludo1'>Son:</td>
-                            <td class='saludo1' colspan= '4'>$resultado</td>
+                            <td class='saludo1' colspan= '7'>$resultado</td>
                         </tr>";
                     ?>
                 </table>
