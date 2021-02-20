@@ -709,8 +709,8 @@
                     <td class="titulos2">Fuente</td>
                     <td class="titulos2">Servicio / Producto</td>
                     <td class="titulos2">Indicador Producto</td>
-                    <td class="titulos2" style="width:12%">Valor</td>
 					<td class="titulos2">Medio de Pago</td>
+                    <td class="titulos2" style="width:12%">Valor</td>
                     <td class="titulos2" style="width:5%">Eliminar</td>
                 </tr>
                 <?php 
@@ -818,8 +818,8 @@
                             <td>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
                             <td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
                             <td>".$_POST[dindicadorProducto][$x]." - ".$_POST[dnindicadorProducto][$x]."</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 							<td>".$_POST[medioDePago][$x]."</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 						$aux=$co;
@@ -835,12 +835,12 @@
 					<input type='hidden' id='cuentagas' name='cuentagas' value='$_POST[cuentagas]'/>
 					<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
                     <tr class='$iter' style='text-align:right;'>
-                        <td colspan='4'>Total:</td>
+                        <td colspan='6'>Total:</td>
                         <td>$ ".number_format($_POST[cuentagas],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                     </tr>
                     <tr class='titulos2'>
 						<td>Son:</td>
-						<td colspan='5'>$resultado</td>
+						<td colspan='7'>$resultado</td>
 					</tr>";
                 ?>
             	</table>

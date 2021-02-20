@@ -727,12 +727,12 @@
 							<input type='hidden' id='cuentagas2' name='cuentagas2' value='$_POST[cuentagas2]'/>
 							<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
 							<tr class=$co style='text-align:right;'>
-								<td colspan='4'>Total:</td>
+								<td colspan='6'>Total:</td>
 								<td>$ $_POST[cuentagas]</td>
 							</tr>
 							<tr class='titulos2'>
 								<td>Son:</td>
-								<td colspan= '5'>$_POST[letras]</td>	
+								<td colspan= '7'>$_POST[letras]</td>	
 							</tr>
 							<script>
 								//alert('Tercero Incorrecta');document.form2.tercero.select();
