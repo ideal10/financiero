@@ -60,10 +60,10 @@
 					<td height="25" colspan="4" class="titulos" >Resultados Busqueda </td>
 				</tr>
 				<tr >
-					<td width="32" class="titulos2" >Item</td>
-					<td width="140" class="titulos2" >Cuenta </td>
-					<td width="140" class="titulos2" >Descripcion</td>	  
-					<td width="32" class="titulos2" >Tipo</td>
+					<td width="10%" class="titulos2" >Item</td>
+					<td width="30%" class="titulos2" >Cuenta </td>
+					<td width="40%" class="titulos2" >Descripcion</td>	  
+					<td width="10%" class="titulos2" >Tipo</td>
 				</tr>
 				<?php
 				$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
@@ -89,11 +89,13 @@
 							echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
 						} 
 						echo"
+						<td></td>
 						<td>$i</td>
 						<td>$r[0]</td>
 						<td>".ucwords(strtolower($r[1]))."</td>
 						<td>$r[2]</td>
-						</tr>";
+						</tr> ";
+						
 						$aux=$co;
 						$co=$co2;
 						$co2=$aux;

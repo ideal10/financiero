@@ -1690,7 +1690,7 @@ function buscaNombreCuentaCCPET($codigo)
 {
 	$conexion = conectar_v7();
 	
-	$sqlr = "SELECT nombre FROM ccpetproductos WHERE codigo='$codigo'";
+	$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo'";
 	
 	$res = mysqli_query($conexion,$sqlr);
 
