@@ -1,5 +1,4 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require 'comun.inc';
 	require 'funciones.inc';
@@ -20,7 +19,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<script src="vue/vue.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script src="vue/vue.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
 		<style>
 			.modal-mask
@@ -174,12 +173,17 @@
 						<div class='subpantalla' style='height:46.5%; width:99.5%; margin-top:0px; overflow-x:hidden'>
 							<table class='inicio inicio--no-shadow'>
 								<tbody>
+									<tr class="titulos">
+										<td>Producto</td>
+										<td>Indicador</td>
+										<td>Valor</td>
+										<td></td>
+									</tr>
 									<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
-										
-										<td width="50%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
+										<td width="45%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[3] }}</td>
+										<td width="8%">{{ valoridentproducto[vcproducto[2]] }}</td>
 										<td  v-on:click="eliminaproducto(index)"><img src='imagenes/del.png'></td>
-
 									</tr>
 								</tbody>
 							</table>
@@ -219,6 +223,17 @@
 									</select>
 									<select v-show="(cclasificados.length == 0) ? true : false" style="width:100%">
 										<option value="0" selected>Sin Clasificador</option>
+									</select>
+								</td>
+							</tr>
+							<tr>
+								<td class='tamano01' style="width:3cm;">Id. Producto:</td>
+								<td>
+									<select v-show="(selecproductosa.length > 0) ? true : false" v-model="identproducto" style="width:100%">
+										<option v-for="(vcproducto, index) in selecproductosa" :value="vcproducto[3]">{{ vcproducto[3] }}</option>
+									</select>
+									<select v-show="(selecproductosa.length == 0) ? true : false" style="width:100%">
+										<option value="-1" selected>Ingresas primero un producto</option>
 									</select>
 								</td>
 							</tr>
@@ -283,6 +298,7 @@
 												<td>Fuente</td>
 												<td>Medio Pago</td>
 												<td>Rubro</td>
+												<td>Identificador Producto</td>
 												<td>valor</td>
 												<td></td>
 											</tr>
@@ -290,8 +306,9 @@
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[3] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[4] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[1] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vsinclasificador[2] }}</td>
-												<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2])"><img src='imagenes/del.png'></td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[5] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[2] }}</td>
+												<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2],vsinclasificador[5])"><img src='imagenes/del.png'></td>
 											</tr>
 										</tbody>
 									</table>
@@ -311,6 +328,7 @@
 												<td>Nit</td>
 												<td>Entidad</td>
 												<td>C&oacute;digo CUIN</td>
+												<td>Identificador</td>
 												<td>valor</td>
 												<td></td>
 											</tr>
@@ -322,8 +340,9 @@
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vcodigocuin[2] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[3] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[8] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[4] }}</td>
-												<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4])"><img src='imagenes/del.png'></td>
+												<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4],vcodigocuin[8])"><img src='imagenes/del.png'></td>
 											</tr>
 										</tbody>
 									</table>
@@ -341,6 +360,7 @@
 												<td>Rubro</td>
 												<td>Subclase</td>
 												<td>producto</td>
+												<td>Identificador</td>
 												<td>valor</td>
 												<td></td>
 											</tr>
@@ -348,10 +368,11 @@
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:30%;">{{ vccuenta[2] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px;width:30%;">{{ vccuenta[6] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vccuenta[2] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[6] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[7] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; ">{{ vccuenta[3] }}</td>
-												<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3])"><img src='imagenes/del.png'></td>
+												<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3],vccuenta[7])"><img src='imagenes/del.png'></td>
 											</tr>
 										</tbody>
 									</table>

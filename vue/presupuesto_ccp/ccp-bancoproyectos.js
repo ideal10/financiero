@@ -104,6 +104,8 @@ var app = new Vue({
 		seccion_p:'',
 		cseccion:'',
 		clasificador:'',
+		identproducto:'',
+		valoridentproducto:[],
 		cclasifica:'',
 		cclasificados:[],
 		clasificadorescuentas: [],
@@ -1119,6 +1121,7 @@ var app = new Vue({
 				{
 					var varauxia=[this.cproducto,this.producto,this.cindicadorpro,this.indicadorpro,this.csector,this.cprograma,this.csubprograma];
 					var varauxib=[this.cproducto,this.cindicadorpro,this.csector,this.cprograma,this.csubprograma];
+					this.valoridentproducto[this.cindicadorpro]=0;
 					this.selecproductosa.push(varauxia);
 					this.selecproductosb.push(varauxib);
 					this.cindicadorpro=this.indicadorpro=this.cproducto=this.producto='';
@@ -1155,7 +1158,7 @@ var app = new Vue({
 				for (const auxarray in this.selectbuscar)
 				{
 					var auxlong=`${this.selectbuscar[auxarray]}`;
-					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase + '<->' + this.identproducto.slice(0,9);
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
@@ -1182,11 +1185,13 @@ var app = new Vue({
 											{
 												if(bandera01==0)
 												{
-													var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+													var tempidpriducto = this.identproducto.slice(0,9);
+													var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase + '<->' + tempidpriducto;
 													this.tabgroup2=3;
+													this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorrubro);
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto];
-													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto];
+													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto,this.identproducto];
+													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto,tempidpriducto];
 													var buscaraux=[unionaux];
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
@@ -1283,9 +1288,10 @@ var app = new Vue({
 				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
 			}
 		},
-		eliminacuentas: function(index,valor)
+		eliminacuentas: function(index,valor,idenproducto)
 		{
-			console.log( this.valorproyecto + "-" + valor)
+			var tempidpriducto=idenproducto.slice(0,9);
+			this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) - Number(valor);
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.valorproyecto = Number(this.valorproyecto)
 			this.selectcuetasa.splice(index, 1);
@@ -1299,7 +1305,7 @@ var app = new Vue({
 				for (const auxarray in this.selectbuscar1)
 				{
 					var auxlong=`${this.selectbuscar1[auxarray]}`;
-					var auxbusq=this.cfuentef + '<->' + this.codigocuin;
+					var auxbusq=this.cfuentef + '<->' + this.codigocuin + '<->' + this.identproducto.slice(0,9);
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
@@ -1319,10 +1325,12 @@ var app = new Vue({
 								if(bandera01==0)
 								{
 									this.tabgroup2=2;
-									var unionaux = this.cfuentef + '<->' + this.codigocuin;
+									var tempidpriducto = this.identproducto.slice(0,9);
+									var unionaux = this.cfuentef + '<->' + this.codigocuin + '<->' + tempidpriducto;
+									this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorcuin);
 									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
-									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago,this.codrubro];
-									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago];
+									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago, this.codrubro,this.identproducto];
+									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago, tempidpriducto];
 									this.selectcuetasc.push(varauxia);
 									this.selectcuetasd.push(varauxib);
 									this.selectbuscar1.push(unionaux);
@@ -1380,7 +1388,8 @@ var app = new Vue({
 		},
 		eliminacuenta1:function(index,valor)
 		{
-			
+			var tempidpriducto=idenproducto.slice(0,9);
+			this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) - Number(valor);
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.selectcuetasc.splice(index, 1);
 			this.selectcuetasd.splice(index, 1);
@@ -1393,7 +1402,7 @@ var app = new Vue({
 				for (const auxarray in this.selectbuscar2)
 				{
 					var auxlong=`${this.selectbuscar2[auxarray]}`;
-					var auxbusq=this.cfuentef + '<->' + this.codrubro;
+					var auxbusq=this.cfuentef + '<->' + this.codrubro + '<->' + this.identproducto.slice(0,9);
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
@@ -1411,10 +1420,12 @@ var app = new Vue({
 							if(!this.valorsinclasifi.includes('.'))
 							{
 								this.tabgroup2=1;
-								var unionaux = this.cfuentef + '<->' + this.codrubro;
+								var tempidpriducto=this.identproducto.slice(0,9);
+								var unionaux = this.cfuentef + '<->' + this.codrubro + '<->' + tempidpriducto;
+								this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorsinclasifi);
 								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-								var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
-								var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
+								var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.identproducto];
+								var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto];
 								this.selectcuetase.push(varauxia);
 								this.selectcuetasf.push(varauxib);
 								this.selectbuscar2.push(unionaux);
@@ -1462,8 +1473,10 @@ var app = new Vue({
 			}
 
 		},
-		eliminacuenta2:function(index,valor)
+		eliminacuenta2:function(index,valor,idenproducto)
 		{
+			var tempidpriducto=idenproducto.slice(0,9);
+			this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) - Number(valor);
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.selectcuetase.splice(index, 1);
 			this.selectcuetasf.splice(index, 1);
@@ -1556,7 +1569,7 @@ var app = new Vue({
 		},
 		guardarcabecera: function(idnum)
 		{
-			console.log(app.cunidadejecutora)
+			//console.log(app.cunidadejecutora)
 			var formData = new FormData();
 			formData.append("idnum",idnum);
 			formData.append("idunidadej", app.cunidadejecutora);
@@ -1576,8 +1589,10 @@ var app = new Vue({
 			{
 				formData.append(`infproyectos[${i}]`, this.selecproductosb[i]);
 			}
+			Object.keys(this.valoridentproducto).forEach(e => {formData.append(`valproductos[${e}]`, this.valoridentproducto[e])});
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=productos', formData)
 			.then();
+		
 		},
 		guardarpresupuestob: function(idnum)
 		{
