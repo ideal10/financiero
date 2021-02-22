@@ -1686,6 +1686,24 @@ function buscaindicadorccpet($codigoIndicador)
 	return $nombre;
 }
 
+function buscaNombreCuentaCCPET($codigo)
+{
+	$conexion = conectar_v7();
+	
+	$sqlr = "SELECT nombre FROM ccpetproductos WHERE codigo='$codigo'";
+	
+	$res = mysqli_query($conexion,$sqlr);
+
+	while($r=mysqli_fetch_row($res))
+	{
+		$valor2=$r[0];
+	}
+
+	$nombre=@$valor2;
+
+	return $nombre;
+}
+
 function buscacuentaprescxp($cuenta,$vigencia)//***** busca cuentas presupuestales
 {
 	$co=0;
