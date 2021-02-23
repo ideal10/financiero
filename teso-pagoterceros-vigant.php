@@ -360,6 +360,7 @@ $check3='checked';
 				       				<option value="">Seleccione ...</option>
 								  	<option value="cheque" <?php if($_POST[tipop]=='cheque') echo "SELECTED"?>>Cheque</option>
 				  				  	<option value="transferencia" <?php if($_POST[tipop]=='transferencia') echo "SELECTED"?>>Transferencia</option>
+									<option value="caja" <?php if($_POST[tipop]=='caja') echo "SELECTED"?>>Efectivo</option>
 								</select>
 				          	</td>
 				        </tr>
@@ -522,8 +523,39 @@ $check3='checked';
 								<input type="text" style="width:100%;" id="ntransfe" name="ntransfe" value="<?php echo $_POST[ntransfe]?>">
 							</td>-->
 					  	</tr>
-				      <?php
-					     }//cierre del if de cheques
+				      	<?php
+					    }//cierre del if de cheques
+						if($_POST[tipop]=='caja')
+						{
+							if($_POST[escuentas]=='' || $_POST[escuentas]=='che')
+							{
+								$_POST[escuentas]='tran';
+								$_POST[cb]='';
+								$_POST[nbanco]='';
+								$_POST[banco]='';
+								$_POST[tcta]='';
+								$_POST[ter]='';
+								$_POST[ntransfe]='';
+							}
+							$sqlr="select cuentacaja from tesoparametros";
+							$res=mysql_query($sqlr,$linkbd);
+							while ($row =mysql_fetch_row($res)) 
+							{
+								$_POST[banco]=$row[0];
+								$_POST[nbanco] = buscacuenta($row[0]);
+							}
+							echo"
+							<tr>
+								<td class='saludo1'>Cuenta Caja:</td>
+								<td>
+									<input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:80%' readonly/>
+								&nbsp;
+								</td>
+								<td colspan='2'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
+								
+							</tr>
+							<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
+						}
 				      ?> 
 						<tr> 
 				      		<td  class="saludo1" >Tercero:</td>
@@ -758,64 +790,65 @@ $check3='checked';
        
      <?php	  
 	//  echo "oculto".$_POST[oculto];
-if($_POST[oculto]=='2')
-{
-	$linkbd=conectar_bd();
+	if($_POST[oculto]=='2')
+	{
+		$linkbd=conectar_bd();
 	
-	$sqlr="update tesocheques set estado='P', destino='OTROS_EGRESOS', idcomp='$_POST[idcomp]' where cuentabancaria='$_POST[cb]' and cheque='$_POST[ncheque]'";
-	mysql_query($sqlr,$linkbd);
+		$sqlr="update tesocheques set estado='P', destino='OTROS_EGRESOS', idcomp='$_POST[idcomp]' where cuentabancaria='$_POST[cb]' and cheque='$_POST[ncheque]'";
+		mysql_query($sqlr,$linkbd);
 	
-	//**verificacion de guardado anteriormente *****
+		//**verificacion de guardado anteriormente *****
 	
-	$sqlr="select count(*) from tesopagotercerosvigant where id_pago=$_POST[idcomp] ";
+		$sqlr="select count(*) from tesopagotercerosvigant where id_pago=$_POST[idcomp] ";
 		$res=mysql_query($sqlr,$linkbd);
 		//echo $sqlr;
 		while($r=mysql_fetch_row($res))
-		 {
+		{
 			$numerorecaudos=$r[0];
-		 }
-	if($numerorecaudos==0)
-	 {	
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-//************CREACION DEL COMPROBANTE CONTABLE ************************
-$sqlr="insert into tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`,fecha) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]' , '$_POST[concepto]','$_POST[cc]','S','$fechaf')";
-	mysql_query($sqlr,$linkbd);
-	//echo "$sqlr <br>";	
-//***busca el consecutivo del comprobante contable
-$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
-	mysql_query($sqlr,$linkbd);
-	//echo "<br>C:".count($_POST[mddescuentos]);
-	for ($x=0;$x<count($_POST[ddescuentos]);$x++)
-	 {		
-			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$_POST[dcontable][$x]."','".$_POST[tercero]."','".$_POST[cc]."','OTROS EGRESOS MES ".$meses[$_POST[mes]]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST[dvalores][$x].",0,'1','".$vigusu."')";
-		//	echo "$sqlr <br>";
-			mysql_query($sqlr,$linkbd);  
-		  
-		 //*** Cuenta BANCO **
-			$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST[mes]]."','$_POST[ncheque]$_POST[ntransfe]',0,".$_POST[dvalores][$x].",'1','".$vigusu."')";
+		}
+
+		if($numerorecaudos==0)
+	 	{	
+			ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+			$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
+			//************CREACION DEL COMPROBANTE CONTABLE ************************
+			$sqlr="insert into tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`,fecha) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]' , '$_POST[concepto]','$_POST[cc]','S','$fechaf')";
 			mysql_query($sqlr,$linkbd);
-		//	echo "$sqlr <br>";	
-			
-			$sqlr="insert into tesopagotercerosvigant_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) values ($_POST[idcomp],'".substr($_POST[ddescuentos][$x],2,$tm-2)."','".$_POST[dtdescuentos][$x]."',".$_POST[dvalores][$x].",'".$_POST[dcontable][$x]."','S')";
-			mysql_query($sqlr,$linkbd);					  
+			//echo "$sqlr <br>";	
+			//***busca el consecutivo del comprobante contable
+			$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
+			mysql_query($sqlr,$linkbd);
+			//echo "<br>C:".count($_POST[mddescuentos]);
+			for ($x=0;$x<count($_POST[ddescuentos]);$x++)
+	 		{		
+				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$_POST[dcontable][$x]."','".$_POST[tercero]."','".$_POST[cc]."','OTROS EGRESOS MES ".$meses[$_POST[mes]]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST[dvalores][$x].",0,'1','".$vigusu."')";
+				//	echo "$sqlr <br>";
+				mysql_query($sqlr,$linkbd);  
+		  
+		 		//*** Cuenta BANCO **
+				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST[mes]]."','$_POST[ncheque]$_POST[ntransfe]',0,".$_POST[dvalores][$x].",'1','".$vigusu."')";
+				mysql_query($sqlr,$linkbd);
 				//	echo "$sqlr <br>";	
-	  }
-	   echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
-	 }//*** if de guardado
-	 else
-	  {
-		echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";  
-	  }		
-}
+			
+				$sqlr="insert into tesopagotercerosvigant_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) values ($_POST[idcomp],'".substr($_POST[ddescuentos][$x],2,$tm-2)."','".$_POST[dtdescuentos][$x]."',".$_POST[dvalores][$x].",'".$_POST[dcontable][$x]."','S')";
+				mysql_query($sqlr,$linkbd);					  
+				//	echo "$sqlr <br>";	
+	  		}
+	   		echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
+	 	}//*** if de guardado
+	 	else
+	  	{
+			echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";  
+	  	}		
+	}
 ?>	
 </div>
 <div id="bgventanamodal2">
-                <div id="ventanamodal2">
-                    <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
-                    </IFRAME>
-                </div>
-       	 	</div>	
+		<div id="ventanamodal2">
+			<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+			</IFRAME>
+		</div>
+	</div>	
 </form>
 
  </td></tr>  
