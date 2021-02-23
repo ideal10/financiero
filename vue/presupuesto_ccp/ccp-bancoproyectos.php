@@ -121,6 +121,90 @@
 					unset($cuentas);
 				}
 			}break;
+			case 'gglobal':
+			{
+				//guardar cabecera
+				$numid=$_POST['idnum'];
+				$idunidadej=$_POST['idunidadej'];
+				$codigo1=$_POST['codigo'];
+				$vigencia=$_POST['vigencia'];
+				$nombre=$_POST['nombre'];
+				$descripcion=$_POST['descripcion'];
+				$valortotal=$_POST['valortotal'];
+				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo1','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
+				mysqli_query($linkbd,$sql);
+				//guardar productos
+				$codigo2=$_POST['infproyectos'];
+				$valorpro=$_POST['valproductos'];
+				for($x=0;$x < count($codigo2);$x++)
+				{ 
+					$productos = explode(",", $codigo2[$x]);
+					$idproducto=selconsecutivo('ccpproyectospresupuesto_productos','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_productos (id,codproyecto,sector,programa,subprograma,producto,indicador,estado,valortotal) VALUES ('$idproducto','$numid','$productos[2]','$productos[3]','$productos[4]','$productos[0]','$productos[1]','S','".$valorpro[$productos[5]]."')";
+					mysqli_query($linkbd,$sql);
+					unset($productos);
+				}
+				//guardar cuentas cuin
+				$codigo3=$_POST['infcuentascuin'];
+				for($x=0;$x < count($codigo3);$x++)
+				{
+					$cuentas = explode(",", $codigo3[$x]);
+					if($cuentas[6]=='CSF')
+					{
+						$valcsf=$cuentas[4];
+						$valssf=0;
+					}
+					else
+					{
+						$valcsf=0;
+						$valssf=$cuentas[4];
+					}
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto) VALUES ('$idcuenta','$numid','$cuentas[5]', '$cuentas[6]','$cuentas[0]','1','','','','','','$cuentas[1]','$cuentas[2]','$cuentas[3]','$valcsf','$valssf','S','$cuentas[8]')";
+					mysqli_query($linkbd,$sql);
+					unset($cuentas);
+				}
+				//guardar cuentas sin clasificador
+				$codigo4=$_POST['infcuentassinclasificador'];
+				for($x=0;$x < count($codigo4);$x++)
+				{
+					$cuentas = explode(",", $codigo4[$x]);
+					if($cuentas[3]=='CSF')
+					{
+						$valcsf=$cuentas[1];
+						$valssf=0;
+					}
+					else
+					{
+						$valcsf=0;
+						$valssf=$cuentas[1];
+					}
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo,clase, subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto) VALUES ('$idcuenta','$numid','$cuentas[2]','$cuentas[3]', '$cuentas[0]','0', '','','','','','','','','$valcsf','valssf','S','$cuentas[5]')";
+					mysqli_query($linkbd,$sql);
+					unset($cuentas);
+				}
+				//guardar cuentas b
+				$codigo5=$_POST['infcuentasb'];
+				for($x=0;$x < count($codigo5);$x++)
+				{
+					$cuentas = explode(",", $codigo5[$x]);
+					if($cuentas[9]=='CSF')
+					{
+						$valcsf=$cuentas[7];
+						$valssf=0;
+					}
+					else
+					{
+						$valcsf=0;
+						$valssf=$cuentas[7];
+					}
+					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,subproducto,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto) VALUES ('$idcuenta','$numid', '$cuentas[8]','$cuentas[9]','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','$cuentas[10]', '','','','$valcsf','$valssf', 'S','$cuentas[12]')";
+					mysqli_query($linkbd,$sql);
+					unset($cuentas);
+				}
+			}break;
 			//default: echo 'H:'.$guardar;
 		}
 	}

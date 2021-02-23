@@ -1567,6 +1567,41 @@ var app = new Vue({
 			{
 				await this.conocerid();
 				var idnum= this.idproyecto;
+				var formData = new FormData();
+				//guardar cabecera
+				formData.append("idnum",idnum);
+				formData.append("idunidadej", this.cunidadejecutora);
+				formData.append("codigo", this.codigo);
+				formData.append("vigencia", this.vigencia);
+				formData.append("nombre", this.nombre);
+				formData.append("descripcion", this.descripcion);
+				formData.append("valortotal", this.valorproyecto);
+				//guardar productos
+				Object.keys(this.selecproductosb).forEach(e => {formData.append(`infproyectos[${e}]`, this.selecproductosb[e])});
+				Object.keys(this.valoridentproducto).forEach(e => {formData.append(`valproductos[${e}]`, this.valoridentproducto[e])});
+				//guardar cuin
+				Object.keys(this.selectcuetasd).forEach(e => {formData.append(`infcuentascuin[${e}]`, this.selectcuetasd[e])});
+				//guardar presupuestob
+				Object.keys(this.selectcuetasb).forEach(e => {formData.append(`infcuentasb[${e}]`, this.selectcuetasb[e])});
+				//guardar sin clasificador
+				Object.keys(this.selectcuetasf).forEach(e => {formData.append(`infcuentassinclasificador[${e}]`, this.selectcuetasf[e])});
+				//enviar todo
+				axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=gglobal', formData).then();
+				this.toggleMensaje();
+				this.colortitulosmensaje='darkgreen';
+				this.titulomensaje='Almacenado en el Sitema';
+				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
+				setTimeout(()=>{location.reload()}, 3000)
+			}
+		},
+		guardarglobal2: async function()
+		{
+			await this.validarguardar();
+			this.valida_presupuesto = 'SI';
+			if(this.valida_proyecto == 'SI' && this.valida_presupuesto == 'SI')
+			{
+				await this.conocerid();
+				var idnum= this.idproyecto;
 				this.guardarcabecera(idnum);
 				this.guardarproductos(idnum);
 				this.guardarcuin(idnum);
@@ -1631,7 +1666,6 @@ var app = new Vue({
 			var formData = new FormData();
 			formData.append("idnum",idnum);
 			Object.keys(this.selectcuetasf).forEach(e => {formData.append(`infcuentassinclasificador[${e}]`, this.selectcuetasf[e])});
-
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=ccuentassinclasificador', formData)
 			.then();
 		},
