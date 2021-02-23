@@ -80,6 +80,13 @@
 			else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
 		}
 
+		function despliegamodal3(_valor)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+			else {document.getElementById('ventana2').src="bienesTransportables-ventana.php";}
+		}
+
 		function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
 		{
 			document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -252,7 +259,23 @@
 	<?php
 	if($_POST['tipo']=='S') //***** SIMPLE
 	{
-		//$linkbd=conectar_bd();
+		$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."'";
+
+		$resp = mysqli_query($linkbd, $sqlr);
+
+		$row = mysqli_fetch_row($resp);
+
+		if($row[0] == '2')
+		{
+			//showmodal bienes transportables
+			$bienesTransportables = 'S';
+		}
+		elseif($row[0] == '3')
+		{
+			//showmodal servicios
+			$servicios = 'S';
+		}
+		
 	?>
 	<table class="inicio">
 		<tr>

@@ -74,7 +74,7 @@
 					$link = conectar_v7();
 					$cond = " AND  (codigo LIKE'%".$_POST['numero']."%' OR nombre LIKE '%".($_POST['numero'])."%')";
 					
-					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND departamento = '1'";
+					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND departamento = '1' AND version = '0' ";
 					
 					$resp = mysqli_query($link, $sqlr);			
 					$co='saludo1a';
