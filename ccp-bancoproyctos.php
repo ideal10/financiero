@@ -197,7 +197,7 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
-								<td class="titulos" colspan="4">Ingresar Presupuesto</td>
+								<td class="titulos" colspan="6">Ingresar Presupuesto</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
@@ -210,16 +210,17 @@
 										<option value="-1" selected>Ingresas primero un producto</option>
 									</select>
 								</td>
-								<td colspan="2"><input type="text" v-model="nomidentproducto" style="width:100%;height:30px;text-transform: uppercase;font-weight: bold;" readonly/></td>
+								<td colspan="4"><input type="text" v-model="nomidentproducto" style="width:100%;height:30px;text-transform: uppercase;font-weight: bold;" readonly/></td>
 							</tr>
 							<tr>
 								<td class='tamano01'>Fuente:</td>
-								
 								<td><input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cfuentef"/></td>
+								<td class='tamano01'>Meta:</td>
+								<td><input type="text" v-model="metaf" ref ="metaf" v-on:dblclick='toggleModal13' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cmetaf"/></td>
 								<td class='tamano01'>Medio de Pago:</td>
-								<td>
+								<td style="width:14%;">
 									<select v-model="mediopago" style="width:100%" v-bind:class="parpadeomediopago" v-on:click="parpadeomediopago='';" >
-										<option disabled value="">Seleccione un medio de pago</option>
+										<option disabled value="">Seleccione un medio</option>
 										<option value='CSF'>Con Situaci&oacute;n de Fondos</option>
 										<option value='SSF'>Si Situaci&oacute;n de Fondos</option>
 									</select>
@@ -229,7 +230,7 @@
 								<td class='tamano01' style="width:3cm;">Rubro:</td>
 								<td style="width:35%"><input type="text" v-model="nrubro" v-on:dblclick='toggleModal4' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codrubro"/></td>
 								<td class='tamano01' style="width:3cm;">Clasificador:</td>
-								<td>
+								<td colspan="3">
 									<select v-show="(cclasificados.length > 0) ? true : false" v-model="clasificador" v-on:change="deplegar();deshacer('12');" style="width:100%">
 										<option disabled value="">Seleccione un medio de pago</option>
 										<option v-for="cclasifica in cclasificados" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
@@ -298,14 +299,17 @@
 										<tbody>
 											<tr class="titulos">
 												<td>Fuente</td>
+												<td>Meta</td>
 												<td>Medio Pago</td>
 												<td>Rubro</td>
 												<td>Identificador Producto</td>
+												
 												<td>valor</td>
 												<td></td>
 											</tr>
 											<tr v-for="(vsinclasificador, index) in selectcuetase" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[3] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[7] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[4] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[6] }}</td>
@@ -324,6 +328,7 @@
 										<tbody>
 											<tr class="titulos">
 												<td>Fuente</td>
+												<td>Metas</td>
 												<td>Medio Pago</td>
 												<td>Rubro</td>
 												<td>Identidad</td>
@@ -336,6 +341,7 @@
 											</tr>
 											<tr v-for="(vcodigocuin, index) in selectcuetasc" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[5] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[10] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[6] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[7] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:15%;">{{ vcodigocuin[0] }}</td>
@@ -358,6 +364,7 @@
 										<tbody>
 											<tr class="titulos">
 												<td>Fuente</td>
+												<td>Metas</td>
 												<td>Medio Pago</td>
 												<td>Rubro</td>
 												<td>Subclase</td>
@@ -368,6 +375,7 @@
 											</tr>
 											<tr v-for="(vccuenta, index) in selectcuetasa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[9] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vccuenta[5] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vccuenta[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vccuenta[2] }}</td>
@@ -975,6 +983,46 @@
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[2] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[3] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[4] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal13">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR META</td>
+											<td class="cerrar" style="width:7%" @click="showModal13 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">Meta:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre del producto" v-on:keyup="buscarsubproductos" v-model="searchsubproductos.keywordsubproductos" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">Id</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif;">Cod. Meta</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Descripci&oacute;n</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<tr v-for="(metasvs,index) in infometas" v-on:click="cargametas(metasvs[0],metasvs[1],metasvs[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[0] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[1] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ metasvs[2] }}</td>
 												</tr>
 											</tbody>
 										</table>

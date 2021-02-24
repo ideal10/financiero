@@ -160,7 +160,7 @@
 						$valssf=$cuentas[4];
 					}
 					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto) VALUES ('$idcuenta','$numid','$cuentas[5]', '$cuentas[6]','$cuentas[0]','1','','','','','','$cuentas[1]','$cuentas[2]','$cuentas[3]','$valcsf','$valssf','S','$cuentas[8]')";
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas) VALUES ('$idcuenta','$numid','$cuentas[5]', '$cuentas[6]','$cuentas[0]','1','','','','','','$cuentas[1]','$cuentas[2]','$cuentas[3]','$valcsf','$valssf','S','$cuentas[8]','$cuentas[9]')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
@@ -180,7 +180,7 @@
 						$valssf=$cuentas[1];
 					}
 					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo,clase, subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto) VALUES ('$idcuenta','$numid','$cuentas[2]','$cuentas[3]', '$cuentas[0]','0', '','','','','','','','','$valcsf','valssf','S','$cuentas[5]')";
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo,clase, subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas) VALUES ('$idcuenta','$numid','$cuentas[2]','$cuentas[3]', '$cuentas[0]','0', '','','','','','','','','$valcsf','valssf','S','$cuentas[5]','$cuentas[6]')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
@@ -200,7 +200,7 @@
 						$valssf=$cuentas[7];
 					}
 					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,subproducto,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto) VALUES ('$idcuenta','$numid', '$cuentas[8]','$cuentas[9]','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','$cuentas[10]', '','','','$valcsf','$valssf', 'S','$cuentas[12]')";
+					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,subproducto,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas) VALUES ('$idcuenta','$numid', '$cuentas[8]','$cuentas[9]','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','$cuentas[10]', '','','','$valcsf','$valssf', 'S','$cuentas[12]','$cuentas[13]')";
 					mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
@@ -451,6 +451,24 @@
 					array_push($anio, $row);
 				}
 				$out['anio'] = $anio;
+			}break;
+		}
+	}
+	if(isset($_GET['tablas']))
+	{
+		$ntablas=$_GET['tablas'];
+		switch ($ntablas)
+		{
+			case 'metas':
+			{
+				$sql="SELECT * FROM ccpet_metapdm ORDER BY id";
+				$res=mysqli_query($linkbd,$sql);
+				$codigos = array();
+				while($row=mysqli_fetch_row($res))
+				{
+					array_push($codigos, $row);
+				}
+				$out['codigos'] = $codigos;
 			}break;
 		}
 	}

@@ -22,6 +22,7 @@ var app = new Vue({
 		showModal10: false,
 		showModal11: false,
 		showModal12: false,
+		showModal13: false,
 		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2:false,
@@ -147,7 +148,10 @@ var app = new Vue({
 		//MODULO FUENTES PROYECTO
 		cfuentef:'',
 		fuentef:'',
+		cmetaf:'',
+		metaf:'',
 		results:[],
+		infometas:[],
 		vfuente:'',
 		opcionmensaje:'',
 		tb1:1,
@@ -408,6 +412,12 @@ var app = new Vue({
 			this.showModal12 = !this.showModal12;
 			if(this.showModal12== true)
 			{this.buscarsubproductos()}
+		},
+		toggleModal13: function()
+		{
+			this.showModal13 = !this.showModal13;
+			if(this.showModal13== true)
+			{this.buscarmetas()}
 		},
 		fetchMembers: async function()
 		{
@@ -728,6 +738,14 @@ var app = new Vue({
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
+			});
+		},
+		buscarmetas: function()
+		{
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?tablas=metas')
+			.then(function(response)
+			{
+				app.infometas = response.data.codigos;
 			});
 		},
 		buscarsubproductos: function()
@@ -1069,6 +1087,12 @@ var app = new Vue({
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
 		},
+		cargametas: function(id,cod,nom)
+		{
+			this.cmetaf=id;
+			this.metaf=cod+" - "+nom;
+			this.showModal13 = false;
+		},
 		cargasubproducto: function(cod,nom)
 		{
 			this.csubproducto=cod;
@@ -1200,8 +1224,8 @@ var app = new Vue({
 													this.tabgroup2=3;
 													this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorrubro);
 													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto,tempidpriducto,nombreidt];
-													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto,tempidpriducto,codigoidt];
+													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto,tempidpriducto,nombreidt,this.metaf];
+													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase,this.csubclase, this.valorrubro,this.cfuentef,this.mediopago,this.csubproducto,tempidpriducto,codigoidt,this.cmetaf];
 													var buscaraux=[unionaux];
 													this.selectcuetasa.push(varauxia);
 													this.selectcuetasb.push(varauxib);
@@ -1340,8 +1364,8 @@ var app = new Vue({
 									var unionaux = this.cfuentef + '<->' + this.codigocuin + '<->' + tempidpriducto;
 									this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorcuin);
 									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
-									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago, this.codrubro,tempidpriducto,nombreidt];
-									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago, tempidpriducto,codigoidt];
+									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago, this.codrubro,tempidpriducto,nombreidt,this.metaf];
+									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago, tempidpriducto,codigoidt,this.cmetaf];
 									this.selectcuetasc.push(varauxia);
 									this.selectcuetasd.push(varauxib);
 									this.selectbuscar1.push(unionaux);
@@ -1438,8 +1462,8 @@ var app = new Vue({
 									var unionaux = this.cfuentef + '<->' + this.codrubro + '<->' + tempidpriducto;
 									this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorsinclasifi);
 									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-									var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,nombreidt];
-									var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,codigoidt];
+									var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,nombreidt,this.metaf];
+									var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,codigoidt,this.cmetaf];
 									this.selectcuetase.push(varauxia);
 									this.selectcuetasf.push(varauxib);
 									this.selectbuscar2.push(unionaux);
