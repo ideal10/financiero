@@ -49,6 +49,7 @@
             <li onClick="location.href='ccp-cuin.php'" style="cursor:pointer;">Clasificador CUIN</li>
             <li onClick="location.href='ccp-generarclasificadores.php'" style="cursor:pointer;">Crear Clasificadores</li>
             <li onClick="location.href='ccp-fuentes.php'" style="cursor:pointer;">Fuentes</li>    
+            <li onClick="location.href='ccp-metapdm.php'" style="cursor:pointer;">Metas PDM</li>    
             </ol>
 				</td>                 
 				</tr>							
