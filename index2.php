@@ -147,8 +147,13 @@
 									{
 										if($instruccion != '')
 										{
-											$sqlrat=$instruccion;
-											mysqli_query($linkbd,$sqlrat);
+											$partestablas= explode('<->', $instruccion); ///dividir
+											$numpartes=count($partestablas);
+											for($x=0;$x<$numpartes;$x++)
+											{
+												$sqlrat=$partestablas[$x];
+												mysqli_query($linkbd,$sqlrat);
+											}
 										}
 									}
 								}
