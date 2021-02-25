@@ -301,9 +301,9 @@
 							<?php
 								$sqlr="SELECT codigo,mes,vigencia FROM hum_prenomina T1 WHERE estado='S' AND num_liq='0'";
 								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								while ($row =mysql_fetch_row($resp))
 								{
-									if($row[0]==$_POST[idpreli]) 
+									if($row[0]==$_POST[idpreli])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - ".mesletras($row[1])." $row[2]</option>";
 									}
@@ -1872,6 +1872,8 @@
 												$nfuente=$datosfuente[0];
 												$valfuente=$datosfuente[1];
 											}
+											if($datoscuenta[1]!=''){$nomproyec = nombreproyecto($datoscuenta[1]);}
+											else {$nomproyec = '';}
 											echo "
 											<input type='hidden' name='rubrosp[]' value='$datoscuenta[0]'/>
 											<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'/>
@@ -1883,7 +1885,7 @@
 												<td>$datoscuenta[0]</td>
 												<td>".strtoupper($ncta)."</td>
 												<td>$nfuente</td>
-												<td>$datoscuenta[1]</td>
+												<td>$nomproyec</td>
 												<td style='text-align:right;'>".number_format($valfuente,0)."</td>
 												<td $color>".$saldo."</td>
 											</tr>";

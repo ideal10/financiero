@@ -211,7 +211,8 @@
 					$_POST['pvinculacion']=$datos[27];
 					$_POST['uniejecutora']=$datos[28];
 					$_POST['tpresupuesto']=$datos[29];
-					$_POST['nomproyecto']=$datos[30];
+					$_POST['idproyecto']=$datos[30];
+					$_POST['nomproyecto']=nombreproyecto($datos[30]);
 					if($datos[31]==''){$_POST['porsf']=buscaporcentajeparafiscalglobal('34');}
 					else {$_POST['porsf']=$datos[31];}
 					if($datos[32]==''){$_POST['porse']=buscaporcentajeparafiscalglobal('26');}
@@ -824,11 +825,11 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['nomproyecto']!=$bdatos[30])
+					if($_POST['idproyecto']!=$bdatos[30])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[30]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PROYECTOINV','".$_POST['nomproyecto']."','31','".$_POST['fechamodi']."','0000-00-00','S')";
+						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','PROYECTOINV','".$_POST['idproyecto']."','31','".$_POST['fechamodi']."','0000-00-00','S')";
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}

@@ -297,4 +297,35 @@
 		}
 		return $retorno;
 	}
+	function nombrefuente($fuente,$tipo)
+	{
+		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$nom='';
+		if($tipo=='I')
+		{
+			$sqlr="SELECT nombre FROM pptofutfuenteinv WHERE codigo='$fuente'";
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$nom=$r[0];
+		}
+		else
+		{
+			$sqlr="SELECT nombre FROM pptofutfuentefunc WHERE codigo='$fuente'";
+			$res=mysqli_query($linkbd,$sqlr);
+			$r=mysqli_fetch_row($res);
+			$nom=$r[0];
+		}
+		return $nom;
+	}
+	function nombreproyecto($id)
+	{
+		$linkbd=conectar_v7();
+		$linkbd -> set_charset("utf8");
+		$sqlpro="SELECT codigo,nombre FROM ccpproyectospresupuesto WHERE id='$id'";
+		$respro = mysqli_query($linkbd,$sqlpro);
+		$rowpro = mysqli_fetch_row($respro);
+		$nombre = "$rowpro[0] - $rowpro[1]";
+		return($nombre);
+	}
 ?>
