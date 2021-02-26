@@ -765,13 +765,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							  	$_POST[dnrecursos]=array();
 								$_POST[inicios]=array();
 	  							$sqlr="select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=(select ccpetrp.consvigencia from ccpetrp where consvigencia=".$_POST[rp]." and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201') and ccpetrp_detalle.vigencia=$_POST[vigencia] and ccpetrp_detalle.tipo_mov='201' ";
-								$res=mysql_query($sqlr,$linkbd);
+								$res=mysql_query($sqlr,$linkbd);//echo $sqlr;
 								while($r=mysql_fetch_row($res))
 	 							{
 	  								$consec=$r[0];	  
 	  								$_POST[dcuentas][]=$r[3];
 									if(isset($_POST[sumarauto]) && !empty($_POST[sumarauto])){
-										$totsaldo=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4]);
+										$totsaldo=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4], $r[11]);
 										$saldo=$_POST[sumarauto];
 										if($saldo>0 ){
 											if($totsaldo>=$_POST[sumarauto]){
@@ -786,7 +786,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 										}
 										
 									}else{
-										$_POST[dvalores][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4]);
+										$_POST[dvalores][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4], $r[11]);
 									}
 	  								
  									$_POST[dvaloresoc][]=$r[6];  
@@ -1456,8 +1456,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						{
 							$consec=$r[0];	  
 							$_POST[dcuentas][]=$r[3];
-						    $_POST[dvalores][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4]);		
-							$_POST[dvaloresoc][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4]);	  
+						    $_POST[dvalores][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4], $r[11]);		
+							$_POST[dvaloresoc][]=generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST[vigencia],$r[5], $r[4], $r[11]);	  
 							$_POST[dncuentas][]=buscacuentaccpetgastos($r[3]);	   
 							$_POST[rubros][]=$r[3];	   
 							$nfuente=buscafuenteccpet($r[5]);
