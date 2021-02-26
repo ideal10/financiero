@@ -2353,7 +2353,7 @@
 							$infuentes=$_POST['fuente'][$rb];
 							$incuentap=$_POST['rubrosp'][$rb];
 							$numproy=$_POST['nproyecto'][$rb];
-							$sqlrp="INSERT INTO humnom_presupuestal (id_nom,cuenta,valor,estado,fuente,proyecto) VALUES ($id,'$incuentap',$valrubros,'S','$infuentes','$numproy')";
+							$sqlrp="INSERT INTO humnom_presupuestal (id_nom,cuenta,valor,estado,fuente,proyecto) VALUES ($id,'$incuentap',$valrubros,'S','$infuentes','$numproy')";echo "$sqlrp<br>";
 							mysql_query($sqlrp,$linkbd);
 						}	
 						echo "<script>funcionmensaje();</script>";
