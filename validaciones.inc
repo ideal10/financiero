@@ -218,7 +218,7 @@ function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){
 							
 }
 
-function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente='',$producto=''){
+function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente='',$producto='', $indicador_producto=''){
 	$fechaf=$vigencia."-01-01";
  	$fechaf2=$vigencia."-12-31";
 	$datin=datosiniciales();
@@ -228,7 +228,7 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente='',$prod
  	die("no se puede seleccionar bd");
 
  	
- 	$query1="SELECT R.consvigencia,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND TD.cuentap='$cuenta' AND  T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM ccpetrp R,ccpetrp_detalle RD where R.consvigencia=$id_compro AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.consvigencia=R.consvigencia AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
+ 	$query1="SELECT R.consvigencia,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND TD.indicador_producto='$indicador_producto' AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND TD.cuentap='$cuenta' AND  T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM ccpetrp R,ccpetrp_detalle RD where R.consvigencia=$id_compro AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND RD.indicador_producto='$indicador_producto' AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.consvigencia=R.consvigencia AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
  	//echo $query1."<BR> <br>";
 	$result=mysql_query($query1, $linkbd);			
 	$row=mysql_fetch_array($result);
@@ -237,12 +237,12 @@ function generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente='',$prod
 	$entsig=$row[2];
 	$entsig1=$row[3];
 
-    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto' AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
+    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND TD.fuente = '$fuente' AND TD.productoservicio='$producto'  AND TD.indicador_producto='$indicador_producto' AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$cuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysql_query($query2,$linkbd);
 	$valorReversado=mysql_fetch_array($result);
 
 
-	$querySaldo="SELECT SUM(RD.valor) FROM ccpetrp R,ccpetrp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$querySaldo="SELECT SUM(RD.valor) FROM ccpetrp R,ccpetrp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.cuenta='$cuenta' AND RD.fuente = '$fuente' AND RD.productoservicio='$producto' AND RD.indicador_producto='$indicador_producto' AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysql_query($querySaldo,$linkbd);
 	$valorReversado3=mysql_fetch_array($result);
 
@@ -384,7 +384,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
-function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto = '')
+function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '', $producto = '')
 {
 	$linkbd=conectar_v7();
 
@@ -396,10 +396,10 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 	if($producto != '')
 	{
 		$condProdcuto = "AND subclase = '$producto' ";
-		$critCdp = " AND D.productoservicio = '$servicio' ";
+		$critCdp = " AND D.productoservicio = '$producto' ";
 		$condProctoInv = "AND subproducto = '$producto' ";
 	}
-	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condProdcuto";
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' AND medioPago='$medioPago' $condProdcuto";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
@@ -413,32 +413,44 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $servicio = '', $producto
 		//$condProctoInv = "AND subclase = '$producto' ";
 	}
 
-	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' $condServicio";
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente'  AND medioPago='$medioPago' $condServicio";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
 		$result += $row[0];
 	}
 
-	$sqlr = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente'";
+	$sqlr = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' AND medioPago='$medioPago'";
 	$res = mysqli_query($linkbd, $sqlr);
 	while($row = mysqli_fetch_row($res))
 	{
 		$result += $row[0];
 	}
 
-
-	$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente' $condProctoInv $condServicio ";
-	$res = mysqli_query($linkbd, $sqlr);
-	while($row = mysqli_fetch_row($res))
+	if($medioPago == 'CSF')
 	{
-		$result += $row[0];
+		$sqlr = "SELECT SUM(valorcsf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' $condProctoInv $condServicio ";
+		$res = mysqli_query($linkbd, $sqlr);
+		while($row = mysqli_fetch_row($res))
+		{
+			$result += $row[0];
+		}
+	}	
+	else
+	{
+		$sqlr = "SELECT SUM(valorssf) FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' $condProctoInv $condServicio ";
+		$res = mysqli_query($linkbd, $sqlr);
+		while($row = mysqli_fetch_row($res))
+		{
+			$result += $row[0];
+		}
 	}
+	
 
 	$fechaf = $vigencia."-01-01";
 	$fechaf2 = $vigencia."-12-31";
 
-	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia  AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia  AND fuente = '$fuente' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' $critCdp GROUP BY D.cuenta";
+	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia AND medio_pago = '$medioPago' AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia  AND fuente = '$fuente' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' $critCdp GROUP BY D.cuenta";
 	$valCDP=0.0;
 
 	$res=mysqli_query($linkbd,$querySalidaPresuDefi);
