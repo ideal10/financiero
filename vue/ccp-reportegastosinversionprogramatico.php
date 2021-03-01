@@ -1,0 +1,138 @@
+<?php 
+require '../comun.inc';
+$linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
+
+$out = array('error' => false);
+
+$action = "show";
+
+if(isset($_GET['action'])){
+	$action=$_GET['action'];
+}
+
+function buscarNombreSector($proyecto){
+    $linkbd = conectar_v7();
+    $sql = "SELECT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$proyecto' GROUP BY codproyecto";
+    $res = mysqli_query($linkbd, $sql);
+    $row = mysqli_fetch_row($res);
+    
+    $sqlSector = "SELECT nombre FROM ccpetsectores WHERE codigo='$row[0]'";
+    $resSector = mysqli_query($linkbd, $sqlSector);
+    $rowSector = mysqli_fetch_row($resSector);
+
+    return $row[0]." - ".$rowSector[0];
+
+}
+
+function buscarNombrePrograma($proyecto){
+    $linkbd = conectar_v7();
+    $sql = "SELECT programa FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$proyecto' GROUP BY codproyecto";
+    $res = mysqli_query($linkbd, $sql);
+    $row = mysqli_fetch_row($res);
+    
+    $sqlPrograma = "SELECT nombre FROM ccpetprogramas WHERE codigo='$row[0]'";
+    $resPrograma = mysqli_query($linkbd, $sqlPrograma);
+    $rowPrograma = mysqli_fetch_row($resPrograma);
+
+    return $row[0]." - ".$rowPrograma[0];
+
+}
+
+function buscarNombreSubPrograma($proyecto){
+    $linkbd = conectar_v7();
+    $sql = "SELECT subprograma FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$proyecto' GROUP BY codproyecto";
+    $res = mysqli_query($linkbd, $sql);
+    $row = mysqli_fetch_row($res);
+    
+    $sqlSubPrograma = "SELECT nombre_subprograma FROM ccpetprogramas WHERE codigo_subprograma='$row[0]'";
+    $resSubPrograma = mysqli_query($linkbd, $sqlSubPrograma);
+    $rowSubPrograma = mysqli_fetch_row($resSubPrograma);
+
+    return $row[0]." - ".$rowSubPrograma[0];
+
+}
+
+function buscarNombreProducto($indicadorProducto){
+
+    $linkbd = conectar_v7();
+
+    $sql = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$indicadorProducto'";
+    $res = mysqli_query($linkbd, $sql);
+    $row = mysqli_fetch_row($res);
+    
+    return $row[0];
+
+}
+
+if($action=='show'){
+
+    $sql = "SELECT id, nombre FROM ccpproyectospresupuesto WHERE estado='S'";
+    $res = mysqli_query($linkbd, $sql);
+    $proyectos = array();
+    
+    while($row=mysqli_fetch_row($res))
+    {
+        $nombreSector = buscarNombreSector($row[0]);
+        $nombrePrograma = buscarNombrePrograma($row[0]);
+        $nombreSubPrograma = buscarNombreSubPrograma($row[0]);
+        array_push($row, $nombreSector);
+        array_push($row, $nombrePrograma);
+        array_push($row, $nombreSubPrograma);
+
+        array_push($proyectos, $row);
+    }
+
+	$out['proyectos'] = $proyectos;
+}
+
+if($action == 'proyectoProgramatico'){
+
+    //var_dump($_POST);
+    $cont = count($_POST["proyectos"]);
+    
+    $proyectos_det_indicador = array();
+    for($i = 0; $i < $cont; $i++){
+
+        $cuentas_separadas = explode(",", $_POST["proyectos"][$i]);
+
+        $sql = "SELECT codproyecto, id_fuente, medio_pago, rubro, subclase, subproducto, valorcsf, valorssf, indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='".$cuentas_separadas[0]."'";
+        $res = mysqli_query($linkbd, $sql);
+        $proyectos_det = array();
+
+        while($row=mysqli_fetch_row($res))
+        {
+            $producto = substr($row[8], 0, 7);
+
+            $nombreProducto = buscarNombreProducto($row[8]);
+            
+
+            array_push($row, $producto);
+
+            array_push($row, $nombreProducto);
+
+            array_push($proyectos_det, $row);
+        }
+
+        array_push($proyectos_det_indicador, $proyectos_det);
+    }
+
+	$out['proyectos_det_indicador'] = $proyectos_det_indicador;
+
+}
+
+if($action=='buscarSector'){
+
+    $rest = substr($_GET['cod_sector'], 0, 2);
+    
+    $sql = "SELECT nombre FROM ccpetsectores WHERE codigo='$rest'";
+    $res = mysqli_query($linkbd, $sql);
+    $row=mysqli_fetch_row($res);
+
+	$out['nombre_sector'] = $row[0];
+
+}
+
+header("Content-type: application/json");
+echo json_encode($out);
+die();

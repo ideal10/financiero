@@ -38,6 +38,7 @@
 					<td  width='45%'>
 						<ol id="lista2">
 							<li class='icoom' onClick="location.href='ccp-reportegastosinversionsector.php'">Por Sector</li>
+							<li class='icoom' onClick="location.href='ccp-reportegastosinversionprogramatico.php'">Reporte inversion por codigo indicador y meta PDM</li>
 						</ol>
 					</td>
 					<td></td>
