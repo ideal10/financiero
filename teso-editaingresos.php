@@ -19,13 +19,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
 <title>:: SPID - Tesoreria</title>
 <script>
-	function buscacta(e){
-		if (document.form2.cuenta.value!=""){
-			document.form2.bc.value='1';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
+	function buscacta(e)
+		{
+			if (document.form2.cuenta.value!="")
+			{
+				document.form2.bc.value='1';
+				document.getElementById('oculto').value='7';
+				document.form2.submit();
+			}
 		}
-	}
 
 	function validar(){
 		document.getElementById('oculto').value='7';
@@ -59,17 +61,56 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
 	}
 	function despliegamodal2(_valor)
-	{
-		document.getElementById("bgventanamodal2").style.visibility=_valor;
-		if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-		else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
-	}
-	function despliegamodal3(_valor,pos)
-	{
-		document.getElementById("bgventanamodal2").style.visibility=_valor;
-		if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-		else {document.getElementById('ventana2').src="cuentasppto-ventanaingresos.php?pos="+pos;}
-	}
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			else 
+			{
+				document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";
+			}
+		}
+
+		function despliegamodal3(_valor)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			else 
+			{
+				document.getElementById('ventana2').src="bienesTransportables-ventana.php";
+			}
+		}
+		
+		function despliegamodal4(_valor)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			else 
+			{
+				document.getElementById('ventana2').src="servicios-ventana.php";
+			}
+		}
+
+		function despliegamodal5(_valor)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			else 
+			{
+				document.getElementById('ventana2').src="cuin-ventana.php";
+			}
+		}
 	function despliegamodalm(_valor,_tip,mensa,pregunta){
 		document.getElementById("bgventanamodalm").style.visibility=_valor;
 		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
@@ -270,7 +311,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				 $sqlri="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  SELECT DISTINCT codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' FROM tesoingresos_det WHERE tesoingresos_det.codigo='$_POST[codigo]' AND vigencia=$vigusu-1 ORDER BY vigencia DESC ";
 				//  echo $sqlri;
 				 mysqli_query($linkbd, $sqlri);
-				 $sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				 $sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto, tesoingresos_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
 				 $resp = mysqli_query($linkbd, $sqlr);
 				}
 				//echo $sqlr;
@@ -301,6 +342,55 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 						$_POST['ncuenta']=buscaNombreCuentaCCPET($row[2]);
 						$_POST['valor']=$row[3];			 
 						$_POST['concecont']=$row[4];
+						$_POST['mostrarClasificador'] = $row[5];
+
+						//var_dump($_POST['mostrarClasificador']);
+						
+						if(isset($row[5]))
+						{
+							$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$row[2]."' ";
+							$res = mysqli_query($linkbd, $sqlr);
+							$row = mysqli_fetch_row($res);
+
+							$entrada = $row[0];
+
+							//var_dump($entrada);
+
+							if($row[0] == '1')
+							{
+								ECHO "ENTRO AL 1";
+								$sqlr1 = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '".$_POST['mostrarClasificador']."' ";
+								$res1 = mysqli_query($linkbd, $sqlr1);
+								$row1 = mysqli_fetch_row($res1);
+
+								$_POST['mostrarNombreClasificador'] = $row1[0];
+							}
+
+							elseif($row[0] == '2')
+							{
+								ECHO "ENTRO AL 2";
+								$sqlr2 = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '".$_POST['mostrarClasificador']."' ";
+								$res2 = mysqli_query($linkbd, $sqlr2);
+								$row2 = mysqli_fetch_row($res2);
+
+								$_POST['mostrarNombreClasificador'] = $row2[0];
+							}
+							elseif($row[0] == '3')
+							{
+								ECHO "ENTRO AL 3";
+								$sqlr3 = "SELECT titulo FROM ccpetservicios WHERE grupo = '".$_POST['mostrarClasificador']."' ";
+								$res3 = mysqli_query($linkbd, $sqlr3);
+								$row3 = mysqli_fetch_row($res3);
+
+								$_POST['mostrarNombreClasificador'] = $row3[0];
+							}
+							else
+							{
+								
+								echo "NO ENTRO";
+							}
+							//var_dump($_POST['mostrarNombreClasificador']);
+						}
 					}
 				$cont=$cont+1; 
 				}
@@ -328,17 +418,19 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
  			<form name="form2" method="post" action="">
  				<?php //**** busca cuenta
 	  			if($_POST['bc']!='')
-				 {
-				  $nresul=buscaNombreCuentaCCPET($_POST[cuenta]);			
-				  if($nresul!='')
-				   {
-				  $_POST['ncuenta']=utf8_decode($nresul);
-				   }
-				  else
-				  {
-				   $_POST['ncuenta']="";	
-				   }
-				 }
+				{
+					//var_dump($_POST['cuenta']);
+				 	$nresul=buscaNombreCuentaCCPET($_POST['cuenta']);			
+
+				  	if($nresul!='')
+				   	{
+				 		$_POST['ncuenta']=utf8_decode($nresul);
+				    }
+				  	else
+				  	{
+				   		$_POST['ncuenta']="";	
+				   	}
+				}
 				 
 				 ?>
  
@@ -365,11 +457,11 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			       	</td>
 			        <td style="width:10%" class="saludo1">Nombre Ingreso:        </td>
 			        <td style="width:40%" colspan="5">
-			        	<input name="nombre" type="text" style="width:100%" value="<?php echo $_POST[nombre]?>" onKeyUp="return tabular(event,this)">        
+			        	<input name="nombre" type="text" style="width:100%" value="<?php echo $_POST['nombre']?>" onKeyUp="return tabular(event,this)">        
 			        </td>
 					<td class="saludo1">Precio Venta:</td>
 					<td>
-						<input id="precio" name="precio" type="text" value="<?php echo $_POST[precio]?>" onKeyUp="return tabular(event,this)" size="8" onKeyPress="javascript:return solonumeros(event)" >
+						<input id="precio" name="precio" type="text" value="<?php echo $_POST['precio']?>" onKeyUp="return tabular(event,this)" size="8" onKeyPress="javascript:return solonumeros(event)" >
 					</td>
 			       
 			    </tr> 
@@ -454,23 +546,99 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			     			}
 						?>
 				</select>
-				<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST[concecontnom]?>" >
+				<input id="concecontnom" name="concecontnom" type="hidden" value="<?php echo $_POST['concecontnom']?>" >
 			</td>
 			<td></td>
 			<td></td>
 		</tr>
-        <tr>
-	  		<td style="width:10%;" class="saludo1">Cuenta presupuestal: </td> 
-	  		<td style="width:50%;" colspan="3" valign="middle" >
-	  			<input type="text" id="cuenta" name="cuenta" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
-	  			<input type="hidden" value="" name="bc" id="bc">
-	  			<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-				<input name="ncuenta" type="text" style="width:59%;" value="<?php echo $_POST['ncuenta']?>" readonly>
+        
+		<tr>
+			<td style="width:7%;" class="saludo1">Cuenta presupuestal: </td> 
+			<td style="width:50%;" valign="middle" >
+				<input type="text" id="cuenta" name="cuenta" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+				<input type="hidden" value="" name="bc" id="bc">
+				<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+				<input type="text" name="ncuenta" id="ncuenta" style="width:33%;" value="<?php echo $_POST['ncuenta']?>"  readonly>
 			</td>
-	  		<td></td>
-			<td></td>	
-	  		
-	    </tr> 
+	    </tr>
+		<?php
+		//var_dump($_POST['cuenta']);
+		$buscarClasificador = '';
+
+		$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
+		
+		$resp = mysqli_query($linkbd, $sqlr);
+	
+		$row = mysqli_fetch_row($resp);
+
+		if($row[0] == '1')
+		{
+			//showmodal CUIN
+			$buscarClasificador = '1';
+		}
+	
+		if($row[0] == '2')
+		{
+			//showmodal bienes transportables
+			$buscarClasificador = '2';
+			
+		}
+		elseif($row[0] == '3')
+		{
+			//showmodal servicios
+			
+			$buscarClasificador = '3';
+		}
+
+		?>
+
+		<?php
+		if($buscarClasificador == '1')
+		{
+		?>
+
+		<tr>
+			<td style="width:7%;" class="saludo1">CUIN: </td> 
+			<td style="width:50%;" valign="middle">
+				<input type="text" id="cuin" name="cuin" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['mostrarClasificador']?>" onBlur="buscacta(event)" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
+				<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+				<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['mostrarNombreClasificador']?>"  readonly>
+			</td>
+		</tr>
+		
+		<?php
+		}
+
+		if($buscarClasificador == '2')
+		{
+		?>
+		<tr>
+			<td style="width:7%;" class="saludo1">Bienes Transportables: </td> 
+			<td style="width:50%;" valign="middle">
+				<input type="text" id="clasificador" name="clasificador" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['mostrarClasificador']?>"  onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
+				<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+				<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['mostrarNombreClasificador']?>"  readonly>
+			</td>
+		</tr>
+		<?php
+		}
+
+		if($buscarClasificador == '3')
+		{
+		?>
+		<tr>
+			<td style="width:7%;" class="saludo1">Servicios: </td> 
+			<td style="width:50%;" valign="middle">
+				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['mostrarClasificador']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
+				<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['mostrarNombreClasificador']?>"  readonly>
+			</td>
+		</tr>
+		<?php
+		}
+		?>
+
+
 		<tr>		  
 			<td class="saludo1">Porcentaje:</td>
 			<td>
@@ -749,7 +917,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 											mysqli_query($linkbd, $sql);
 										}
 
-								$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','S', '$vigusu')";
+								$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado, vigencia)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','".$_POST['mostrarClasificador']."','S', '$vigusu')";
 								//$sqlr="update tesoingresos_det set codigo='$_POST[codigo]',concepto='$_POST[concecont]',modulo='4',tipoconce='S',porcentaje='$_POST[valor]',cuentapres='$_POST[cuenta]',estado='S' where codigo='$_POST[codigo]'";
 								//echo "sqlr:".$sqlr;
 						  		if (!mysqli_query($linkbd, $sqlr))

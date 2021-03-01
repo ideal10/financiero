@@ -19,16 +19,7 @@
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 		
-        <script>
-			var anterior;
-			function ponprefijo(pref,opc)
-			{
-				parent.document.form2.cuenta.value =pref;
-				parent.document.form2.ncuenta.value =opc;
-				parent.document.form2.cuenta.focus();
-				parent.despliegamodal2("hidden");
-			} 
-		</script> 
+         
 		<?php titlepag();?>
 
 		<style>
@@ -97,11 +88,11 @@
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
         
-		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
+		<div class="" style="height:100%; width:100%; overflow-x:hidden;">
 			<div id="myapp">
 				<span id="start_page"> </span>
                 <div class="modal-footer">									
-                    <button type="button" class="btn btn-secondary" onClick="parent.despliegamodal2('hidden');">Cerrar</button>
+                    <button type="button" class="btn btn-secondary" onClick="parent.despliegamodal3('hidden');">Cerrar</button>
                 </div>
 				<div class="row">
 					<div class="col-12">
@@ -334,47 +325,7 @@
 				</div>
 
 
-                <div v-show="showModal">
-					<div style="margin: 0px 50px 0 50px;">
-						<div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
-							<div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
-								<label for="">Producto:</label>
-							</div>
-							
-							<div class="col-md-6 col-md-offset-6" style="padding: 4px">
-								<input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de subclase" v-on:keyup="searchMonitorSubClases" v-model="searchSubClase.keywordSubClase">
-							</div>
-						</div>
-						<table class="table table-hover">
-							<thead>
-								<tr>
-									<td width="20%" class='titulos' style="font: 160% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">C&oacute;digo</td>
-									<td width="80%" class='titulos' style="font: 160% sans-serif; ">Nombre</td>
-								</tr>
-							</thead>
-						</table>
-					</div>
-					<div style="margin: 0px 50px 20px; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
-						<table class='inicio inicio--no-shadow'>
-							<tbody>
-								<?php
-									$co ='zebra1';
-									$co2='zebra2';
-								?>
-								<tr v-for="subclase_captura in subClases_captura"  v-bind:class="subclase[0] === subClase_p ? 'background_active' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-									<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subclase_captura[0] }}</td>
-									<td width="30%" style="font: 120% sans-serif; padding-left:10px">{{ subclase_captura[1] }}</td>
-
-									<?php
-									$aux=$co;
-									$co=$co2;
-									$co2=$aux;
-									?>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
+                
 
 
 				<div v-show="showModal">
@@ -405,7 +356,7 @@
 												</tr>
 											</thead>
 											<tbody>
-												<tr  v-for="subclase_captura in subClases_captura">
+												<tr v-on:Click="ponprefijo(subclase_captura[0],subclase_captura[1])" v-for="subclase_captura in subClases_captura">
 													<td>{{ subclase_captura[0] }}</td>
 													<td>{{ subclase_captura[1] }}</td>
 													<td>{{ subclase_captura[2] }}</td>
@@ -479,6 +430,6 @@
 		
 		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
-		<script src="vue/ccp-bienestransportables.js"></script>
+		<script src="vue/bienesTransportables-ventana.js"></script>
 	</body>
 </html>
