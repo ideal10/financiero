@@ -157,7 +157,7 @@ EOD;
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(18,5,'OBJETO: ',0,'L');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->MultiCell(262,5,''.$_POST[objeto],0,'L',false,1,'','',true,4,false,true,60,'T',false);
+	$pdf->MultiCell(262,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,60,'T',false);
 	if(isset($_POST[detaller]))
 	{
 		if(!empty($_POST[detaller]))
@@ -165,7 +165,7 @@ EOD;
 			$pdf->SetFont('helvetica','B',10);  //Nuevo
 			$pdf->Cell(40,5,'DETALLE REVERSION:',0,0,'L');	 //Nuevo
 			$pdf->SetFont('helvetica','',10); //Nuevo
-			$pdf->MultiCell(160,2,''.$_POST[detaller],0,'L',false,1,'','',true,4,false,true,14,'T',false);
+			$pdf->MultiCell(160,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);
 		}
 	}
 	$posy=$pdf->GetY();
