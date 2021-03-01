@@ -163,7 +163,7 @@ EOD;
 		if(!empty($_POST[detaller]))
 		{
 			$pdf->SetFont('helvetica','B',10);  //Nuevo
-			$pdf->Cell(40,5,'REVERSION:',0,0,'L');	 //Nuevo
+			$pdf->Cell(18,5,'REVERSION:',0,0,'L');	 //Nuevo
 			$pdf->SetFont('helvetica','',10); //Nuevo
 			$pdf->MultiCell(262,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);
 		}
