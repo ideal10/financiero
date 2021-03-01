@@ -132,7 +132,7 @@ EOD;
 	$pdf->SetFont('helvetica','',9);
 	$pdf->cell(89,5,$_POST[tercerocta],'R',1,'L',1);
 	$pdf->cell(0.2);
-	$pdf->MultiCell(199,$altura,"CONCEPTO:  ".$_POST[concepto],'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
+	$pdf->MultiCell(199,$altura,"CONCEPTO:  ".iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($_POST[concepto])),'LR','L',true,1,'','',true,0,false,true,$altura,'M',false);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(0.2);
