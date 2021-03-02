@@ -119,6 +119,13 @@
 				document.form2.action="ccp-cdp.php";
 				document.form2.submit();
 			}
+
+			function validarMedio(formulario)
+			{
+				document.form2.bc.value=2;
+				document.form2.submit();
+			}
+			
 			function validar2(formulario)
 			{
 				document.form2.chacuerdo.value=2;
@@ -212,34 +219,38 @@
 					{
 						var cuenta = document.getElementById('cuenta').value;
 						var fuente = document.getElementById('fuente').value;
-						document.getElementById('ventana2').src="servicioccpet-ventana01.php?cuentaCcpet=" + cuenta + "&fuente=" + fuente;
+						var medio_pago = document.getElementById('medioPago').value;
+						document.getElementById('ventana2').src="servicioccpet-ventana01.php?cuentaCcpet=" + cuenta + "&fuente=" + fuente + "&medioPago=" + medio_pago;
 					}
 					else if(ventana == 5)
 					{
 						var cuenta = document.getElementById('cuenta').value;
 						var fuente = document.getElementById('fuente').value;
-						document.getElementById('ventana2').src="productoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&fuente=" + fuente;
+						var medio_pago = document.getElementById('medioPago').value;
+						document.getElementById('ventana2').src="productoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&fuente=" + fuente + "&medioPago=" + medio_pago;
 					}
 					else if(ventana ==  6)
 					{
 						var cuenta = document.getElementById('cuenta').value;
 						var vigencia = document.getElementById('vigencia').value;
-						document.getElementById('ventana2').src="fuenteccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia;
+						var medio_pago = document.getElementById('medioPago').value;
+						document.getElementById('ventana2').src="fuenteccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&medioPago=" + medio_pago;
 					}
 					else if(ventana ==  7)
 					{
 						var cuenta = document.getElementById('cuenta').value;
 						var vigencia = document.getElementById('vigencia').value;
 						var fuente = document.getElementById('fuente').value;
+						var medio_pago = document.getElementById('medioPago').value;
 						
 						if(document.getElementById('servicio') != null){
 							var servicio = document.getElementById('servicio').value;
-							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&servicio=" + servicio + "&fuente=" + fuente;
+							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&servicio=" + servicio + "&fuente=" + fuente + "&medioPago=" + medio_pago;
 						}
 
 						if(document.getElementById('producto') == null){
 							var producto = document.getElementById('producto').value;
-							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&producto=" + producto + "&fuente=" + fuente;
+							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&producto=" + producto + "&fuente=" + fuente + "&medioPago=" + medio_pago;
 						}
 						
 						//var producto = document.getElementById('producto').value;
@@ -365,7 +376,7 @@
 			  	if($nresul!='')
 			   	{
 					$_POST[ncuenta] = $nresul;
-
+					
 					$nfuente = buscafuenteccpet($_POST[fuente]);
 					
 					if($nfuente != '')
@@ -461,10 +472,10 @@
 					{
 						if($_POST['servicio'] != '' || $_POST['producto'] != '')
 						{
-							$vsal=generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'], $_POST['servicio'], $_POST['producto']);
+							$vsal=generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']);
 							//echo '------------->'.$vsal.'<br>';
 							$_POST[saldo]=round($vsal,2);
-							$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'], $_POST['servicio'], $_POST['producto']),2,',','.');
+							$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']),2,',','.');
 							$ind=substr($_POST[cuenta],0,1);
 							//$reg=substr($_POST[cuenta],0,1);	
 						}
@@ -477,10 +488,10 @@
 					}
 					else
 					{
-						$vsal=generaSaldoCcpet($_POST[cuenta], $vigenciai, $_POST['fuente']);
+						$vsal=generaSaldoCcpet($_POST[cuenta], $vigenciai, $_POST['fuente'], $_POST['medioPago']);
 						//echo '------------->'.$vsal.'<br>';
 						$_POST[saldo]=round($vsal,2);
-						$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente']),2,',','.');
+						$_POST[calculado]="$".number_format(generaSaldoCcpet($_POST[cuenta],$vigenciai, $_POST['fuente'],$_POST['medioPago']),2,',','.');
 						$ind=substr($_POST[cuenta],0,1);
 						//$reg=substr($_POST[cuenta],0,1);	
 					}				  	
@@ -608,9 +619,9 @@
 					
 					<td class="saludo1" style="width:10%;">Medio de Pago: </td>
         			<td style="width:10%">
-						<select name="medioPago" id="medioPago" style="width:100%;">
-                            <option value="CSF">CSF</option>
-							<option value="SSF">SSF</option>
+						<select name="medioPago" id="medioPago" style="width:100%;" onChange="validarMedio();">
+                            <option value="CSF" <?php if($_POST['medioPago']=='CSF') echo "SELECTED"; ?>>CSF</option>
+							<option value="SSF" <?php if($_POST['medioPago']=='SSF') echo "SELECTED"; ?>>SSF</option>
                             
 						</select>
         			</td>
@@ -702,7 +713,7 @@
             </table>
 			<div class="subpantallac2" style="height:20%; width:99.6%; overflow-x:hidden;">
                 <table class="inicio" width="99%">
-                <tr><td class="titulos" colspan="7">Detalle CDP</td></tr>
+                <tr><td class="titulos" colspan="8">Detalle CDP</td></tr>
                 <tr>
                     <td class="titulos2" style="width:8%">Cuenta</td>
                     <td class="titulos2" style="width:20%">Nombre Cuenta</td>
