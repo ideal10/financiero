@@ -408,16 +408,28 @@
                                     </option>
                                 </select>
                             </div>
-                            <div class="col-md-2" style="display: grid; align-content:center;">
+                            <div class="col-md-1.5" style="display: grid; align-content:center;">
 								<label for="" style="margin-bottom: 0; font-weight: bold">Centro Costo:</label>
 							</div>
-                            <div class="col-md-2" style="padding: 4px">
+                            <div class="col-md-2" style="padding: 0;">
                                 <select v-model="cc" class="form-control select">
                                     <option v-for="centroCosto in centroCostos" v-bind:value = "centroCosto[0]">
                                         {{ centroCosto[0] }} - {{ centroCosto[1] }}
                                     </option>
                                 </select>
                             </div>
+
+                                <div class="col-md-1.5" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta asociada a:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
+                                    <select id="cuentaCredito" v-model="asociado" class="form-control select">
+                                        <option v-for="cuentasCredito in cuentasCreditos" v-bind:value = "cuentasCredito[0]">
+                                            {{ cuentasCredito[0] }}
+                                        </option>
+                                    </select>
+                                </div>
+                            
                             <div class="col-md-2">
                                 <button type="button" class="btn btn-primary" style="margin-top:5px" v-on:click="agregarDetalle">Agregar</button>
                             </div>
@@ -432,9 +444,10 @@
                                 <tr>
                                     <td width="15%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fecha</td>
                                     <td width="15%" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
-                                    <td width="30%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                    <td width="15%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
                                     <td width="15%" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
                                     <td width="15%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
+                                    <td width="15%" class='titulos' style="font: 120% sans-serif; ">Cuenta Asociada</td>
                                     <td width="10%" class='titulos' style="font: 120% sans-serif; ">Quitar</td>
                                 </tr>
                             </thead>
@@ -449,6 +462,7 @@
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[2] }}</td>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[3] }}</td>
                                         <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[4] }}</td>
+                                        <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[5] }}</td>
                                         <td>
                                             <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle(detalle)">Eliminar</button>
                                         </td>
