@@ -96,7 +96,7 @@
 				vartipo=document.getElementsByName('tdet[]');
 				for (x=0;x<varcheck.length;x++)
 				{
-					if(vartipo.item(x).value=="F" || vartipo.item(x).value=="SR" || vartipo.item(x).value=="SE" || vartipo.item(x).value=="PR" || vartipo.item(x).value=="PE"){varcheck.item(x).checked=true;}
+					if(vartipo.item(x).value=="F" || vartipo.item(x).value=="SR" || vartipo.item(x).value=="SE" || vartipo.item(x).value=="PR" || vartipo.item(x).value=="PE" || vartipo.item(x).value=="FS"){varcheck.item(x).checked=true;}
 					else {varcheck.item(x).checked=false;}
 				}
 				sumarconc();
@@ -1285,7 +1285,7 @@
 							<input type='hidden' name='codfuncionario[]' value='$rowcc[9]'>
 							<input type='hidden' name='iddescuento[]' value=''>
 							<tr class='$iter' id='filas$i'>
-								<td>$i PE</td>
+								<td>$i FS</td>
 								<td>$rowcc[3]</td>
 								<td>$ntercero - $nfuncionario</td>
 								<td>$rowcc[4]</td>
@@ -1301,34 +1301,45 @@
 							$iter=$iter2;
 							$iter2=$aux;
 						}
-						//SEPTIMA PARTE parte de los detalles de la orden de pago PARAFISCALES 
-						$sqlr="select *from admfiscales where estado='S' and vigencia=$vigusu";
-						$resp2 = mysql_query($sqlr,$linkbd);
-						while($row2=mysql_fetch_row($resp2))
+						//novena PARTE parte de los detalles de la orden de pago PARAFISCALES 
+						$sqlr2="SELECT cajas,icbf,sena,iti,esap,indiceinca FROM admfiscales WHERE estado='S' AND vigencia = '$vigusu'";
+						$resp2 = mysqli_query($linkbd,$sqlr2);
+						while($row2=mysqli_fetch_row($resp2))
 						{
-							$cajascom=$row2[13];
-							$icbf=$row2[10];
-							$sena=$row2[11];
-							$iti=$row2[12];
-							$esap=$row2[14];
-							$arp=$row2[15];
+							$cajascom=$row2[0];
+							$icbf=$row2[1];
+							$sena=$row2[2];
+							$iti=$row2[3];
+							$esap=$row2[4];
+							$arp=$row2[5];
 						}
-						$sqlr="select *from humnomina_parafiscales where id_nom=$_POST[orden] ";
-						$resp2 = mysql_query($sqlr,$linkbd);
+						$sqlr2="SELECT cajacompensacion,icbf,sena,iti,esap,arp FROM humparametrosliquida";
+						$resp2 = mysqli_query($linkbd,$sqlr2);
+						while($row2 = mysqli_fetch_row($resp2))
+						{
+							$tcajacomp=$row2[0];
+							$ticbfb=$row2[1];
+							$tsenab=$row[2];
+							$titib=$row2[3];
+							$tesapb=$row2[4];
+							$tarpb=$row2[5];
+						}
+						$sqlr="SELECT * FROM humnomina_parafiscales WHERE id_nom='".$_POST['orden']."' ";
+						$resp2 = mysqli_query($linkbd,$sqlr);
 						$chk="";
 						$dsb="";
-						while($row2=mysql_fetch_row($resp2))
+						while($row2=mysqli_fetch_row($resp2))
 						{
 							$chk="";
 							$dsb="";
 							$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
-							$sqlrpf="SELECT tipo,porcentaje FROM humparafiscales WHERE codigo='$row2[1]'";
-							$rowpf=mysql_fetch_row(mysql_query($sqlrpf,$linkbd));
+							$sqlrpf="SELECT tipo,porcentaje FROM humparafiscalesccpet WHERE codigo='$row2[1]'";
+							$rowpf=mysqli_fetch_row(mysqli_query($linkbd,$sqlrpf));
 							if($rowpf[0]='A'){$vatipa="Aporte";} 
 							else {$vatipa="Descuento";}
 							switch ($row2[1])
 							{
-								case '01':	//Caja de Compensación
+								case $tcajacomp:	//Caja de Compensación
 								{
 									if($row2[5]=='P')
 									{
@@ -1336,15 +1347,15 @@
 										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";
 									}
 									$ch=esta_en_array($_POST[conciliados], $i);
-									if($ch==1){$chk="checked";}		
-									$ctapres=buscaparafiscal('01',$row2[4],''); 
-									$valores=$row2[3]; 
+									if($ch==1){$chk="checked";}
+									$ctapres=$row2[4];
+									$valores=$row2[3];
 									$ntercero=buscatercero($cajascom);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$cajascom'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='$row2[4]'/>
+										<input type='hidden' name='dccs[]' value='-'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'/>
@@ -1353,20 +1364,20 @@
 											<td>$i F</td>
 											<td>$cajascom</td>
 											<td>$ntercero</td>
-											<td>$row2[4]</td>
+											<td>-</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
 											<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 										</tr>";
-									$_POST[totalc]=$_POST[totalc]+$valores;
-									$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
+									$_POST['totalc']=$_POST['totalc']+$valores;
+									$_POST['totalcf']=number_format($_POST['totalc'],2,".",",");
 									$i+=1;
 									$aux=$iter;
 									$iter=$iter2;
 									$iter2=$aux;
 								}break;
-								case '02':	//ICBF
+								case $ticbfb:	//ICBF
 								{
 									$dsb="";
 									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1377,14 +1388,14 @@
 									}	
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1) {$chk="checked";}
-									$ctapres=buscaparafiscal('02',$row2[4],'');
+									$ctapres=$row2[4];
 									$valores=$row2[3]; 
 									$ntercero=buscatercero($icbf);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$icbf'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='$row2[4]'/>
+										<input type='hidden' name='dccs[]' value='-'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
@@ -1393,7 +1404,7 @@
 											<td>$i F</td>
 											<td>$icbf</td>
 											<td>$ntercero</td>
-											<td>$row2[4]</td>
+											<td>-</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1406,7 +1417,7 @@
 									$iter=$iter2;
 									$iter2=$aux;
 								}break;
-								case '03':	//SENA
+								case $tsenab:	//SENA
 								{
 									$dsb="";
 									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1416,16 +1427,16 @@
 										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 									}
 									$ch=esta_en_array($_POST[conciliados], $i);
-									if($ch==1){$chk="checked"; }				
-									$ctapres=buscaparafiscal('03',$row2[4],''); 
-									$valores=$row2[3]; 
+									if($ch==1){$chk="checked"; }
+									$ctapres=$row2[4];
+									$valores=$row2[3];
 									$ntercero=buscatercero($sena);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$sena'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
-										<input type='hidden' name='dccs[]' value='$row2[4]'/>
+										<input type='hidden' name='dccs[]' value='-'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
@@ -1433,7 +1444,7 @@
 											<td>$i F</td>
 											<td>$sena</td>
 											<td>$ntercero</td>
-											<td>$row2[4]</td>
+											<td>-</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1446,7 +1457,7 @@
 									$iter=$iter2;
 									$iter2=$aux;
 								}break;
-								case '04':	//Institutos Tecnicos
+								case $titib:	//Institutos Tecnicos
 								{
 									$dsb="";
 									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
@@ -1456,15 +1467,15 @@
 										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
 									}	
 									$ch=esta_en_array($_POST[conciliados], $i);
-									if($ch==1){$chk="checked";}			
-									$ctapres=buscaparafiscal('04',$row2[4],''); 
-									$valores=$row2[3]; 
+									if($ch==1){$chk="checked";}
+									$ctapres=$row2[4];
+									$valores=$row2[3];
 									$ntercero=buscatercero($iti);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$iti'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='$row2[4]'/>
+										<input type='hidden' name='dccs[]' value='-'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'/>
@@ -1473,47 +1484,7 @@
 											<td>$i F</td>
 											<td>$iti</td>
 											<td>$ntercero</td>
-											<td>$row2[4]</td>
-											<td>$vatipa $rowpf[1]%</td>
-											<td>$ctapres</td>
-											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
-											<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
-										</tr>";
-									$_POST[totalc]=$_POST[totalc]+$valores;
-									$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
-									$i+=1;
-									$aux=$iter;
-									$iter=$iter2;
-									$iter2=$aux;			 
-								}break; 
-								case '05':	//ESAP	
-								{
-									$dsb="";
-									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
-									if($row2[5]=='P')
-									{
-					 					$dsb=" disabled";					
-										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
-									}	
-									$ch=esta_en_array($_POST[conciliados], $i);
-									if($ch==1){$chk="checked";}			
-									$ctapres=buscaparafiscal('05',$row2[4],''); 
-									$valores=$row2[3]; 
-									$ntercero=buscatercero($esap);
-									echo "
-										<input type='hidden' name='tdet[]' value='F'/>
-										<input type='hidden' name='dcuentas[]' value='$esap'/>
-										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='$row2[4]'/>
-										<input type='hidden' name='drecursos[]' value='$ctapres'/>
-										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
-										<input type='hidden' name='detalles[]' value='$row2[2]'>
-										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
-										<tr class='$iter'  id='filas$i'>
-											<td>$i F</td>
-											<td>$esap</td>
-											<td>$ntercero</td>
-											<td>$row2[4]</td>
+											<td>-</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1526,25 +1497,65 @@
 									$iter=$iter2;
 									$iter2=$aux;
 								}break; 
-								case '06':	//ARL
+								case $tesapb:	//ESAP	
 								{
 									$dsb="";
 									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
 									if($row2[5]=='P')
 									{
-										$dsb=" disabled";					
+					 					$dsb=" disabled";
 										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
-									}			
+									}	
+									$ch=esta_en_array($_POST[conciliados], $i);
+									if($ch==1){$chk="checked";}
+									$ctapres=$row2[4];
+									$valores=$row2[3];
+									$ntercero=buscatercero($esap);
+									echo "
+										<input type='hidden' name='tdet[]' value='F'/>
+										<input type='hidden' name='dcuentas[]' value='$esap'/>
+										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
+										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='drecursos[]' value='$ctapres'/>
+										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
+										<input type='hidden' name='detalles[]' value='$row2[2]'>
+										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
+										<tr class='$iter'  id='filas$i'>
+											<td>$i F</td>
+											<td>$esap</td>
+											<td>$ntercero</td>
+											<td>-</td>
+											<td>$vatipa $rowpf[1]%</td>
+											<td>$ctapres</td>
+											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
+											<td><input type='checkbox' name='conciliados[]' value='$i' $chk onClick='marcar($k,$i);' $dsb class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
+										</tr>";
+									$_POST[totalc]=$_POST[totalc]+$valores;
+									$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
+									$i+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}break; 
+								case $tarpb:	//ARL
+								{
+									$dsb="";
+									$dsb2="<img src='imagenes/dinerob1.png' title='NO PAGO' style='width:18px;' />";
+									if($row2[5]=='P')
+									{
+										$dsb=" disabled";
+										$dsb2="<img src='imagenes/dinero1.png' title='PAGO' style='width:18px' />";	
+									}
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1){$chk="checked";}	
-									$ctapres=buscaparafiscal('06',$row2[4],'');  
+									$ctapres=$row2[4];
 									$ntercero=buscatercero($arp);
-									$valores=$row2[3]; 
+									$valores=$row2[3];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$arp'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='$row2[4]'/>
+										<input type='hidden' name='dccs[]' value='-'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
@@ -1553,7 +1564,7 @@
 											<td>$i F</td>
 											<td>$arp</td>
 											<td>$ntercero</td>
-											<td>$row2[4]</td>
+											<td>-</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1561,13 +1572,13 @@
 										</tr>";
 									$_POST[totalc]=$_POST[totalc]+$valores;
 									$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
-									$i+=1;			
+									$i+=1;
 									$aux=$iter;
 									$iter=$iter2;
-									$iter2=$aux;			 
+									$iter2=$aux;
 								}break; 
-							}					 
-						}		
+							}
+						}
 						$resultado = convertir($_POST[totalc]);
 						$_POST[letras]=$resultado." PESOS M/CTE";
 						echo "
@@ -1816,10 +1827,10 @@
 		 						}		 
 								$_POST[valoregreso]=$totalpagos;
 								echo"
-        							<script>			
-       									document.form2.valorpagar.value='$totalpagos';    
-	   									document.form2.valoregreso.value='$totalpagos';    
-        							</script>";
+									<script>
+										document.form2.valorpagar.value='$totalpagos';    
+										document.form2.valoregreso.value='$totalpagos';    
+									</script>";
 								$_POST[letrasegreso]= convertir($totalpagos);
 								echo "
 								<tr class='$iter' style='text-align:right;font-weight:bold;'>

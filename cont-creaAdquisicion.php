@@ -4,7 +4,7 @@
 	session_start();
 	$linkbd=conectar_bd();
     $linkbdV2=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION['nivel']);
+	cargarcodigopag($_GET['codpag'],$_SESSION['nivel']);
 	header('Cache-control: private'); // Arregla IE 6
 	date_default_timezone_set('America/Bogota');
 ?>
@@ -326,7 +326,7 @@
                 <div class="row" style="margin: 1px 10px 0px">
                     <div class="col-12">
                         <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
-                            <div class="col-md-3" style="padding: 10px">
+                            <!-- <div class="col-md-3" style="padding: 10px">
                             
                                 <div class="form-check form-check-inline" style = "margin-left:5px; margin-bottom: 0;">
 
@@ -345,7 +345,7 @@
                                 <div class="form-check form-check-inline">
                                     
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div v-if="correlacion == 'asociado'" class="col-md-3" style="padding: 4px">
                                 <select v-model="conceptoContableHermano" class="form-control select">
