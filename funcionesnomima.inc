@@ -93,7 +93,7 @@
 		$linkbd=conectar_v7();
 		$tipmov=$tipopresupuesto='';
 		$sqlrfun="
-		SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
+		SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
 		FROM hum_funcionarios 
 		WHERE (item = 'TVINCULACION' OR item = 'TPRESUPUESTO' OR item = 'TPRESUPUESTOPARA') AND estado='S' AND codfun='$codfun'
 		GROUP BY codfun
