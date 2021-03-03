@@ -40,7 +40,10 @@ var app = new Vue({
         paginaActual: 0,
         page: 0,
         tieneHijos: false,
-        changedCorrelacion: false
+        changedCorrelacion: false,
+        asociadoa: '',
+        cuentasCreditos: [],
+        hola:''
     },
 
     mounted: function(){
@@ -57,7 +60,9 @@ var app = new Vue({
             await axios.post('vue/cont-editaAdquisicion.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
 
-                console.log(response.data.nombreMostrar);
+                //console.log(response.data.nombreMostrar);
+                console.log(response.data.cuentaCreditoInicial);
+                console.log(response.data.centroCostos);
 
                 app.nombreMostrar           = response.data.nombreMostrar;
                 app.numero                  = response.data.codigo;
@@ -71,17 +76,21 @@ var app = new Vue({
                 app.correlacion             = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
                 app.tieneHijos              = response.data.tieneHijos;
+                app.asociado                = response.data.asociado;
+                app.cuentasCreditos         = response.data.cuentaCreditoInicial;
+
+                console.log(this.cuentasCreditos);
 
                 if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
                     app.correlacion = '';
 
-                console.log(response.data.numeroMax);
+                //console.log(response.data.numeroMax);
 
-                console.log(response.data);
+                //console.log(response.data);
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
-                console.log(this.numeroMax);
+                //console.log(this.numeroMax);
                 this.codigoMostrar = this.zfill(this.idcodigo, 2);
                 //console.log(response.data.conceptos);
                 //Sacar el tipo de pago credito o debito
@@ -116,7 +125,7 @@ var app = new Vue({
             .then((response) => {
                 
                 app.cuentasContables = response.data.cuentas;
-                console.log(response.data.cuentas);
+                //console.log(response.data.cuentas);
                 
             });
         },
@@ -189,37 +198,67 @@ var app = new Vue({
             var fec = document.getElementById('fecha').value;
             if(this.cuenta != '' && fec != '' && this.debcred != ''  && this.cc != '' && this.nombreCuenta != ''){
                 var detallesAgr = [];
-                detallesAgr.push(fec);
-                detallesAgr.push(this.cuenta);
-                detallesAgr.push(this.nombreCuenta);
-                detallesAgr.push(this.cc);
-                //console.log(this.cc);
-                detallesAgr.push(this.debcred);
-                //console.log(this.detallesAgr);
-                this.detalles.push(detallesAgr);
-                //-------NUEVO---------
-                this.nombreCuenta = '';
-                this.cuenta = '';
-                this.searchCuenta.keywordCuenta = '';
-                //---------------------
-
-                this.detallesFuncionamiento.push(detallesAgr);
-                console.log(this.detalles);
-
+                var cuentaCredito = [];
                 
-            }else{
+                if(this.debcred == 'DEBITO')
+                {   
+                    if(this.asociadoa != '')
+                    {
+                        detallesAgr.push(fec);
+                        detallesAgr.push(this.cuenta);
+                        detallesAgr.push(this.nombreCuenta);
+                        detallesAgr.push(this.cc);
+                        detallesAgr.push(this.debcred);
+                        detallesAgr.push(this.asociadoa);
+                        this.detalles.push(detallesAgr);
+                    
+                        this.nombreCuenta = '';
+                        this.cuenta = '';
+                        this.searchCuenta.keywordCuenta = '';
+                        
+                        this.detallesFuncionamiento.push(detallesAgr);
+                    }
+                    else
+                    {
+                        alert('No tiene cuenta asociada seleccionada');
+                    }
+                }
+                if(this.debcred == 'CREDITO')
+                {
+                    detallesAgr.push(fec);
+                    detallesAgr.push(this.cuenta);
+                    detallesAgr.push(this.nombreCuenta);
+                    detallesAgr.push(this.cc);
+                    detallesAgr.push(this.debcred);
+                    cuentaCredito.push(this.cuenta);
+
+                    
+                
+                    this.nombreCuenta = '';
+                    this.cuenta = '';
+                    this.searchCuenta.keywordCuenta = '';
+                    
+                    this.detalles.push(detallesAgr);
+                    this.cuentasCreditos.push(cuentaCredito);
+                    this.detallesFuncionamiento.push(detallesAgr);
+                }
+                else
+                {
+                    console.log('ERROR 102: Fallo en CREDITO/DEBITO');
+                }
+            }
+            else
+            {
                 alert('Falta informacion para agregar');
             }
         },
-
-        //-----NUEVO-----
 
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
             axios.post('vue/cont-editaAdquisicion.php?action=filtrarCuentas', keywordCuenta)
             .then((response) => {
                 app.cuentasContables = response.data.cuentas;
-                console.log(response.data.cuentas);
+                //console.log(response.data.cuentas);
                 
             });
         },
@@ -259,8 +298,9 @@ var app = new Vue({
             
         },
         guardar: function(){
-            console.log(this.nombreMostrar);
-            console.log(this.detalles);
+            //console.log(this.nombreMostrar);
+            //console.log(this.detalles);
+            
             if(this.nombreMostrar != '' && (this.detalles.length > 0 || this.detalleEliminar.length > 0)){
     
                 var formData = new FormData();
@@ -285,7 +325,7 @@ var app = new Vue({
                 axios.post('vue/cont-editaAdquisicion.php?action=guardar',
                     formData)
                     .then(function(response){
-                        console.log(response.data);
+                        //console.log(response.data);
                         if(response.data.insertaBien){
                             location.href = "cont-editaAdquisicion.php?is=" + app.codigoMostrar;
                         }
@@ -302,11 +342,11 @@ var app = new Vue({
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
 
-                console.log(this.correlacion);
+                //console.log(this.correlacion);
 
                 axios.post('vue/cont-editaAdquisicion.php?action=guardar', formData)
                     .then(function(response){
-                        console.log(response.data);
+                        //console.log(response.data);
                         if(response.data.insertaBien){
                             location.href = "cont-editaAdquisicion.php?is=" + app.codigoMostrar;
                         }
