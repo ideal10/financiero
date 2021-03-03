@@ -3038,12 +3038,12 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                                                 $x=0;
                                                 $iter='saludo1a';
                                                 $iter2='saludo2';
-                                                $sqlropd="SELECT id_cdpdetalle,cuenta,valor FROM pptorp_detalle  WHERE consvigencia = '$_POST[docum]' AND tipo_mov='201' AND vigencia='$vigusu' ORDER BY id_cdpdetalle";
+                                                $sqlropd="SELECT id_cdpdetalle,cuenta,valor, consvigencia, fuente FROM ccpetrp_detalle  WHERE consvigencia = '$_POST[docum]' AND tipo_mov='201' AND vigencia='$vigusu' ORDER BY id_cdpdetalle";
                                                 $resopd=mysql_query($sqlropd,$linkbd);
                                                 while($rowopd=mysql_fetch_row($resopd))
                                                 {	
-                                                    $descuenta=buscaNombreCuenta($rowopd[1],$_POST[vigenciaorden]); 
-                                                    $desrecursos=buscafuenteppto($rowopd[1],$_POST[vigenciaorden]);	
+                                                    $descuenta=buscacuentaccpetgastos($rowopd[3]); 
+                                                    $desrecursos=buscafuenteccpet($rowopd[4]);	
                                                     $chk='';
                                                     $ch=esta_en_array($_POST[pagosselec], $rowopd[0]);
                                                     if($ch==1 || $_POST[actcheck]==1)
@@ -4151,7 +4151,7 @@ if($_POST[oculto]=="2")
 					
 					case 1:
 					$solicitud=$_POST[docum];
-					$sql="SELECT pptorp.tercero FROM contrasoladquisiciones,pptocdp,pptorp WHERE contrasoladquisiciones.codsolicitud='$solicitud' AND  contrasoladquisiciones.codcdp=pptocdp.consvigencia AND pptocdp.tipo_mov=201 AND pptocdp.vigencia='$vigusu' AND pptorp.idcdp = pptocdp.consvigencia AND pptorp.vigencia ='$vigusu' AND pptorp.tipo_mov=201  ";
+					$sql="SELECT ccpetrp.tercero FROM contrasoladquisiciones,ccpetcdp,ccpetrp WHERE contrasoladquisiciones.codsolicitud='$solicitud' AND  contrasoladquisiciones.codcdp=ccpetcdp.consvigencia AND ccpetcdp.tipo_mov=201 AND ccpetcdp.vigencia='$vigusu' AND ccpetrp.idcdp = ccpetcdp.consvigencia AND ccpetrp.vigencia ='$vigusu' AND ccpetrp.tipo_mov=201  ";
 					$res=mysql_query($sql,$linkbd);
 					$row = mysql_fetch_row($res);
 					if(!is_null($row[0]) && !empty($row[0]))

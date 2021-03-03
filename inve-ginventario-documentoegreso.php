@@ -115,7 +115,7 @@
 							
 							while($row=mysql_fetch_row($resp))
 							{
-								$sqlr1="SELECT fecha,detalle,valor,vigencia FROM pptorp WHERE consvigencia='$row[0]' and vigencia='$vigusu'";
+								$sqlr1="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$row[0]' and vigencia='$vigusu'";
 								$result=mysql_query($sqlr1,$linkbd);
 								$row2=mysql_fetch_row($result);
 								echo"<tr class='$co' onClick=\"ponprefijo('$row[0]','$row2[1]','$row2[2]','$row2[3]')\" style='text-transform:uppercase'>
