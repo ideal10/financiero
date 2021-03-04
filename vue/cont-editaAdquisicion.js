@@ -43,7 +43,6 @@ var app = new Vue({
         changedCorrelacion: false,
         asociadoa: '',
         cuentasCreditos: [],
-        hola:''
     },
 
     mounted: function(){
@@ -61,8 +60,9 @@ var app = new Vue({
             .then((response) => {
 
                 //console.log(response.data.nombreMostrar);
-                console.log(response.data.cuentaCreditoInicial);
-                console.log(response.data.centroCostos);
+                //console.log(response.data.cuentaCreditoInicial[0]);
+                //console.log(response.data.centroCostos);
+                //console.log(response.data.datosFuncionamiento);
 
                 app.nombreMostrar           = response.data.nombreMostrar;
                 app.numero                  = response.data.codigo;
@@ -77,9 +77,18 @@ var app = new Vue({
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
                 app.tieneHijos              = response.data.tieneHijos;
                 app.asociado                = response.data.asociado;
-                app.cuentasCreditos         = response.data.cuentaCreditoInicial;
-
+                app.cuentasCreditos.push(response.data.cuentaCreditoInicial);
                 console.log(this.cuentasCreditos);
+                for(var j = 0; j < response.data.cuentaCreditoInicial.length; j++)
+                {
+                    //console.log(response.data.cuentaCreditoInicial[j]);
+                    //app.cuentasCreditos.push(response.data.cuentaCreditoInicial[j]);
+                    //console.log(response.data.cuentaCreditoInicial[j]);
+                }
+                
+                
+
+                //console.log(this.cuentasCreditos);
 
                 if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
                     app.correlacion = '';
@@ -194,58 +203,149 @@ var app = new Vue({
         },
 
         agregarDetalle: function(){
-
+            //console.log('hola');
             var fec = document.getElementById('fecha').value;
-            if(this.cuenta != '' && fec != '' && this.debcred != ''  && this.cc != '' && this.nombreCuenta != ''){
+            if(this.cuenta != '' && fec != '' && this.debcred != ''  && this.cc != '' && this.nombreCuenta != '')
+            {
                 var detallesAgr = [];
                 var cuentaCredito = [];
                 
-                if(this.debcred == 'DEBITO')
-                {   
-                    if(this.asociadoa != '')
+                if(this.detalles.length > 0 || this.detallesFuncionamiento > 0)
+                {
+                    if(this.debcred == 'DEBITO')
+                    {   
+                        if(this.asociadoa != '')
+                        {
+                            detallesAgr.push(fec);
+                            detallesAgr.push(this.cuenta);
+                            detallesAgr.push(this.nombreCuenta);
+                            detallesAgr.push(this.cc);
+                            detallesAgr.push(this.debcred);
+                            detallesAgr.push(this.asociadoa);
+                            this.detalles.push(detallesAgr);
+                        
+                            this.nombreCuenta = '';
+                            this.cuenta = '';
+                            this.searchCuenta.keywordCuenta = '';
+                            this.asociadoa = '';
+                            
+                            this.detallesFuncionamiento.push(detallesAgr);
+                        }
+                        else
+                        {
+                            alert('No tiene cuenta asociada seleccionada');
+                        }
+                    }
+                    
+                    if(this.debcred == 'CREDITO')
                     {
                         detallesAgr.push(fec);
                         detallesAgr.push(this.cuenta);
                         detallesAgr.push(this.nombreCuenta);
                         detallesAgr.push(this.cc);
                         detallesAgr.push(this.debcred);
-                        detallesAgr.push(this.asociadoa);
+                        cuentaCredito.push(this.cuenta);
+                        //console.log(cuentaCredito);
+                        
+                    
+                        //this.nombreCuenta = '';
+                        this.cuenta = '';
+                        this.searchCuenta.keywordCuenta = '';
+                        this.asociadoa = '';
+                        
                         this.detalles.push(detallesAgr);
+                        
+                        this.detallesFuncionamiento.push(detallesAgr);
+                       
+                        this.cuentasCreditos.push(cuentaCredito);
+                        
+                    }
+                    else
+                    {
+                        console.log('ERROR 102');
+                    }
+                }
+
+                if(this.detalles.length == 0 || this.detallesFuncionamiento > 0)
+                {
+                    if(this.debcred == 'DEBITO')
+                    {   
+                        if(this.asociadoa != '')
+                        {
+                            detallesAgr.push(fec);
+                            detallesAgr.push(this.cuenta);
+                            detallesAgr.push(this.nombreCuenta);
+                            detallesAgr.push(this.cc);
+                            detallesAgr.push(this.debcred);
+                            detallesAgr.push(this.asociadoa);
+                            this.detalles.push(detallesAgr);
+                        
+                            this.nombreCuenta = '';
+                            this.cuenta = '';
+                            this.searchCuenta.keywordCuenta = '';
+                            this.asociadoa = '';
+                            
+                            this.detallesFuncionamiento.push(detallesAgr);
+                        }
+                        else
+                        {
+                            alert('No tiene cuenta asociada seleccionada');
+                        }
+                    }
+                    
+                    if(this.debcred == 'CREDITO')
+                    {
+                        detallesAgr.push(fec);
+                        detallesAgr.push(this.cuenta);
+                        detallesAgr.push(this.nombreCuenta);
+                        detallesAgr.push(this.cc);
+                        detallesAgr.push(this.debcred);
+                        cuentaCredito.push(this.cuenta);                     
+                        //console.log(cuentaCredito);
+
+                        this.detalles.push(detallesAgr);
+                        //console.log(this.cuentasCreditos);
+                        this.cuentasCreditos.push(cuentaCredito);
+                        this.detallesFuncionamiento.push(detallesAgr);
+
+                        this.nombreCuenta = '';
+                        this.cuenta = '';
+                        this.searchCuenta.keywordCuenta = '';
+                        this.asociadoa = '';
+                        
+                        
+                        //console.log(this.cuentasCreditos);
+                    }
+                }
+
+                if(this.detalles.length == 0 || this.detallesFuncionamiento == 0)
+                {
+                    if(this.debcred == 'CREDITO')
+                    {
+                        detallesAgr.push(fec);
+                        detallesAgr.push(this.cuenta);
+                        detallesAgr.push(this.nombreCuenta);
+                        detallesAgr.push(this.cc);
+                        detallesAgr.push(this.debcred);
+                        cuentaCredito.push(this.cuenta);
+                        //console.log(cuentaCredito);
+                        
                     
                         this.nombreCuenta = '';
                         this.cuenta = '';
                         this.searchCuenta.keywordCuenta = '';
+                        this.asociadoa = '';
                         
+                        this.detalles.push(detallesAgr);
+                        this.cuentasCreditos.push(cuentaCredito);
                         this.detallesFuncionamiento.push(detallesAgr);
                     }
+
                     else
                     {
-                        alert('No tiene cuenta asociada seleccionada');
+                        alert('Debe agregar primero una cuenta CREDITO');
                     }
-                }
-                if(this.debcred == 'CREDITO')
-                {
-                    detallesAgr.push(fec);
-                    detallesAgr.push(this.cuenta);
-                    detallesAgr.push(this.nombreCuenta);
-                    detallesAgr.push(this.cc);
-                    detallesAgr.push(this.debcred);
-                    cuentaCredito.push(this.cuenta);
-
-                    
-                
-                    this.nombreCuenta = '';
-                    this.cuenta = '';
-                    this.searchCuenta.keywordCuenta = '';
-                    
-                    this.detalles.push(detallesAgr);
-                    this.cuentasCreditos.push(cuentaCredito);
-                    this.detallesFuncionamiento.push(detallesAgr);
-                }
-                else
-                {
-                    console.log('ERROR 102: Fallo en CREDITO/DEBITO');
-                }
+                }                
             }
             else
             {
