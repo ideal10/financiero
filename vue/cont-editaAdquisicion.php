@@ -178,9 +178,9 @@
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        while($row = mysqli_fetch_assoc($res))
+        while($row = mysqli_fetch_row($res))
         {
-            $cuentasCredito[$cont][] = $row['cuenta'];
+            array_push($cuentasCredito, $row[0]);
             $cont2 += 1;
         }
 
