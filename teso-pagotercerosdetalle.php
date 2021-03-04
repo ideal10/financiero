@@ -312,7 +312,7 @@
 	  					<td   class="saludo1" style="width:12%">Vigencia: </td>
         				<td><input name="vigencia" type="text" value="<?php echo $_POST[vigencia]?>" maxlength="2" style="width:23%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly> </td>
 						<td colspan="1" rowspan="3"> 
-							<IMG SRC="imagenes/siglas.png" style="width:100%; height:40%"  >
+							
 						</td>
 					</tr>
        				<tr>
