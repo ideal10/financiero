@@ -16,6 +16,7 @@
 	date_default_timezone_set("America/Bogota");
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
+	$datin=datosiniciales();
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
 ?>
@@ -191,6 +192,23 @@
 									}
 								}
 							}break;
+							case "4"://******modificar el tipo de campo en una tabla
+							{
+								if($nomtabla != '' && $nomcampo != '')
+								{
+									$sqlrcb="SELECT COLUMN_TYPE FROM information_schema.columns where TABLE_SCHEMA='$datin[0]' and TABLE_NAME='$nomtabla' AND COLUMN_NAME='$nomcampo'";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 )
+									{
+										$rows =mysqli_fetch_row($rescb);
+										if($rows[0] != $nomcampo2)
+										{
+											$sqlrat=$instruccion;
+											mysqli_query($linkbd,$sqlrat);
+										}
+									}
+								}
+							}
 						}
 					}
 				}
