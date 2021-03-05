@@ -362,7 +362,7 @@
                         <button class="nav-link" v-bind:class="{ active: isActiveCred }" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="false" v-on:click="mostarCuentaCred">Agregar cuenta credito</button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" v-bind:class="{ active: isActiveDeb }" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="true" v-on:click="mostarCuentaDeb">Acregar cuenta debito</button>
+                        <button class="nav-link" v-bind:class="{ active: isActiveDeb }" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="true" v-on:click="mostarCuentaDeb">Agregar cuenta debito</button>
                     </li>
                 </ul>
                 
@@ -403,12 +403,13 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Tipo:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 4px">
-                                    <select v-model="debcred" class="form-control select">
+                                <div class="col-md-1.5" style="padding: 4px">
+                                    <input type="text" v-model="debcred" class="form-control" readonly>
+                                    <!-- <select v-model="debcred" class="form-control select">
                                         <option v-for="option in debcredOpciones">
                                             {{ option }}
                                         </option>
-                                    </select>
+                                    </select> -->
                                 </div>
                                 <div class="col-md-2" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Centro Costo:</label>
@@ -532,6 +533,192 @@
                         </transition>
                     </div>
                 </div>
+
+                <!-- Cuenta Debito -->
+                <div v-show="isActiveDeb">
+                    <div class="row" style="margin: -5px 10px 0px 10px">
+                        <div class="col-12">
+                            <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Fecha:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
+                                    <div class="row">
+                                        <div class="col-md-8" style="padding: 4px">
+                                            <input type="text" id="fecha2" name="fecha2" class="form-control input" title="DD/MM/YYYY" placeholder="DD/MM/YYYY">
+                                        </div>
+                                        <div class="col-md-4" style="padding: 4px; padding-top: 15px">
+                                            <a href="#" onClick="displayCalendarFor('fecha2');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Credito:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
+                                    <select v-model="cuentaAsociada" class="form-control select">
+                                        <option value=""></option>
+                                        <option v-for="cuentaCredito in cuentasCredito" >
+                                            {{ cuentaCredito[0] }}
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Debito:</label>
+                                </div>
+                                <div class="col-md-1" style="padding: 4px">
+                                    <input type="text" id="cuenta2" name="cuenta2" class="form-control colordobleclik" v-on:dblclick="despliegamodalDebito" v-on:blur = "buscarCta" v-model="cuentaDebito" autocomplete="off">
+                                </div>
+                                <div class="col-md-4" style="padding: 4px">
+                                    <input type="text" id="nombreCuenta2" name="nombreCuenta2" class="form-control" v-model='nombreCuentaDebito' readonly>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" style="margin: 1px 10px 0px">
+                        <div class="col-12">
+                            <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Tipo:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
+                                    <input type="text" v-model="debcred2" class="form-control" readonly>
+                                    <!-- <select v-model="debcred2" class="form-control select">
+                                        <option v-for="option in debcredOpciones">
+                                            {{ option }}
+                                        </option>
+                                    </select> -->
+                                </div>
+                                <div class="col-md-2" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Centro Costo:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 4px">
+                                    <select v-model="cc2" class="form-control select">
+                                        <option v-for="centroCosto in centroCostos" v-bind:value = "centroCosto[0]">
+                                            {{ centroCosto[0] }} - {{ centroCosto[1] }}
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-primary" style="margin-top:5px" v-on:click="agregarDetalle2">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" style="margin: 10px -5px 0px; height:200px; width:99.6%; overflow-x:hidden;" >
+                        <div class="col-12">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <td width="15%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fecha</td>
+                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
+                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
+                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
+                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Cuenta Credito</td>
+                                        <td width="10%" class='titulos' style="font: 120% sans-serif; ">Quitar</td>
+                                    </tr>
+                                </thead>
+                                    <tbody>
+                                        <?php
+                                            $co ='zebra1';
+                                            $co2='zebra2';
+                                        ?>
+                                        <tr v-for="detalle2 in detalles2"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[0] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[1] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[2] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[3] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[4] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[5] }}</td>
+                                            <td>
+                                                <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle2(detalle2)">Eliminar</button>
+                                            </td>
+                                            <?php
+                                            $aux=$co;
+                                            $co=$co2;
+                                            $co2=$aux;
+                                            ?>
+                                        </tr>
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div v-show="showModal_cuentas_debito">
+                        <transition name="modal">
+                            <div class="modal-mask">
+                                <div class="modal-wrapper">
+                                    <div class="modal-dialog modal-lg" style = "max-width: 1200px !important;" role="document">
+                                        <div class="modal-content"  style = "width: 1200px !important;" scrollable>
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Cuentas</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true" @click="showModal_cuentas_debito = false">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div style="margin: 2px 0 0 0;">
+                                                    <div class="row" style="margin: 4px; border-radius:4px; background-color: #E1E2E2; ">
+                                                        <div class="col-md-2" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
+                                                            <label for="">Cuenta:</label>
+                                                        </div>
+                                                        
+                                                        <div class="col-md-6 col-md-offset-6" style="padding: 4px">
+                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
+                                                        </div>
+                                                    </div>
+                                                    <table>
+                                                        <thead>
+                                                            <tr>
+                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Cuenta</td>
+                                                                <td width="40%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; ">Naturaleza</td>
+                                                                <td width="20%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
+
+                                                            </tr>
+                                                        </thead>
+                                                    </table>
+                                                </div>
+                                                <div style="margin: 2px 0 0 0; border-radius: 0 0 0 6px; height: 200px; overflow: scroll; overflow-x: hidden; background: white; ">
+                                                    <table class='inicio inicio--no-shadow'>
+                                                        <tbody>
+                                                            <?php
+                                                                $co ='zebra1';
+                                                                $co2='zebra2';
+                                                            ?>
+                                                            <tr v-for="cuentadebito in cuentasContablesDebito" v-on:click="seleccionarCuentaDebito(cuentadebito)" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                                                <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuentadebito[0] }}</td>
+                                                                <td width="40%" style="font: 120% sans-serif; padding-left:10px">{{ cuentadebito[1] }}</td>
+                                                                <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuentadebito[2] }}</td>
+                                                                <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ cuentadebito[5] }}</td>
+                                                                <?php
+                                                                $aux=$co;
+                                                                $co=$co2;
+                                                                $co2=$aux;
+                                                                ?>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" @click="showModal_cuentas_debito  = false">Cerrar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </transition>
+                    </div>
+                </div>
+
             </div>             
         </div>
 
