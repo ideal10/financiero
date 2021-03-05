@@ -751,7 +751,8 @@
 						mysqli_query($linkbd, $sqlr);
   
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Ingreso con Exito <img src='imagenes/confirm.png' ></center></td></tr></table>";
-						if($_POST['tipo']=='S') //**** simple
+						 //**** simple
+						if($_POST['tipo']=='S')
 	   					{
 							//******
 							$_POST['valor']=100;
