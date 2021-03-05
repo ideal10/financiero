@@ -26,7 +26,8 @@ var app = new Vue({
         cc: '',
         detalles: [],
         numeroRecarga: '', //Variable usada para ir al editar de ese codigo despuès que se guarda
-
+        isActiveCred: true,
+        isActiveDeb: false,
     },
 
     mounted: function(){
@@ -201,5 +202,17 @@ var app = new Vue({
                 alert('Falta informacion para guardar.');
             }
         },
+
+        mostarCuentaCred: function(){
+            this.isActiveCred = true;
+            this.isActiveDeb = false;
+        },
+
+        mostarCuentaDeb: function(){
+            this.isActiveCred = false;
+            this.isActiveDeb = true;
+        },
+
+
     },
 })
