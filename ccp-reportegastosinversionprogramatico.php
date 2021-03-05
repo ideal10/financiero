@@ -163,8 +163,9 @@
 										<td width = "10%">COD. PRESUPUESTAL</td>
 										<td width = "5%">COD. SERVICIOS</td>
 										<td width = "10%">COD. PRODUCTO</td>
-										<td width = "35%">INDICADOR PRODUCTO</td>
-										<td width = "10%">FUENTE</td>
+										<td width = "30%">INDICADOR PRODUCTO</td>
+										<td width = "20%">Meta PDM</td>
+										<td width = "5%">FUENTE</td>
 										<td width = "10%">VALOR CSF</td>
 										<td width = "10%">VALOR SSF</td>
 									</tr>
@@ -198,9 +199,10 @@
 									<tr v-for="proyectos_det in proyectos_det_indicador[proyecto[0]-1]" class='<?php echo $co; ?>' style="font: 130% sans-serif;">
 										<td width = "10%" style="padding-left: 10px; ">{{ proyectos_det[3] }}</td>
 										<td width = "5%">{{ proyectos_det[4] }} </td>
-										<td width = "10%">{{ proyectos_det[9] }} </td>
-										<td width = "35%">{{ proyectos_det[8]  }} - {{ proyectos_det[10] }}</td>
-										<td width = "10%"> {{ proyectos_det[1]  }} </td>
+										<td width = "10%">{{ proyectos_det[10] }} </td>
+										<td width = "30%">{{ proyectos_det[8]  }} - {{ proyectos_det[11] }}</td>
+										<td width = "20%">{{ proyectos_det[9]  }} - {{ proyectos_det[12] }}</td>
+										<td width = "5%"> {{ proyectos_det[1]  }} </td>
 										<td width = "10%"> {{ proyectos_det[6]  }} </td>
 										<td width = "10%"> {{ proyectos_det[7]  }} </td>
 										

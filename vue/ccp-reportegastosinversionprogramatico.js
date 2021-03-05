@@ -37,8 +37,7 @@ var app = new Vue({
                 app.mostrar_resultados_proyectos = true;
                 
             });
-            console.log(this.proyectos_det_indicador);
-            this.mostrarPantalla();
+            //console.log(this.proyectos_det_indicador);
         }
 
     },

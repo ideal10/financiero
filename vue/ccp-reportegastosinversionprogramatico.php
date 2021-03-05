@@ -65,6 +65,18 @@ function buscarNombreProducto($indicadorProducto){
 
 }
 
+function buscarNombreMeta($meta){
+
+    $linkbd = conectar_v7();
+
+    $sql = "SELECT meta_pdm FROM ccpet_metapdm WHERE id_meta = '$meta'";
+    $res = mysqli_query($linkbd, $sql);
+    $row = mysqli_fetch_row($res);
+    
+    return $row[0];
+
+}
+
 if($action=='show'){
 
     $sql = "SELECT id, nombre FROM ccpproyectospresupuesto WHERE estado='S'";
@@ -96,7 +108,7 @@ if($action == 'proyectoProgramatico'){
 
         $cuentas_separadas = explode(",", $_POST["proyectos"][$i]);
 
-        $sql = "SELECT codproyecto, id_fuente, medio_pago, rubro, subclase, subproducto, valorcsf, valorssf, indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='".$cuentas_separadas[0]."'";
+        $sql = "SELECT codproyecto, id_fuente, medio_pago, rubro, subclase, subproducto, valorcsf, valorssf, indicador_producto, metas FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='".$cuentas_separadas[0]."'";
         $res = mysqli_query($linkbd, $sql);
         $proyectos_det = array();
 
@@ -105,11 +117,15 @@ if($action == 'proyectoProgramatico'){
             $producto = substr($row[8], 0, 7);
 
             $nombreProducto = buscarNombreProducto($row[8]);
+
+            $nombreMeta = buscarNombreMeta($row[9]);
             
 
             array_push($row, $producto);
 
             array_push($row, $nombreProducto);
+
+            array_push($row, $nombreMeta);
 
             array_push($proyectos_det, $row);
         }
