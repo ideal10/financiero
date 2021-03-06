@@ -144,7 +144,7 @@ var app = new Vue({
 
                 if(this.cuentaDebito.length == 9){
 
-                    axios.post('vue/cont-creaCorrientes.php?action=buscaCta&cuenta=' + this.cuentaDebito)
+                    axios.post('vue/cont-creaCorrientes.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
                     .then((response) => {
 
                         this.nombreCuentaDebito = response.data.nombreCuenta;
@@ -300,8 +300,8 @@ var app = new Vue({
 
         eliminarDetalle: function(detalleEliminar){
             
-            console.log(detalleEliminar);
-            console.log(this.detalles2);
+            //console.log(detalleEliminar);
+            
             
             
             for(var i = 0; i < this.detalles2.length; i++)
@@ -360,7 +360,7 @@ var app = new Vue({
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
 
-                for(var x = 0; x < this.detalles.length; x++){
+                for(var x = 0; x < this.detalles2.length; x++){
                     formData.append("detallesAgr2[]", this.detalles2[x]);
                 }
 

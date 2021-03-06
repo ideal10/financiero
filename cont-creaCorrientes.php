@@ -569,7 +569,7 @@
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Debito:</label>
                                 </div>
                                 <div class="col-md-1" style="padding: 4px">
-                                    <input type="text" id="cuenta2" name="cuenta2" class="form-control colordobleclik" v-on:dblclick="despliegamodalDebito" v-on:blur = "buscarCta" v-model="cuentaDebito" autocomplete="off">
+                                    <input type="text" id="cuenta2" name="cuenta2" class="form-control colordobleclik" v-on:dblclick="despliegamodalDebito" v-on:blur = "buscarCta2" v-model="cuentaDebito" autocomplete="off">
                                 </div>
                                 <div class="col-md-4" style="padding: 4px">
                                     <input type="text" id="nombreCuenta2" name="nombreCuenta2" class="form-control" v-model='nombreCuentaDebito' readonly>

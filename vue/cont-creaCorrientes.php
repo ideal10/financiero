@@ -125,7 +125,22 @@
 
         $cuenta = $_GET["cuenta"];
 
-        $sqlr = 'SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta = '.$cuenta;
+        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'CREDITO' ";
+
+        $res = mysqli_query($linkbd, $sqlr);
+
+        $row = mysqli_fetch_row($res);
+
+        $out['nombreCuenta'] = $row[0];
+        $out['naturalezaCuenta'] = $row[1];
+
+    }
+
+    if($action == "buscaCta2"){
+
+        $cuenta = $_GET["cuenta"];
+
+        $sqlr = "SELECT nombre naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'DEBITO' ";
 
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -218,7 +233,7 @@
 
                 $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det2[1].'", "'.$conceptos_det2[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det2[5].'")';
+                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det2[1].'", "'.$conceptos_det2[3].'", \'S\', \'N\', \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det2[5].'")';
                 
                 mysqli_query($linkbd, $sql);
 

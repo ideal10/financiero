@@ -18,15 +18,21 @@ var app = new Vue({
         conceptoContableHermano: '',
         fecha: '',
         cuenta: '',
+        cuentaDebito: '',
         debcred: '',
         nombreCuenta: '',
+        nombreCuentaDebito: '',
+        cuentasContablesDebito: [],
         showModal_cuentas: false,
+        showModal_cuentas_debito: false,
         searchCuenta : {keywordCuenta: ''},
         cuentasContables: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
         cc: '',
+        cc2: '',
         detalles: [],
+        detalles2: [],
         nombreMostrar: '',
         fechaMostrar: '',
         tipoPago1: '',
@@ -34,18 +40,26 @@ var app = new Vue({
         mostrarTipoPago: '',
         tipoCentroCosto: '',
         mostrarCentroCosto: '',
-        detallesFuncionamiento: [],
         detalleEliminar: [],
+        detalleEliminar2: [],
         numeroMax: 0,
         paginaActual: 0,
         page: 0,
         tieneHijos: false,
-        changedCorrelacion: false
+        changedCorrelacion: false,
+        isActiveCred: true,
+        isActiveDeb: false,
+        cuentasCredito: [],
+        cuentaAsociada: '',
+        debcred2: '',
+
+
     },
 
     mounted: function(){
         this.inicializaCodigo();
         this.precargacuentas();
+        this.precargacuentasdebito();
     },
 
     methods: {
@@ -57,7 +71,7 @@ var app = new Vue({
             await axios.post('vue/cont-editaCorrientes.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
 
-                console.log(response.data.nombreMostrar);
+                //console.log(response.data.nombreMostrar);
 
                 app.nombreMostrar           = response.data.nombreMostrar;
                 app.numero                  = response.data.codigo;
@@ -67,32 +81,40 @@ var app = new Vue({
                 app.tipoPago1               = response.data.tipoPago1;
                 app.tipoPago2               = response.data.tipoPago2;
                 app.tipoCentroCosto         = response.data.centroCosto;
-                app.detallesFuncionamiento  = response.data.datosFuncionamiento;
                 app.correlacion             = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
                 app.tieneHijos              = response.data.tieneHijos;
+                app.detalles                = response.data.datosCredito;
+                app.detalles2               = response.data.datosDebito;
+
+                console.log(response.data.datosDebito);
+                for(var i = 0; i < this.detalles.length; i++)
+                {
+                    this.cuentasCredito[i] = this.detalles[i][1];
+                }
+                
 
                 if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
                     app.correlacion = '';
 
-                console.log(response.data.numeroMax);
+                //console.log(response.data.numeroMax);
 
-                console.log(response.data);
+                //console.log(response.data);
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
-                console.log(this.numeroMax);
+                //console.log(this.numeroMax);
                 this.codigoMostrar = this.zfill(this.idcodigo, 2);
                 //console.log(response.data.conceptos);
                 //Sacar el tipo de pago credito o debito
-                if(this.tipoPago1 == 'S')
-                {
-                    this.mostrarTipoPago = 'DEBITO';
-                }
-                else if(this.tipoPago2 == 'S')
-                {
-                    this.mostrarTipoPago = 'CREDITO';
-                }
+                // if(this.tipoPago1 == 'S')
+                // {
+                //     this.mostrarTipoPago = 'DEBITO';
+                // }
+                // else if(this.tipoPago2 == 'S')
+                // {
+                //     this.mostrarTipoPago = 'CREDITO';
+                // }
 
                 //Sacar el tipo de centro de costo
                 if(this.tipoCentroCosto == '01')
@@ -116,8 +138,20 @@ var app = new Vue({
             .then((response) => {
                 
                 app.cuentasContables = response.data.cuentas;
-                console.log(response.data.cuentas);
+                //console.log(response.data.cuentas);
                 
+            });
+        },
+
+        precargacuentasdebito: function(){
+
+            axios.post('vue/cont-creaCorrientes.php?action=buscarCuentasDebito')
+            .then((response) => {
+
+             
+                app.cuentasContablesDebito = response.data.cuentas;
+                //console.log(response.data.cuentas);
+            
             });
         },
 
@@ -154,6 +188,17 @@ var app = new Vue({
             });
         },
 
+        despliegamodalDebito: function()
+        {
+            app.showModal_cuentas_debito = true;
+
+            axios.post('vue/cont-creaCorrientes.php?action=buscarCuentasDebito')
+            .then((response) => {
+
+
+            });
+        },
+
         buscarCta: function(){
 
             if(this.cuenta != '' && this.showModal_cuentas == false){
@@ -183,36 +228,102 @@ var app = new Vue({
                 this.nombreCuenta = '';
             }
         },
+        
+        buscarCta2: function(){
+
+            if(this.cuentaDebito != '' && this.showModal_cuentas_debito == false){
+
+                if(this.cuentaDebito.length == 9){
+
+                    axios.post('vue/cont-creaCorrientes.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
+                    .then((response) => {
+
+                        this.nombreCuentaDebito = response.data.nombreCuenta;
+                        //console.log(this.nombreCuenta);
+                        this.debcred2 = response.data.naturalezaCuenta;
+                        //console.log(this.debcred);
+
+                        if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
+                            alert('Esta cuenta no esta creada en el catalogo.');
+                            document.getElementById("cuentaDebito").focus();
+                        }
+
+                    });
+
+                }else{
+
+                    alert('Cuenta incorrecta.');
+                    document.getElementById("cuenta").focus();
+                }
+
+            }else{
+                this.nombreCuenta = '';
+            }
+        },
 
         agregarDetalle: function(){
 
             var fec = document.getElementById('fecha').value;
-            if(this.cuenta != '' && fec != '' && this.debcred != ''  && this.cc != '' && this.nombreCuenta != ''){
+            var cuentaCredito = [];
+
+            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.cc != '' && this.nombreCuenta != ''){
                 var detallesAgr = [];
                 detallesAgr.push(fec);
                 detallesAgr.push(this.cuenta);
                 detallesAgr.push(this.nombreCuenta);
                 detallesAgr.push(this.cc);
-                //console.log(this.cc);
                 detallesAgr.push(this.debcred);
-                //console.log(this.detallesAgr);
+                cuentaCredito.push(this.cuenta);
+                
+                
+                //console.log(this.cuenta);
+                //console.log(cuentaCredito);
+                this.cuentasCredito.push(cuentaCredito);
                 this.detalles.push(detallesAgr);
-                //-------NUEVO---------
+                //console.log(this.cuentasCredito);
+                
                 this.nombreCuenta = '';
                 this.cuenta = '';
                 this.searchCuenta.keywordCuenta = '';
-                //---------------------
-
-                this.detallesFuncionamiento.push(detallesAgr);
-                console.log(this.detalles);
-
-                
+                //------------------
+                //console.log(this.detalles);
             }else{
                 alert('Falta informacion para agregar');
             }
         },
 
-        //-----NUEVO-----
+        agregarDetalle2: function()
+        {
+            var fec2 = document.getElementById('fecha2').value;
+            
+
+            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != ''){
+                var detallesAgr = [];
+                detallesAgr.push(fec2);
+                detallesAgr.push(this.cuentaDebito);
+                detallesAgr.push(this.nombreCuentaDebito);
+                detallesAgr.push(this.cc2);
+                detallesAgr.push(this.debcred2);
+                detallesAgr.push(this.cuentaAsociada);
+                
+                
+                
+                //console.log(this.cuenta);
+                //console.log(cuentaCredito);
+                
+                this.detalles2.push(detallesAgr);
+                //console.log(this.cuentasCredito);
+                
+                this.nombreCuenta2 = '';
+                this.cuenta2 = '';
+                this.searchCuenta.keywordCuenta = '';
+                this.cuentaAsociada = '';
+                //------------------
+                //console.log(this.detalles);
+            }else{
+                alert('Falta informacion para agregar');
+            }
+        },
 
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
@@ -220,6 +331,16 @@ var app = new Vue({
             .then((response) => {
                 app.cuentasContables = response.data.cuentas;
                 console.log(response.data.cuentas);
+                
+            });
+        },
+
+        searchMonitorCuentaDebito: function(){
+            var keywordCuenta = app.toFormData(app.searchCuenta);
+            axios.post('vue/cont-creaCorrientes.php?action=filtrarCuentasDebito', keywordCuenta)
+            .then((response) => {
+                app.cuentasContablesDebito = response.data.cuentas;
+                //console.log(response.data.cuentas);
                 
             });
         },
@@ -232,18 +353,61 @@ var app = new Vue({
             return form_data;
         },
 
-        //----------------------------------
+        eliminarCuentaCredito: function (item ) {
+            //console.log(this.cuentasCredito);
+            for(var j = 0; j < this.cuentasCredito.length; j++)
+            {
+                var i = this.cuentasCredito[j][j].indexOf( item );
+                //console.log(i);
+                if ( i !== -1 ) {
+                    this.cuentasCredito.splice( i, 1 );
+                }
+            }
+        },
 
         eliminarDetalle: function(detalleEliminar){
-            this.removeItemFromArr(detalleEliminar);
-            this.detalleEliminar.push(detalleEliminar);
+            for(var i = 0; i < this.detalles2.length; i++)
+            {
+                if(detalleEliminar[1] == this.detalles2[i][5])
+                {
+                    var valorEncontradoIgual = 'S';
+                    
+                    
+                }
+                
+            }
+
+            if(valorEncontradoIgual != 'S')
+            {
+                this.removeItemFromArr(detalleEliminar);
+                //console.log(detalleEliminar[1]);
+                this.eliminarCuentaCredito(detalleEliminar[1]);
+                this.detalleEliminar.push(detalleEliminar);
+            }
+            else
+            {
+                alert('NO se puede eliminar una cuenta CREDITO que ya tenga cuenta/s DEBITO asociadas.');
+            }
              
         },
 
         removeItemFromArr: function(item){
-            var i = this.detallesFuncionamiento.indexOf( item );
+            var i = this.detalles.indexOf( item );
             if ( i !== -1 ) {
-                this.detallesFuncionamiento.splice( i, 1 );
+                this.detalles.splice( i, 1 );
+            }
+        },
+
+        eliminarDetalle2: function(detalleEliminar){
+            
+            this.removeItemFromArr2(detalleEliminar);
+            this.eliminarDetalle2(detalleEliminar);
+        },
+
+        removeItemFromArr2: function(item){
+            var i = this.detalles2.indexOf( item );
+            if ( i !== -1 ) {
+                this.detalles2.splice( i, 1 );
             }
         },
 
@@ -258,9 +422,23 @@ var app = new Vue({
             }
             
         },
+
+        seleccionarCuentaDebito: function(cuentaSelec){
+            if(cuentaSelec[5] == 'Auxiliar'){
+                this.cuentaDebito = cuentaSelec [0];
+                this.nombreCuentaDebito = cuentaSelec [1];
+                this.debcred2 = cuentaSelec [2];
+                this.showModal_cuentas_debito = false;
+                
+            }else{
+                alert('Debe seleccionar una cuenta de tipo Auxiliar');
+            }
+            
+        },
+
         guardar: function(){
-            console.log(this.nombreMostrar);
-            console.log(this.detalles);
+            //console.log(this.nombreMostrar);
+            //console.log(this.detalles);
             if(this.nombreMostrar != '' && (this.detalles.length > 0 || this.detalleEliminar.length > 0)){
     
                 var formData = new FormData();
@@ -270,10 +448,19 @@ var app = new Vue({
                         formData.append("detallesAgr[]", this.detalles[x]);
                     }
 
+                for(var x = 0; x < this.detalles2.length; x++){
+                    formData.append("detallesAgr2[]", this.detalles2[x]);
+                }
+
                 if(this.detalleEliminar.length > 0)
                     for(var x = 0; x < this.detalleEliminar.length; x++){
                         formData.append("detalleEliminar[]", this.detalleEliminar[x]);
                     }
+
+                if(this.detalleEliminar2.length > 0)
+                for(var x = 0; x < this.detalleEliminar2.length; x++){
+                    formData.append("detalleEliminar2[]", this.detalleEliminar2[x]);
+                }
                 
                 formData.append("nombre", this.nombre);
                 formData.append("tipo", this.tipogf);
@@ -285,7 +472,7 @@ var app = new Vue({
                 axios.post('vue/cont-editaCorrientes.php?action=guardar',
                     formData)
                     .then(function(response){
-                        console.log(response.data);
+                        //console.log(response.data);
                         if(response.data.insertaBien){
                             location.href = "cont-editaCorrientes.php?is=" + app.codigoMostrar;
                         }
@@ -302,11 +489,11 @@ var app = new Vue({
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
 
-                console.log(this.correlacion);
+                //console.log(this.correlacion);
 
                 axios.post('vue/cont-editaCorrientes.php?action=guardar', formData)
                     .then(function(response){
-                        console.log(response.data);
+                        //console.log(response.data);
                         if(response.data.insertaBien){
                             location.href = "cont-editaCorrientes.php?is=" + app.codigoMostrar;
                         }
@@ -337,7 +524,17 @@ var app = new Vue({
             this.changedCorrelacion = true;
 
             return;
-        }
+        },
+
+        mostarCuentaCred: function(){
+            this.isActiveCred = true;
+            this.isActiveDeb = false;
+        },
+
+        mostarCuentaDeb: function(){
+            this.isActiveCred = false;
+            this.isActiveDeb = true;
+        },
 
     },
 })
