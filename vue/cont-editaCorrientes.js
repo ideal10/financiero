@@ -87,12 +87,11 @@ var app = new Vue({
                 app.detalles                = response.data.datosCredito;
                 app.detalles2               = response.data.datosDebito;
 
-                console.log(response.data.datosDebito);
+                
                 for(var i = 0; i < this.detalles.length; i++)
                 {
-                    this.cuentasCredito[i] = this.detalles[i][1];
+                    this.cuentasCredito.push(this.detalles[i][1]);
                 }
-                
 
                 if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
                     app.correlacion = '';
@@ -278,7 +277,7 @@ var app = new Vue({
                 
                 //console.log(this.cuenta);
                 //console.log(cuentaCredito);
-                this.cuentasCredito.push(cuentaCredito);
+                this.cuentasCredito.push(this.cuenta);
                 this.detalles.push(detallesAgr);
                 //console.log(this.cuentasCredito);
                 
@@ -306,13 +305,10 @@ var app = new Vue({
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
                 
-                
-                
                 //console.log(this.cuenta);
                 //console.log(cuentaCredito);
                 
                 this.detalles2.push(detallesAgr);
-                //console.log(this.cuentasCredito);
                 
                 this.nombreCuenta2 = '';
                 this.cuenta2 = '';

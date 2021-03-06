@@ -565,7 +565,7 @@
                                     <select v-model="cuentaAsociada" class="form-control select">
                                         <option value=""></option>
                                         <option v-for="cuentaCredito in cuentasCredito" >
-                                            {{ cuentaCredito[0] }}
+                                            {{ cuentaCredito }}
                                         </option>
                                     </select>
                                 </div>
