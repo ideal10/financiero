@@ -33,6 +33,8 @@ var app = new Vue({
         cc2: '',
         detalles: [],
         detalles2: [],
+        detallesFuncionamiento: [],
+        detallesFuncionamiento2: [],
         nombreMostrar: '',
         fechaMostrar: '',
         tipoPago1: '',
@@ -84,13 +86,13 @@ var app = new Vue({
                 app.correlacion             = response.data.correlacion;
                 app.conceptoContableHermano = response.data.conceptoContableHermano;
                 app.tieneHijos              = response.data.tieneHijos;
-                app.detalles                = response.data.datosCredito;
-                app.detalles2               = response.data.datosDebito;
+                app.detallesFuncionamiento  = response.data.datosCredito;
+                app.detallesFuncionamiento2 = response.data.datosDebito;
 
                 
-                for(var i = 0; i < this.detalles.length; i++)
+                for(var i = 0; i < this.detallesFuncionamiento.length; i++)
                 {
-                    this.cuentasCredito.push(this.detalles[i][1]);
+                    this.cuentasCredito.push(this.detallesFuncionamiento[i][1]);
                 }
 
                 if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
@@ -278,6 +280,7 @@ var app = new Vue({
                 //console.log(this.cuenta);
                 //console.log(cuentaCredito);
                 this.cuentasCredito.push(this.cuenta);
+                this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
                 //console.log(this.cuentasCredito);
                 
@@ -298,6 +301,7 @@ var app = new Vue({
 
             if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != ''){
                 var detallesAgr = [];
+                
                 detallesAgr.push(fec2);
                 detallesAgr.push(this.cuentaDebito);
                 detallesAgr.push(this.nombreCuentaDebito);
@@ -307,9 +311,9 @@ var app = new Vue({
                 
                 //console.log(this.cuenta);
                 //console.log(cuentaCredito);
-                
+                this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);
-                
+                //console.log(this.detalles2);
                 this.nombreCuenta2 = '';
                 this.cuenta2 = '';
                 this.searchCuenta.keywordCuenta = '';
@@ -351,20 +355,18 @@ var app = new Vue({
 
         eliminarCuentaCredito: function (item ) {
             //console.log(this.cuentasCredito);
-            for(var j = 0; j < this.cuentasCredito.length; j++)
-            {
-                var i = this.cuentasCredito[j][j].indexOf( item );
-                //console.log(i);
+            
+                var i = this.cuentasCredito.indexOf( item );
                 if ( i !== -1 ) {
                     this.cuentasCredito.splice( i, 1 );
                 }
-            }
+            
         },
 
         eliminarDetalle: function(detalleEliminar){
-            for(var i = 0; i < this.detalles2.length; i++)
+            for(var i = 0; i < this.detallesFuncionamiento2.length; i++)
             {
-                if(detalleEliminar[1] == this.detalles2[i][5])
+                if(detalleEliminar[1] == this.detallesFuncionamiento2[i][5])
                 {
                     var valorEncontradoIgual = 'S';
                     
@@ -379,6 +381,8 @@ var app = new Vue({
                 //console.log(detalleEliminar[1]);
                 this.eliminarCuentaCredito(detalleEliminar[1]);
                 this.detalleEliminar.push(detalleEliminar);
+                // console.log(this.detalleEliminar);
+                // console.log(this.detalleEliminar2);
             }
             else
             {
@@ -388,22 +392,25 @@ var app = new Vue({
         },
 
         removeItemFromArr: function(item){
-            var i = this.detalles.indexOf( item );
+            var i = this.detallesFuncionamiento.indexOf( item );
             if ( i !== -1 ) {
-                this.detalles.splice( i, 1 );
+                this.detallesFuncionamiento.splice( i, 1 );
             }
         },
 
         eliminarDetalle2: function(detalleEliminar){
             
             this.removeItemFromArr2(detalleEliminar);
-            this.eliminarDetalle2(detalleEliminar);
+            this.detalleEliminar2.push(detalleEliminar);
+            // console.log(this.detalleEliminar);
+             console.log(this.detalleEliminar2);
+            
         },
 
         removeItemFromArr2: function(item){
-            var i = this.detalles2.indexOf( item );
+            var i = this.detallesFuncionamiento2.indexOf( item );
             if ( i !== -1 ) {
-                this.detalles2.splice( i, 1 );
+                this.detallesFuncionamiento2.splice( i, 1 );
             }
         },
 
@@ -435,11 +442,12 @@ var app = new Vue({
         guardar: function(){
             //console.log(this.nombreMostrar);
             //console.log(this.detalles);
-            if(this.nombreMostrar != '' && (this.detalles.length > 0 || this.detalleEliminar.length > 0)){
+            
+            if(this.nombreMostrar != '' && (this.detalles2.length > 0 || this.detalleEliminar2.length > 0)){
     
                 var formData = new FormData();
     
-                if(this.detalles.length > 0)
+                
                     for(var x = 0; x < this.detalles.length; x++){
                         formData.append("detallesAgr[]", this.detalles[x]);
                     }
@@ -449,13 +457,17 @@ var app = new Vue({
                 }
 
                 if(this.detalleEliminar.length > 0)
+                {
                     for(var x = 0; x < this.detalleEliminar.length; x++){
                         formData.append("detalleEliminar[]", this.detalleEliminar[x]);
                     }
+                }
 
                 if(this.detalleEliminar2.length > 0)
-                for(var x = 0; x < this.detalleEliminar2.length; x++){
-                    formData.append("detalleEliminar2[]", this.detalleEliminar2[x]);
+                {
+                    for(var x = 0; x < this.detalleEliminar2.length; x++){
+                        formData.append("detalleEliminar2[]", this.detalleEliminar2[x]);
+                    }
                 }
                 
                 formData.append("nombre", this.nombre);
@@ -470,6 +482,7 @@ var app = new Vue({
                     .then(function(response){
                         //console.log(response.data);
                         if(response.data.insertaBien){
+                            console.log(response.data.insertaBien);
                             location.href = "cont-editaCorrientes.php?is=" + app.codigoMostrar;
                         }
                 });

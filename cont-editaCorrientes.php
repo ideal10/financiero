@@ -329,13 +329,16 @@
                 <div class="row" style="margin: 1px 10px 0px">
                     <div class="col-12">
                         <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
-                            <div class="col-md-2" style="padding: 10px">
+                            <div class="col-md-3" style="padding: 10px">
                                 <div class="form-check form-check-inline">
+                                    <label for="" style="font-weight: bold; margin-bottom: 0;" >Correlacion: </label>
+
                                     <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" v-on:click="checkCorrelacion($event)" v-model="correlacion" value="principal">
+
                                     <label class="form-check-label" for="inlineRadio1">Principal</label>
-                                </div>
-                                <div class="form-check form-check-inline">
+                                
                                     <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" v-on:click="checkCorrelacion($event)" v-model="correlacion" value="asociado">
+
                                     <label class="form-check-label" for="inlineRadio2">Asociado</label>
                                 </div>
                             </div>
@@ -352,11 +355,6 @@
                     </div>
                 </div>
                 
-                <div class="row" style="margin: 1px -5px 0px">
-					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Crear Detalle Gasto de Transferencia Corriente</h5>
-					</div>
-				</div>
                 
                 <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist" style="margin: 10px 0px 0px 10px">
                     <li class="nav-item" role="presentation">
@@ -447,7 +445,7 @@
                                             $co ='zebra1';
                                             $co2='zebra2';
                                         ?>
-                                        <tr v-for="detalle in detalles"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                        <tr v-for="detalle in detallesFuncionamiento"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[0] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[1] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle[2] }}</td>
@@ -635,13 +633,13 @@
                                             $co ='zebra1';
                                             $co2='zebra2';
                                         ?>
-                                        <tr v-for="detalle2 in detalles2"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+                                        <tr v-for="detalle2 in detallesFuncionamiento2"  class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[0] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[1] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[2] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[3] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[4] }}</td>
-                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[6] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[5] }}</td>
                                             <td>
                                                 <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle2(detalle2)">Eliminar</button>
                                             </td>

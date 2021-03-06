@@ -164,7 +164,7 @@
         $out['datosCredito'] = $datosFuncionamiento;
 		
 
-        $sqlr = 'SELECT fechainicial, cuenta, cc, debito, id_det, asociado_a FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F3\' AND debito=\'S\' ';
+        $sqlr = 'SELECT fechainicial, cuenta, cc, debito, asociado_a, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F3\' AND debito=\'S\' ';
 		
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -191,10 +191,10 @@
 			if($row['debito'] == 'S') $nataruleza2 = "DEBITO";
             
             $datosFuncionamiento2[$cont][] = $nataruleza2;
-
-            $datosFuncionamiento2[$cont][] = $row['id_det'];
             
             $datosFuncionamiento2[$cont][] = $row['asociado_a'];
+
+            $datosFuncionamiento2[$cont][] = $row['id_det'];
 			
 			$cont += 1;
 		}
@@ -355,24 +355,24 @@
                 }
             }
 
-            $out['codigo2'] = [];
+            $out['codigo'] = [];
 
-            array_push($out['codigo2'], 'detalleEliminar2');  
+            array_push($out['codigo'], 'detalleEliminar2');  
         
             if(isset($_POST['detalleEliminar2']))
             {
 
-                array_push($out['codigo2'], $_POST['detalleEliminar2']);
+                array_push($out['codigo'], $_POST['detalleEliminar2']);
 
                 for($x = 0; $x < count($_POST['detalleEliminar2']); $x++){
 
-                    $detalleEliminar = explode(",", $_POST['detalleEliminar2'][$x]);
+                    $detalleEliminar2 = explode(",", $_POST['detalleEliminar2'][$x]);
 
                     $cred = '';
                     $deb = '';
                     $fecha = '';
 
-                    if($detalleEliminar[4] == 'DEBITO'){
+                    if($detalleEliminar2[4] == 'DEBITO'){
                         $deb = 'S';
                         $cred = 'N';
                     }
@@ -381,7 +381,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[5].'\'';
+                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[6].'\'';
                     
                     $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }
@@ -442,7 +442,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[6].'")';
+                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'")';
                     
                     mysqli_query($linkbd, $sql);
 
