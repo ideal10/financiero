@@ -327,7 +327,7 @@
 
         if(isset($_POST['nombre']))
         {
-            $sqlr = 'UPDATE conceptoscontables SET nombre=\''.$_POST['nombre'].'\' WHERE codigo=\''.$_POST['codigo'].'\', tipo=\'F3\' ';
+            $sqlr = 'UPDATE conceptoscontables SET nombre=\''.$_POST['nombre'].'\' WHERE codigo=\''.$_POST['codigo'].'\' AND tipo=\'F3\' ';
             
             mysqli_query($linkbd, $sqlr);
 
