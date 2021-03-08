@@ -1408,6 +1408,7 @@ function buscacuenta($cuenta)
 {
 	$co=0;
 	$conexion=conectar_v7();
+	$conexion -> set_charset("utf8");
 	$sqlr="select * from cuentas where cuenta='$cuenta' and tipo='Auxiliar'";
 	$res=mysqli_query($conexion,$sqlr);
 	while($r=mysqli_fetch_row($res)){$valor=$r[0];$valor2=$r[1];$co+=1;}
