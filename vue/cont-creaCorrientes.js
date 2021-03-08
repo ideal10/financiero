@@ -37,6 +37,7 @@ var app = new Vue({
         isActiveDeb: false,
         cuentaAsociada: '',
         cuentasCredito: [],
+        nombreCuentaCreditoDetalles2: '',
     },
 
     mounted: function(){
@@ -173,7 +174,7 @@ var app = new Vue({
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
             axios.post('vue/cont-creaCorrientes.php?action=filtrarCuentas', keywordCuenta)
-            .then((response) => {
+            .then((response) => {   
                 app.cuentasContables = response.data.cuentas;
                 
             });
@@ -208,6 +209,7 @@ var app = new Vue({
                 detallesAgr.push(this.nombreCuenta);
                 detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
+                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
                 cuentaCredito.push(this.cuenta);
                 
                 
@@ -240,7 +242,7 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
-                
+                detallesAgr.push(this.nombreCuentaCreditoDetalles2);
                 
                 
                 //console.log(this.cuenta);

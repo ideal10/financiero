@@ -1,15 +1,9 @@
 var app = new Vue({
     el: '#myapp',
     data:{
-        id: '',
         idcodigo: '',
         codigoMostrar: '',
-        valor: '',
-        variable: '',
-        _valor: '',
-        v: '',
         numero:0,
-        vigencia:0,
         nombre: '',
         tipo: 'Gasto',
         tipogf: 'F3',
@@ -54,7 +48,8 @@ var app = new Vue({
         cuentasCredito: [],
         cuentaAsociada: '',
         debcred2: '',
-
+        nombreInicial: '',
+        nombreCuentaCreditoDetalles2: '',
 
     },
 
@@ -76,6 +71,7 @@ var app = new Vue({
                 //console.log(response.data.nombreMostrar);
 
                 app.nombreMostrar           = response.data.nombreMostrar;
+                app.nombreInicial           = response.data.nombreMostrar;
                 app.numero                  = response.data.codigo;
                 app.conceptos               = response.data.conceptos;
                 app.centroCostos            = response.data.centroCostos;
@@ -88,6 +84,7 @@ var app = new Vue({
                 app.tieneHijos              = response.data.tieneHijos;
                 app.detallesFuncionamiento  = response.data.datosCredito;
                 app.detallesFuncionamiento2 = response.data.datosDebito;
+                console.log(response.data.datosDebito);
 
                 
                 for(var i = 0; i < this.detallesFuncionamiento.length; i++)
@@ -279,6 +276,8 @@ var app = new Vue({
                 
                 //console.log(this.cuenta);
                 //console.log(cuentaCredito);
+                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
+                console.log(this.nombreCuentaCreditoDetalles2);
                 this.cuentasCredito.push(this.cuenta);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
@@ -287,6 +286,9 @@ var app = new Vue({
                 this.nombreCuenta = '';
                 this.cuenta = '';
                 this.searchCuenta.keywordCuenta = '';
+
+                console.log(this.nombreMostrar);
+                console.log(this.nombreInicial);
                 //------------------
                 //console.log(this.detalles);
             }else{
@@ -308,8 +310,8 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
-                
-                //console.log(this.cuenta);
+                detallesAgr.push(this.nombreCuentaCreditoDetalles2);
+                console.log(detallesAgr);
                 //console.log(cuentaCredito);
                 this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);
@@ -337,7 +339,7 @@ var app = new Vue({
 
         searchMonitorCuentaDebito: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/cont-creaCorrientes.php?action=filtrarCuentasDebito', keywordCuenta)
+            axios.post('vue/cont-editaCorrientes.php?action=filtrarCuentasDebito', keywordCuenta)
             .then((response) => {
                 app.cuentasContablesDebito = response.data.cuentas;
                 //console.log(response.data.cuentas);
@@ -440,11 +442,10 @@ var app = new Vue({
         },
 
         guardar: function(){
-            //console.log(this.nombreMostrar);
-            //console.log(this.detalles);
             
-            if(this.nombreMostrar != '' && (this.detalles2.length > 0 || this.detalleEliminar2.length > 0)){
+            if(this.nombreMostrar != '' || (this.nombreMostrar != this.nombreInicial) &&(this.detalles.length > 0 || this.detalleEliminar.length > 0)){
     
+
                 var formData = new FormData();
     
                 
@@ -470,7 +471,7 @@ var app = new Vue({
                     }
                 }
                 
-                formData.append("nombre", this.nombre);
+                formData.append("nombre", this.nombreMostrar);
                 formData.append("tipo", this.tipogf);
                 formData.append("codigo", this.codigoMostrar);
     

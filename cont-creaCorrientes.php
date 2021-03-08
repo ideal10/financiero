@@ -616,13 +616,14 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <td width="15%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fecha</td>
-                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
-                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
-                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
-                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
-                                        <td width="15%" class='titulos' style="font: 120% sans-serif; ">Cuenta Credito</td>
-                                        <td width="10%" class='titulos' style="font: 120% sans-serif; ">Quitar</td>
+                                        <td width="12.5%" class='titulos' style="font: 120% sans-serif; padding-left:10px; border-radius: 5px 0 0 0;">Fecha</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Cuenta</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Nombre</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Centro Costo</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Tipo</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Cuenta Credito</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Nombre Cuenta Credito</td>
+                                        <td width="12.5" class='titulos' style="font: 120% sans-serif; ">Quitar</td>
                                     </tr>
                                 </thead>
                                     <tbody>
@@ -637,6 +638,7 @@
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[3] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[4] }}</td>
                                             <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[5] }}</td>
+                                            <td style="font: 120% sans-serif; padding-left:10px">{{ detalle2[6] }}</td>
                                             <td>
                                                 <button type="button" class="btn btn-danger" v-on:click="eliminarDetalle2(detalle2)">Eliminar</button>
                                             </td>

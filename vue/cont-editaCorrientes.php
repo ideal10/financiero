@@ -182,6 +182,10 @@
             
             $row2 = mysqli_fetch_assoc($res2);
 
+            $sqlr3 = 'SELECT nombre FROM cuentasnicsp WHERE cuenta = '.$row['asociado_a'].' ';
+            $res3 = mysqli_query($linkbd, $sqlr3);
+            $row3 = mysqli_fetch_assoc($res3);
+
             $datosFuncionamiento2[$cont][] = $row2['nombre'];
 
             $datosFuncionamiento2[$cont][] = $row['cc'];
@@ -194,7 +198,11 @@
             
             $datosFuncionamiento2[$cont][] = $row['asociado_a'];
 
+            $datosFuncionamiento2[$cont][] = $row3['nombre'];
+
             $datosFuncionamiento2[$cont][] = $row['id_det'];
+
+            
 			
 			$cont += 1;
 		}
@@ -319,8 +327,8 @@
 
         if(isset($_POST['nombre']))
         {
-            $sqlr = 'INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES ("'.$_POST['codigo'].'", "'.$_POST['nombre'].'", \'3\', "'.$_POST['tipo'].'", \'\')';
-
+            $sqlr = 'UPDATE conceptoscontables SET nombre=\''.$_POST['nombre'].'\' WHERE codigo=\''.$_POST['codigo'].'\', tipo=\'F3\' ';
+            
             mysqli_query($linkbd, $sqlr);
 
             $out['codigo'] = [];
@@ -381,7 +389,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[6].'\'';
+                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[7].'\'';
                     
                     $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }
