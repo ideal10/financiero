@@ -79,8 +79,6 @@ var app = new Vue({
                 app.tipoPago1               = response.data.tipoPago1;
                 app.tipoPago2               = response.data.tipoPago2;
                 app.tipoCentroCosto         = response.data.centroCosto;
-                app.correlacion             = response.data.correlacion;
-                app.conceptoContableHermano = response.data.conceptoContableHermano;
                 app.tieneHijos              = response.data.tieneHijos;
                 app.detallesFuncionamiento  = response.data.datosCredito;
                 app.detallesFuncionamiento2 = response.data.datosDebito;
@@ -91,28 +89,11 @@ var app = new Vue({
                 {
                     this.cuentasCredito.push(this.detallesFuncionamiento[i][1]);
                 }
-
-                if(app.correlacion == 'asociado' && app.conceptoContableHermano == '')
-                    app.correlacion = '';
-
-                //console.log(response.data.numeroMax);
-
-                //console.log(response.data);
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
                 //console.log(this.numeroMax);
                 this.codigoMostrar = this.zfill(this.idcodigo, 2);
-                //console.log(response.data.conceptos);
-                //Sacar el tipo de pago credito o debito
-                // if(this.tipoPago1 == 'S')
-                // {
-                //     this.mostrarTipoPago = 'DEBITO';
-                // }
-                // else if(this.tipoPago2 == 'S')
-                // {
-                //     this.mostrarTipoPago = 'CREDITO';
-                // }
 
                 //Sacar el tipo de centro de costo
                 if(this.tipoCentroCosto == '01')
@@ -449,9 +430,9 @@ var app = new Vue({
                 var formData = new FormData();
     
                 
-                    for(var x = 0; x < this.detalles.length; x++){
-                        formData.append("detallesAgr[]", this.detalles[x]);
-                    }
+                for(var x = 0; x < this.detalles.length; x++){
+                    formData.append("detallesAgr[]", this.detalles[x]);
+                }
 
                 for(var x = 0; x < this.detalles2.length; x++){
                     formData.append("detallesAgr2[]", this.detalles2[x]);
@@ -474,9 +455,6 @@ var app = new Vue({
                 formData.append("nombre", this.nombreMostrar);
                 formData.append("tipo", this.tipogf);
                 formData.append("codigo", this.codigoMostrar);
-    
-                formData.append("correlacion", this.correlacion);
-                formData.append("conceptoContableHermano", this.conceptoContableHermano);
 
                 axios.post('vue/cont-editaCorrientes.php?action=guardar',
                     formData)

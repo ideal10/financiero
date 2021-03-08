@@ -333,37 +333,6 @@
 						</div>
 					</div>
 				</div>
-                <div class="row" style="margin: 1px 10px 0px">
-                    <div class="col-12">
-                        <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
-                            <div class="col-md-3" style="padding: 10px">
-                                <div class="form-check form-check-inline" style = "margin-left:5px; margin-bottom: 0;">
-                                    <label for="" style="font-weight: bold; margin-bottom: 0;" >Correlacion: </label>
-
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio1" style="margin-left:20px;" v-on:click="checkCorrelacion($event)" v-model="correlacion" value="principal">
-
-                                    <label class="form-check-label" for="inlineRadio1">Principal</label>
-                                
-                                    <input class="form-check-input" type="radio" name="inlineRadioOptions" id="inlineRadio2" style="margin-left:20px;" v-on:click="checkCorrelacion($event)" v-model="correlacion" value="asociado">
-
-                                    <label class="form-check-label" for="inlineRadio2">Asociado</label>
-
-                                    <input class="form-check-input" type="hidden" name="inlineRadioOptions" id="inlineRadio3" style="margin-left:20px;" v-model="correlacion" value="">
-                                </div>
-                            </div>
-
-                            <div v-if="correlacion == 'asociado'" class="col-md-3" style="padding: 4px">
-                                <select v-model="conceptoContableHermano" v-on:click="console.log(app.conceptoContableHermano);" class="form-control select">
-                                    <option v-for="concepto in conceptos" v-bind:value="concepto[0]">
-                                        {{ concepto[1] }}
-                                    </option>
-                                </select>
-							</div>
-                            
-                        </div>
-                    </div>
-                </div>
-                
                 
                 <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist" style="margin: 10px 0px 0px 10px">
                     <li class="nav-item" role="presentation">

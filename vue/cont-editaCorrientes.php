@@ -40,31 +40,6 @@
 
         $out['nombreMostrar'] = $nombreMostrar;
 
-        $principal = '';
-        $asociado = '';
-
-		$sqlr = 'SELECT C.nombre, CH.principal, CH.asociado_a FROM conceptoscontables C, conceptoscontableshermanos CH WHERE C.modulo=3 AND C.codigo='.$codigoBuscar.' AND C.tipo=\'F3\' AND CH.modulo=3 AND CH.codigo='.$codigoBuscar.' AND CH.tipo=\'F3\'';
-		
-		$res = mysqli_query($linkbd, $sqlr);
-
-        $row = mysqli_fetch_assoc($res);
-
-        $principal = $row['principal'];
-        
-        $asociado = $row['asociado_a'];
-
-        $out['correlacion'] = ($principal === '1') ? 'principal' : 'asociado';
-
-        $out['conceptoContableHermano'] = $asociado;
-
-        array_push($out['correlacion_debug'], $codigoBuscar);
-
-        $sqlr = 'SELECT codigo FROM conceptoscontableshermanos WHERE asociado_a = '.$codigoBuscar.' AND tipo=\'F3\'';
-
-        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlr));
-
-        $out['tieneHijos'] = isset($row);
-
         $tipo = $_GET['tipogf'];
 
         $conceptos = array();
@@ -94,17 +69,6 @@
 		$out['tipoPago2'] = $tipoPago2;
 		$out['fecha'] = $fecha;
         $out['centroCosto'] = $centroCosto;
-		
-
-        $sqlr = "SELECT C.codigo, C.nombre FROM conceptoscontables C, conceptoscontableshermanos CH  WHERE C.modulo = '3' AND C.tipo='$tipo' AND C.codigo = CH.codigo  AND C.modulo = CH.modulo AND CH.tipo = C.tipo AND CH.principal='1' AND NOT C.codigo = ".$codigoBuscar.' AND NOT CH.codigo = '.$codigoBuscar;
-
-        $res = mysqli_query($linkbd, $sqlr);
-
-        while ($row = mysqli_fetch_row($res))
-        {
-            array_push($conceptos, $row);
-        }
-
 
 
         $sqlrS = 'SELECT id_cc, nombre FROM centrocosto WHERE estado=\'S\'';
@@ -309,21 +273,6 @@
     }
 
     if($action == "guardar"){
-
-
-        if($_POST['correlacion'] == 'principal'){
-
-            $sql = 'UPDATE conceptoscontableshermanos SET modulo=\'3\', tipo=\''.$_POST['tipo'].'\', principal=\'1\', asociado_a=\'\', usuario=\''.$_SESSION['nickusu'].'\' WHERE codigo=\''.$_POST['codigo'].'\'';
-
-            mysqli_query($linkbd, $sql);
-
-        }else{
-
-            $sql = 'UPDATE conceptoscontableshermanos SET modulo=\'3\', tipo=\''.$_POST['tipo'].'\', principal=\'\', asociado_a=\''.$_POST['conceptoContableHermano'].'\', usuario=\''.$_SESSION['nickusu'].'\' WHERE codigo=\''.$_POST['codigo'].'\'';
-
-            mysqli_query($linkbd, $sql);
-
-        }
 
         if(isset($_POST['nombre']))
         {
