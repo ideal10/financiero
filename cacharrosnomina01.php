@@ -73,12 +73,14 @@
 							<option value="">....</option>
 							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular Salud y Pension (ingresar No Nomina)</option>
 							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular Parafiscales (ingresar No Nomina)</option>
+							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Presupuesto (ingresar No Nomina)</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<div class="subpantalla" style="height:68.5%; width:99.6%;overflow-x:hidden" id="divdet">
 			<?php
 				if(@$_POST['oculto']==2)
 				{
@@ -417,12 +419,129 @@
 							}
 							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
 						}break;
+						case '3':	//Recalcular presupuesto
+						{
+							if($_POST['varini']!='')
+							{
+								//**** carga parametros de nomina
+								$sqlrtp = "SELECT * FROM humparametrosliquida";
+								$resptp = mysqli_query($linkbd,$sqlrtp);
+								$rowtp = mysqli_fetch_row($resptp);
+								$tcajacomp=$rowtp[17];
+								$ticbf=$rowtp[18];
+								$tsena=$rowtp[19];
+								$titi=$rowtp[20];
+								$tesap=$rowtp[21];
+								$tarp=$rowtp[22];
+								$tsaludemr=$rowtp[23];
+								$tpensionemr=$rowtp[25];
+								$pfcp=array();
+								$sqlrg="SELECT * FROM humnomina WHERE id_nom='".$_POST['varini']."'";
+								$respg=mysqli_query($linkbd,$sqlrg);
+								$rowg=mysqli_fetch_row($respg);
+								$fecha=$rowg[1];
+								$vigencia=$rowg[7];
+								$cont=0;
+								$sqlrt="SELECT idfuncionario,tipopago,totaldev,saludemp,pensionemp,tipofondopension,arp,cajacf,sena,icbf,instecnicos,esap FROM humnomina_det WHERE id_nom='".$_POST['varini']."'";
+								$respt = mysqli_query($linkbd,$sqlrt);
+								while ($rowt =mysqli_fetch_row($respt)) 
+								{
+									$cont++;
+									@$pfcp[buscacuentapresupuestalccp($rowt[1],$rowt[0],'1','')]+=$rowt[2];//neto apagar
+									@$pfcp[buscacuentapresupuestalccp($tsaludemr,$rowt[0],'2','N/A')]+=$rowt[3];//salud empresa
+									@$pfcp[buscacuentapresupuestalccp($tpensionemr,$rowt[0],'2',$rowt[5])]+=$rowt[4];//pension empresa
+									@$pfcp[buscacuentapresupuestalccp($tarp,$rowt[0],'2','N/A')]+=$rowt[6];//arl
+									@$pfcp[buscacuentapresupuestalccp($tcajacomp,$rowt[0],'2','N/A')]+=$rowt[7];//ccf
+									@$pfcp[buscacuentapresupuestalccp($tsena,$rowt[0],'2','N/A')]+=$rowt[8];//sena
+									@$pfcp[buscacuentapresupuestalccp($ticbf,$rowt[0],'2','N/A')]+=$rowt[9];//icbf
+									@$pfcp[buscacuentapresupuestalccp($titi,$rowt[0],'2','N/A')]+=$rowt[10];//institec
+									@$pfcp[buscacuentapresupuestalccp($tesap,$rowt[0],'2','N/A')]+=$rowt[11];//esap
+								}
+								echo"
+									<div class='content' style='overflow-x:hidden'>
+										<table class='inicio'>
+											<tr>
+												<td class='titulos'>Cuenta Presupuestal</td>
+												<td class='titulos'>Nombre Cuenta Presupuestal</td>
+												<td class='titulos'>Fuente</td>
+												<td class='titulos'>Proyecto</td>
+												<td class='titulos'>Valor</td>
+												<td class='titulos' style='width:5%'>Saldo</td>
+											</tr>";
+								$totalrubro=0;
+								$iter="zebra1";
+								$iter2="zebra2";
+								foreach($pfcp as $k => $valrubros)
+								{
+									$datoscuenta=explode('<_>', $k);
+									$ncta=nombrecuentapresu($datoscuenta[0]);
+									if($valrubros>0)
+									{
+										$saldo=$fuente="";
+										$fuente=verificarsaldocuentas($datoscuenta[0],$vigencia,$valrubros,$datoscuenta[1]);
+										$conta=count($fuente);
+										for($x=0;$x<$conta;$x++)
+										{
+											$datosfuente = explode('<->', $fuente[$x]);
+											if(count($datosfuente)==1)
+											{
+												$verificaNO = explode('-', $datosfuente);
+												if($verificaNO[0]=='NO'){$nfuente='NO';}
+												else {$nfuente=$datosfuente[0];}
+												$saldo="SIN SALDO";
+												$color=" style='text-align:center;background-color :#901; color:#fff' ";
+												$nfuente=$datosfuente[0];
+												$valfuente=$valrubros;
+											}
+											else
+											{
+												$saldo="OK";
+												$color=" style='text-align:center;background-color :#092; color:#fff' ";
+												$nfuente=$datosfuente[0];
+												$valfuente=$datosfuente[1];
+											}
+											$nomfuente='';
+											if($datoscuenta[1]!='' && $datoscuenta[1]!='NO'){$nomfuente=nombrefuente($datosfuente[0],'I');}
+											else {$nomfuente=nombrefuente($datosfuente[0],'F');}
+											echo "
+											<input type='hidden' name='rubrosp[]' value='$datoscuenta[0]'/>
+											<input type='hidden' name='nrubrosp[]' value='".strtoupper($ncta)."'/>
+											<input type='hidden' name='fuente[]' value='$nfuente'/>
+											<input type='hidden' name='nproyecto[]' value='$datoscuenta[1]'/>
+											<input type='hidden' name='vrubrosp[]' value='$valfuente'/>
+											<input type='hidden' name='vsaldo[]' value='$saldo'/>
+											<tr class='$iter'>
+												<td>$datoscuenta[0]</td>
+												<td>".strtoupper($ncta)."</td>
+												<td>$nfuente - $nomfuente</td>
+												<td>$datoscuenta[1]</td>
+												<td style='text-align:right;'>".number_format($valfuente,0)."</td>
+												<td $color>".$saldo."</td>
+											</tr>";
+											$totalrubro+=$valfuente;
+											$aux=$iter;
+											$iter=$iter2;
+											$iter2=$aux;
+										}
+									}
+								}
+								echo"
+										<tr class='$iter'>
+											<td></td>
+											<td style='text-align:right;'>Total:</td>
+											<td style='text-align:right;'>".number_format($totalrubro,2)."</td>
+										</tr>
+									</tabla>
+								</div>";
+							}
+						}
 					}
 					//if($_POST['varini']!='' && $_POST['varfin']!=''){}
 					//else{echo "error contenido inicial";}
 					
 				}
 			?> 
+			</div>
 		</form>
 	</body>
 </html>
