@@ -300,7 +300,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Servicio de la deuda p&uacute;blica externa</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Transferencias corrientes</h5>
 					</div>
 				</div>
                 

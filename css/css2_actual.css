@@ -252,7 +252,7 @@ filter: progid:DXImageTransform.Microsoft.AlphaImageLoader(src=’../imagenes/bl
 .saludo1{
 font-family:tahoma;
 font-size:11px;
-background-color: #efF;
+background-color: rgb(123, 255, 255);
 font-weight:bold;
 border:#CCCCCC 1px solid;
 padding-left:3px;

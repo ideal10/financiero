@@ -28,15 +28,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				document.form2.submit();
 			}
 		}
-	function buscacta2(e)
-	{
-		if (document.form2.cuenta.value!="")
-		{		
-			document.getElementById('oculto').value='7';
-			
-			document.form2.submit();
-		}
-	}	
+	// function buscacta(e)
+	// {
+	// 	if (document.form2.cuenta.value!="")
+	// 	{		
+	// 		document.getElementById('oculto').value='7';
+	// 		document.form2.bc.value='1';
+	// 		document.form2.submit();
+	// 	}
+	// }	
 
 	function validar(){
 		document.getElementById('oculto').value='7';
@@ -625,7 +625,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<tr>
 			<td style="width:7%;" class="saludo1">CUIN: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="cuin" name="cuin" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['cuin']?>" onBlur="buscacta2(event)" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
+				<input type="text" id="cuin" name="cuin" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['cuin']?>" onBlur="buscacta(event)" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
 				<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
 			</td>
@@ -640,7 +640,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<tr>
 			<td style="width:7%;" class="saludo1">Bienes Transportables: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificador" name="clasificador" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('mostrarClasificador').focus();document.getElementById('mostrarClasificador').select();" onBlur="buscacta2(event)">
+				<input type="text" id="clasificador" name="clasificador" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();" onBlur="buscacta(event)">
 				<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
 			</td>
@@ -655,9 +655,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<tr>
 			<td style="width:7%;" class="saludo1">Servicios: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();" onBlur="buscacta2(event)">
+				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();" onBlur="buscacta(event)">
 				<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['mostrarNombreClasificador']?>"  readonly>
+				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
 			</td>
 		</tr>
 		<?php
@@ -777,7 +777,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<tr>
 			<td style="width:7%;" class="saludo1">CUIN: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="cuin" name="cuin" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['cuin']?>" onBlur="buscacta2(event)" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
+				<input type="text" id="cuin" name="cuin" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['cuin']?>" onBlur="buscacta(event)" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
 				<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
 			</td>
@@ -792,7 +792,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<tr>
 			<td style="width:7%;" class="saludo1">Bienes Transportables: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificador" name="clasificador" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('mostrarClasificador').focus();document.getElementById('mostrarClasificador').select();" onBlur="buscacta2(event)">
+				<input type="text" id="clasificador" name="clasificador" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();" onBlur="buscacta(event)">
 				<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
 			</td>
@@ -807,9 +807,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<tr>
 			<td style="width:7%;" class="saludo1">Servicios: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();" onBlur="buscacta2(event)">
+				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:20%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();" onBlur="buscacta(event)">
 				<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
-				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['mostrarNombreClasificador']?>"  readonly>
+				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
 			</td>
 		</tr>
 		<?php
@@ -837,13 +837,20 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
         <tr>
           	<td style="width:7%;" class="saludo1">Porcentaje:</td>
 		  	<td style="width:20%;">
-		  		<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" style="width:70%;" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" >% 
+		  		<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" style="width:20%;" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" >% 
 
 
           	</td>
           	<td style="width:10%;" class="saludo1">Tipo:</td>
-			<td><select name='tipopredio' id='tipopredio' style='width: 30%' > <option value='' >No aplica</option><option value='rural' >Rural</option><option value='urbano' >Urbano</option> </select><input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" style="margin-left: 4.5%">
-          		<input type="hidden" value="0" name="agregadet"><input type="hidden" value="0" name="buscap"></td>
+			<td>
+				<select name='tipopredio' id='tipopredio' style='width: 30%' > 
+					<option value='' >No aplica</option>
+					<option value='rural' >Rural</option>
+					<option value='urbano' >Urbano</option>
+				</select>
+				<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" style="margin-left: 4.5%">
+				<input type="hidden" value="0" name="agregadet"><input type="hidden" value="0" name="buscap">
+			</td>
 	    </tr> 
     </table>
 	 	<?php
@@ -880,8 +887,8 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				<tr>
 					<td class="titulos2" style="width:8%">Tipo</td>
 					<td class="titulos2" style="width:8%">Cuenta</td>
-					<td class="titulos2" style="width:35%">Nombre Cuenta</td>
-					<td class="titulos2" style="width:20%">Concepto</td>
+					<td class="titulos2" style="width:25%">Nombre Cuenta</td>
+					<td class="titulos2" style="width:30%">Concepto</td>
 					<td class="titulos2" style="width:20%">Cuenta Clasificadora</td>
 					<td class="titulos2" style="width:6%">Porcentaje</td>
 					<td class="titulos2" style="width:3%"><center>
@@ -929,7 +936,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 						$_POST['tipos'][]=$_POST['tipopredio'];
 						$_POST['dcuentas'][]=$_POST['cuenta'];
 						$_POST['dncuentas'][]=$_POST['ncuenta'];
-						$_POST['cuentaClasificadora'][] = $_POST['cuentaClasificadora'];
+						$_POST['cuentaClasificadora'][] = $cuentaClasificadora;
 						$_POST['dconceptos'][]=$_POST['concecont'];		 
 						$_POST['dnconceptos'][]=$_POST['concecontnom'];		 		 
 						$_POST['dvalores'][]=$_POST['valor'];	
@@ -978,15 +985,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								<td class='saludo2'>
 									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' onDblClick='despliegamodal2(\"visible\")'>
 								</td>
-								<td class='saludo2'>
+								<td class='saludo2' style='width:10%'>
 									<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text'style='width:100%' readonly>
 								</td>
 								<td class='saludo2'>
 									<input name='dnconceptos[]' value='".$_POST['dnconceptos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' readonly>
 									<input name='dconceptos[]' value='".$_POST['dconceptos'][$x]."' type='hidden'>
 								</td>
-								<td class='saludo2'>
-								<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' size='20' readonly>
+								<td class='saludo2' style='width:10%'>
+								<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' style='width:100%' readonly>
 								</td>
 								<td class='saludo2'><input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='width:70%' onDblClick='llamarventanacred(this,$x)' readonly>%
 								</td>
@@ -1115,7 +1122,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 											mysqli_query($linkbd, $sql);
 										}
 										
-										$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '$vigusu' )";
+										$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '$vigusu', '".$_POST['cuentaClasificadora'][$x]."' )";
 							 			//echo "sqlr:".$sqlr;
 								  		if (!mysqli_query($linkbd, $sqlr))
 								  		{
