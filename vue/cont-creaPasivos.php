@@ -59,7 +59,7 @@
 
     if($action == 'buscarCuentas'){
 
-        $sqlr = 'SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\') AS tabla ORDER BY 1';
+        $sqlr = 'SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\' AND cn2.naturaleza=\'CREDITO\' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' AND cn1.naturaleza=\'CREDITO\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\' AND naturaleza=\'CREDITO\') AS tabla ORDER BY 1';
         
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -89,11 +89,43 @@
         $out['cuentas'] = $cuentas;
     }
 
+    if($action == 'buscarCuentasDebito'){
+
+        $sqlr = 'SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\' AND cn2.naturaleza=\'DEBITO\' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' AND cn1.naturaleza=\'DEBITO\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\' AND naturaleza=\'DEBITO\') AS tabla ORDER BY 1';
+        
+        $res = mysqli_query($linkbd, $sqlr);
+
+        $cuentas = array();
+        while($row = mysqli_fetch_row($res))
+        {
+            array_push($cuentas, $row);
+        }
+        //var_dump($cuentas);
+        $out['cuentas'] = $cuentas;
+    }
+
+    if($action == 'filtrarCuentasDebito'){
+
+        $keywordCuenta = $_POST['keywordCuenta'];
+
+        $sqlr = 'SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' AND concat_ws(" ", cn1.cuenta, cn1.nombre) LIKE \'%'.$keywordCuenta.'%\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\' AND concat_ws(" ", cuenta, nombre) LIKE \'%'.$keywordCuenta.'%\')  AS tabla ORDER BY 1';
+        
+        $res = mysqli_query($linkbd, $sqlr);
+
+        $cuentas = array();
+        while($row = mysqli_fetch_row($res))
+        {
+            array_push($cuentas, $row);
+        }
+        //var_dump($cuentas);
+        $out['cuentas'] = $cuentas;
+    }
+
     if($action == "buscaCta"){
 
         $cuenta = $_GET["cuenta"];
 
-        $sqlr = 'SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta = '.$cuenta;
+        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'CREDITO' ";
 
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -104,38 +136,29 @@
 
     }
 
-    if($action == "guardar"){
+    if($action == "buscaCta2"){
 
-        // $sqlr = 'DELETE FROM conceptoscontables WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
-        
-        // mysqli_query($linkbd, $sqlr);
+        $cuenta = $_GET["cuenta"];
 
-        // $sqlr = 'DELETE FROM conceptoscontables_det WHERE codigo ="'.$_POST['codigo'].'" AND tipo = "'.$_POST['tipo'].'" AND modulo = \'3\' ';
-        
-        // mysqli_query($linkbd, $sqlr);
+        $sqlr = "SELECT nombre naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'DEBITO' ";
 
-        // $sqlrDelete = 'DELETE FROM conceptoscontableshermanos WHERE codigo = '.$_POST['codigo'].' AND tipo='.$_POST['tipo'].'';
+        $res = mysqli_query($linkbd, $sqlr);
 
-        // mysqli_query($linkbd, $sqlrDelete);
+        $row = mysqli_fetch_row($res);
 
-        if($_POST['correlacion'] == 'principal'){
+        $out['nombreCuenta'] = $row[0];
+        $out['naturalezaCuenta'] = $row[1];
 
-            $sql = 'INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, principal, usuario) VALUES ("'.$_POST['codigo'].'",\'3\',"'.$_POST['tipo'].'", \'1\',"'.$_SESSION['nickusu'].'")';
+    }
 
-            mysqli_query($linkbd, $sql);
-
-        }else{
-
-            $sql = 'INSERT INTO conceptoscontableshermanos (codigo, modulo, tipo, asociado_a, usuario) VALUES ("'.$_POST['codigo'].'",\'3\',"'.$_POST['tipo'].'", "'.$_POST['conceptoContableHermano'].'","'.$_SESSION['nickusu'].'")';
-
-            mysqli_query($linkbd, $sql);
-
-        }
+    if($action == "guardar")
+    {
 
         $sqlr = 'INSERT INTO conceptoscontables (codigo, nombre, modulo, tipo, almacen) VALUES ("'.$_POST['codigo'].'", "'.$_POST['nombre'].'", \'3\', "'.$_POST['tipo'].'", \'\')';
 
         if(mysqli_query($linkbd, $sqlr)){
             
+            //Guarda Credito
             for($x = 0; $x < count($_POST['detallesAgr']); $x++){
 
                 $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
@@ -163,6 +186,36 @@
                 $out['insertaBien'] = true;
 
             }
+            
+            //Guarda Debito
+            for($x = 0; $x < count($_POST['detallesAgr2']); $x++){
+
+                $conceptos_det2 = explode(",", $_POST['detallesAgr2'][$x]);
+
+                $cred = '';
+                $deb = '';
+                $fecha = '';
+
+                if($conceptos_det22[4] == 'DEBITO'){
+                    $deb = 'S';
+                    $cred = 'N';
+                }else{
+                    $deb = 'N';
+                    $cred = 'S';
+                }
+
+                $fec = explode("/", $conceptos_det2[0]);
+
+                $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
+
+                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det2[1].'", "'.$conceptos_det2[3].'", \'S\', \'N\', \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det2[5].'")';
+                
+                mysqli_query($linkbd, $sql);
+
+                $out['insertaBien'] = true;
+
+            }
+            
 
         }else{
 

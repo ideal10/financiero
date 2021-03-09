@@ -124,7 +124,7 @@ var app = new Vue({
 
         precargacuentasdebito: function(){
 
-            axios.post('vue/cont-creaCorrientes.php?action=buscarCuentasDebito')
+            axios.post('vue/cont-editaCorrientes.php?action=buscarCuentasDebito')
             .then((response) => {
 
              
@@ -171,7 +171,7 @@ var app = new Vue({
         {
             app.showModal_cuentas_debito = true;
 
-            axios.post('vue/cont-creaCorrientes.php?action=buscarCuentasDebito')
+            axios.post('vue/cont-editaCorrientes.php?action=buscarCuentasDebito')
             .then((response) => {
 
 
@@ -214,7 +214,7 @@ var app = new Vue({
 
                 if(this.cuentaDebito.length == 9){
 
-                    axios.post('vue/cont-creaCorrientes.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
+                    axios.post('vue/cont-editaCorrientes.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
                     .then((response) => {
 
                         this.nombreCuentaDebito = response.data.nombreCuenta;

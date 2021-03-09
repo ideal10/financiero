@@ -300,7 +300,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Gastos de Transferencias Corrientes</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Transferencias Corrientes</h5>
 					</div>
 				</div>
                 

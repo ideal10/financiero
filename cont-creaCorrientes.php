@@ -521,7 +521,7 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Credito:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 4px">
+                                <div class="col-md-2" style="padding: 14px">
                                     <select v-model="cuentaAsociada" class="form-control select">
                                         <option value=""></option>
                                         <option v-for="cuentaCredito in cuentasCredito" >
