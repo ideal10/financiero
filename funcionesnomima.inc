@@ -440,7 +440,7 @@
 			}
 			$res1= mysqli_query($linkbd,$sqlr1);
 			$row1=mysqli_fetch_row($res1);
-			if($digcuenta!=''){$q1tt="AND LIKE '$digcuenta%'";}
+			if($digcuenta!=''){$q1tt="AND cuenta LIKE '$digcuenta%'";}
 			else {$q1tt="";}
 			$sqlr2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' $q1tt AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' $q1tt)";
 			$res2= mysqli_query($linkbd,$sqlr2);

@@ -867,7 +867,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
-							<td>Aportes Caja Compensación Mes $meslnomina</td>
+							<td>Aportes Caja Compensaci&oacute;n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[11],0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -897,7 +897,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
-							<td>Aportes Caja Compensación Mes $meslnomina</td>
+							<td>Aportes Caja Compensaci&oacute;n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[11],0)."</td>
 						</tr>";
