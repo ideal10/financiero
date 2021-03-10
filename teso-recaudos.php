@@ -396,10 +396,12 @@
 									$_POST[valor]=$_POST[valor]*$_POST[valorcant];
 								}
                                 $valorIvaGravado = 0;
+								$valorIva = 0;
                                 if($_POST[porcentaje] > 0)
                                 {
-                                    $valorIvaGravado = round(($_POST[valor] * ($_POST[porcentaje] / 100)), 0);
-                                    $_POST[valor] = $_POST[valor] - $valorIvaGravado;
+                                    $valorIvaGravado = round(($_POST[valor] / (($_POST['porcentaje'] / 100)+1)), 0);
+                                    $valorIva = $_POST[valor] - $valorIvaGravado;
+									$_POST[valor] = $valorIvaGravado;
                                 }
 								
                                 $_POST[dcoding][]=$_POST[codingreso];
@@ -411,7 +413,7 @@
                                 {
                                     $_POST[dcoding][]='P08';
                                     $_POST[dncoding][]='IVA GRAVADO';
-                                    $_POST[dvalores][]=$valorIvaGravado;
+                                    $_POST[dvalores][]=$valorIva;
                                     $_POST[porcentaje] = 0;
                                 }
                                 $_POST[agregadet]=0;
