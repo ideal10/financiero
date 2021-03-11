@@ -1,6 +1,6 @@
 <?php 
 require '../../comun.inc';
-require '../funciones.inc';
+require '../../funciones.inc';
 
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
