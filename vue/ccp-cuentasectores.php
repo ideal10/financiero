@@ -1,8 +1,10 @@
 <?php 
 require '../comun.inc';
 $linkbd = conectar_v7();
+$linkbd -> set_charset("utf8");
 
 $out = array('error' => false);
+
 // $codigo = "";
 
 if(isset($_GET['action'])){
@@ -39,7 +41,7 @@ if(isset($_GET['mostrar_cuentas'])){
     {
         array_push($cuentas, $row);
     }
-
+    //var_dump($cuentas);
     $out['cuentas'] = $cuentas;
 }
 

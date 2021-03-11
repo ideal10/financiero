@@ -149,7 +149,7 @@ var app = new Vue({
                     .then((response) => {
 
                         this.nombreCuentaDebito = response.data.nombreCuenta;
-                        //console.log(this.nombreCuenta);
+                        console.log(response.data);
                         this.debcred2 = response.data.naturalezaCuenta;
                         //console.log(this.debcred);
 
