@@ -215,16 +215,6 @@
 		$r=mysqli_fetch_row($res);
 		return $r[0];
 	}
-	function ultimaVersionGastosCCPET()
-	{
-		$linkbd_V7 = conectar_v7();
-
-		$sqlr = "SELECT MAX(version) FROM cuentasccpet";
-		$res = mysqli_query($linkbd_V7, $sqlr);
-		$row = mysqli_fetch_row($res);
-
-		return $row[0];
-	}
 	function verificarsaldocuentas($cuenta,$vigencia,$valor,$proyecto)
 	{
 		$linkbd=conectar_v7();
