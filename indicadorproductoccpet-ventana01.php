@@ -52,6 +52,7 @@
 					$fuente = $_GET['fuente'];
 					$producto = $_GET['producto'];
 					$servicio = $_GET['servicio'];
+					$medioPago = $_GET['medioPago'];
                     $cond = '';
                     if($producto != '')
                     {
@@ -62,7 +63,7 @@
                         $cond = ' AND subclase = '.$servicio;
                     }
 					
-					$sqlr = "SELECT codproyecto FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente'  $cond ";
+					$sqlr = "SELECT codproyecto FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond ";
 					
                     
                     $resp = mysqli_query($linkbd, $sqlr);

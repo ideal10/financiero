@@ -1,7 +1,11 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
+
+$maxVersion = ultimaVersionGastosCCPET();
 
 $out = array('error' => false);
 
@@ -24,8 +28,8 @@ if(isset($_GET['cuenta'])){
 
 if($action=='show')
 { 
-	if ($padre!=''){$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE codigo LIKE '$padre%' ORDER BY id";}
-	else {$sql="SELECT codigo, nombre, tipo FROM cuentasccpet ORDER BY id";}
+	if ($padre!=''){$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$padre%' ORDER BY id";}
+	else {$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' ORDER BY id";}
 	$res=mysqli_query($linkbd,$sql);
 	$codigos = array();
 	while($row=mysqli_fetch_row($res))
@@ -48,7 +52,7 @@ if($action=='buscaclasificadores')
 if($action=='searchSector')
 {
 	$keyword=$_POST['keyword'];
-	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE nombre like '%$keyword%' ";
+	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND nombre like '%$keyword%' ";
 	$res=mysqli_query($linkbd,$sql);
 	$codigos = array();
 	while($row=mysqli_fetch_row($res))

@@ -1,6 +1,9 @@
 <?php
 require '../comun.inc';
+require '../funciones.inc';
 $linkbd = conectar_v7();
+
+$maxVersion = ultimaVersionGastosCCPET();
 
 $out = array('error' => false);
 $codigo = "";
@@ -16,7 +19,7 @@ if(isset($_GET['codigo'])){
 }
 
 if($action=='show'){
-    $sql="SELECT * FROM cuentasccpet WHERE nivel=2";
+    $sql="SELECT * FROM cuentasccpet WHERE version='$maxVersion' AND nivel=2";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -32,7 +35,7 @@ if($action=='show'){
 if($codigo != ""){ 
     //$padre=$_POST['padre'];
     //var_dump($padre);
-    $sql="SELECT * FROM cuentasccpet WHERE padre='$codigo' ";
+    $sql="SELECT * FROM cuentasccpet WHERE version='$maxVersion' AND padre='$codigo' ";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -46,14 +49,14 @@ if($codigo != ""){
 
 if(isset($_GET['nombre'])){
     $codigo_nivel = $_GET['nombre'];
-    $sql="SELECT nombre FROM cuentasccpet WHERE codigo='$codigo_nivel' ";
+    $sql="SELECT nombre FROM cuentasccpet WHERE version='$maxVersion' AND codigo='$codigo_nivel' ";
     $res=mysqli_query($linkbd,$sql);
 	$out['nombre'] = $row=mysqli_fetch_row($res);
 }
 
 if($action=='search'){
 	$keyword=$_POST['keyword'];
-	$sql="SELECT * FROM cuentasccpet WHERE nombre like '%$keyword%' AND tipo like 'C'";
+	$sql="SELECT * FROM cuentasccpet WHERE version='$maxVersion' AND nombre like '%$keyword%' AND tipo like 'C'";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array(); 
 

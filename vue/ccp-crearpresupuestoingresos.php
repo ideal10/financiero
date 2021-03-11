@@ -1,6 +1,9 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
+$maxVersion = ultimaVersionIngresosCCPET();
 
 $out = array('error' => false);
 
@@ -14,7 +17,7 @@ if($action == 'show'){
     $vigencia = $_GET['vigencia'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1";
+    $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
     $ingresos = array();
     $valorPorCuenta = array();
@@ -92,7 +95,7 @@ if($action=='cuin'){
 if($action=='clasificador'){
 
     $clasificador = $_GET['clas'];
-    $sql="SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $clasificador ORDER BY PR.codigo ASC";
+    $sql="SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $clasificador AND PR.version = '$maxVersion' ORDER BY PR.codigo ASC";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 

@@ -1,6 +1,9 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
+$maxVersion = ultimaVersionIngresosCCPET();
 
 $out = array('error' => false);
 
@@ -18,7 +21,7 @@ if(isset($_GET['action'])){
 if($action=='buscarCuenta'){ 
 
     $cuenta=$_GET['cuenta'];
-    $sql="SELECT codigo, nombre FROM cuentasingresosccpet WHERE version=(SELECT MAX(version) FROM cuentasingresosccpet ) AND codigo LIKE '$cuenta%'";
+    $sql="SELECT codigo, nombre FROM cuentasingresosccpet WHERE version = '$maxVersion' AND codigo LIKE '$cuenta%'";
     $res=mysqli_query($linkbd,$sql);
     $cuentas = array();
 
@@ -62,7 +65,7 @@ if($action=='buscarClasificadores'){
 }
 
 if($codigo != ""){
-    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' ";
+    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
     $nomClasi = array();
@@ -144,7 +147,7 @@ if($action=='list_clasi'){
 
 if($action == "traeDatosCodigo"){
     $code=$_POST['code'];
-    $sql="SELECT * FROM cuentasingresosccpet WHERE version=( SELECT MAX(version) FROM cuentasingresosccpet ) AND codigo = '$code'";
+    $sql="SELECT * FROM cuentasingresosccpet WHERE version = '$maxVersion' AND codigo = '$code'";
     $res=mysqli_query($linkbd,$sql);
     $codes = array();
 
@@ -158,7 +161,7 @@ if($action == "traeDatosCodigo"){
 
 if($action == "traeDatosCodigoPadre"){ 
     $code = $_POST['codepadre'];
-    $sql="SELECT * FROM cuentasingresosccpet WHERE version=( SELECT MAX(version) FROM cuentasingresosccpet ) AND padre = '$code' LIMIT 1";
+    $sql="SELECT * FROM cuentasingresosccpet WHERE version = '$maxVersion' AND padre = '$code' LIMIT 1";
     $res=mysqli_query($linkbd,$sql);
     $codespadre = array();
 

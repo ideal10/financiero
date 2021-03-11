@@ -34,7 +34,11 @@
                     <td>Fuente</td>
                     <td>MedioPago</td>
                     <td>Unidad</td>
-                    <td>Valor</td>
+                    <td>Inicial</td>
+                    <td>Definitivo</td>
+                    <td>Inicial</td>
+                    <td>Inicial</td>
+                    <td>Inicial</td>
                     <td>Disponibilidad</td>
                     <td>Compromiso</td>
                     <td>Obligacion</td>

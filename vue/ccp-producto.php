@@ -1,6 +1,9 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
 $linkbd = conectar_v7();
+
+$maxVersion = ultimaVersionGastosCCPET();
 
 $out = array('error' => false);
 
@@ -97,7 +100,7 @@ if($action=='searchCuentaPresupuestal'){
 
     $padre='2.3';
     $keyword = $_POST['keywordCuentaPresupuestal'];
-	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE codigo LIKE '$padre%' AND nombre LIKE '%$keyword%' ORDER BY id";
+	$sql="SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$padre%' AND nombre LIKE '%$keyword%' ORDER BY id";
 	$res=mysqli_query($linkbd,$sql);
 	$cuentaspresu = array();
 	while($row=mysqli_fetch_row($res))

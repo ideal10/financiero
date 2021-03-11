@@ -1,6 +1,9 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
+$maxVersion = ultimaVersionIngresosCCPET();
 
 $out = array('error' => false);
 $codigo = "";
@@ -18,7 +21,7 @@ if(isset($_GET['codigo'])){
 
 if($action == 'get_codigos'){
     $codigo = $_POST['codigo'];
-    $sql="SELECT codigo, id FROM `cuentasingresosccpet` WHERE codigo LIKE '$codigo%' ORDER BY codigo ASC";
+    $sql="SELECT codigo, id FROM `cuentasingresosccpet` WHERE codigo LIKE '$codigo%' AND version = '$maxVersion' ORDER BY codigo ASC";
     $res=mysqli_query($linkbd,$sql);
     $codes = array();
 
@@ -31,7 +34,7 @@ if($action == 'get_codigos'){
 }
 
 if($action=='show'){ 
-    $sql="SELECT * FROM cuentasingresosccpet  WHERE version=(SELECT MAX(version) FROM cuentasingresosccpet ) ORDER BY cuentasingresosccpet.codigo ASC";
+    $sql="SELECT * FROM cuentasingresosccpet  WHERE version = '$maxVersion' ORDER BY cuentasingresosccpet.codigo ASC";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 

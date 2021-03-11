@@ -7,6 +7,7 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
+	$maxVersion = ultimaVersionGastosCCPET();
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -65,9 +66,9 @@
 			<div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
 				<?php
 					$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-					$cond="and (codigo like'%$_POST[numero]%' or nombre like '%$_POST[numero]%')";
+					$cond="AND (codigo LIKE '%$_POST[numero]%' OR nombre LIKE '%$_POST[numero]%')";
 					 
-                    $sqlr="Select distinct * from cuentasccpet where  municipio = 1 $cond";
+                    $sqlr="SELECT DISTINCT * FROM cuentasccpet WHERE  municipio = 1 AND version='$maxVersion' $cond";
                     
                     $resp = mysql_query($sqlr,$linkbd);	
                     
@@ -77,7 +78,7 @@
 					$cond2="";
                     if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
                     
-					$sqlr="Select distinct codigo, nombre, tipo from cuentasccpet where municipio = 1 $cond order by codigo $cond2";
+					$sqlr="SELECT DISTINCT codigo, nombre, tipo FROM cuentasccpet WHERE municipio = 1 AND version='$maxVersion' $cond ORDER BY codigo $cond2";
 					$resp = mysql_query($sqlr,$linkbd);	
 					$co='saludo1a';
 					$co2='saludo2';	

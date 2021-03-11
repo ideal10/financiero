@@ -1,7 +1,11 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
+
+$maxVersion = ultimaVersionGastosCCPET();
 
 $out = array('error' => false);
 $action = "show";
@@ -18,7 +22,7 @@ if(isset($_GET['action'])){
 if($action=='buscarCuenta'){ 
 
     $cuenta=$_GET['cuenta'];
-    $sql="SELECT codigo, nombre FROM cuentasccpet WHERE version=(SELECT MAX(version) FROM cuentasccpet ) AND codigo LIKE '$cuenta%'";
+    $sql="SELECT codigo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND codigo LIKE '$cuenta%'";
     $res=mysqli_query($linkbd,$sql);
     $cuentas = array();
 
@@ -62,7 +66,7 @@ if($action=='buscarClasificadores'){
 }
 
 if($codigo != ""){
-    $sql="SELECT * FROM cuentasccpet WHERE padre='$codigo' ";
+    $sql="SELECT * FROM cuentasccpet WHERE version='$maxVersion' AND padre='$codigo' ";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
     $nomClasi = array();
@@ -144,7 +148,7 @@ if($action=='list_clasi'){
 
 if($action == "traeDatosCodigo"){
     $code=$_POST['code'];
-    $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND codigo = '$code'";
+    $sql="SELECT * FROM cuentasccpet WHERE version='$maxVersion' AND codigo = '$code'";
     $res=mysqli_query($linkbd,$sql);
     $codes = array();
 
@@ -158,7 +162,7 @@ if($action == "traeDatosCodigo"){
 
 if($action == "traeDatosCodigoPadre"){ 
     $code = $_POST['codepadre'];
-    $sql="SELECT * FROM cuentasccpet WHERE version=( SELECT MAX(version) FROM cuentasccpet ) AND padre = '$code' LIMIT 1";
+    $sql="SELECT * FROM cuentasccpet WHERE version='$maxVersion' AND padre = '$code' LIMIT 1";
     $res=mysqli_query($linkbd,$sql);
     $codespadre = array();
 

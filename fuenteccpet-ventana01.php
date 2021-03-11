@@ -46,6 +46,7 @@
 			<?php 
 			$_POST['cuenta'] = $_GET['cuentaCcpet'];
 			$_POST['vigencia'] = $_GET['vigencia'];
+			$_POST['medioPago'] = $_GET['medioPago'];
 			?>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -53,6 +54,7 @@
        		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
        		<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'];?>"/>
        		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'];?>"/>
+       		<input type="hidden" name="medioPago" id="medioPago" value="<?php echo $_POST['medioPago'];?>"/>
 
             <div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
                 <?php
@@ -145,16 +147,16 @@
 					{
 						$linkbd1 = conectar_v7();
 
-						$sqlrBT = 'SELECT * FROM ccpetinicialigastosbienestransportables WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'"  AND fuente="'.$fuente.'"';
+						$sqlrBT = 'SELECT * FROM ccpetinicialigastosbienestransportables WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'"  AND fuente="'.$fuente.'" AND medioPago="'.$_POST['medioPago'].'"';
 						$resBT = mysqli_query($linkbd1, $sqlrBT);
 
-						$sqlrS = 'SELECT * FROM ccpetinicialservicios WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente="'.$fuente.'"';
+						$sqlrS = 'SELECT * FROM ccpetinicialservicios WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente="'.$fuente.'" AND medioPago="'.$_POST['medioPago'].'"';
 						$resS = mysqli_query($linkbd1, $sqlrS);
 
-						$sqlrV = 'SELECT * FROM ccpetinicialvalorgastos WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente="'.$fuente.'"';
+						$sqlrV = 'SELECT * FROM ccpetinicialvalorgastos WHERE cuenta="'.$_POST['cuenta'].'" AND vigencia="'.$_POST['vigencia'].'" AND fuente="'.$fuente.'" AND medioPago="'.$_POST['medioPago'].'"';
 						$resV = mysqli_query($linkbd1, $sqlrV);
 
-						$sqlrP = 'SELECT * FROM ccpproyectospresupuesto_presupuesto WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente="'.$fuente.'"';
+						$sqlrP = 'SELECT * FROM ccpproyectospresupuesto_presupuesto WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente="'.$fuente.'"  AND medio_pago="'.$_POST['medioPago'].'"';
 						$resP = mysqli_query($linkbd1, $sqlrP);//echo $sqlrP.'<br>';
 						//var_dump( mysqli_num_rows($resBT));
 						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0)

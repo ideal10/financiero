@@ -1,6 +1,9 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
+$maxVersion = ultimaVersionIngresosCCPET();
 
 $out = array('error' => false);
 $codigo = "";
@@ -16,11 +19,11 @@ if(isset($_GET['codigo'])){
 }
 
 if($action=='show'){ 
-    $sql="SELECT * FROM cuentasingresosccpet WHERE nivel=2";
-    $res=mysqli_query($linkbd,$sql);
+    $sql = "SELECT * FROM cuentasingresosccpet WHERE nivel=2 AND version = '$maxVersion'";
+    $res = mysqli_query($linkbd,$sql);
     $codigos = array();
 
-    while($row=mysqli_fetch_row($res))
+    while($row = mysqli_fetch_row($res))
     {
         array_push($codigos, $row);
     }
@@ -30,7 +33,7 @@ if($action=='show'){
 
 if(isset($_GET['nombre'])){
     $codigo_nivel = $_GET['nombre'];
-    $sql="SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo_nivel' ";
+    $sql="SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo_nivel' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
 	$out['nombre'] = $row=mysqli_fetch_row($res);
 }
@@ -38,7 +41,7 @@ if(isset($_GET['nombre'])){
 if($codigo != ""){
     //$padre=$_POST['padre'];
     //var_dump($padre);
-    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' ";
+    $sql="SELECT * FROM cuentasingresosccpet WHERE padre='$codigo' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -52,7 +55,7 @@ if($codigo != ""){
 
 if($action=='search'){
 	$keyword=$_POST['keyword'];
-	$sql="SELECT * FROM cuentasingresosccpet WHERE nombre like '%$keyword%' AND tipo like 'C'";
+	$sql="SELECT * FROM cuentasingresosccpet WHERE nombre like '%$keyword%' AND tipo like 'C' AND version = '$maxVersion'";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 

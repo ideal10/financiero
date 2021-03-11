@@ -6,6 +6,8 @@
 	cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
 	header("Cache-control: private"); // Arregla IE 6 
     date_default_timezone_set("America/Bogota");
+
+    $maxVersion = ultimaVersionGastosCCPET();
 ?>
 
 <!DOCTYPE >
@@ -188,7 +190,7 @@
                         }
 
                         
-                        $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
+                        $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion'";
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
                         

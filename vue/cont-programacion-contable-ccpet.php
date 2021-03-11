@@ -1,6 +1,9 @@
 <?php 
 require '../comun.inc';
+require '../funciones.inc';
+
 $linkbd = conectar_v7();
+$maxVersion = ultimaVersionGastosCCPET();
 
 $out = array('error' => false);
 
@@ -14,7 +17,7 @@ if($action == 'show'){
     $vigencia = $_GET['vigencia'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1";
+    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1";
     $res = mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();

@@ -82,7 +82,7 @@ document.form2.submit();
 function guardar()
 {
 
-if (document.form2.fecha.value!='' && document.form2.tercero.value!='' && document.form2.banco.value!='')
+if (document.form2.fecha.value!='' && document.form2.tercero.value!='')
   {
 	if (confirm("Esta Seguro de Guardar"))
   	{
@@ -720,7 +720,7 @@ $check3='checked';
 			if(substr($_POST[dndescuentos][$x],0,1)=='I')
 			{
 				$sqlr="select *from  tesoingresos_det where codigo='".substr($_POST[ddescuentos][$x],2,$tm-2)."'";
-				$res2=mysql_query($sqlr,$linkbd);	
+				$res2=mysql_query($sqlr,$linkbd);	echo $sqlr."<br>";
 				while($row2 =mysql_fetch_row($res2)){
 					$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
 					$res3=mysql_query($sqlr,$linkbd);	

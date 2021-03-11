@@ -154,7 +154,9 @@
                             $_POST['vigencia'] = $row[0];
                         }
 
-                        $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1";
+                        $maxVersion = ultimaVersionIngresosCCPET();
+
+                        $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion'";
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
                         while($row = mysqli_fetch_row($res))

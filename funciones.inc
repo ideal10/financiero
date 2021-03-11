@@ -1632,8 +1632,10 @@ function buscacuentaccpetgastos($cuenta)
 {
 	$conexion = conectar_v7();
 
+	$maxVersion = ultimaVersionGastosCCPET();
+
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-	$sqlr = "select nombre from cuentasccpet where codigo='$cuenta'";
+	$sqlr = "select nombre from cuentasccpet where codigo='$cuenta' AND version='$maxVersion'";
 
 	$res  =mysqli_query($conexion,$sqlr);
 
@@ -1690,8 +1692,10 @@ function buscaindicadorccpet($codigoIndicador)
 function buscaNombreCuentaCCPET($codigo)
 {
 	$conexion = conectar_v7();
-	
-	$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo'";
+
+	$maxVersion = ultimaVersionIngresosCCPET();
+
+	$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
 	
 	$res = mysqli_query($conexion,$sqlr);
 
@@ -5005,5 +5009,27 @@ function nombrefuncionario($codigo)
 			$zip->extractTo($_SERVER['DOCUMENT_ROOT']);
 			$zip->close();
 		}
+	}
+
+	function ultimaVersionIngresosCCPET()
+	{
+		$linkbd_V7 = conectar_v7();
+
+		$sqlr = "SELECT MAX(version) FROM cuentasingresosccpet";
+		$res = mysqli_query($linkbd_V7, $sqlr);
+		$row = mysqli_fetch_row($res);
+
+		return $row[0];
+	}
+
+	function ultimaVersionGastosCCPET()
+	{
+		$linkbd_V7 = conectar_v7();
+
+		$sqlr = "SELECT MAX(version) FROM cuentasccpet";
+		$res = mysqli_query($linkbd_V7, $sqlr);
+		$row = mysqli_fetch_row($res);
+
+		return $row[0];
 	}
 ?>

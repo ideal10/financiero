@@ -3,6 +3,7 @@
     require_once "../funciones.inc";
 
     $linkbd = conectar_v7();	
+    $maxVersion = ultimaVersionIngresosCCPET();
 
     $cuenta = $_POST['cuenta'];
     $unidadEjecutora = $_POST['unidadEjecutora'];
@@ -196,7 +197,7 @@
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
 
-            $sqlr_ingresos = "SELECT nombre FROM cuentasingresosccpet WHERE codigo = '$row[2]'";
+            $sqlr_ingresos = "SELECT nombre FROM cuentasingresosccpet WHERE codigo = '$row[2]' AND version = '$maxVersion'";
             $result_ingresos = mysqli_query($linkbd, $sqlr_ingresos);
             $row_ingresos = mysqli_fetch_array($result_ingresos);
 

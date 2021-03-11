@@ -52,17 +52,18 @@
                 <?php
                     $cuenta = $_GET['cuentaCcpet'];
 					$fuente = $_GET['fuente'];
+					$medioPago = $_GET['medioPago'];
 					
 					$tipoGasto = substr($cuenta, 0,3);
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "Select * from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente'";
+						$sqlr = "Select * from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago'";
 					}
 					else
 					{
 
-                    	$sqlr = "Select * from 	ccpetinicialigastosbienestransportables where  cuenta = '$cuenta' and  fuente = '$fuente'";
+                    	$sqlr = "Select * from 	ccpetinicialigastosbienestransportables where  cuenta = '$cuenta' and  fuente = '$fuente' and medioPago='$medioPago'";
 					}
 					//echo $sqlr;
                     $resp = mysqli_query($linkbd, $sqlr);	
@@ -80,11 +81,11 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "Select subproducto from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' order by subproducto $cond2";
+						$sqlr = "Select subproducto from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago' order by subproducto $cond2";
 					}
 					else
 					{
-						$sqlr = "Select subclase from 	ccpetinicialigastosbienestransportables where cuenta = '$cuenta' and  fuente = '$fuente' order by subclase $cond2";
+						$sqlr = "Select subclase from 	ccpetinicialigastosbienestransportables where cuenta = '$cuenta' and  fuente = '$fuente' and medioPago='$medioPago' order by subclase $cond2";
 					}
                     $resp = mysqli_query($linkbd, $sqlr);
                     

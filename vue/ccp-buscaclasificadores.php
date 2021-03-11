@@ -1,9 +1,14 @@
 <?php
 require '../comun.inc';
+require '../funciones.inc';
+
+
 $linkbd = conectar_v7();
+$maxVersion = ultimaVersionIngresosCCPET();
 
 $out = array('error' => false);
 $codigo = "";
+
 
 $action = "show";
 
@@ -18,7 +23,7 @@ if (isset($_GET['codigo'])) {
 
 if ($action == 'get_codigos') {
     $codigo = $_POST['codigo'];
-    $sql = "SELECT codigo, id FROM `cuentasingresosccpet` WHERE codigo LIKE '$codigo%' ORDER BY codigo ASC";
+    $sql = "SELECT codigo, id FROM `cuentasingresosccpet` WHERE codigo LIKE '$codigo%' AND version = '$maxVersion' ORDER BY codigo ASC";
     $res = mysqli_query($linkbd, $sql);
     $codes = array();
 
@@ -74,7 +79,7 @@ if ($action == 'search') {
 
 if ($action == 'search_clasificador_det') {
     $id_clasificador = $_POST['id_clasificador'];
-    $sql = "SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $id_clasificador ORDER BY PR.codigo ASC";
+    $sql = "SELECT PR.codigo, PR.nombre, PR.tipo FROM cuentasingresosccpet AS PR, cuentasingresosccpet_det AS DET WHERE PR.id = DET.id_cuentasingreso AND DET.id_clasificador = $id_clasificador AND PR.version = '$maxVersion' ORDER BY PR.codigo ASC";
     // $sql = "SELECT * FROM cuentasingresosccpet_det WHERE concat_ws(' ', id_clasificador) LIKE $id_clasificador ORDER BY id_cuentasingreso ASC";
     $res = mysqli_query($linkbd, $sql);
     $clasificadores_det = array();
