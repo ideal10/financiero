@@ -81,6 +81,7 @@ var app = new Vue({
                 app.tipoCentroCosto         = response.data.centroCosto;
                 app.tieneHijos              = response.data.tieneHijos;
                 app.detallesFuncionamiento  = response.data.datosCredito;
+                //console.log(app.detallesFuncionamiento);
                 app.detallesFuncionamiento2 = response.data.datosDebito;
                 console.log(response.data.datosDebito);
 
@@ -220,7 +221,7 @@ var app = new Vue({
                         this.nombreCuentaDebito = response.data.nombreCuenta;
                         //console.log(this.nombreCuenta);
                         this.debcred2 = response.data.naturalezaCuenta;
-                        //console.log(this.debcred);
+                        console.log(this.debcred2);
 
                         if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
                             alert('Esta cuenta no esta creada en el catalogo.');
@@ -253,12 +254,13 @@ var app = new Vue({
                 detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
                 cuentaCredito.push(this.cuenta);
-                
+                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
                 
                 //console.log(this.cuenta);
                 //console.log(cuentaCredito);
-                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
-                console.log(this.nombreCuentaCreditoDetalles2);
+                
+
+                //console.log(this.nombreCuentaCreditoDetalles2);
                 this.cuentasCredito.push(this.cuenta);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
@@ -291,8 +293,20 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
+
+                if((this.nombreCuentaCreditoDetalles2 == ''))
+                {
+                    for(var i = 0; i < this.detallesFuncionamiento.length; i++)
+                    {
+                        if(this.cuenta == this.detallesFuncionamiento[i][i])
+                        {
+                            this.nombreCuentaCreditoDetalles2 = this.detallesFuncionamiento[i][2];
+                        }
+                    }
+                }
+                
                 detallesAgr.push(this.nombreCuentaCreditoDetalles2);
-                console.log(detallesAgr);
+                //console.log(detallesAgr);
                 //console.log(cuentaCredito);
                 this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);

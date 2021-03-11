@@ -261,7 +261,7 @@
 
         $cuenta = $_GET["cuenta"];
 
-        $sqlr = "SELECT nombre naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'DEBITO' ";
+        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'DEBITO' ";
 
         $res = mysqli_query($linkbd, $sqlr);
 
