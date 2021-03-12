@@ -2,7 +2,9 @@
 require '../comun.inc';
 require '../funciones.inc';
 
+
 $linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 $maxVersion = ultimaVersionGastosCCPET();
 
 $out = array('error' => false);
@@ -104,13 +106,16 @@ if($action == 'buscarClasificadores'){
         array_push($out['insertaBienDebug'], "[guardarTotal] 404 TYPE NOT FOUND");
     }
 
-    $sql = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo'";
-    $res = mysqli_query($linkbd, $sql); //echo $sql;
+    $sql1 = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo' ";
+    $res1 = mysqli_query($linkbd, $sql1); 
+    //echo $sql1;
+    //var_dump($sql);
     $codigosDet = array();
 
 
-    while ($row = mysqli_fetch_row($res)) {
-        array_push($codigosDet, $row);
+    while ($row1 = mysqli_fetch_row($res1)) 
+    {
+        array_push($codigosDet, $row1);
     }
 
     $out['codigo'] = $codigosDet;
@@ -193,6 +198,7 @@ if($action=='searchFuente'){
 
 	while($row=mysqli_fetch_row($res))
     {
+        echo $row;
         array_push($codigosDet, $row);
     }
 

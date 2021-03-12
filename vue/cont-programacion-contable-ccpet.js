@@ -38,13 +38,14 @@ var app = new Vue({
 
         searchMonitorFuente: function() {
             var keywordFuente = app.toFormData(app.searchFuente);
-            //console.log(tipoCuenta);
+            
             axios.post('vue/cont-programacion-contable-ccpet.php?action=searchFuente&tipoCuenta='+ this.tipoCuenta, keywordFuente)
                 .then(function(response){
-                    //console.log(response.data)
+                    
                     app.codigosDet = response.data.codigos;
+                    
                     if(response.data.codigosDet == ''){
-                        //console.log(response.data);
+                        
                         app.noMember = true;
                         // app.show_table_search = false
                     }
@@ -84,15 +85,14 @@ var app = new Vue({
             axios.post('vue/ccp-unidadejecutora.php')
                 .then(function(response){
                     app.unidadesejecutoras = response.data.unidades;
-                    //console.log(response.data.unidades);
+                    
                 });
         },
         fetchMembersFuente: function(){
             axios.post('vue/cont-fuentes.php')
                 .then(function(response){
                     app.fuentes = response.data.codigos;
-                    //console.log(response.data);
-                    //console.log(response.data.codigos);
+                    
                 });
         },
         buscarGastos: async function(){
@@ -111,13 +111,14 @@ var app = new Vue({
           },
           
         agregarPresupuesto: async function(cuenta){
-            //console.log("lo que trae cuenta" + cuenta);
+            
             this.tipoCuenta = cuenta;
-            //console.log(tipoCuenta);
+            
             if(this.vigencia != 0 && this.vigencia != ''){
                 await axios.post('vue/cont-programacion-contable-ccpet.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
                     .then(function(response){
                         app.codigosDet = response.data.codigo;
+                        
 
                         if(response.data.ingresosBuscados == ''){
                         }
@@ -154,7 +155,7 @@ var app = new Vue({
                 formData.append('conceptoContable[]', conceptoContable[i]);
             }
 
-            //console.log(conceptoContable);
+            
             
             axios.post('vue/cont-programacion-contable-ccpet.php?action=guardarTotal', formData)
                 .then(function(response){
@@ -167,10 +168,11 @@ var app = new Vue({
                         }
                     }
 
-                    console.log(response.data.insertaBienDebug);
+                    
 
 
                     app.codigosDet = response.data.codigos;
+                    
                     if(response.data.codigosDet == ''){
                         app.buscarGastos();
                     }
@@ -188,7 +190,7 @@ var app = new Vue({
                         formData
                     )
                     .then(function(response){
-                        console.log(response.data);
+                        
                         if(response.data.insertaBien[0] == "200 OK"){
                             app.showModal_fuentes = false;
                             app.buscarGastos();
