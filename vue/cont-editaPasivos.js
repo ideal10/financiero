@@ -50,6 +50,9 @@ var app = new Vue({
         debcred2: '',
         nombreInicial: '',
         nombreCuentaCreditoDetalles2: '',
+        cuenta2: '',
+        nombreCuenta2: '',
+
 
     },
 
@@ -64,11 +67,9 @@ var app = new Vue({
         inicializaCodigo: async function(){
             
             this.idcodigo = this.zfill(this.idcodigo, 2);
-            //console.log(this.idcodigo);
             await axios.post('vue/cont-editaPasivos.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
 
-                //console.log(response.data.nombreMostrar);
 
                 app.nombreMostrar           = response.data.nombreMostrar;
                 app.nombreInicial           = response.data.nombreMostrar;
@@ -82,7 +83,7 @@ var app = new Vue({
                 app.tieneHijos              = response.data.tieneHijos;
                 app.detallesFuncionamiento  = response.data.datosCredito;
                 app.detallesFuncionamiento2 = response.data.datosDebito;
-                console.log(response.data.datosDebito);
+
 
                 
                 for(var i = 0; i < this.detallesFuncionamiento.length; i++)
@@ -92,7 +93,6 @@ var app = new Vue({
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
-                //console.log(this.numeroMax);
                 this.codigoMostrar = this.zfill(this.idcodigo, 2);
 
                 //Sacar el tipo de centro de costo
@@ -117,7 +117,6 @@ var app = new Vue({
             .then((response) => {
                 
                 app.cuentasContables = response.data.cuentas;
-                //console.log(response.data.cuentas);
                 
             });
         },
@@ -129,7 +128,6 @@ var app = new Vue({
 
              
                 app.cuentasContablesDebito = response.data.cuentas;
-                //console.log(response.data.cuentas);
             
             });
         },
@@ -218,9 +216,7 @@ var app = new Vue({
                     .then((response) => {
 
                         this.nombreCuentaDebito = response.data.nombreCuenta;
-                        //console.log(this.nombreCuenta);
                         this.debcred2 = response.data.naturalezaCuenta;
-                        //console.log(this.debcred);
 
                         if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
                             alert('Esta cuenta no esta creada en el catalogo.');
@@ -236,7 +232,7 @@ var app = new Vue({
                 }
 
             }else{
-                this.nombreCuenta = '';
+                this.nombreCuentaDebito = '';
             }
         },
 
@@ -253,25 +249,18 @@ var app = new Vue({
                 detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
                 cuentaCredito.push(this.cuenta);
-                
-                
-                //console.log(this.cuenta);
-                //console.log(cuentaCredito);
                 this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
-                console.log(this.nombreCuentaCreditoDetalles2);
+
                 this.cuentasCredito.push(this.cuenta);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
-                //console.log(this.cuentasCredito);
                 
                 this.nombreCuenta = '';
                 this.cuenta = '';
                 this.searchCuenta.keywordCuenta = '';
 
-                console.log(this.nombreMostrar);
-                console.log(this.nombreInicial);
-                //------------------
-                //console.log(this.detalles);
+                
+                
             }else{
                 alert('Falta informacion para agregar');
             }
@@ -291,18 +280,32 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
+
+                
+                if((!this.nombreCuentaCreditoDetalles2))
+                {
+                    for(var i = 0; i < this.detallesFuncionamiento.length; i++)
+                    {
+                        
+                        if(this.cuentaAsociada == this.detallesFuncionamiento[i][1])
+                        {
+                            this.nombreCuentaCreditoDetalles2 = this.detallesFuncionamiento[i][2];
+                        }
+                    }
+                }
+
                 detallesAgr.push(this.nombreCuentaCreditoDetalles2);
-                console.log(detallesAgr);
-                //console.log(cuentaCredito);
+               
                 this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);
-                //console.log(this.detalles2);
-                this.nombreCuenta2 = '';
-                this.cuenta2 = '';
+                
+                this.nombreCuentaCreditoDetalles2 = '';
+                this.nombreCuentaDebito = '';
+                this.cuentaDebito = '';
+                this.debcred2 = '';
                 this.searchCuenta.keywordCuenta = '';
                 this.cuentaAsociada = '';
-                //------------------
-                //console.log(this.detalles);
+               
             }else{
                 alert('Falta informacion para agregar');
             }
@@ -313,7 +316,7 @@ var app = new Vue({
             axios.post('vue/cont-editaPasivos.php?action=filtrarCuentas', keywordCuenta)
             .then((response) => {
                 app.cuentasContables = response.data.cuentas;
-                console.log(response.data.cuentas);
+                
                 
             });
         },
@@ -323,7 +326,7 @@ var app = new Vue({
             axios.post('vue/cont-editaPasivos.php?action=filtrarCuentasDebito', keywordCuenta)
             .then((response) => {
                 app.cuentasContablesDebito = response.data.cuentas;
-                //console.log(response.data.cuentas);
+                
                 
             });
         },
@@ -337,7 +340,7 @@ var app = new Vue({
         },
 
         eliminarCuentaCredito: function (item ) {
-            //console.log(this.cuentasCredito);
+            
             
                 var i = this.cuentasCredito.indexOf( item );
                 if ( i !== -1 ) {
@@ -361,11 +364,10 @@ var app = new Vue({
             if(valorEncontradoIgual != 'S')
             {
                 this.removeItemFromArr(detalleEliminar);
-                //console.log(detalleEliminar[1]);
+                
                 this.eliminarCuentaCredito(detalleEliminar[1]);
                 this.detalleEliminar.push(detalleEliminar);
-                // console.log(this.detalleEliminar);
-                // console.log(this.detalleEliminar2);
+                
             }
             else
             {
@@ -385,8 +387,7 @@ var app = new Vue({
             
             this.removeItemFromArr2(detalleEliminar);
             this.detalleEliminar2.push(detalleEliminar);
-            // console.log(this.detalleEliminar);
-             console.log(this.detalleEliminar2);
+            
             
         },
 
@@ -459,9 +460,8 @@ var app = new Vue({
                 axios.post('vue/cont-editaPasivos.php?action=guardar',
                     formData)
                     .then(function(response){
-                        //console.log(response.data);
+                        
                         if(response.data.insertaBien){
-                            console.log(response.data.insertaBien);
                             location.href = "cont-editaPasivos.php?is=" + app.codigoMostrar;
                         }
                 });
@@ -477,11 +477,10 @@ var app = new Vue({
                 formData.append("correlacion", this.correlacion);
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
 
-                //console.log(this.correlacion);
 
                 axios.post('vue/cont-editaPasivos.php?action=guardar', formData)
                     .then(function(response){
-                        //console.log(response.data);
+                        
                         if(response.data.insertaBien){
                             location.href = "cont-editaPasivos.php?is=" + app.codigoMostrar;
                         }
