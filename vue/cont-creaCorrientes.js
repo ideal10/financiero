@@ -251,8 +251,8 @@ var app = new Vue({
                 this.detalles2.push(detallesAgr);
                 //console.log(this.cuentasCredito);
                 
-                this.nombreCuenta2 = '';
-                this.cuenta2 = '';
+                this.cuentaDebito = '';
+                this.nombreCuentaDebito = '';
                 this.searchCuenta.keywordCuenta = '';
                 this.cuentaAsociada = '';
                 //------------------
