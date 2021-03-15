@@ -106,10 +106,10 @@
 
     if($action == 'filtrarCuentasDebito'){
 
-        $keywordCuenta = $_POST['keywordCuenta'];
-
+        $keywordCuenta = $_POST['keywordCuenta2'];
+        //var_dump($_POST);
         $sqlr = 'SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' AND concat_ws(" ", cn1.cuenta, cn1.nombre) LIKE \'%'.$keywordCuenta.'%\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\' AND concat_ws(" ", cuenta, nombre) LIKE \'%'.$keywordCuenta.'%\')  AS tabla ORDER BY 1';
-        
+        //echo $sqlr.'<br>';
         $res = mysqli_query($linkbd, $sqlr);
 
         $cuentas = array();

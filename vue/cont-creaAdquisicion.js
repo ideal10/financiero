@@ -23,7 +23,7 @@ var app = new Vue({
         nombreCuentaDebito: '',
         showModal_cuentas: false,
         showModal_cuentas_debito: false,
-        searchCuenta : {keywordCuenta: ''},
+        searchCuenta : {keywordCuenta: '', keywordCuenta2: ''},
         cuentasContables: [],
         cuentasContablesDebito: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
@@ -184,6 +184,7 @@ var app = new Vue({
             var keywordCuenta = app.toFormData(app.searchCuenta);
             axios.post('vue/cont-creaAdquisicion.php?action=filtrarCuentasDebito', keywordCuenta)
             .then((response) => {
+                //console.log(response.data);
                 app.cuentasContablesDebito = response.data.cuentas;
                 
             });
@@ -349,7 +350,7 @@ var app = new Vue({
         },
 
         guardar: function(){
-            if(this.nombre != '' && this.detalles2.length > 0){
+            if(this.nombre != '' && this.detalles.length > 0){
 
                 var formData = new FormData();
                 for(var x = 0; x < this.detalles.length; x++){

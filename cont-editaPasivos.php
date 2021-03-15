@@ -287,7 +287,7 @@
                         <tr><?php menu_desplegable("cont");?></tr>
                         <tr>
                             <td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;" >
-                                <a href="cont-editaPasivos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                                <a href="cont-creaPasivos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                                 <a href="#"  v-on:Click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
                                 <a href="cont-buscaPasivos.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
@@ -654,7 +654,7 @@
                                                         </div>
                                                         
                                                         <div class="col-md-6 col-md-offset-6" style="padding: 4px">
-                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuenta" v-model="searchCuenta.keywordCuenta">
+                                                            <input type="text" class="form-control" placeholder="Buscar por nombre o c&oacute;digo de la cuenta" v-on:keyup="searchMonitorCuentaDebito" v-model="searchCuenta.keywordCuenta2">
                                                         </div>
                                                     </div>
                                                     <table>

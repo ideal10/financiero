@@ -19,7 +19,7 @@ var app = new Vue({
         cuentasContablesDebito: [],
         showModal_cuentas: false,
         showModal_cuentas_debito: false,
-        searchCuenta : {keywordCuenta: ''},
+        searchCuenta : {keywordCuenta: '', keywordCuenta2: ''},
         cuentasContables: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
