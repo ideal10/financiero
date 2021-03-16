@@ -20,10 +20,14 @@
 			var anterior;
 			function ponprefijo(pref,opc)
 			{
+				var pos = document.getElementById('pos');
+
 				parent.document.form2.cuenta.value =pref;
 				parent.document.form2.ncuenta.value =opc;
 				parent.document.form2.cuenta.focus();
+				//parent.document.form2.dcuentas[pos].value = pref;
 				parent.despliegamodal2("hidden");
+				
 			} 
 		</script> 
 		<?php titlepag();?>
@@ -31,12 +35,13 @@
 	<body>
 		<?php
 		if(!$_POST['tipo'])
-			$_POST['tipo']=$_GET['ti'];
+			$_POST['tipo'] = $_GET['ti'];
+			$_POST['posicion'] = $GET['pos'];
 		?>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<table class="inicio">
 			<tr >
-				<td height="25" colspan="4" class="titulos" >Buscar CUENTAS PRESUPUESTALES</td>
+				<td height="25" colspan="4" class="titulos" >Buscar Cuentas Presupuestales</td>
 				<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
 			</tr>
 			<tr>
@@ -44,8 +49,9 @@
 			</tr>
 			<tr >
 				<td class="saludo1" >:&middot; Numero Cuenta:</td>
-				<td  colspan="3"><input name="numero" type="text" size="30" >
-					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST['tipo']?>" >
+				<td colspan="3"><input name="numero" type="text" size="30" >
+					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST['tipo']?>">
+					<input type="hidden" name="pos" id="pos" value="<?php echo $_POST['pos']?>">
 					<input type="hidden" name="oculto" id="oculto" value="1" >
 					<input type="submit" name="Submit" value="Buscar" >
 				</td>
@@ -80,8 +86,8 @@
 					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND departamento = '1' AND version = '$maxVersion'  $cond";
 					
 					$resp = mysqli_query($link, $sqlr);			
-					$co='saludo1a';
-					$co2='saludo2';	
+					$co = 'saludo1a';
+					$co2 = 'saludo2';	
 					$i=1;
 					while ($r =mysqli_fetch_row($resp)) 
 					{

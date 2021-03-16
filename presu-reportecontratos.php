@@ -206,7 +206,7 @@ function despliegamodal2(_valor,v)
     </table>    
     <div class="subpantalla" style="height:66.5%; width:99.6%;">
         <table class="inicio">
-            <tr><td class="titulos" colspan="10">Listado de Contratos</td></tr>
+            <tr><td class="titulos" colspan="12">Listado de Contratos</td></tr>
             <tr>
                 <td class="titulos2">No Contrato</td>
                 <td class="titulos2">RP</td>
@@ -217,6 +217,8 @@ function despliegamodal2(_valor,v)
                 <td class="titulos2">Rubro</td>
                 <td class="titulos2">Fecha</td>
                 <td class="titulos2">Valor</td>
+                <td class="titulos2">fecha CDP</td>
+                <td class="titulos2">Valor CDP</td>
                 <td class="titulos2">Estado</td>
             </tr>   
             <?php
@@ -270,12 +272,14 @@ function despliegamodal2(_valor,v)
                     $sqlrRpNomina = "SELECT * FROM hum_nom_cdp_rp WHERE rp='".$rowd[consvigencia]."' AND vigencia='$vigenciaRp' ";
                     $rowRpNomina = view($sqlrRpNomina);
                     $tamaRpNomina=count($rowRpNomina);                        
-                    if($tamaRpNomina==0 && (($rowd['contrato']!='' && $rowd['contrato']!='0') || $rowd[tipo_mov]=='401' || $rowd[tipo_mov]=='402'))
+                    if((($rowd['contrato']!='' && $rowd['contrato']!='0') || $rowd[tipo_mov]=='401' || $rowd[tipo_mov]=='402'))
                     {
                         $sqlrDet = "SELECT * FROM pptorp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='".$rowd[consvigencia]."' AND tipo_mov='".$rowd[tipo_mov]."' $criterio2 ";
                         $rowDet = view($sqlrDet);
                         
-                        //var_dump($rowDet);
+                        $sqlrCdp = "SELECT  fecha FROM pptocdp WHERE vigencia='$vigenciaRp' AND consvigencia='".$rowd['idcdp']."' AND tipo_mov='".$rowd[tipo_mov]."' $criterio2 "; 
+                        $rowCdp = view($sqlrCdp);//echo $sqlrCdp."<br>";
+
                         $fuenteRp = "";
                         for($xx = 0; $xx < count($rowDet); $xx++)
                         {
@@ -283,6 +287,10 @@ function despliegamodal2(_valor,v)
                             {
                                 $rowDet[$xx]['valor'] = $rowDet[$xx]['valor'] * (-1);
                             }
+
+                            $sqlrDetCdp = "SELECT valor FROM pptocdp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='".$rowd['idcdp']."' AND cuenta='".$rowDet[$xx]['cuenta']."'"; 
+                            $rowDetCdp = view($sqlrDetCdp);
+
                             $fuenteRp = buscafuenteppto($rowDet[$xx]['cuenta'],$rowDet[$xx]['vigencia']);
                             echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                             <td style='width:6%'>".$rowd['contrato']."</td>
@@ -294,6 +302,8 @@ function despliegamodal2(_valor,v)
                             <td style='width:20%'>".$rowDet[$xx]['cuenta'] ." - ".buscacuentapres($rowDet[$xx]['cuenta'])."</td>
                             <td style='width:8%'>".$rowd['fecha']."</td>
                             <td style='width:10%'>".number_format($rowDet[$xx]['valor'],2)."</td>
+                            <td style='width:10%'>".$rowCdp[0]['fecha']."</td>
+                            <td style='width:10%'>".number_format($rowDetCdp[0]['valor'],2)."</td>
                             <td>".$rowd['estado']."</td></tr>";
                             echo "
                                 <input type='hidden' name='contrato[]' id='contrato[]' value='".$rowd['contrato']."'>
@@ -305,6 +315,8 @@ function despliegamodal2(_valor,v)
                                 <input type='hidden' name='fecha[]' id='fecha[]' value='".$rowd['fecha']."'>
                                 <input type='hidden' name='valor[]' id='valor[]' value='".$rowDet[$xx]['valor']."'>
                                 <input type='hidden' name='estado[]' id='estado[]' value='".$rowd['estado']."'>
+                                <input type='hidden' name='fecha_cdp[]' id='fecha_cdp[]' value='".$rowCdp[0]['fecha']."'>
+                                <input type='hidden' name='valor_cdp[]' id='valor_cdp[]' value='".$rowDetCdp[0]['valor']."'>
                                 <input type='hidden' name='terceroT[]' id='terceroT[]' value='".$rowd['tercero']."'>
                                 ";
                             $aux=$co;

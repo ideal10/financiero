@@ -23,7 +23,7 @@ var app = new Vue({
         nombreCuentaDebito: '',
         showModal_cuentas: false,
         showModal_cuentas_debito: false,
-        searchCuenta : {keywordCuenta: ''},
+        searchCuenta : {keywordCuenta: '',keywordCuenta2: ''},
         cuentasContables: [],
         cuentasContablesDebito: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
@@ -251,8 +251,8 @@ var app = new Vue({
                 this.detalles2.push(detallesAgr);
                 //console.log(this.cuentasCredito);
                 
-                this.nombreCuenta2 = '';
-                this.cuenta2 = '';
+                this.cuentaDebito = '';
+                this.nombreCuentaDebito = '';
                 this.searchCuenta.keywordCuenta = '';
                 this.cuentaAsociada = '';
                 //------------------
@@ -349,7 +349,7 @@ var app = new Vue({
         },
 
         guardar: function(){
-            if(this.nombre != '' && this.detalles2.length > 0){
+            if(this.nombre != '' && this.detalles.length > 0){
 
                 var formData = new FormData();
                 for(var x = 0; x < this.detalles.length; x++){

@@ -280,7 +280,7 @@
                             <td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;">
                                 <a href="cont-creaAdquisicion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                                 <a href="#"  v-on:Click="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                                <a href="cont-buscaAdquiscion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                                <a href="cont-buscaAdquisicion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
                                 <a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
                                 <a href="cont-menuFuncionamiento.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>

@@ -1,4 +1,4 @@
-Tipo Ingreso:<?php //V 1000 22/02/2021 ?>
+<?php //V 1000 22/02/2021 ?>
 <?php
 error_reporting(0);
 require "comun.inc";
@@ -69,7 +69,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		document.getElementById('elimina').value=variable;
 		despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
 	}
-	function despliegamodal2(_valor)
+	function despliegamodal2(_valor, pos)
 		{
 			document.getElementById("bgventanamodal2").style.visibility=_valor;
 			if(_valor=="hidden")
@@ -78,7 +78,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 			else 
 			{
-				document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";
+				document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1&pos="+pos;
 			}
 		}
 
@@ -120,6 +120,20 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				document.getElementById('ventana2').src="cuin-ventana.php";
 			}
 		}
+
+		function despliegamodalEditar(_valor, cuenta)
+		{
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			 
+			{
+				document.getElementById('ventana2').src="cuin-ventana.php";
+			}
+		}
+
 	function despliegamodalm(_valor,_tip,mensa,pregunta){
 		document.getElementById("bgventanamodalm").style.visibility=_valor;
 		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
@@ -207,6 +221,24 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 		</script>
 <?php titlepag();?>
+<?php
+
+	function enocontrarCuentaPresupuestal($cuenta)
+	{
+		$cuentaDevolver = 0;
+		$linkbd=conectar_v7();
+
+		if(isset($cuenta))
+		{
+			$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$cuenta."' ";
+			$res = mysqli_query($linkbd, $sqlr);
+			$row = mysqli_fetch_row($res);
+			$cuentaDevolver = $row[0];
+		}
+		return $cuentaDevolver;
+	}
+?>
+
 </head>
 <body>
 <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -382,8 +414,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								//ECHO "ENTRO AL 1";
 								$sqlr1 = "SELECT nombre, codigo_cuin FROM ccpet_cuin WHERE codigo_cuin = '".$clasificadorEncontrado."' ";
 								$res1 = mysqli_query($linkbd, $sqlr1);
-								$row1 = mysqli_fetch_row($res1);
-								
+								$row1 = mysqli_fetch_row($res1);	
 								$_POST['ncuin'] = $row1[0];
 								$_POST['cuin']= $row1[1];
 							}
@@ -841,6 +872,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 
 
           	</td>
+
           	<td style="width:10%;" class="saludo1">Tipo:</td>
 			<td>
 				<select name='tipopredio' id='tipopredio' style='width: 30%' > 
@@ -879,10 +911,10 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			  	}
 			}
 		?>
-		<div class="subpantalla" style="height:48%; width:99.6%; overflow-x:hidden;" id="divdet">
+		<div class="subpantalla" style="height:48%; width:99.5%;" id="divdet">
 			<table class="inicio" style="height:300px;">
 				<tr>
-					<td class="titulos" colspan="6">Detalle Ingreso</td>
+					<td class="titulos" colspan="7">Detalle Ingreso</td>
 				</tr>
 				<tr>
 					<td class="titulos2" style="width:8%">Tipo</td>
@@ -983,7 +1015,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 									
 								</td>
 								<td class='saludo2'>
-									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' onDblClick='despliegamodal2(\"visible\")'>
+									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' onBlur='buscacta(event)' onDblClick='despliegamodal2(\"visible\", \"$x\");'>
 								</td>
 								<td class='saludo2' style='width:10%'>
 									<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text'style='width:100%' readonly>
