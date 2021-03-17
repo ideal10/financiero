@@ -51,6 +51,7 @@
 									<tr>
 										<td>
 											<li><a href='cont-liquidarnomina-reflejarccpet.php'>Liquidaci&oacute;n de N&oacute;mina</a></li>
+											<li><a href='cont-egresosnomina-reflejarccpet.php'>Egresos de N&oacute;mina</a></li>
 										</td>
 									</tr>
 								</table>

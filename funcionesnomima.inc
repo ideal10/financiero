@@ -517,5 +517,35 @@
 			if($row2[0]!=''){return $row2[0];}
 			else {return 'Sin Cuenta';}
 		}
+		public static function cuentadebito_egreso($cuentap,$cc,$fecha,$concepto)
+		{
+			$linkbd=conectar_v7();
+			$divcuenta = explode('<_>', $cuentap);
+			$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
+			$res1= mysqli_query($linkbd,$sqlr1);
+			$row1=mysqli_fetch_row($res1);
+			if ($concepto==''){$valconc=$row1[0];}
+			else {$valconc=$concepto;}
+			$sqlr2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]' AND cc  = '$cc')";
+			$res2= mysqli_query($linkbd,$sqlr2);
+			$row2=mysqli_fetch_row($res2);
+			if($row2[0]!=''){return $row2[0];}
+			else {return 'Sin Cuenta';}
+		}
+		public static function cuentadebito_egresoparafiscal($cuentap,$cc,$fecha,$concepto)
+		{
+			$linkbd=conectar_v7();
+			$divcuenta = explode('<_>', $cuentap);
+			$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
+			$res1= mysqli_query($linkbd,$sqlr1);
+			$row1=mysqli_fetch_row($res1);
+			if ($concepto==''){$valconc=$row1[0];}
+			else {$valconc=$concepto;}
+			$sqlr2="SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]')";
+			$res2= mysqli_query($linkbd,$sqlr2);
+			$row2=mysqli_fetch_row($res2);
+			if($row2[0]!=''){return $row2[0];}
+			else {return 'Sin Cuenta';}
+		}
 	}
 ?>
