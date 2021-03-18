@@ -181,12 +181,12 @@ $vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 			
  ?>	
 <?php
-$sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='CUENTA_TRASLADO'";
-	 $res=mysql_query($sqlr,$linkbd);
-		while ($row =mysql_fetch_row($res)) 
-			{
-			 $_POST[cuentatraslado]=$row[0];
-			 }
+$sqlr = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
+$res=mysql_query($sqlr,$linkbd);
+while ($row =mysql_fetch_row($res)) 
+{
+	$_POST[cuentatraslado]=$row[0];
+}
 	  //*********** cuenta origen va al credito y la destino al debito
 if(!$_POST[oculto])
 {

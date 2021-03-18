@@ -154,12 +154,13 @@ if(!$_POST[oculto])
 $_POST[tipotras]=1;
  		 $linkbd=conectar_bd();
 		 $fec=date("d/m/Y");
-	 $sqlr="select valor_inicial,valor_final, tipo from dominios where nombre_dominio='CUENTA_TRASLADO'";
-	 $res=mysql_query($sqlr,$linkbd);
+	 
+		$sqlr = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
+		$res=mysql_query($sqlr,$linkbd);
 		while ($row =mysql_fetch_row($res)) 
-			{
-			 $_POST[cuentatraslado]=$row[0];
-			 }
+		{
+			$_POST[cuentatraslado]=$row[0];
+		}
 		 $_POST[fecha]=$fec; 		 		  			 
 		 $_POST[valor]=0;	
 		 $sqlr="select max(id_consignacion) from tesotraslados_cab ";
@@ -181,7 +182,7 @@ $_POST[tipotras]=1;
       </tr>
       <tr  >
 	        <td class="saludo1" >Numero Comp:</td>
-        <td ><input name="idcomp" type="text" size="5" value="<?php echo $_POST[idcomp]?>"><input name="cuentatraslado" type="text" size="5" value="<?php echo $_POST[cuentatraslado]?>"></td>
+        <td ><input name="idcomp" type="text" size="5" value="<?php echo $_POST[idcomp]?>"><input name="cuentatraslado" type="hidden" size="5" value="<?php echo $_POST[cuentatraslado]?>"></td>
 <td  class="saludo1">Fecha:        </td>
         <td ><input id="fc_1198971545" title="DD/MM/YYYY" name="fecha" type="text" value="<?php echo $_POST[fecha]?>" maxlength="10" size="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)">   <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>     </td>  
 </tr>
