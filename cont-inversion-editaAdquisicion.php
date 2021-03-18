@@ -300,7 +300,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Adquisici&oacute;n de bienes y servicios</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Inversi&oacute;n - Adquisici&oacute;n de bienes y servicios</h5>
 					</div>
 				</div>
                 
@@ -540,8 +540,8 @@
                                 <div class="col-md-2" style="padding: 4px">
                                     <select v-model="cuentaAsociada" class="form-control select">
                                         <option value=""></option>
-                                        <option v-for="cuentaCredito in cuentasCredito" >
-                                            {{ cuentaCredito }}
+                                        <option v-for="cuentaCredito in cuentasCredito" v-bind:value = "cuentaCredito[0]">
+                                            {{ cuentaCredito[0] }} - {{cuentaCredito[1]}}
                                         </option>
                                     </select>
                                 </div>

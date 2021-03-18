@@ -6,7 +6,7 @@ var app = new Vue({
         numero:0,
         nombre: '',
         tipo: 'Gasto',
-        tipogf: 'F5',
+        tipogf: 'I5',
         correlacion: '',
         conceptos: [],
         conceptoContableHermano: '',
@@ -83,13 +83,7 @@ var app = new Vue({
                 app.tieneHijos              = response.data.tieneHijos;
                 app.detallesFuncionamiento  = response.data.datosCredito;
                 app.detallesFuncionamiento2 = response.data.datosDebito;
-
-
-                
-                for(var i = 0; i < this.detallesFuncionamiento.length; i++)
-                {
-                    this.cuentasCredito.push(this.detallesFuncionamiento[i][1]);
-                }
+                app.cuentasCredito          = response.data.cuentaAsociada;
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
@@ -248,10 +242,11 @@ var app = new Vue({
                 detallesAgr.push(this.nombreCuenta);
                 detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
+                
                 cuentaCredito.push(this.cuenta);
-                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
+                cuentaCredito.push(this.nombreCuenta);
 
-                this.cuentasCredito.push(this.cuenta);
+                this.cuentasCredito.push(cuentaCredito);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
                 
@@ -281,25 +276,25 @@ var app = new Vue({
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
 
-                
-                if((!this.nombreCuentaCreditoDetalles2))
-                {
-                    for(var i = 0; i < this.detallesFuncionamiento.length; i++)
-                    {
-                        
-                        if(this.cuentaAsociada == this.detallesFuncionamiento[i][1])
-                        {
-                            this.nombreCuentaCreditoDetalles2 = this.detallesFuncionamiento[i][2];
-                        }
-                    }
-                }
+                var i = 0;
+                var nombre = '';
 
-                detallesAgr.push(this.nombreCuentaCreditoDetalles2);
-               
+                while(i < this.detallesFuncionamiento.length)
+                {
+                    console.log(this.detallesFuncionamiento);
+                    if(this.cuentaAsociada == this.detallesFuncionamiento[i][1])
+                    {
+                        nombre = this.detallesFuncionamiento[i][2];
+                    }
+                    i++;
+                }
+                detallesAgr.push(nombre);
+
                 this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);
                 
-                this.nombreCuentaCreditoDetalles2 = '';
+                
+                
                 this.nombreCuentaDebito = '';
                 this.cuentaDebito = '';
                 this.debcred2 = '';

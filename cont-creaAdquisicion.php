@@ -291,7 +291,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Adquisici&oacute;n de bienes y servicios</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Funcionamiento - Adquisici&oacute;n de bienes y servicios</h5>
 					</div>
 				</div>
 
@@ -352,10 +352,10 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Credito:</label>
                                 </div>
-                                <div class="col-md-1" style="padding: 4px">
+                                <div class="col-md-1" style="padding: 6px">
                                     <input type="text" id="cuenta" name="cuenta" class="form-control colordobleclik" v-on:dblclick="despliegamodal2" v-on:blur = "buscarCta" v-model="cuenta" autocomplete="off">
                                 </div>
-                                <div class="col-md-7" style="padding: 4px">
+                                <div class="col-md-7" style="padding: 6px">
                                     <input type="text" id="nombreCuenta" name="nombreCuenta" class="form-control" v-model='nombreCuenta' readonly>
                                 </div>
                             </div>
@@ -521,11 +521,11 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Credito:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 14px">
+                                <div class="col-md-2" style="padding: 8px">
                                     <select v-model="cuentaAsociada" class="form-control select">
                                         <option value=""></option>
-                                        <option v-for="cuentaCredito in cuentasCredito" >
-                                            {{ cuentaCredito[0] }}
+                                        <option v-for="cuentaCredito in cuentasCredito" v-bind:value = "cuentaCredito[0]">
+                                            {{ cuentaCredito[0] }} - {{cuentaCredito[1]}}
                                         </option>
                                     </select>
                                 </div>
@@ -533,10 +533,10 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Debito:</label>
                                 </div>
-                                <div class="col-md-1" style="padding: 4px">
+                                <div class="col-md-1" style="padding: 8px">
                                     <input type="text" id="cuenta2" name="cuenta2" class="form-control colordobleclik" v-on:dblclick="despliegamodalDebito" v-on:blur = "buscarCta2" v-model="cuentaDebito" autocomplete="off">
                                 </div>
-                                <div class="col-md-4" style="padding: 4px">
+                                <div class="col-md-4" style="padding: 8px">
                                     <input type="text" id="nombreCuenta2" name="nombreCuenta2" class="form-control" v-model='nombreCuentaDebito' readonly>
                                 </div>
 

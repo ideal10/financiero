@@ -95,6 +95,7 @@
         $res = mysqli_query($linkbd, $sqlr);
 
 		$datosFuncionamiento = array();
+        $datosCredito = array();
         $cont = 0;
         
 		while($row = mysqli_fetch_assoc($res))
@@ -119,6 +120,9 @@
             $datosFuncionamiento[$cont][] = $nataruleza;
             
             $datosFuncionamiento[$cont][] = $row['id_det'];
+
+            $cuentaAsociada[$cont][] = $row['cuenta'];
+            $cuentaAsociada[$cont][] = $row2['nombre'];
 			
 			$cont += 1;
 		}
@@ -126,6 +130,7 @@
 		
         //var_dump($cuentas);
         $out['datosCredito'] = $datosFuncionamiento;
+        $out['cuentaAsociada'] = $cuentaAsociada;
 		
 
         $sqlr = 'SELECT fechainicial, cuenta, cc, debito, asociado_a, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'I8\' AND debito=\'S\' ';

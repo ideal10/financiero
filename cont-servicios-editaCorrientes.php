@@ -292,7 +292,7 @@
                                 <a href="cont-servicios-buscaCorrientes.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
                                 <a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-                                <a href="cont-servicios-buscaServicios.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                                <a href="cont-servicios-buscaCorrientes.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                             </td>
                         </tr>
                     </table>
@@ -300,7 +300,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Transferencias corrientes</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Servicio - Servicio de la Deuda P&uacute;blica Externa</h5>
 					</div>
 				</div>
                 
@@ -540,8 +540,8 @@
                                 <div class="col-md-2" style="padding: 4px">
                                     <select v-model="cuentaAsociada" class="form-control select">
                                         <option value=""></option>
-                                        <option v-for="cuentaCredito in cuentasCredito" >
-                                            {{ cuentaCredito }}
+                                        <option v-for="cuentaCredito in cuentasCredito" v-bind:value = "cuentaCredito[0]">
+                                            {{ cuentaCredito[0] }} - {{cuentaCredito[1]}}
                                         </option>
                                     </select>
                                 </div>

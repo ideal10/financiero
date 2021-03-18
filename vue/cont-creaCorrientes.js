@@ -51,13 +51,10 @@ var app = new Vue({
         inicializaCodigo: async function(){
             await axios.post('vue/cont-creaCorrientes.php?tipogf=' + this.tipogf)
             .then((response) => {
-                //console.log(response.data.codigo);
+                
                 app.numero = response.data.codigo;
-                //console.log(response.data.conceptos);
                 app.conceptos = response.data.conceptos;
                 app.centroCostos = response.data.centroCostos;
-                // app.show_table_search = true
-
                 this.numeroRecarga = this.numero;
             });
         },
@@ -117,9 +114,7 @@ var app = new Vue({
                     .then((response) => {
 
                         this.nombreCuenta = response.data.nombreCuenta;
-                        //console.log(this.nombreCuenta);
                         this.debcred = response.data.naturalezaCuenta;
-                        //console.log(this.debcred);
 
                         if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
                             alert('Esta cuenta no esta creada en el catalogo.');
@@ -149,9 +144,7 @@ var app = new Vue({
                     .then((response) => {
 
                         this.nombreCuentaDebito = response.data.nombreCuenta;
-                        //console.log(this.nombreCuenta);
                         this.debcred2 = response.data.naturalezaCuenta;
-                        //console.log(this.debcred);
 
                         if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
                             alert('Esta cuenta no esta creada en el catalogo.');
@@ -209,21 +202,17 @@ var app = new Vue({
                 detallesAgr.push(this.nombreCuenta);
                 detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
-                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
                 cuentaCredito.push(this.cuenta);
+                cuentaCredito.push(this.nombreCuenta);
                 
                 
-                //console.log(this.cuenta);
-                //console.log(cuentaCredito);
                 this.cuentasCredito.push(cuentaCredito);
                 this.detalles.push(detallesAgr);
-                //console.log(this.cuentasCredito);
                 
                 this.nombreCuenta = '';
                 this.cuenta = '';
                 this.searchCuenta.keywordCuenta = '';
-                //------------------
-                //console.log(this.detalles);
+
             }else{
                 alert('Falta informacion para agregar');
             }
@@ -242,21 +231,30 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
+
+                var i = 0;
+                var nombre = '';
+
+                while(i < this.detalles.length)
+                {
+                    if(this.cuentaAsociada == this.detalles[i][1])
+                    {
+                        nombre = this.detalles[i][2];
+                    }
+                    i++;
+                }
+
+                this.nombreCuentaCreditoDetalles2 = nombre;
                 detallesAgr.push(this.nombreCuentaCreditoDetalles2);
                 
                 
-                //console.log(this.cuenta);
-                //console.log(cuentaCredito);
-                
                 this.detalles2.push(detallesAgr);
-                //console.log(this.cuentasCredito);
                 
                 this.cuentaDebito = '';
                 this.nombreCuentaDebito = '';
                 this.searchCuenta.keywordCuenta = '';
                 this.cuentaAsociada = '';
-                //------------------
-                //console.log(this.detalles);
+ 
             }else{
                 alert('Falta informacion para agregar');
             }
@@ -288,23 +286,19 @@ var app = new Vue({
             
         },
 
-        eliminarCuentaCredito: function (item ) {
-            console.log(this.cuentasCredito);
+        eliminarCuentaCredito: function (item ) 
+        {
             for(var j = 0; j < this.cuentasCredito.length; j++)
             {
                 var i = this.cuentasCredito[j][j].indexOf( item );
-                console.log(i);
                 if ( i !== -1 ) {
                     this.cuentasCredito.splice( i, 1 );
                 }
             }
         },
 
-        eliminarDetalle: function(detalleEliminar){
-            
-            //console.log(detalleEliminar);
-            
-            
+        eliminarDetalle: function(detalleEliminar)
+        {
             
             for(var i = 0; i < this.detalles2.length; i++)
             {
@@ -320,7 +314,6 @@ var app = new Vue({
             if(valorEncontradoIgual != 'S')
             {
                 this.removeItemFromArr(detalleEliminar);
-                console.log(detalleEliminar[1]);
                 this.eliminarCuentaCredito(detalleEliminar[1])
             }
             else
@@ -370,7 +363,6 @@ var app = new Vue({
                     formData
                     )
                     .then(function(response){
-                        //console.log(response.data);
                         if(response.data.insertaBien){
                             location.href="cont-editaCorrientes.php?is="+app.numeroRecarga;
                         }

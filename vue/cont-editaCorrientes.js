@@ -67,7 +67,7 @@ var app = new Vue({
         inicializaCodigo: async function(){
             
             this.idcodigo = this.zfill(this.idcodigo, 2);
-            await axios.post('vue/cont-editaCorrientes.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
+            await axios.post('vue/cont-editacorrientes.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
 
 
@@ -83,13 +83,7 @@ var app = new Vue({
                 app.tieneHijos              = response.data.tieneHijos;
                 app.detallesFuncionamiento  = response.data.datosCredito;
                 app.detallesFuncionamiento2 = response.data.datosDebito;
-
-
-                
-                for(var i = 0; i < this.detallesFuncionamiento.length; i++)
-                {
-                    this.cuentasCredito.push(this.detallesFuncionamiento[i][1]);
-                }
+                app.cuentasCredito          = response.data.cuentaAsociada;
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
@@ -113,7 +107,7 @@ var app = new Vue({
         precargacuentas: function(){
             
             
-            axios.post('vue/cont-editaCorrientes.php?action=buscarCuentas')
+            axios.post('vue/cont-editacorrientes.php?action=buscarCuentas')
             .then((response) => {
                 
                 app.cuentasContables = response.data.cuentas;
@@ -123,7 +117,7 @@ var app = new Vue({
 
         precargacuentasdebito: function(){
 
-            axios.post('vue/cont-editaCorrientes.php?action=buscarCuentasDebito')
+            axios.post('vue/cont-editacorrientes.php?action=buscarCuentasDebito')
             .then((response) => {
 
              
@@ -158,7 +152,7 @@ var app = new Vue({
         {
             app.showModal_cuentas = true
 
-            axios.post('vue/cont-editaCorrientes.php?action=buscarCuentas')
+            axios.post('vue/cont-editacorrientes.php?action=buscarCuentas')
             .then((response) => {
                 
                 
@@ -169,7 +163,7 @@ var app = new Vue({
         {
             app.showModal_cuentas_debito = true;
 
-            axios.post('vue/cont-editaCorrientes.php?action=buscarCuentasDebito')
+            axios.post('vue/cont-editacorrientes.php?action=buscarCuentasDebito')
             .then((response) => {
 
 
@@ -182,7 +176,7 @@ var app = new Vue({
 
                 if(this.cuenta.length == 9){
 
-                    axios.post('vue/cont-editaCorrientes.php?action=buscaCta&cuenta=' + this.cuenta)
+                    axios.post('vue/cont-editacorrientes.php?action=buscaCta&cuenta=' + this.cuenta)
                     .then((response) => {
 
                         this.nombreCuenta = response.data.nombreCuenta;
@@ -212,7 +206,7 @@ var app = new Vue({
 
                 if(this.cuentaDebito.length == 9){
 
-                    axios.post('vue/cont-editaCorrientes.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
+                    axios.post('vue/cont-editacorrientes.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
                     .then((response) => {
 
                         this.nombreCuentaDebito = response.data.nombreCuenta;
@@ -248,10 +242,11 @@ var app = new Vue({
                 detallesAgr.push(this.nombreCuenta);
                 detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
+                
                 cuentaCredito.push(this.cuenta);
-                this.nombreCuentaCreditoDetalles2 = this.nombreCuenta;
+                cuentaCredito.push(this.nombreCuenta);
 
-                this.cuentasCredito.push(this.cuenta);
+                this.cuentasCredito.push(cuentaCredito);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
                 
@@ -281,25 +276,25 @@ var app = new Vue({
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
 
-                
-                if((!this.nombreCuentaCreditoDetalles2))
-                {
-                    for(var i = 0; i < this.detallesFuncionamiento.length; i++)
-                    {
-                        
-                        if(this.cuentaAsociada == this.detallesFuncionamiento[i][1])
-                        {
-                            this.nombreCuentaCreditoDetalles2 = this.detallesFuncionamiento[i][2];
-                        }
-                    }
-                }
+                var i = 0;
+                var nombre = '';
 
-                detallesAgr.push(this.nombreCuentaCreditoDetalles2);
-               
+                while(i < this.detallesFuncionamiento.length)
+                {
+                    console.log(this.detallesFuncionamiento);
+                    if(this.cuentaAsociada == this.detallesFuncionamiento[i][1])
+                    {
+                        nombre = this.detallesFuncionamiento[i][2];
+                    }
+                    i++;
+                }
+                detallesAgr.push(nombre);
+
                 this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);
                 
-                this.nombreCuentaCreditoDetalles2 = '';
+                
+                
                 this.nombreCuentaDebito = '';
                 this.cuentaDebito = '';
                 this.debcred2 = '';
@@ -313,7 +308,7 @@ var app = new Vue({
 
         searchMonitorCuenta: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/cont-editaCorrientes.php?action=filtrarCuentas', keywordCuenta)
+            axios.post('vue/cont-editacorrientes.php?action=filtrarCuentas', keywordCuenta)
             .then((response) => {
                 app.cuentasContables = response.data.cuentas;
                 
@@ -323,7 +318,7 @@ var app = new Vue({
 
         searchMonitorCuentaDebito: function(){
             var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/cont-editaCorrientes.php?action=filtrarCuentasDebito', keywordCuenta)
+            axios.post('vue/cont-editacorrientes.php?action=filtrarCuentasDebito', keywordCuenta)
             .then((response) => {
                 app.cuentasContablesDebito = response.data.cuentas;
                 
@@ -457,12 +452,12 @@ var app = new Vue({
                 formData.append("tipo", this.tipogf);
                 formData.append("codigo", this.codigoMostrar);
 
-                axios.post('vue/cont-editaCorrientes.php?action=guardar',
+                axios.post('vue/cont-editacorrientes.php?action=guardar',
                     formData)
                     .then(function(response){
                         
                         if(response.data.insertaBien){
-                            location.href = "cont-editaCorrientes.php?is=" + app.codigoMostrar;
+                            location.href = "cont-editacorrientes.php?is=" + app.codigoMostrar;
                         }
                 });
     
@@ -478,11 +473,11 @@ var app = new Vue({
                 formData.append("conceptoContableHermano", this.conceptoContableHermano);
 
 
-                axios.post('vue/cont-editaCorrientes.php?action=guardar', formData)
+                axios.post('vue/cont-editacorrientes.php?action=guardar', formData)
                     .then(function(response){
                         
                         if(response.data.insertaBien){
-                            location.href = "cont-editaCorrientes.php?is=" + app.codigoMostrar;
+                            location.href = "cont-editacorrientes.php?is=" + app.codigoMostrar;
                         }
                     });
             }
@@ -496,7 +491,7 @@ var app = new Vue({
             this.page = page;
             if(this.page > 0 && this.page <= this.numeroMax){
                 this.page = this.zfill(this.page, 2);
-                location.href = "cont-editaCorrientes.php?is=" + this.page;
+                location.href = "cont-editacorrientes.php?is=" + this.page;
             }
         },
 
