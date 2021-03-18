@@ -357,16 +357,16 @@
 				if($_GET['idegre']!=""){echo "<script>document.getElementById('codrec').value=".$_GET['idegre'].";</script>";}
 				if(!$_POST['oculto'])
 				{
-					$sqlr="SELECT * FROM tesoegresosnomina WHERE vigencia = '2021' ORDER BY id_EGRESO DESC";
+					$sqlr="SELECT * FROM tesoegresosnomina WHERE fecha >= '2021-01-01' ORDER BY id_EGRESO DESC";
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);
 					$_POST['maximo']=$r[0];
 					if ($_POST['codrec']!="" || $_GET['idegre']!="")
 					{
-						if($_POST['codrec']!=""){$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_POST['codrec']."' AND vigencia >= '2021'";}
-						else {$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_GET['idegre']."' AND vigencia >= '2021'";}
+						if($_POST['codrec']!=""){$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_POST['codrec']."' AND fecha >= '2021-01-01'";}
+						else {$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_GET['idegre']."' AND fecha >= '2021-01-01'";}
 					}
-					else {$sqlr="SELECT * FROM tesoegresosnomina WHERE vigencia = '2021' ORDER BY id_EGRESO DESC";}
+					else {$sqlr="SELECT * FROM tesoegresosnomina WHERE fecha >= '2021-01-01' ORDER BY id_EGRESO DESC";}
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);
 					$_POST['ncomp']=$r[0];
@@ -375,7 +375,7 @@
 				}
 				if($_POST['oculto']=='1' || !$_POST['oculto'])
 				{
-					$sqlr="SELECT * FROM tesoegresosnomina WHERE id_egreso='".$_POST['egreso']."' AND vigencia = '2021'";
+					$sqlr="SELECT * FROM tesoegresosnomina WHERE id_egreso='".$_POST['egreso']."' AND fecha >= '2021-01-01'";
 					$res=mysqli_query($linkbd,$sqlr);
 					$consec=0;
 					while($r=mysqli_fetch_row($res))
@@ -432,7 +432,7 @@
 					if($_POST['orden']!='' )
 					{
 						//*** busca detalle cdp
-						$sqlr="SELECT * FROM tesoegresosnomina WHERE id_egreso='".$_POST['ncomp']."' AND vigencia = '2021'";
+						$sqlr="SELECT * FROM tesoegresosnomina WHERE id_egreso='".$_POST['ncomp']."' AND fecha >= '2021-01-01'";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$row =mysqli_fetch_row($resp);
 						$_POST['concepto']=$row[8];
