@@ -672,9 +672,9 @@
 										case 'SE':	$nomdetalle='Pago Salud Empleado';break;
 										case 'PR':	$nomdetalle='Pago Pension Empresa';break;
 										case 'PE':	$nomdetalle='Pago Pension Empleado';break;
-										default:	$sqlrdes="SELECT nombre FROM ccepthumvariables WHERE estado='S' AND codigo='$row2[3]'";
+										default:	$sqlrdes="SELECT nombre FROM ccpethumvariables WHERE estado='S' AND codigo='$row2[3]'";
 													$resdes = mysqli_query($linkbd,$sqlrdes);
-													$rowdes =mysqli_fetch_row($resdes);
+													$rowdes = mysqli_fetch_row($resdes);
 													$nomdetalle=$rowdes[0];
 									}
 								}
