@@ -672,6 +672,7 @@
 										case 'SE':	$nomdetalle='Pago Salud Empleado';break;
 										case 'PR':	$nomdetalle='Pago Pension Empresa';break;
 										case 'PE':	$nomdetalle='Pago Pension Empleado';break;
+										case 'FS':	$nomdetalle='Pago Fondo Solidaridad';break;
 										default:	$sqlrdes="SELECT nombre FROM ccpethumvariables WHERE estado='S' AND codigo='$row2[3]'";
 													$resdes = mysqli_query($linkbd,$sqlrdes);
 													$rowdes = mysqli_fetch_row($resdes);
@@ -680,7 +681,7 @@
 								}
 								else
 								{
-									$sqlrdes="SELECT nombre FROM humparafiscales WHERE estado='S' AND codigo='$row2[10]'";
+									$sqlrdes="SELECT nombre FROM humparafiscalesccpet WHERE estado='S' AND codigo='$row2[10]'";
 									$resdes = mysqli_query($linkbd,$sqlrdes);
 									$rowdes =mysqli_fetch_row($resdes);
 									$nomdetalle=$rowdes[0];
