@@ -290,7 +290,7 @@
 									$vnom=$_POST['devalores'][$y];
 									if($vnom>0)
 									{
-										$ctacont1 = cuentascontablesccpet::cuentadebito_egresoparafiscal($_POST['derecursos'][$y],$_POST['deccs'][$y], $_POST['fechafi'],'');
+										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y], $_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago parafiscales $ncppto','','$vnom','0','1','$vigusu','0','0')";
