@@ -208,6 +208,23 @@
 										}
 									}
 								}
+							}break;
+							case "5": //******guardar en informacion en una tabla si no existe
+							{
+								if($nomtabla != '' && $nomcampo != '')
+								{
+									$sqlrcb="SELECT 1 FROM $nomtabla where $nomcampo";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) >= 1 ){}
+									else
+									{
+										if($instruccion != '')
+										{
+											$sqlrat=$instruccion;
+											mysqli_query($linkbd,$sqlrat);
+										}
+									}
+								}
 							}
 						}
 					}

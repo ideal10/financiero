@@ -142,9 +142,6 @@
 				$_POST['anio'][]=$row[0];
 				$_POST['bloqueo'][]=$row[1];
 			}
-			$vigencia=date(Y);
-			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-			$vigencia=$vigusu;
 			$sqlr="SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado,sub_alimentacion, aux_transporte FROM humparametrosliquida";
 			$resp = mysqli_query($linkbd,$sqlr);
 			while ($row =mysqli_fetch_row($resp))
@@ -211,11 +208,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Empleador','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Salud Empleador', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Salud Empleador', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}break;
@@ -227,11 +224,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'], $_POST['salud_empleado']);
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Funcionario','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Salud Funcionario','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Salud Funcionario', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Salud Funcionario', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}break;
@@ -243,11 +240,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'], $_POST['pension_empleado']);
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Fondo Solidaridad','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Fondo Solidaridad','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Fondo Solidaridad', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Fondo Solidaridad', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}break;
@@ -259,11 +256,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'], $_POST['pension_empleado']);
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Pension Funcionario','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Pension Funcionario','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Pension Funcionario', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Pension Funcionario', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}break;
@@ -276,11 +273,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Pension Empleador','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Pension Empleador','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Pension Empleador', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Pension Empleador', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}break;
@@ -293,11 +290,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y], $_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago parafiscales $ncppto','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago parafiscales $ncppto','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Parafiscales $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco Parafiscales $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 									
@@ -320,11 +317,11 @@
 										}
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=$rret[0];
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $nomdescu','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $nomdescu','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco $rowdes[0] $nomdescu', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco $rowdes[0] $nomdescu', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}break;
@@ -337,11 +334,11 @@
 										$ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y],$_POST['deccs'][$y],$_POST['fechafi'],'');
 										$ccosto = $_POST['deccs'][$y];
 										$ncppto=nombrevariblespagonomina($_POST['tedet'][$y]);
-										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $ncppto','','$vnom','0','1','$vigusu','0','0')";
+										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago $rowdes[0] $ncppto','','$vnom','0','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 										//***************************
 										$valorp=$_POST['devalores'][$y];
-										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco $rowdes[0] $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','$vigusu','0','0')";
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['deccs'][$y]."','Pago Banco $rowdes[0] $ncppto', '".$_POST['cheque']." ".$_POST['ntransfe']."','0','$vnom','1','".$_POST['vigencia']."','0','0')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}
@@ -376,7 +373,6 @@
 					$_POST['egreso']=$r[0];
 					$check1="checked";
 				}
-				$_POST['vigencia']=$vigusu;
 				if($_POST['oculto']=='1' || !$_POST['oculto'])
 				{
 					$sqlr="SELECT * FROM tesoegresosnomina WHERE id_egreso='".$_POST['egreso']."' AND vigencia = '2021'";
@@ -398,11 +394,12 @@
 						$_POST['fecha']=$r[3];
 						$_POST['fechafi']=$r[3];
 						$_POST['fechafl']=$r[3];
-						$_POST['vigencia']=$r[4];
+						//$_POST['vigencia']=$r[4];
 					}
 					ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 					$_POST['fecha']=$fechaf;
+					$_POST['vigencia']=$fecha[1];
 					$_POST['egreso']=$consec;
 				}
 				switch($_POST['tabgroup1'])
