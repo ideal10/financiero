@@ -366,8 +366,8 @@
 					$_POST['maximo']=$r[0];
 					if ($_POST['codrec']!="" || $_GET['idegre']!="")
 					{
-						if($_POST['codrec']!=""){$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_POST['codrec']."' AND vigencia = '2021'";}
-						else {$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_GET['idegre']."' AND vigencia = '2021'";}
+						if($_POST['codrec']!=""){$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_POST['codrec']."' AND vigencia >= '2021'";}
+						else {$sqlr="SELECT * FROM tesoegresosnomina WHERE id_EGRESO='".$_GET['idegre']."' AND vigencia >= '2021'";}
 					}
 					else {$sqlr="SELECT * FROM tesoegresosnomina WHERE vigencia = '2021' ORDER BY id_EGRESO DESC";}
 					$res=mysqli_query($linkbd,$sqlr);
@@ -672,7 +672,7 @@
 										case 'SE':	$nomdetalle='Pago Salud Empleado';break;
 										case 'PR':	$nomdetalle='Pago Pension Empresa';break;
 										case 'PE':	$nomdetalle='Pago Pension Empleado';break;
-										default:	$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row2[3]'";
+										default:	$sqlrdes="SELECT nombre FROM ccepthumvariables WHERE estado='S' AND codigo='$row2[3]'";
 													$resdes = mysqli_query($linkbd,$sqlrdes);
 													$rowdes =mysqli_fetch_row($resdes);
 													$nomdetalle=$rowdes[0];
@@ -708,11 +708,11 @@
 								$_POST['totalc']=$_POST['totalc']+$valorneto;
 								if($vauxali!=0)
 								{
-									$sqlrdes="SELECT nombre FROM humvariables WHERE estado='S' AND codigo='07'";
+									$sqlrdes="SELECT nombre FROM ccpethumvariables WHERE estado='S' AND codigo='07'";
 									$resdes = mysqli_query($linkbd,$sqlrdes);
 									$rowdes =mysqli_fetch_row($resdes);
 									$nomdetalle=$rowdes[0];
-									$sqlrcp="SELECT cuentapres FROM humvariables_det WHERE codigo='07' AND cc='$row2[7]' AND estado='S' AND vigencia='".$_POST['vigencia']."'";
+									$sqlrcp="SELECT cuentapres FROM ccpethumvariables_det WHERE codigo='07' AND cc='$row2[7]' AND estado='S' AND vigencia='".$_POST['vigencia']."'";
 									$rescp= mysqli_query($linkbd,$sqlrcp);
 									$rcp=mysqli_fetch_row($rescp);
 									echo "
