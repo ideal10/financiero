@@ -616,7 +616,7 @@
 	 					$_POST[dvalores][]=$r[4];
 	   					$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
 
-						$_POST[drecursos][]=buscafuenteccpet($r[2]);
+						$_POST[drecursos][]=buscafuenteccpet($r[8]);
 						// echo count($_POST[drecursos]);
 	 				}
 					
