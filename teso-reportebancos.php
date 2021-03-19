@@ -155,7 +155,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
                         $crit2=" ";
                         $crit3=" ";
                         
-                        $sqlr = "SELECT T.id_recibos, T.fecha, T.estado, sum(TD.valor) FROM tesoreciboscaja T, tesoreciboscaja_det TD WHERE T.fecha BETWEEN '$fechaf' AND '$fechaf2' AND T.cuentabanco = '$_POST[ccuenta_banca]' AND T.estado='S' AND T.id_recibos=TD.id_recibos GROUP BY T.id_recibos";
+                        $sqlr = "SELECT T.id_recibos, T.fecha, T.estado, T.valor FROM tesoreciboscaja T, tesoreciboscaja_det TD WHERE T.fecha BETWEEN '$fechaf' AND '$fechaf2' AND T.cuentabanco = '$_POST[ccuenta_banca]' AND T.estado='S' AND T.id_recibos=TD.id_recibos GROUP BY T.id_recibos";
                         $resp = mysql_query($sqlr,$linkbd);
                         $ntr = mysql_num_rows($resp);
 
