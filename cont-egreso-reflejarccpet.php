@@ -989,13 +989,13 @@
                         $cuentaResta=0;
 						$vigusu=$_POST[vigencia];
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-						for ($y=0;$y<count($_POST[inicios]);$y++)
-						{
+						//for ($y=0;$y<count($_POST[inicios]);$y++)
+						//{
                             $cantCuentas = count($_POST['dcuentas']);
                             for($x = 0; $x<$cantCuentas; $x++)
                             {
-                                if(0==strcmp($_POST[dcuentas][$x],$_POST[inicios][$y]))  
-                                {
+                                //if(0==strcmp($_POST[dcuentas][$x],$_POST[inicios][$y]))  
+                                //{
                                     /*if($valorDescuentosDebito > 0)
                                     {
                                         $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','$_POST[tercero]','$_POST[cc]','Causacion ".$_POST['dncuentas'][$x]."','','".$valorDescuentosDebito."','0','1', '$_POST[vigencia]')";
@@ -1028,7 +1028,7 @@
                                         }
                                     }
                                     
-                                }
+                                //}
                             }
 							/*for($x=0;$x<count($_POST[dcuentas]);$x++)
 							{
@@ -1246,7 +1246,7 @@
 									}
 								}
 							}*/
-						}//**************FIN DE CONTABILIDAD
+						//}//**************FIN DE CONTABILIDAD
 					}
   				}
 					//**************FIN DE CONTABILIDAD	
