@@ -610,8 +610,8 @@
 										 $_POST[dcuentas][]=$row[3];
 										$nresul=buscacuentaccpetgastos($row[3]);
 										$_POST[dncuentas][]=$nresul;
-										$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
-										$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4]),2);
+										$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4], $row[11]),2);
+										$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4], $row[11]),2);
 										//$_POST[dgastos][] = $row[6];
 										//$_POST[dcdpgastos][] = $row[6];
 										$nfuente=buscafuenteccpet($row[5]);
