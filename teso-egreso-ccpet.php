@@ -1914,7 +1914,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											$val2 = 0;
 											$val2 = $rowdes['porcentaje'];
 
-											if($_POST['iva']>0 && $rowdes['terceros']==1)
+											if($rowdes['iva']>0 && $rowdes['terceros']==1)
 											{
 												$val1 = $_POST['dvalores'][$j];
 												$val3 = $_POST['ddesvalores'][$x];
@@ -1929,7 +1929,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 												//$valordes = round(($val2/100)*$val3,0);
 											}
 
-											$arreglocuenta[$_POST['dcuentas'][$j]."".$_POST['drecursos'][$j]."".$_POST['productoservicio'][$j]."".$_POST['indicador_producto'][$j]] += $valordes;
+											//$arreglocuenta[$_POST['dcuentas'][$j]."".$_POST['drecursos'][$j]."".$_POST['productoservicio'][$j]."".$_POST['indicador_producto'][$j]] += $valordes;
 
 											//$valorDescuentosDebito += $valordes;
 											$nomDescuento = $_POST['dndescuentos'][$x];
