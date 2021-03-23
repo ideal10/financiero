@@ -45,6 +45,7 @@
 				{
 					$_POST['cuenta']=$_GET['cuenta'];
 					$_POST['posicion']=$_GET['posicion'];
+					$_POST['sector']=$_GET['sector'];
 					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
 				}
 			?>
@@ -57,6 +58,7 @@
     		</table> 
      		<input type="hidden" name="cuenta" value="<?php echo $_POST['cuenta']?>"/>
      		<input type="hidden" name="posicion" value="<?php echo $_POST['posicion']?>"/>
+     		<input type="hidden" name="sector" value="<?php echo $_POST['sector']?>"/>
           	<input type="hidden" name="oculto" id="oculto"  value="1">
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
     		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
@@ -65,6 +67,10 @@
 				<?php
                     $crit1="";
                     $crit2="";
+					$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='".$_POST['sector']."'";
+					$resCuentaSector = mysqli_query($linkbd_V7, $sqrlCuentaSector);
+					$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+
                     $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['cuenta']."'";
 					$resconceptoContable = mysqli_query($linkbd_V7, $sqrlconceptoContable);
 					$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
@@ -85,19 +91,22 @@
                     $iter2='saludo2'; 
                     while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
                     {
-                    	$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
-                    	
-						$con2=$con+ $_POST['numpos'];
-                        echo"
-                        <tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
-                            <td>$con2</td>
-                            <td>$rowCuentaContable[0]</td>
-                            <td>$nombreCuentaContable</td>
-                        </tr>";
-                        $con+=1;
-                        $aux=$iter;
-                        $iter=$iter2;
-                        $iter2=$aux;
+						if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0])
+						{
+							$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
+							
+							$con2=$con+ $_POST['numpos'];
+							echo"
+							<tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '".$_POST['posicion']."')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+								<td>$con2</td>
+								<td>$rowCuentaContable[0]</td>
+								<td>$nombreCuentaContable</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+						}
                     } 
                     echo"</table>";
                 ?>
