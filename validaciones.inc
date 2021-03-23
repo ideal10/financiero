@@ -111,10 +111,10 @@ function generaSaldoCDP1($id_compro,$vigencia,$fecha,$cuenta='%')
 	$row=mysql_fetch_array($result);
 	return $row[0];
 }
-function generaSaldoCDPccpet($id_compro,$vigencia,$fecha,$cuenta='%', $fuente='%', $productoservicio='%')
+function generaSaldoCDPccpet($id_compro,$vigencia,$fecha,$cuenta='%', $fuente='%', $productoservicio='%', $indicador_producto='%')
 {
 	global $linkbd;
-	$sqlr = "select fx_ccpet_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha','$fuente', '$productoservicio')";
+	$sqlr = "select fx_ccpet_saldodisponibilidad('$id_compro','$vigencia','$cuenta','$fecha','$fuente', '$productoservicio', $indicador_producto)";
 	$result=mysql_query($sqlr, $linkbd);			
 	$row=mysql_fetch_array($result);
 	return $row[0];
@@ -384,7 +384,7 @@ function generaSaldo($numCuenta,$vigenciai,$vigenciaf)
 	return ($presuDefinitivo-$valCDP+$valCDPRevers);
 }
 
-function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '', $producto = '')
+function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '', $producto = '', $codigoProgramatico = '')
 {
 	$linkbd=conectar_v7();
 
