@@ -180,7 +180,7 @@
 			}
 
 
-            function despliegamodal2(_valor,_nomve,_vaux, pos = '')
+            function despliegamodal2(_valor,_nomve,_vaux, pos = '', sector = '')
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden")
@@ -195,7 +195,7 @@
 						case "2":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso";break;
 						case "3":	document.getElementById('ventana2').src="reversar-cxp.php?vigencia="+_vaux;break;
 						case "4":	document.getElementById('ventana2').src="ventana-servicio.php?vigencia="+_vaux;break;
-						case "5":	document.getElementById('ventana2').src="parametrizarCuentaccpet-ventana01.php?cuenta="+_vaux+"&posicion="+pos;break;
+						case "5":	document.getElementById('ventana2').src="parametrizarCuentaccpet-ventana01.php?cuenta="+_vaux+"&posicion="+pos+"&sector="+sector;break;
 					}
 				}
 			}
@@ -286,12 +286,30 @@
 					$_POST[idcomp]=$consec;
 					$_POST['dcuentas'] = array();
 					$_POST['dncuentas'] = array();
+					$_POST['sector'] = array();
+					$_POST['nombreSector'] = array();
+					$_POST['productoServicio'] = array();
+					$_POST['nombreProductoServicio'] = array();
+					$indicadorProducto = '';
+
 					$sqlr="select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
 					{
 						$_POST[dcuentas][]=$r[2];
 						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+						$_POST[sector][]=$indicadorProducto;
+						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
+						$_POST[productoServicio][]=$r[9];
+						$tamProductoServicio = strlen($r[9]);
+						if($tamProductoServicio == 5)
+						{
+							$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
+						}
+						else
+						{
+							$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+						}
 					}
                     $sqlr= " select cuenta_deb, cuenta_cred from tesoordenpago_cuenta where id_orden=$_POST[idcomp] and tipo_mov='201' and estado='S'";
 					$res = mysql_query($sqlr,$linkbd);
@@ -327,12 +345,30 @@
 
 					$_POST['dcuentas'] = array();
 					$_POST['dncuentas'] = array();
+					$_POST['sector'] = array();
+					$_POST['nombreSector'] = array();
+					$_POST['productoServicio'] = array();
+					$_POST['nombreProductoServicio'] = array();
+					$indicadorProducto = '';
 					$sqlr="select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
 					{
+						$indicadorProducto = substr($r[10], 0, 2);
 						$_POST[dcuentas][]=$r[2];
 						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+						$_POST[sector][]=$indicadorProducto;
+						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
+						$_POST[productoServicio][]=$r[9];
+						$tamProductoServicio = strlen($r[9]);
+						if($tamProductoServicio == 5)
+						{
+							$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
+						}
+						else
+						{
+							$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+						}
 					}
 					
                     $_POST[causacion]=1;
@@ -641,6 +677,8 @@
 							<tr>
 								<td class="titulos2">Cuenta</td>
 								<td class="titulos2">Nombre Cuenta</td>
+								<td class="titulos2">Sector</td>
+								<td class="titulos2">Producto / Servicio</td>
 								<td class="titulos2">Cuenta debito</td>
 								<td class="titulos2">Cuenta Credito</td>
 								<td class="titulos2">Atributo contable</td>
@@ -654,12 +692,14 @@
 									<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:10%;'>".$_POST['dcuentas'][$x]."</td>
-										<td style='width:60%;'>".$_POST['dncuentas'][$x]."</td>
+										<td style='width:30%;'>".$_POST['dncuentas'][$x]."</td>
+										<td style='width:15%;'>".$_POST['sector'][$x]." - ".$_POST['nombreSector'][$x]."</td>
+										<td style='width:15%;'>".$_POST['productoServicio'][$x]." - ".$_POST['nombreProductoServicio'][$x]."</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' readonly></td>
 										<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' readonly></td>";
 										if($_POST['escogerCuenta'][$x] == 'S')
 										{
-											echo "<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."')\" /></center></td>";
+											echo "<td style='width:5%;'><center><img src=\"imagenes/CONTABILIZAR.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."', '".$_POST['sector'][$x]."')\" /></center></td>";
 											
 										}
 										else
@@ -675,7 +715,7 @@
 							?>
 							<tr class='titulos2'>
 									<td><h2 style="padding-top:10px;">Nota:</h2></td> 
-									<td colspan='5'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o escoja atributo contable con un click.</h2></td>
+									<td colspan='6'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o escoja atributo contable con un click.</h2></td>
 							</tr>
 						</table>
 					</div>
@@ -740,7 +780,7 @@
 							$rst1=mysql_query($sql1,$linkbd);
 							$ar=mysql_fetch_row($rst1);
 							echo "
-							<tr class='$iter' style=\"cursor: hand \" ondblclick=\"direccionaCuentaGastos('".$_POST[dcuentas][$x]."')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' style=\"cursor: hand \" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:3%;'><input type='checkbox' name='inicios[]' value='".$_POST[dcuentas][$x]."' onClick='checker()' $chs></td>
 								<td style='width:20%'><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='hidden'><input name='dregalias[]' value='".$ar[0]."' type='hidden'><input name='rubros[]' value='".$_POST[rubros][$x]."' type='hidden'>".$_POST[dcuentas][$x]."</td>
 								<td style='width:60%'><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='hidden'>".$_POST[dncuentas][$x]."</td>
