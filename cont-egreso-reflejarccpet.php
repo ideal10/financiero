@@ -33,7 +33,7 @@
 				{
 					for(var x = 0; x < cuentasDeb.length; x++)
 					{
-						if(cuentasDeb[x].value == 'Sin Cuenta')
+						if(cuentasDeb[x].value == 'Sin Cuenta' || cuentasDeb[x].value == '')
 						{
 							tieneCuenta = false;
 							break;
@@ -42,7 +42,7 @@
 				}
 				else
 				{
-					if(cuentasDeb.value == 'Sin Cuenta')
+					if(cuentasDeb.value == 'Sin Cuenta' || cuentasDeb.value == '')
 					{
 						tieneCuenta = false;
 					}
@@ -309,12 +309,20 @@
                     $_POST['cuentaCredito'] = array();
                     $_POST['escogerCuenta'] = array();
 
-                    $sqlr= " select cuenta_deb, cuenta_cred from tesoordenpago_cuenta where id_orden=$_POST[idcomp] and tipo_mov='201' and estado='S'";
+                    $sqlr= " select cuenta_deb, cuenta_cred, rubro from tesoordenpago_cuenta where id_orden=$_POST[idcomp] and tipo_mov='201' and estado='S'";
 					$res = mysql_query($sqlr,$linkbd);
 					while($r = mysql_fetch_row($res))
 					{  
                         $_POST['cuentaDebito'][] = $r[0];
                         $_POST['cuentaCredito'][] = $r[1];
+						if(substr($r[2], 0, 5) == '2.1.1')
+						{
+                        	$_POST['escogerCuenta'][] = "N";
+						}
+						else
+						{
+							$_POST['escogerCuenta'][] = "S";
+						}
 					}
 
 
@@ -571,23 +579,44 @@
 						$resconceptoContable = mysqli_query($linkbd_V7, $sqrlconceptoContable);
 						$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
-						$sqlrCuentaContable = "SELECT cuenta, asociado_a FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND debito = 'S'";
-						$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
-						$numCuentas = mysqli_num_rows($resCuentaContable);
-
-						if($numCuentas > 1)
+						if(substr($_POST['dcuentas'][$x], 0, 5) == '2.1.1')
 						{
-							$_POST['cuentaDebito'][] = "Sin Cuenta";
-							$_POST['cuentaCredito'][] = "Sin Cuenta";
-							$_POST['escogerCuenta'][] = "S";
+							$_POST['escogerCuenta'][] = "N";
+							$sqlrCuentaContable = "SELECT cuenta, debito, credito FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
+							$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
+							while($rowCuentaContable = mysqli_fetch_row($resCuentaContable))
+							{
+								if($rowCuentaContable[1] == 'S')
+								{
+									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+								}
+								else
+								{
+									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
+								}
+							}
+							$numCuentas = mysqli_num_rows($resCuentaContable);
 						}
 						else
 						{
-							$rowCuentaContable = mysqli_fetch_row($resCuentaContable);
+							$sqlrCuentaContable = "SELECT cuenta, asociado_a FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND debito = 'S'";
+							$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
+							$numCuentas = mysqli_num_rows($resCuentaContable);
 
-							$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-							$_POST['cuentaCredito'][] = $rowCuentaContable[1];
-							$_POST['escogerCuenta'][] = "N";
+							if($numCuentas > 1)
+							{
+								$_POST['cuentaDebito'][] = "Sin Cuenta";
+								$_POST['cuentaCredito'][] = "Sin Cuenta";
+								$_POST['escogerCuenta'][] = "S";
+							}
+							else
+							{
+								$rowCuentaContable = mysqli_fetch_row($resCuentaContable);
+
+								$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+								$_POST['cuentaCredito'][] = $rowCuentaContable[1];
+								$_POST['escogerCuenta'][] = "N";
+							}
 						}
 					}
 				}
