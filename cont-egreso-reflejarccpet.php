@@ -325,7 +325,16 @@
 						}
 					}
 
-
+					$_POST['dcuentas'] = array();
+					$_POST['dncuentas'] = array();
+					$sqlr="select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
+					$res=mysql_query($sqlr,$linkbd);
+					while($r=mysql_fetch_row($res))
+					{
+						$_POST[dcuentas][]=$r[2];
+						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+					}
+					
                     $_POST[causacion]=1;
                 }
 
@@ -578,10 +587,9 @@
 						$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['dcuentas'][$x]."'";
 						$resconceptoContable = mysqli_query($linkbd_V7, $sqrlconceptoContable);
 						$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
-
+						$_POST['escogerCuenta'] = array();
 						if(substr($_POST['dcuentas'][$x], 0, 5) == '2.1.1')
 						{
-							$_POST['escogerCuenta'][] = "N";
 							$sqlrCuentaContable = "SELECT cuenta, debito, credito FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
 							$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
 							while($rowCuentaContable = mysqli_fetch_row($resCuentaContable))
@@ -589,6 +597,7 @@
 								if($rowCuentaContable[1] == 'S')
 								{
 									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+									$_POST['escogerCuenta'][] = "N";
 								}
 								else
 								{
@@ -619,6 +628,7 @@
 							}
 						}
 					}
+					
 				}
 				?>
                 <div class="tab">
@@ -631,7 +641,6 @@
 							<tr>
 								<td class="titulos2">Cuenta</td>
 								<td class="titulos2">Nombre Cuenta</td>
-								<td class="titulos2">Valor</td>
 								<td class="titulos2">Cuenta debito</td>
 								<td class="titulos2">Cuenta Credito</td>
 								<td class="titulos2">Atributo contable</td>
@@ -645,17 +654,17 @@
 									<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:10%;'>".$_POST['dcuentas'][$x]."</td>
-										<td style='width:50%;'>".$_POST['dncuentas'][$x]."</td>
-										<td style='text-align:right;width:10%;' "; echo" >$ ".number_format($_POST['dvalores'][$x],2,'.',',')."</td>
+										<td style='width:60%;'>".$_POST['dncuentas'][$x]."</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' readonly></td>
 										<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' readonly></td>";
-										if($_POST['escogerCuenta'][$x] == 'N')
+										if($_POST['escogerCuenta'][$x] == 'S')
 										{
-											echo "<td style='width:20%;'></td>";
+											echo "<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."')\" /></center></td>";
+											
 										}
 										else
 										{
-											echo "<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."')\" /></center></td>";
+											echo "<td style='width:20%;'></td>";
 										}
 									echo "	
 									</tr>";

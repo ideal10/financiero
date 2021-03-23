@@ -1573,7 +1573,6 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							<tr>
 								<td class="titulos2">Cuenta</td>
 								<td class="titulos2">Nombre Cuenta</td>
-								<td class="titulos2">Valor</td>
 								<td class="titulos2">Cuenta debito</td>
 								<td class="titulos2">Cuenta Credito</td>
 								<td class="titulos2">Atributo contable</td>
@@ -1587,8 +1586,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:10%;'>".$_POST['dcuentas'][$x]."</td>
-										<td style='width:50%;'>".$_POST['dncuentas'][$x]."</td>
-										<td style='text-align:right;width:10%;' "; echo" >$ ".number_format($_POST['dvalores'][$x],2,'.',',')."</td>
+										<td style='width:60%;'>".$_POST['dncuentas'][$x]."</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' readonly></td>
 										<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' readonly></td>";
 										if($_POST['escogerCuenta'][$x] == 'N')
