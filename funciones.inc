@@ -5032,4 +5032,15 @@ function nombrefuncionario($codigo)
 
 		return $row[0];
 	}
+	
+	function buscaNombreSector($codigo)
+	{
+		$linkbd_V7 = conectar_v7();
+
+		$sqlr = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codigo'";
+		$res = mysqli_query($linkbd_V7, $sqlr);
+		$row = mysqli_fetch_row($res);
+
+		return $row[0];
+	}
 ?>
