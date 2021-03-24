@@ -285,6 +285,7 @@
 					}
 					$_POST[idcomp]=$consec;
 					$_POST['dcuentas'] = array();
+					$_POST['dvalores'] = array();
 					$_POST['dncuentas'] = array();
 					$_POST['sector'] = array();
 					$_POST['nombreSector'] = array();
@@ -297,6 +298,7 @@
 					while($r=mysql_fetch_row($res))
 					{
 						$_POST[dcuentas][]=$r[2];
+						$_POST[dvalores][]=$r[4];
 						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
 						$_POST[sector][]=$indicadorProducto;
 						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
@@ -344,6 +346,7 @@
 					}
 
 					$_POST['dcuentas'] = array();
+					$_POST['dvalores'] = array();
 					$_POST['dncuentas'] = array();
 					$_POST['sector'] = array();
 					$_POST['nombreSector'] = array();
@@ -356,6 +359,7 @@
 					{
 						$indicadorProducto = substr($r[10], 0, 2);
 						$_POST[dcuentas][]=$r[2];
+						$_POST[dvalores][]=$r[4];
 						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
 						$_POST[sector][]=$indicadorProducto;
 						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
@@ -632,8 +636,14 @@
 							{
 								if($rowCuentaContable[1] == 'S')
 								{
-									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-									$_POST['escogerCuenta'][] = "N";
+									$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='".$_POST['sector'][$x]."'";
+									$resCuentaSector = mysqli_query($linkbd_V7, $sqrlCuentaSector);
+									$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+									if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0])
+									{
+										$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+										$_POST['escogerCuenta'][] = "N";
+									}
 								}
 								else
 								{
@@ -679,6 +689,7 @@
 								<td class="titulos2">Nombre Cuenta</td>
 								<td class="titulos2">Sector</td>
 								<td class="titulos2">Producto / Servicio</td>
+								<td class="titulos2">Valor</td>
 								<td class="titulos2">Cuenta debito</td>
 								<td class="titulos2">Cuenta Credito</td>
 								<td class="titulos2">Atributo contable</td>
@@ -695,17 +706,13 @@
 										<td style='width:30%;'>".$_POST['dncuentas'][$x]."</td>
 										<td style='width:15%;'>".$_POST['sector'][$x]." - ".$_POST['nombreSector'][$x]."</td>
 										<td style='width:15%;'>".$_POST['productoServicio'][$x]." - ".$_POST['nombreProductoServicio'][$x]."</td>
+										<td style='width:10%;'>".$_POST['dvalores'][$x]."</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' readonly></td>
 										<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' readonly></td>";
-										if($_POST['escogerCuenta'][$x] == 'S')
-										{
-											echo "<td style='width:5%;'><center><img src=\"imagenes/CONTABILIZAR.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."', '".$_POST['sector'][$x]."')\" /></center></td>";
+										
+										echo "<td style='width:5%;'><center><img src=\"imagenes/CONTABILIZAR.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."', '".$_POST['sector'][$x]."')\" /></center></td>";
 											
-										}
-										else
-										{
-											echo "<td style='width:20%;'></td>";
-										}
+										
 									echo "	
 									</tr>";
 									$aux = $iter;
@@ -715,7 +722,7 @@
 							?>
 							<tr class='titulos2'>
 									<td><h2 style="padding-top:10px;">Nota:</h2></td> 
-									<td colspan='6'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o escoja atributo contable con un click.</h2></td>
+									<td colspan='7'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o escoja atributo contable con un click.</h2></td>
 							</tr>
 						</table>
 					</div>
