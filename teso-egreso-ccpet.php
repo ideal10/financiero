@@ -1551,13 +1551,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							{
 								if($rowCuentaContable[1] == 'S')
 								{
-									
 									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-									
 								}
 								else
 								{
-									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
+									$_POST['cuentaCredito'][] = $rowCuentaContable[1];
 								}
 							}
 							$numCuentas = mysqli_num_rows($resCuentaContable);

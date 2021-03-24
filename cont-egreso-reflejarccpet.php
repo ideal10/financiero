@@ -647,7 +647,7 @@
 								}
 								else
 								{
-									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
+									$_POST['cuentaCredito'][] = $rowCuentaContable[1];
 								}
 							}
 							$numCuentas = mysqli_num_rows($resCuentaContable);
