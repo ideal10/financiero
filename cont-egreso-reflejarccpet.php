@@ -624,7 +624,7 @@
 					if($_POST['cuentaDebito'][$x] == "")
 					{
 						//se realiza la consulta del concept contble y el tipo para buscar la tabla conceptos contables
-						$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['dcuentas'][$x]."'";
+						$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['dcuentas'][$x]."' AND estado = 'S'";
 						$resconceptoContable = mysqli_query($linkbd_V7, $sqrlconceptoContable);
 						$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 						$_POST['escogerCuenta'] = array();
@@ -660,9 +660,18 @@
 
 							if($numCuentas > 1)
 							{
-								$_POST['cuentaDebito'][] = "Sin Cuenta";
-								$_POST['cuentaCredito'][] = "Sin Cuenta";
-								$_POST['escogerCuenta'][] = "S";
+								if($_POST[dvalores][$x] > 0)
+								{
+									$_POST['cuentaDebito'][] = "Sin Cuenta";
+									$_POST['cuentaCredito'][] = "Sin Cuenta";
+									$_POST['escogerCuenta'][] = "S";
+								}
+								else
+								{
+									$_POST['cuentaDebito'][] = "N/A";
+									$_POST['cuentaCredito'][] = "N/A";
+									$_POST['escogerCuenta'][] = "S";
+								}
 							}
 							else
 							{
@@ -706,7 +715,7 @@
 										<td style='width:30%;'>".$_POST['dncuentas'][$x]."</td>
 										<td style='width:15%;'>".$_POST['sector'][$x]." - ".$_POST['nombreSector'][$x]."</td>
 										<td style='width:15%;'>".$_POST['productoServicio'][$x]." - ".$_POST['nombreProductoServicio'][$x]."</td>
-										<td style='width:10%;'>".$_POST['dvalores'][$x]."</td>
+										<td style='width:10%;'>".number_format($_POST[dvalores][$x],2,',','.')."</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' readonly></td>
 										<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' readonly></td>";
 										

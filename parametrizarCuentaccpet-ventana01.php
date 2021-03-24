@@ -71,7 +71,7 @@
 					$resCuentaSector = mysqli_query($linkbd_V7, $sqrlCuentaSector);
 					$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
 
-                    $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['cuenta']."'";
+                    $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['cuenta']."' AND estado='S'";
 					$resconceptoContable = mysqli_query($linkbd_V7, $sqrlconceptoContable);
 					$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
