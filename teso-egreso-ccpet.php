@@ -377,7 +377,7 @@
  				}
  			}
 
-			function despliegamodal2(_valor,_nomve,_vaux, pos = '')
+			function despliegamodal2(_valor,_nomve,_vaux, pos = '', sector = '')
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden")
@@ -392,7 +392,7 @@
 						case "2":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&tnfoco=detallegreso";break;
 						case "3":	document.getElementById('ventana2').src="reversar-cxp.php?vigencia="+_vaux;break;
 						case "4":	document.getElementById('ventana2').src="ventana-servicio.php?vigencia="+_vaux;break;
-						case "5":	document.getElementById('ventana2').src="parametrizarCuentaccpet-ventana01.php?cuenta="+_vaux+"&posicion="+pos;break;
+						case "5":	document.getElementById('ventana2').src="parametrizarCuentaccpet-ventana01.php?cuenta="+_vaux+"&posicion="+pos+"&sector="+sector;break;
 					}
 				}
 			}
@@ -886,9 +886,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							  	$_POST['dvaloresoc']=array();	  
 							  	$_POST['drecursos']=array();
 							  	$_POST['productoservicio']=array();
+							  	$_POST['nombreProductoServicio']=array();
 							  	$_POST['indicador_producto']=array();
 							  	$_POST['rubros']=array();	  	  	  
 							  	$_POST['dnrecursos']=array();
+								$_POST['sector'] = array();
+								$_POST['nombreSector'] = array();
 								$_POST['inicios']=array();
 	  							$sqlr="select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=(select ccpetrp.consvigencia from ccpetrp where consvigencia=".$_POST['rp']." and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201') and ccpetrp_detalle.vigencia=$_POST[vigencia] and ccpetrp_detalle.tipo_mov='201' ";
 								$res=mysqli_query($linkbd_V7, $sqlr);//echo $sqlr;
@@ -932,8 +935,24 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 			  	 					$cdfuente = substr($nfuente,0,strpos($nfuente,"_"));
 					  				$_POST['drecursos'][] = $r[5];
 					  				$_POST['productoservicio'][] = $r[4];
+									$tamProductoServicio = strlen($r[4]);
+									if($r[4] != '')
+									{
+										if($tamProductoServicio == 5)
+										{
+											$_POST['nombreProductoServicio'][] = buscaservicioccpetgastos($r[9]);
+										}
+										else
+										{
+											$_POST['nombreProductoServicio'][] = buscaproductoccpetgastos($r[9]);
+										}
+									}
+									
 					  				$_POST['indicador_producto'][] = $r[11];
-					  				$_POST['dnrecursos'][] = $nfuente;				 
+									$indicadorProducto = substr($r[11], 0, 2);
+					  				$_POST['dnrecursos'][] = $nfuente;	
+									$_POST['sector'][]=$indicadorProducto;
+									$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);			 
 		 						}
 								//$_POST[brp]=0;
 								//$_POST[ccambio]=0;
@@ -1007,7 +1026,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<input type='hidden' name='drecursos[]' value='".$_POST['drecursos'][$x]."'/>
 									<input type='hidden' name='dnrecursos[]' value='".$_POST['dnrecursos'][$x]."'/>
 									<input type='hidden' name='productoservicio[]' value='".$_POST['productoservicio'][$x]."'/>
+									<input type='hidden' name='nombreProductoServicio[]' value='".$_POST['nombreProductoServicio'][$x]."'/>
 									<input type='hidden' name='indicador_producto[]' value='".$_POST['indicador_producto'][$x]."'/>
+									<input type='hidden' name='sector[]' value='".$_POST['sector'][$x]."'/>
+									<input type='hidden' name='nombreSector[]' value='".$_POST['nombreSector'][$x]."'/>
 									<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
 									<input type='hidden' name='dvaloresoc[]' value='".$_POST['dvaloresoc'][$x]."'/>
 									<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -1516,7 +1538,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 					if($_POST['cuentaDebito'][$x] == "")
 					{
 						//se realiza la consulta del concept contble y el tipo para buscar la tabla conceptos contables
-						$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['dcuentas'][$x]."'";
+						$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['dcuentas'][$x]."' AND estado = 'S'";
 						$resconceptoContable = mysqli_query($linkbd_V7, $sqrlconceptoContable);
 						$rowconceptoContable = mysqli_fetch_row($resconceptoContable);
 
@@ -1529,7 +1551,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							{
 								if($rowCuentaContable[1] == 'S')
 								{
-									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+									$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='".$_POST['sector'][$x]."'";
+									$resCuentaSector = mysqli_query($linkbd_V7, $sqrlCuentaSector);
+									$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+									if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0])
+									{
+										$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+									}
 								}
 								else
 								{
@@ -1547,9 +1575,18 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 
 							if($numCuentas > 1)
 							{
-								$_POST['cuentaDebito'][] = "Sin Cuenta";
-								$_POST['cuentaCredito'][] = "Sin Cuenta";
-								$_POST['escogerCuenta'][] = "S";
+								if($_POST[dvalores][$x] > 0)
+								{
+									$_POST['cuentaDebito'][] = "Sin Cuenta";
+									$_POST['cuentaCredito'][] = "Sin Cuenta";
+									$_POST['escogerCuenta'][] = "S";
+								}
+								else
+								{
+									$_POST['cuentaDebito'][] = "N/A";
+									$_POST['cuentaCredito'][] = "N/A";
+									$_POST['escogerCuenta'][] = "S";
+								}
 							}
 							else
 							{
@@ -1573,6 +1610,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							<tr>
 								<td class="titulos2">Cuenta</td>
 								<td class="titulos2">Nombre Cuenta</td>
+								<td class="titulos2">Sector</td>
+								<td class="titulos2">Producto / Servicio</td>
+								<td class="titulos2">Valor</td>
 								<td class="titulos2">Cuenta debito</td>
 								<td class="titulos2">Cuenta Credito</td>
 								<td class="titulos2">Atributo contable</td>
@@ -1587,16 +1627,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:10%;'>".$_POST['dcuentas'][$x]."</td>
 										<td style='width:60%;'>".$_POST['dncuentas'][$x]."</td>
+										<td style='width:15%;'>".$_POST['sector'][$x]." - ".$_POST['nombreSector'][$x]."</td>
+										<td style='width:15%;'>".$_POST['productoServicio'][$x]." - ".$_POST['nombreProductoServicio'][$x]."</td>
+										<td style='width:10%;'>".number_format($_POST['dvalores'][$x],2,',','.')."</td>
 										<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' readonly></td>
 										<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' readonly></td>";
-										if($_POST['escogerCuenta'][$x] == 'N')
-										{
-											echo "<td style='width:20%;'></td>";
-										}
-										else
-										{
-											echo "<td style='width:5%;'><center><img src=\"imagenes/crear_cuenta.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."')\" /></center></td>";
-										}
+										echo "<td style='width:5%;'><center><img src=\"imagenes/CONTABILIZAR.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','5','".$_POST['dcuentas'][$x]."','".$x."', '".$_POST['sector'][$x]."')\" /></center></td>";
+										
 									echo "	
 									</tr>";
 									$aux = $iter;
@@ -1606,7 +1643,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							?>
 							<tr class='titulos2'>
 									<td><h2 style="padding-top:10px;">Nota:</h2></td> 
-									<td colspan='5'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o escoja atributo contable con un click.</h2></td>
+									<td colspan='8'><h2 style="padding-top:10px; color: #F3463A;">Consulte con el Contador de la entidad, o escoja atributo contable con un click.</h2></td>
 							</tr>
 						</table>
 					</div>
@@ -1687,7 +1724,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['rubros'] = array();	  	  	  
 						$_POST['dnrecursos'] = array();	  	  
 						$_POST['productoservicio'] = array();	  	  
-						$_POST['indicador_producto'] = array();	  	  
+						$_POST['nombreProductoServicio'] = array();	  	  
+						$_POST['indicador_producto'] = array();	 
+						$_POST['sector'] = array();
+						$_POST['nombreSector'] = array(); 	  
 						$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=$_POST[rp] and ccpetrp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201' ";
 						
 						$res = mysqli_query($linkbd_V7, $sqlr);
@@ -1703,8 +1743,24 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							$cdfuente = substr($nfuente,0,strpos($nfuente,"_"));
 							$_POST['drecursos'][] = $cdfuente;
 							$_POST['dnrecursos'][] = $nfuente;				 
-							$_POST['productoservicio'][] = $r[4];				 
-							$_POST['indicador_producto'][] = $r[11];				 
+							$_POST['productoservicio'][] = $r[4];	
+							$tamProductoServicio = strlen($r[9]);
+							if($r[9] != '')
+							{
+								if($tamProductoServicio == 5)
+								{
+									$_POST['nombreProductoServicio'][] = buscaservicioccpetgastos($r[9]);
+								}
+								else
+								{
+									$_POST['nombreProductoServicio'][] = buscaproductoccpetgastos($r[9]);
+								}
+							} 
+							$_POST['indicador_producto'][] = $r[11];	
+							$indicadorProducto = substr($r[11], 0, 2);
+							$_POST['sector'][]=$indicadorProducto;
+							$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
+										 
 						}
 					}
 					else if($_POST['tipomovimiento']=='401')
@@ -1719,7 +1775,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['rubros'] = array();	  	  	  
 						$_POST['dnrecursos'] = array();	  	  
 						$_POST['productoservicio'] = array();	  	  
-						$_POST['indicador_producto'] = array();	  	  
+						$_POST['nombreProductoServicio'] = array();	  	  
+						$_POST['indicador_producto'] = array();
+						$_POST['sector'] = array();
+						$_POST['nombreSector'] = array();	  	  
 						$sqlr = "select * from tesoordenpago_det where id_orden=$_POST[cxp] and tipo_mov='201' ";
 						// echo $sqlr;
 						$res=mysqli_query($linkbd_V7, $sqlr);
@@ -1736,7 +1795,22 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							$_POST['drecursos'][] = $cdfuente;
 							$_POST['dnrecursos'][] = $nfuente;
 							$_POST['productoservicio'][] = $r[9];
+							$tamProductoServicio = strlen($r[9]);
+							if($r[9] != '')
+							{
+								if($tamProductoServicio == 5)
+								{
+									$_POST['nombreProductoServicio'][] = buscaservicioccpetgastos($r[9]);
+								}
+								else
+								{
+									$_POST['nombreProductoServicio'][] = buscaproductoccpetgastos($r[9]);
+								}
+							}
 							$_POST['indicador_producto'][] = $r[10];
+							$indicadorProducto = substr($r[10], 0, 2);
+							$_POST['sector'][]=$indicadorProducto;
+							$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
 						}
 					}
 				}
@@ -1795,7 +1869,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						<input type='hidden' name='drecursos[]' value='".$_POST['drecursos'][$x]."'/>
 						<input type='hidden' name='dnrecursos[]' value='".$_POST['dnrecursos'][$x]."'/>
 						<input type='hidden' name='productoservicio[]' value='".$_POST['productoservicio'][$x]."'/>
+						<input type='hidden' name='nombreProductoServicio[]' value='".$_POST['nombreProductoServicio'][$x]."'/>
 						<input type='hidden' name='indicador_producto[]' value='".$_POST['indicador_producto'][$x]."'/>
+						<input type='hidden' name='sector[]' value='".$_POST['sector'][$x]."'/>
+						<input type='hidden' name='nombreSector[]' value='".$_POST['nombreSector'][$x]."'/>
 						<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
 						<input type='hidden' name='dvaloresoc[]' value='".$_POST['dvaloresoc'][$x]."'/>
 						<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

@@ -304,13 +304,16 @@
 						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
 						$_POST[productoServicio][]=$r[9];
 						$tamProductoServicio = strlen($r[9]);
-						if($tamProductoServicio == 5)
+						if($r[9] != '')
 						{
-							$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
-						}
-						else
-						{
-							$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+							if($tamProductoServicio == 5)
+							{
+								$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
+							}
+							else
+							{
+								$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+							}
 						}
 					}
                     $sqlr= " select cuenta_deb, cuenta_cred from tesoordenpago_cuenta where id_orden=$_POST[idcomp] and tipo_mov='201' and estado='S'";
@@ -365,13 +368,16 @@
 						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
 						$_POST[productoServicio][]=$r[9];
 						$tamProductoServicio = strlen($r[9]);
-						if($tamProductoServicio == 5)
+						if($r[9] != '')
 						{
-							$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
-						}
-						else
-						{
-							$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+							if($tamProductoServicio == 5)
+							{
+								$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
+							}
+							else
+							{
+								$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+							}
 						}
 					}
 					
