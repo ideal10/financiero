@@ -627,7 +627,7 @@
 				$numCuentas = 0;
 				for($x = 0; $x<count($_POST['dcuentas']); $x++)
 				{
-					if($_POST['cuentaDebito'][$x] == "")
+					if($_POST['cuentaDebito'][$x] == "" || $_POST['cuentaCredito'][$x] == "")
 					{
 						//se realiza la consulta del concept contble y el tipo para buscar la tabla conceptos contables
 						$sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p='".$_POST['dcuentas'][$x]."' AND estado = 'S'";
