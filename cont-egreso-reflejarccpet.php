@@ -263,7 +263,7 @@
 					$res=mysql_query($sqlr,$linkbd);
 					$r=mysql_fetch_row($res);
 					$_POST[ncomp]=$r[0];
-					$check1="checked"; 
+					$check4="checked"; 
 					$fec=date("d/m/Y");
 					if($_GET[idop]!=""){$_POST[ncomp]=$_GET[idop];}
 					$vigusu=$vigusu; 		
@@ -478,7 +478,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6;?> >
 					<label for="tab-6">Liquidacion CxP</label>
-					<div class="content">
+					<div class="content" style="overflow-x:hidden;">
 						<table class="inicio" align="center" >
 							<tr >
 								<td class="titulos" colspan="10">Liquidacion CxP</td>
@@ -507,36 +507,7 @@
 										<option value="2" <?php if($_POST[causacion]=='2') echo "selected" ?> >No</option>
 									</select>
 								</td>
-								<td class="saludo1" style="width:10%">Destino de compra:</td>
-								<td width="21%"> 
-									<select name="destcompra" id="destcompra" style="width: 95%">
-										<?php
-											if($_POST[oculto]!='2')
-											{
-												$sq = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[rp]' AND vigencia='$_POST[vigencia]'";
-												$resalma = mysql_query($sq,$linkbd);
-												$rowalma = mysql_fetch_row($resalma);
-												$_POST[destcompra] = '';
-												if($rowalma[0]!='')
-												{
-													$_POST[destcompra] =$rowalma[1];
-												}
-											}
-											
-											$sql="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
-											$result=mysql_query($sql,$linkbd);
-											while($row = mysql_fetch_row($result)){
-												if($_POST[destcompra]==$row[0]){
-													echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-												}else{
-													echo "<option value='$row[0]'>$row[1]</option>";
-												}
-												
-											}
-										?>
-									</select>
-											
-								</td> 
+								
 							<tr>
 								<td class="saludo1">Registro:</td>
 								<td><input name="rp" type="text" value="<?php echo $_POST[rp]?>" style="width:100%" onKeyUp="return tabular(event,this)" readonly/></td>
@@ -573,7 +544,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="saludo1">Detalle Orden de Pago:</td>
+								<td class="saludo1">Detalle Orden:</td>
 								<td colspan="9"><input type="text" id="detallegreso" name="detallegreso" value="<?php echo $_POST[detallegreso]?>" style="width:100%"  readonly ></td>
 							</tr>
 							<tr>
@@ -599,7 +570,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Detalle</label>
-					<div class="content" style="overflow-x:hidden; height:300px" >
+					<div class="content" style="overflow-x:hidden; height:250px" >
 							<?php
 								//*** busca contenido del rp
 								$_POST[dcuentas]=array();
@@ -692,7 +663,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
 					<label for="tab-2">Retenciones</label>
-					<div class="content" style="overflow-x:hidden; height:300px"> 
+					<div class="content" style="overflow-x:hidden; height:250px"> 
 						<table class="inicio" style="overflow:scroll">
 							<tr>
 								<td class="titulos">Descuento</td>
@@ -731,7 +702,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
  					<label for="tab-3">Cuenta por Pagar</label>
-					<div class="content" style="overflow-x:hidden; height:300px"> 
+					<div class="content" style="overflow-x:hidden; height:250px"> 
 						<table class="inicio" align="center">
 							<tr>
 								<td colspan="6" class="titulos">Cheque</td>
@@ -784,7 +755,32 @@
 									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
 								}
 							}
-							$numCuentas = mysqli_num_rows($resCuentaContable);
+						}
+						else if(substr($_POST['dcuentas'][$x], 0, 5) == '2.3.1')
+						{
+							$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='".$_POST['sector'][$x]."'";
+							$resCuentaSector = mysqli_query($linkbd_V7, $sqrlCuentaSector);
+							$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+
+
+							$sqlrCuentaContable = "SELECT cuenta, debito, credito FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
+							$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
+							while($rowCuentaContable = mysqli_fetch_row($resCuentaContable))
+							{
+								if($rowCuentaContable[1] == 'S')
+								{
+									if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0])
+									{
+										$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+										$_POST['escogerCuenta'][] = "N";
+									}
+									
+								}
+								else
+								{
+									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
+								}
+							}
 						}
 						else
 						{
@@ -823,7 +819,7 @@
                 <div class="tab">
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?>>
 					<label for="tab-4" style="background-color: #D93C31; color: white;">Contabilidad</label>
-					<div class="content" style="overflow-x:hidden; height:300px"> 
+					<div class="content" style="overflow-x:hidden; height:250px"> 
 						<table class="inicio">
 							<tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
 							
