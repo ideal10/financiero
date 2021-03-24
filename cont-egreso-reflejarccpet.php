@@ -297,6 +297,7 @@
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
 					{
+						$indicadorProducto = substr($r[10], 0, 2);
 						$_POST[dcuentas][]=$r[2];
 						$_POST[dvalores][]=$r[4];
 						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
@@ -384,6 +385,42 @@
                     $_POST[causacion]=1;
                 }
 
+				if($_POST[oculto] == '2')
+				{
+					$_POST['dcuentas'] = array();
+					$_POST['dvalores'] = array();
+					$_POST['dncuentas'] = array();
+					$_POST['sector'] = array();
+					$_POST['nombreSector'] = array();
+					$_POST['productoServicio'] = array();
+					$_POST['nombreProductoServicio'] = array();
+					$indicadorProducto = '';
+					$sqlr="select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
+					$res=mysql_query($sqlr,$linkbd);
+					while($r=mysql_fetch_row($res))
+					{
+						$indicadorProducto = substr($r[10], 0, 2);
+						$_POST[dcuentas][]=$r[2];
+						$_POST[dvalores][]=$r[4];
+						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+						$_POST[sector][]=$indicadorProducto;
+						$_POST[nombreSector][]=buscaNombreSector($indicadorProducto);
+						$_POST[productoServicio][]=$r[9];
+						$tamProductoServicio = strlen($r[9]);
+						if($r[9] != '')
+						{
+							if($tamProductoServicio == 5)
+							{
+								$_POST[nombreProductoServicio][] = buscaservicioccpetgastos($r[9]);
+							}
+							else
+							{
+								$_POST[nombreProductoServicio][] = buscaproductoccpetgastos($r[9]);
+							}
+						}
+					}
+				}
+
 				switch($_POST[tabgroup1])
 				{
 					case 1:	$check1='checked';break;
@@ -391,6 +428,7 @@
 					case 3:	$check3='checked';break;
                     case 4: $check4='checked';
 				}
+				$check6='checked';
 				$sqlr="select * from tesoordenpago where id_orden=$_POST[idcomp] AND tipo_mov='201' ";
 				$res=mysql_query($sqlr,$linkbd);
 				while($r=mysql_fetch_row($res))
@@ -438,8 +476,8 @@
  			?>
 			<div class="tabsic">
 				<div class="tab">
-					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-					<label for="tab-1">Liquidacion CxP</label>
+					<input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6;?> >
+					<label for="tab-6">Liquidacion CxP</label>
 					<div class="content">
 						<table class="inicio" align="center" >
 							<tr >
@@ -555,10 +593,106 @@
 						</table>
 					</div>
 				</div>
+				
+			</div>
+			<div class="tabsic">
+				<div class="tab">
+					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+					<label for="tab-1">Detalle</label>
+					<div class="content" style="overflow-x:hidden; height:300px" >
+							<?php
+								//*** busca contenido del rp
+								$_POST[dcuentas]=array();
+								$_POST[drecursos]=array();
+								$_POST[indicador_producto]=array();
+								$_POST[dncuentas]=array();
+								$_POST[dvalores]=array();
+								$_POST[rubros]=array();
+								if($_POST[vari]!='3')
+								{$_POST[inicios]=array();}
+								$sqlr="select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
+								$res=mysql_query($sqlr,$linkbd);
+								while($r=mysql_fetch_row($res))
+								{
+									//echo "hola".$_POST[vari];
+									$consec=$r[0];	  
+									$_POST[dcuentas][]=$r[2];
+									$_POST[drecursos][]=$r[8];
+									$_POST[indicador_producto][]=$r[10];
+									$_POST[productoservicio][]=$r[9];
+
+									$_POST[rubros][]=$r[2];
+									if($_POST[vari]!='3')
+									{$_POST[inicios][]=$r[2];}
+									$_POST[dvalores][]=$r[4];
+									$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+								}
+							?>
+							<table class="inicio">
+								<tr><td colspan="8" class="titulos">Detalle Orden de Pago</td></tr>
+								<?php
+									if($_POST[inicia]==1){$checkint='checked';}
+									else {$checkint='';}
+								?>
+								<tr>
+									<td class="titulos2"><input type="checkbox" id="inicia" name="inicia" onClick="checkinicios()" value="<?php echo $_POST[inicia] ?>" <?php echo $checkint ?>/></td>		
+									<td class="titulos2">Cuenta</td>
+									<td class="titulos2">Nombre Cuenta</td>
+									<td class="titulos2">Recurso</td>
+									<td class="titulos2">Valor</td>
+								</tr>
+								<?php
+									$_POST[totalc]=0;
+									$iter='saludo1a';
+									$iter2='saludo2';
+									for ($x=0;$x<count($_POST[dcuentas]);$x++)
+									{
+										$chs='';
+										$ck=esta_en_array($_POST[inicios],$_POST[dcuentas][$x]);
+										if($ck=='1')
+										{
+											$chs="checked";
+											$_POST[token]=$_POST[token]+$_POST[dvalores][$x];
+										}
+										$sql1="SELECT regalias FROM pptocuentas WHERE cuenta='".$_POST[dcuentas][$x]."' AND (vigencia='$vigusu' or vigenciaf='$vigusu')";
+										$rst1=mysql_query($sql1,$linkbd);
+										$ar=mysql_fetch_row($rst1);
+										echo "
+										<tr class='$iter' style=\"cursor: hand \" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+											<td style='width:3%;'><input type='checkbox' name='inicios[]' value='".$_POST[dcuentas][$x]."' onClick='checker()' $chs></td>
+											<td style='width:20%'><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='hidden'><input name='dregalias[]' value='".$ar[0]."' type='hidden'><input name='rubros[]' value='".$_POST[rubros][$x]."' type='hidden'>".$_POST[dcuentas][$x]."</td>
+											<td style='width:60%'><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='hidden'>".$_POST[dncuentas][$x]."</td>
+											<td style='width:10%'><input name='drecursos[]' value='".$_POST[drecursos][$x]."' type='hidden'>".$_POST[drecursos][$x]."</td>
+											<td align='right'><input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>".number_format($_POST[dvalores][$x],2,',','.')."</td>
+										</tr>";
+										$_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
+										$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux;	
+									}
+									$resultado = convertir($_POST[totalc]);
+									$_POST[letras]=$resultado." PESOS M/CTE";
+									echo "
+									<input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
+									<input name='totalc' type='hidden' value='$_POST[totalc]'>
+									<tr class='titulos2'>
+										<td colspan='3'></td>
+										<td>Total</td>
+										<td align='right'>".number_format($_POST[totalc],2,',','.')."</td>
+									</tr>
+									<tr class='titulos2'>
+										<td>Son:</td> 
+										<td colspan='5'><input name='letras' type='hidden' value='$_POST[letras]'>$_POST[letras]</td>
+									</tr>";
+								?>
+							</table>
+					</div>
+				</div>
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
 					<label for="tab-2">Retenciones</label>
-					<div class="content"> 
+					<div class="content" style="overflow-x:hidden; height:300px"> 
 						<table class="inicio" style="overflow:scroll">
 							<tr>
 								<td class="titulos">Descuento</td>
@@ -597,7 +731,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
  					<label for="tab-3">Cuenta por Pagar</label>
-					<div class="content"> 
+					<div class="content" style="overflow-x:hidden; height:300px"> 
 						<table class="inicio" align="center">
 							<tr>
 								<td colspan="6" class="titulos">Cheque</td>
@@ -689,7 +823,7 @@
                 <div class="tab">
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?>>
 					<label for="tab-4" style="background-color: #D93C31; color: white;">Contabilidad</label>
-					<div class="content" style="overflow-x:hidden;"> 
+					<div class="content" style="overflow-x:hidden; height:300px"> 
 						<table class="inicio">
 							<tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
 							
@@ -706,6 +840,7 @@
 							<?php
 								$iter='saludo1a';
 								$iter2='saludo2';
+								
 								for ($x=0;$x<count($_POST['dcuentas']);$x++)
 								{
 									echo "
@@ -736,95 +871,6 @@
 						</table>
 					</div>
 				</div>
-			</div>
-			<div class="subpantallac4">
-				<?php
-					//*** busca contenido del rp
-					$_POST[dcuentas]=array();
-					$_POST[drecursos]=array();
-					$_POST[indicador_producto]=array();
-					$_POST[dncuentas]=array();
-					$_POST[dvalores]=array();
-					$_POST[rubros]=array();
-					if($_POST[vari]!='3')
-					{$_POST[inicios]=array();}
-					$sqlr="select *from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
-					$res=mysql_query($sqlr,$linkbd);
-					while($r=mysql_fetch_row($res))
-					{
-						//echo "hola".$_POST[vari];
-						$consec=$r[0];	  
-						$_POST[dcuentas][]=$r[2];
-						$_POST[drecursos][]=$r[8];
-						$_POST[indicador_producto][]=$r[10];
-						$_POST[productoservicio][]=$r[9];
-
-						$_POST[rubros][]=$r[2];
-						if($_POST[vari]!='3')
-						{$_POST[inicios][]=$r[2];}
-						$_POST[dvalores][]=$r[4];
-						$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
-					}
-				?>
-				<table class="inicio">
-					<tr><td colspan="8" class="titulos">Detalle Orden de Pago</td></tr>
-					<?php
-						if($_POST[inicia]==1){$checkint='checked';}
-						else {$checkint='';}
-					?>
-					<tr>
-						<td class="titulos2"><input type="checkbox" id="inicia" name="inicia" onClick="checkinicios()" value="<?php echo $_POST[inicia] ?>" <?php echo $checkint ?>/></td>		
-						<td class="titulos2">Cuenta</td>
-						<td class="titulos2">Nombre Cuenta</td>
-						<td class="titulos2">Recurso</td>
-						<td class="titulos2">Valor</td>
-					</tr>
-					<?php
-						$_POST[totalc]=0;
-						$iter='saludo1a';
-						$iter2='saludo2';
-						for ($x=0;$x<count($_POST[dcuentas]);$x++)
-						{
-							$chs='';
-							$ck=esta_en_array($_POST[inicios],$_POST[dcuentas][$x]);
-							if($ck=='1')
-							{
-								$chs="checked";
-								$_POST[token]=$_POST[token]+$_POST[dvalores][$x];
-							}
-							$sql1="SELECT regalias FROM pptocuentas WHERE cuenta='".$_POST[dcuentas][$x]."' AND (vigencia='$vigusu' or vigenciaf='$vigusu')";
-							$rst1=mysql_query($sql1,$linkbd);
-							$ar=mysql_fetch_row($rst1);
-							echo "
-							<tr class='$iter' style=\"cursor: hand \" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-								<td style='width:3%;'><input type='checkbox' name='inicios[]' value='".$_POST[dcuentas][$x]."' onClick='checker()' $chs></td>
-								<td style='width:20%'><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='hidden'><input name='dregalias[]' value='".$ar[0]."' type='hidden'><input name='rubros[]' value='".$_POST[rubros][$x]."' type='hidden'>".$_POST[dcuentas][$x]."</td>
-								<td style='width:60%'><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='hidden'>".$_POST[dncuentas][$x]."</td>
-								<td style='width:10%'><input name='drecursos[]' value='".$_POST[drecursos][$x]."' type='hidden'>".$_POST[drecursos][$x]."</td>
-								<td align='right'><input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'>".number_format($_POST[dvalores][$x],2,',','.')."</td>
-							</tr>";
-							$_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
-							$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;	
-						}
-						$resultado = convertir($_POST[totalc]);
-						$_POST[letras]=$resultado." PESOS M/CTE";
-						echo "
-						<input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
-						<input name='totalc' type='hidden' value='$_POST[totalc]'>
-						<tr class='titulos2'>
-							<td colspan='3'></td>
-							<td>Total</td>
-							<td align='right'>".number_format($_POST[totalc],2,',','.')."</td>
-						</tr>
-						<tr class='titulos2'>
-							<td>Son:</td> 
-							<td colspan='5'><input name='letras' type='hidden' value='$_POST[letras]'>$_POST[letras]</td>
-						</tr>";
-					?>
-				</table>
 			</div>
 			<?php
 			if($_POST[oculto]=='2')
