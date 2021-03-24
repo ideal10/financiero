@@ -1096,11 +1096,15 @@
                                         mysqli_query($linkbd_V7, $sqlr);
                                     }*/
 
-                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$_POST['cc']."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$_POST['dvalores'][$x]."','1','".$vigusu."')";
-                                    mysqli_query($linkbd_V7, $sqlr);
+									if($_POST['dvalores'][$x] > 0)
+									{
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$_POST['cc']."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$_POST['dvalores'][$x]."','1','".$vigusu."')";
+										mysqli_query($linkbd_V7, $sqlr);
 
-                                    $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaDebito'][$x]."','".$_POST['tercero']."','".$_POST['cc']."','Causacion ".$_POST['dncuentas'][$x]."','',".$_POST['dvalores'][$x].",0,'1','".$vigusu."')";
-                                    mysqli_query($linkbd_V7, $sqlr);
+										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaDebito'][$x]."','".$_POST['tercero']."','".$_POST['cc']."','Causacion ".$_POST['dncuentas'][$x]."','',".$_POST['dvalores'][$x].",0,'1','".$vigusu."')";
+										mysqli_query($linkbd_V7, $sqlr);
+									}
+                                    
 
                                     $sqlrSelect = "SELECT * FROM tesoordenpago_cuenta WHERE id_orden='$consec' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."'";
                                     $resSelect = mysqli_query($linkbd_V7, $sqlrSelect);
