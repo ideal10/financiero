@@ -642,14 +642,8 @@
 							{
 								if($rowCuentaContable[1] == 'S')
 								{
-									$sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='".$_POST['sector'][$x]."'";
-									$resCuentaSector = mysqli_query($linkbd_V7, $sqrlCuentaSector);
-									$rowCuentaSector = mysqli_fetch_row($resCuentaSector);
-									if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0])
-									{
-										$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-										$_POST['escogerCuenta'][] = "N";
-									}
+									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
+									$_POST['escogerCuenta'][] = "N";
 								}
 								else
 								{
