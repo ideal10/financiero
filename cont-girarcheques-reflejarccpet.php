@@ -283,7 +283,7 @@ if(!$_POST[oculto]){
 	$r=mysql_fetch_row($res);
 	$_POST[ncomp]=$r[0];
 	$_POST[egreso]=$r[0];
-	$check1="checked";
+	$check3="checked";
 	// $fec=date("d/m/Y");
  	//$_POST[fecha]=$fec; 		 		  			 
 	//$_POST[valor]=0;
@@ -359,6 +359,7 @@ $check6='checked';
 <input type="hidden" name="bloqueo[]" id="bloqueo[]" value="<?php echo $_POST[bloqueo] ?>">
  	<?php
 	$_POST['dcuentas'] = array();
+	$_POST['dvalores'] = array();
 	$_POST['dncuentas'] = array();
 	$_POST['drecursos'] = array();
 	$_POST['productoServicio'] = array();
@@ -394,6 +395,7 @@ $check6='checked';
 		while($r=mysql_fetch_row($res))
 		{
 			$_POST[dcuentas][]=$r[2];
+			$_POST[dvalores][]=$r[4];
 			$_POST[drecursos][]=$r[8];
 			$_POST[productoServicio][]=$r[9];
 			$_POST[indicador_producto][]=$r[10];
@@ -412,7 +414,7 @@ $check6='checked';
 		<div class="tab">
 			<input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6;?> >
 			<label for="tab-6">Egreso</label>
-	   		<div class="content" style="height:90%; overflow:hidden;">
+	   		<div class="content" style="height:100%; overflow:hidden;">
 	   			<table class="inicio" align="center" >
 	   				<tr>
 	     				<td colspan="6" class="titulos">Comprobante de Egreso</td>
@@ -645,10 +647,10 @@ $check6='checked';
   	</div>
 </div>
 <div class="tabsic">
-	<div class="tab">
+	<div class="tab" style="padding-top:5px;">
 		<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
        	<label for="tab-1">Detalle</label>
-		<div class="content" style="overflow-x:hidden; height:250px" >
+		<div class="content" style="overflow-x:hidden; height:250px; padding-top:5px;" >
 			<table class="inicio">
 				<tr>
 					<td colspan="8" class="titulos">Detalle Orden de Pago</td>
@@ -717,10 +719,10 @@ $check6='checked';
 			</table>
 		</div>
 	</div>	
-	<div class="tab">
+	<div class="tab" style="padding-top:5px;">
 		<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
 		<label for="tab-2">Retenciones</label>
-		<div class="content" style="overflow-x:hidden; height:250px">
+		<div class="content" style="overflow-x:hidden; height:250px; padding-top:5px;">
         	<table class="inicio" style="overflow:scroll">
          		<tr>
         			<td class="titulos" colspan="8">Retenciones</td>
@@ -822,10 +824,10 @@ $check6='checked';
         }
     }
     ?>
-    <div class="tab">
+    <div class="tab" style="padding-top:5px;">
         <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
         <label for="tab-3" style="background-color: #D93C31; color: white;">Contabilidad</label>
-        <div class="content" style="overflow-x:hidden;"> 
+        <div class="content" style="overflow-x:hidden; height:250px; padding-top:5px;"> 
             <table class="inicio">
                 <tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
                 <?php 
