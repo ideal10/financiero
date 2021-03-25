@@ -747,12 +747,12 @@
 							{
 								if($rowCuentaContable[1] == 'S')
 								{
-									$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-									$_POST['escogerCuenta'][] = "N";
+									$_POST['cuentaDebito'][$x] = $rowCuentaContable[0];
+									$_POST['escogerCuenta'][$x] = "N";
 								}
 								else
 								{
-									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
+									$_POST['cuentaCredito'][$x] = $rowCuentaContable[0];
 								}
 							}
 						}
@@ -771,14 +771,14 @@
 								{
 									if(substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0])
 									{
-										$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-										$_POST['escogerCuenta'][] = "N";
+										$_POST['cuentaDebito'][$x] = $rowCuentaContable[0];
+										$_POST['escogerCuenta'][$x] = "N";
 									}
 									
 								}
 								else
 								{
-									$_POST['cuentaCredito'][] = $rowCuentaContable[0];
+									$_POST['cuentaCredito'][$x] = $rowCuentaContable[0];
 								}
 							}
 						}
@@ -792,24 +792,24 @@
 							{
 								if($_POST[dvalores][$x] > 0)
 								{
-									$_POST['cuentaDebito'][] = "Sin Cuenta";
-									$_POST['cuentaCredito'][] = "Sin Cuenta";
-									$_POST['escogerCuenta'][] = "S";
+									$_POST['cuentaDebito'][$x] = "Sin Cuenta";
+									$_POST['cuentaCredito'][$x] = "Sin Cuenta";
+									$_POST['escogerCuenta'][$x] = "S";
 								}
 								else
 								{
-									$_POST['cuentaDebito'][] = "N/A";
-									$_POST['cuentaCredito'][] = "N/A";
-									$_POST['escogerCuenta'][] = "S";
+									$_POST['cuentaDebito'][$x] = "N/A";
+									$_POST['cuentaCredito'][$x] = "N/A";
+									$_POST['escogerCuenta'][$x] = "S";
 								}
 							}
 							else
 							{
 								$rowCuentaContable = mysqli_fetch_row($resCuentaContable);
 
-								$_POST['cuentaDebito'][] = $rowCuentaContable[0];
-								$_POST['cuentaCredito'][] = $rowCuentaContable[1];
-								$_POST['escogerCuenta'][] = "N";
+								$_POST['cuentaDebito'][$x] = $rowCuentaContable[0];
+								$_POST['cuentaCredito'][$x] = $rowCuentaContable[1];
+								$_POST['escogerCuenta'][$x] = "N";
 							}
 						}
 					}

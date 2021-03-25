@@ -345,6 +345,7 @@ switch($_POST[tabgroup1]){
 	case 3:
 		$check3='checked';
 }
+$check6='checked';
 ?>
 <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
@@ -407,10 +408,10 @@ switch($_POST[tabgroup1]){
 		$_POST[bop]="";
 	}
   	?>
- 	<div class="tabsic"> 
-   		<div class="tab"> 
-       		<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-	   		<label for="tab-1">Egreso</label>
+	<div class="tabsic">
+		<div class="tab">
+			<input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6;?> >
+			<label for="tab-6">Egreso</label>
 	   		<div class="content" style="height:90%; overflow:hidden;">
 	   			<table class="inicio" align="center" >
 	   				<tr>
@@ -642,10 +643,84 @@ switch($_POST[tabgroup1]){
       		</table>
 	 	</div>
   	</div>
-  	<div class="tab">
-    	<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
-       	<label for="tab-2">Retenciones</label>
-       	<div class="content"> 
+</div>
+<div class="tabsic">
+	<div class="tab">
+		<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
+       	<label for="tab-1">Detalle</label>
+		<div class="content" style="overflow-x:hidden; height:250px" >
+			<table class="inicio">
+				<tr>
+					<td colspan="8" class="titulos">Detalle Orden de Pago</td>
+				</tr>                  
+				<tr>
+					<td class="titulos2">Cuenta</td>
+					<td class="titulos2">Nombre Cuenta</td>
+					<td class="titulos2">Recurso</td>
+					<td class="titulos2">Valor</td>
+				</tr>		
+				<?php
+				$_POST[totalc]=0;
+				
+				$sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden]  AND tipo_mov='201'";
+				//echo $sqlr;
+				$dcuentas[]=array();
+				$dncuentas[]=array();
+				$resp2 = mysql_query($sqlr,$linkbd);
+				$iter='saludo1a';
+				$iter2='saludo2';
+				while($row2=mysql_fetch_row($resp2)){
+					//$_POST[dcuentas][]=$row2[2];
+					$nombre=buscacuentaccpetgastos($row2[2]);
+					//$_POST[dvalores][]=$row2[4];				
+					echo "<tr class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('".$row2[2]."')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+						<td>
+							<input name='dcuentas[]' value='".$row2[2]."' type='hidden'>".$row2[2]."
+						</td>
+						<td>
+							<input name='dncuentas[]' value='".$nombre."' type='hidden'>".$nombre."
+						</td>
+						<td>
+							<input name='drecursos[]' value='".$_POST[drecursos][$x]."' type='hidden'>".$_POST[drecursos][$x]."
+						</td>
+						<td align='right'>
+							<input name='dvalores[]' value='".$row2[4]."' type='hidden'>".number_format($row2[4],2,',','.')."
+						</td>
+					</tr>";
+					$_POST[totalc]=$_POST[totalc]+$row2[4];
+					$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
+					$aux=$iter;
+					$iter=$iter2;
+					$iter2=$aux;	
+				}
+				$resultado = convertir($_POST[valorpagar]);
+				$_POST[letras]=$resultado." PESOS M/CTE";
+				echo "<tr class='titulos2'>
+					<td colspan='2'></td>
+					<td>Total</td>
+					<td align='right'>
+						<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
+						<input name='totalc' type='hidden' value='$_POST[totalc]'>".number_format($_POST[totalc],2,',','.')."
+					</td>
+				</tr>
+				<tr class='titulos2'>
+					<td>Son:</td> 
+					<td colspan='5'>
+						<input name='letras' type='hidden' value='$_POST[letras]'>".$_POST[letras]."
+					</td>
+				</tr>";
+				?>
+				<script>
+					document.form2.valor.value=<?php echo $_POST[totalc];?>;
+				//calcularpago();
+				</script>
+			</table>
+		</div>
+	</div>	
+	<div class="tab">
+		<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
+		<label for="tab-2">Retenciones</label>
+		<div class="content" style="overflow-x:hidden; height:250px">
         	<table class="inicio" style="overflow:scroll">
          		<tr>
         			<td class="titulos" colspan="8">Retenciones</td>
@@ -729,7 +804,7 @@ switch($_POST[tabgroup1]){
     for($x = 0; $x<count($_POST['dcuentas']); $x++)
     {
         //se realiza la consulta del concept contble y el tipo para buscar la tabla conceptos contables
-        $sqrlCuentaContable = "SELECT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoServicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND tipo_mov='201' AND estado='S'";
+        $sqrlCuentaContable = "SELECT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden='".$_POST['orden']."' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoServicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND tipo_mov='201' AND estado='S'";
         
         $resCuentaContable = mysqli_query($linkbd_V7, $sqrlCuentaContable);
         $rowCuentaContable = mysqli_fetch_row($resCuentaContable);
@@ -811,74 +886,7 @@ switch($_POST[tabgroup1]){
     </div>
 </div>   
 	 
-<div class="subpantallac4">
-	<table class="inicio">
-		<tr>
-        	<td colspan="8" class="titulos">Detalle Orden de Pago</td>
-       	</tr>                  
-		<tr>
-        	<td class="titulos2">Cuenta</td>
-            <td class="titulos2">Nombre Cuenta</td>
-            <td class="titulos2">Recurso</td>
-            <td class="titulos2">Valor</td>
-       	</tr>		
-		<?php
-		$_POST[totalc]=0;
-		
-		$sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden]  AND tipo_mov='201'";
-		//echo $sqlr;
-		$dcuentas[]=array();
-		$dncuentas[]=array();
-		$resp2 = mysql_query($sqlr,$linkbd);
-		$iter='saludo1a';
-		$iter2='saludo2';
-		while($row2=mysql_fetch_row($resp2)){
-	  		//$_POST[dcuentas][]=$row2[2];
-			$nombre=buscacuentaccpetgastos($row2[2]);
-			//$_POST[dvalores][]=$row2[4];				
-			echo "<tr class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('".$row2[2]."')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-				<td>
-					<input name='dcuentas[]' value='".$row2[2]."' type='hidden'>".$row2[2]."
-				</td>
-				<td>
-					<input name='dncuentas[]' value='".$nombre."' type='hidden'>".$nombre."
-				</td>
-				<td>
-					<input name='drecursos[]' value='".$_POST[drecursos][$x]."' type='hidden'>".$_POST[drecursos][$x]."
-				</td>
-				<td align='right'>
-					<input name='dvalores[]' value='".$row2[4]."' type='hidden'>".number_format($row2[4],2,',','.')."
-				</td>
-			</tr>";
-		 	$_POST[totalc]=$_POST[totalc]+$row2[4];
-		 	$_POST[totalcf]=number_format($_POST[totalc],2,".",",");
-		 	$aux=$iter;
-			$iter=$iter2;
-			$iter2=$aux;	
-		}
-		$resultado = convertir($_POST[valorpagar]);
-		$_POST[letras]=$resultado." PESOS M/CTE";
-	    echo "<tr class='titulos2'>
-			<td colspan='2'></td>
-			<td>Total</td>
-			<td align='right'>
-				<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
-				<input name='totalc' type='hidden' value='$_POST[totalc]'>".number_format($_POST[totalc],2,',','.')."
-			</td>
-		</tr>
-		<tr class='titulos2'>
-			<td>Son:</td> 
-			<td colspan='5'>
-				<input name='letras' type='hidden' value='$_POST[letras]'>".$_POST[letras]."
-			</td>
-		</tr>";
-		?>
-        <script>
-        	document.form2.valor.value=<?php echo $_POST[totalc];?>;
-		//calcularpago();
-        </script>
-	</table>
-</div>	
+	
 <?php
 	//	echo "oc:	".$_POST[oculto];
 
@@ -1183,7 +1191,7 @@ switch($_POST[tabgroup1]){
 					$valneto-=generaRetenciones($_POST['orden'], $row2[4]);
 				}
 				
-				if($valneto > 0)
+				if($valneto > 0 && $_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]] != 'N/A')
 				{
 					$ncppto=buscacuentaccpetgastos($row2[2]);
 					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]]."','$_POST[tercero]','$row2[3]','Pago $ncppto','','$valneto',0,'1' ,'$vigegreso')";

@@ -713,8 +713,7 @@
 				for($x = 0; $x<count($_POST['dcuentas']); $x++)
 				{
 					//se realiza la consulta del concept contble y el tipo para buscar la tabla conceptos contables
-					$sqrlCuentaContable = "SELECT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoServicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND tipo_mov='201' AND estado='S'";
-					
+					$sqrlCuentaContable = "SELECT cuenta_deb, cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden='".$_POST['orden']."' AND  rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoServicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND tipo_mov='201' AND estado='S' ";
 					$resCuentaContable = mysqli_query($linkbd_V7, $sqrlCuentaContable);
 					$rowCuentaContable = mysqli_fetch_row($resCuentaContable);
 					
@@ -1145,7 +1144,7 @@
 											$valneto-=generaRetenciones($_POST['orden'], $row2[4]);
 										}
 										
-										if($valneto > 0)
+										if($valneto > 0 && $_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]] != 'N/A')
 										{
 											$ncppto=buscacuentaccpetgastos($row2[2]);
 											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','".$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]]."','$_POST[tercero]','$row2[3]','Pago $ncppto','','$valneto',0,'1' ,'$vigegreso')";
@@ -1220,7 +1219,7 @@
 										}
 									}
 									
-									//echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
 								}
 							}
 							else {echo "<script>despliegamodalm('visible','2','No se puede almacenar, ya existe un egreso para esta orden');</script>";}
