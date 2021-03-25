@@ -410,7 +410,7 @@ $check6='checked';
 		$_POST[bop]="";
 	}
   	?>
-	<div class="tabsic">
+	<div class="tabsic" style="height:210px;">
 		<div class="tab">
 			<input type="radio" id="tab-6" name="tabgroup2" value="6" <?php echo $check6;?> >
 			<label for="tab-6">Egreso</label>
@@ -647,10 +647,10 @@ $check6='checked';
   	</div>
 </div>
 <div class="tabsic">
-	<div class="tab" style="padding-top:5px;">
+	<div class="tab">
 		<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
        	<label for="tab-1">Detalle</label>
-		<div class="content" style="overflow-x:hidden; height:250px; padding-top:5px;" >
+		<div class="content" style="overflow-x:hidden; height:250px;" >
 			<table class="inicio">
 				<tr>
 					<td colspan="8" class="titulos">Detalle Orden de Pago</td>
@@ -719,10 +719,10 @@ $check6='checked';
 			</table>
 		</div>
 	</div>	
-	<div class="tab" style="padding-top:5px;">
+	<div class="tab">
 		<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>>
 		<label for="tab-2">Retenciones</label>
-		<div class="content" style="overflow-x:hidden; height:250px; padding-top:5px;">
+		<div class="content" style="overflow-x:hidden; height:250px;">
         	<table class="inicio" style="overflow:scroll">
          		<tr>
         			<td class="titulos" colspan="8">Retenciones</td>
@@ -757,7 +757,7 @@ $check6='checked';
 					$gddesvalores=array();	
 					$cr=0;
 					$sqlr="select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
-					
+					//echo $sqlr;
 					$resd=mysql_query($sqlr,$linkbd);
 					while($rowd=mysql_fetch_row($resd)){	
 						$sqlr2="SELECT *from tesoretenciones where id=".$rowd[0];	 
@@ -792,7 +792,6 @@ $check6='checked';
 					calcularpago();
 //       document.form2.valorretencion.value=<?php echo $totaldes;?>;
         		</script>
-        	</table>
       	</table>
 	</div>
 </div> 
@@ -824,10 +823,10 @@ $check6='checked';
         }
     }
     ?>
-    <div class="tab" style="padding-top:5px;">
+    <div class="tab">
         <input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>>
         <label for="tab-3" style="background-color: #D93C31; color: white;">Contabilidad</label>
-        <div class="content" style="overflow-x:hidden; height:250px; padding-top:5px;"> 
+        <div class="content" style="overflow-x:hidden; height:250px;"> 
             <table class="inicio">
                 <tr><td colspan="8" class="titulos">Parametrizar Progranacion Contable</td></tr>                  
                 <?php 
@@ -987,7 +986,7 @@ $check6='checked';
 			$sqt="SELECT *FROM tesoordenpago WHERE id_orden='$_POST[orden]' AND tipo_mov='201'";
 			$resp=mysqli_query($linkbd_V7, $sqt);
 			$rw=mysqli_fetch_assoc($resp);
-
+			echo "hollaa";
 			for($j = 0; $j<count($_POST['dcuentas']); $j++)
 			{
 				if($opcion=="2")
