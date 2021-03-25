@@ -885,7 +885,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							  	$_POST['dvalores']=array();
 							  	$_POST['dvaloresoc']=array();	  
 							  	$_POST['drecursos']=array();
-							  	$_POST['productoservicio']=array();
+							  	$_POST['productoServicio']=array();
 							  	$_POST['nombreProductoServicio']=array();
 							  	$_POST['indicador_producto']=array();
 							  	$_POST['rubros']=array();	  	  	  
@@ -934,17 +934,17 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 	   	 							$nfuente=buscafuenteccpet($r[5]);
 			  	 					$cdfuente = substr($nfuente,0,strpos($nfuente,"_"));
 					  				$_POST['drecursos'][] = $r[5];
-					  				$_POST['productoservicio'][] = $r[4];
+					  				$_POST['productoServicio'][] = $r[4];
 									$tamProductoServicio = strlen($r[4]);
 									if($r[4] != '')
 									{
 										if($tamProductoServicio == 5)
 										{
-											$_POST['nombreProductoServicio'][] = buscaservicioccpetgastos($r[9]);
+											$_POST['nombreProductoServicio'][] = buscaservicioccpetgastos($r[4]);
 										}
 										else
 										{
-											$_POST['nombreProductoServicio'][] = buscaproductoccpetgastos($r[9]);
+											$_POST['nombreProductoServicio'][] = buscaproductoccpetgastos($r[4]);
 										}
 									}
 									
@@ -1025,7 +1025,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<input type='hidden' name='dncuentas[]' value='".$_POST['dncuentas'][$x]."'/>
 									<input type='hidden' name='drecursos[]' value='".$_POST['drecursos'][$x]."'/>
 									<input type='hidden' name='dnrecursos[]' value='".$_POST['dnrecursos'][$x]."'/>
-									<input type='hidden' name='productoservicio[]' value='".$_POST['productoservicio'][$x]."'/>
+									<input type='hidden' name='productoServicio[]' value='".$_POST['productoServicio'][$x]."'/>
 									<input type='hidden' name='nombreProductoServicio[]' value='".$_POST['nombreProductoServicio'][$x]."'/>
 									<input type='hidden' name='indicador_producto[]' value='".$_POST['indicador_producto'][$x]."'/>
 									<input type='hidden' name='sector[]' value='".$_POST['sector'][$x]."'/>
@@ -1614,8 +1614,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							<?php
 								$iter='saludo1a';
 								$iter2='saludo2';
+								
 								for ($x=0;$x<count($_POST['dcuentas']);$x++)
 								{
+									//var_dump($_POST['productoservicio'][$x]);
 									echo "
 									<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>

@@ -53,6 +53,7 @@
 											<li><a href='cont-liquidarnomina-reflejarccpet.php'>Liquidaci&oacute;n de N&oacute;mina</a></li>
 											<li><a href='cont-egresosnomina-reflejarccpet.php'>Egresos de N&oacute;mina</a></li>
 											<li><a href='cont-egreso-reflejarccpet.php'>Liquidaci&oacute;n de cuentas por pagar</a></li>
+											<li><a href='cont-girarcheques-reflejarccpet.php'>Egresos</a></li>
 										</td>
 									</tr>
 								</table>
