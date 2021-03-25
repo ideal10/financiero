@@ -363,7 +363,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				{
 				 $sqlri="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  SELECT DISTINCT codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' FROM tesoingresos_det WHERE tesoingresos_det.codigo='$_POST[codigo]' AND vigencia=$vigusu-1 ORDER BY vigencia DESC ";
 				//  echo $sqlri;
-				 mysqli_query($linkbd, $sqlri);
+				 //mysqli_query($linkbd, $sqlri);
 				 $sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto, tesoingresos_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
 				 $resp = mysqli_query($linkbd, $sqlr);
 				}
