@@ -247,16 +247,14 @@
 							var servicio = document.getElementById('servicio').value;
 							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&servicio=" + servicio + "&fuente=" + fuente + "&medioPago=" + medio_pago;
 						}
+						else if(document.getElementById('producto') != null)
+						{
+							var producto = document.getElementById('producto').value;
+							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&producto=" + producto + "&fuente=" + fuente + "&medioPago=" + medio_pago;
+						}
 						else
 						{
-							if( document.getElementById('producto').value != '')
-							{
-								var producto = document.getElementById('producto').value;
-							}
-							else
-							{
-								var producto = '';
-							}
+							var producto = '';
 							document.getElementById('ventana2').src="indicadorproductoccpet-ventana01.php?cuentaCcpet=" + cuenta + "&vigencia=" + vigencia + "&producto=" + producto + "&fuente=" + fuente + "&medioPago=" + medio_pago;
 						}
 						
