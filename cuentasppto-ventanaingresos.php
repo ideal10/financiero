@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -19,82 +19,136 @@
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc,pos)
+			function ponprefijo(pref,opc,pos,clasi)
             {
-				parent.document.getElementsByName('dcuentas[]').item(pos).value = pref;
-				parent.document.getElementsByName('dncuentas[]').item(pos).value = opc;
-				parent.despliegamodal3("hidden");
-			} 
+				console.log(clasi);
+
+				if(clasi == 0)
+				{
+					parent.document.getElementsByName('dcuentas[]').item(pos).value = pref;
+					parent.document.getElementsByName('dncuentas[]').item(pos).value = opc;
+					parent.document.getElementsByName('cuentaClasificadora[]').item(pos).value = '';
+					parent.document.form2.numeroClasificador.value = '';
+					parent.document.form2.numeroClasificador.focus();
+				}
+				else
+				{
+					parent.document.getElementsByName('dcuentas[]').item(pos).value = pref;
+					parent.document.getElementsByName('dncuentas[]').item(pos).value = opc;
+					parent.document.form2.numeroClasificador.value = clasi;
+				}
+				parent.despliegamodal3("hidden");	
+			}
+
 		</script> 
 		<?php titlepag();?>
 	</head>
 	<body>
 		<?php
-		    $_POST[posicion]=$_GET[pos];
+		    $_POST['posicion'] = $_GET['pos'];
 		?>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<table class="inicio">
-			<tr >
+			<tr>
 				<td height="25" colspan="4" class="titulos" >Buscar CUENTAS PRESUPUESTALES</td>
-				<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
+				<td class="cerrar">
+					<a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a>
+				</td>
 			</tr>
+
 			<tr>
 				<td colspan="4" class="titulos2" >:&middot; Por Descripcion </td>
 			</tr>
-			<tr >
+			
+			<tr>
 				<td class="saludo1" >:&middot; Numero Cuenta:</td>
-				<td  colspan="3"><input name="numero" type="text" size="30" >
-					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST[tipo]?>" >
-					<input type="hidden" name="oculto" id="oculto" value="1" >
-					<input type="submit" name="Submit" value="Buscar" >
+				<td colspan="3"><input name="numero" type="text" size="30">
+					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST['tipo']?>">
+					<input type="hidden" name="oculto" id="oculto" value="1">
+					<input type="submit" name="Submit" value="Buscar">
 				</td>
 			</tr>
-			<tr >
+
+			<tr>
 				<td colspan="4" align="center">&nbsp;</td>
 			</tr>
+
 		</table>
+
 		<div class="subpantalla" style="height:73.5%; width:99.6%; overflow-x:hidden;">
 			<table class="inicio">
-				<tr >
+
+				<tr>
 					<td height="25" colspan="5" class="titulos" >Resultados Busqueda </td>
 				</tr>
-				<tr >
-					<td width="32" class="titulos2" >Item</td>
-					<td width="76" class="titulos2" >Cuenta </td>
-					<td width="140" class="titulos2" >Descripcion</td>	  
-					<td width="140" class="titulos2" >Tipo</td>
-					<td width="140" class="titulos2" >Estado</td>	  	  
+
+				<tr>
+					<td width="10%" class="titulos2" >Item</td>
+					<td width="30%" class="titulos2" >Cuenta </td>
+					<td width="40%" class="titulos2" >Descripcion</td>	  
+					<td width="10%" class="titulos2" >Tipo</td>	  	  
 				</tr>
+
 				<?php
-				$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-				$oculto=$_POST['oculto'];
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']); 
+				$oculto = $_POST['oculto'];
 				//echo $oculto;
 				//if($oculto!="")
 				{
-					$link=conectar_bd();
-					$cond="and  (pptocuentas.cuenta like'%".$_POST[numero]."%' or pptocuentas.nombre like '%".($_POST[numero])."%')";
+					$link=conectar_v7();
+
+					$cond = " AND (codigo LIKE'%".$_POST['numero']."%' OR nombre LIKE '%".($_POST['numero'])."%')";
 					
-					$sqlr="Select distinct pptocuentas.* from pptocuentas where (pptocuentas.vigencia='".$vigusu."' or  pptocuentas.vigenciaf='".$vigusu."') AND clasificacion='ingresos' $cond ORDER BY pptocuentas.cuenta ASC ";
-					
-					$resp = mysql_query($sqlr,$link);			
-					$co='saludo1a';
-					$co2='saludo2';	
-					$i=1;
-					while ($r =mysql_fetch_row($resp)) 
+					$maxVersion = ultimaVersionIngresosCCPET();
+
+					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND departamento = '1' AND version = '$maxVersion' $cond";
+
+					$resp = mysqli_query($link, $sqlr);			
+					$co = 'saludo1a';
+					$co2 = 'saludo2';	
+					$i = 1;
+
+					while ($r = mysqli_fetch_row($resp)) 
 					{
+						if(isset($r[0]))
+						{
+							$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$r[0]."' ";
+							$res = mysqli_query($linkbd, $sqlr);
+							$row = mysqli_fetch_row($res);
+
+							$cuentaClasificadora;
+
+							if(empty($row[0]))
+							{
+								$cuentaClasificadora = 0;
+							}
+							else
+							{
+								$cuentaClasificadora = $row[0];
+							}
+						}
+
 						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
-						if ($r[2]=='Auxiliar'){echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[posicion]')\"";} 
-						echo"><td>$i</td>
-						<td >$r[0]</td>
+
+						if ($r[2] == 'C')
+						{
+							echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[posicion]', '$cuentaClasificadora') \" ";
+						} 
+						echo"
+
+						<td></td>
+						<td>$i</td>
+						<td>$r[0]</td>
 						<td>".ucwords(strtolower($r[1]))."</td>
 						<td>$r[2]</td>
-						<td>".ucwords(strtolower($r[3]))."</td></tr>";
-						$aux=$co;
-						$co=$co2;
-						$co2=$aux;
-						$i=1+$i;
+						</tr> ";
+
+						$aux = $co;
+						$co = $co2;
+						$co2 = $aux;
+						$i = 1 + $i;
 					}
-					$_POST[oculto]="";
+					$_POST['oculto'] = "";
 				}
 				?>
 			</table>

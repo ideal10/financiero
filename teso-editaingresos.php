@@ -44,10 +44,12 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	}
 
 	function guardar(){
-		if (document.form2.codigo.value!='' && document.form2.nombre.value!=''){
+		if (document.form2.codigo.value!='' && document.form2.nombre.value!='')
+		{
 			despliegamodalm('visible','4','Esta Seguro de Guardar los Cambios','1');
 		}
-		else{
+		else
+		{
 			despliegamodalm('visible','2','Faltan datos para Modificar los Datos');
 			document.form2.nombre.focus();document.form2.nombre.select();
 		}
@@ -69,7 +71,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		document.getElementById('elimina').value=variable;
 		despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
 	}
-	function despliegamodal2(_valor, pos)
+	function despliegamodal2(_valor)
 		{
 			document.getElementById("bgventanamodal2").style.visibility=_valor;
 			if(_valor=="hidden")
@@ -78,7 +80,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 			else 
 			{
-				document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1&pos="+pos;
+				document.getElementById('ventana2').src="cuentasppto-ventana1.php?";
 			}
 		}
 
@@ -121,24 +123,112 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			}
 		}
 
-		function despliegamodalEditar(_valor, cuenta)
+		function despliegamodal6(_valor,pos)
 		{
 			document.getElementById("bgventanamodal2").style.visibility=_valor;
 			if(_valor=="hidden")
 			{
 				document.getElementById('ventana2').src="";
 			}
-			 
+			else 
 			{
-				document.getElementById('ventana2').src="cuin-ventana.php";
+				document.getElementById('ventana2').src="cuentasppto-ventanaingresos.php?pos="+pos;
+			}
+		}
+
+		function despliegamodalClasificadores(_valor, pos, clasi)
+		{	
+			
+			var _tip =  document.getElementById("numeroClasificador").value;
+			
+			if(clasi != 0 || _tip != '')
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			
+			//console.log(clasi);
+			if(_valor == "hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			
+			else
+			{
+				if(_tip != '1' && _tip != '2' && _tip != '3' && _tip == '' && clasi != 1 && clasi != 2 && clasi != 3 && clasi == '')
+				{
+					alert('Esta cuenta no tiene clasficador');
+				}
+				else
+				{	
+					if(clasi != 0)
+					{
+						switch(clasi)
+						{
+							case 1:
+								document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
+								break;
+							case 2:
+								document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
+								break;
+							case 3:
+								document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
+								break;
+						}	
+					}
+
+					if(_tip != '')
+					{
+						switch(_tip)
+						{
+							case "1":
+								document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
+								break;
+							case "2":
+								document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
+								break;
+							case "3":
+								document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
+								break;
+		
+						}
+					}
+					
+				}
+			}
+		} 
+
+		function modalCuentaClasificadora(_valor, pos, clasi)
+		{
+			console.log(_valor);
+			console.log(pos);
+			console.log(clasi);
+			document.getElementById("bgventanamodal2").style.visibility=_valor;
+			if(_valor=="hidden")
+			{
+				document.getElementById('ventana2').src="";
+			}
+			else 
+			{
+				switch(clasi)
+					{
+						case "1":
+							document.getElementById('ventana2').src="cuin-ventana2.php?pos="+pos;
+							break;
+						case "2":
+							document.getElementById('ventana2').src="bienesTransportables-ventana2.php?pos="+pos;
+							break;
+						case "3":
+							document.getElementById('ventana2').src="servicios-ventana2.php?pos="+pos;
+							break;
+					}
 			}
 		}
 
 	function despliegamodalm(_valor,_tip,mensa,pregunta){
 		document.getElementById("bgventanamodalm").style.visibility=_valor;
 		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-		else{
-			switch(_tip){
+		else
+		{
+			switch(_tip)
+			{
 				case "1":
 					document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 				case "2":
@@ -151,7 +241,10 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		}
 	}
 
-	function funcionmensaje(){document.form2.submit();}
+	function funcionmensaje()
+	{
+		document.form2.submit();
+	}
 
 	function respuestaconsulta(pregunta){
 		switch(pregunta){
@@ -363,9 +456,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				{
 				 $sqlri="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,estado,vigencia)  SELECT DISTINCT codigo,concepto,modulo,tipoconce,porcentaje,estado,'$vigusu' FROM tesoingresos_det WHERE tesoingresos_det.codigo='$_POST[codigo]' AND vigencia=$vigusu-1 ORDER BY vigencia DESC ";
 				//  echo $sqlri;
-				 //mysqli_query($linkbd, $sqlri);
-				 $sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto, tesoingresos_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
-				 $resp = mysqli_query($linkbd, $sqlr);
+				//mysqli_query($linkbd, $sqlri);
+				$sqlr="SELECT tesoingresos.tipo, tesoingresos.codigo, tesoingresos_det.cuentapres, tesoingresos_det.porcentaje, tesoingresos_det.concepto, tesoingresos_det.cuenta_clasificadora FROM tesoingresos INNER JOIN tesoingresos_det ON tesoingresos.codigo=tesoingresos_det.codigo WHERE   tesoingresos_det.modulo=4 AND tesoingresos.codigo='$_POST[codigo]' AND vigencia='$vigusu' ORDER BY  tesoingresos_det.cuentapres";
+				$resp = mysqli_query($linkbd, $sqlr);
 				}
 				//echo $sqlr;
 				while ($row =mysqli_fetch_row($resp)){	
@@ -425,7 +518,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								$sqlr2 = "SELECT titulo, grupo FROM ccpetbienestransportables WHERE grupo = '".$clasificadorEncontrado."' ";
 								$res2 = mysqli_query($linkbd, $sqlr2);
 								$row2 = mysqli_fetch_row($res2);
-								echo $sqlr2;
+								//echo $sqlr2;
 
 								$_POST['nclasificador'] = $row2[0];
 								$_POST['clasificador'] = $row2[1];
@@ -443,9 +536,8 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 							else
 							{
 								
-								//echo "NO ENTRO";
 							}
-							//var_dump($_POST['mostrarNombreClasificador']);
+							
 						}
 					}
 				$cont=$cont+1; 
@@ -453,12 +545,12 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 				
 
 			}
-			//NEXT
+			
 			$sqln="SELECT * FROM tesoingresos WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 			$resn=mysqli_query($linkbd, $sqln);
 			$row=mysqli_fetch_row($resn);
 			$next="'".$row[0]."'";
-			//PREV
+			
 			$sqlp="SELECT * FROM tesoingresos WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
 			$resp=mysqli_query($linkbd, $sqlp);
 			$row=mysqli_fetch_row($resp);
@@ -534,7 +626,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					<td> 
 						<div class="c1">
 							<input type="checkbox" id="terceros" name="terceros"  onChange="validafinalizar(this)" <?php if($_POST['terceros']!=""){echo "checked"; } ?> />	
-								<label for="terceros" id="t1" ></label
+								<label for="terceros" id="t1" ></label>
 						</div>
 					</td>
 					<?php
@@ -629,20 +721,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 
 		if($row[0] == '1')
 		{
-			//showmodal CUIN
 			$buscarClasificador = '1';
 		}
 	
 		if($row[0] == '2')
 		{
-			//showmodal bienes transportables
-			$buscarClasificador = '2';
-			
+			$buscarClasificador = '2';	
 		}
 		elseif($row[0] == '3')
-		{
-			//showmodal servicios
-			
+		{	
 			$buscarClasificador = '3';
 		}
 
@@ -740,7 +827,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		  		<select name="concecont" id="concecont" style="width:62%;">
 				  	<option value="-1">Seleccione ....</option>
 						<?php
-					 		$sqlr="Select * from conceptoscontables  where modulo='4' and tipo='C' order by codigo";
+					 		$sqlr="SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='C' ORDER BY codigo";
 		 					$resp = mysqli_query($linkbd, $sqlr);
 							while ($row =mysqli_fetch_row($resp)) 
 							{
@@ -781,20 +868,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 
 		if($row[0] == '1')
 		{
-			//showmodal CUIN
 			$buscarClasificador = '1';
 		}
 	
 		if($row[0] == '2')
 		{
-			//showmodal bienes transportables
-			$buscarClasificador = '2';
-			
+			$buscarClasificador = '2';	
 		}
 		elseif($row[0] == '3')
-		{
-			//showmodal servicios
-			
+		{	
 			$buscarClasificador = '3';
 		}
 
@@ -830,7 +912,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		</tr>
 		<?php
 		}
-		//var_dump($_POST['clasificador']);
 
 		if($buscarClasificador == '3')
 		{
@@ -869,22 +950,15 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
           	<td style="width:7%;" class="saludo1">Porcentaje:</td>
 		  	<td style="width:20%;">
 		  		<input id="valor" name="valor" type="text" value="<?php echo $_POST['valor']?>" style="width:20%;" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" >% 
-
-
-          	</td>
-
-          	<td style="width:10%;" class="saludo1">Tipo:</td>
-			<td>
-				<select name='tipopredio' id='tipopredio' style='width: 30%' > 
-					<option value='' >No aplica</option>
-					<option value='rural' >Rural</option>
-					<option value='urbano' >Urbano</option>
-				</select>
 				<input type="button" name="agregar" id="agregar" value="   Agregar   " onClick="agregardetalle()" style="margin-left: 4.5%">
 				<input type="hidden" value="0" name="agregadet"><input type="hidden" value="0" name="buscap">
-			</td>
+				<input type='text' name='numeroClasificador' id='numeroClasificador' >	
+          	</td>
+			  	
 	    </tr> 
+		
     </table>
+	
 	 	<?php
 			//**** busca cuenta
 			if($_POST['bc']!='')
@@ -914,34 +988,35 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		<div class="subpantalla" style="height:48%; width:99.5%;" id="divdet">
 			<table class="inicio" style="height:300px;">
 				<tr>
-					<td class="titulos" colspan="7">Detalle Ingreso</td>
+					<td class="titulos" colspan="6">Detalle Ingreso</td>
 				</tr>
 				<tr>
-					<td class="titulos2" style="width:8%">Tipo</td>
+
 					<td class="titulos2" style="width:8%">Cuenta</td>
 					<td class="titulos2" style="width:25%">Nombre Cuenta</td>
 					<td class="titulos2" style="width:30%">Concepto</td>
 					<td class="titulos2" style="width:20%">Cuenta Clasificadora</td>
 					<td class="titulos2" style="width:6%">Porcentaje</td>
-					<td class="titulos2" style="width:3%"><center>
+					<td class="titulos2" style="width:5%"><center>
 						<img src="imagenes/del.png" >
 						<input type='hidden' name='elimina' id='elimina'></center>
 						<input type='hidden' name='posicion' id='posicion'  >
 						<input type='hidden' name='valorpos' id='valorpos'  >
+						
+						
 					</td>
+					
 				</tr>
 				<?php
 					if($_POST['posicion']!=''){
 					$pos=$_POST['posicion'];
 					$val=$_POST['valorpos'];
-					$_POST['tipos'][$pos]=$val;
-					$_POST['tipos']= array_values($_POST['tipos']); 
-
+					
+					
 		 		}
 					if ($_POST['elimina']!='')
 					{ 
 						$posi=$_POST['elimina'];
-						unset($_POST['tipos'][$posi]);
 						unset($_POST['dcuentas'][$posi]);
 						unset($_POST['dncuentas'][$posi]);
 						unset($_POST['dconceptos'][$posi]);	 		 		 		 		 
@@ -949,8 +1024,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 						unset($_POST['dvalores'][$posi]);
 						unset($_POST['cuentaClasificadora'][$posi]); 		 		 		 		 		 	
 						
-
-						$_POST['tipos']= array_values($_POST['tipos']); 	 		
 						$_POST['dcuentas']= array_values($_POST['dcuentas']); 
 						$_POST['dncuentas']= array_values($_POST['dncuentas']); 		 		 
 						$_POST['dconceptos']= array_values($_POST['dconceptos']); 
@@ -965,7 +1038,6 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 						$cuentacred=0;
 						$cuentadeb=0;
 						$diferencia=0;
-						$_POST['tipos'][]=$_POST['tipopredio'];
 						$_POST['dcuentas'][]=$_POST['cuenta'];
 						$_POST['dncuentas'][]=$_POST['ncuenta'];
 						$_POST['cuentaClasificadora'][] = $cuentaClasificadora;
@@ -975,9 +1047,10 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 						$_POST['agregadet']=0;
 				?>
 				<script>
-					//document.form2.cuenta.focus();	
 					document.form2.concecont.select();
 				</script>
+				
+				
 				<?php
 					}
 					if($_POST['buscap']=='1')
@@ -990,51 +1063,66 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 							$_POST['dncuentas'][$x]=$row[0];
 						}
 					}
-					
-					for ($x=0;$x< count($_POST['dcuentas']);$x++)
+					for ($x=0;$x<count($_POST['dcuentas']);$x++)
 					{	
-						$val=$_POST['tipos'][$x];
-						if($_POST['tipos'][$x]=="rural"){
-							$check1="SELECTED";
-							$check2="";
-							$check3="";
-						}else if($_POST['tipos'][$x]=="urbano"){
-							$check1="";
-							$check2="SELECTED";
-							$check3="";
-						}else{
-							$check1="";
-							$check2="";
-							$check3="SELECTED";
-						}
+						$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['dcuentas'][$x]."'";
+						$res = mysqli_query($linkbd, $sqlr);
+						$row = mysqli_fetch_row($res);
 						
-						echo "<tr>
+						$numeroclasificador2;
+
+						if($row[0] == '1')
+						{
+							$numeroclasificador2 = '1';
+						}
+						if($row[0] == '2')
+						{
+							$numeroclasificador2 = '2';
+						}
+						if($row[0] == '3')
+						{
+							$numeroclasificador2 = '3';
+						}
+						if(empty($row[0]))
+						{
+							$numeroclasificador2 = '0';
+							
+						}
+
+						echo 
+							"<tr>
+
+								
+
 								<td class='saludo2'>
-								<input type='hidden' name='tipos[]' value='".$_POST['tipos'][$x]."' >
-									<select name='tipopre' style='width: 100%' onChange='cambiavalor($x,this)' > <option value='' $check3>No aplica</option><option value='rural' $check1>Rural</option><option value='urbano' $check2>Urbano</option> </select>
-									
+									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' onDblClick='despliegamodal6(\"visible\",$x)'>
 								</td>
-								<td class='saludo2'>
-									<input name='dcuentas[]' id='dcuentas[]' value='".$_POST['dcuentas'][$x]."' type='text' style='width:100%' onBlur='buscacta(event)' onDblClick='despliegamodal2(\"visible\", \"$x\");'>
-								</td>
+
 								<td class='saludo2' style='width:10%'>
 									<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='text'style='width:100%' readonly>
 								</td>
+
 								<td class='saludo2'>
 									<input name='dnconceptos[]' value='".$_POST['dnconceptos'][$x]."' type='text' style='width:100%' onDblClick='llamarventanadeb(this,$x)' readonly>
 									<input name='dconceptos[]' value='".$_POST['dconceptos'][$x]."' type='hidden'>
 								</td>
+					
 								<td class='saludo2' style='width:10%'>
-								<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' style='width:100%' readonly>
+									<input name='cuentaClasificadora[]' value='".$_POST['cuentaClasificadora'][$x]."' type='text' style='width:100%' onDblClick='despliegamodalClasificadores(\"visible\",$x,$numeroclasificador2)' readonly>
 								</td>
-								<td class='saludo2'><input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='width:70%' onDblClick='llamarventanacred(this,$x)' readonly>%
+
+								<td class='saludo2'>
+									<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='text' style='width:70%' onDblClick='llamarventanacred(this,$x)' readonly>%
 								</td>
-								<td class='saludo2'><center>
-									<a href='#' onclick='eliminar($x)'>
-										<img src='imagenes/del.png'>
-									</a>
+
+								<td class='saludo2'>
+									<center>
+										<a href='#' onclick='eliminar($x)'>
+											<img src='imagenes/del.png'>
+										</a>
 									</center>
 								</td>
+
 							</tr>";
 					}	 
 				?>
@@ -1043,7 +1131,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		</div>
 	   	<?php
 	   	}
+		   
 		?>
+		
 		<div id="bgventanamodal2">
                 <div id="ventanamodal2">
                     <IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
@@ -1074,13 +1164,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					 	//echo "sqlr:".$sqlr;
 					  	if (!mysqli_query($linkbd, $sqlr))
 						{
-						 	echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-					//	 	$e =mysql_error($respquery);
-						 	echo "Ocurri� el siguiente problema:<br>";
-					  	 	//echo htmlentities($e['message']);
+						 	echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici&oacute;n: <br><font color=red><b>$sqlr</b></font></p>";
+						 	echo "Ocurri&oacute; el siguiente problema:<br>";
 					  	 	echo "<pre>";
-					     	///echo htmlentities($e['sqltext']);
-					    	// printf("\n%".($e['offset']+1)."s", "^");
 					     	echo "</pre></center></td></tr></table>";
 						}
 					  	else
@@ -1088,10 +1174,9 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					  		$fecha=date('Y-m-d h:i:s');
 							$sqlr="UPDATE tesoingresos_precios SET estado='N' WHERE ingreso='$_POST[codigo]'";
 							mysqli_query($linkbd, $sqlr);
-							//echo "sqlr:".$sqlr;
+
 					 		$sqlr="INSERT INTO tesoingresos_precios (ingreso,precio,fecha,estado) VALUES ('$_POST[codigo]',$_POST[precio],'$fecha','S')";
 							mysqli_query($linkbd, $sqlr);
-					  		//echo "<table><tr><td class='saludo1'><center><h2>Se ha almacenado el Ingreso con Exito</h2></center></td></tr></table>";
 					  		if($_POST['tipo']=='S') //**** simple
 	   						{
 								//******
@@ -1100,23 +1185,16 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								$sqlr="DELETE FROM tesoingresos_det WHERE codigo ='$_POST[codigo]' AND vigencia='$vigusu' ";		
 								mysqli_query($linkbd, $sqlr);
 
-								if($_POST['tipos'][$x]!=""){
-									$sql="INSERT INTO tesoingresos_tipo(cod_ingreso,concepto,modulo,vigencia,tipo,cuentapres) VALUES ('$_POST[codigo]','".$_POST['concecont'][$x]."','4','$vigusu','".$_POST['tipos'][$x]."','".$_POST['cuenta']."')";
-											mysqli_query($linkbd, $sql);
-										}
-
 								$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado, vigencia)VALUES ('$_POST[codigo]','".$_POST['concecont']."','4', 'S', '".$_POST['valor']."', '".$_POST['cuenta']."','$cuentaClasificadora','S', '$vigusu')";
-								//$sqlr="update tesoingresos_det set codigo='$_POST[codigo]',concepto='$_POST[concecont]',modulo='4',tipoconce='S',porcentaje='$_POST[valor]',cuentapres='$_POST[cuenta]',estado='S' where codigo='$_POST[codigo]'";
-								//echo "sqlr:".$sqlr;
+								
 						  		if (!mysqli_query($linkbd, $sqlr))
 						  		{
 									echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-									//	 	$e =mysql_error($respquery);
+								
 								 	echo "Ocurri� el siguiente problema:<br>";
-							  	 	//echo htmlentities($e['message']);
+							  	
 							  	 	echo "<pre>";
-							     	///echo htmlentities($e['sqltext']);
-							    	// printf("\n%".($e['offset']+1)."s", "^");
+							    
 							     	echo "</pre></center></td></tr></table>";
 								}
  		 						else
@@ -1137,36 +1215,30 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 								if (!mysqli_query($linkbd, $sqlr))
 					  			{
 									echo "<table class=''><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD <img src='imagenes\alert.png'><br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-									//	 $e =mysql_error($respquery);
+								
 								 	echo "Ocurri� el siguiente problema:<br>";
-							  	 	//echo htmlentities($e['message']);
+							  	
 							  		echo "<pre>";
-							     	///echo htmlentities($e['sqltext']);
-							    	// printf("\n%".($e['offset']+1)."s", "^");
+							    
 							     	echo "</pre></center></td></tr></table>";
 								}
  		 						else
   								{
 									for($x=0;$x<count($_POST['dcuentas']);$x++)
 									{
-										if($_POST['tipos'][$x]!=""){
-											$sql="INSERT INTO tesoingresos_tipo(cod_ingreso,concepto,modulo,vigencia,tipo,cuentapres) VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4','$vigusu','".$_POST['tipos'][$x]."','".$_POST['dcuentas'][$x]."')";
-											mysqli_query($linkbd, $sql);
-										}
 										
 										$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora)VALUES ('$_POST[codigo]','".$_POST['dconceptos'][$x]."','4', 'C', '".$_POST['dvalores'][$x]."', '".$_POST['dcuentas'][$x]."','S', '$vigusu', '".$_POST['cuentaClasificadora'][$x]."' )";
-							 			//echo "sqlr:".$sqlr;
+							 			echo $sqlr;
 								  		if (!mysqli_query($linkbd, $sqlr))
 								  		{
 											echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD <img src='imagenes\alert.png'><br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-											//	 $e =mysql_error($respquery);
+								
 										 	echo "Ocurri� el siguiente problema:<br>";
-									  	 	//echo htmlentities($e['message']);
+								
 									  	 	echo "<pre>";
-									     	///echo htmlentities($e['sqltext']);
-									    	// printf("\n%".($e['offset']+1)."s", "^");
+								
 									     	echo "</pre></center></td></tr></table>";
-										}
+										}	
 											
 										
 									}

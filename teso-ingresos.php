@@ -160,9 +160,9 @@
 			}
 		}
 
-		function funcionmensaje(){document.location.href = "teso-editaingresos.php?idr="+document.getElementById('codigo').value}
+		function funcionmensaje(){document.location.href = "teso-ingresos.php?idr="+document.getElementById('codigo').value}
 		function validafinalizar(e)
-		 {
+		{
 			 var id=e.id;
 			 var check=e.checked;
 			 if(id=='terceros'){
@@ -726,6 +726,7 @@
 						$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','".utf8_decode($_POST['nombre'])."','$_POST[tipo]' ,'S','R')";
 					}else{
 						$sqlr="INSERT INTO tesoingresos (codigo,nombre,tipo,estado,terceros)VALUES ('$_POST[codigo]','".utf8_decode($_POST['nombre'])."','$_POST[tipo]' ,'S','')";
+						//echo $sqlr;
 					}
 				 //echo "sqlr:".$sqlr;
 				  	if (!mysqli_query($linkbd, $sqlr))
@@ -756,8 +757,18 @@
 	   					{
 							//******
 							$_POST['valor']=100;
-							$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,vigencia)VALUES ('$_POST[codigo]','$_POST[concecont]','4', 'S', '$_POST[valor]', '$_POST[cuenta]',$cuentaClasificadora,'S',$vigusu)";
-					 		//echo "sqlr:".$sqlr;
+
+							if($cuentaClasificadora != '')
+							{
+								$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado,vigencia)VALUES ('$_POST[codigo]','$_POST[concecont]','4', 'S', '$_POST[valor]', '$_POST[cuenta]',$cuentaClasificadora,'S',$vigusu)";
+								//echo "sqlr:".$sqlr;
+							}
+							else
+							{
+								$sqlr="INSERT INTO tesoingresos_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia)VALUES ('$_POST[codigo]','$_POST[concecont]','4', 'S', '$_POST[valor]', '$_POST[cuenta]','S',$vigusu)";
+								//echo "sqlr:".$sqlr;
+							}
+
 					  		if (!mysqli_query($linkbd, $sqlr))
 					  		{
 								echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png' > Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

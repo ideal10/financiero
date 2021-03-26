@@ -20,12 +20,10 @@
 			var anterior;
 			function ponprefijo(pref,opc)
 			{
-				var pos = document.getElementById('pos');
-
 				parent.document.form2.cuenta.value =pref;
 				parent.document.form2.ncuenta.value =opc;
 				parent.document.form2.cuenta.focus();
-				//parent.document.form2.dcuentas[pos].value = pref;
+				
 				parent.despliegamodal2("hidden");
 				
 			} 
@@ -36,7 +34,7 @@
 		<?php
 		if(!$_POST['tipo'])
 			$_POST['tipo'] = $_GET['ti'];
-			$_POST['posicion'] = $GET['pos'];
+			
 		?>
 	<form action="" method="post" enctype="multipart/form-data" name="form1">
 		<table class="inicio">
