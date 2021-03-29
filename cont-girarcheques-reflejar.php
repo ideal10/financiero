@@ -863,8 +863,8 @@ if($_POST[oculto]=='2')
 				$resp2 = mysql_query($sqlr,$linkbd);
 				while($row2=mysql_fetch_row($resp2))
 				{
-					$sqlr="select concepto_cont from ccpetcuentas_concepto_contable where cuenta_p='$row2[2]'";
-					$resp = mysql_query($sqlr,$linkbd);//echo $sqlr;
+					$sqlr="select codconcepago from pptocuentas where cuenta='$row2[2]' and (vigencia='$centro[1]' or vigenciaf='$centro[1]')";
+					$resp = mysql_query($sqlr,$linkbd);
 					while($rowp=mysql_fetch_row($resp))
 					{
 						
@@ -877,7 +877,7 @@ if($_POST[oculto]=='2')
 							//$valneto = $_POST[valorpagar];
 						}
 						$sq="select fechainicial from conceptoscontables_det where codigo='$rowp[0]' and modulo='3' and cc='$row2[3]' and tipo='P' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-						//echo $sq;
+						
 						$re=mysql_query($sq,$linkbd);
 						while($ro=mysql_fetch_assoc($re))
 						{
