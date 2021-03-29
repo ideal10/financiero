@@ -271,7 +271,8 @@
 				$listaretiro=array();
 				$pfcp=array();
 				$pf[]=array();
-				switch($_POST[tabgroup1])
+				$pfn[]=array();
+				switch($_POST['tabgroup1'])
 				{
 					case 1:	$check1='checked';break;
 					case 2:	$check2='checked';break;
@@ -369,15 +370,15 @@
 			<input type="hidden" id="tipoincapasidad" name="tipoincapasidad" value="<?php echo $_POST[tipoincapasidad];?>"/>
 			<!-- Variables tipos procesos adicionales --> 
 			<?php
-				if($_POST[idpreli]!="-1")
+				if($_POST['idpreli']!="-1")
 				{
 					//calcula el listado de pago nomina
-					$_POST[saldocuentas]="0";
+					$_POST['saldocuentas']="0";
 					$sqlr="SELECT * FROM hum_prenomina_det WHERE codigo='".$_POST['idpreli']."' ORDER BY id_det";
 					$resp = mysql_query($sqlr,$linkbd);
 					while ($row =mysql_fetch_row($resp))
 					{
-						if($_POST[mesnomina]==''){$_POST[mesnomina]=$row[2];}
+						if($_POST['mesnomina']==''){$_POST['mesnomina']=$row[2];}
 						$totaldevengado=0;
 						$veribc01=0;
 						$veribc02=0;
@@ -400,27 +401,28 @@
 						if($row[24]=='S')
 						{
 							$totaldevengado=$listadevengados[]=$devengadocal;
-							$pfcp[buscacuentapresupuestalccp($_POST['tsueldo'],$row[4],'1')]+=$totaldevengado;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tsueldo'],$row[4],'1','');
+							$pfcp[$cuantapresu]+=$totaldevengado;
 							if($row[25]=='S' && $row[26]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo($devengadocal+calcularibc($_POST[idpreli],$row[4],'01'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								$listaibcfdp[]=$veribc02=aplicaredondeo($devengadocal+calcularibc($_POST[idpreli],$row[4],'02'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibceps[]=$veribc01=aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'01'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
+								$listaibcfdp[]=$veribc02=aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'02'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 							}
 							elseif($row[25]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo($devengadocal+calcularibc($_POST[idpreli],$row[4],'01'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								$listaibcfdp[]=$veribc02=aplicaredondeo(0+calcularibc($_POST[idpreli],$row[4],'02'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibceps[]=$veribc01=aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'01'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
+								$listaibcfdp[]=$veribc02=aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'02'),$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 								
 							}
 							elseif($row[26]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo(0+calcularibc($_POST[idpreli],$row[4],'01'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								$listaibcfdp[]=$veribc02=aplicaredondeo($devengadocal+calcularibc($_POST[idpreli],$row[4],'02'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibceps[]=$veribc01=aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'01'),$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibcfdp[]=$veribc02=aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'02'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 							}
 							else
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo(0+calcularibc($_POST[idpreli],$row[4],'01'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								$listaibcfdp[]=$veribc02=aplicaredondeo(0+calcularibc($_POST[idpreli],$row[4],'02'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibceps[]=$veribc01=aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'01'),$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+								$listaibcfdp[]=$veribc02=aplicaredondeo(0+calcularibc($_POST['idpreli'],$row[4],'02'),$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 							}
 						}
 						else 
@@ -428,19 +430,18 @@
 							$totaldevengado=$listadevengados[]=0;
 							if($row[25]=='S' && $row[26]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST[idpreli],$row[4],'01'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								$listaibcfdp[]=$veribc02=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST[idpreli],$row[4],'02'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								
+								$listaibceps[]=$veribc01=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST['idpreli'],$row[4],'01'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
+								$listaibcfdp[]=$veribc02=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST['idpreli'],$row[4],'02'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 							}
 							elseif($row[25]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST[idpreli],$row[4],'01'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibceps[]=$veribc01=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST['idpreli'],$row[4],'01'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 								$listaibcfdp[]=$veribc02=0;
 							}
 							elseif($row[26]=='S')
 							{
 								$listaibceps[]=$veribc01=0;
-								$listaibcfdp[]=$veribc02=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST[idpreli],$row[4],'02'),$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibcfdp[]=$veribc02=aplicaredondeo((($row[6]/30)*$row[15])+calcularibc($_POST['idpreli'],$row[4],'02'),$_POST['redondeoibc'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 							}
 							else
 							{
@@ -454,18 +455,22 @@
 						$listatotaldevengados[]=$totaldevengado;
 						if($otrospag>0)
 						{
-							$sqlrotos="SELECT valpago,codpag FROM hum_otrospagos WHERE codpre='$_POST[idpreli]' AND (codpag<>'01' AND codpag<>'07' AND codpag<>'08') AND codigofun='$row[4]'";
+							$sqlrotos="SELECT valpago,codpag FROM hum_otrospagos WHERE codpre='".$_POST['idpreli']."' AND (codpag<>'01' AND codpag<>'07' AND codpag<>'08') AND codigofun='$row[4]'";
 							$resotos=mysql_query($sqlrotos,$linkbd);
 							while ($rotos=mysql_fetch_row($resotos))
 							{
-								if($rotos[0]>0){$pfcp[buscacuentapresupuestalccp($rotos[1],$row[4],'1')]+=$rotos[0];}
+								if($rotos[0]>0)
+								{
+									$cuantapresu=buscacuentapresupuestalccp($rotos[1],$row[4],'1','');
+									$pfcp[$cuantapresu]+=$rotos[0];
+								}
 							}
 						}
 						if ($row[28]=='S')
-						{$listabaseparafiscales[]=$ibcpara=aplicaredondeo($devengadocal+calcularibc($_POST[idpreli],$row[4],'04'),$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+						{$listabaseparafiscales[]=$ibcpara=aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'04'),$_POST['redondeoibcpara'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);}
 						else {$listabaseparafiscales[]=$ibcpara=0;}
 						if ($row[27]=='S')
-						{$listabasearp[]=$ibcarp=aplicaredondeo($devengadocal+calcularibc($_POST[idpreli],$row[4],'03'),$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+						{$listabasearp[]=$ibcarp=aplicaredondeo($devengadocal+calcularibc($_POST['idpreli'],$row[4],'03'),$_POST['redondeoibcarp'], $_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);}
 						else {$listabasearp[]=$ibcarp=0;}
 						//calcular SALUD
 						$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'SE');
@@ -484,7 +489,8 @@
 							$listasaludempleado[]=$rsalud=round(($veribc01*$porcentaje2)/100);
 							$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
 						}
-						$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A')]+=$rsaludemp;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$rsaludemp;
 						//calular PENSION
 						$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'PE');
 						$porcentaje2=buscaporcentajeparafiscalindividual($row[4],'PF');
@@ -493,8 +499,8 @@
 							$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
 							$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
 							$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
-						
-						$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19])]+=$rpensionemp;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[27]);
+						$pfcp[$cuantapresu]+=$rpensionemp;
 						//calcular FONDO SOLIDARIDAD
 						$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
 						$respfs = mysql_query($sqlrfs,$linkbd);
@@ -509,8 +515,11 @@
 						$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
 						if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
 						else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-						$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A')]+=$valorarl;
-						$pf[$_POST['tarp']][$row[13]]+=$valorarl;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$valorarl;
+						$pf[$_POST['tarp']][$cuantapresu]+=$valorarl;
+						$verifica=esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
+						if($verifica==0){$pfn[$_POST['tarp']][] = $cuantapresu;}
 						//calcular Retenciones
 						$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE estado='S' AND estadopago='N' AND mes='$row[2]' AND docfuncionario='$row[7]' AND vigencia='$row[3]'"; 
 						$resrete = mysql_query($sqlrete,$linkbd);
@@ -528,35 +537,50 @@
 						//calcular CCF
 						$porcentaje=buscaporcentajeparafiscalindividual($row[4],'CCF');
 						$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-						$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A')]+=$valccf;
-						$pf[$_POST[tcajacomp]][$row[13]]+=$valccf;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$valccf;
+						$pf[$_POST['tcajacomp']][$cuantapresu]+=$valccf;
+						$verifica=esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
+						if($verifica==0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
 						//calcular SENA
 						$porcentaje=buscaporcentajeparafiscalindividual($row[4],'SENA');
 						$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-						$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A')]+=$valsena;
-						$pf[$_POST[tsena]][$row[13]]+=$valsena;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$valsena;
+						$pf[$_POST['tsena']][$cuantapresu]+=$valsena;
+						$verifica=esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
+						if($verifica==0){$pfn[$_POST['tsena']][] = $cuantapresu;}
 						//calcular ICBF
 						$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ICBF');
 						$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-						$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A')]+=$valicbf;
-						$pf[$_POST[ticbf]][$row[13]]+=$valicbf;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$valicbf;
+						$pf[$_POST['ticbf']][$cuantapresu]+=$valicbf;
+						$verifica=esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
+						if($verifica==0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
 						//calcular INSTITUTOS TECNICOS
 						$porcentaje=buscaporcentajeparafiscalindividual($row[4],'INTE');
 						$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-						$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A')]+=$valinstec;
-						$pf[$_POST[titi]][$row[13]]+=$valinstec;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$valinstec;
+						$pf[$_POST['titi']][$cuantapresu]+=$valinstec;
+						$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+						if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
 						//calcular ESAP
 						$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ESAP');
 						$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-						$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A')]+=$valesap;
-						$pf[$_POST[tesap]][$row[13]]+=$valesap;
+						$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
+						$pfcp[$cuantapresu]+=$valesap;
+						$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+						$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+						if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 						//calcular otros tipos de pago 
 						if($row[16]>0)//calcular Incapacidades
 						{
 							$sqlric="SELECT T1.pagar_ibc,T1.pagar_arl,T1.pagar_para,SUM(T1.valor_total),SUM(T1.dias_inca),T1.tipo_inca FROM hum_incapacidades_det T1, hum_incapacidades T2 WHERE T1.num_inca=T2.num_inca AND T2.estado<>'N' AND T1.doc_funcionario='$row[7]' AND T1.mes='$row[2]' AND T1.vigencia='$row[3]' AND T1.estado='S' AND T1.tipo_inca <> 'LNR'";
 							$respic = mysql_query($sqlric,$linkbd);
 							while ($rowic =mysql_fetch_row($respic)) 
-							{	
+							{
 								if($rowic[4]!=NULL)
 								{
 									$veribc01=0;
@@ -575,37 +599,38 @@
 									$listasalariobasico[]=$row[6];
 									$listadiasliquidados[]=$rowic[4];
 									$totaldevengado=$listadevengados[]=$rowic[3];
-									$pfcp[buscacuentapresupuestalccp($_POST['tsueldo'],$row[4],'1')]+=$totaldevengado;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tsueldo'],$row[4],'1','');
+									$pfcp[$cuantapresu]+=$totaldevengado;
 
 									if($row[25]=='S' && $row[26]=='S' && $rowic[0]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
+										if($_POST['tipoincapasidad']=='1')
 										{
-											$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-											$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+											$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+											$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 										}
 										else
 										{
-											$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-											$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+											$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+											$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 										}
 
 									}
 									elseif($row[25]=='S' && $rowic[0]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
-										{$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										$listaibcfdp[]=$veribc02=0;
 									}
 									elseif($row[26]=='S' && $rowic[0]=='S')
 									{
 										$listaibceps[]=$veribc01=0;
 										if($_POST[tipoincapasidad]=='1')
-										{$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 									}
 									else
 									{
@@ -620,25 +645,23 @@
 									$listatotaldevengados[]=$totaldevengado;
 									if($rowic[2]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
-										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo($totaldevengado,$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo($totaldevengado,$_POST['redondeoibcpara'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibcpara'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 									}
 									else {$listabaseparafiscales[]=$ibcpara=0;}
 									if($rowic[1]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
-										{$listabasearp[]=$ibcarp=aplicaredondeo($totaldevengado,$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listabasearp[]=$ibcarp=aplicaredondeo($totaldevengado,$_POST['redondeoibcarp'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listabasearp[]=$ibcarp=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listabasearp[]=$ibcarp=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibcarp'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 									}
 									else {$listabasearp[]=$ibcarp=0;}
 									//calcular SALUD
 									$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'SE');
 									$porcentaje2=buscaporcentajeparafiscalindividual($row[4],'SF');
-									//if($row[7]=='30218905'){echo "$rowic[5] <-> $row[6] <-> $row[15]";}
-
 									if($rowic[5]=='LNR')
 									{
 										$porcentajet=$porcentaje1;
@@ -654,7 +677,8 @@
 										$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
 
 									}
-									$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A')]+=$rsaludemp;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$rsaludemp;
 									//calular PENSION
 									$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'PE');
 									$porcentaje2=buscaporcentajeparafiscalindividual($row[4],'PF');
@@ -673,7 +697,8 @@
 									$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
 									$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
 									}
-									$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19])]+=$rpensionemp;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19]);
+									$pfcp[$cuantapresu]+=$rpensionemp;
 									//calcular FONDO SOLIDARIDAD
 									$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
 									$respfs = mysql_query($sqlrfs,$linkbd);
@@ -688,8 +713,11 @@
 									$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
 									if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
 									else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-									$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A')]+=$valorarl;
-									$pf[$_POST[tarp]][$row[13]]+=$valorarl;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valorarl;
+									$pf[$_POST['tarp']][$cuantapresu]+=$valorarl;
+									$verifica=esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['tarp']][] = $cuantapresu;}
 									//calcular Retenciones
 									$listaretenciones[]=$valorretencion=0;
 									// calcular Descuentos
@@ -701,45 +729,67 @@
 									//calcular CCF
 									$porcentaje=buscaporcentajeparafiscalindividual($row[4],'CCF');
 									$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-									$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A')]+=$valccf;
-									$pf[$_POST[tcajacomp]][$row[13]]+=$valccf;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valccf;
+									$pf[$_POST['tcajacomp']][$cuantapresu]+=$valccf;
+									$verifica=esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
 									//calcular SENA
 									$porcentaje=buscaporcentajeparafiscalindividual($row[4],'SENA');
 									$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-									$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A')]+=$valsena;
-									$pf[$_POST[tsena]][$row[13]]+=$valsena;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valsena;
+									$pf[$_POST['tsena']][$cuantapresu]+=$valsena;
+									$verifica=esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['tsena']][] = $cuantapresu;}
 									//calcular ICBF
 									$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ICBF');
 									$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-									$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A')]+=$valicbf;
-									$pf[$_POST[ticbf]][$row[13]]+=$valicbf;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valicbf;
+									$pf[$_POST['ticbf']][$cuantapresu]+=$valicbf;
+									$verifica=esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
 									//calcular INSTITUTOS TECNICOS
 									if($rowic[5]=='LM')
 									{
 										$listainstecnicos[]=$valinstec=0;
-										$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A')]+=$valinstec;
-										$pf[$_POST[titi]][$row[13]]+=$valinstec;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valinstec;
+										$pf[$_POST['titi']][$cuantapresu]+=$valinstec;
+										$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
+										
 									}
 									else
 									{
 										$porcentaje=buscaporcentajeparafiscalindividual($row[4],'INTE');
 										$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-										$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A')]+=$valinstec;
-										$pf[$_POST[titi]][$row[13]]+=$valinstec;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valinstec;
+										$pf[$_POST['titi']][$cuantapresu]+=$valinstec;
+										$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
 									}
 									//calcular ESAP
 									if($rowic[5]=='LM')
 									{
 										$listaesap[]=$valesap=0;
-										$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A')]+=$valesap;
-										$pf[$_POST[tesap]][$row[13]]+=$valesap;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valesap;
+										$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+										$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 									}
 									else
 									{
 										$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ESAP');
 										$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-										$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A')]+=$valesap;
-										$pf[$_POST[tesap]][$row[13]]+=$valesap;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valesap;
+										$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+										$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 									}
 								}
 							}
@@ -766,36 +816,36 @@
 									$listasalariobasico[]=$row[6];
 									$listadiasliquidados[]=$rowic[4];
 									$totaldevengado=$listadevengados[]=$rowic[3];
-									$pfcp[buscacuentapresupuestalccp($_POST['tsueldo'],$row[4],'1')]+=$totaldevengado;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tsueldo'],$row[4],'1','');
+									$pfcp[$cuantapresu]+=$totaldevengado;
 									if($row[25]=='S' && $row[26]=='S' && $rowic[0]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
+										if($_POST['tipoincapasidad']=='1')
 										{
-											$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-											$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+											$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+											$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 										}
 										else
 										{
-											$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-											$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+											$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
+											$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);
 										}
-
 									}
 									elseif($row[25]=='S' && $rowic[0]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
-										{$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listaibceps[]=$veribc01=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listaibceps[]=$veribc01=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										$listaibcfdp[]=$veribc02=0;
 									}
 									elseif($row[26]=='S' && $rowic[0]=='S')
 									{
 										$listaibceps[]=$veribc01=0;
-										if($_POST[tipoincapasidad]=='1')
-										{$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listaibcfdp[]=$veribc02=aplicaredondeo($totaldevengado,$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listaibcfdp[]=$veribc02=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibc'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 									}
 									else
 									{
@@ -810,18 +860,18 @@
 									$listatotaldevengados[]=$totaldevengado;
 									if($rowic[2]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
-										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo($totaldevengado,$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo($totaldevengado,$_POST['redondeoibcpara'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listabaseparafiscales[]=$ibcpara=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibcpara'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 									}
 									else {$listabaseparafiscales[]=$ibcpara=0;}
 									if($rowic[1]=='S')
 									{
-										if($_POST[tipoincapasidad]=='1')
-										{$listabasearp[]=$ibcarp=aplicaredondeo($totaldevengado,$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										if($_POST['tipoincapasidad']=='1')
+										{$listabasearp[]=$ibcarp=aplicaredondeo($totaldevengado,$_POST['redondeoibcarp'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 										else
-										{$listabasearp[]=$ibcarp=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+										{$listabasearp[]=$ibcarp=aplicaredondeo(($row[6]/30)*$rowic[4],$_POST['redondeoibcarp'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 									}
 									else {$listabasearp[]=$ibcarp=0;}
 									//calcular SALUD
@@ -841,7 +891,8 @@
 										$listasaludempleado[]=$rsalud=round(($veribc01*$porcentaje2)/100);
 										$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
 									}
-									$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A')]+=$rsaludemp;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$rsaludemp;
 									//calular PENSION
 									$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'PE');
 									$porcentaje2=buscaporcentajeparafiscalindividual($row[4],'PF');
@@ -854,18 +905,19 @@
 									}
 									else
 									{
-									$porcentajet=$porcentaje1+$porcentaje2;
-									$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
-									$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
-									$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
+										$porcentajet=$porcentaje1+$porcentaje2;
+										$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
+										$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
+										$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
 									}
-									$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19])]+=$rpensionemp;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19]);
+									$pfcp[$cuantapresu]+=$rpensionemp;
 									//calcular FONDO SOLIDARIDAD
-									$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
+									$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
 									$respfs = mysql_query($sqlrfs,$linkbd);
 									$rowfs =mysql_fetch_row($respfs);
 									$fondosol=0;
-									if($_POST[tipofondosol]==0)
+									if($_POST['tipofondosol']==0)
 									{$fondosol=round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;}
 									else {$fondosol=ceil(((($rowfs[3]/2)/100)*round($veribc02,-3,PHP_ROUND_HALF_DOWN))/100)*200;}
 									$listafondosolidaridad[]=$fondosol;
@@ -874,8 +926,11 @@
 									$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
 									if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
 									else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-									$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A')]+=$valorarl;
-									$pf[$_POST[tarp]][$row[13]]+=$valorarl;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valorarl;
+									$pf[$_POST['tarp']][$cuantapresu]+=$valorarl;
+									$verifica=esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['tarp']][] = $cuantapresu;}
 									//calcular Retenciones
 									$listaretenciones[]=$valorretencion=0;
 									// calcular Descuentos
@@ -887,45 +942,65 @@
 									//calcular CCF
 									$porcentaje=buscaporcentajeparafiscalindividual($row[4],'CCF');
 									$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-									$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A')]+=$valccf;
-									$pf[$_POST[tcajacomp]][$row[13]]+=$valccf;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valccf;
+									$pf[$_POST['tcajacomp']][$cuantapresu]+=$valccf;
+									$verifica=esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
 									//calcular SENA
 									$porcentaje=buscaporcentajeparafiscalindividual($row[4],'SENA');
 									$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-									$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A')]+=$valsena;
-									$pf[$_POST[tsena]][$row[13]]+=$valsena;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valsena;
+									$pf[$_POST['tsena']][$cuantapresu]+=$valsena;
+									$verifica=esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['tsena']][] = $cuantapresu;}
 									//calcular ICBF
 									$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ICBF');
 									$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-									$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A')]+=$valicbf;
-									$pf[$_POST[ticbf]][$row[13]]+=$valicbf;
+									$cuantapresu=buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A');
+									$pfcp[$cuantapresu]+=$valicbf;
+									$pf[$_POST['ticbf']][$cuantapresu]+=$valicbf;
+									$verifica=esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
+									if($verifica==0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
 									//calcular INSTITUTOS TECNICOS
 									if($rowic[5]=='LM')
 									{
 										$listainstecnicos[]=$valinstec=0;
 										$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A')]+=$valinstec;
-										$pf[$_POST[titi]][$row[13]]+=$valinstec;
+										$pf[$_POST['titi']][$row[13]]+=$valinstec;
+										$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
 									}
 									else
 									{
 										$porcentaje=buscaporcentajeparafiscalindividual($row[4],'INTE');
 										$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-										$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A')]+=$valinstec;
-										$pf[$_POST[titi]][$row[13]]+=$valinstec;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valinstec;
+										$pf[$_POST['titi']][$cuantapresu]+=$valinstec;
+										$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
 									}
 									//calcular ESAP
 									if($rowic[5]=='LM')
 									{
 										$listaesap[]=$valesap=0;
-										$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A')]+=$valesap;
-										$pf[$_POST[tesap]][$row[13]]+=$valesap;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valesap;
+										$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+										$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 									}
 									else
 									{
 										$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ESAP');
 										$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-										$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A')]+=$valesap;
-										$pf[$_POST[tesap]][$row[13]]+=$valesap;
+										$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
+										$pfcp[$cuantapresu]+=$valesap;
+										$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+										$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+										if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 									}
 								}
 							}
@@ -960,19 +1035,19 @@
 								{$totaldevengado=$listadevengados[]=0;}
 								if($row[25]=='S' && $row[26]=='S' && $rowva[4]=='S')
 								{
-									$listaibceps[]=$veribc01=aplicaredondeo($rowva[0],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-									$listaibcfdp[]=$veribc02=aplicaredondeo($rowva[0],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+									$listaibceps[]=$veribc01=aplicaredondeo($rowva[0],$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
+									$listaibcfdp[]=$veribc02=aplicaredondeo($rowva[0],$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 									
 								}
 								elseif($row[25]=='S' && $rowva[4]=='S')
 								{
-									$listaibceps[]=$veribc01=aplicaredondeo($rowva[0],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+									$listaibceps[]=$veribc01=aplicaredondeo($rowva[0],$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 									$listaibcfdp[]=$veribc02=0;
 								}
 								elseif($row[26]=='S' && $rowva[4]=='S')
 								{
 									$listaibceps[]=$veribc01=0;
-									$listaibcfdp[]=$veribc02=aplicaredondeo($rowva[0],$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+									$listaibcfdp[]=$veribc02=aplicaredondeo($rowva[0],$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 								}
 								else
 								{
@@ -985,9 +1060,9 @@
 								$totaldevengado+=$listaauxtrasporte[]=0;
 								$totaldevengado+=$listaotrospagos[]=0;
 								$listatotaldevengados[]=$totaldevengado;
-								if($rowva[6]=='S'){$listabaseparafiscales[]=$ibcpara=aplicaredondeo($rowva[0],$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+								if($rowva[6]=='S'){$listabaseparafiscales[]=$ibcpara=aplicaredondeo($rowva[0],$_POST['redondeoibcpara'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 								else {$listabaseparafiscales[]=$ibcpara=0;}
-								if($rowva[5]=='S'){$listabasearp[]=$ibcarp=aplicaredondeo($rowva[0],$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+								if($rowva[5]=='S'){$listabasearp[]=$ibcarp=aplicaredondeo($rowva[0],$_POST['redondeoibcarp'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);}
 								else {$listabasearp[]=$ibcarp=0;}
 								//calcular SALUD
 								$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'SE');
@@ -996,7 +1071,8 @@
 								$listasaludtotal[]=$valsaludtot=ceil(($veribc01*$porcentajet)/10000)*100;
 								$listasaludempleado[]=$rsalud=round(($veribc01*$porcentaje2)/100);
 								$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
-								$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A')]+=$rsaludemp;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['tsaludemr'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$rsaludemp;
 								//calular PENSION
 								$porcentaje1=buscaporcentajeparafiscalindividual($row[4],'PE');
 								$porcentaje2=buscaporcentajeparafiscalindividual($row[4],'PF');
@@ -1004,13 +1080,14 @@
 								$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
 								$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
 								$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
-								$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19])]+=$rpensionemp;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['tpensionemr'],$row[4],'2',$row[19]);
+								$pfcp[$cuantapresu]+=$rpensionemp;
 								//calcular FONDO SOLIDARIDAD
-								$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
+								$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial * ".$_POST['salmin'].") AND (rangofinal * ".$_POST['salmin'].")"; 
 								$respfs = mysql_query($sqlrfs,$linkbd);
 								$rowfs =mysql_fetch_row($respfs);
 								$fondosol=0;
-								if($_POST[tipofondosol]==0)
+								if($_POST['tipofondosol']==0)
 								{$fondosol=round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;}
 								else {$fondosol=ceil(((($rowfs[3]/2)/100)*round($veribc02,-3,PHP_ROUND_HALF_DOWN))/100)*200;}
 								$listafondosolidaridad[]=$fondosol;
@@ -1019,8 +1096,11 @@
 								$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
 								if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
 								else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-								$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A')]+=$valorarl;
-								$pf[$_POST[tarp]][$row[13]]+=$valorarl;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['tarp'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$valorarl;
+								$pf[$_POST['tarp']][$cuantapresu]+=$valorarl;
+								$verifica=esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
+								if($verifica==0){$pfn[$_POST['tarp']][] = $cuantapresu;}
 								//calcular Retenciones
 								$listaretenciones[]=$valorretencion=0;
 								// calcular Descuentos
@@ -1032,28 +1112,43 @@
 								//calcular CCF
 								$porcentaje=buscaporcentajeparafiscalindividual($row[4],'CCF');
 								$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-								$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A')]+=$valccf;
-								$pf[$_POST[tcajacomp]][$row[13]]+=$valccf;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['tcajacomp'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$valccf;
+								$pf[$_POST['tcajacomp']][$cuantapresu]+=$valccf;
+								$verifica=esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
+								if($verifica==0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
 								//calcular SENA
 								$porcentaje=buscaporcentajeparafiscalindividual($row[4],'SENA');
 								$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-								$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A')]+=$valsena;
-								$pf[$_POST[tsena]][$row[13]]+=$valsena;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['tsena'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$valsena;
+								$pf[$_POST['tsena']][$cuantapresu]+=$valsena;
+								$verifica=esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
+								if($verifica==0){$pfn[$_POST['tsena']][] = $cuantapresu;}
 								//calcular ICBF
 								$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ICBF');
 								$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-								$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A')]+=$valicbf;
-								$pf[$_POST[ticbf]][$row[13]]+=$valicbf;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['ticbf'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$valicbf;
+								$pf[$_POST['ticbf']][$cuantapresu]+=$valicbf;
+								$verifica=esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
+								if($verifica==0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
 								//calcular INSTITUTOS TECNICOS
 								$porcentaje=buscaporcentajeparafiscalindividual($row[4],'INTE');
 								$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-								$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A')]+=$valinstec;
-								$pf[$_POST[titi]][$row[13]]+=$valinstec;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['titi'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$valinstec;
+								$pf[$_POST['titi']][$cuantapresu]+=$valinstec;
+								$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+								if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
 								//calcular ESAP
 								$porcentaje=buscaporcentajeparafiscalindividual($row[4],'ESAP');
 								$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-								$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A')]+=$valesap;
-								$pf[$_POST[tesap]][$row[13]]+=$valesap;
+								$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[4],'2','N/A');
+								$pfcp[$cuantapresu]+=$valesap;
+								$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+								$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+								if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 							}
 						}
 					}
@@ -1082,32 +1177,33 @@
 							$listadocumentos[]=$row[7];
 							$listasalariobasico[]=$row[6];
 							$listadiasliquidados[]=$row[11];
-							//if($row[2]=='16' || $row[2]=='17'){$valdevotr=($row[10]/30)*$row[11];}
-							//else {$valdevotr=$row[10];}
 							$valdevotr=$row[10];
 							if($valdevotr==0){$valpagoibc=$row[6];}
 							else {$valpagoibc=$valdevotr;}
 							if($row[15]=='S')
 							{
 								$totaldevengado=$listadevengados[]=$valdevotr;
-								if($totaldevengado>0){$pfcp[buscacuentapresupuestalccp($row[2],$row[5],'1')]+=$totaldevengado;}
+								if($totaldevengado>0)
+								{
+									$cuantapresu=buscacuentapresupuestalccp($row[2],$row[5],'1','');
+									$pfcp[$cuantapresu]+=$totaldevengado;
+								}
 							}
 							else{$totaldevengado=$listadevengados[]=0;}
 							if($row[16]=='S' && $row[17]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo($valpagoibc,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-								$listaibcfdp[]=$veribc02=aplicaredondeo($valpagoibc,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-
+								$listaibceps[]=$veribc01=aplicaredondeo($valpagoibc,$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
+								$listaibcfdp[]=$veribc02=aplicaredondeo($valpagoibc,$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 							}
 							elseif($row[16]=='S')
 							{
-								$listaibceps[]=$veribc01=aplicaredondeo($valpagoibc,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibceps[]=$veribc01=aplicaredondeo($valpagoibc,$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 								$listaibcfdp[]=$veribc02=0;
 							}
 							elseif($row[17]=='S')
 							{
 								$listaibceps[]=$veribc01=0;
-								$listaibcfdp[]=$veribc02=aplicaredondeo($valpagoibc,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
+								$listaibcfdp[]=$veribc02=aplicaredondeo($valpagoibc,$_POST['redondeoibc'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);
 							}
 							else
 							{
@@ -1120,9 +1216,9 @@
 							$totaldevengado+=$listaauxtrasporte[]=0;
 							$totaldevengado+=$listaotrospagos[]=0;
 							$listatotaldevengados[]=$totaldevengado;
-							if($row[19]=='S'){$listabaseparafiscales[]=$ibcpara=aplicaredondeo($valpagoibc,$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+							if($row[19]=='S'){$listabaseparafiscales[]=$ibcpara=aplicaredondeo($valpagoibc,$_POST['redondeoibcpara'],$_POST['nivelredondeo'], $_POST['tiporedondeoibc2']);}
 							else {$listabaseparafiscales[]=$ibcpara=0;}
-							if($row[18]=='S'){$listabasearp[]=$ibcarp=aplicaredondeo($valpagoibc,$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
+							if($row[18]=='S'){$listabasearp[]=$ibcarp=aplicaredondeo($valpagoibc,$_POST['redondeoibcarp'],$_POST['nivelredondeo'],$_POST['tiporedondeoibc2']);}
 							else {$listabasearp[]=$ibcarp=0;}
 							//calcular SALUD
 							$porcentaje1=buscaporcentajeparafiscalindividual($row[5],'SE');
@@ -1131,7 +1227,8 @@
 							$listasaludtotal[]=$valsaludtot=ceil(($veribc01*$porcentajet)/10000)*100;
 							$listasaludempleado[]=$rsalud=round(($veribc01*$porcentaje2)/100);
 							$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
-							$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[5],'2','N/A')]+=$rsaludemp;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tsaludemr'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$rsaludemp;
 							//calular PENSION
 							$porcentaje1=buscaporcentajeparafiscalindividual($row[5],'PE');
 							$porcentaje2=buscaporcentajeparafiscalindividual($row[5],'PF');
@@ -1139,7 +1236,8 @@
 							$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
 							$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
 							$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
-							$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[5],'2',$rowtp[0])]+=$rpensionemp;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tpensionemr'],$row[5],'2',$rowtp[0]);
+							$pfcp[$cuantapresu]+=$rpensionemp;
 							//calcular FONDO SOLIDARIDAD
 							$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
 							$respfs = mysql_query($sqlrfs,$linkbd);
@@ -1154,8 +1252,11 @@
 							$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
 							if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
 							else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-							$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[5],'2','N/A')]+=$valorarl;
-							$pf[$_POST[tarp]][$row[9]]+=$valorarl;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tarp'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$valorarl;
+							$pf[$_POST['tarp']][$cuantapresu]+=$valorarl;
+							$verifica=esta_en_array($pfn[$_POST['tarp']], $cuantapresu);
+							if($verifica==0){$pfn[$_POST['tarp']][] = $cuantapresu;}
 							//calcular Retenciones
 							$listaretenciones[]=$valorretencion=0;
 							// calcular Descuentos
@@ -1170,273 +1271,43 @@
 							//calcular CCF
 							$porcentaje=buscaporcentajeparafiscalindividual($row[5],'CCF');
 							$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-							$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[5],'2','N/A')]+=$valccf;
-							$pf[$_POST[tcajacomp]][$row[9]]+=$valccf;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tcajacomp'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$valccf;
+							$pf[$_POST['tcajacomp']][$cuantapresu]+=$valccf;
+							$verifica=esta_en_array($pfn[$_POST['tcajacomp']], $cuantapresu);
+							if($verifica==0){$pfn[$_POST['tcajacomp']][] = $cuantapresu;}
 							//calcular SENA
 							$porcentaje=buscaporcentajeparafiscalindividual($row[5],'SENA');
 							$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-							$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[5],'2','N/A')]+=$valsena;
-							$pf[$_POST[tsena]][$row[9]]+=$valsena;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tsena'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$valsena;
+							$pf[$_POST['tsena']][$cuantapresu]+=$valsena;
+							$verifica=esta_en_array($pfn[$_POST['tsena']], $cuantapresu);
+							if($verifica==0){$pfn[$_POST['tsena']][] = $cuantapresu;}
 							//calcular ICBF
 							$porcentaje=buscaporcentajeparafiscalindividual($row[5],'ICBF');
 							$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-							$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[5],'2','N/A')]+=$valicbf;
-							$pf[$_POST[ticbf]][$row[9]]+=$valicbf;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['ticbf'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$valicbf;
+							$pf[$_POST['ticbf']][$cuantapresu]+=$valicbf;
+							$verifica=esta_en_array($pfn[$_POST['ticbf']], $cuantapresu);
+							if($verifica==0){$pfn[$_POST['ticbf']][] = $cuantapresu;}
 							//calcular INSTITUTOS TECNICOS
 							$porcentaje=buscaporcentajeparafiscalindividual($row[5],'INTE');
 							$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-							$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[5],'2','N/A')]+=$valinstec;
-							$pf[$_POST[titi]][$row[9]]+=$valinstec;
+							$cuantapresu=buscacuentapresupuestalccp($_POST['titi'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$valinstec;
+							$pf[$_POST['titi']][$row[9]]+=$valinstec;
+							$verifica=esta_en_array($pfn[$_POST['titi']], $cuantapresu);
+							if($verifica==0){$pfn[$_POST['titi']][] = $cuantapresu;}
 							//calcular ESAP
 							$porcentaje=buscaporcentajeparafiscalindividual($row[5],'ESAP');
 							$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-							$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[5],'2','N/A')]+=$valesap;
-							$pf[$_POST[tesap]][$row[9]]+=$valesap;
-							if($row[2]=='161111')
-							{
-								if($row[11]!=30)
-								{
-									//calcular Vacaciones
-									{
-										$sqlrva="SELECT T1.valor_total,T1.dias_vaca,T2.valor_total,T2.estado,T1.pagar_ibc,T1.pagar_arl,T1.pagar_para FROM hum_vacaciones_det T1, hum_vacaciones T2 WHERE T1.num_vaca=T2.num_vaca AND T2.estado<>'N' AND T1.doc_funcionario='$row[7]' AND T1.mes='$row[3]' AND T1.vigencia='$row[4]' AND T1.estado='S' ";
-										$respva = mysql_query($sqlrva,$linkbd);
-										while ($rowva =mysql_fetch_row($respva)) 
-										{
-											if ( !empty($rowva[0]) && !is_null($rowva[0]))
-											{
-												$veribc01=0;
-												$veribc02=0;
-												$listatipomov[]="vacaciones Otros Pagos";
-												$listatipopago[]=$row[2];
-												$listatcodigofuncionario[]=$row[5];
-												$listacentrocosto[]=$row[9];
-												$listadoceps[]=presservsocial($row[5],'1');
-												$listadocarl[]=presservsocial($row[5],'3');
-												$listadocafp[]=$numafp=presservsocial($row[5],'2');
-												$listadocfdc[]=presservsocial($row[5],'4');
-												$sqlrtp="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$numafp' AND estado='S'";
-												$resptp = mysql_query($sqlrtp,$linkbd);
-												$rowtp =mysql_fetch_row($resptp);
-												$listatipopension[]=$rowtp[0];
-												$listaempleados[]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[8]);
-												$listadocumentos[]=$row[7];
-												$listasalariobasico[]=$row[6];
-												$listadiasliquidados[]=$rowva[1];
-												$valdevotr=$rowva[0];
-												if('w'=='Ss')
-												{
-													$totaldevengado=$listadevengados[]=$valdevotr;
-													if($totaldevengado>0){$pfcp[buscacuentapresupuestalccp($row[2],$row[5],'1')]+=$totaldevengado;}
-												}
-												else{$totaldevengado=$listadevengados[]=0;}
-												if($rowva[4]=='S')
-												{
-													$listaibceps[]=$veribc01=aplicaredondeo($valdevotr,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-													$listaibcfdp[]=$veribc02=aplicaredondeo($valdevotr,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-												}
-												else
-												{
-													$listaibceps[]=$veribc01=0;
-													$listaibcfdp[]=$veribc02=0;
-												}
-												if ($veribc01>$veribc02){$listaibc[]=$veribc01;}
-												else{$listaibc[]=$veribc01;}
-												$totaldevengado+=$listaauxalimentacion[]=0;
-												$totaldevengado+=$listaauxtrasporte[]=0;
-												$totaldevengado+=$listaotrospagos[]=0;
-												$listatotaldevengados[]=$totaldevengado;
-												if($rowva[6]=='S'){$listabaseparafiscales[]=$ibcpara=aplicaredondeo($valdevotr,$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
-												else {$listabaseparafiscales[]=$ibcpara=0;}
-												if($rowva[5]=='S'){$listabasearp[]=$ibcarp=aplicaredondeo($valdevotr,$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
-												else {$listabasearp[]=$ibcarp=0;}
-												//calcular SALUD
-												$porcentaje1=buscaporcentajeparafiscalindividual($row[5],'SE');
-												$porcentaje2=buscaporcentajeparafiscalindividual($row[5],'SF');
-												$porcentajet=$porcentaje1+$porcentaje2;
-												$listasaludtotal[]=$valsaludtot=ceil(($veribc01*$porcentajet)/10000)*100;
-												$listasaludempleado[]=$rsalud=round(($veribc01*$porcentaje2)/100);
-												$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
-												$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[5],'2','N/A')]+=$rsaludemp;
-												//calular PENSION
-												$porcentaje1=buscaporcentajeparafiscalindividual($row[5],'PE');
-												$porcentaje2=buscaporcentajeparafiscalindividual($row[5],'PF');
-												$porcentajet=$porcentaje1+$porcentaje2;
-												$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
-												$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
-												$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
-												$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[5],'2',$rowtp[0])]+=$rpensionemp;
-												//calcular FONDO SOLIDARIDAD
-												$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
-												$respfs = mysql_query($sqlrfs,$linkbd);
-												$rowfs =mysql_fetch_row($respfs);
-												$fondosol=0;
-												if($_POST[tipofondosol]==0)
-												{$fondosol=round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;}
-												else {$fondosol=ceil(((($rowfs[3]/2)/100)*round($veribc02,-3,PHP_ROUND_HALF_DOWN))/100)*200;}
-												$listafondosolidaridad[]=$fondosol;
-												//calcular ARL
-												$porcentaje=porcentajearl($row[5]);
-												$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
-												if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
-												else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-												$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[5],'2','N/A')]+=$valorarl;
-												$pf[$_POST[tarp]][$row[9]]+=$valorarl;
-												//calcular Retenciones
-												$listaretenciones[]=$valorretencion=0;
-												// calcular Descuentos
-												$listaotrasdeducciones[]=$otrasrete=0;
-												//calcular total descuentos
-												$listatotaldeducciones[]=$totalretenciones=$rsalud+$rpension+$otrasrete+$fondosol+$valorretencion;
-												//calcular Neto a Pagar
-												$listanetoapagar[]=$totalneto=$totaldevengado-$totalretenciones;
-												//calcular CCF
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'CCF');
-												$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[5],'2','N/A')]+=$valccf;
-												$pf[$_POST[tcajacomp]][$row[9]]+=$valccf;
-												//calcular SENA
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'SENA');
-												$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[5],'2','N/A')]+=$valsena;
-												$pf[$_POST[tsena]][$row[9]]+=$valsena;
-												//calcular ICBF
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'ICBF');
-												$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[5],'2','N/A')]+=$valicbf;
-												$pf[$_POST[ticbf]][$row[9]]+=$valicbf;
-												//calcular INSTITUTOS TECNICOS
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'INTE');
-												$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[5],'2','N/A')]+=$valinstec;
-												$pf[$_POST[titi]][$row[9]]+=$valinstec;
-												//calcular ESAP
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'ESAP');
-												$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[5],'2','N/A')]+=$valesap;
-												$pf[$_POST[tesap]][$row[9]]+=$valesap;
-											}
-										}
-									}
-									//calcular Incapacidades
-									{
-										$sqlric="SELECT T1.pagar_ibc,T1.pagar_arl,T1.pagar_para,SUM(T1.valor_total),SUM(T1.dias_inca) FROM hum_incapacidades_det T1, hum_incapacidades T2 WHERE T1.num_inca=T2.num_inca AND T2.estado<>'N' AND T1.doc_funcionario='$row[7]' AND T1.mes='$row[3]' AND T1.vigencia='$row[4]' AND T1.estado='S'";
-										$respic = mysql_query($sqlric,$linkbd);
-										while ($rowic =mysql_fetch_row($respic)) 
-										{
-											if ( !empty($rowic[0]) && !is_null($rowic[0]))
-											{
-												$veribc01=0;
-												$veribc02=0;
-												$listatipomov[]="Incapacidades Otros Pagos";
-												$listatipopago[]=$row[2];
-												$listatcodigofuncionario[]=$row[5];
-												$listacentrocosto[]=$row[9];
-												$listadoceps[]=presservsocial($row[5],'1');
-												$listadocarl[]=presservsocial($row[5],'3');
-												$listadocafp[]=$numafp=presservsocial($row[5],'2');
-												$listadocfdc[]=presservsocial($row[5],'4');
-												$sqlrtp="SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento='$numafp' AND estado='S'";
-												$resptp = mysql_query($sqlrtp,$linkbd);
-												$rowtp =mysql_fetch_row($resptp);
-												$listatipopension[]=$rowtp[0];
-												$listaempleados[]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[8]);
-												$listadocumentos[]=$row[7];
-												$listasalariobasico[]=$row[6];
-												$listadiasliquidados[]=$rowic[4];
-												$valdevotr=$rowic[3];
-												$totaldevengado=$listadevengados[]=$valdevotr;
-												if($totaldevengado>0){$pfcp[buscacuentapresupuestalccp($row[2],$row[5],'1')]+=$totaldevengado;}
-												else{$totaldevengado=$listadevengados[]=0;}
-												if($rowic[0]=='S')
-												{
-													$listaibceps[]=$veribc01=aplicaredondeo($valdevotr,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-													$listaibcfdp[]=$veribc02=aplicaredondeo($valdevotr,$_POST[redondeoibc],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);
-												}
-												else
-												{
-													$listaibceps[]=$veribc01=0;
-													$listaibcfdp[]=$veribc02=0;
-												}
-												if ($veribc01>$veribc02){$listaibc[]=$veribc01;}
-												else{$listaibc[]=$veribc01;}
-												$totaldevengado+=$listaauxalimentacion[]=0;
-												$totaldevengado+=$listaauxtrasporte[]=0;
-												$totaldevengado+=$listaotrospagos[]=0;
-												$listatotaldevengados[]=$totaldevengado;
-												if($rowic[1]=='S'){$listabaseparafiscales[]=$ibcpara=aplicaredondeo($valdevotr,$_POST[redondeoibcpara],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
-												else {$listabaseparafiscales[]=$ibcpara=0;}
-												if($rowic[2]=='S'){$listabasearp[]=$ibcarp=aplicaredondeo($valdevotr,$_POST[redondeoibcarp],$_POST[nivelredondeo],$_POST[tiporedondeoibc2]);}
-												else {$listabasearp[]=$ibcarp=0;}
-												//calcular SALUD
-												$porcentaje1=buscaporcentajeparafiscalindividual($row[5],'SE');
-												$porcentaje2=buscaporcentajeparafiscalindividual($row[5],'SF');
-												$porcentajet=$porcentaje1+$porcentaje2;
-												$listasaludtotal[]=$valsaludtot=ceil(($veribc01*$porcentajet)/10000)*100;
-												$listasaludempleado[]=$rsalud=round(($veribc01*$porcentaje2)/100);
-												$listasaludempresa[]=$rsaludemp=$valsaludtot-$rsalud;
-												$pfcp[buscacuentapresupuestalccp($_POST['tsaludemr'],$row[5],'2','N/A')]+=$rsaludemp;
-												//calular PENSION
-												$porcentaje1=buscaporcentajeparafiscalindividual($row[5],'PE');
-												$porcentaje2=buscaporcentajeparafiscalindividual($row[5],'PF');
-												$porcentajet=$porcentaje1+$porcentaje2;
-												$listapensiontotal[]=$valpensiontot=ceil (($veribc02*$porcentajet)/10000)*100;
-												$listapensionempleado[]=$rpension=round(($veribc02*$porcentaje2)/100);
-												$listapensionempresa[]=$rpensionemp=$valpensiontot-$rpension;
-												$pfcp[buscacuentapresupuestalccp($_POST['tpensionemr'],$row[5],'2',$rowtp[0])]+=$rpensionemp;
-												//calcular FONDO SOLIDARIDAD
-												$sqlrfs="SELECT * FROM humfondosoli WHERE estado='S' AND $totaldevengado between (rangoinicial*$_POST[salmin]) AND (rangofinal*$_POST[salmin])"; 
-												$respfs = mysql_query($sqlrfs,$linkbd);
-												$rowfs =mysql_fetch_row($respfs);
-												$fondosol=0;
-												if($_POST[tipofondosol]==0)
-												{$fondosol=round((($rowfs[3]/2)/100)*(round($veribc02,-3,PHP_ROUND_HALF_DOWN)),-2)*2;}
-												else {$fondosol=ceil(((($rowfs[3]/2)/100)*round($veribc02,-3,PHP_ROUND_HALF_DOWN))/100)*200;}
-												$listafondosolidaridad[]=$fondosol;
-												//calcular ARL
-												$porcentaje=porcentajearl($row[5]);
-												$valdeci= (int) substr(number_format(($ibcarp*$porcentaje)/100,0),-2);
-												if($valdeci > 5){$listaarp[]=$valorarl=ceil(($ibcarp*$porcentaje)/10000)*100;}
-												else {$listaarp[]=$valorarl=round (($ibcarp*$porcentaje)/100,-2,PHP_ROUND_HALF_DOWN);}
-												$pfcp[buscacuentapresupuestalccp($_POST['tarp'],$row[5],'2','N/A')]+=$valorarl;
-												$pf[$_POST[tarp]][$row[9]]+=$valorarl;
-												//calcular Retenciones
-												$listaretenciones[]=$valorretencion=0;
-												// calcular Descuentos
-												$listaotrasdeducciones[]=$otrasrete=0;
-												//calcular total descuentos
-												$listatotaldeducciones[]=$totalretenciones=$rsalud+$rpension+$otrasrete+$fondosol+$valorretencion;
-												//calcular Neto a Pagar
-												$listanetoapagar[]=$totalneto=$totaldevengado-$totalretenciones;
-												//calcular CCF
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'CCF');
-												$listaccf[]=$valccf=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['tcajacomp'],$row[5],'2','N/A')]+=$valccf;
-												$pf[$_POST[tcajacomp]][$row[9]]+=$valccf;
-												//calcular SENA
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'SENA');
-												$listasena[]=$valsena=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['tsena'],$row[5],'2','N/A')]+=$valsena;
-												$pf[$_POST[tsena]][$row[9]]+=$valsena;
-												//calcular ICBF
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'ICBF');
-												$listaicbf[]=$valicbf=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['ticbf'],$row[5],'2','N/A')]+=$valicbf;
-												$pf[$_POST[ticbf]][$row[9]]+=$valicbf;
-												//calcular INSTITUTOS TECNICOS
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'INTE');
-												$listainstecnicos[]=$valinstec=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['titi'],$row[5],'2','N/A')]+=$valinstec;
-												$pf[$_POST[titi]][$row[9]]+=$valinstec;
-												//calcular ESAP
-												$porcentaje=buscaporcentajeparafiscalindividual($row[5],'ESAP');
-												$listaesap[]=$valesap=ceil(($ibcpara*$porcentaje)/10000)*100;
-												$pfcp[buscacuentapresupuestalccp($_POST['tesap'],$row[5],'2','N/A')]+=$valesap;
-												$pf[$_POST[tesap]][$row[9]]+=$valesap;
-											}
-										}
-									}
-								}
-							}
+							$cuantapresu=buscacuentapresupuestalccp($_POST['tesap'],$row[5],'2','N/A');
+							$pfcp[$cuantapresu]+=$valesap;
+							$pf[$_POST['tesap']][$cuantapresu]+=$valesap;
+							$verifica=esta_en_array($pfn[$_POST['tesap']], $cuantapresu);
+							if($verifica==0){$pfn[$_POST['tesap']][] = $cuantapresu;}
 						}
 					}
 					$listemp1=array_filter($listatipopension, 'array_null');
@@ -1444,12 +1315,13 @@
 					if(count($listemp1)==count($listemp2) && count($listemp1)!=0){$vartemp="S";}
 					else{$vartemp="N";}
 					$vartemp="S";
-					$_POST[ttippen]=$vartemp;
+					$_POST['ttippen']=$vartemp;
 				}
-				else{$_POST[saldocuentas]="0";}
+				else{$_POST['saldocuentas']="0";}
 			?>
 			<div class="tabscontra" style="height:64%; width:99.6%"> 
-				<div class="tab"><!--Pestaña liquidación de Empleados-->
+				<!--Pestaña liquidación de Empleados-->
+				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Liquidaci&oacute;n Individual</label>
 					<div class="content" >
@@ -1489,7 +1361,7 @@
 								<th class='titulos2'>ESAP</th>
 							</tr>
 							<?php
-								if($_POST[idpreli]!="-1")
+								if($_POST['idpreli']!="-1")
 								{
 									$iter="zebra1";
 									$iter2="zebra2";
@@ -1568,22 +1440,23 @@
 										<td style='text-align:right;'>$".number_format(array_sum($listainstecnicos),0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format(array_sum($listaesap),0,',','.')."</td>
 									</tr>";	
-									$listatotalparafiscales[$_POST[tcajacomp]]=array_sum($listaccf);
-									$listatotalparafiscales[$_POST[ticbf]]=array_sum($listaicbf);
-									$listatotalparafiscales[$_POST[tsena]]=array_sum($listasena);
-									$listatotalparafiscales[$_POST[titi]]=array_sum($listainstecnicos);
-									$listatotalparafiscales[$_POST[tesap]]=array_sum($listaesap);
-									$listatotalparafiscales[$_POST[tarp]]=array_sum($listaarp);
-									$listatotalparafiscales[$_POST[tsaludemr]]=array_sum($listasaludempresa);
-									$listatotalparafiscales[$_POST[tsaludemp]]=array_sum($listasaludempleado);
-									$listatotalparafiscales[$_POST[tpensionemr]]=array_sum($listapensionempresa);
-									$listatotalparafiscales[$_POST[tpensionemp]]=array_sum($listapensionempleado);
+									$listatotalparafiscales[$_POST['tcajacomp']]=array_sum($listaccf);
+									$listatotalparafiscales[$_POST['ticbf']]=array_sum($listaicbf);
+									$listatotalparafiscales[$_POST['tsena']]=array_sum($listasena);
+									$listatotalparafiscales[$_POST['titi']]=array_sum($listainstecnicos);
+									$listatotalparafiscales[$_POST['tesap']]=array_sum($listaesap);
+									$listatotalparafiscales[$_POST['tarp']]=array_sum($listaarp);
+									$listatotalparafiscales[$_POST['tsaludemr']]=array_sum($listasaludempresa);
+									$listatotalparafiscales[$_POST['tsaludemp']]=array_sum($listasaludempleado);
+									$listatotalparafiscales[$_POST['tpensionemr']]=array_sum($listapensionempresa);
+									$listatotalparafiscales[$_POST['tpensionemp']]=array_sum($listapensionempleado);
 								}
 							?>
 						</table>
 					</div>
-				</div><!--Pestaña liquidación de Empleados-->
-				<div class="tab"><!--Pestaña liquidación de Empleados totales-->
+				</div>
+				<!--Pestaña liquidación de Empleados totales-->
+				<div class="tab">
 					<input type="radio" id="tab-8" name="tabgroup1" value="8" <?php echo $check8;?> >
 					<label for="tab-8">Liquidaci&oacute;n Global</label>
 					<div class="content" >
@@ -1758,8 +1631,9 @@
 							?>
 						</table>
 					</div>
-				</div><!--Pestaña liquidación de Empleados totales-->
-				<div class="tab"><!--Pestaña Aporte Parafiscales-->
+				</div>
+				<!--Pestaña Aporte Parafiscales-->
+				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 					<label for="tab-2">Aportes Parafiscales</label>
 					<div class="content" style="overflow:hidden">
@@ -1772,7 +1646,7 @@
 								<td class="titulos" >descripci&oacute;n</td>
 							</tr>
 							<?php
-								if($_POST[idpreli]!="-1")
+								if($_POST['idpreli']!="-1")
 								{
 									$iter="zebra1";
 									$iter2="zebra2";
@@ -1824,8 +1698,9 @@
 							?>
 						</table>
 					</div>
-				</div><!--Pestaña Aporte Parafiscales-->
-				<div class="tab"><!--Pestaña Presupuesto-->
+				</div>
+				<!--Pestaña Presupuesto-->
+				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 					<label for="tab-3">Presupuesto</label>
 					<div class="content" style="overflow-x:hidden">
@@ -1905,8 +1780,9 @@
 							?> 
 						</table>
 					</div>
-				</div><!--Pestaña Presupuesto-->
-				<div class="tab"><!--Pestaña Vacaciones-->
+				</div>
+				<!--Pestaña Vacaciones-->
+				<div class="tab">
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
 					<label for="tab-4">Vacaciones</label>
 					<div class="content" >
@@ -1971,8 +1847,9 @@
 							?>
 						</table>
 					</div>  
-				</div><!--Pestaña Vacaciones-->
-				<div class="tab"><!--Pestaña Incapacidades-->
+				</div>
+				<!--Pestaña Incapacidades-->
+				<div class="tab">
 					<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
 					<label for="tab-5">Incapacidades</label>
 					<div class="content" >
@@ -1992,11 +1869,11 @@
 								<td class="titulos" style="width:5%;">Paga Parafiscales</td>  
 							</tr>
 							<?php
-								if($_POST[idpreli]!="-1")
+								if($_POST['idpreli']!="-1")
 								{
 									$iter="zebra1";
 									$iter2="zebra2";
-									$sqlr="SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo='$_POST[idpreli]' AND diasi > 0 ORDER BY id_det"; 
+									$sqlr="SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo='".$_POST['idpreli']."' AND diasi > 0 ORDER BY id_det"; 
 									$resp = mysql_query($sqlr,$linkbd);
 									while ($row =mysql_fetch_row($resp)) 
 									{
@@ -2024,7 +1901,7 @@
 												<td style='text-align:center;'>$imasem4</td>
 												<td style='text-align:center;'>$imasem5</td>
 												<td style='text-align:center;'>$imasem6</td>
-											</tr>";	
+											</tr>";
 											$aux=$iter;
 											$iter=$iter2;
 											$iter2=$aux;
@@ -2034,8 +1911,9 @@
 							?>
 						</table>
 					</div>
-				</div><!--Pestaña Incapacidades-->
-				<div class="tab"><!--Pestaña Descuentos-->
+				</div>
+				<!--Pestaña Descuentos-->
+				<div class="tab">
 					<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> >
 					<label for="tab-6">Descuentos</label>
 					<div class="content" >
@@ -2055,7 +1933,7 @@
 									$iter="zebra1";
 									$iter2="zebra2";
 									$con=1;
-									$sqlr="SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo='$_POST[idpreli]' ORDER BY id_det"; 
+									$sqlr="SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo='".$_POST['idpreli']."' ORDER BY id_det"; 
 									$resp = mysql_query($sqlr,$linkbd);
 									while ($row =mysql_fetch_row($resp)) 
 									{
@@ -2086,8 +1964,9 @@
 							?>
 						</table>
 					</div>
-				</div><!--Pestaña Descuentos-->
-				<div class="tab"><!--Pestaña Retenciones-->
+				</div>
+				<!--Pestaña Retenciones-->
+				<div class="tab">
 					<input type="radio" id="tab-7" name="tabgroup1" value="7" <?php echo $check7;?> >
 					<label for="tab-7">Retenciones</label>
 					<div class="content" >
@@ -2100,12 +1979,12 @@
 								<td class="titulos">Valor</td>
 							</tr>
 							<?php
-								if($_POST[idpreli]!="-1")
+								if($_POST['idpreli']!="-1")
 								{
 									$iter="zebra1";
 									$iter2="zebra2";
 									$con=1;
-									$sqlrxre="SELECT * FROM hum_retencionesfun WHERE estadopago='N' AND estado='S' AND mes='$_POST[mesnomina]'";
+									$sqlrxre="SELECT * FROM hum_retencionesfun WHERE estadopago='N' AND estado='S' AND mes='".$_POST['mesnomina']."'";
 									$respli=mysql_query($sqlrxre,$linkbd);
 									while ($rowr=mysql_fetch_row($respli)) 
 									{
@@ -2126,7 +2005,7 @@
 							?>
 						</table>
 					</div>
-				</div><!--Pestaña Retenciones-->
+				</div>
 			</div> 
 			<?php
 				//Listados para exportar informacion
@@ -2167,33 +2046,32 @@
 			<input type="hidden" name="saldocuentas"id="saldocuentas" value="<?php echo @ $_POST['saldocuentas'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="0"/>
 			<?php 
-				//if($_POST[oculto]==2 && $_POST[saldocuentas]=="0")
-				if($_POST[oculto]==2)
+				if($_POST['oculto']==2 && $_POST['saldocuentas']=="0")
 				{
-					$_POST[idcomp]=selconsecutivo('humnomina','id_nom');
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST[fecha],$fecha);
+					$_POST['idcomp']=selconsecutivo('humnomina','id_nom');
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
-					$sqlrcn="SELECT mes,vigencia FROM hum_prenomina WHERE codigo='$_POST[idpreli]' "; 
+					$sqlrcn="SELECT mes,vigencia FROM hum_prenomina WHERE codigo='".$_POST['idpreli']."' "; 
 					$respcn = mysql_query($sqlrcn,$linkbd);
 					$rowcn =mysql_fetch_row($respcn);
-					$sqlr="INSERT INTO humnomina (id_nom,fecha, periodo,mes,diasp,mesnum,cc,vigencia,estado) VALUES ('$_POST[idcomp]','$fechaf', '1','$rowcn[0]','0','1','00','$rowcn[1]','S')";
+					$sqlr="INSERT INTO humnomina (id_nom,fecha, periodo,mes,diasp,mesnum,cc,vigencia,estado) VALUES ('".$_POST['idcomp']."','$fechaf', '1','$rowcn[0]','0','1','00','$rowcn[1]','S')";
 					if (!mysql_query($sqlr,$linkbd))
 					{echo "<script>despliegamodalm('visible','2','Error, no se pudo almacenar la Nomina:');</script>";}
 					else
 					{
-						$id=$_POST[idcomp];
+						$id=$_POST['idcomp'];
 						$idconec=selconsecutivo('hum_nom_cdp_rp','id');
 						$sqlrco="INSERT INTO hum_nom_cdp_rp (id,nomina,cdp,rp,codaprobado,vigencia,estado) VALUES ('$idconec','$id','0','0','0','$rowcn[1]', 'S')";
 						mysql_query($sqlrco,$linkbd);
-						$sqlrpre="UPDATE hum_prenomina SET num_liq='$_POST[idcomp]' WHERE codigo='$_POST[idpreli]'";
+						$sqlrpre="UPDATE hum_prenomina SET num_liq='".$_POST['idcomp']."' WHERE codigo='".$_POST['idpreli']."'";
 						mysql_query($sqlrpre,$linkbd);
 						$lastday = mktime (0,0,0,$rowcn[0],1,$rowcn[1]);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Liquidacion de la Nomina $id - Centro Costo:$_POST[cc] - Mes: ".strtoupper(strftime('%B',$lastday))." <img src='imagenes\confirm.png'></center></td></tr></table>";
 						$cex=0;
 						$cerr=0;
 						$eps="";
-						$arp="";			
-						$afp="";	
+						$arp="";
+						$afp="";
 						$tipoafp="";
 						$x=0;
 						for ($x=0;$x<count($listasalariobasico);$x++)
@@ -2207,25 +2085,28 @@
 							$cupres=buscacuentapresupuestalccp($listatipopago[$x],$listatcodigofuncionario[$x],'1');
 							$sqlry1="INSERT INTO hum_salarios_nom (id_list,id_nom,empleado,tercero,cc,cuentap,valorneto,valordevengado,fecha,periodopagoi, periodopagof,tipo_item,estado,tipo_mov) VALUES ('$idlist','$id','$listatcodigofuncionario[$x]','$listadocumentos[$x]', '$listacentrocosto[$x]','$cupres','$listanetoapagar[$x]','$listadevengados[$x]','','$perpagoi','$perpagof','$listatipopago[$x]','S', '201')";
 							$consid=selconsecutivo('humnomina_det','id');
-							$sqlr="INSERT INTO humnomina_det (id_nom,cedulanit,salbas,diaslab,devendias,ibc,auxalim,auxtran,valhorex, totaldev,salud,saludemp,pension,pensionemp,fondosolid,retefte,otrasdeduc,totaldeduc,netopagar,estado,vac,diasarl,cajacf,sena,icbf,instecnicos,esap, tipofondopension,basepara,basearp,arp,totalsalud,totalpension,prima_navi,cc,id,tipopago,detalle,idfuncionario) VALUES ('$id', '$listadocumentos[$x]','$listasalariobasico[$x]','$listadiasliquidados[$x]','$listadevengados[$x]','$listaibc[$x]','$listaauxalimentacion[$x]', '$listaauxtrasporte[$x]','0','$listatotaldevengados[$x]','$listasaludempleado[$x]','$listasaludempresa[$x]','$listapensionempleado[$x]', '$listapensionempresa[$x]','$listafondosolidaridad[$x]','$listaretenciones[$x]','$listaotrasdeducciones[$x]','$listatotaldeducciones[$x]', '$listanetoapagar[$x]','S','1','$listadiasincapacidad[$x]','$listaccf[$x]','$listasena[$x]','$listaicbf[$x]','$listainstecnicos[$x]', '$listaesap[$x]','$listatipopension[$x]','$listabaseparafiscales[$x]','$listabasearp[$x]','$listaarp[$x]','$listasaludtotal[$x]', '$listapensiontotal[$x]','$listaprimasnavidad[$x]','$listacentrocosto[$x]','$consid','$listatipopago[$x]','$listatipomov[$x]', '$listatcodigofuncionario[$x]')";
+							$sqlr="INSERT INTO humnomina_det (id_nom,cedulanit,salbas,diaslab,devendias,ibc,auxalim,auxtran,valhorex, totaldev,salud,saludemp,pension,pensionemp,fondosolid,retefte,otrasdeduc,totaldeduc,netopagar,estado,vac,diasarl,cajacf,sena,icbf,instecnicos,esap,tipofondopension,basepara,basearp,arp,totalsalud,totalpension,prima_navi,cc, id,tipopago,detalle,idfuncionario) VALUES ('$id','$listadocumentos[$x]','$listasalariobasico[$x]', '$listadiasliquidados[$x]','$listadevengados[$x]', '$listaibc[$x]','$listaauxalimentacion[$x]', '$listaauxtrasporte[$x]','0','$listatotaldevengados[$x]','$listasaludempleado[$x]','$listasaludempresa[$x]', '$listapensionempleado[$x]', '$listapensionempresa[$x]','$listafondosolidaridad[$x]','$listaretenciones[$x]', '$listaotrasdeducciones[$x]','$listatotaldeducciones[$x]','$listanetoapagar[$x]','S','1', '$listadiasincapacidad[$x]','$listaccf[$x]','$listasena[$x]','$listaicbf[$x]','$listainstecnicos[$x]', '$listaesap[$x]','$listatipopension[$x]','$listabaseparafiscales[$x]','$listabasearp[$x]','$listaarp[$x]','$listasaludtotal[$x]', '$listapensiontotal[$x]','$listaprimasnavidad[$x]','$listacentrocosto[$x]','$consid', '$listatipopago[$x]','$listatipomov[$x]', '$listatcodigofuncionario[$x]')";
 							if (!mysql_query($sqlr,$linkbd)){$cerr+=1;}
 							else{$cex+=1;}
 							if($listasaludempleado[$x]>0)//********SALUD EMPLEADO *****
 							{
 								$idsalud=selconsecutivo('humnomina_saludpension','id');
-								$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ($id,'SE','$listadocumentos[$x]','$listadoceps[$x]','$listacentrocosto[$x]','$listasaludempleado[$x]','S','','$idsalud')";
+								$cuenta=buscacuentapresupuestalccp($listatipopago[$x],$listatcodigofuncionario[$x],'1','');
+								$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id, cod_fun,cuenta_presu) VALUES ($id,'SE','$listadocumentos[$x]','$listadoceps[$x]','$listacentrocosto[$x]', '$listasaludempleado[$x]','S','','$idsalud','$listatcodigofuncionario[$x]','$cuenta')";
 								mysql_query($sqlrins,$linkbd);
 							}
 							if($listapensionempleado[$x]>0)//********PENSION EMPLEADO *****
 							{
 								$idsalud=selconsecutivo('humnomina_saludpension','id');
-								$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ($id,'PE', '$listadocumentos[$x]','$listadocafp[$x]','$listacentrocosto[$x]','$listapensionempleado[$x]','S','$listatipopension[$x]', '$idsalud')";
+								$cuenta=buscacuentapresupuestalccp($listatipopago[$x],$listatcodigofuncionario[$x],'1','');
+								$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id, cod_fun,cuenta_presu) VALUES ($id,'PE', '$listadocumentos[$x]','$listadocafp[$x]','$listacentrocosto[$x]', '$listapensionempleado[$x]','S','$listatipopension[$x]','$idsalud','$listatcodigofuncionario[$x]', '$cuenta')";
 								mysql_query($sqlrins,$linkbd);
 							}
 							if($listafondosolidaridad[$x]>0)//********FONDO SOLIDARIDAD EMPLEADO *****
 							{
 								$idsalud=selconsecutivo('humnomina_saludpension','id');
-								$sqlrins="INSERT INTO  humnomina_saludpension (id_nom, tipo, empleado, tercero, cc, valor, estado,sector,id) VALUES ($id,'FS','$listadocumentos[$x]','$listadocafp[$x]','$listacentrocosto[$x]','$listafondosolidaridad[$x]','S','$listatipopension[$x]','$idsalud')";
+								$cuenta=buscacuentapresupuestalccp($listatipopago[$x],$listatcodigofuncionario[$x],'1','');
+								$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id, cod_fun,cuenta_presu) VALUES ($id,'FS','$listadocumentos[$x]','$listadocafp[$x]','$listacentrocosto[$x]', '$listafondosolidaridad[$x]','S','$listatipopension[$x]','$idsalud','$listatcodigofuncionario[$x]','$cuenta')";
 								mysql_query($sqlrins,$linkbd);
 							}
 							if($listaretenciones[$x]>0)//********RETENCIONES *****
@@ -2258,17 +2139,62 @@
 							if($listasaludempresa[$x]>0)//******** SALUD EMPLEADOR *******
 							{
 								$idsalud=selconsecutivo('humnomina_saludpension','id');
-								$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,id) VALUES ($id,'SR', '$listadocumentos[$x]','$listadoceps[$x]','$listacentrocosto[$x]','$listasaludempresa[$x]','S','$idsalud')";
+								$cuenta=buscacuentapresupuestalccp($_POST['tsaludemr'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,id, cod_fun,cuenta_presu) VALUES ($id,'SR', '$listadocumentos[$x]','$listadoceps[$x]','$listacentrocosto[$x]', '$listasaludempresa[$x]','S','$idsalud','$listatcodigofuncionario[$x]','$cuenta')";
 								mysql_query($sqlrins,$linkbd);
 							}
 							if($listapensionempresa[$x]>0)//******** PENSIONES EMPLEADOR *******
 							{
 								$idsalud=selconsecutivo('humnomina_saludpension','id');
-								$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id) VALUES ($id,'PR', '$listadocumentos[$x]','$listadocafp[$x]','$listacentrocosto[$x]','$listapensionempresa[$x]','S','$listatipopension[$x]','$idsalud')";
+								$cuenta=buscacuentapresupuestalccp($tpensionemr,$listatcodigofuncionario[$x],'2',$listatipopension[$x]);
+								$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id, cod_fun,cuenta_presu) VALUES ($id,'PR', '$listadocumentos[$x]','$listadocafp[$x]','$listacentrocosto[$x]', '$listapensionempresa[$x]','S','$listatipopension[$x]','$idsalud','$listatcodigofuncionario[$x]', '$cuenta')";
+								mysql_query($sqlrins,$linkbd);
+							}
+							if($listaccf[$x]>0)//******** COFREM *******
+							{
+								$idparadiscal=selconsecutivo('humnomina_parafiscales','id');
+								$cuenta=buscacuentapresupuestalccp($_POST['tcajacomp'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado,cuentapresu,id, codfun) VALUES ('$id','".$_POST['tcajacomp']."','','$listaccf[$x]','$listacentrocosto[$x]','S','$cuenta', '$idparadiscal','$listatcodigofuncionario[$x]')";
+								mysql_query($sqlrins,$linkbd);
+							}
+							if($listasena[$x]>0)//******** SENA *******
+							{
+								$idparadiscal=selconsecutivo('humnomina_parafiscales','id');
+								$cuenta=buscacuentapresupuestalccp($_POST['tsena'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado,cuentapresu,id, codfun) VALUES ('$id','".$_POST['tsena']."','','$listasena[$x]','$listacentrocosto[$x]','S','$cuenta', '$idparadiscal','$listatcodigofuncionario[$x]')";
+								mysql_query($sqlrins,$linkbd);
+							}
+							if($listaicbf[$x]>0)//******** ICBF *******
+							{
+								$idparadiscal=selconsecutivo('humnomina_parafiscales','id');
+								$cuenta=buscacuentapresupuestalccp($_POST['ticbf'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado,cuentapresu,id, codfun) VALUES ('$id','".$_POST['ticbf']."','','$listaicbf[$x]','$listacentrocosto[$x]','S','$cuenta', '$idparadiscal','$listatcodigofuncionario[$x]')";
+								mysql_query($sqlrins,$linkbd);
+							}
+							if($listainstecnicos[$x]>0)//******** INSTITUTOS TECNICOS *******
+							{
+								$idparadiscal=selconsecutivo('humnomina_parafiscales','id');
+								$cuenta=buscacuentapresupuestalccp($_POST['titi'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado,cuentapresu,id, codfun) VALUES ('$id','".$_POST['titi']."','','$listainstecnicos[$x]','$listacentrocosto[$x]','S','$cuenta', '$idparadiscal','$listatcodigofuncionario[$x]')";
+								mysql_query($sqlrins,$linkbd);
+							}
+							if($listaesap[$x]>0)//******** ESAP *******
+							{
+								$idparadiscal=selconsecutivo('humnomina_parafiscales','id');
+								$cuenta=buscacuentapresupuestalccp($_POST['tesap'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado,cuentapresu,id, codfun) VALUES ('$id','".$_POST['tesap']."','','$listaesap[$x]','$listacentrocosto[$x]','S','$cuenta', '$idparadiscal','$listatcodigofuncionario[$x]')";
+								mysql_query($sqlrins,$linkbd);
+							}
+							if($listaarp[$x]>0)//******** ARL *******
+							{
+								$idparadiscal=selconsecutivo('humnomina_parafiscales','id');
+								$cuenta=buscacuentapresupuestalccp($_POST['tarp'],$listatcodigofuncionario[$x],'2','N/A');
+								$sqlrins="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado,cuentapresu,id, codfun) VALUES ('$id','".$_POST['tarp']."','','$listaarp[$x]','$listacentrocosto[$x]','S','$cuenta', '$idparadiscal','$listatcodigofuncionario[$x]')";
 								mysql_query($sqlrins,$linkbd);
 							}
 						}
 						//***********PARAFISCALES ******
+						/*
 						$sqlr="SELECT * FROM centrocosto WHERE estado='S'";
 						$rescc=mysql_query($sqlr,$linkbd);
 						while ($rowcc =mysql_fetch_row($rescc)) 
@@ -2283,18 +2209,18 @@
 									mysql_query($sqlr,$linkbd);
 								}
 							}
-							if($pf[$_POST[ticbf]][$rowcc[0]]>0)//ICBF
-							{			
+							if($pf[$_POST['ticbf']][$rowcc[0]]>0)//ICBF
+							{
 								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='".$_POST['ticbf']."' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia = '".$_POST['vigencia']."'";
 								$resph=mysql_query($sqlr,$linkbd);
-								while ($rowh =mysql_fetch_row($resph)) 
+								while ($rowh =mysql_fetch_row($resph))
 								{
 									$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc,estado) VALUES ($id,'".$_POST['ticbf']."',$rowh[14],".$pf[$_POST['ticbf']][$rowcc[0]].",'$rowcc[0]','S')";
 									mysql_query($sqlr,$linkbd);
 								}
 							}
 							if($pf[$_POST['tsena']][$rowcc[0]]>0)//SENA
-							{			
+							{
 								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='".$_POST['tsena']."' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia = '".$_POST['vigencia']."'";
 								$resph=mysql_query($sqlr,$linkbd);
 								while ($rowh =mysql_fetch_row($resph))
@@ -2305,31 +2231,31 @@
 							}
 							$ctacont='';
 							$ctapres='';
-							if($pf[$_POST[titi]][$rowcc[0]]>0)//ITI
-							{			
-								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='$_POST[titi]' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia='$_POST[vigencia]'";
+							if($pf[$_POST['titi']][$rowcc[0]]>0)//ITI
+							{
+								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='".$_POST['titi']."' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia='".$_POST['vigencia']."'";
 								$resph=mysql_query($sqlr,$linkbd);
 								while ($rowh =mysql_fetch_row($resph))
 								{
-									$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado) VALUES ('$id','$_POST[titi]','$rowh[14]','".$pf[$_POST[titi]][$rowcc[0]]."','$rowcc[0]', 'S')";
+									$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado) VALUES ('$id','".$_POST['titi']."','$rowh[14]','".$pf[$_POST['titi']][$rowcc[0]]."','$rowcc[0]', 'S')";
 									mysql_query($sqlr,$linkbd);
 								}
 							}
-							if($pf[$_POST[tesap]][$rowcc[0]]>0)//ESAP
-							{			
-								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='$_POST[tesap]' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia='$_POST[vigencia]'";
+							if($pf[$_POST['tesap']][$rowcc[0]]>0)//ESAP
+							{
+								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='".$_POST['tesap']."' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia='".$_POST['vigencia']."'";
 								$resph=mysql_query($sqlr,$linkbd);
 								while ($rowh =mysql_fetch_row($resph))
 								{
-									$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ($id,'$_POST[tesap]',$rowh[14],'".$pf[$_POST[tesap]][$rowcc[0]]."','$rowcc[0]','S')";
+									$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ($id,'".$_POST['tesap']."',$rowh[14],'".$pf[$_POST['tesap']][$rowcc[0]]."','$rowcc[0]','S')";
 									mysql_query($sqlr,$linkbd);
 								}
 							}
 							$ctacont='';
 							$ctapres='';
-							if($pf[$_POST[tarp]][$rowcc[0]]>0)//ARL
-							{			
-								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='$_POST[tarp]' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia='$_POST[vigencia]'";
+							if($pf[$_POST['tarp']][$rowcc[0]]>0)//ARL
+							{
+								$sqlr="SELECT DISTINCT * FROM humparafiscales_det INNER JOIN humparafiscales ON humparafiscales_det.codigo=humparafiscales.codigo WHERE humparafiscales_det.codigo='".$_POST['tarp']."' AND humparafiscales_det.CC='$rowcc[0]' AND humparafiscales_det.vigencia='".$_POST['vigencia']."'";
 								$resph=mysql_query($sqlr,$linkbd);
 								while ($rowh =mysql_fetch_row($resph))
 								{
@@ -2337,15 +2263,15 @@
 									{
 										$ctacont=$rowh[3];
 										$ctapres=$rowh[6];
-										$debito=$pf[$_POST[tarp]][$rowcc[0]];
+										$debito=$pf[$_POST['tarp']][$rowcc[0]];
 										$credito=0;
 										//***nomina parafiscales
-										$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ($id,'$_POST[tarp]',$rowh[14],$debito,'$rowcc[0]','S')";
+										$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ($id,'".$_POST['tarp']."',$rowh[14],$debito,'$rowcc[0]','S')";
 										mysql_query($sqlr,$linkbd);
 									}
 								}
 							}
-						}
+						}*/
 						//CARGAR PRESUPUESTO
 						for($rb=0;$rb<count($_POST['rubrosp']);$rb++)
 						{

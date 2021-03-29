@@ -6,7 +6,7 @@
 	require 'validaciones.inc';
 	require 'funcionesnomima.inc';
 	session_start();
-	$linkbd=conectar_v7();	
+	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
@@ -142,7 +142,7 @@
 											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMEPS' AND codfun='$rowt[38]' AND estado='S'";
 											$resi = mysqli_query($linkbd,$sqli);
 											$rowi =mysqli_fetch_row($resi);
-											$cuenta=buscacuentapresupuestalccp($rowt[36],$rowt[38],'1','','');
+											$cuenta=buscacuentapresupuestalccp($rowt[36],$rowt[38],'1','');
 											$sqlrins="INSERT INTO humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id,cod_fun,cuenta_presu) VALUES ('".$_POST['varini']."','SE','$rowt[1]','$rowi[0]','$rowt[34]','$rowt[10]','S','','$idsalud','$rowt[38]', '$cuenta')";
 											mysqli_query($linkbd,$sqlrins);
 										}
@@ -152,7 +152,7 @@
 											$sqli="SELECT descripcion FROM hum_funcionarios WHERE item = 'NUMAFP' AND codfun='$rowt[38]' AND estado='S'";
 											$resi = mysqli_query($linkbd,$sqli);
 											$rowi =mysqli_fetch_row($resi);
-											$cuenta=buscacuentapresupuestalccp($rowt[36],$rowt[38],'1','','');
+											$cuenta=buscacuentapresupuestalccp($rowt[36],$rowt[38],'1','');
 											$sqlrins="INSERT INTO  humnomina_saludpension (id_nom,tipo,empleado,tercero,cc,valor,estado,sector,id,cod_fun,cuenta_presu) VALUES ('".$_POST['varini']."','PE','$rowt[1]','$rowi[0]','$rowt[34]','$rowt[12]','S','PR','$idsalud','$rowt[38]', '$cuenta')";
 											mysqli_query($linkbd,$sqlrins);
 										}
@@ -533,12 +533,13 @@
 										</tr>
 									</tabla>
 								</div>";
+								if(@$_POST['varfin']=='SI')
+								{
+									
+								}
 							}
 						}
 					}
-					//if($_POST['varini']!='' && $_POST['varfin']!=''){}
-					//else{echo "error contenido inicial";}
-					
 				}
 			?> 
 			</div>

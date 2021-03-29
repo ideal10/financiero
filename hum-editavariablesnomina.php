@@ -234,7 +234,7 @@
 				if(actual>=parseFloat(minimo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="hum-editavariablesnomina.php?idr=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="hum-editavariablesnomina.php?idcargo=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 			function iratras(scrtop, numpag, limreg, filtro)

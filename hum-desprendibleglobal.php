@@ -8,8 +8,8 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	//error_reporting(E_ALL);
+	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -68,7 +68,10 @@
 				}
 			}
 			function funcionmensaje(){}
-			function validar(){document.form2.oculto.value=2;document.form2.submit();}
+			function validar()
+			{
+				document.form2.oculto.value=2;document.form2.submit();
+			}
 			
 			function buscater(e)
 			{
@@ -135,10 +138,10 @@
 			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 				<?php
 					//***** busca tercero
-					if(@$_POST['bt']=='1')	
+					if(@$_POST['bt']=='1')
 					{
 						$nresul=buscatercero($_POST['tercero']);
-						if($nresul!='')	
+						if($nresul!='')
 						{
 							$_POST['ntercero']=$nresul;
 							echo "<script>document.getElementById('retencion').focus();document.getElementById('retencion').select();</script>";

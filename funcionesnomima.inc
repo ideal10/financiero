@@ -79,7 +79,7 @@
 			case 'ESAP': $nompara="item = 'PORESAP'";break;
 		}
 		$sqlrfun="
-		SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
+		SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
 		FROM hum_funcionarios 
 		WHERE ($nompara) AND estado='S' AND codfun='$codfun'
 		GROUP BY codfun
@@ -155,13 +155,13 @@
 		$row2=mysqli_fetch_row($res2);
 		if($row2[0]=='')
 		{
-			//echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0])($modo) - ";
+			//echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0])($tipos[2])($modo) - ";
 		}
 		if($tipopresupuesto=='F'){return $row2[0];}
 		else 
 		{
 			$sqlrfun2="
-			SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
+			SELECT GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
 			FROM hum_funcionarios 
 			WHERE (item = 'PROYECTOINV') AND estado='S' AND codfun='$codfun'
 			GROUP BY codfun
@@ -177,7 +177,7 @@
 	{
 		$linkbd=conectar_v7();
 		$sqlrfun="
-		SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
+		SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
 		FROM hum_funcionarios 
 		WHERE (item = 'NIVELARL') AND estado='S'  AND codfun='$codfun'
 		GROUP BY codfun
@@ -193,7 +193,7 @@
 	{
 		$linkbd=conectar_v7();
 		$sqlrfun="
-		SELECT  GROUP_CONCAT(descripcion ORDER BY CONVERT(codrad, SIGNED INTEGER) SEPARATOR '<->')
+		SELECT  GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->')
 		FROM hum_funcionarios 
 		WHERE (item = 'NIVELARL') AND estado='S'  AND codfun='$codfun'
 		GROUP BY codfun
