@@ -450,13 +450,15 @@
 						if($_POST[medioDePago]=='')
 							$_POST[medioDePago] = '-1';
 				}
-				$nresul=buscaregistro($_POST[rp],$vigusu);
+				$nresul=buscaregistroccpet($_POST[rp],$vigusu);
 				$_POST[cdp]=$nresul;
 				//*** busca detalle cdp
-  				$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo, pptorp.tercero,pptocdp.objeto from pptorp,pptocdp where pptorp.estado='S' and pptocdp.consvigencia=$_POST[cdp] and pptorp.idcdp=pptocdp.consvigencia and pptorp.consvigencia='$_POST[rp]' and pptorp.vigencia=$vigusu and pptorp.idcdp=pptocdp.consvigencia and pptocdp.vigencia=$_POST[vigencia] and pptorp.tipo_mov='201' AND pptocdp.tipo_mov='201' order by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";
+  				$sqlr="select ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado,ccpetcdp.consvigencia,ccpetrp.valor,ccpetrp.saldo, ccpetrp.tercero,ccpetcdp.objeto from ccpetrp,ccpetcdp where ccpetrp.estado='S' and ccpetcdp.consvigencia=$_POST[cdp] and ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetrp.consvigencia='$_POST[rp]' and ccpetrp.vigencia=$vigusu and ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetcdp.vigencia=$_POST[vigencia] and ccpetrp.tipo_mov='201' AND ccpetcdp.tipo_mov='201' order by ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado";
 				$resp = mysql_query($sqlr,$linkbd);
 				$row =mysql_fetch_row($resp);
 				$_POST[detallecdp]=$row[2];
+				$_POST[cdp]=$row[4];
+				
 				$sqlr="Select *from tesoordenpago where tipo_mov='201' and id_orden=".$_POST[idcomp];
 				$resp = mysql_query($sqlr,$linkbd);
 				$row =mysql_fetch_row($resp);
@@ -464,7 +466,7 @@
 				$_POST[ntercero]=buscatercero($_POST[tercero]);
 				$_POST[valorrp]=$row[8];
 				$_POST[saldorp]=$row[9];
-				$_POST[cdp]=$row[4];
+				
 				$_POST[valor]=$row[10];
 				$_POST[cc]=$row[5];				
 				$_POST[detallegreso]=$row[7];
