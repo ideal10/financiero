@@ -190,7 +190,7 @@
                         }
 
                         
-                        $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion' AND codigo LIKE '2.3%'";
+                        $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion'";
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
                         
