@@ -570,6 +570,7 @@
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Detalle</label>
+					
 					<div class="content" style="overflow-x:hidden; height:250px" >
 							<?php
 								//*** busca contenido del rp
