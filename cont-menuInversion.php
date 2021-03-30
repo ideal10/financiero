@@ -45,13 +45,13 @@
 				<tr>
                     <td>
                         <ol id="lista2">
-                            <li onClick="location.href='cont-inversion-buscaAdquisicion.php'" style="cursor:pointer;">Adquisici&oacute;n de bienes y servicios</li>
-                            <li onClick="location.href='cont-inversion-buscaCorrientes.php'" style="cursor:pointer;">Transferencias corrientes</li>
-                            <li onClick="location.href='cont-inversion-buscaCapital.php'" style="cursor:pointer;">Transferencias de capital</li>
-                            <li onClick="location.href='cont-inversion-buscaProduccion.php'" style="cursor:pointer;">Gastos de comercializaci&oacute;n y producci&oacute;n</li>
-                            <li onClick="location.href='cont-inversion-buscaActivos.php'" style="cursor:pointer;">Adquisici&oacute;n de activos financieros</li>
-                            <li onClick="location.href='cont-inversion-buscaPasivos.php'" style="cursor:pointer;">Disminuci&oacute;n de pasivos</li>
-                            <li onClick="location.href='cont-inversion-buscaGastos.php'" style="cursor:pointer;">Gastos por tributos, multas, sanciones e intereses de mora</li>
+                            <li onClick="location.href='cont-inversion-buscaAdquisicion.php'" style="cursor:pointer;">2.3.2 - Adquisici&oacute;n de bienes y servicios</li>
+                            <li onClick="location.href='cont-inversion-buscaCorrientes.php'" style="cursor:pointer;">2.3.3 - Transferencias corrientes</li>
+                            <li onClick="location.href='cont-inversion-buscaCapital.php'" style="cursor:pointer;">2.3.4 - Transferencias de capital</li>
+                            <li onClick="location.href='cont-inversion-buscaProduccion.php'" style="cursor:pointer;">2.3.5 - Gastos de comercializaci&oacute;n y producci&oacute;n</li>
+                            <li onClick="location.href='cont-inversion-buscaActivos.php'" style="cursor:pointer;">2.3.6 - Adquisici&oacute;n de activos financieros</li>
+                            <li onClick="location.href='cont-inversion-buscaPasivos.php'" style="cursor:pointer;">2.3.7 - Disminuci&oacute;n de pasivos</li>
+                            <li onClick="location.href='cont-inversion-buscaGastos.php'" style="cursor:pointer;">2.3.8 - Gastos por tributos, multas, sanciones e intereses de mora</li>
                         </ol>
                     </td>
 				</tr>							
