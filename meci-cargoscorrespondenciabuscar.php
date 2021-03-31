@@ -1,5 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
 	require"comun.inc";
 	require"funciones.inc";
@@ -29,7 +27,7 @@
 				location.href="meci-cargoscorrespondenciaeditar.php?idcargo="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
-        <script>
+		<script>
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
@@ -77,7 +75,7 @@
 				document.form2.submit();
 			}
 		</script>
-        <?php
+		<?php
 		$scrtop=$_GET['scrtop'];
 		if($scrtop=="") $scrtop=0;
 		echo"<script>
@@ -91,114 +89,109 @@
 		?>
 	</head>
 	<body>
-    	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
-        <table>
-        	<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
+		<table>
+			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("meci");?></tr>
-    		<tr>
-  				<td colspan="3" class="cinta">
+			<tr>
+				<td colspan="3" class="cinta">
 					<a onclick="location.href='meci-cargoscorrespondencia.php'" class="tooltip bottom mgbt"><img src="imagenes/add.png" /><span class="tiptext">Nuevo</span></a>
 					<a class="tooltip bottom mgbt"><img src="imagenes/guardad.png" /></a>
 					<a onClick="document.form2.submit();" class="tooltip bottom mgbt"><img src="imagenes/busca.png" /><span class="tiptext">Buscar</span></a>
 					<a onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pestaña</span></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
 				</td>
 			</tr>
 		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
-        <?php
-		if($_GET['numpag']!=""){
-			$oculto=$_POST['oculto'];
-			if($oculto!=2){
-				$_POST['numres']=$_GET['limreg'];
-				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-				$_POST['nummul']=$_GET['numpag']-1;
-			}
-		}
-		else{
-			if($_POST['nummul']==""){
-				$_POST['numres']=10;
-				$_POST['numpos']=0;
-				$_POST['nummul']=0;
-			}
-		}
-		?>
-    	<form name="form2" method="post" action="">
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
+				</IFRAME>
+			</div>
+		</div>
+		<form name="form2" method="post" action="">
 			<?php
-       			if($_POST['oculto']=="")
-                {
-                    $_POST['cambioestado']="";
-                    $_POST['nocambioestado']="";
-                }
-                //*****************************************************************
-                if($_POST['cambioestado']!="")
-                {
-                    if($_POST['cambioestado']=="1")
-                    {
-                        $sqlr="UPDATE meci_cargoscorrespondencia SET estado='S' WHERE codcargo='$_POST[idestado]'";
-                        mysqli_fetch_row(mysqli_query($linkbd_V7, $sqlr)); 
-                    }
-                    else 
-                    {
-                        $sqlr="UPDATE meci_cargoscorrespondencia SET estado='N' WHERE codcargo='$_POST[idestado]'";
-                        
-                        mysqli_fetch_row(mysqli_query($linkbd_V7, $sqlr)); 
-                    }
-                }
-                //*****************************************************************
-                if($_POST['nocambioestado']!="")
-                {
-                    if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
-                    else {$_POST['lswitch1'][$_POST['idestado']]=0;}
-                    $_POST['nocambioestado']="";
-                }
-            ?>
-            <table class="inicio ancho">
-                <tr>
-                    <td class="titulos" colspan="2" width="100%">:.Buscar Cargo Administrativo de Correspondencia </td>
-                    <td class="boton02" onClick="parent.cerrargeneral()">Cerrar</td>
-                </tr>
-                <tr><td class="titulos2" colspan="3">:&middot; Por Descripci&oacute;n </td></tr>
-              	<tr>
-                	<td style="width:3.5cm" class="saludo1">:. Código o Nombre:</td>
-                	<td style="width:80%">
-                    	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
-                    	<input name="oculto" id="oculto" type="hidden" value="1"> 
-                	</td>
-                	<td style="width:7%"></td>
-               	</tr>                       
-            </table>
-            <input name="ocudel" type="hidden" id="ocudel" value="<?php echo $_POST['oculdel']?>"/>
-            <input name="iddel" type="hidden" id="iddel" value="1"/>
-            <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
-            <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
-            <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-            <div class="subpantallap" style="height:66%; width:99.6%; overflow-x:hidden;" id="divdet"/>
+				if($_GET['numpag']!=""){
+					$oculto=$_POST['oculto'];
+					if($oculto!=2){
+						$_POST['numres']=$_GET['limreg'];
+						$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+						$_POST['nummul']=$_GET['numpag']-1;
+					}
+				}
+				else{
+					if($_POST['nummul']==""){
+						$_POST['numres']=10;
+						$_POST['numpos']=0;
+						$_POST['nummul']=0;
+					}
+				}
+				if($_POST['oculto']=="")
+				{
+					$_POST['cambioestado']="";
+					$_POST['nocambioestado']="";
+				}
+				//*****************************************************************
+				if($_POST['cambioestado']!="")
+				{
+					if($_POST['cambioestado']=="1")
+					{
+						$sqlr="UPDATE meci_cargoscorrespondencia SET estado='S' WHERE codcargo='$_POST[idestado]'";
+						mysqli_fetch_row(mysqli_query($linkbd_V7, $sqlr)); 
+					}
+					else 
+					{
+						$sqlr="UPDATE meci_cargoscorrespondencia SET estado='N' WHERE codcargo='$_POST[idestado]'";
+
+						mysqli_fetch_row(mysqli_query($linkbd_V7, $sqlr)); 
+					}
+				}
+				//*****************************************************************
+				if($_POST['nocambioestado']!="")
+				{
+					if($_POST['nocambioestado']=="1"){$_POST['lswitch1'][$_POST['idestado']]=1;}
+					else {$_POST['lswitch1'][$_POST['idestado']]=0;}
+					$_POST['nocambioestado']="";
+				}
+			?>
+			<table class="inicio ancho">
+				<tr>
+					<td class="titulos" colspan="2" width="100%">:.Buscar Cargo Administrativo de Correspondencia </td>
+					<td class="boton02" onClick="parent.cerrargeneral()">Cerrar</td>
+				</tr>
+				<tr><td class="titulos2" colspan="3">:&middot; Por Descripci&oacute;n </td></tr>
+				<tr>
+					<td style="width:3.5cm" class="saludo1">:. C&oacute;digo o Nombre:</td>
+					<td style="width:80%">
+						<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST['nombre']; ?>">
+						<input name="oculto" id="oculto" type="hidden" value="1"> 
+					</td>
+					<td style="width:7%"></td>
+				</tr>
+			</table>
+			<input name="ocudel" type="hidden" id="ocudel" value="<?php echo $_POST['oculdel']?>"/>
+			<input name="iddel" type="hidden" id="iddel" value="1"/>
+			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>"/>
+			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>"/>
+			<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<div class="subpantallap" style="height:66%; width:99.6%; overflow-x:hidden;" id="divdet"/>
 				<?php 
 					$crit1="";
 					if ($_POST['nombre']!="")
 						$crit1="WHERE concat_ws(' ', codcargo, nombrecargo) LIKE '%$_POST[nombre]%'";
-                    $sqlr="SELECT distinct * FROM meci_cargoscorrespondencia $crit1"; 
-                    $resp=mysqli_query($linkbd_V7, $sqlr);
-                    $_POST['numtop']=mysqli_num_rows($resp);
-                    $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-
+					$sqlr="SELECT distinct * FROM meci_cargoscorrespondencia $crit1"; 
+					$resp=mysqli_query($linkbd_V7, $sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
-					if ($_POST['numres']!="-1"){ 
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
-					}
-                    $sqlr="SELECT distinct * FROM meci_cargoscorrespondencia $crit1 ORDER BY codcargo ASC ".$cond2; 
-                    $resp=mysqli_query($linkbd_V7, $sqlr);
-                    $numcontrol=$_POST['nummul']+1;
+					if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
+					$sqlr="SELECT distinct * FROM meci_cargoscorrespondencia $crit1 ORDER BY codcargo ASC ".$cond2; 
+					$resp=mysqli_query($linkbd_V7, $sqlr);
+					$numcontrol=$_POST['nummul']+1;
 					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -215,52 +208,50 @@
 						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
 						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
-                    echo"
-                    <table class='inicio'>        
-                        <tr>
-                            <td class='titulos' colspan='4'>:: Listado Cargos Administrativos de Correspondencia</td>
-                            <td class='submenu'>
-                                <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-                                    <option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-                                    <option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-                                    <option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-                                    <option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-                                    <option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+					echo"
+					<table class='inicio'>
+						<tr>
+							<td class='titulos' colspan='2'>:: Listado Cargos Administrativos de Correspondencia</td>
+							<td class='submenu'>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
 									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-	                            </select>
-                            </td>
-                        </tr>
-                        <tr><td colspan='5'>Encontrados: $_POST[numtop]</td></tr>
-                        <tr class='centrartext'>
-                            <td class='titulos2' width='38%'>Cargo Administrativo</td>
-                            <td class='titulos2'>Jefe directo</td>
-                            <td class='titulos2' width='10%'>Dependencia</td>
-                            <td class='titulos2' width='35%'>Tipo de Cargo</td>
-                            <td class='titulos2' style='width:5%;'>Estado</td>
-                         </tr>";
+								</select>
+							</td>
+						</tr>
+						<tr><td colspan='3'>Encontrados: ".$_POST['numtop']."</td></tr>
+						<tr class='centrartext'>
+							<td class='titulos2' width='38%'>Cargo Administrativo</td>
+							<td class='titulos2' >Dependencia</td>
+							<td class='titulos2' style='width:5%;'>Estado</td>
+						</tr>";
 					$filas=1;
-                    while ($rowEmp = mysqli_fetch_assoc($resp)) 
-                    {
-                        if($rowEmp['estado']=='S')
-                            {$coloracti="#0F0";$_POST['lswitch1'][$rowEmp['codcargo']]=0;}
-                        else
-                            {$coloracti="#C00";;$_POST['lswitch1'][$rowEmp['codcargo']]=1;}
-                        if($rowEmp['codpadre']==0){$nompadre="Ninguno";}
-                        else
-                        {
-                            $sqlr2="SELECT * FROM meci_cargoscorrespondencia WHERE  codcargo = ".$rowEmp['codpadre']; 
-                            $res2=mysqli_query($linkbd_V7, $sqlr2);
-                            $rowEmp2 = mysqli_fetch_assoc($res2);
-                            $nompadre=$rowEmp2['nombrecargo'];
-                        }
-                        $sqlr2="SELECT * FROM planacareas WHERE  codarea = ".$rowEmp['dependencia']; 
-                        $res2=mysqli_query($linkbd_V7, $sqlr2);
-                        $rowEmp2 = mysqli_fetch_assoc($res2);
-                        $nomdependencia=$rowEmp2['nombrearea'];
-                        $sqlr2="SELECT * FROM humnivelsalarial WHERE id_nivel = ".$rowEmp['clasificacion']; 
-                        $res2=mysqli_query($linkbd_V7, $sqlr2);
-                        $rowEmp2 = mysqli_fetch_assoc($res2);
-                        $nomtipo=$rowEmp2['nombre'];
+					while ($rowEmp = mysqli_fetch_assoc($resp)) 
+					{
+						if($rowEmp['estado']=='P'){$coloracti="#efb810";$_POST['lswitch1'][$rowEmp['codcargo']]=-1;$estadoblk="disabled";}
+						else if($rowEmp['estado']=='S'){$coloracti="#0F0";$_POST['lswitch1'][$rowEmp['codcargo']]=0;$estadoblk="";}
+						else{$coloracti="#C00";$_POST['lswitch1'][$rowEmp['codcargo']]=1;$estadoblk="";}
+						
+						if($rowEmp['codpadre']==0){$nompadre="Ninguno";}
+						else
+						{
+							$sqlr2="SELECT * FROM meci_cargoscorrespondencia WHERE  codcargo = ".$rowEmp['codpadre']; 
+							$res2=mysqli_query($linkbd_V7, $sqlr2);
+							$rowEmp2 = mysqli_fetch_assoc($res2);
+							$nompadre=$rowEmp2['nombrecargo'];
+						}
+						$sqlr2="SELECT * FROM planacareas WHERE  codarea = ".$rowEmp['dependencia']; 
+						$res2=mysqli_query($linkbd_V7, $sqlr2);
+						$rowEmp2 = mysqli_fetch_assoc($res2);
+						$nomdependencia=$rowEmp2['nombrearea'];
+						$sqlr2="SELECT * FROM humnivelsalarial WHERE id_nivel = ".$rowEmp['clasificacion']; 
+						$res2=mysqli_query($linkbd_V7, $sqlr2);
+						$rowEmp2 = mysqli_fetch_assoc($res2);
+						$nomtipo=$rowEmp2['nombre'];
 						if($gidcta!=""){
 							if($gidcta==$rowEmp['codcargo']){
 								$estilo='background-color:#FF9';
@@ -276,38 +267,36 @@
 						$numfil="'".$filas."'";
 						$filtro="'".$_POST['nombre']."'";
 						echo"<tr class='saludo2' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-							<td class='icoop'>$rowEmp[nombrecargo]</td>
-							<td class='centrartext icoop'>$nompadre</td>
+							<td class='icoop'>".$rowEmp['nombrecargo']."</td>
 							<td class='icoop'>$nomdependencia</td>
-							<td class='icoop'>$nomtipo</td>
-        					<td class='centrartext'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$rowEmp['codcargo']]."' min ='0' max='1' step ='1' style='background:$coloracti; width:80%' onChange='cambioswitch(\"".$rowEmp['codcargo']."\",\"".$_POST['lswitch1'][$rowEmp['codcargo']]."\")' /></td>";
+							<td class='centrartext'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$rowEmp['codcargo']]."' min ='0' max='1' step ='1' $estadoblk style='background:$coloracti; width:80%' onChange='cambioswitch(\"".$rowEmp['codcargo']."\",\"".$_POST['lswitch1'][$rowEmp['codcargo']]."\")' /></td>";
 							echo"</tr>";
 						$filas++;
-                    }
-                    echo"
-                    </table>
-                    <table class='inicio'>
-                        <tr>
-                            <td style='text-align:center;'>
-                                <a href='#'>$imagensback</a>&nbsp;
-                                <a href='#'>$imagenback</a>&nbsp;&nbsp;";
-                    if($nuncilumnas<=9){$numfin=$nuncilumnas;}
-                    else{$numfin=9;}
-                    for($xx = 1; $xx <= $numfin; $xx++)
-                    {
-                        if($numcontrol<=9){$numx=$xx;}
-                        else{$numx=$xx+($numcontrol-9);}
-                        if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
-                        else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
-                    }
-                    echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
-                                &nbsp;<a href='#'>$imagensforward</a>
-                            </td>
-                        </tr>
-                    </table>";
-            	?>
-         	</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
- 		</form>
+					}
+					echo"
+					</table>
+					<table class='inicio'>
+						<tr>
+							<td style='text-align:center;'>
+								<a href='#'>$imagensback</a>&nbsp;
+								<a href='#'>$imagenback</a>&nbsp;&nbsp;";
+					if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+					else{$numfin=9;}
+					for($xx = 1; $xx <= $numfin; $xx++)
+					{
+						if($numcontrol<=9){$numx=$xx;}
+						else{$numx=$xx+($numcontrol-9);}
+						if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
+						else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
+					}
+					echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
+								&nbsp;<a href='#'>$imagensforward</a>
+							</td>
+						</tr>
+					</table>";
+				?>
+			</div>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
+		</form>
 	</body>
 </html>
