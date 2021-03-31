@@ -134,21 +134,23 @@
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
-        <table>
-            <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("ccpet");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta">
-					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/></a>
-					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='#'" class="mgbt"/></a>
-					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-reportegastosinversion.php'" class="mgbt"/>
-				</td>
-        	</tr>
-		</table>
-		<div class="subpantalla" style="height:590px; width:99.6%; overflow:hidden;">
-			<div id="myapp" style="height:inherit;">
+		<div id="myapp" style="height:inherit;">
+			<table>
+				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+				<tr><?php menu_desplegable("ccpet");?></tr>
+				<tr>
+					<td colspan="3" class="cinta">
+						<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/></a>
+						<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+						<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='#'" class="mgbt"/></a>
+						<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+						<img src="imagenes/excel.png" title="Excel" v-on:click="tableToExcel('table', 'CCPET')" class="mgbt"/>
+						<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-reportegastosinversion.php'" class="mgbt"/>
+					</td>
+				</tr>
+			</table>
+			<div class="subpantalla" style="height:520px; width:99.6%; overflow:hidden;">
+			
                 <div class="row">
 					<div class="col-12">
 						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Reporte indicador producto:</h5>
@@ -156,8 +158,9 @@
 				</div>
 				<div class="row">
 					<div class="col-12" v-show="mostrar_resultados_proyectos">
-						<div style="margin: 5px 10px 0">
-							<table>
+						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 476px; overflow: scroll; background: white; ">
+							
+							<table ref="table" id="loremTable" class='inicio inicio--no-shadow' style='margin: 10px; border-radius: 4px;'>
 								<thead>
 									<tr>
 										<td width = "10%">COD. PRESUPUESTAL</td>
@@ -166,45 +169,55 @@
 										<td width = "30%">INDICADOR PRODUCTO</td>
 										<td width = "20%">Meta PDM</td>
 										<td width = "5%">FUENTE</td>
-										<td width = "10%">VALOR CSF</td>
-										<td width = "10%">VALOR SSF</td>
+										<td width = "10%" style="background-color:gainsboro">VALOR CSF</td>
+										<td width = "10%" style="background-color:lemonchiffon">VALOR SSF</td>
+										<td width = "10%" style="background-color:gainsboro">VALOR CDP</td>
+										<td width = "10%" style="background-color:lemonchiffon">COMRPOMISOS</td>
+										<td width = "10%" style="background-color:gainsboro">OBLIGACIONES</td>
+										<td width = "10%" style="background-color:lemonchiffon">RESERVA</td>
+										<td width = "10%" style="background-color:gainsboro">PAGOS</td>
+										<td width = "10%" style="background-color:lemonchiffon">CXP</td>
+										<td width = "10%" style="background-color:gainsboro">SALDOS</td>
 									</tr>
 								</thead>
-							</table>
-						</div>
-						<div style="margin: 0px 10px 10px; border-radius: 0 0 0 5px; max-height: 536px; overflow: scroll; background: white; ">
-							<table class='inicio inicio--no-shadow' style='margin: 10px; border-radius: 4px;'>
 								<tbody v-if="mostrar_resultados_proyectos" v-for="proyecto in proyectos">
 									<?php
 										$co ='zebra1';
 										$co2='zebra2';
 									?>
-                                    <tr class='<?php echo $co; ?>' style="font: 130% sans-serif; font-weight: bold;">
-                                        <td width="100%" colspan="8">SECTOR: {{ proyecto[2] }}</td>
+                                    <tr class='<?php echo $co; ?>' style="font: 100% sans-serif; font-weight: bold;">
+                                        <td width="100%" colspan="15">SECTOR: {{ proyecto[2] }}</td>
                                     </tr>
 
-                                    <tr class='<?php echo $co; ?>' style="font: 130% sans-serif; font-weight: bold;">
-                                        <td width="100%" colspan="8">PROGRAMA: {{ proyecto[3] }}</td>
+                                    <tr class='<?php echo $co; ?>' style="font: 100% sans-serif; font-weight: bold;">
+                                        <td width="100%" colspan="15">PROGRAMA: {{ proyecto[3] }}</td>
                                     </tr>
 
-									<tr class='<?php echo $co; ?>' style="font: 130% sans-serif; font-weight: bold;">
-                                        <td width="100%" colspan="8">SUBPROGRAMA: {{ proyecto[4] }}</td>
+									<tr class='<?php echo $co; ?>' style="font: 100% sans-serif; font-weight: bold;">
+                                        <td width="100%" colspan="15">SUBPROGRAMA: {{ proyecto[4] }}</td>
                                     </tr>
 
-                                    <tr class='<?php echo $co; ?>' style="font: 130% sans-serif; font-weight: bold;">
-                                        <td width="100%" colspan="8">PROYECTO: {{ proyecto[1] }}</td>
+                                    <tr class='<?php echo $co; ?>' style="font: 100% sans-serif; font-weight: bold;">
+                                        <td width="100%" colspan="15">PROYECTO: {{ proyecto[1] }}</td>
                                     </tr>
 									
 
-									<tr v-for="proyectos_det in proyectos_det_indicador[proyecto[0]-1]" class='<?php echo $co; ?>' style="font: 130% sans-serif;">
+									<tr v-for="proyectos_det in proyectos_det_indicador[proyecto[0]-1]" class='<?php echo $co; ?>' style="font: 100% sans-serif;">
 										<td width = "10%" style="padding-left: 10px; ">{{ proyectos_det[3] }}</td>
 										<td width = "5%">{{ proyectos_det[4] }} </td>
 										<td width = "10%">{{ proyectos_det[10] }} </td>
 										<td width = "30%">{{ proyectos_det[8]  }} - {{ proyectos_det[11] }}</td>
 										<td width = "20%">{{ proyectos_det[9]  }} - {{ proyectos_det[12] }}</td>
 										<td width = "5%"> {{ proyectos_det[1]  }} </td>
-										<td width = "10%"> {{ proyectos_det[6]  }} </td>
-										<td width = "10%"> {{ proyectos_det[7]  }} </td>
+										<td width = "10%" style="background-color:gainsboro"> {{ proyectos_det[6]  }} </td>
+										<td width = "10%" style="background-color:lemonchiffon"> {{ proyectos_det[7]  }} </td>
+										<td width = "10%" style="background-color:gainsboro"> {{ proyectos_det[13]  }} </td>
+										<td width = "10%" style="background-color:lemonchiffon"> {{ proyectos_det[14]  }} </td>
+										<td width = "10%" style="background-color:gainsboro"> {{ proyectos_det[15]  }} </td>
+										<td width = "10%" style="background-color:lemonchiffon"> {{ proyectos_det[16]  }} </td>
+										<td width = "10%" style="background-color:gainsboro"> {{ proyectos_det[17]  }} </td>
+										<td width = "10%" style="background-color:lemonchiffon"> {{ proyectos_det[18]  }} </td>
+										<td width = "10%" style="background-color:gainsboro"> {{ proyectos_det[19]  }} </td>
 										
 										<?php
 										$aux=$co;
@@ -230,5 +243,6 @@
 		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
 		<script src="vue/ccp-reportegastosinversionprogramatico.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.6.10/vue.js"></script>
 	</body>
 </html>
