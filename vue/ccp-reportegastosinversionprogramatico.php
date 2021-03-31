@@ -77,6 +77,134 @@ function buscarNombreMeta($meta){
 
 }
 
+function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+
+    $linkbd = conectar_v7();
+
+    $productoServicio = '';
+    if($servicio != '')
+    {
+        $productoServicio = $servicio;
+    }
+    else 
+    {
+        $productoServicio = $producto;
+    }
+
+    if($vigencia == '')
+    {
+        $vigencia = '2021';
+    }
+
+    $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$productoServicio." AND fuente = '".$fuente."' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
+    $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
+    $row_cdp = mysqli_fetch_array($res_cdp);
+
+    if($row_cdp[0] == NULL)
+    {
+        $row_cdp[0] = 0;
+    }
+    
+    return $row_cdp[0];
+
+}
+
+function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+
+    $linkbd = conectar_v7();
+
+    $productoServicio = '';
+    if($servicio != '')
+    {
+        $productoServicio = $servicio;
+    }
+    else 
+    {
+        $productoServicio = $producto;
+    }
+
+    if($vigencia == '')
+    {
+        $vigencia = '2021';
+    }
+
+    $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$productoServicio." AND fuente = '".$fuente."' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
+    $res_rp = mysqli_query($linkbd, $sqlr_rp);
+    $row_rp = mysqli_fetch_array($res_rp);
+    
+    if($row_rp[0] == NULL)
+    {
+        $row_rp[0] = 0;
+    }
+
+    return $row_rp[0];
+
+}
+
+function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+
+    $linkbd = conectar_v7();
+
+    $productoServicio = '';
+    if($servicio != '')
+    {
+        $productoServicio = $servicio;
+    }
+    else 
+    {
+        $productoServicio = $producto;
+    }
+
+    if($vigencia == '')
+    {
+        $vigencia = '2021';
+    }
+
+    $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$productoServicio." AND fuente = '".$fuente."' AND vigencia='$vigencia' AND indicador_producto = '".$indicador_proucto."' AND medio_pago='".$medio_pago."'";
+    $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
+    $row_cxp = mysqli_fetch_array($res_cxp);
+    
+    if($row_cxp[0] == NULL)
+    {
+        $row_cxp[0] = 0;
+    }
+
+    return $row_cxp[0];
+
+}
+
+function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = '', $fuente, $indicador_proucto = '', $medio_pago){
+
+    $linkbd = conectar_v7();
+
+    $productoServicio = '';
+    if($servicio != '')
+    {
+        $productoServicio = $servicio;
+    }
+    else 
+    {
+        $productoServicio = $producto;
+    }
+
+    if($vigencia == '')
+    {
+        $vigencia = '2021';
+    }
+
+    $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$productoServicio." AND TD.fuente = '".$fuente."' AND TD.indicador_producto = '".$indicador_proucto."' AND TD.medio_pago='".$medio_pago."'";
+    $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
+    $row_egreso = mysqli_fetch_row($res_egreso);
+    
+    if($row_egreso[0] == NULL)
+    {
+        $row_egreso[0] = 0;
+    }
+
+    return $row_egreso[0];
+
+}
+
 if($action=='show'){
 
     $sql = "SELECT id, nombre FROM ccpproyectospresupuesto WHERE estado='S'";
@@ -126,6 +254,46 @@ if($action == 'proyectoProgramatico'){
             array_push($row, $nombreProducto);
 
             array_push($row, $nombreMeta);
+
+            
+
+            $medioPago = '';
+            if($row[0] > 0)
+            {
+                $medioPago = 'CSF';
+            }
+            else
+            {
+                $medioPago = 'SSF';
+            }
+
+            $saldoCdp = buscarSaldoCdp($row[3],'', $row[4], $row[5], $row[1], $row[8], $medioPago);
+
+            array_push($row, $saldoCdp);
+
+            $saldoRp = buscarSaldoRp($row[3],'', $row[4], $row[5], $row[1], $row[8], $medioPago);
+
+            array_push($row, $saldoRp);
+
+            $saldoCxp = buscarSaldoCxp($row[3],'', $row[4], $row[5], $row[1], $row[8], $medioPago);
+
+            array_push($row, $saldoCxp);
+
+            $compromisos = $saldoRp - $saldoCxp;
+
+            array_push($row, $compromisos);
+
+            $saldoEgreso = buscarSaldoEgreso($row[3],'', $row[4], $row[5], $row[1], $row[8], $medioPago);
+
+            array_push($row, $saldoEgreso);
+
+            $cxp = $saldoCxp - $saldoEgreso;
+
+            array_push($row, $cxp);
+
+            $saldo = $saldoCdp - $saldoRp;
+
+            array_push($row, $saldo);
 
             array_push($proyectos_det, $row);
         }
