@@ -291,7 +291,7 @@ if($action == 'proyectoProgramatico'){
 
             array_push($row, $cxp);
 
-            $saldo = $saldoCdp - $saldoRp;
+            $saldo = $row[6] + $row[7] - $saldoCdp;
 
             array_push($row, $saldo);
 
