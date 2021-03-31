@@ -204,7 +204,8 @@
 
 									<tr v-for="proyectos_det in proyectos_det_indicador[proyecto[0]-1]" class='<?php echo $co; ?>' style="font: 100% sans-serif;">
 										<td width = "10%" style="padding-left: 10px; ">{{ proyectos_det[3] }}</td>
-										<td width = "5%">{{ proyectos_det[4] }} </td>
+										<td width = "5%" v-if="proyectos_det[5] != ''">{{ proyectos_det[5] }} </td>
+										<td width = "5%" v-else>{{ proyectos_det[4] }} </td>
 										<td width = "10%">{{ proyectos_det[10] }} </td>
 										<td width = "30%">{{ proyectos_det[8]  }} - {{ proyectos_det[11] }}</td>
 										<td width = "20%">{{ proyectos_det[9]  }} - {{ proyectos_det[12] }}</td>
