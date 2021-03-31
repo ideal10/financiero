@@ -105,7 +105,7 @@ function buscarSaldoCdp($cuenta, $vigencia = '', $producto = '', $servicio = '',
         $row_cdp[0] = 0;
     }
     
-    return $row_cdp[0];
+    return round($row_cdp[0],2);
 
 }
 
@@ -137,7 +137,7 @@ function buscarSaldoRp($cuenta, $vigencia = '', $producto = '', $servicio = '', 
         $row_rp[0] = 0;
     }
 
-    return $row_rp[0];
+    return round($row_rp[0],2);
 
 }
 
@@ -169,7 +169,7 @@ function buscarSaldoCxp($cuenta, $vigencia = '', $producto = '', $servicio = '',
         $row_cxp[0] = 0;
     }
 
-    return $row_cxp[0];
+    return round($row_cxp[0],2);
 
 }
 
@@ -201,7 +201,7 @@ function buscarSaldoEgreso($cuenta, $vigencia = '', $producto = '', $servicio = 
         $row_egreso[0] = 0;
     }
 
-    return $row_egreso[0];
+    return round($row_egreso[0],2);
 
 }
 
