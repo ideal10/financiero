@@ -281,7 +281,7 @@ if($action == 'proyectoProgramatico'){
 
             $compromisos = $saldoRp - $saldoCxp;
 
-            array_push($row, $compromisos);
+            array_push($row, round($compromisos, 2));
 
             $saldoEgreso = buscarSaldoEgreso($row[3],'', $row[4], $row[5], $row[1], $row[8], $medioPago);
 
@@ -293,7 +293,7 @@ if($action == 'proyectoProgramatico'){
 
             $saldo = $row[6] + $row[7] - $saldoCdp;
 
-            array_push($row, $saldo);
+            array_push($row, round($saldo, 2));
 
             array_push($proyectos_det, $row);
         }
