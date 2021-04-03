@@ -51,7 +51,7 @@
 					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST['tipo']?>">
 					<input type="hidden" name="pos" id="pos" value="<?php echo $_POST['pos']?>">
 					<input type="hidden" name="oculto" id="oculto" value="1" >
-					<input type="submit" name="Submit" value="Buscar" >
+					<input type="submit" name="Submit" value="Buscar">
 				</td>
 			</tr>
 			<tr >
