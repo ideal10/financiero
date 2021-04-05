@@ -1709,6 +1709,74 @@ function buscaNombreCuentaCCPET($codigo)
 	return $nombre;
 }
 
+function buscaNombreFuenteCCPET($codigo)
+{
+	$conexion = conectar_v7();
+
+	$sqlr = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$codigo' ";
+	
+	$res = mysqli_query($conexion,$sqlr);
+
+	while($r=mysqli_fetch_row($res))
+	{
+		$valor2=$r[0];
+	}
+
+	$nombre=@$valor2;
+
+	return $nombre;
+}
+
+function buscaNombreClasificadorCCPET($codigo, $numero)
+{
+	$conexion = conectar_v7();
+
+	if($numero == '1')
+	{
+		$sqlr = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$codigo' ";
+
+		$res = mysqli_query($conexion, $sqlr);
+
+		while($r = mysqli_fetch_row($res))
+		{
+			$valor2 = $r[0];
+		}
+
+		$nombre=@$valor2;
+	}
+
+	if($numero == '2')
+	{
+		$sqlr = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$codigo' ";
+
+		$res = mysqli_query($conexion, $sqlr);
+
+		while($r = mysqli_fetch_row($res))
+		{
+			$valor2 = $r[0];
+		}
+
+		$nombre=@$valor2;
+	}
+
+	if($numero == '3')
+	{
+		$sqlr = "SELECT titulo FROM ccpetservicios WHERE grupo = '$codigo' ";
+
+		$res = mysqli_query($conexion, $sqlr);
+
+		while($r = mysqli_fetch_row($res))
+		{
+			$valor2 = $r[0];
+		}
+
+		$nombre=@$valor2;
+	}
+
+	return $nombre;
+
+}
+
 function buscacuentaprescxp($cuenta,$vigencia)//***** busca cuentas presupuestales
 {
 	$co=0;
