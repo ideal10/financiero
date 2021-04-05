@@ -270,7 +270,7 @@
 					$_POST['pension_empleador']=$row[9];
 					$_POST['pension_empleado']=$row[10];
 					$_POST['auxtran']=$row[12];
-					$_POST['auxalim']=$row[11];	
+					$_POST['auxalim']=$row[11];
 				}
 				//*********** cuenta origen va al credito y la destino al debito
 				if(!$_POST['oculto'])
@@ -1348,14 +1348,15 @@
 									}
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1){$chk="checked";}
-									$ctapres=$row2[4];
+									$numcc=$row2[4];
+									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($cajascom);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$cajascom'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='dccs[]' value='$numcc'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'/>
@@ -1364,7 +1365,7 @@
 											<td>$i F</td>
 											<td>$cajascom</td>
 											<td>$ntercero</td>
-											<td>-</td>
+											<td>$numcc</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1388,14 +1389,15 @@
 									}	
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1) {$chk="checked";}
-									$ctapres=$row2[4];
+									$numcc=$row2[4];
+									$ctapres=$row2[6];
 									$valores=$row2[3]; 
 									$ntercero=buscatercero($icbf);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$icbf'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='dccs[]' value='$numcc'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
@@ -1404,7 +1406,7 @@
 											<td>$i F</td>
 											<td>$icbf</td>
 											<td>$ntercero</td>
-											<td>-</td>
+											<td>$numcc</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1428,7 +1430,8 @@
 									}
 									$ch=esta_en_array($_POST['conciliados'], $i);
 									if($ch==1){$chk="checked"; }
-									$ctapres=$row2[4];
+									$numcc=$row2[4];
+									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($sena);
 									echo "
@@ -1436,7 +1439,7 @@
 										<input type='hidden' name='dcuentas[]' value='$sena'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
-										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='dccs[]' value='$numcc'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
 										<input type='hidden' name='iddescuento[]' value='$row2[1]'>
@@ -1444,7 +1447,7 @@
 											<td>$i F</td>
 											<td>$sena</td>
 											<td>$ntercero</td>
-											<td>-</td>
+											<td>$numcc</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1468,14 +1471,15 @@
 									}	
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1){$chk="checked";}
-									$ctapres=$row2[4];
+									$numcc=$row2[4];
+									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($iti);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$iti'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='dccs[]' value='$numcc'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'/>
@@ -1484,7 +1488,7 @@
 											<td>$i F</td>
 											<td>$iti</td>
 											<td>$ntercero</td>
-											<td>-</td>
+											<td>$numcc</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1508,14 +1512,15 @@
 									}	
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1){$chk="checked";}
-									$ctapres=$row2[4];
+									$numcc=$row2[4];
+									$ctapres=$row2[6];
 									$valores=$row2[3];
 									$ntercero=buscatercero($esap);
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$esap'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='dccs[]' value='$numcc'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
@@ -1524,7 +1529,7 @@
 											<td>$i F</td>
 											<td>$esap</td>
 											<td>$ntercero</td>
-											<td>-</td>
+											<td>$numcc</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>
@@ -1548,14 +1553,15 @@
 									}
 									$ch=esta_en_array($_POST[conciliados], $i);
 									if($ch==1){$chk="checked";}	
-									$ctapres=$row2[4];
+									$numcc=$row2[4];
+									$ctapres=$row2[6];
 									$ntercero=buscatercero($arp);
 									$valores=$row2[3];
 									echo "
 										<input type='hidden' name='tdet[]' value='F'/>
 										<input type='hidden' name='dcuentas[]' value='$arp'/>
 										<input type='hidden' name='dncuentas[]' value='$ntercero'/>
-										<input type='hidden' name='dccs[]' value='-'/>
+										<input type='hidden' name='dccs[]' value='$numcc'/>
 										<input type='hidden' name='drecursos[]' value='$ctapres'/>
 										<input type='hidden' name='dvalores[]' value='".round($valores, 0, PHP_ROUND_HALF_UP)."'/>
 										<input type='hidden' name='detalles[]' value='$row2[2]'>
@@ -1564,7 +1570,7 @@
 											<td>$i F</td>
 											<td>$arp</td>
 											<td>$ntercero</td>
-											<td>-</td>
+											<td>$numcc</td>
 											<td>$vatipa $rowpf[1]%</td>
 											<td>$ctapres</td>
 											<td style='text-align:right;'>$ ".number_format(round($valores, 0, PHP_ROUND_HALF_UP),2,'.',',')."</td>

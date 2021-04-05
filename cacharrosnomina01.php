@@ -312,7 +312,8 @@
 									{
 										if(@$pf[$tcajacomp][$pfn[$tcajacomp][$x]]>0)
 										{
-											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('".$_POST['varini']."','$tcajacomp','4.00000','".@$pf[$tcajacomp][$pfn[$tcajacomp][$x]]."','".$pfn[$tcajacomp][$x]."', 'S')";
+											$nuevoid=selconsecutivo('humnomina_parafiscales','id');
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$tcajacomp','4.00000','".@$pf[$tcajacomp][$pfn[$tcajacomp][$x]]."','01', 'S','".$pfn[$tcajacomp][$x]."','$nuevoid','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
@@ -320,7 +321,8 @@
 									{
 										if(@$pf[$ticbf][$pfn[$ticbf][$x]]>0)
 										{
-											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc,estado) VALUES ('".$_POST['varini']."','$ticbf','3.00000','".@$pf[$ticbf][$pfn[$ticbf][$x]]."','".$pfn[$ticbf][$x]."','S')";
+											$nuevoid=selconsecutivo('humnomina_parafiscales','id');
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$ticbf','3.00000','".@$pf[$ticbf][$pfn[$ticbf][$x]]."','01','S','".$pfn[$ticbf][$x]."','$nuevoid','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
@@ -328,7 +330,8 @@
 									{
 										if(@$pf[$tsena][$pfn[$tsena][$x]]>0)
 										{
-											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado) VALUES ('".$_POST['varini']."','$tsena','0.50000','".@$pf[$tsena][$pfn[$tsena][$x]]."','".$pfn[$tsena][$x]."', 'S')";
+											$nuevoid=selconsecutivo('humnomina_parafiscales','id');
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$tsena','0.50000','".@$pf[$tsena][$pfn[$tsena][$x]]."','01','S','".$pfn[$tsena][$x]."','$nuevoid','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
@@ -336,7 +339,8 @@
 									{
 										if(@$pf[$titi][$pfn[$titi][$x]]>0)
 										{
-											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado) VALUES ('".$_POST['varini']."','$titi','1.00000','".@$pf[$titi][$pfn[$titi][$x]]."','".$pfn[$titi][$x]."', 'S')";
+											$nuevoid=selconsecutivo('humnomina_parafiscales','id');
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$titi','1.00000','".@$pf[$titi][$pfn[$titi][$x]]."','01','S','".$pfn[$titi][$x]."','$nuevoid','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
@@ -344,7 +348,8 @@
 									{
 										if(@$pf[$tesap][$pfn[$tesap][$x]]>0)
 										{
-											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('".$_POST['varini']."','$tesap','0.50000','".@$pf[$tesap][$pfn[$tesap][$x]]."','".$pfn[$tesap][$x]."','S')";
+											$nuevoid=selconsecutivo('humnomina_parafiscales','id');
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$tesap','0.50000','".@$pf[$tesap][$pfn[$tesap][$x]]."','01','S','".$pfn[$tesap][$x]."','$nuevoid','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
@@ -352,7 +357,8 @@
 									{
 										if(@$pf[$tarp][$pfn[$tarp][$x]]>0)
 										{
-											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado) VALUES ('".$_POST['varini']."','$tarp','0.52220','".@$pf[$tarp][$pfn[$tarp][$x]]."','".$pfn[$tarp][$x]."','S')";
+											$nuevoid=selconsecutivo('humnomina_parafiscales','id');
+											$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$tarp','0.52220','".@$pf[$tarp][$pfn[$tarp][$x]]."','01','S','".$pfn[$tarp][$x]."','$nuevoid','0')";
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
