@@ -153,7 +153,7 @@ class PDF extends FPDF
 		$this->ln(5);
 		$this->Cell(0,10,utf8_decode('Página Web: '.strtolower($datBasicos[0])),0,0,'C');
 		$this->ln(5);
-		$this->Cell(0,10,utf8_decode('Página Web: '.strtolower($datBasicos[3])),0,0,'C');
+		$this->Cell(0,10,utf8_decode('Correo electrónico: '.strtolower($datBasicos[3])),0,0,'C');
 		
 	}
 }
