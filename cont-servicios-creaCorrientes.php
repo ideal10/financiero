@@ -291,7 +291,7 @@
 
                 <div class="row">
 					<div class="col-12">
-						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Servicio - Transferencias corrientes</h5>
+						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #559CFC">Servicio - Transferencias Corrientes</h5>
 					</div>
 				</div>
 

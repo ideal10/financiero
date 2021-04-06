@@ -43,8 +43,11 @@ if($action == 'buscarClasificadores'){
     $cuenta_tipo2 = substr($cuenta,0, 5);
     $cuenta_tipo3 = substr($cuenta,0, 8);
     $tipo="";
-    if ($cuenta_tipo=='2.2') {
-        $tipo='SD';
+    if ($cuenta_tipo2=='2.2.1'){
+        $tipo='S1';
+    }
+    elseif($cuenta_tipo2=='2.2.2'){
+        $tipo='S2';
     }
     elseif ($cuenta_tipo3=='2.1.1.01') {
         $tipo='F';
