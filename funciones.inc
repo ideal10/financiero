@@ -1689,19 +1689,33 @@ function buscaindicadorccpet($codigoIndicador)
 	return $nombre;
 }
 
-function buscaNombreCuentaCCPET($codigo)
+function buscaNombreCuentaCCPET($codigo, $tipo)
 {
 	$conexion = conectar_v7();
 
 	$maxVersion = ultimaVersionIngresosCCPET();
 
-	$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
-	
-	$res = mysqli_query($conexion,$sqlr);
-
-	while($r=mysqli_fetch_row($res))
+	if($tipo == '1')
 	{
-		$valor2=$r[0];
+		$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
+	
+		$res = mysqli_query($conexion,$sqlr);
+
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor2=$r[0];
+		}
+	}
+	else
+	{
+		$sqlr = "SELECT nombre FROM cuentasccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
+	
+		$res = mysqli_query($conexion,$sqlr);
+
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor2=$r[0];
+		}
 	}
 
 	$nombre=@$valor2;
