@@ -215,6 +215,9 @@
 		var compro   = document.form2.tipomov.value;
 		var regalias = document.form2.regalias.checked;
 
+		document.form2.bc.value = '4';
+		document.form2.submit();
+
 		if(compro == '1')
 		{
 			document.form2.chacuerdo.value=2;
@@ -494,6 +497,39 @@
 				$_POST['cuentagas']  	= 0;
 				$_POST['cuentaing']  	= 0;																			
 			}	 
+
+			if($_POST['bc'] == '4')
+			{
+				$cont = 0;
+
+				$sqlr = "SELECT cuenta, tipo, mediopago, fuente, clasificador, cuenta_clasificadora, valor FROM ccpetadiciones WHERE id_acuerdo = '".$_POST['acuerdo']."' ";
+
+				$resp = mysqli_query($linkbd, $sqlr);
+
+				while($row = mysqli_fetch_row($resp))
+				{
+					$_POST['dcuentas'][]  	  = $row[0];
+					$_POST['debcred'][]   	  = $row[2];
+					$_POST['dfuentes'][]  	  = $row[3];
+					$_POST['dnumclasi'][] 	  = $row[4];
+					$_POST['dclasificador'][] = $row[5];
+
+					if($row[1] == 'I')
+					{
+						$_POST['dingresos'][$cont] = $row[6];
+
+						$_POST['dncuentas'][] = buscaNombreCuentaCCPET($row[0], 1);
+					}
+					if($row[1] == 'G')
+					{
+						$_POST['dgastos'][$cont] = $row[6];
+
+						$_POST['dncuentas'][] = buscaNombreCuentaCCPET($row[0], 2);
+					}
+
+					$cont++;
+				}
+			}
 		?>
 
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -553,7 +589,7 @@
 											$_POST['cuentaing2'] = 0;
 											$_POST['cuentagas2'] = 0;
 
-			  		   						$sqlr = "SELECT * FROM pptoacuerdos WHERE estado='S' AND vigencia='".$vigusu."' AND tipo<>'I'";
+			  		   						$sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$vigusu."' AND tipo<>'I'";
 
 						       				$tv = 4 + $_POST['tipomov'];
 
@@ -686,7 +722,7 @@
 				   				<td style="width:10%;" class="saludo1">
 				   					<input type="hidden" value="1" name="oculto">Valor Acuerdo:</td>
 			                    <td style="width:10%;">
-			                    	<input name="valorac" type="text" value="<?php echo $_POST['valorac']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+			                    	<input name="valorac" type="text" value="<?php echo $_POST['valorac']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="traercuentas(event)">
 			                    	<input type="hidden"  id="valorac2" name="valorac2" value="<?php echo $_POST['valorac2']?>">
 			                    </td>
 			                    <td style="width:5%;" class="saludo1">Regalias</td>
@@ -943,16 +979,17 @@
 			?>
 			<input type="hidden" name="mensaje" id="mensaje" value="<?php echo $_POST['mensaje']; ?>" />
 			<input type="hidden" name="restric" id="restric"  />
-        	<div class="subpantallac" style="height:50%; width:99.6%; overflow-x:hidden;">
+        	<div class="subpantallac" style="height:50%; width:99.6%; overflow-x:scroll;">
 			<?php echo $_POST['mensaje']; ?>
 				<table class="inicio" width="99%">
-        			<tr><td class="titulos" colspan="8">Detalle Comprobantes</td></tr>
+        			<tr><td class="titulos" colspan="9">Detalle Comprobantes</td></tr>
 					<tr>
 						<td class="titulos2">Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
 						<td class="titulos2">Medio de Pago</td>
 						<td class="titulos2">Fuente</td>
 						<td class="titulos2">Clasificador</td>
+						<td class="titulos2">Codigo Clasificador</td>
         				<td class="titulos2">Ingresos</td>
 						<td class="titulos2">Gastos</td>
                         <td class="titulos2"><img src="imagenes/del.png"></td>
@@ -1093,6 +1130,10 @@
 					<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' type='hidden'>
 				</td>
 
+				<td>".$_POST['dnumclasi'][$x]."
+					<input name='dnumclasi[]' value='".$_POST['dnumclasi'][$x]."' type='hidden'>
+				</td>
+
 				<td>".$_POST['dclasificador'][$x]."
 					<input name='dclasificador[]' value='".$_POST['dclasificador'][$x]."' type='hidden'>
 				</td>
@@ -1136,7 +1177,7 @@
 		"<tr>
 			<td >Diferencia:</td>
 
-			<td colspan='4'>
+			<td colspan='5'>
 				<input id='diferencia' name='diferencia' value='$_POST[diferencia]' style='width:100%' readonly>
 			</td>
 
