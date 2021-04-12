@@ -154,7 +154,7 @@
 							cab.total_credito,
 							SUM(det.valcredito),
 							SUM(det.valdebito)
-							FROM comprobante_cab cab,comprobante_det det WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND det.numerotipo=cab.numerotipo AND det.tipo_comp=cab.tipo_comp  AND det.valdebito=0 AND det.valcredito=0 AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%' ORDER BY cab.tipo_comp,cab.numerotipo";
+							FROM comprobante_cab cab,comprobante_det det WHERE cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $crit1 AND cab.estado='1' AND det.numerotipo=cab.numerotipo AND det.tipo_comp=cab.tipo_comp  AND (det.valdebito=0 OR det.valdebito='N/A') AND (det.valcredito=0 OR det.valcredito='N/A') AND cab.concepto NOT LIKE 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE%' ORDER BY cab.tipo_comp,cab.numerotipo";
 						}
 						else
 						{

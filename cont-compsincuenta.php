@@ -116,7 +116,7 @@
 						$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 
 						$sqlr="SELECT * FROM comprobante_det, comprobante_cab 
-							WHERE comprobante_det.cuenta=''
+							WHERE (comprobante_det.cuenta='' OR comprobante_det.cuenta='N/A' OR comprobante_det.cuenta='Sin Cuenta')
 							AND comprobante_cab.estado='1'
 							AND comprobante_det.numerotipo=comprobante_cab.numerotipo
 							AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp
