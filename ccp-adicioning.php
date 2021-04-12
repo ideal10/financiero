@@ -99,13 +99,14 @@
 		}
 		else
 		{
-			document.getElementById('ventana2').src="cuentasppto-ventana.php?ti="+_tip;
+			document.getElementById('ventana2').src="cuentasccpet-ventana.php?ti="+_tip;
 		}
 
 	}
 
-	function modalCuentaClasificadora(_valor, clasi)
+	function modalCuentaClasificadora(_valor)
 	{
+		var clasi =  document.getElementById("clasi").value;
 		document.getElementById("bgventanamodal2").style.visibility=_valor;
 		if(_valor=="hidden")
 		{
@@ -116,13 +117,16 @@
 			switch(clasi)
 				{
 					case "1":
-						document.getElementById('ventana2').src="cuin-ventana.php";
+						document.getElementById('ventana2').src="adicionCuin-ventana.php";
 						break;
 					case "2":
 						document.getElementById('ventana2').src="bienesTransportables-ventana.php";
 						break;
 					case "3":
-						document.getElementById('ventana2').src="servicios-ventana.php";
+						document.getElementById('ventana2').src="adicionServicios-ventana.php";
+						break;
+					case "0":
+						despliegamodalm('visible','2','No existe clasificador');
 						break;
 				}
 		}
@@ -154,37 +158,45 @@
 		var nuevaFecha     = fechadocumento.split("/");
 		var fechaCompara   = nuevaFecha[2] + "-" + nuevaFecha[1] + "-" + nuevaFecha[0];
 		var restric 	   = document.form2.restric.value;
+		var diferencia 	   = document.form2.diferencia.value;
 
 		if(restric!=1)
 		{
-			if((Date.parse(fechabloqueo)) > (Date.parse(fechaCompara)))
+			if(diferencia == 0)
 			{
-				despliegamodalm('visible','2','Fecha de documento menor que fecha de bloqueo');
-			}
-
-			else
-			{
-				var vigencia = "<?php echo vigencia_usuarios($_SESSION['cedulausu']) ?>";
-
-				if(vigencia==nuevaFecha[2])
+				if((Date.parse(fechabloqueo)) > (Date.parse(fechaCompara)))
 				{
-					if(document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.acuerdo.value!='-1' && document.form2.acuerdo.value!='')
-					{
-						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
-					}
-
-					else
-					{
-						despliegamodalm('visible','2','Faltan datos para completar el registro');
-					}
-	
+					despliegamodalm('visible','2','Fecha de documento menor que fecha de bloqueo');
 				}
 
 				else
 				{
-					despliegamodalm('visible','2','La fecha del documento debe coincidir con su vigencia');
+					var vigencia = "<?php echo vigencia_usuarios($_SESSION['cedulausu']) ?>";
+
+					if(vigencia==nuevaFecha[2])
+					{
+						if(document.form2.vigencia.value!='' && document.form2.fecha.value!='' && document.form2.acuerdo.value!='-1' && document.form2.acuerdo.value!='')
+						{
+							despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+						}
+
+						else
+						{
+							despliegamodalm('visible','2','Faltan datos para completar el registro');
+						}
+		
+					}
+
+					else
+					{
+						despliegamodalm('visible','2','La fecha del documento debe coincidir con su vigencia');
+					}
 				}
 			}
+			else
+			{
+				despliegamodalm('visible','2','La diferencia Tiene que ser igual a 0');
+			}	
 		}
 		else
 		{
@@ -202,6 +214,9 @@
 	{
 		var compro   = document.form2.tipomov.value;
 		var regalias = document.form2.regalias.checked;
+
+		document.form2.bc.value = '4';
+		document.form2.submit();
 
 		if(compro == '1')
 		{
@@ -231,7 +246,25 @@
 	{
 		if(document.form2.cuenta.value != '')
 		{
-			document.form2.bc.value = document.form2.tipocta.value;
+			document.form2.bc.value = '1';
+			document.form2.submit();
+		}
+	}
+
+	function buscaFuente(e)
+	{
+		if(document.form2.fuente.value != '')
+		{
+			document.form2.bc.value = '2';
+			document.form2.submit();
+		}
+	}
+
+	function buscaClasificador(e)
+	{
+		if(document.form2.clasificador.value != '')
+		{
+			document.form2.bc.value = '3';
 			document.form2.submit();
 		}
 	}
@@ -240,7 +273,7 @@
 	{
 		vc = document.form2.valorac2.value;
 
-		if(document.form2.cuenta.value != '' && document.form2.tipomov.value != '' && document.form2.tipocta.value != '' && parseFloat(document.form2.valor.value) > 0 )
+		if(document.form2.cuenta.value != '' && document.form2.tipomov.value != '' && document.form2.tipocta.value != '' && parseFloat(document.form2.valor.value) > 0  && document.form2.debicred.value != '-1' && document.form2.fuente.value != '')
 		{ 
 			tipoc=document.form2.tipocta.value;
 			switch (tipoc)
@@ -397,29 +430,49 @@
 			}
 
 			//busca cuenta
-			// if($_POST['bc'] != '')
-			// {
-			//   	$nresul=buscacuentapres($_POST['cuenta'],$_POST['tipocta']);
+			if($_POST['bc'] == '1')
+			{
+				$nresul  = buscaNombreCuentaCCPET($_POST['cuenta'],$_POST['tipocta']);
 
-			//   	if($nresul != '')
-			// 	{
-			// 		$sqlr = "SELECT * FROM pptocuentas WHERE cuenta='$_POST[cuenta]' AND (vigencia=".$vigusu." OR vigenciaf=$vigusu)";
-			//   		$res  = mysqli_query($linkbd,$sqlr);
-			//   		$row  = mysqli_fetch_row($res);
+				if($nresul!='')
+				{
+					$_POST['ncuenta']=utf8_decode($nresul);
+			 	}
+				else
+				{
+					$_POST['ncuenta']="";	
+				}
 
-			// 		$vigenciai = $row[25];
-			// 		$_POST['ncuenta'] = $nresul;
-			// 		$vsal = generaSaldo($_POST['cuenta'],$vigenciai,$vigusu);
+				
+			}
 
-			// 		$_POST['valor'] = 0;		  
-			// 		$_POST['valor2'] = $vsal;
-			// 	}
-					
-			//  	else
-			// 	{
-			// 		$_POST['ncuenta'] = "";
-			// 	}
-			// }
+			if($_POST['bc'] == '2')
+			{
+				$nresul2 = buscaNombreFuenteCCPET($_POST['fuente']);
+				
+				if($nresul2 != '')
+				{
+					$_POST['nfuente']=utf8_decode($nresul2);
+			 	}
+				else
+				{
+					$_POST['nfuente']="";	
+				}
+			}
+
+			if($_POST['bc'] == '3')
+			{
+				$nresul3 = buscaNombreClasificadorCCPET($_POST['clasificador'], $_POST['clasi']);
+				
+				if($nresul3 != '')
+				{
+					$_POST['nclasificador']=utf8_decode($nresul3);
+			 	}
+				else
+				{
+					$_POST['nclasificador']="";	
+				}
+			}
 			
 			if($_POST['chacuerdo'] == '2')
 			{
@@ -427,15 +480,56 @@
 				unset($_POST['dncuentas']);
 				unset($_POST['dgastos']);		 		 		 		 		 						   			 			 		 
 				unset($_POST['dingresos']);
+				unset($_POST['debcred']);
+				unset($_POST['dfuentes']);
+				unset($_POST['dclasificador']);
+				unset($_POST['dnumclasi']);
 
-				$_POST['dcuentas']   = array();
-				$_POST['dncuentas']  = array();
-				$_POST['dingresos']  = array();
-				$_POST['dgastos']    = array();
-				$_POST['diferencia'] = 0;
-				$_POST['cuentagas']  = 0;
-				$_POST['cuentaing']  = 0;																			
+				$_POST['dcuentas']   	= array();
+				$_POST['dncuentas']  	= array();
+				$_POST['debcred']    	= array();
+				$_POST['dclasificador'] = array();
+				$_POST['dnumclasi']		= array();
+				$_POST['dfuentes']	 	= array();
+				$_POST['dingresos']  	= array();
+				$_POST['dgastos']    	= array();
+				$_POST['diferencia'] 	= 0;
+				$_POST['cuentagas']  	= 0;
+				$_POST['cuentaing']  	= 0;																			
 			}	 
+
+			if($_POST['bc'] == '4')
+			{
+				$cont = 0;
+
+				$sqlr = "SELECT cuenta, tipo, mediopago, fuente, clasificador, cuenta_clasificadora, valor FROM ccpetadiciones WHERE id_acuerdo = '".$_POST['acuerdo']."' ";
+
+				$resp = mysqli_query($linkbd, $sqlr);
+
+				while($row = mysqli_fetch_row($resp))
+				{
+					$_POST['dcuentas'][]  	  = $row[0];
+					$_POST['debcred'][]   	  = $row[2];
+					$_POST['dfuentes'][]  	  = $row[3];
+					$_POST['dnumclasi'][] 	  = $row[4];
+					$_POST['dclasificador'][] = $row[5];
+
+					if($row[1] == 'I')
+					{
+						$_POST['dingresos'][$cont] = $row[6];
+
+						$_POST['dncuentas'][] = buscaNombreCuentaCCPET($row[0], 1);
+					}
+					if($row[1] == 'G')
+					{
+						$_POST['dgastos'][$cont] = $row[6];
+
+						$_POST['dncuentas'][] = buscaNombreCuentaCCPET($row[0], 2);
+					}
+
+					$cont++;
+				}
+			}
 		?>
 
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -495,7 +589,7 @@
 											$_POST['cuentaing2'] = 0;
 											$_POST['cuentagas2'] = 0;
 
-			  		   						$sqlr = "SELECT * FROM pptoacuerdos WHERE estado='S' AND vigencia='".$vigusu."' AND tipo<>'I'";
+			  		   						$sqlr = "SELECT * FROM ccpetacuerdos WHERE estado='S' AND vigencia='".$vigusu."' AND tipo<>'I'";
 
 						       				$tv = 4 + $_POST['tipomov'];
 
@@ -628,7 +722,7 @@
 				   				<td style="width:10%;" class="saludo1">
 				   					<input type="hidden" value="1" name="oculto">Valor Acuerdo:</td>
 			                    <td style="width:10%;">
-			                    	<input name="valorac" type="text" value="<?php echo $_POST['valorac']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
+			                    	<input name="valorac" type="text" value="<?php echo $_POST['valorac']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="traercuentas(event)">
 			                    	<input type="hidden"  id="valorac2" name="valorac2" value="<?php echo $_POST['valorac2']?>">
 			                    </td>
 			                    <td style="width:5%;" class="saludo1">Regalias</td>
@@ -667,13 +761,14 @@
 						<a title="Fuentes" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>  
           				<input type="hidden" value="" name="bc" id="bc">
           			</td>
+					<td>
+						<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST['ncuenta']?>" readonly>
+					</td>
 
 					  <?php
 					if($_POST['tipocta'] == '1')
 					{
-						echo 'entro';
-						$sqlr = " SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
-						echo $sqlr;
+						$sqlr = " SELECT clasificadores FROM ccpetinicialingresosclasificador WHERE cuenta = '".$_POST['cuenta']."' ";
 						$resp = mysqli_query($linkbd, $sqlr);
 						
 						$numeroClasificadorEncontrado = '';
@@ -702,6 +797,7 @@
 							else
 							{
 								$numeroClasificadorEncontrado = '0';
+								$tieneClasificador = 'N';
 							}
 						}
 					}
@@ -738,21 +834,24 @@
 							else
 							{
 								$numeroClasificadorEncontrado = '0';
+								$tieneClasificador = 'N';
 							}
 						}
 					
 					}
+			
+					$_POST['clasi'] = $numeroClasificadorEncontrado;
 					  ?>
 					  
                     <td >
-                    	<input name="ncuenta" type="text" style="width:50%;" value="<?php echo $_POST['ncuenta']?>" readonly>
+						<input type="hidden" value="<?php echo $_POST['clasi'] ?>" name="clasi" id="clasi">
                     </td>
          		</tr>
 
 				<tr>
 					<td style="width:5%" class="saludo1">Fuente:</td>
 					<td valign="middle" style="width:10%">
-						<input type="text" id="fuente" name="fuente" style="width:82%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['fuente']?>" onClick="document.getElementById('fuente').focus();document.getElementById('fuente').select();">
+						<input type="text" id="fuente" name="fuente" style="width:82%" onKeyUp="return tabular(event,this)" onBlur="buscaFuente(event)" value="<?php echo $_POST['fuente']?>" onClick="document.getElementById('fuente').focus();document.getElementById('fuente').select();">
 						<a title="Buscar Fuentes" onClick="despliegamodal('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 					</td>
 
@@ -769,8 +868,8 @@
 				<tr>
 					<td style="width:5%;" class="saludo1">Clasificador:</td>
 					<td valign="middle" style="width:10%;">
-						<input type="text" id="clasificador" name="clasificador" style="width:82%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['clasificador'] ?>" onClick="document.getElementById('fuente').focus();document.getElementById('fuente').select();">
-						<a title="Buscar Clasificador" onClick="modalCuentaClasificadora(visible, $numeroClasificadorEncontrado);" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+						<input type="text" id="clasificador" name="clasificador" style="width:82%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscaClasificador(event)" value="<?php echo $_POST['clasificador'] ?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
+						<a title="Buscar Clasificador" onClick="modalCuentaClasificadora('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 					</td>
 					<td colspan="3">
 						<input type="text" name="nclasificador" style="width:50%;" value="<?php echo $_POST['nclasificador']?>" readonly>
@@ -780,12 +879,12 @@
 				<?php } ?>	
 
 		  		<tr> 
-					<td class="saludo1">Situaci&oacute;n de Fondos:</td>
+					<td class="saludo1">Medio de Pago:</td>
 					<td>
-						<select name="debcred" style="width:90%;">
+						<select name="debicred" style="width:90%;">
 							<option value="-1" >Seleccione</option>
-		   					<option value="1" <?php if($_POST['debcred']=='1') echo "SELECTED"; ?>>CSF</option>
-          					<option value="2" <?php if($_POST['debcred']=='2') echo "SELECTED"; ?>>SSF</option>
+		   					<option value="CSF" <?php if($_POST['debicred']=='1') echo "SELECTED"; ?>>CSF</option>
+          					<option value="SSF" <?php if($_POST['debicred']=='2') echo "SELECTED"; ?>>SSF</option>
 		  				</select>
 					</td>
 	
@@ -861,7 +960,7 @@
                 $iter2 = 'zebra2';
 				if($_POST['bc'] != '')
 			 	{
-			  		$nresul = buscacuentapres($_POST['cuenta'],$_POST['tipocta']);
+			  		$nresul = buscaNombreCuentaCCPET($_POST['cuenta'],$_POST['tipocta']);
 					  
 			  		if($nresul != '')
 			   		{
@@ -880,17 +979,17 @@
 			?>
 			<input type="hidden" name="mensaje" id="mensaje" value="<?php echo $_POST['mensaje']; ?>" />
 			<input type="hidden" name="restric" id="restric"  />
-        	<div class="subpantallac" style="height:50%; width:99.6%; overflow-x:hidden;">
+        	<div class="subpantallac" style="height:50%; width:99.6%; overflow-x:scroll;">
 			<?php echo $_POST['mensaje']; ?>
 				<table class="inicio" width="99%">
         			<tr><td class="titulos" colspan="9">Detalle Comprobantes</td></tr>
 					<tr>
 						<td class="titulos2">Cuenta</td>
 						<td class="titulos2">Nombre Cuenta</td>
-						<td class="titulos2">CSF</td>
-						<td class="titulos2">SSF</td>
+						<td class="titulos2">Medio de Pago</td>
+						<td class="titulos2">Fuente</td>
 						<td class="titulos2">Clasificador</td>
-						<td class="titulos2">Nombre Clasificador</td>
+						<td class="titulos2">Codigo Clasificador</td>
         				<td class="titulos2">Ingresos</td>
 						<td class="titulos2">Gastos</td>
                         <td class="titulos2"><img src="imagenes/del.png"></td>
@@ -907,14 +1006,22 @@
 
 		 					unset($_POST['dcuentas'][$posi]);
 						   	unset($_POST['dncuentas'][$posi]);
+							unset($_POST['debcred'][$posi]);
+							unset($_POST['dfuentes'][$posi]);
+							unset($_POST['dclasificador'][$posi]);
+							unset($_POST['dnumclasi'][$posi]);
 						   	unset($_POST['dgastos'][$posi]);		 		 		 		 	 		 		 		 
 						   	unset($_POST['dingresos'][$posi]);	
 
-						  	$_POST['dcuentas']  = array_values($_POST['dcuentas']); 
-						   	$_POST['dncuentas'] = array_values($_POST['dncuentas']); 
-						   	$_POST['dgastos']   = array_values($_POST['dgastos']); 
-						   	$_POST['dingresos'] = array_values($_POST['dingresos']); 		
-							$_POST['elimina']   = ''; 		 		 		 
+						  	$_POST['dcuentas']  	= array_values($_POST['dcuentas']); 
+						   	$_POST['dncuentas'] 	= array_values($_POST['dncuentas']);
+							$_POST['debcred']   	= array_values($_POST['debcred']); 
+							$_POST['dfuentes']  	= array_values($_POST['dfuentes']);
+							$_POST['dclasificador'] = array_values($_POST['dclasificador']);
+							$_POST['dnumclasi']		= array_values($_POST['dnumclasi']);
+						   	$_POST['dgastos']   	= array_values($_POST['dgastos']); 
+						   	$_POST['dingresos'] 	= array_values($_POST['dingresos']); 		
+							$_POST['elimina']   	= ''; 		 		 		 
 		 				}	 
 
 		 				if ($_POST['agregadet'] == '1')
@@ -923,8 +1030,12 @@
 		  					$cuentaing  = 0;
 		  					$diferencia = 0;
 
-							$_POST['dcuentas'][]  = $_POST['cuenta'];
-							$_POST['dncuentas'][] = $_POST['ncuenta'];
+							$_POST['dcuentas'][]  	  = $_POST['cuenta'];
+							$_POST['dncuentas'][] 	  = $_POST['ncuenta'];
+							$_POST['debcred'][]   	  = $_POST['debicred'];
+							$_POST['dfuentes'][]  	  = $_POST['fuente'];
+							$_POST['dclasificador'][] = $_POST['clasificador'];
+							$_POST['dnumclasi'][]	  = $_POST['clasi'];
 
 							if($_POST['tipocta'] == '1')
 	 	 					{
@@ -943,6 +1054,11 @@
 							<script>		
                                 document.form2.cuenta.value = '';
                                 document.form2.ncuenta.value = '';
+								document.form2.fuente.value = '';
+								document.form2.nfuente.value = '';
+								document.form2.clasificador.value = '';
+								document.form2.nclasificador.value = '';
+								document.form2.valor.value = '';
                                 document.form2.tipocta.select();
                                 document.form2.tipocta.focus();	
 								document.form2.agregadet.value = 0;
@@ -1006,6 +1122,22 @@
 					<input name='dncuentas[]' value='".$_POST['dncuentas'][$x]."' type='hidden'>
 				</td>
 
+				<td>".$_POST['debcred'][$x]."
+					<input name='debcred[]' value='".$_POST['debcred'][$x]."' type='hidden'>
+				</td>
+
+				<td>".$_POST['dfuentes'][$x]."
+					<input name='dfuentes[]' value='".$_POST['dfuentes'][$x]."' type='hidden'>
+				</td>
+
+				<td>".$_POST['dnumclasi'][$x]."
+					<input name='dnumclasi[]' value='".$_POST['dnumclasi'][$x]."' type='hidden'>
+				</td>
+
+				<td>".$_POST['dclasificador'][$x]."
+					<input name='dclasificador[]' value='".$_POST['dclasificador'][$x]."' type='hidden'>
+				</td>
+
 				<td>".$_POST['dingresos'][$x]."
 					<input name='dingresos[]' value='".$_POST['dingresos'][$x]."' type='hidden'>
 				</td>
@@ -1045,7 +1177,7 @@
 		"<tr>
 			<td >Diferencia:</td>
 
-			<td colspan='1'>
+			<td colspan='5'>
 				<input id='diferencia' name='diferencia' value='$_POST[diferencia]' style='width:100%' readonly>
 			</td>
 
@@ -1090,12 +1222,12 @@
 					
 		 			if($_POST['fin'] == '1') //**** si esta completa y finalizado
 		    		{
-			 			$sqlr = "UPDATE pptoacuerdos SET estado='F' WHERE id_acuerdo='".$_POST['acuerdo']."'";
+			 			$sqlr = "UPDATE ccpetacuerdos SET estado='F' WHERE id_acuerdo='".$_POST['acuerdo']."'";
 	 		
 		  	  			mysqli_query($sqlr,$linkbd);	  
 					}
 
-					$sqlr = "DELETE FROM pptoadiciones WHERE vigencia='$_POST[vigencia]' AND id_acuerdo='$_POST[acuerdo]'";	
+					$sqlr = "DELETE FROM ccpetadiciones WHERE vigencia='$_POST[vigencia]' AND id_acuerdo='$_POST[acuerdo]'";	
 
 					mysqli_query($linkbd,$sqlr); 		
 					
@@ -1120,9 +1252,9 @@
 				 			$regalias = 'S'; 
 						}
 
-						$sqlr = "INSERT INTO pptoadiciones (cuenta,fecha,vigencia,valor,estado,tipo,id_acuerdo,tipomovimiento)VALUES (TRIM(' ' FROM '".$_POST['dcuentas'][$x]."'),'".$fechaf."','$_POST[vigencia]', $valores,'S','$tc',$_POST[acuerdo],'$regalias')";
-						
-						if (!mysqli_query($linkbd,$sqlr))
+						$sqlr = "INSERT INTO ccpetadiciones (cuenta, fecha, vigencia, valor, estado, tipo, id_acuerdo, tipomovimiento, fuente, mediopago, clasificador, cuenta_clasificadora) VALUES ('".$_POST['dcuentas'][$x]."', '$fechaf', '".$_POST['vigencia']."', '$valores', 'S', '$tc', '".$_POST['acuerdo']."', '$regalias', '".$_POST['dfuentes'][$x]."', '".$_POST['debcred'][$x]."', '".$_POST['dnumclasi'][$x]."', '".$_POST['dclasificador'][$x]."') ";
+
+						if(!mysqli_query($linkbd,$sqlr))
 						{
 							echo 
 							"<script>
@@ -1132,20 +1264,7 @@
 
 						else
 						{  	   
-							echo 
-							"<table class='inicio'>
-								<tr>
-									<td class='saludo1'>
-										<center>
-											Se ha almacenado el Reduccion de la cuenta ".$_POST['dcuentas'][$x]." con Exito <img src='imagenes\confirm.png'>
-										</center>
-									</td>
-								</tr>
-							</table>
-							
-							<script>
-								funcionmensaje();
-							</script>";
+							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Reduccion de la cuenta ".$_POST['dcuentas'][$x]." con Exito <img src='imagenes\confirm.png'></center></td></tr></table><script>funcionmensaje();</script>";
 						}
 					}   //FOR
 				break;
@@ -1209,9 +1328,10 @@
 										</center>
 									</td>
 								</tr>
-							</table>
+							</table>";
 							
-							<script>
+						echo	
+							"<script>
 								funcionmensaje();
 							</script>";
 						}
