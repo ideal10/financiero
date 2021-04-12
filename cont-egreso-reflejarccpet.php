@@ -1123,6 +1123,33 @@
 							}
 						}
 					}
+
+					$cantCuentas = count($_POST['dcuentas']);
+					$cuentaResta=0;
+					$vigusu=$_POST[vigencia];
+					for($x = 0; $x < $cantCuentas; $x++)
+					{
+						$sqlrSelect = "SELECT * FROM tesoordenpago_cuenta WHERE id_orden='$consec' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."'";
+						$resSelect = mysqli_query($linkbd_V7, $sqlrSelect);
+						$rowSelect = mysqli_fetch_row($resSelect);
+						if($rowSelect[0] == '')
+						{
+							$sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
+							mysqli_query($linkbd_V7, $sqlrCuentas);
+						}
+						else
+						{
+							$sqlr = "UPDATE tesoordenpago_cuenta SET estado='N' WHERE id_orden='$consec' AND  cuenta_deb!='".$_POST['cuentaDebito'][$x]."' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND estado='S'";
+							if(mysqli_query($linkbd_V7, $sqlr))
+							{
+								$sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
+								mysqli_query($linkbd_V7, $sqlrCuentas);
+
+								echo "<script>despliegamodalm('visible','2','Recuerde reflejar el egreso.');</script>";
+							}
+						}
+					}
+
 					if($_POST[causacion]!='2')
 					{
                         $cuentaResta=0;
@@ -1151,25 +1178,7 @@
 									}
                                     
 
-                                    $sqlrSelect = "SELECT * FROM tesoordenpago_cuenta WHERE id_orden='$consec' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."'";
-                                    $resSelect = mysqli_query($linkbd_V7, $sqlrSelect);
-                                    $rowSelect = mysqli_fetch_row($resSelect);
-                                    if($rowSelect[0] == '')
-                                    {
-                                        $sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
-                                        mysqli_query($linkbd_V7, $sqlrCuentas);
-                                    }
-                                    else
-                                    {
-                                        $sqlr = "UPDATE tesoordenpago_cuenta SET estado='N' WHERE id_orden='$consec' AND  cuenta_deb!='".$_POST['cuentaDebito'][$x]."' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND estado='S'";
-                                        if(mysqli_query($linkbd_V7, $sqlr))
-                                        {
-                                            $sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
-                                            mysqli_query($linkbd_V7, $sqlrCuentas);
-
-											echo "<script>despliegamodalm('visible','2','Recuerde reflejar el egreso.');</script>";
-                                        }
-                                    }
+                                    
                                     
                                 //}
                             }
