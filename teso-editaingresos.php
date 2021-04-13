@@ -477,7 +477,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					$row1 =mysqli_fetch_row($resp1);
 					if ($row[0]=='C'){ 
 						$_POST['dcuentas'][$cont]=$row[2];
-						$_POST['dncuentas'][$cont]=buscaNombreCuentaCCPET($row[2]);
+						$_POST['dncuentas'][$cont]=buscaNombreCuentaCCPET($row[2], 1);
 						$_POST['dvalores'][$cont]=$row[3];	
 						$_POST['dnconceptos'][$cont]=$row1[0]." ".$row1[1];
 						$_POST['dconceptos'][$cont]=$row1[0];
@@ -486,7 +486,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			
 					if($row[0]=='S'){
 						$_POST['cuenta']=$row[2];
-						$_POST['ncuenta']=buscaNombreCuentaCCPET($row[2]);
+						$_POST['ncuenta']=buscaNombreCuentaCCPET($row[2], 1);
 						$_POST['valor']=$row[3];			 
 						$_POST['concecont']=$row[4];
 						$clasificadorEncontrado = $row[5];
@@ -568,7 +568,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	  			if($_POST['bc']!='')
 				{
 					//var_dump($_POST['cuenta']);
-				 	$nresul=buscaNombreCuentaCCPET($_POST['cuenta']);			
+				 	$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], 1);			
 
 				  	if($nresul!='')
 				   	{
@@ -963,7 +963,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 			//**** busca cuenta
 			if($_POST['bc']!='')
 			{
-			  	$nresul=buscaNombreCuentaCCPET($_POST['cuenta']);
+			  	$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], 1);
 			  	if($nresul!='')
 			   	{
 			  		$_POST['ncuenta']=utf8_decode($nresul);
@@ -1057,7 +1057,7 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 					{
 						for($x=0;$x<count($_POST['dcuentas']);$x++)
 						{
-							$sqlr="SELECT nombre FROM pptocuentas WHERE cuenta='".$_POST['dcuentas'][$x]."' AND vigencia='$vigusu'";
+							$sqlr="SELECT nombre FROM cuentasingresosccpet WHERE codigo='".$_POST['dcuentas'][$x]."'";
 							$res=mysqli_query($linkbd, $sqlr);
 							$row=mysqli_fetch_row($res);
 							$_POST['dncuentas'][$x]=$row[0];
