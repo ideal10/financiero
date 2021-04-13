@@ -725,10 +725,10 @@ $check3='checked';
 					$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' ";
 					$res3=mysql_query($sqlr,$linkbd);	
 					while($row3 =mysql_fetch_row($res3)){
-						if(substr($row3[4],0,1)=='2'){
+						//if(substr($row3[4],0,1)=='2'){
 							$vpor=$row2[5];
 							$vcont=$row3[4];
-						}
+						//}
 					}
 				}
 			}
