@@ -23,6 +23,7 @@
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
+				console.log("si entro");
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
 				var numpag=$('#nummul').val();
@@ -71,8 +72,8 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar esta Exoneración,'1');}
-				else{despliegamodalm('visible','4','Desea desactivar esta Exoneración','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar esta Exoneraciï¿½n','1');}
+				else{despliegamodalm('visible','4','Desea desactivar esta Exoneraciï¿½n','2');}
 			}
 		</script>
 		<?php 
@@ -225,7 +226,7 @@
 						<tr><td colspan='5'>Exoneraciones Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>Código</td>
+							<td class='titulos2' style='width:5%;'>C&oacutedigo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
@@ -274,7 +275,7 @@
 							echo "
 							<table class='inicio'>
 								<tr>
-									<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
+									<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda <img src='imagenes\alert.png' style='width:25px'></td>
 								</tr>
 							</table>";
 						}

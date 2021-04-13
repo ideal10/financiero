@@ -13,8 +13,9 @@
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL - Servicios Publicos</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
@@ -116,7 +117,7 @@
 			}
 		?>
  		<form name="form2" method="post" action="serv-tercerosBuscar.php">
-			<table  class="inicio" align="center" >
+			<table  class="inicio ancho" align="center" >
                 <tr >
                     <td class="titulos" colspan="4">:: Buscar Tercero</td>
                     <td class="cerrar" style="width:7%;"><a onClick="location.href='serv-principal.php'">&nbsp;Cerrar</a></td>
@@ -143,11 +144,11 @@
 				$crit1 = " ";
 				if ($_POST['nombre'] != "")
 				{
-                    $crit1 = " WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,cedula) LIKE '%$_POST[nombre]%'";
+                    $crit1 = " WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,cedulanit) LIKE '%$_POST[nombre]%'";
                 }
                 //sacar el consecutivo 
                 
-                $sqlr = " SELECT * FROM srvterceros  $crit1 ";
+                $sqlr = " SELECT * FROM terceros  $crit1 ";
                 
                 $resp = mysqli_query($linkbd, $sqlr);
                 
@@ -163,7 +164,7 @@
                     $cond2 = "LIMIT $_POST[numpos], $_POST[numres]"; 
                 }
 
-                $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedula FROM srvterceros $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
+                $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedulanit FROM terceros $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
                 
                 $resp = mysqli_query($linkbd, $sqlr);			
                 

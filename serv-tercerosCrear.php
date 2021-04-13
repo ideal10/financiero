@@ -16,8 +16,9 @@
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: SPID - Servicios Publicos</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
         <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
         <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
@@ -151,7 +152,7 @@
             </div>
         </div>
  		<form name="form2" method="post" action="">
-    		<table class="inicio" align="center" width="80%" >
+    		<table class="inicio ancho" align="center" width="80%" >
                 <tr>
                     <td class="titulos" colspan="5">.: Agregar Terceros</td>
                     <td class="cerrar" style='width:7%'><a onClick="location.href='serv-principal.php'">&nbsp;Cerrar</a></td>
@@ -337,7 +338,7 @@
 					$co = 0;
 					$linkbd = conectar_v7();
 					$linkbd -> set_charset("utf8");
-					$sqlr="SELECT cedula from srvterceros WHERE cedula='$cuenta' and estado='S'";
+					$sqlr="SELECT cedulanit from terceros WHERE cedulanit='$cuenta' and estado='S'";
 					$res = mysqli_query($linkbd,$sqlr);
 					while($r = mysqli_fetch_row($res))
 					{
@@ -411,9 +412,9 @@
                  
 				if($_POST['oculto'] == '2')
 				{
-                    $mxa = selconsecutivo('srvterceros','id_tercero');
+                    $mxa = selconsecutivo('terceros','id_tercero');
                     
-                    $sqlr = " INSERT INTO srvterceros (id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, direccion, telefono, celular, email, tipodoc, cedula, codver, depto, mnpio, tipopersona, estado) VALUES ('$mxa','$_POST[nombre1]','$_POST[nombre2]', '$_POST[apellido1]','$_POST[apellido2]','$_POST[razonsocial]','$_POST[direccion]','$_POST[telefono]','$_POST[celular]','$_POST[email]', $_POST[tipodoc],'$_POST[documento]', '$_POST[codver]','$_POST[dpto]','$_POST[mnpio]', '$_POST[persona]', 'S') ";
+                    $sqlr = " INSERT INTO terceros (id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, direccion, telefono, celular, email, tipodoc, cedulanit, codver, depto, mnpio, persona, estado) VALUES ('$mxa','$_POST[nombre1]','$_POST[nombre2]', '$_POST[apellido1]','$_POST[apellido2]','$_POST[razonsocial]','$_POST[direccion]','$_POST[telefono]','$_POST[celular]','$_POST[email]', $_POST[tipodoc],'$_POST[documento]', '$_POST[codver]','$_POST[dpto]','$_POST[mnpio]', '$_POST[persona]', 'S') ";
                     
   					if (!mysqli_query($linkbd, $sqlr))
 					{

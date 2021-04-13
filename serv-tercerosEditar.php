@@ -20,8 +20,9 @@
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL - Servicios Publicos</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
         <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
         <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
@@ -205,7 +206,7 @@
 				</script>";
 			}
 
-			$sqlr = " SELECT * FROM  srvterceros ORDER BY id_tercero DESC";
+			$sqlr = " SELECT * FROM  terceros ORDER BY id_tercero DESC";
 
 			$res = mysqli_query($linkbd, $sqlr);
 
@@ -219,16 +220,16 @@
 				{
 					if($_POST['codrec'] != "")
 					{
-						$sqlr = " SELECT * FROM srvterceros WHERE id_tercero = '$_POST[codrec]' ";
+						$sqlr = " SELECT * FROM terceros WHERE id_tercero = '$_POST[codrec]' ";
 					}
 					else
 					{
-						$sqlr = " SELECT * FROM srvterceros WHERE id_tercero = '$_GET[idter]' ";
+						$sqlr = " SELECT * FROM terceros WHERE id_tercero = '$_GET[idter]' ";
 					}
 				}
 				else
 				{
-					$sqlr = "SELECT * FROM srvterceros ORDER BY id_tercero DESC ";
+					$sqlr = "SELECT * FROM terceros ORDER BY id_tercero DESC ";
 				}
 
 				$res = mysqli_query($linkbd, $sqlr);
@@ -240,35 +241,36 @@
 
 			if(($_POST['oculto'] != "2") && ($_POST['oculto'] != "7"))
 			{
-				$sqlr = "SELECT * FROM srvterceros WHERE id_tercero = $_POST[idtercero]";
+				$sqlr = "SELECT * FROM terceros WHERE id_tercero = $_POST[idtercero]";
 
 				$resp = mysqli_query($linkbd, $sqlr);
 
 				$row = mysqli_fetch_row($resp);
 
-				$_POST['idtercero']   = $row[0];
-				$_POST['nombre1']     = $row[1];
-				$_POST['nombre2']     = $row[2];
-				$_POST['apellido1']   = $row[3];
-				$_POST['apellido2']   = $row[4];	 	 
-				$_POST['razonsocial'] = $row[5];	 	 	 
-				$_POST['direccion']   = $row[6];	 	 
-				$_POST['telefono']    = $row[7];	 	 	 
-				$_POST['celular']	  = $row[8];	 	 	 
-				$_POST['email']		  = $row[9];	 	 	  	 
-				$_POST['tipodoc']	  = $row[10];	 	 
-				$_POST['documento']	  = $row[11];	 	 
-				$_POST['codver'] 	  = $row[12];	 	 
-				$_POST['dpto']		  = $row[13];	 	 	 	 	 	 
-				$_POST['mnpio']		  = $row[14];	 	 	 	 	 	 	 
-				$_POST['persona']	  = $row[15];	 	 	 	 	 	 	 
-				$_POST['estado']	  = $row[17]; 
+				$_POST['idtercero']   	= $row[0];
+				$_POST['nombre1']    	= $row[1];
+				$_POST['nombre2']     	= $row[2];
+				$_POST['apellido1']   	= $row[3];
+				$_POST['apellido2']   	= $row[4];	 	 
+				$_POST['razonsocial'] 	= $row[5];	 	 	 
+				$_POST['direccion']   	= $row[6];	 	 
+				$_POST['telefono']    	= $row[7];	 	 	 
+				$_POST['celular']	  	= $row[8];	 	 	 
+				$_POST['email']		  	= $row[9];
+				$_POST['web']			= $row[10];	 	 	  	 
+				$_POST['tipodoc']	  	= $row[11];	 	 
+				$_POST['documento']	  	= $row[12];	 	 
+				$_POST['codver'] 	  	= $row[13];	 	 
+				$_POST['dpto']		  	= $row[14];	 	 	 	 	 	 
+				$_POST['mnpio']		  	= $row[15];	 	 	 	 	 	 	 
+				$_POST['persona']	  	= $row[16];	 	 	 	 	 	 	 
+				$_POST['estado']	  	= $row[21]; 
 			}
 
 			//NEXT
 			if($_POST['apellido1'] != "")
 			{
-				$sqln = " SELECT * FROM srvterceros WHERE apellido1 > '$_POST[apellido1]' ORDER BY apellido1 ASC LIMIT 1 ";
+				$sqln = " SELECT * FROM terceros WHERE apellido1 > '$_POST[apellido1]' ORDER BY apellido1 ASC LIMIT 1 ";
 
 				$resn = mysqli_query($linkbd, $sqln);
  
@@ -279,7 +281,7 @@
 			}
 			else
 			{
-				$sqln = " SELECT * FROM srvterceros WHERE razonsocial > '$_POST[razonsocial]' ORDER BY razonsocial ASC LIMIT 1 ";
+				$sqln = " SELECT * FROM terceros WHERE razonsocial > '$_POST[razonsocial]' ORDER BY razonsocial ASC LIMIT 1 ";
 
 				$resn = mysqli_query($linkbd, $sqln);
 
@@ -302,7 +304,7 @@
 			}
 			else
 			{
-				$sqlp = " SELECT * FROM srvterceros WHERE razonsocial < '$_POST[razonsocial]' ORDER BY  razonsocial DESC LIMIT 1 ";
+				$sqlp = " SELECT * FROM terceros WHERE razonsocial < '$_POST[razonsocial]' ORDER BY  razonsocial DESC LIMIT 1 ";
 
 				$resp = mysqli_query($linkbd, $sqlp);
 
@@ -313,7 +315,7 @@
 
  			?>
 
-   	 		<table class="inicio" >
+   	 		<table class="inicio ancho" >
       			<tr>
         			<td class="titulos" colspan="5">.: Editar Terceros</td>
                     <td class="cerrar" style='width:7%'><a onClick="location.href='serv-principal.php'">&nbsp;Cerrar</a></td>
@@ -324,13 +326,13 @@
                     	<select name="persona" id="persona" style="width:30%;" onChange="validar()">
 							<option value="-1">...</option>
 							<?php
-  		   						$sqlr = " SELECT * FROM personas WHERE estado='1' ";
+  		   						$sqlr = "SELECT * FROM personas WHERE estado='1'";
 
 								$resp = mysqli_query($linkbd, $sqlr);
 
                                 while ($row = mysqli_fetch_row($resp)) 
                                 {
-                                    if($row[0] == $_POST['persona'])
+                                    if($row[0] == $_POST[persona])
 									{
 										echo "<option value=$row[0] SELECTED>$row[1]</option>";
 									}
@@ -573,12 +575,12 @@
 
 				if($_POST['oculto'] == '2')
 				{
-					$sqlr = " UPDATE srvterceros SET nombre1='$_POST[nombre1]', nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]', razonsocial='$_POST[razonsocial]', direccion='$_POST[direccion]',telefono='$_POST[telefono]',  celular='$_POST[celular]', email='$_POST[email]', tipodoc=$_POST[tipodoc], cedula='$_POST[documento]', codver='$_POST[codver]',depto='$_POST[dpto]',mnpio='$_POST[mnpio]', tipopersona=$_POST[persona], estado='$_POST[estado]' WHERE id_tercero = $_POST[idtercero] ";
+					$sqlr = " UPDATE terceros SET nombre1='$_POST[nombre1]', nombre2='$_POST[nombre2]',apellido1='$_POST[apellido1]', apellido2='$_POST[apellido2]', razonsocial='$_POST[razonsocial]', direccion='$_POST[direccion]', telefono='$_POST[telefono]', celular='$_POST[celular]', email='$_POST[email]', tipodoc=$_POST[tipodoc], cedulanit='$_POST[documento]', codver='$_POST[codver]', depto='$_POST[dpto]', mnpio='$_POST[mnpio]', persona=$_POST[persona], estado='$_POST[estado]' WHERE id_tercero = $_POST[idtercero] ";
   					if (!mysqli_query($linkbd, $sqlr))
 					{
 						echo "
 						<script>
-							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n');
+							despliegamodalm('visible','2','No se pudo ejecutar la petición');
 						</script>";
 					}
 

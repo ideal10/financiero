@@ -71,7 +71,7 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar esta Fecuencia,'1');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar esta Fecuencia','1');}
 				else{despliegamodalm('visible','4','Desea desactivar esta Frecuencia','2');}
 			}
 		</script>
@@ -225,7 +225,7 @@
 						<tr><td colspan='5'>Frecuencias Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>Código</td>
+							<td class='titulos2' style='width:5%;'>Cï¿½digo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
@@ -235,7 +235,7 @@
 						while ($row =mysqli_fetch_row($resp))
 						{
 							$con2=$con+ $_POST['numpos'];
-							if($row[6]=='S')
+							if($row[4]=='S')
 							{
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti="#0F0";

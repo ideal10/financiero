@@ -108,7 +108,7 @@
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
-				document.location.href = "serv-descuentoseditar.php?idban="+idban;
+				document.location.href = "serv-descuentos.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -124,7 +124,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el descuento');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para crear el descuento');}
 			}
 			function cambiocheck()
 			{
@@ -232,11 +232,11 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvdescuentos','id');
-					$sqlr="INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,valor,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest')";
+					$sqlr="INSERT INTO srvdescuentos (id,nombre,id_estrato,porcentaje,valor,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

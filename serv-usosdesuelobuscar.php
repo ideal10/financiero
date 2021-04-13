@@ -210,7 +210,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -224,8 +224,7 @@
 						</tr>
 						<tr><td colspan='5'>Usos de suelo Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>Código</td>
+							<td class='titulos2' width='5%'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;'>Estado</td>
 						</tr>";
@@ -234,7 +233,6 @@
 						$filas=1;
 						while ($row =mysqli_fetch_row($resp))
 						{
-							$con2=$con+ $_POST['numpos'];
 							if($row[2]=='S')
 							{
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -257,7 +255,6 @@
 							$numfil="'$filas'";
 							$filtro="'".@ $_POST['nombre']."'";
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$con2</td>
 								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>

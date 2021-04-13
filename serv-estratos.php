@@ -115,7 +115,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-estratoseditar.php?idban="+idban;
+				document.location.href = "serv-estratos.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -201,10 +201,10 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">Tipo:</td>
 					<td><input type="text" name="vtipo" id="vtipo" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vtipo'];?>" style="width:100%;height:30px;"/></td>
-					<td class="tamano01" style="width:3cm;">Uso:</td>
+					<td class="tamano01" style="width:3cm;">Clase de Uso:</td>
 					<td style="width:15%;">
 						<select name="vuso" id="vuso" style="width:100%">
-							<option value="-1">:: Seleccione Barrio ::</option>
+							<option value="-1">:: Seleccione Clase ::</option>
 							
 							<?php
 								$sqlr = " SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id; ";

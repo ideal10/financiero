@@ -126,7 +126,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta información para modificar la Frecuencia de Cobro');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para modificar la Frecuencia de Cobro');}
 			}
 			function cambiocheck()
 			{
@@ -196,10 +196,10 @@
 					$sqlr="SELECT * FROM srvfrecuencias WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
-					$_POST['codban']=$row[0];ate('d/m/Y',strtotime($fechas[25]));
+					$_POST['codban']=$row[0];
 					$_POST['nomban']=$row[1];
-					$_POST['fechac']=date('d/m/Y',strtotime($fechas[2]));
-					$_POST['fechaf']=date('d/m/Y',strtotime($fechas[3]));
+					$_POST['fechac']=date('d/m/Y',strtotime($row[2]));
+					$_POST['fechaf']=date('d/m/Y',strtotime($row[3]));
 					$_POST['onoffswitch']=$row[4];
 				}
 			?>
@@ -247,7 +247,7 @@
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

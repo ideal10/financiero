@@ -253,7 +253,8 @@
 					$_POST['vrefe']      = $row[5];
 					$_POST['vdiam']      = $row[6];
 					$_POST['fecha']      = date('d/m/Y',strtotime($row[7]));
-					$_POST['onoffswitch']=$row[8];
+					$_POST['novedad']    = $row[8];
+					$_POST['onoffswitch']=$row[10];
 				}
 			?>
 
@@ -294,6 +295,18 @@
 						</div>
 					</td>
 				</tr>
+				<?php 
+					if ($_POST['onoffswitch']=='' || $_POST['onoffswitch']=='N') {
+				?>
+				<tr>
+					<td class="tamano01" style="width:3cm;">Novedad:</td>
+					<td>
+						<input type="text" name="novedad" id="novedad" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['novedad'];?>" style="width:100%;height:30px;"/>
+					</td>
+				</tr>
+				<?php 
+					}
+				?>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
@@ -312,11 +325,16 @@
 					}
 
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-					$fechaf = "$fecha[3] - $fecha[2] - $fecha[1]";
-
-					$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', fecha_activacion='$fechaf',estado='$valest' WHERE id='".$_POST['codban']."' ";
-
+					if ($_POST['onoffswitch'] == 'S') {
+						$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', novedad='".$_POST['novedad']."', fecha_activacion='$fechaf',estado='$valest' WHERE id='".$_POST['codban']."' ";
+					}else {
+						if ($_POST['novedad']!='') {
+							$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', fecha_activacion='$fechaf', novedad='".$_POST['novedad']."', asignacion='N', estado='$valest' WHERE id='".$_POST['codban']."' ";
+						}
+					}
+					
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
@@ -325,7 +343,7 @@
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','3','Se ha Edito con Exito');</script>";
+						echo "<script>despliegamodalm('visible','3','Se ha editado con Exito');</script>";
 					}
 				}
 			?>

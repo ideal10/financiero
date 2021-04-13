@@ -108,7 +108,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-intereseseditar.php?idban="+idban;
+				document.location.href = "serv-intereses.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -153,12 +153,12 @@
 				}
 				else 
 				{
-					document.getElementById('ventana2').src = "cuentasppto-ventana1.php?ti=1";
+					document.getElementById('ventana2').src = "cuentasppto-ventana01.php?ti=1";
 				}
 			}
 			function buscacta()
 			{
-				if (document.form2.cuenta.value! = "")
+				if (document.form2.cuenta.value != "")
 				{
 					document.form2.bc.value = '1';
 					document.form2.submit();

@@ -109,7 +109,7 @@
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
-				document.location.href = "serv-frecuenciaseditar.php?idban="+idban;
+				document.location.href = "serv-frecuencias.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -125,7 +125,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear la frecuencia de Cobro');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para crear la frecuencia de Cobro');}
 			}
 			function cambiocheck()
 			{
@@ -195,7 +195,7 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechax'],$fecha);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechac'],$fecha);
 					$fechac="$fecha[3]-$fecha[2]-$fecha[1]";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'],$fecha);
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
@@ -204,7 +204,7 @@
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

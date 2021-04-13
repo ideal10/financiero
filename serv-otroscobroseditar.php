@@ -126,7 +126,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta información para poder modificar');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para poder modificar');}
 			}
 			function cambiocheck()
 			{
@@ -212,11 +212,12 @@
 					$row =mysqli_fetch_row($resp); 
 					$_POST['codban']=$row[0];
 					$_POST['nomban']=$row[1];
-					$_POST['porcentaje']=$row[2];
-					$_POST['valor']=$row[3];
-					$_POST['cuenta']=$row[4];
-					$_POST['concecont']=$row[5];
-					$_POST['onoffswitch']=$row[6];
+					$_POST['idestrato']=$row[2];
+					$_POST['porcentaje']=$row[4];
+					$_POST['valor']=$row[5];
+					$_POST['cuenta']=$row[3];
+					$_POST['concecont']=$row[6];
+					$_POST['onoffswitch']=$row[7];
 					$nresul=buscacuentapres(@ $_POST['cuenta'],1);
 					$_POST['ncuenta']=utf8_decode($nresul);
 				}
@@ -250,7 +251,7 @@
 					<td style="width:15%;"><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/></td>
 					<td class="tamano01" style="width:3cm;">Concepto:</td>
 					<td>
-						<select name="concecont" id="concecont" style="width:45%;" >
+						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SO' ORDER BY codigo";
@@ -292,7 +293,7 @@
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

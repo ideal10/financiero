@@ -126,7 +126,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta información para modificar la Frecuencia de Cobro');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para modificar la Frecuencia de Cobro');}
 			}
 			function cambiocheck()
 			{
@@ -137,7 +137,7 @@
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta=document.getElementById('codban').value;
-				location.href="serv-frecuenciasbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
+				location.href="serv-subsidiosbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 			function adelante(scrtop, numpag, limreg, filtro)
 			{
@@ -147,7 +147,7 @@
 				if(actual<=parseFloat(maximo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-frecuenciasneditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-subsidiosneditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
@@ -158,7 +158,7 @@
 				if(actual>=parseFloat(minimo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-frecuenciaseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-subsidioseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 		</script>
@@ -176,7 +176,7 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-frecuenciass.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-frecuenciasbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-subsidios.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-subsidiosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -188,12 +188,12 @@
 			<?php
 				if(@ $_POST['oculto']=="")
 				{
-					$sqlr="SELECT MIN(id), MAX(id) FROM srvfrecuencias";
+					$sqlr="SELECT MIN(id), MAX(id) FROM srvsubsidios";
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);
 					$_POST['minimo']=$r[0];
 					$_POST['maximo']=$r[1];
-					$sqlr="SELECT * FROM srvfrecuencias WHERE id='".$_GET['idban']."'";
+					$sqlr="SELECT * FROM srvsubsidios WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
 					$_POST['codban']=$row[0];
@@ -207,21 +207,42 @@
 			?>
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="6">.: Editar Frecuencia de Cobro</td>
+					<td class="titulos" colspan="6">.: Editar Subsidio</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 					<td style="width:15%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
+					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
+					
 				</tr>
 				<tr>
-					<td class="tamano01" >Fecha Corte:</td>
-					<td><input type="text" name="fechac" value="<?php echo @ $_POST['fechac']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
-					<td class="tamano01" >Fecha Facturaci&oacute;n:</td>
-					<td style="width:15%;"><input type="text" name="fechaf" value="<?php echo @ $_POST['fechaf']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
-					<td class="tamano01" style="width:3cm;">Estado:</td>
+					<td class="tamano01">Estrato:</td>
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+					<td class="tamano01">Pocentaje:</td>
+					<td><input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/></td>
+					<td class="tamano01">valor:</td>
+					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!=''){echo 'readonly';}?>/></td>
+				</tr>
+				<tr>
+					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
 							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
@@ -230,6 +251,24 @@
 								<span class="onoffswitch-switch"></span>
 							</label>
 						</div>
+					</td>
+					<td class="tamano01" style="width:3cm;">Concepto:</td>
+					<td>
+						<select name="concecont" id="concecont" style="width:45%;" >
+							<option value="-1">Seleccione ....</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['concecont']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
+								}
+							?>
+						</select>
 					</td>
 				</tr>
 			</table>
@@ -241,11 +280,11 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					$sqlr ="UPDATE srvfrecuencias SET nombre='".$_POST['nomban']."',id_estrato='".$_POST['idestrato']."',porcentaje='".$_POST['porcentaje']."', valor='".$_POST['valor']."',concepto='".$_POST['concecont']."',estado='$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr ="UPDATE srvsubsidios SET nombre='".$_POST['nomban']."',id_estrato='".$_POST['idestrato']."',porcentaje='".$_POST['porcentaje']."', valor='".$_POST['valor']."',concepto='".$_POST['concecont']."',estado='$valest' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

@@ -143,12 +143,12 @@
 				{
 					if(@ $_POST['cambioestado']=="1")
 					{
-						$sqlr="UPDATE srvservicios SET estado='S' WHERE codigo='".$_POST['idestado']."'";
+						$sqlr="UPDATE srvservicios SET estado='S' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					else
 					{
-						$sqlr="UPDATE srvservicios SET estado='N' WHERE codigo='".$_POST['idestado']."'";
+						$sqlr="UPDATE srvservicios SET estado='N' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
 					echo"<script>document.form2.cambioestado.value=''</script>";
@@ -182,7 +182,7 @@
 				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 				$cond2="";
 				if (@ $_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
-				$sqlr="SELECT * FROM srvservicios $crit1 ORDER BY id DESC $cond2";
+				$sqlr="SELECT * FROM srvservicios $crit1 ORDER BY id ASC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
 				$numcontrol=$_POST['nummul']+1;
@@ -224,9 +224,9 @@
 						</tr>
 						<tr><td colspan='5'>Intereses Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Nombre</td>
+							<td class='titulos2' style='width:5%;'>Medidor</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
 						$iter='saludo1a';
@@ -234,36 +234,34 @@
 						$filas=1;
 						while ($row =mysqli_fetch_row($resp))
 						{
-							$con2=$con+ $_POST['numpos'];
 							if($row[5]=='S')
 							{
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti="#0F0";
-								$_POST['lswitch1'][$row[1]]=0;
+								$_POST['lswitch1'][$row[0]]=0;
 							}
 							else
 							{
 								$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
 								$coloracti="#C00";
-								$_POST['lswitch1'][$row[1]]=1;
+								$_POST['lswitch1'][$row[0]]=1;
 							}
 							if($gidcta!="")
 							{
-								if($gidcta==$row[1]){$estilo='background-color:yellow';}
+								if($gidcta==$row[0]){$estilo='background-color:yellow';}
 								else {$estilo="";}
 							}
 							else {$estilo="";}
-							$idcta="'$row[1]'";
+							$idcta="'$row[0]'";
 							$numfil="'$filas'";
 							$filtro="'".@ $_POST['nombre']."'";
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$con2</td>
+								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
-								<td class='icoop'>$row[2]</td>
+								<td class='icoop'>$row[4]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
-								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[1]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[1]\",\"".$_POST['lswitch1'][$row[1]]."\")'/></td>
+								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";
-							$con+=1;
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
