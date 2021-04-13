@@ -71,7 +71,7 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar este descuento,'1');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar este descuento','1');}
 				else{despliegamodalm('visible','4','Desea desactivar este descuento','2');}
 			}
 		</script>
@@ -225,7 +225,7 @@
 						<tr><td colspan='5'>Descuentos Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>Código</td>
+							<td class='titulos2' style='width:5%;'>Cï¿½digo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";

@@ -117,8 +117,6 @@
 				}
 			}
 
-			function funcionmensaje(){}
-
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)

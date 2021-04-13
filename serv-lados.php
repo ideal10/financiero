@@ -108,7 +108,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-ladoseditar.php?idban="+idban;
+				document.location.href = "serv-lados.php";
 			}
 			function respuestaconsulta(pregunta)
 			{

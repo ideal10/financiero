@@ -111,7 +111,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-rutaseditar.php?idban="+idban;
+				document.location.href = "serv-rutas.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -234,7 +234,7 @@
 			</table>
 			<div class="subpantalla" style="height:60.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
-					<tr><td class="titulos" colspan="9">Detalles Vacaciones</td></tr>
+					<tr><td class="titulos" colspan="9">Detalles Ruta</td></tr>
 					<tr class="titulos2">
 						<td style="width:5%">Item</td>
 						<td style="width:6%">id</td>

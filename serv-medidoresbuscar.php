@@ -116,10 +116,10 @@
 
 			$gidcta = @ $_GET['idcta'];
 
-			if(isset($_GET['filtro']))
-
-			$_POST['nombre'] = $_GET['filtro'];
-
+			if(isset($_GET['filtro'])){
+				$_POST['nombre'] = $_GET['filtro'];
+			}
+			$_POST['novedad'] = '';
 		?>
 
 	</head>
@@ -289,7 +289,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='12' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -303,15 +303,17 @@
 						</tr>
 						<tr><td colspan='11'>Medidores Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
-							<td class='titulos2' >Descripci&oacute;n</td>
-							<td class='titulos2' style='width:12%;'>Fabricante</td>
-							<td class='titulos2' style='width:12%;'>Marca</td>
-							<td class='titulos2' style='width:12%;'>Serial</td>
-							<td class='titulos2' style='width:12%;'>Referencia</td>
+							<td class='titulos2' style='width:2%;'>Item</td>
+							<td class='titulos2' style='width:2%;'>C&oacute;digo</td>
+							<td class='titulos2' style='width:10%;'>Descripci&oacute;n</td>
+							<td class='titulos2' style='width:10%;'>Fabricante</td>
+							<td class='titulos2' style='width:10%;'>Marca</td>
+							<td class='titulos2' style='width:10%;'>Serial</td>
+							<td class='titulos2' style='width:10%;'>Referencia</td>
 							<td class='titulos2' style='width:5%;'>Diametro</td>
-							<td class='titulos2' style='width:10%;'>Activacion</td>
+							<td class='titulos2' style='width:10%;'>Activaci&oacute;n</td>
+							<td class='titulos2' style='width:10%;'>Novedad</td>
+							<td class='titulos2' style='width:5%;'>Asignado</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
 
@@ -323,7 +325,7 @@
 						{
 							$con2 = $con + $_POST['numpos'];
 
-							if($row[8] == 'S')
+							if($row[10] == 'S')
 							{
 								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti = "#0F0";
@@ -367,6 +369,8 @@
 								<td class='icoop'>$row[5]</td>
 								<td class='icoop'>$row[6]</td>
 								<td class='icoop'>$row[7]</td>
+								<td class='icoop'>$row[8]</td>
+								<td class='icoop'>$row[9]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";

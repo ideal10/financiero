@@ -199,12 +199,12 @@
 				{
 					if(@ $_POST['cambioestado'] == "1")
 					{
-						$sqlr="UPDATE srvnombreclientes SET estado='S' WHERE id='".$_POST['idestado']."'";
+						$sqlr="UPDATE srvclientes SET estado='S' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
                     }
 					else
 					{
-						$sqlr="UPDATE srvnombreclientes SET estado='N' WHERE id='".$_POST['idestado']."'";
+						$sqlr="UPDATE srvclientes SET estado='N' WHERE id='".$_POST['idestado']."'";
 						mysqli_query($linkbd,$sqlr);
 					}
                     echo "<script>document.form2.cambioestado.value=''</script>";
@@ -219,15 +219,25 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Clientes</td>
+					<td class="titulos" colspan="7">:: Buscar Clientes</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
                 </tr>
                 
 				<tr>
-                    <td class="tamano01" style='width:4cm;'>:: C&oacute;digo o Nombre:</td>
+                    <td class="tamano01" style='width:4cm;'>:: C&oacute;digo / Documento:</td>
                     
 					<td >
-                        <input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="cod_usuario" id="cod_usuario" value="<?php echo @ $_POST['cod_usuario'];?>" style='width:100%;height:30px;'/>
+                    </td>
+                    <td class="tamano01" style='width:4cm;'>:: Direcci&oacute;n:</td>
+
+					<td >
+                        <input type="search" name="direccion" id="direccion" value="<?php echo @ $_POST['direccion'];?>" style='width:100%;height:30px;'/>
+                    </td>
+                    <td class="tamano01" style='width:4cm;'>:: Nombre:</td>
+
+					<td >
+                        <input type="search" name="nombre_cliente" id="nombre_cliente" value="<?php echo @ $_POST['nombre_cliente'];?>" style='width:100%;height:30px;'/>
                     </td>
 
                     <td style="padding-bottom:0px">
@@ -240,38 +250,38 @@
             <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
             
             <?php
-                echo "<script>console.log('".$_POST['nombre']."')</script>";
-
-                if (@ $_POST['nombre'] != "")
+                if ($_POST['cod_usuario']!='')
                 {
-                    $crit1 = "AND  concat_ws(' ',cod_usuario,nombre) LIKE '%".$_POST['nombre']."%'";
+                    $crit1 = "AND  concat_ws(c.id, t.cedulanit, c.cod_usuario, c.cod_catastral) LIKE '%".$_POST['cod_usuario']."%'";
                 }
-                else 
+                elseif($_POST['direccion']!='')
                 {
-                    $crit1 = '';
+                    $crit1 = "AND  concat_ws(v.estandar, d.direccion_digito, d.direccion_letra_digito, d.direccion_cardinal_digito, d.direccion_conecta, d.direccion_letra_conecta, d.direccion_cardinal_conecta, d.direccion_consecutivo, d.direccion_complemento) LIKE '%".$_POST['direccion']."%'";
                 }
-                
-                $sqlr = "SELECT * FROM srvnombreclientes WHERE estado = 'S' $crit1 ";
-                
-                $resp = mysqli_query($linkbd,$sqlr);
-                
-                $_POST['numtop'] = mysqli_num_rows($resp);
-                
-                $nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+				elseif($_POST['nombre_cliente']!='')
+                {
+                    $crit1 = "AND  concat_ws(t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial) LIKE '%".$_POST['nombre_cliente']."%'";
+				}
+				else
+				{
+					$crit1 = '';
+				}           
                 
                 $cond2 = '';
                 
                 if (@ $_POST['numres'] != "-1")
                 {
-                    $cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+					$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
-                //llama la base de datos donde se encuentra el nombre de cliente y documento
-                $sqlr = " SELECT * FROM srvnombreclientes WHERE estado = 'S' $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2 ";
-                
+                //llama la base de datos donde se encuentra el cod_usuario de cliente y documento
+                //$sqlr = " SELECT * FROM srvclientes WHERE estado = 'S' $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2 ";
+				$sqlr = "SELECT c.id, c.cod_usuario, c.cod_catastral, c.fecha_creacion, c.estado, t.cedulanit, t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial, v.estandar, d.direccion_digito, d.direccion_letra_digito, d.direccion_cardinal_digito, d.direccion_conecta, d.direccion_letra_conecta, d.direccion_cardinal_conecta, d.direccion_consecutivo, d.direccion_complemento FROM terceros t INNER JOIN srvclientes c ON t.id_tercero= c.id_tercero INNER JOIN srvdireccion_cliente d ON d.id_cliente = c.id INNER JOIN srvvia_principal v ON d.direccion_tipo = v.id WHERE c.estado = 'S' $crit1 ORDER BY CONVERT(c.id, SIGNED INTEGER) ASC $cond2";
+
                 $resp = mysqli_query($linkbd,$sqlr);
-                
                 $con = 1;
-                
+
+				$_POST['numtop'] = mysqli_num_rows($resp);
+                $nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
                 $numcontrol = $_POST['nummul'] + 1;
                 
 				if(($nuncilumnas == $numcontrol) || (@ $_POST['numres'] == "-1"))
@@ -295,13 +305,11 @@
 					$imagenback = " <img src='imagenes/back01.png' style='width:17px;cursor:pointer;' title='Anterior' onClick='numanterior();'> ";
 					$imagensback = " <img src='imagenes/skip_back01.png' style='width:16px;cursor:pointer;' title='Inicio' onClick='saltocol(\"1\")'> ";
                 }
-                
-                $con = 1;
-                
+                                
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
                                 <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
                                     <option value='10'"; if (@ $_POST['renumres'] == '10'){echo 'selected';} echo ">10</option>
@@ -315,27 +323,30 @@
                         </tr>
                         
                         <tr>
-                            <td colspan='6'>Clientes Encontrados: ".$_POST['numtop']."</td>
+                            <td colspan='7'>Clientes Encontrados: ".$_POST['numtop']."</td>
                         </tr>
 
 						<tr>
-							<td class='titulos2' style='width:3%;'>Item</td>
-							<td class='titulos2' style='width:10%;'>C&oacute;digo Usuario</td>
-							<td class='titulos2' style='width:10%;'>C&oacute;digo Catastral</td>
-							<td class='titulos2' >Nombre</td>
-							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
+							<td class='titulos2'>Item</td>
+							<td class='titulos2'>Matr&iacute;cula</td>
+							<td class='titulos2'>C&oacute;digo Usuario</td>
+							<td class='titulos2'>C&oacute;digo Catastral</td>
+							<td class='titulos2'>C&eacute;dula Tercero</td>
+							<td class='titulos2'>Nombre Tercero</td>
+							<td class='titulos2'>Direcci&oacute;n</td>
+							<td class='titulos2'>Fecha</td>
+							<td class='titulos2' colspan='2' style='width:6%;' >Estado</td>
                         </tr> ";
                         
                         $iter = 'saludo1a';
-                        
                         $iter2 = 'saludo2';
-                        
                         $filas = 1;
                         
-						while ($row = mysqli_fetch_row($resp))
+						while ($row = mysqli_fetch_array($resp))
 						{
 							$con2 = $con + $_POST['numpos'];
-							if($row[6] == 'S')
+
+							if($row['estado'] == 'S')
 							{
 								$imgsem = "src = 'imagenes/sema_verdeON.jpg' title = 'Activo'";
 								$coloracti = "#0F0";  
@@ -347,6 +358,7 @@
 								$coloracti = "#C00";
 								$_POST['lswitch1'][$row[0]] = 1;
 							}
+
 							if($gidcta != '')
 							{
                                 if($gidcta == $row[0])
@@ -362,15 +374,29 @@
                             {
                                 $estilo = '';
                             }
+							
 							$idcta = "'$row[0]'";
 							$numfil = "'$filas'";
-							$filtro = "'".@ $_POST['nombre']."'";
+							$filtro = "'".@ $_POST['cod_usuario']."'";
+							$matricula = str_pad($row[0], 10, "0", STR_PAD_LEFT);
+
+							$nombreCompleto = $row['nombre1'].' '.$row['nombre2'].' '.$row['apellido1'].' '.$row['apellido2'];
+                            if ($row['razonsocial']!='') {
+                                $nombreCompleto = $row['razonsocial'];
+                            }
+
+							$direccionCompleta = $row['estandar'].' '.$row['direccion_digito'].' '.$row['direccion_letra_digito'].' '.$row['direccion_cardinal_digito'].' '.$row['direccion_conecta'].' '.$row['direccion_letra_conecta'].' '.$row['direccion_cardinal_conecta'].' '.$row['direccion_consecutivo'].' '.$row['direccion_complemento'];
+
                             echo " 
                                 <tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-                                    <td class='icoop'>$con2</td>
-                                    <td class='icoop'>$row[2]</td>
-									<td class='icoop'>$row[3]</td>
-                                    <td class='icoop'>$row[1]</td>
+									<td class='icoop' style='width:auto;'>$con2</td>
+									<td class='icoop' style='width:auto;'>$matricula</td>
+									<td class='icoop' style='width:auto;'>$row[1]</td>
+                                    <td class='icoop' style='width:auto;'>$row[2]</td>
+                                    <td class='icoop' style='width:auto;'>".$row['cedulanit']."</td>
+                                    <td class='icoop' style='width:auto;'>$nombreCompleto</td>
+									<td class='icoop' style='width:auto;'>$direccionCompleta</td>
+									<td class='icoop' style='width:auto;'>$row[3]</td>
                                     <td class='icoop' style='text-align:center;'>
                                         <img $imgsem style='width:20px'/>
                                     </td>
@@ -380,13 +406,9 @@
                                 </tr>";
                                 
                             $con += 1;
-                            
                             $aux = $iter;
-                            
                             $iter = $iter2;
-                            
                             $iter2 = $aux;
-                            
 							$filas++;
                         }
                         

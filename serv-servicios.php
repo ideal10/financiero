@@ -108,7 +108,7 @@
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
-				document.location.href = "serv-servicioseditar.php?idban="+idban;
+				document.location.href = "serv-servicios.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -132,11 +132,17 @@
 				else{document.getElementById('myonoffswitch').value='S';}
 				document.form2.submit();
 			}
+			function cambiocheck1()
+			{
+				if(document.getElementById('myonoffswitch1').value=='S'){document.getElementById('myonoffswitch1').value='N';}
+				else{document.getElementById('myonoffswitch1').value='S';}
+				document.form2.submit();
+			}
 			function despliegamodal2(_valor)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
+				else {document.getElementById('ventana2').src="cuentasppto-ventana01.php?ti=1";}
 			}
 			function buscacta()
 			{
@@ -169,6 +175,7 @@
 				if(@ $_POST['oculto']=="")
 				{
 					$_POST['onoffswitch']="S";
+					$_POST['onoffswitch1']="S";
 					$_POST['codban']=selconsecutivo('srvservicios','id');
 				}
 				if(@ $_POST['bc']!='')
@@ -192,7 +199,17 @@
 				<tr>
 					<td class="tamano01">Cuenta Presupuestal:</td> 
 					<td><input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta()" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="3"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+					<td colspan="2"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+					<td class="tamano01">Medidor:</td> 
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch1" class="onoffswitch-checkbox" id="myonoffswitch1" value="<?php echo @ $_POST['onoffswitch1'];?>" <?php if(@ $_POST['onoffswitch1']=='S'){echo "checked";}?> onChange="cambiocheck1();"/>
+							<label class="onoffswitch-label" for="myonoffswitch1">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
 				</tr>
 				<tr>
 					<td class="tamano01">Estado:</td>
@@ -232,12 +249,14 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
+					if (@ $_POST['onoffswitch1']!='S'){$valest1='N';}
+					else {$valest1='S';}
 					$_POST['codban']=selconsecutivo('srvservicios','id');
-					$sqlr="INSERT INTO srvservicios (codigo,nombre,cuenta_presupuestal,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest')";
+					$sqlr="INSERT INTO srvservicios (nombre,cuenta_presupuestal,concepto,medidor,estado) VALUES ('".$_POST['nomban']."','".$_POST['cuenta']."','".$_POST['concecont']."','$valest1', '$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 					}
 					else 
 					{

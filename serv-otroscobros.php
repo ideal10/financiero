@@ -108,7 +108,7 @@
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
-				document.location.href = "serv-otroscobroseditar.php?idban="+idban;
+				document.location.href = "serv-otroscobros.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -136,7 +136,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
+				else {document.getElementById('ventana2').src="cuentasppto-ventana01.php?ti=1";}
 			}
 			function buscacta()
 			{
@@ -190,19 +190,36 @@
 					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Cuenta Presupuestal:</td> 
+					<td class="tamano01">Estrato:</td>
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+					<td class="tamano01">Cuenta Presupuestal:</td>
 					<td><input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta()" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="4"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+					<td colspan="2"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
 				</tr>
 				<tr>
-					
 					<td class="tamano01">Pocentaje:</td>
 					<td><input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']=='' or $_POST['valor']=='0'){} else{echo 'readonly';}?>/></td>
 					<td class="tamano01">valor:</td>
 					<td style="width:15%;"><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/></td>
-					<td class="tamano01" style="width:3cm;">Concepto:</td>
+					<td class="tamano01" >Concepto:</td>
 					<td>
-						<select name="concecont" id="concecont" style="width:45%;" >
+						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SO' ORDER BY codigo";
@@ -240,7 +257,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvotroscobros','id');
-					$sqlr="INSERT INTO srvotroscobros (id,nombre,porcentaje,valor,cuenta_p,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest')";
+					$sqlr="INSERT INTO srvotroscobros (id,nombre,id_estrato,porcentaje,valor,cuenta_p,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '".$_POST['idestrato']."', '".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

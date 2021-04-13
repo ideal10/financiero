@@ -114,7 +114,7 @@
 			function funcionmensaje()
 			{
 				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-medidoreseditar.php?idban="+idban;
+				document.location.href = "serv-medidores.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -243,7 +243,7 @@
 
 					$_POST['codban'] = selconsecutivo('srvmedidores','id');
 
-					$sqlr = " INSERT INTO srvmedidores (id,descripcion,fabricante,marca,serial,referencia,diametro,fecha_activacion, estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vfabri']."','".$_POST['vmarca']."', '".$_POST['vserial']."','".$_POST['vrefe']."','".$_POST['vdiam']."','$fechaf','$valest') ";
+					$sqlr = " INSERT INTO srvmedidores (id, descripcion, fabricante, marca, serial, referencia, diametro, fecha_activacion, asignacion, estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['vfabri']."','".$_POST['vmarca']."', '".$_POST['vserial']."','".$_POST['vrefe']."','".$_POST['vdiam']."','$fechaf','N','$valest') ";
 
 					if (!mysqli_query($linkbd,$sqlr))
 					{

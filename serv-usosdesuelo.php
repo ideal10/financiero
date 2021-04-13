@@ -107,7 +107,7 @@
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
-				document.location.href = "serv-usosdesueloeditar.php?idban="+idban;
+				document.location.href = "serv-usosdesuelo.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -123,7 +123,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el Uso de Suelo');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para crear el Uso de Suelo');}
 			}
 			function cambiocheck()
 			{
@@ -189,10 +189,11 @@
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvusosdesuelo','id');
 					$sqlr="INSERT INTO srvusosdesuelo (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
+					
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiÃ³n: $e');</script>";
 					}
 					else 
 					{

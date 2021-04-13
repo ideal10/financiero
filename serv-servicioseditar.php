@@ -134,6 +134,12 @@
 				else{document.getElementById('myonoffswitch').value='S';}
 				document.form2.submit();
 			}
+			function cambiocheck1()
+			{
+				if(document.getElementById('myonoffswitch1').value=='S'){document.getElementById('myonoffswitch1').value='N';}
+				else{document.getElementById('myonoffswitch1').value='S';}
+				document.form2.submit();
+			}
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta=document.getElementById('codban').value;
@@ -165,7 +171,7 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";}
+				else {document.getElementById('ventana2').src="cuentasppto-ventana01.php?ti=1";}
 			}
 			function buscacta(e)
 			{
@@ -202,21 +208,22 @@
 			<?php
 				if(@ $_POST['oculto']=="")
 				{
-					$sqlr="SELECT MIN(codigo), MAX(codigo) FROM srvservicios";
+					$sqlr="SELECT MIN(id), MAX(id) FROM srvservicios";
 					$res=mysqli_query($linkbd,$sqlr);
 					$r=mysqli_fetch_row($res);
 					$_POST['minimo']=$r[0];
 					$_POST['maximo']=$r[1];
-					$sqlr="SELECT * FROM srvservicios WHERE codigo='".$_GET['idban']."'";
+					$sqlr="SELECT * FROM srvservicios WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
-					$_POST['codban']=$row[1];
-					$_POST['nomban']=$row[2];
-					$_POST['concecont']=$row[4];
+					$_POST['codban']=$row[0];
+					$_POST['nomban']=$row[1];
+					$_POST['concecont']=$row[3];
+					$_POST['onoffswitch1']=$row[4];
 					$_POST['onoffswitch']=$row[5];
-					if($row[3]!='')
+					if($row[2]!='')
 					{
-						$_POST['cuenta']=$row[3];
+						$_POST['cuenta']=$row[2];
 						$nresul=buscacuentapres(@ $_POST['cuenta'],1);
 						$_POST['ncuenta']=utf8_decode($nresul);
 					}
@@ -230,19 +237,33 @@
 			?>
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="6">.: Editar Servicios</td>
+					<td class="titulos" colspan="7">.: Editar Servicios</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3.5cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
+					<td style="width:15%;">
+						<img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="text-align:center;width:60%;height:30px;" readonly/>&nbsp;
+						<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/>
+					</td>
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
 					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Cuenta Presupuestal:</td> 
 					<td><input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta(event)" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="3"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+					<td colspan="2"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+					<td class="tamano01">Medidor:</td> 
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch1" class="onoffswitch-checkbox" id="myonoffswitch1" value="<?php echo @ $_POST['onoffswitch1'];?>" <?php if(@ $_POST['onoffswitch1']=='S'){echo "checked";}?> onChange="cambiocheck1();"/>
+							<label class="onoffswitch-label" for="myonoffswitch1">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
 				</tr>
 				<tr>
 					<td class="tamano01">Estado:</td>
@@ -284,7 +305,9 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_p='".$_POST['cuenta']."',concepto='".$_POST['concecont']."',estado='$valest' WHERE codigo='".$_POST['codban']."'";
+					if (@ $_POST['onoffswitch1']!='S'){$valest1='N';}
+					else {$valest1='S';}
+					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',concepto='".$_POST['concecont']."',medidor='$valest1', estado='$valest' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
