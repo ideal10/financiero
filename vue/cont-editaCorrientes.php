@@ -90,7 +90,7 @@
         $out['centroCostos'] = $centroCostos;
 		
 		
-		$sqlr = 'SELECT fechainicial, cuenta, cc, credito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F3\' AND credito=\'S\' ';
+		$sqlr = 'SELECT fechainicial, cuenta, credito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F3\' AND credito=\'S\' ';
 		
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -110,8 +110,6 @@
             $row2 = mysqli_fetch_assoc($res2);
 
             $datosFuncionamiento[$cont][] = $row2['nombre'];
-
-            $datosFuncionamiento[$cont][] = $row['cc'];
             
             $nataruleza = '';
             
@@ -360,20 +358,15 @@
 
                     $conceptos_det = explode(",", $_POST['detallesAgr'][$x]);
 
-                    $cred = '';
-                    $deb = '';
+                    $cred = 'S';
+                    $deb = 'N';
                     $fecha = '';
-
-                    if($conceptos_det[4] == 'CREDITO'){
-                        $deb = 'N';
-                        $cred = 'S';
-                    }
 
                     $fec = explode("/", $conceptos_det[0]);
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'")';
+                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, debito, credito, estado, modulo, fechainicial) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'")';
                     
                     mysqli_query($linkbd, $sql);
 

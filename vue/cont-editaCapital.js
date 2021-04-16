@@ -23,7 +23,6 @@ var app = new Vue({
         cuentasContables: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
-        cc: '',
         cc2: '',
         detalles: [],
         detalles2: [],
@@ -235,12 +234,11 @@ var app = new Vue({
             var fec = document.getElementById('fecha').value;
             var cuentaCredito = [];
 
-            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.cc != '' && this.nombreCuenta != ''){
+            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.nombreCuenta != ''){
                 var detallesAgr = [];
                 detallesAgr.push(fec);
                 detallesAgr.push(this.cuenta);
                 detallesAgr.push(this.nombreCuenta);
-                detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
                 
                 cuentaCredito.push(this.cuenta);

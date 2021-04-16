@@ -179,7 +179,7 @@
 
                 $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'")';
+                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, debito, credito, estado, modulo, fechainicial) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'")';
                 
                 mysqli_query($linkbd, $sql);
 
@@ -192,17 +192,9 @@
 
                 $conceptos_det2 = explode(",", $_POST['detallesAgr2'][$x]);
 
-                $cred = '';
-                $deb = '';
+                $cred = 'S';
+                $deb = 'N';
                 $fecha = '';
-
-                if($conceptos_det22[4] == 'DEBITO'){
-                    $deb = 'S';
-                    $cred = 'N';
-                }else{
-                    $deb = 'N';
-                    $cred = 'S';
-                }
 
                 $fec = explode("/", $conceptos_det2[0]);
 
