@@ -74,6 +74,7 @@
 							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular Salud y Pension (ingresar No Nomina)</option>
 							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular Parafiscales (ingresar No Nomina)</option>
 							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Presupuesto (ingresar No Nomina)</option>
+							<option value='4' <?php if(@$_POST['selecob']=='4'){echo "SELECTED";}?>>4: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -543,6 +544,23 @@
 								{
 									
 								}
+							}
+						}break;
+						case '4':	//Recalcular presupuesto
+						{
+							if($_POST['varini']!='' && $_POST['varfin']!='')
+							{
+								$sqlr="SELECT id_orden,cuentap,id_det FROM tesoegresosnomina_det WHERE id_egreso BETWEEN '".$_POST['varini']."' AND '".$_POST['varfin']."'";
+								$res = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res)) 
+								{
+									$sqlr1="SELECT fuente FROM humnom_presupuestal WHERE id_nom = '$row[0]' AND cuenta = '$row[1]'";
+									$res1 = mysqli_query($linkbd,$sqlr1);
+									$row1 = mysqli_fetch_row($res1);
+									$sqlr2="UPDATE tesoegresosnomina_det SET fuente = '$row1[0]' WHERE id_det = '$row[2]'";
+									$res2 = mysqli_query($linkbd,$sqlr2);
+								}
+								echo "<h3 class='example1'>Ajustes realizados</h3>";
 							}
 						}
 					}
