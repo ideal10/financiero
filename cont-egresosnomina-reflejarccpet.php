@@ -639,7 +639,7 @@
 							if (mysqli_num_rows($respul)>0)
 							{$sqlr="SELECT * FROM tesoegresosnomina_det WHERE id_egreso='".$_POST['egreso']."' AND estado='S'";}
 							else
-							{$sqlr="SELECT id_det,id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,SUM(valor),estado,ndes,valordevengado FROM tesoegresosnomina_det WHERE id_egreso='".$_POST['egreso']."' AND estado='S' GROUP BY tipo ";}
+							{$sqlr="SELECT id_det,id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,SUM(valor),estado,ndes,valordevengado FROM tesoegresosnomina_det WHERE id_egreso='".$_POST['egreso']."' AND estado='S' GROUP BY tipo,cuentap ";}
 							$dcuentas[]=array();
 							$dncuentas[]=array();
 							$resp2 = mysqli_query($linkbd,$sqlr);
