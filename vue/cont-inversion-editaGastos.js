@@ -23,7 +23,6 @@ var app = new Vue({
         cuentasContables: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
-        cc: '',
         cc2: '',
         detalles: [],
         detalles2: [],
@@ -235,12 +234,11 @@ var app = new Vue({
             var fec = document.getElementById('fecha').value;
             var cuentaCredito = [];
 
-            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.cc != '' && this.nombreCuenta != ''){
+            if(this.cuenta != '' && fec != '' && this.debcred != '' && this.nombreCuenta != ''){
                 var detallesAgr = [];
                 detallesAgr.push(fec);
                 detallesAgr.push(this.cuenta);
                 detallesAgr.push(this.nombreCuenta);
-                detallesAgr.push(this.cc);
                 detallesAgr.push(this.debcred);
                 
                 cuentaCredito.push(this.cuenta);
@@ -355,14 +353,12 @@ var app = new Vue({
                 }
                 
             }
-
             if(valorEncontradoIgual != 'S')
             {
                 this.removeItemFromArr(detalleEliminar);
-                
+                this.removeItemFromArrEditar(detalleEliminar);
                 this.eliminarCuentaCredito(detalleEliminar[1]);
                 this.detalleEliminar.push(detalleEliminar);
-                
             }
             else
             {
@@ -377,19 +373,31 @@ var app = new Vue({
                 this.detallesFuncionamiento.splice( i, 1 );
             }
         },
+        removeItemFromArrEditar: function(item){
+            var i = this.detalles.indexOf( item );
+            if ( i !== -1 ) {
+                this.detalles.splice( i, 1 );
+            }
+        },
 
         eliminarDetalle2: function(detalleEliminar){
             
             this.removeItemFromArr2(detalleEliminar);
+            this.removeItemFromArrEditar2(detalleEliminar);
             this.detalleEliminar2.push(detalleEliminar);
-            
-            
         },
 
         removeItemFromArr2: function(item){
             var i = this.detallesFuncionamiento2.indexOf( item );
             if ( i !== -1 ) {
                 this.detallesFuncionamiento2.splice( i, 1 );
+            }
+        },
+
+        removeItemFromArrEditar2: function(item){
+            var i = this.detalles2.indexOf( item );
+            if ( i !== -1 ) {
+                this.detalles2.splice( i, 1 );
             }
         },
 
