@@ -21,6 +21,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/funciones.js"></script>
         <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+        <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
 		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
@@ -40,6 +41,12 @@
             }
             function validar()
             {
+                document.form2.submit();
+            }
+
+            function generarEjecucion()
+            {
+                document.form2.oculto.value = '3';
                 document.form2.submit();
             }
         </script>
@@ -64,11 +71,42 @@
         <div class="row" style="margin: 5px 4px 0px">
             <div class="col-12">
                 <form name="form2" method="post">
+
+                    <input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
+
                 <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
-                    <div class="col-md-2" style="display: grid; align-content:center;">
-                        <label for="" style="margin-bottom: 0; font-weight: bold">Unidad ejecutora: </label>
+
+                    <div class="col-md-1" style="display: grid; align-content:center;">
+                        <label for="" style="margin-bottom: 0; font-weight: bold">Fecha ini: </label>
                     </div>
-                    <div class="col-md-3" style="padding: 4px">
+                    <div class="col-2 container--crear__datos container row">
+                        <div class="col-9">
+                            <input type="text" name="fecha" value="<?php echo @$_POST['fecha']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style = "margin-top:5px;">
+                        </div>
+                        <div class="col-2">
+                            <a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario">
+                            <img src="imagenes/calendario04.png" style="width:30px; padding-top:5px;padding-left: -5px;"/></a>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-1" style="display: grid; align-content:center;">
+                        <label for="" style="margin-bottom: 0; font-weight: bold">Fecha fin: </label>
+                    </div>
+                    <div class="col-2 container--crear__datos container row">
+                        <div class="col-9">
+                            <input type="text" name="fechafin" value="<?php echo @$_POST['fechafin']; ?>" class="form-control imput--fecha" aria-describedby="basic-addon1" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style = "margin-top:5px;">
+                        </div>
+                        <div class="col-2">
+                            <a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario">
+                            <img src="imagenes/calendario04.png" style="width:30px; padding-top:5px;padding-left: -5px;"/></a>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-1" style="display: grid; align-content:center;">
+                        <label for="" style="margin-bottom: 0; font-weight: bold">Unidad: </label>
+                    </div>
+                    <div class="col-md-1" style="padding: 4px">
                         <select name="unidadEjecutora" id="unidadEjecutora" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
                             <option value=''>Todos</option>
 				            <?php
@@ -90,7 +128,7 @@
                     <div class="col-md-2" style="display: grid; align-content:center;">
                         <label for="" style="margin-bottom: 0; font-weight: bold">Medio de pago: </label>
                     </div>
-                    <div class="col-md-2" style="padding: 4px">
+                    <div class="col-md-1" style="padding: 4px">
                         <select name="medioDePago" id="medioDePago" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
                             <option value=''>Todos</option>
                             <option value='CSF' <?php if($_POST['medioDePago']=='CSF') echo "SELECTED"; ?>>CSF</option>
@@ -99,26 +137,9 @@
                     </div>
 
                     <div class="col-md-1" style="display: grid; align-content:center;">
-                        <label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
-                    </div>
-                    <div class="col-md-2" style="display: grid; align-content:center;">
-                        <select name="vigencia" id="vigencia" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
-				            <?php
-                                $sqlr = "SELECT vigencia FROM ccpetinicialgastos GROUP BY vigencia ORDER BY vigencia DESC";
-                                $res = mysqli_query($linkbd, $sqlr);
-                                while ($row = mysqli_fetch_row($res))
-                                {
-                                    
-                                    echo "<option value=$row[0] ";
-                                    $i=$row[0];
-                                    if($i==$_POST['vigencia'])
-                                    {
-                                        echo "SELECTED";
-                                    }
-                                    echo ">".$row[0]."</option>";	 	 
-                                }
-				            ?>
-			            </select>
+                        <button type="button" class="btn btn-primary" name="Generar" id="Generar" onClick="generarEjecucion()">
+                        Generar
+                        </button>
                     </div>
                 </div>
             </div>
@@ -145,228 +166,273 @@
                 </thead>
                 <tbody>
                     <?php
-                        $crit = '';
-                        if($_POST['unidadEjecutora'] != ''){
-                            $crit = "AND unidad = '$_POST[unidadEjecutora]'";
-                        }
-                        //echo $_POST['unidadEjecutora']."hola";
-                        $crit1 = '';
-                        if($_POST['medioDePago'] != ''){
-                            $crit1 = "AND medioPago = '$_POST[medioDePago]'";
-                        }
-
-                        $crit2 = '';
-                        if($_POST['vigencia'] != ''){
-                            $crit2 = "AND vigencia = '$_POST[vigencia]'";
-                        }else{
-                            $sqlr = "SELECT MAX(vigencia) FROM ccpetinicialgastos";
-                            $res = mysqli_query($linkbd, $sqlr);
-                            $row = mysqli_fetch_row($res);
-                            $_POST['vigencia'] = $row[0];
-                        }
-
-                        $critinv = '';
-                        if($_POST['unidadEjecutora'] != ''){
-                            $critinv = "AND CPY.idunidadej = '$_POST[unidadEjecutora]'";
-                        }
-                        //echo $_POST['unidadEjecutora']."hola";
-                        $critinv1 = '';
-                        $critinv_CDP = '';
-                        $critinv_CXP = '';
-                        if($_POST['medioDePago'] != ''){
-                            $critinv1 = "AND CPP.medio_pago = '$_POST[medioDePago]'";
-                            $critinv_CDP = "AND medio_pago = '$_POST[medioDePago]'";
-                            $critinv_CXP = "AND TD.medio_pago = '$_POST[medioDePago]'";
-                        }
-
-                        $critinv2 = '';
-                        if($_POST['vigencia'] != ''){
-                            $critinv2 = "AND CPY.vigencia = '$_POST[vigencia]'";
-                        }else{
-                            $sqlr = "SELECT MAX(vigencia) FROM ccpproyectospresupuesto";
-                            $res = mysqli_query($linkbd, $sqlr);
-                            $row = mysqli_fetch_row($res);
-                            $_POST['vigencia'] = $row[0];
-                        }
-
-                        
-                        $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion'";
-                        $res = mysqli_query($linkbd, $sql);
-                        $i = 0;
-                        
-                        
-                        while($row = mysqli_fetch_row($res))
+                        if($_POST['oculto'] == '3')
                         {
-                            $valorTotal = 0;
-                            $negrilla = 'font-weight: normal;';
-                            if($row[2] == 'A')
-                            {
-                                $negrilla = 'font-weight: bold;';
+                            $crit2 = '';
+                            $vigencia = '';
+                            $critinv2 = '';
+
+                            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					        $fechaIni=''.$fecha[3].'-'.$fecha[2].'-'.$fecha[1].'';
+
+                            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fechaf);
+					        $fechaFin=''.$fechaf[3].'-'.$fechaf[2].'-'.$fechaf[1].'';
+
+                            $vigencia = $fecha[3];
+                            $crit2 = "AND vigencia = '$vigencia'";
+
+                            $critinv2 = "AND CPY.vigencia = '$vigencia'";
+
+                            $crit = '';
+                            if($_POST['unidadEjecutora'] != ''){
+                                $crit = "AND unidad = '$_POST[unidadEjecutora]'";
+                            }
+                            //echo $_POST['unidadEjecutora']."hola";
+                            $crit1 = '';
+                            if($_POST['medioDePago'] != ''){
+                                $crit1 = "AND medioPago = '$_POST[medioDePago]'";
                             }
 
-                            $sqlrCdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $critinv_CDP";
-                            $res_cdp = mysqli_query($linkbd, $sqlrCdp);
-                            $row_cdp = mysqli_fetch_row($res_cdp);
-
-                            $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $critinv_CDP";
-                            $res_rp = mysqli_query($linkbd, $sqlr_rp);
-                            $row_rp = mysqli_fetch_row($res_rp);
-
-                            $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $critinv_CDP";
-                            $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
-                            $row_cxp = mysqli_fetch_row($res_cxp);
-
-                            $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap like '$row[0]%' AND TE.vigencia='".$_POST['vigencia']."' AND TD.vigencia='".$_POST['vigencia']."' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' $critinv_CXP";
-                            $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
-                            $row_egreso = mysqli_fetch_row($res_egreso);
-
-                            $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta LIKE '$row[0]%' AND vigencia = '".$_POST['vigencia']."' $crit $crit1 $crit2";//echo $sql_cuenta."<br>";
-                            $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
-                            $row_cuneta = mysqli_fetch_row($res_cuenta);
-                            $definitivo = 0;
-                            $adicion = 0;
-                            $reduccion = 0;
-                            $credito = 0;
-                            $contracredito = 0;
-                            $saldo = 0;
-                            $definitivo = $row_cuneta[0] + $adicion - $reduccion + $credito - $contracredito;
-                            $saldo = $definitivo - $row_cdp[0];
-
-
-                            if($row_cuneta[0] > 0 && strlen($row[0])>3){
-                               
-                                echo "
-                                    <tr style='$negrilla font-size: 90%'>
-                                        <td style='padding-left: 40px; padding-top: 15px'>";
-                                            if($row[2] == 'C'){
-                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\")' style='cursor:pointer;'>
-                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
-                                                </a> 
-                                                ";
-                                            }
-                                        echo "
-                                        </td>
-                                        <td>$row[0]</td>
-                                        <td>$row[1]</td>
-                                        <td style='width:300px% !important;'>".number_format($row_cuneta[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_cxp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_egreso[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
-                                    </tr>
-                                    <input type='hidden' name='codigo[]' value='$row[0]'>
-                                    <input type='hidden' name='idproyecto[]' value=''>
-                                    <input type='hidden' name='unidad[]' value=''>
-                                    <input type='hidden' name='nombre[]' value='$row[1]'>
-                                    <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
-                                    <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
-                                    <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
-                                    <input type='hidden' name='valorCxp[]' value='$row_cxp[0]'>
-                                    <input type='hidden' name='row_egreso[]' value='$row_egreso[0]'>
-                                    <input type='hidden' name='tipo[]' value='$row[2]'>
-                                    <tr cellspacing='0' cellpadding='0' style = ''>
-                                        <td align='center' style='padding: 0px !important; border: 0px'></td>
-                                        <td colspan='13' align='right' style='padding: 0px !important; border: 0px'>
-                                            <div id='detalle".$i."' style='display:none;'></div>
-                                        </td>
-                                    </tr>";
-
-                                    $i++;
-                            }else if($row_cuneta[0] > 0){
-                                $valorTotal = $row_cuneta[0];
-                                $definitivo = $row_cuneta[0];
-                                $saldo = $definitivo - $row_cdp[0];
+                            $critinv = '';
+                            if($_POST['unidadEjecutora'] != ''){
+                                $critinv = "AND CPY.idunidadej = '$_POST[unidadEjecutora]'";
                             }
-                            $valorCuenta = 0;
-                            if($_POST['medioDePago'] == 'SSF'){
-                                $sql_cuenta = "SELECT sum(CPP.valorssf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
-                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
-                                $row_cuneta = mysqli_fetch_row($res_cuenta);
-                                $valor_cuenta = $row_cuneta[0];
-                            }else if($_POST['medioDePago'] == 'CSF'){
-                                $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
-                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
-                                $row_cuneta = mysqli_fetch_row($res_cuenta);
-                                $valor_cuenta = $row_cuneta[0];
-                            }else{
-                                $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej, sum(CPP.valorssf) FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.vigencia = '".$_POST['vigencia']."' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
-                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
-                                $row_cuneta = mysqli_fetch_row($res_cuenta);
-                                $valor_cuenta = $row_cuneta[0] + $row_cuneta[3];
-                                
+                            //echo $_POST['unidadEjecutora']."hola";
+                            $critinv1 = '';
+                            $critinv_CDP = '';
+                            $critinv_CXP = '';
+                            if($_POST['medioDePago'] != ''){
+                                $critinv1 = "AND CPP.medio_pago = '$_POST[medioDePago]'";
+                                $critinv_CDP = "AND D.medio_pago = '$_POST[medioDePago]'";
+                                $critinv_CXP = "AND TD.medio_pago = '$_POST[medioDePago]'";
                             }
-
                             
+                            $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion'";
+                            $res = mysqli_query($linkbd, $sql);
+                            $i = 0;
+                            
+                            
+                            while($row = mysqli_fetch_row($res))
+                            {
+                                $valorTotal = 0;
+                                $valorCxp = 0;
+                                $valorEgreso = 0;
+                                $negrilla = 'font-weight: normal;';
+                                if($row[2] == 'A')
+                                {
+                                    $negrilla = 'font-weight: bold;';
+                                }
 
-                            if($valor_cuenta > 0  && strlen($row[0])>3){
-                                $definitivo = $valor_cuenta;
-                                
-                                $saldo = $definitivo - $row_cdp[0];
-                                echo "
-                                    <tr style='$negrilla font-size: 90%'>
-                                        <td style='padding-left: 40px; padding-top: 15px'>";
-                                            if($row[2] == 'C'){
-                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\",\"$row_cuneta[1]\")' style='cursor:pointer;'>
-                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
-                                                </a> 
-                                                ";
-                                            }
-                                        echo "
-                                        </td>
-                                        <td>$row[0]</td>
-                                        <td style='width:500% !important;'>$row[1]</td>
-                                        <td style='width:300px% !important;'>".number_format($valor_cuenta, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_cxp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_egreso[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
-                                    </tr>
-                                    <input type='hidden' name='codigo[]' value='$row[0]'>
-                                    <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
-                                    <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
-                                    <input type='hidden' name='nombre[]' value='$row[1]'>
-                                    <input type='hidden' name='valor[]' value='$valor_cuenta'>
-                                    <input type='hidden' name='tipo[]' value='$row[2]'>
-                                    <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
-                                    <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
-                                    <input type='hidden' name='valorCxp[]' value='$row_cxp[0]'>
-                                    <input type='hidden' name='row_egreso[]' value='$row_egreso[0]'>
-                                    <tr cellspacing='0' cellpadding='0' style = ''>
-                                        <td align='center' style='padding: 0px !important; border: 0px'></td>
-                                        <td colspan='13' align='right' style='padding: 0px !important; border: 0px'>
-                                            <div id='detalle".$i."' style='display:none;'></div>
-                                        </td>
-                                    </tr>";
+                                $sqlrCdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta LIKE '$row[0]%' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201'  $critinv_CDP";
+                                $res_cdp = mysqli_query($linkbd, $sqlrCdp);
+                                $row_cdp = mysqli_fetch_row($res_cdp);
 
-                                    $i++;
-                            }else if($valor_cuenta > 0){
-                                //echo $row[0]." - ".$valorTotal."<br>"; 
-                                $valorTotal += $valor_cuenta;
-                                $definitivo += $valor_cuenta;
-                                
+                                $sqlr_rp = "SELECT sum(D.valor) FROM ccpetrp AS C, ccpetrp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta LIKE '$row[0]%' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' $critinv_CDP";
+                                $res_rp = mysqli_query($linkbd, $sqlr_rp);
+                                $row_rp = mysqli_fetch_row($res_rp);
+
+                                $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap LIKE '$row[0]%' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  C.tipo_mov = '201' $critinv_CDP";
+                                $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
+                                $row_cxp = mysqli_fetch_row($res_cxp);
+
+                                $sqlr_cxp_nom = "SELECT sum(D.valor) FROM humnomina AS C, humnom_presupuestal AS D WHERE C.id_nom = D.id_nom AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuenta LIKE '$row[0]%' AND C.estado!='N'";//echo $sqlr_cxp_nom."<br>";
+                                $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
+                                $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+
+                                $valorCxp = $row_cxp[0] + $row_cxp_nom[0];
+
+                                $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap like '$row[0]%' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' $critinv_CXP";
+                                $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
+                                $row_egreso = mysqli_fetch_row($res_egreso);
+
+                                $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap LIKE '$row[0]%'";
+                                $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
+                                $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
+
+                                $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
+
+                                $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialgastos WHERE cuenta LIKE '$row[0]%' $crit $crit1 $crit2";//echo $sql_cuenta."<br>";
+                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
+                                $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                $definitivo = 0;
+                                $adicion = 0;
+                                $reduccion = 0;
+                                $credito = 0;
+                                $contracredito = 0;
+                                $saldo = 0;
+                                $definitivo = $row_cuneta[0] + $adicion - $reduccion + $credito - $contracredito;
                                 $saldo = $definitivo - $row_cdp[0];
-                                echo "
-                                    <tr style='$negrilla font-size: 90%'>
-                                        <td style='padding-left: 40px; padding-top: 15px'>";
-                                            if($row[2] == 'C'){
-                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\",\"$row_cuneta[1]\")' style='cursor:pointer;'>
-                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
-                                                </a> 
-                                                ";
-                                            }
-                                echo "
+
+
+                                if($row_cuneta[0] > 0 && strlen($row[0])>3){
+                                
+                                    echo "
+                                        <tr style='$negrilla font-size: 90%'>
+                                            <td style='padding-left: 40px; padding-top: 15px'>";
+                                                if($row[2] == 'C'){
+                                                    echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$vigencia\",\"\",\"$fechaIni\",\"$fechaFin\")' style='cursor:pointer;'>
+                                                    <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                    </a> 
+                                                    ";
+                                                }
+                                            echo "
+                                            </td>
+                                            <td>$row[0]</td>
+                                            <td>$row[1]</td>
+                                            <td style='width:300px% !important;'>".number_format($row_cuneta[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $valorCxp, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $valorEgreso, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
+                                        </tr>
+                                        <input type='hidden' name='codigo[]' value='$row[0]'>
+                                        <input type='hidden' name='idproyecto[]' value=''>
+                                        <input type='hidden' name='unidad[]' value=''>
+                                        <input type='hidden' name='nombre[]' value='$row[1]'>
+                                        <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
+                                        <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
+                                        <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
+                                        <input type='hidden' name='valorCxp[]' value='$valorCxp'>
+                                        <input type='hidden' name='row_egreso[]' value='$valorEgreso'>
+                                        <input type='hidden' name='tipo[]' value='$row[2]'>
+                                        <tr cellspacing='0' cellpadding='0' style = ''>
+                                            <td align='center' style='padding: 0px !important; border: 0px'></td>
+                                            <td colspan='13' align='right' style='padding: 0px !important; border: 0px'>
+                                                <div id='detalle".$i."' style='display:none;'></div>
+                                            </td>
+                                        </tr>";
+
+                                        $i++;
+                                }else if($row_cuneta[0] > 0){
+                                    $valorTotal = $row_cuneta[0];
+                                    $definitivo = $row_cuneta[0];
+                                    $saldo = $definitivo - $row_cdp[0];
+                                }
+                                $valorCuenta = 0;
+                                if($_POST['medioDePago'] == 'SSF'){
+                                    $sql_cuenta = "SELECT sum(CPP.valorssf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                                    $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                                    $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                    $valor_cuenta = $row_cuneta[0];
+                                }else if($_POST['medioDePago'] == 'CSF'){
+                                    $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                                    $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                                    $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                    $valor_cuenta = $row_cuneta[0];
+                                }else{
+                                    $sql_cuenta = "SELECT sum(CPP.valorcsf), CPY.id, CPY.idunidadej, sum(CPP.valorssf) FROM ccpproyectospresupuesto CPY, ccpproyectospresupuesto_presupuesto CPP WHERE CPP.rubro like '$row[0]%' AND CPY.id = CPP.codproyecto $critinv $critinv1 $critinv2";
+                                    $res_cuenta = mysqli_query($linkbd, $sql_cuenta);//echo "$sql_cuenta <br>";
+                                    $row_cuneta = mysqli_fetch_row($res_cuenta);
+                                    $valor_cuenta = $row_cuneta[0] + $row_cuneta[3];
+                                    
+                                }
+
+                                
+
+                                if($valor_cuenta > 0  && strlen($row[0])>3){
+                                    $definitivo = $valor_cuenta;
+                                    
+                                    $saldo = $definitivo - $row_cdp[0];
+                                    echo "
+                                        <tr style='$negrilla font-size: 90%'>
+                                            <td style='padding-left: 40px; padding-top: 15px'>";
+                                                if($row[2] == 'C'){
+                                                    echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$vigencia\",\"$row_cuneta[1]\",'\"$fechaIni\"','\"$fechaFin\"')' style='cursor:pointer;'>
+                                                    <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                    </a> 
+                                                    ";
+                                                }
+                                            echo "
+                                            </td>
+                                            <td>$row[0]</td>
+                                            <td style='width:500% !important;'>$row[1]</td>
+                                            <td style='width:300px% !important;'>".number_format($valor_cuenta, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $valorCxp, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $valorEgreso, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
+                                        </tr>
+                                        <input type='hidden' name='codigo[]' value='$row[0]'>
+                                        <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
+                                        <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
+                                        <input type='hidden' name='nombre[]' value='$row[1]'>
+                                        <input type='hidden' name='valor[]' value='$valor_cuenta'>
+                                        <input type='hidden' name='tipo[]' value='$row[2]'>
+                                        <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
+                                        <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
+                                        <input type='hidden' name='valorCxp[]' value='$valorCxp'>
+                                        <input type='hidden' name='row_egreso[]' value='$valorEgreso'>
+                                        <tr cellspacing='0' cellpadding='0' style = ''>
+                                            <td align='center' style='padding: 0px !important; border: 0px'></td>
+                                            <td colspan='13' align='right' style='padding: 0px !important; border: 0px'>
+                                                <div id='detalle".$i."' style='display:none;'></div>
+                                            </td>
+                                        </tr>";
+
+                                        $i++;
+                                }else if($valor_cuenta > 0){
+                                    //echo $row[0]." - ".$valorTotal."<br>"; 
+                                    $valorTotal += $valor_cuenta;
+                                    $definitivo += $valor_cuenta;
+                                    $saldo = $definitivo - $row_cdp[0];
+                                    echo "
+                                        <tr style='$negrilla font-size: 90%'>
+                                            <td style='padding-left: 40px; padding-top: 15px'>";
+                                                if($row[2] == 'C'){
+                                                    echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$vigencia\",\"$row_cuneta[1]\",\"$fechaIni\",\"$fechaFin\")' style='cursor:pointer;'>
+                                                    <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                    </a> 
+                                                    ";
+                                                }
+                                    echo "
+                                            <td>$row[0]</td>
+                                            <td>$row[1]</td>
+                                            <td style='width:300px% !important;'>".number_format($valorTotal, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $valorCxp, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $valorEgreso, 2, ',', '.')."</td>
+                                            <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
+                                            <input type='hidden' name='codigo[]' value='$row[0]'>
+                                            <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
+                                            <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
+                                            <input type='hidden' name='nombre[]' value='$row[1]'>
+                                            <input type='hidden' name='valor[]' value='$valorTotal'>
+                                            <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
+                                            <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
+                                            <input type='hidden' name='valorCxp[]' value='$valorCxp'>
+                                            <input type='hidden' name='row_egreso[]' value='$valorEgreso'>
+                                            <input type='hidden' name='tipo[]' value='$row[2]'>";
+                                    
+                                }else if($valorTotal > 0){
+                                    //echo $row[0]." - ".$valorTotal."<br>";
+                                    echo "
+                                        <tr style='$negrilla font-size: 90%'>
+                                            <td style='padding-left: 40px; padding-top: 15px'>";
+                                                if($row[2] == 'C'){
+                                                    echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$vigencia\",\"$row_cuneta[1]\",'\"$fechaIni\"','\"$fechaFin\"')' style='cursor:pointer;'>
+                                                    <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                                    </a> 
+                                                    ";
+                                                }
+                                    echo "
                                         <td>$row[0]</td>
                                         <td>$row[1]</td>
                                         <td style='width:300px% !important;'>".number_format($valorTotal, 2, ',', '.')."</td>
@@ -377,8 +443,8 @@
                                         <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
                                         <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
                                         <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_cxp[0], 2, ',', '.')."</td>
-                                        <td style='width:300px% !important;'>".number_format( $row_egreso[0], 2, ',', '.')."</td>
+                                        <td style='width:300px% !important;'>".number_format( $valorCxp, 2, ',', '.')."</td>
+                                        <td style='width:300px% !important;'>".number_format( $valorEgreso, 2, ',', '.')."</td>
                                         <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
                                         <input type='hidden' name='codigo[]' value='$row[0]'>
                                         <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
@@ -387,49 +453,14 @@
                                         <input type='hidden' name='valor[]' value='$valorTotal'>
                                         <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
                                         <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
-                                        <input type='hidden' name='valorCxp[]' value='$row_cxp[0]'>
-                                        <input type='hidden' name='row_egreso[]' value='$row_egreso[0]'>
+                                        <input type='hidden' name='valorCxp[]' value='$valorCxp'>
+                                        <input type='hidden' name='row_egreso[]' value='$valorEgreso'>
                                         <input type='hidden' name='tipo[]' value='$row[2]'>";
-                                
-                            }else if($valorTotal > 0){
-                                //echo $row[0]." - ".$valorTotal."<br>";
-                                echo "
-                                    <tr style='$negrilla font-size: 90%'>
-                                        <td style='padding-left: 40px; padding-top: 15px'>";
-                                            if($row[2] == 'C'){
-                                                echo "<a onClick='verDetalleGastos($i, \"$row[0]\",\"$row_cuneta[2]\",\"$_POST[medioDePago]\",\"$_POST[vigencia]\",\"$row_cuneta[1]\")' style='cursor:pointer;'>
-                                                <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
-                                                </a> 
-                                                ";
-                                            }
-                                echo "
-                                    <td>$row[0]</td>
-                                    <td>$row[1]</td>
-                                    <td style='width:300px% !important;'>".number_format($valorTotal, 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format(0, 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format($definitivo, 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format( $row_cdp[0], 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format( $row_rp[0], 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format( $row_cxp[0], 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format( $row_egreso[0], 2, ',', '.')."</td>
-                                    <td style='width:300px% !important;'>".number_format( $saldo, 2, ',', '.')."</td>
-                                    <input type='hidden' name='codigo[]' value='$row[0]'>
-                                    <input type='hidden' name='idproyecto[]' value='$row_cuneta[1]'>
-                                    <input type='hidden' name='unidad[]' value='$row_cuneta[2]'>
-                                    <input type='hidden' name='nombre[]' value='$row[1]'>
-                                    <input type='hidden' name='valor[]' value='$valorTotal'>
-                                    <input type='hidden' name='valorCdp[]' value='$row_cdp[0]'>
-                                    <input type='hidden' name='valorRp[]' value='$row_rp[0]'>
-                                    <input type='hidden' name='valorCxp[]' value='$row_cxp[0]'>
-                                    <input type='hidden' name='row_egreso[]' value='$row_egreso[0]'>
-                                    <input type='hidden' name='tipo[]' value='$row[2]'>";
-                                    $valorTotal = 0;
-                                    $definitivo = 0;
-                            }
+                                        $valorTotal = 0;
+                                        $definitivo = 0;
+                                }
 
+                            }
                         }
                     ?>
                     </form>

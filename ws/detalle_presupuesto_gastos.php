@@ -9,6 +9,8 @@
     $medioPago = $_POST['medioPago'];
     $vigencia = $_POST['vigencia'];
     $codInv = $_POST['codInv'];
+    $fechaIni = $_POST['fechaIni'];
+    $fechaFin = $_POST['fechaFin'];
 
     $crit = '';
     if($_POST['unidadEjecutora'] != ''){
@@ -62,21 +64,42 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND fuente = '".$row[0]."' AND productoservicio = '' AND medio_pago='".$row[1]."'";
+            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND fuente = '".$row[0]."' AND productoservicio = '' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
             $row_cdp = mysqli_fetch_array($res_cdp);
 
-            $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND fuente = '".$row[0]."' AND productoservicio = '' AND medio_pago='".$row[1]."'";
+            $sqlr_rp = "SELECT sum(D.valor) FROM ccpetrp AS C, ccpetrp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND fuente = '".$row[0]."' AND productoservicio = '' AND medio_pago='".$row[1]."'";
             $res_rp = mysqli_query($linkbd, $sqlr_rp);
             $row_rp = mysqli_fetch_array($res_rp);
 
-            $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = '' AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap = '$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  C.tipo_mov = '201' AND D.productoservicio = '' AND D.fuente = '".$row[0]."' AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = '' AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
             $row_cxp = mysqli_fetch_array($res_cxp);
 
-            $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
+            $sqlr_cxp_nom = "SELECT sum(D.valor) FROM humnomina AS C, humnom_presupuestal AS D WHERE C.id_nom = D.id_nom AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuenta = '$cuenta' AND D.fuente = '".$row[0]."' AND C.estado!='N'";//echo $sqlr_cxp_nom."<br>";
+            $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
+            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+
+            $valorCxp = $row_cxp[0] + $row_cxp_nom[0];
+
+            $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
+
+           // $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
+
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
+            $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
+
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
+
             $saldo = 0;
             $saldo = $row[3] - $row_cdp[0];
             $tabla.='<tr>
@@ -91,8 +114,8 @@
                         <td class="cssdeta" >'.number_format($row[3], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cxp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_egreso[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
@@ -139,22 +162,44 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
             $row_cdp = mysqli_fetch_array($res_cdp);
 
-            $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_rp = "SELECT sum(D.valor) FROM ccpetrp AS C, ccpetrp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_rp = mysqli_query($linkbd, $sqlr_rp);
             $row_rp = mysqli_fetch_array($res_rp);
 
-            $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap = '$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  C.tipo_mov = '201' AND D.productoservicio = ".$row[2]." AND D.fuente = '".$row[0]."' AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
             $row_cxp = mysqli_fetch_array($res_cxp);
 
-            $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$row[2]." AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
+            $sqlr_cxp_nom = "SELECT sum(D.valor) FROM humnomina AS C, humnom_presupuestal AS D WHERE C.id_nom = D.id_nom AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuenta = '$cuenta' AND D.fuente = '".$row[0]."' AND C.estado!='N'";//echo $sqlr_cxp_nom."<br>";
+            $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
+            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+
+            $valorCxp = $row_cxp[0] + $row_cxp_nom[0];
+
+            $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$row[2]." AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
+
+            //$sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$row[2]." AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
+
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
+            $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
+
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
+
             $saldo = $row[4] - $row_cdp[0];
+
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
@@ -168,8 +213,8 @@
                         <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cxp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_egreso[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
@@ -216,21 +261,41 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
             $row_cdp = mysqli_fetch_array($res_cdp);
 
-            $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_rp = "SELECT sum(D.valor) FROM ccpetrp AS C, ccpetrp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_rp = mysqli_query($linkbd, $sqlr_rp);
             $row_rp = mysqli_fetch_array($res_rp);
 
-            $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap = '$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  C.tipo_mov = '201' AND D.productoservicio = ".$row[2]." AND D.fuente = '".$row[0]."' AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
             $row_cxp = mysqli_fetch_array($res_cxp);
 
-            $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$row[2]." AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
+            $sqlr_cxp_nom = "SELECT sum(D.valor) FROM humnomina AS C, humnom_presupuestal AS D WHERE C.id_nom = D.id_nom AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuenta = '$cuenta' AND D.fuente = '".$row[0]."' AND C.estado!='N'";//echo $sqlr_cxp_nom."<br>";
+            $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
+            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+
+            $valorCxp = $row_cxp[0] + $row_cxp_nom[0];
+
+            $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$row[2]." AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
+
+            //$sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$row[2]." AND TD.fuente = '".$row[0]."' AND TD.medio_pago='".$row[1]."'";
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
+
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
+            $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
+
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
 
             $saldo = $row[4] - $row_cdp[0];
             $tabla.='<tr>
@@ -246,8 +311,8 @@
                         <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cxp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_egreso[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
@@ -312,21 +377,42 @@
             }
 
 
-            $sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND D.productoservicio = ".$codigoProducto." AND D.medio_pago='".$row[1]."'";
+
+
+            //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
             $row_cdp = mysqli_fetch_array($res_cdp);
 
-            $sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
+            $sqlr_rp = "SELECT sum(D.valor) FROM ccpetrp AS C, ccpetrp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND D.productoservicio = ".$codigoProducto." AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_rp = "SELECT sum(valor) FROM ccpetrp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
             $res_rp = mysqli_query($linkbd, $sqlr_rp);
             $row_rp = mysqli_fetch_array($res_rp);
 
-            $sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
+            $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap = '$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  C.tipo_mov = '201' AND D.productoservicio = ".$codigoProducto." AND indicador_producto = '".$row[8]."' AND D.fuente = '".$row[0]."' AND D.medio_pago='".$row[1]."'";
+
+            //$sqlr_cxp = "SELECT sum(valor) FROM tesoordenpago_det WHERE cuentap='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
             $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
             $row_cxp = mysqli_fetch_array($res_cxp);
 
-            $sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$codigoProducto." AND TD.fuente = '".$row[0]."' AND TD.indicador_producto = '".$row[8]."' AND TD.medio_pago='".$row[1]."'";
+            $sqlr_cxp_nom = "SELECT sum(D.valor) FROM humnomina AS C, humnom_presupuestal AS D WHERE C.id_nom = D.id_nom AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuenta = '$cuenta' AND D.fuente = '".$row[0]."' AND C.estado!='N'";//echo $sqlr_cxp_nom."<br>";
+            $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
+            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
+
+            $valorCxp = $row_cxp[0] + $row_cxp_nom[0];
+
+            $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$codigoProducto." AND TD.fuente = '".$row[0]."' AND TD.indicador_producto = '".$row[8]."' AND TD.medio_pago='".$row[1]."'";
+
+            //$sqlr_egreso = "SELECT sum(valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.vigencia='$vigencia' AND TD.vigencia='$vigencia' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TD.productoservicio = ".$codigoProducto." AND TD.fuente = '".$row[0]."' AND TD.indicador_producto = '".$row[8]."' AND TD.medio_pago='".$row[1]."'";
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
+
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
+            $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
+
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
 
             $sector = substr($row[8], 0, 2);
             $sqlr_sector = "SELECT nombre FROM ccpetsectores WHERE codigo=".$sector;
@@ -360,8 +446,8 @@
                         <td class="cssdeta" >'.number_format($valor, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cxp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_egreso[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
