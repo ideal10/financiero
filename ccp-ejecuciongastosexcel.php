@@ -98,6 +98,14 @@
         $critinv1 = "AND medio_pago = '$_POST[medioDePago]'";
 	}
 
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+	$fechaIni=''.$fecha[3].'-'.$fecha[2].'-'.$fecha[1].'';
+
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafin'],$fechaf);
+	$fechaFin=''.$fechaf[3].'-'.$fechaf[2].'-'.$fechaf[1].'';
+
+	$vigencia = $fecha[3];
+
     for($xx=0; $xx<count($_POST['codigo']); $xx++)
     {
         $objPHPExcel->setActiveSheetIndex(0)
@@ -110,7 +118,7 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i");
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -199,7 +207,7 @@
 
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -282,7 +290,7 @@
 			}
 		}
 
-		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$_POST[vigencia]' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
