@@ -75,6 +75,7 @@
 							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular Parafiscales (ingresar No Nomina)</option>
 							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Recalcular Presupuesto (ingresar No Nomina)</option>
 							<option value='4' <?php if(@$_POST['selecob']=='4'){echo "SELECTED";}?>>4: Agregar Fuente a egresos de nomina (ingresar egreso ini y egreso fin)</option>
+							<option value='5' <?php if(@$_POST['selecob']=='5'){echo "SELECTED";}?>>5: Agregar indicador producto en presupuesto nomina (ingresar SI en ini)</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -546,7 +547,7 @@
 								}
 							}
 						}break;
-						case '4':	//Recalcular presupuesto
+						case '4':	//
 						{
 							if($_POST['varini']!='' && $_POST['varfin']!='')
 							{
@@ -562,7 +563,24 @@
 								}
 								echo "<h3 class='example1'>Ajustes realizados</h3>";
 							}
-						}
+						}break;
+						case '5':	//
+						{
+							if($_POST['varini']=='SI')
+							{
+								$sqlr="SELECT id,cuenta,proyecto FROM humnom_presupuestal WHERE proyecto <> ''";
+								$res = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($res))
+								{
+									$sqlr1="SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = '$row[2]' AND rubro = '$row[1]'";
+									$res1 = mysqli_query($linkbd,$sqlr1);
+									$row1 =mysqli_fetch_row($res1);
+									$producto = substr($row1[0], 0, 7);
+									$sqlr2="UPDATE humnom_presupuestal SET producto = '$producto',indicador = '$row1[0]' WHERE id = '$row[0]'";
+									$res2 = mysqli_query($linkbd,$sqlr2);
+								}echo "<h3 class='example1'>Ajustes realizados</h3>";
+							}
+						}break;
 					}
 				}
 			?> 
