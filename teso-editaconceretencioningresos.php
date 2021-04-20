@@ -220,6 +220,7 @@ document.form2.submit();
 	<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 	<tr><?php menu_desplegable("cont");?></tr>
 	<tr>
+
 		<td colspan="3" class="cinta"><a href="teso-conceretencioningresos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
 			<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
 			<a href="teso-buscaconceretencioningresos.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" border="0" /></a>
@@ -227,6 +228,7 @@ document.form2.submit();
 			<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 			<a href="#" onClick="iratras('<?php echo $scrtop; ?>', '<?php echo $numpag; ?>', '<?php echo $limreg; ?>', '<?php echo $filtro; ?>')" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
+		
 	</tr>
 </table>
 <tr><td colspan="3" class="tablaprin"> 
