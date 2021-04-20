@@ -248,7 +248,7 @@
 						
 						if($rw[0] != null){
 							
-							$dif=$row[1]-$rw[1];
+							$dif=$row[1]-round($rw[1],0);
 							$difround = round($dif);
 							if ($difround!=0)
 							{
