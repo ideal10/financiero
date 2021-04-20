@@ -137,7 +137,7 @@ function verDetalleGastos(id,cuenta, unidadEjecutora='', medioPago='', vigencia=
 		},'json');
 }
 
-function verDetalleIngresos(id,cuenta, unidadEjecutora='', medioPago='', vigencia='')
+function verDetalleIngresos(id,cuenta, unidadEjecutora='', medioPago='', vigencia='', fechaIni = '', fechaFin = '')
 {
 	//alert(medioPago);
 	if($('#detalle'+id).css('display')=='none'){
@@ -151,7 +151,7 @@ function verDetalleIngresos(id,cuenta, unidadEjecutora='', medioPago='', vigenci
 			$('#img'+id).attr('src','imagenes/plus.gif');
 		}
 		var toLoad= 'ws/detalle_presupuesto_ingresos.php';
-		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia},function (data){
+		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia, fechaIni:fechaIni, fechaFin:fechaFin},function (data){
 			
 			$('#detalle'+id).html(data.detalle);
 			return false;
