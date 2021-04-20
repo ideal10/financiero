@@ -4489,7 +4489,8 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 	if ($valid[0])
 	{
 		$filas=count($arrmenu);
-		$cols=ceil($filas/11);
+		$cols=round($filas/10);
+
 		if($cols<=1)
 		{
 			$ancho='240px';
@@ -4500,7 +4501,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 		{
 			$valor=$cols*275;
 			$ancho=$valor.'px';
-			$top = 406;
+			$top = 517;
 			$estilo='style="margin-left:-40px;
 			border-left:#ccc 1px solid;
 			padding-left:10px;
@@ -4514,7 +4515,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 			$j = 0;
 			for ($i=0; $i < $filas; $i++)
 			{
-				if (($i>10)&&($j<1)) {$j++;}
+				if (($i>13)&&($j<1)) {$j++;}
 				$menus[$j][] = $arrmenu[$i];
 			}
 			$menus[0] = implode('<li>', $menus[0]);
@@ -4534,7 +4535,8 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 	}
 	else
 	{
-		$cols=ceil($valid[1]/11);
+		$cols=round($valid[1]/10);
+		
 		if($cols<=1){
 			$ancho='240px';
 			$estilo='style="margin-left:-30px;
@@ -4545,6 +4547,7 @@ function ajustar_menu($menu,$nomb = '',$id = 1)
 			$valor=$cols*275;
 			$ancho=$valor.'px';
 		}
+		
 	}
 	return array($ancho, $estilo);
 }
