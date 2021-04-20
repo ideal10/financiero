@@ -98,14 +98,34 @@
 
     for($xx=0; $xx<count($_POST[codigo]); $xx++)
     {
+		$valor = $_POST[valor][$xx];
+
+		$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin);
+
+		$totalRecaudoCuenta = $recaudoPorCuenta;
+
+		$saldoPorRecaudar = $valor - $totalRecaudoCuenta;
+		$enEjecucion = round((($totalRecaudoCuenta/$valor)*100),0);
+
+		
+
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("G$i", $_POST[nombre][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", $_POST[valor][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("H$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("Q$i", $enEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
 		if($_POST[tipo][$xx] == 'A'){
-			$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->getFont()->setBold(true);
+			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->getFont()->setBold(true);
 		}else{
-			$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i");
+			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i");
 		}
 
 		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$vigencia' $crit $crit1";
@@ -171,7 +191,7 @@
 			}
 		}
 
-		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST[codigo][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -181,7 +201,7 @@
 				$totalRecaudoCuenta = $recaudoPorCuenta;
 
 				$saldoPorRecaudar = $row[3] - $totalRecaudoCuenta;
-				$enEjecucion = round((($totalRecaudoCuenta/$row[3])*100),2);
+				$enEjecucion = round((($totalRecaudoCuenta/$row[3])*100),0);
 
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
