@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -121,10 +121,17 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta informaci�n para crear otros cobros');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+				var validacion03 = document.getElementById('servicio').value; 
+				if(validacion01.trim()!='' && validacion02.trim() && validacion03 != '') 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else
+				{
+					despliegamodalm('visible','2','Falta informaci�n para crear otros cobros');
+				}
 			}
 			function cambiocheck()
 			{
@@ -237,6 +244,24 @@
 					</td>
 				</tr>
 				<tr>
+					<td class="tamano01">Servicio:</td>
+					<td>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
 					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
@@ -257,7 +282,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvotroscobros','id');
-					$sqlr="INSERT INTO srvotroscobros (id,nombre,id_estrato,porcentaje,valor,cuenta_p,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '".$_POST['idestrato']."', '".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest')";
+					$sqlr = "INSERT INTO srvotroscobros (id,nombre,id_estrato,porcentaje,valor,cuenta_p,concepto,estado,id_servicio) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '".$_POST['idestrato']."', '".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest', '".$_POST['servicio']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

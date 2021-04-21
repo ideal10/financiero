@@ -59,10 +59,15 @@
 				}
             }
 			
-			function despliegamodal2(_valor, _table)
+			function despliegamodal2(_valor, _table) 
 			{
 				document.getElementById('bgventanamodal2').style.visibility = _valor;
-				if (_table == 'srvclientes')
+
+				if (_table == 'srvmedidores')
+				{
+					document.getElementById('ventana2').src = 'medidores-ventana.php?table=' + _table;
+				} 
+				else if(_table == 'srvclientes') 
 				{
 					document.getElementById('ventana2').src = 'ventana-clienteservicio.php?table=' + _table;
 				}
@@ -138,15 +143,15 @@
 		<?php
 			if(!$_POST[oculto])
 			{	
-				$_POST[tipo]='S';
-				$_POST[deuda]=0;
-				$_POST[cuotas]=0;
-				$_POST[vcuotas]=0;		 		  			 
-				$_POST[valor]=0;	
+				$_POST['tipo']='S';
+				$_POST['deuda']=0;
+				$_POST['cuotas']=0;
+				$_POST['vcuotas']=0;		 		  			 
+				$_POST['valor']=0;	
 				$sqlr="select  MAX(cod_lectura) from srvlectura  ";
 				$res=mysqli_query($linkbd, $sqlr);
 				$row=mysqli_fetch_row($res);
-				$_POST[codigo]=$row[0]+1;
+				$_POST['codigo']=$row[0]+1;
 			}
 		?>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -155,6 +160,13 @@
 			</div>
         </div>
 		<form name="form2" method="post" action="">
+
+		<?php 
+				if(@ $_POST['oculto']=="")
+				{
+					$_POST['codigo']=selconsecutivo('srvlectura','id');
+				}
+			?>
 	
 			<table class="inicio ancho" align="center" >
 				<tr>
@@ -164,7 +176,7 @@
 				<tr>
 					<td  class="saludo1">Codigo Lectura:</td>
 					<td >
-						<input name="codigo" type="text" value="<?php echo $_POST[codigo]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align:center" readonly>
+						<input name="codigo" type="text" value="<?php echo $_POST['codigo']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align:center" readonly>
 					</td>
 					<td class="saludo1">Fecha:</td>
 					<td>
@@ -178,19 +190,29 @@
 					<td colspan="2">
 						<input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%;height:30px;" readonly>
 					</td>
+					
+				</tr>
+				<tr>
+					<td class="saludo1">Medidor:</td>
+					<td>
+						<input type="text" name='serial' id='serial' value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick="despliegamodal2('visible', 'srvmedidores');" class="colordobleclik" readonly>
+						<input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo $_POST['id_medidor']?>">
+					</td>
+
 					<td class="tamano01">Servicio:</td>
 					<td>
-						<select name="servicio" id="servicio" style="width:100%;" >
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
 							<option value="-1">Seleccione ...</option>
 							<?php
-								$sqlr="SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes='".(int)$_POST['cliente']."' AND id_medidor!=0";
-								$resp = mysqli_query($linkbd, $sqlr);
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									$sqlr1="SELECT * FROM srvservicios WHERE id='".$row[0]."'";
-									$resp1 = mysqli_query($linkbd, $sqlr1);
-									$row1 =mysqli_fetch_row($resp1);
-									echo "<option value='$row1[0]'>$row1[0] - $row1[1]</option>";
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 								}
 							?>
 						</select>
@@ -199,26 +221,26 @@
 				<tr>
 					<td class="saludo1">Valor Lectura:</td>
 					<td>
-						<input id="lectura" type="text" name="lectura" value="<?php echo $_POST[lectura]?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" min=0 onBlur="">
+						<input id="lectura" type="text" name="lectura" value="<?php echo $_POST['lectura']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" min=0 onBlur="">
 					</td>
 					<td  class="saludo1">Observaci&oacute;n:</td>
 					<td  colspan="3">
-						<input name="observacion" type="text" value="<?php echo $_POST[observacion]?>"  onKeyUp="return tabular(event,this)">
+						<input name="observacion" type="text" value="<?php echo $_POST['observacion']?>"  onKeyUp="return tabular(event,this)">
 						<input name="oculto" type="hidden" value="1">	
 					</td>
 				</tr>
 			</table>
 		</form>
 		<?php
-			if($_POST[oculto]=='2')
+			if($_POST['oculto']=='2')
 			{	  
-				if ($_POST[fecha]!="" && $_POST[cliente]!="" && $_POST[lectura]!="" &&  $_POST[servicio]!="")
+				if ($_POST['fecha']!="" && $_POST['cliente']!="" && $_POST['lectura']!="" &&  $_POST['servicio']!="" && $_POST['id_medidor'] != '')
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];	 
 
 					$nr="1";
-					$sqlr="INSERT INTO srvlectura (fecha,id_cliente,id_servicio,valormedicion,observacion)VALUES ('$fechaf','$_POST[cliente]','$_POST[servicio]',$_POST[lectura],'".$_POST[observacion]."')";
+					$sqlr="INSERT INTO srvlectura (fecha,id_cliente,id_servicio,id_medidor,valormedicion,observacion)VALUES ('$fechaf','$_POST[cliente]','$_POST[servicio]','$_POST[id_medidor]', $_POST[lectura],'$_POST[observacion]')";
 
 					if (!mysqli_query($linkbd, $sqlr))
 					{

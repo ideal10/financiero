@@ -15,7 +15,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Servicios Publicos</title>
+		<title>:: IDEAL 10 - Servicios Publicos</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -59,7 +59,11 @@
 						}
 					}
 				}
-				else {despliegamodalm('visible','2','Falta informacion para Crear el Tercero');}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informacion para Crear el Tercero');
+				
+				}
  			}
              
             function validar(formulario)
@@ -163,7 +167,7 @@
 						<select name="persona" id="persona" style="width:30%;" onChange="validar()">
                             <option value="-1">...</option>
                             <?php
-								$sqlr="SELECT * FROM personas WHERE estado='1'";
+								$sqlr = "SELECT * FROM personas WHERE estado='1'";
 								
 								$resp = mysqli_query($linkbd, $sqlr);
 								
@@ -192,14 +196,14 @@
         			<td>
 						<select name="tipodoc" id="tipodoc" style="width:30%;">
 		 					<?php
-  		   						$sqlr = "SELECT docindentidad.id_tipodocid,docindentidad.nombre FROM  docindentidad, documentopersona WHERE docindentidad.estado='1' and documentopersona.persona='$_POST[persona]' AND documentopersona.tipodoc=docindentidad.id_tipodocid";
+  		   						$sqlr = "SELECT docindentidad.id_tipodocid,docindentidad.nombre FROM  docindentidad, documentopersona WHERE docindentidad.estado = '1' and documentopersona.persona = '$_POST[persona]' AND documentopersona.tipodoc = docindentidad.id_tipodocid";
 		 						$resp = mysqli_query($linkbd, $sqlr);
 				    			while ($row = mysqli_fetch_row($resp)) 
 				    			{
-									 if("$row[0]" == $_POST['tipodoc'])
-									 {
+									if("$row[0]" == $_POST['tipodoc'])
+									{
 										 echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-										}
+									}
 									else
 									{
 										echo "<option value='$row[0]'>$row[1]</option>";
@@ -295,7 +299,7 @@
                             <option value="-1">:::: Seleccione Municipio ::::</option>
                             
               				<?php
-                                $sqlr = " SELECT * FROM danemnpio WHERE  danemnpio.danedpto='$_POST[dpto]' ORDER BY nom_mnpio ";
+                                $sqlr = "SELECT * FROM danemnpio WHERE  danemnpio.danedpto = '$_POST[dpto]' ORDER BY nom_mnpio ";
                                      
                                 $resp = mysqli_query($linkbd, $sqlr);
                                   
@@ -371,7 +375,10 @@
 								document.getElementById('valfocus').value='2';
 			  				</script>";
 			  		}
-					else{echo"<script>codigover()</script>";}
+					else
+					{
+						echo"<script>codigover()</script>";
+					}
 				 }
 				 
 				$valor = $_POST['persona'];
@@ -423,7 +430,6 @@
 						echo $e;
                         
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion: $e');</script>";
-						var_dump($e);
 					}
                     else
                     {

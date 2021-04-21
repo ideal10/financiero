@@ -133,8 +133,9 @@
 			{
 				var validacion01 = document.getElementById('codban').value;
 				var validacion02 = document.getElementById('nomban').value;
+				var validacion03 = document.getElementById('servicio').value;
 
-				if (validacion01.trim() != '' && validacion02.trim()) 
+				if (validacion01.trim() != '' && validacion02.trim() && validacion03 != '') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
 				}
@@ -222,7 +223,8 @@
 				<img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-anomalias.php'" class="mgbt"/>
 				<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
 				<img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-anomaliasbuscar.php'" class="mgbt"/>
-				<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
+				<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+				<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -250,9 +252,10 @@
 
 					$row = mysqli_fetch_row($resp); 
 
-					$_POST['codban'] = $row[0];
-					$_POST['nomban'] = $row[1];
+					$_POST['codban'] 	  = $row[0];
+					$_POST['nomban'] 	  = $row[1];
 					$_POST['onoffswitch'] = $row[2];
+					$_POST['servicio'] 	  = $row[3];
 
 				}
 			?>
@@ -269,6 +272,25 @@
 					<td><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
 				</tr>
 				<tr>
+					<td class="tamano01">Servicio:</td>
+					<td>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
+
 					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
@@ -297,7 +319,7 @@
 						$valest = 'S';
 					}
 
-					$sqlr = " UPDATE srvanomalias SET nombre='".$_POST['nomban']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
+					$sqlr = " UPDATE srvanomalias SET nombre='".$_POST['nomban']."',estado='$valest', id_servicio='".$_POST['servicio']."' WHERE id='".$_POST['codban']."' ";
 
 					if (!mysqli_query($linkbd,$sqlr))
 					{

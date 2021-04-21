@@ -20,7 +20,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -123,10 +123,18 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta informaci�n para modificar la Exoneraci�n');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+				var validacion03 = document.getElementById('servicio').value;
+
+				if(validacion01.trim() != '' && validacion02.trim())
+				{
+					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
+				}
+				else
+				{
+					despliegamodalm('visible','2','Falta informaci&oacute;n para modificar la Exoneraci&oacute;n');
+				}
 			}
 			function cambiocheck()
 			{
@@ -196,10 +204,11 @@
 					$sqlr="SELECT * FROM srvexoneraciones WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
-					$_POST['codban']=$row[0];
-					$_POST['nomban']=$row[1];
-					$_POST['concecont']=$row[2];
-					$_POST['onoffswitch']=$row[3];
+					$_POST['codban']	  = $row[0];
+					$_POST['nomban']	  = $row[1];
+					$_POST['concecont']   = $row[2];
+					$_POST['onoffswitch'] = $row[3];
+					$_POST['servicio']    = $row[4];
 
 				}
 			?>
@@ -215,16 +224,25 @@
 					<td><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Estado:</td>
+					<td class="tamano01">Servicio:</td>
 					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
 					</td>
+					
 					<td class="tamano01" style="width:3cm;">Concepto:</td>
 					<td>
 						<select name="concecont" id="concecont" style="width:45%;" >
@@ -244,6 +262,18 @@
 						</select>
 					</td>
 				</tr>
+				<tr>
+					<td class="tamano01">Estado:</td>
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
+				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
@@ -253,7 +283,7 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					$sqlr ="UPDATE srvexoneraciones SET nombre='".$_POST['nomban']."',concepto='".$_POST['concecont']."',estado='$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr ="UPDATE srvexoneraciones SET nombre='".$_POST['nomban']."',concepto='".$_POST['concecont']."',estado='$valest', id_servicio='".$_POST['servicio']."' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

@@ -108,21 +108,18 @@
                 document.getElementById('bgventanamodal2').style.visibility = 'hidden';
             }
 
-			function respuestaModalBusqueda2(pregunta, id, cedulanit, razonsocial, nombre1, nombre2, apellido1, apellido2)
+			function respuestaModalBusqueda2(id, razonsocial, nombre1, nombre2, apellido1, apellido2)
 			{
-				switch(pregunta)
+				
+				if(razonsocial == '')
 				{
-					case 'terceros': 
-						document.getElementById('id_tercero').value = id;
-						document.getElementById('terceros').value = cedulanit;
-						document.getElementById('razonsocial').value = razonsocial;
-						var nombreCompleto = nombre1 + ' ' + nombre2 + ' ' + apellido1 + ' ' + apellido2;
-						document.getElementById('ntercero').value = nombreCompleto;
-						document.form2.submit();
-					break;	
-                }
-
-				if (document.getElementById('razonsocial').value != '') 
+					document.getElementById('id_tercero').value = id;
+					document.getElementById('razonsocial').value = razonsocial;
+					var nombreCompleto = nombre1 + ' ' + nombre2 + ' ' + apellido1 + ' ' + apellido2;
+					document.getElementById('ntercero').value = nombreCompleto;
+					document.form2.submit();
+				}
+				if (razonsocial != '') 
 				{
 					document.getElementById('ntercero').value = razonsocial;
 				} 
@@ -418,9 +415,8 @@
 							?>
           				</select>
         			</td>
-					<?php
-						if ($_POST['poblacion']=='2') {						
-					?>
+				</tr>
+				<tr>
 					<td class="tamano01" style="width:3cm;">Barrio:</td>
                     <td>
                         <input type="text" name='nombrebarrio' id='barrio'  value="<?php echo $_POST['nombrebarrio']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvbarrios');"  class="colordobleclik" readonly>
@@ -428,28 +424,24 @@
                         <input type="hidden" name='id_barrio' id='id_barrio' value="<?php echo $_POST['id_barrio']?>">
   
                     </td>
-					<?php
-					}
-					else {
-					?>
+					
 					<td class="tamano01" style="width:3cm;">Vereda:</td>
                     <td>
                         <input type="text" name='vereda' id='vereda'  value="<?php echo $_POST['vereda']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvveredas');"  class="colordobleclik" readonly>
                         <input type="hidden" name='id_vereda' id='id_vereda' value="<?php echo $_POST['id_vereda']?>">
   
                     </td>
-					<?php
-					}
-					?>
-				</tr>
-				<tr>
-                    
+
 					<td class="tamano01" style="width:3cm;">Zona:</td>
 					<td>
 						<input type="text" name='zona' id='zona'  value="<?php echo $_POST['zona']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" readonly>
                         <input type="hidden" name='id_zona' id='id_zona' value="<?php echo $_POST['id_zona']?>">
 
 					</td>
+					
+				</tr>
+				<tr>
+                    
 					<td class="tamano01" style="width:3cm;">Lado:</td>
 					<td>
 						<input type="text" name='lado' id='lado'  value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" readonly>
@@ -461,10 +453,7 @@
                         <input type="text" name='ruta' id='ruta'  value="<?php echo $_POST['ruta']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
                         <input type="hidden" name='id_ruta' id='id_ruta' value="<?php echo $_POST['id_ruta']?>">
                     </td>
-				</tr>
 
-				<tr>
-                    
 					<td class="tamano01">Estrato:</td>
 					<td>
 						<select name="idestrato" id="idestrato" style="width:100%;height:30px;">
@@ -483,7 +472,7 @@
 							?>
 						</select>
 					</td>
-                </tr>
+				</tr>
 				
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>

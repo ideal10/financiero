@@ -17,9 +17,11 @@ require"funciones.inc";
 		</script>
 		<script> 
 		function ponprefijo(pref,opc){ 
-			opener.document.form2.medidor.value =pref  ;
-			opener.document.form2.medidor.focus();		
-			window.close() ;
+			
+			parent.document.form2.serial.value = opc;
+			parent.document.form2.id_medidor.value = pref;
+			
+			parent.despliegamodal2("hidden");
 		} 
 		</script> 
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -69,7 +71,7 @@ require"funciones.inc";
 			$i=1;
 			while ($r =mysql_fetch_row($resp)) 
 			{
-			echo 	'<tr class="'.$co.'" ondblclick="parent.respuestaModalBusqueda2(\''.$_GET['table'].'\', \''.$r[0].'\', \'\', \''.$r[4].'\', \''.$r[5].'\');">
+			echo'<tr class="'.$co.'" ondblclick="ponprefijo(\''.$r[0].'\', \''.$r[4].'\');">
 						<td>'.$i.'</td>
 						<td>'.$r[0].'</td>
 						<td>'.ucwords(strtolower($r[1])).'</td>
