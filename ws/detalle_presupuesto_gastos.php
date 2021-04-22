@@ -94,7 +94,7 @@
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
 
-            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND NOT(C.tipo='SE' OR C.tipo='PE' OR C.tipo='DS' OR C.tipo='RE') AND D.cuentap = '$cuenta'";
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
@@ -192,7 +192,7 @@
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
 
-            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND NOT(C.tipo='SE' OR C.tipo='PE' OR C.tipo='DS' OR C.tipo='RE') AND D.cuentap = '$cuenta'";
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
@@ -291,7 +291,7 @@
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
 
-            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND NOT(C.tipo='SE' OR C.tipo='PE' OR C.tipo='DS' OR C.tipo='RE') AND D.cuentap = '$cuenta'";
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
@@ -408,7 +408,7 @@
             $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
             $row_egreso = mysqli_fetch_row($res_egreso);
 
-            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.cuentap = '$cuenta'";
+            $sqlr_egreso_nom = "SELECT sum(D.valordevengado) FROM tesoegresosnomina AS C, tesoegresosnomina_det AS D WHERE C.id_egreso = D.id_egreso AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND NOT(C.tipo='SE' OR C.tipo='PE' OR C.tipo='DS' OR C.tipo='RE') AND D.cuentap = '$cuenta'";
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
