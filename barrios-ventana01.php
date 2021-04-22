@@ -64,6 +64,9 @@
 								case 'srvterceros':
 									echo '<td class="titulos" colspan="4">:: Buscar Tercero</td>';
 									break;
+								case 'srvveredas':
+									echo '<td class="titulos" colspan="4">:: Buscar Vereda</td>';
+									break;
                             }
                         }
                     ?>

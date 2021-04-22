@@ -123,10 +123,18 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta informaci�n para modificar el descuento');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('nomban').value;
+				var validacion03 = document.getElementById('servicio').value;
+
+				if(validacion01.trim() != '' && validacion02.trim() && validacion03 != '')
+				{
+					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
+				}
+				else
+				{
+					despliegamodalm('visible','2','Falta informaci�n para modificar el descuento');
+				}
 			}
 			function cambiocheck()
 			{
@@ -196,13 +204,14 @@
 					$sqlr="SELECT * FROM srvdescuentos WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
-					$_POST['codban']=$row[0];
-					$_POST['nomban']=$row[1];
-					$_POST['idestrato']=$row[2];
-					$_POST['porcentaje']=$row[3];
-					$_POST['valor']=$row[4];
-					$_POST['concecont']=$row[5];
-					$_POST['onoffswitch']=$row[6];
+					$_POST['codban']	  = $row[0];
+					$_POST['nomban']	  = $row[1];
+					$_POST['idestrato']	  = $row[2];
+					$_POST['porcentaje']  = $row[3];
+					$_POST['valor']		  = $row[4];
+					$_POST['concecont']	  = $row[5];
+					$_POST['onoffswitch'] = $row[6];
+					$_POST['servicio'] 	  = $row[7];
 				}
 			?>
 			<table class="inicio ancho">
@@ -241,16 +250,25 @@
 					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Estado:</td>
+					<td class="tamano01">Servicio:</td>
 					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
 					</td>
+
 					<td class="tamano01" style="width:3cm;">Concepto:</td>
 					<td>
 						<select name="concecont" id="concecont" style="width:45%;" >
@@ -269,6 +287,17 @@
 							?>
 						</select>
 					</td>
+
+					<td class="tamano01">Estado:</td>
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
 				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
@@ -279,7 +308,7 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					$sqlr ="UPDATE srvdescuentos SET nombre='".$_POST['nomban']."',id_estrato='".$_POST['idestrato']."',porcentaje='".$_POST['porcentaje']."', valor='".$_POST['valor']."',concepto='".$_POST['concecont']."',estado='$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr = "UPDATE srvdescuentos SET nombre='".$_POST['nomban']."',id_estrato='".$_POST['idestrato']."',porcentaje='".$_POST['porcentaje']."', valor='".$_POST['valor']."',concepto='".$_POST['concecont']."',estado='$valest', id_servicio = '".$_POST['servicio']."' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

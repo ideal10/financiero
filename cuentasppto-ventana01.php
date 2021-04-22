@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd=conectar_v7();	
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -23,10 +23,11 @@
 			{ 
 				parent.document.form2.cuenta.value =pref  ;
 				parent.document.form2.ncuenta.value =opc ;
-				parent.document.form2.cuenta.focus();
-				parent.document.form2.valorvl.value='';
-				parent.document.form2.valorvl.focus();
+				// parent.document.form2.cuenta.focus();
+				// parent.document.form2.valorvl.value='';
+				// parent.document.form2.valorvl.focus();
 				parent.despliegamodal2("hidden");
+				
 			} 
 		</script> 
 		<?php titlepag();?>
@@ -34,12 +35,12 @@
 	<body>
     	<form action="" method="post" enctype="multipart/form-data" name="form2">
 			<?php 
-				if($_POST[oculto]=="")
+				if($_POST['oculto']=="")
 				{
-					$_POST[numpos]=0;
-					$_POST[numres]=10;
-					$_POST[nummul]=0;
-					$_POST[tipo]=$_GET[ti];
+					$_POST['numpos']=0;
+					$_POST['numres']=10;
+					$_POST['nummul']=0;
+					$_POST['tipo']=$_GET['ti'];
 				}
 				?>
   			<table class="inicio" style="width:99.4%;">
@@ -51,36 +52,58 @@
 				<tr>
 					<td class="saludo1" style='width:3cm;'>:&middot; Numero Cuenta:</td>
 				  	<td  colspan="3">
-                    	<input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style='width:50%;'/>
-				  		<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST[tipo]?>"/>
+                    	<input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style='width:50%;'/>
+				  		<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST['tipo']?>"/>
 			      		
                         <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 			      	</td>
 			    </tr>
   			</table>
             <input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
 				<?php
-					$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
-					$cond="and (cuenta like'%$_POST[numero]%' or nombre like '%$_POST[numero]%')";
-					if($_POST[tipo]=='1'){$cond1="clasificacion='ingresos'";}
-					else{$cond1="clasificacion<>'ingresos' ";}   
-					$sqlr="Select distinct * from pptocuentas where $cond1 and (vigencia='$vigusu' or  vigenciaf='$vigusu') $cond";
-					$resp = mysql_query($sqlr,$linkbd);	
-					$_POST[numtop]=mysql_num_rows($resp);
-					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+					$vigusu=vigencia_usuarios($_SESSION['cedulausu']); 
+
+					$cond="AND (cuenta LIKE '%$_POST[numero]%' or nombre LIKE '%$_POST[numero]%')";
+
+					if($_POST['tipo']=='1')
+					{
+						$cond1 = "clasificacion='ingresos'";
+					}
+					else
+					{
+						$cond1 = "clasificacion<>'ingresos' ";
+					}
+
+					$sqlr = "SELECT DISTINCT * FROM pptocuentas WHERE $cond1 AND (vigencia='$vigusu' OR  vigenciaf='$vigusu') $cond";
+
+					$resp = mysqli_query($linkbd,$sqlr);	
+
+					$_POST['numtop'] = mysqli_num_rows($resp);
+
+					$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+
 					$cond2="";
-					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="Select distinct * from pptocuentas where $cond1 and (vigencia='$vigusu' or  vigenciaf='$vigusu') $cond order by cuenta $cond2";
-					$resp = mysql_query($sqlr,$linkbd);	
+
+					if ($_POST['numres'] != "-1")
+					{
+						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
+					}
+
+					$sqlr = "SELECT DISTINCT * FROM pptocuentas WHERE $cond1 AND (vigencia='$vigusu' OR  vigenciaf='$vigusu') $cond ORDER BY cuenta $cond2";
+
+					$resp = mysqli_query($linkbd,$sqlr);
+
 					$co='saludo1a';
 					$co2='saludo2';	
 					$i=1;
-					$numcontrol=$_POST[nummul]+1;
-					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+
+					$numcontrol=$_POST['nummul']+1;
+
+					if(($nuncilumnas == $numcontrol) || ($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -90,7 +113,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -106,12 +129,12 @@
       						<td colspan='4' class='titulos'>Resultados Busqueda</td>
 							<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-										<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-										<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-										<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-										<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-										<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-										<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 									</select>
 								</td>
       						</tr>
@@ -123,7 +146,7 @@
       							<td class='titulos2' style='width:15%;'>Tipo</td>
       							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
     						</tr>";
-					while ($r =mysql_fetch_row($resp)) 
+					while ($r =mysqli_fetch_row($resp)) 
 					{
 						echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; if ($r[2]=='Auxiliar'){echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";} 
@@ -138,7 +161,7 @@
         				$co2=$aux;
 						$i=1+$i;
    					}
-					if ($_POST[numtop]==0)
+					if ($_POST['numtop']==0)
 					{
 						echo "
 						<table class='inicio'>
@@ -147,7 +170,7 @@
 							</tr>
 						</table>";
 					}
-					$_POST[oculto]="";
+					$_POST['oculto']="";
 					 echo"
 					</table>
 					<table class='inicio'>

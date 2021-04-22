@@ -72,7 +72,7 @@
                 // Codigo para paginación
 
                 $queryString = 'SELECT * FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchDireccion;
-
+                
                 $resp = mysqli_query($linkbd, $queryString);
                 
                 $_POST['numtop'] = mysqli_num_rows($resp); // $_POST['numtop'] es el numero de filas que regresan de la base de datos.
