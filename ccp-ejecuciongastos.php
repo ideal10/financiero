@@ -231,7 +231,7 @@
                                 $res_rp = mysqli_query($linkbd, $sqlr_rp);
                                 $row_rp = mysqli_fetch_row($res_rp);
 
-                                $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap LIKE '$row[0]%' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  C.tipo_mov = '201' $critinv_CDP";
+                                $sqlr_cxp = "SELECT sum(D.valor) FROM tesoordenpago AS C, tesoordenpago_det AS D WHERE C.id_orden =  D.id_orden AND D.cuentap LIKE '$row[0]%' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(C.estado='N' OR C.estado='R') AND  C.tipo_mov = '201' $critinv_CDP";
                                 $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
                                 $row_cxp = mysqli_fetch_row($res_cxp);
 
@@ -241,7 +241,7 @@
 
                                 $valorCxp = $row_cxp[0] + $row_cxp_nom[0];
 
-                                $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap like '$row[0]%' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' $critinv_CXP";
+                                $sqlr_egreso = "SELECT sum(TD.valor) FROM tesoordenpago T, tesoordenpago_det TD, tesoegresos TE WHERE TE.id_orden=T.id_orden AND T.id_orden=TD.id_orden AND TD.cuentap like '$row[0]%' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND  NOT(TE.estado='N' OR TE.estado='R') AND TD.valor >0 AND TE.tipo_mov='201' $critinv_CXP";
                                 $res_egreso = mysqli_query($linkbd, $sqlr_egreso);
                                 $row_egreso = mysqli_fetch_row($res_egreso);
 
