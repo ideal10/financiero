@@ -2,6 +2,7 @@
 <?php //V 1000 12/12/16 ?> 	
 <?php
 //***** modificacion cabecera de conciliacion : extracto diferencia  2016-03-07
+	ini_set('max_execution_time',3600);
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
