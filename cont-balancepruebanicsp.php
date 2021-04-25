@@ -194,7 +194,7 @@
 			$oculto=$_POST['oculto'];
 			if($_POST['oculto'])
 			{
-				if($_POST['consolidado']=='1'){$critcons=" ";}
+				if($_POST['consolidado']=='1'){$critcons=" and comprobante_det.tipo_comp <> 19 ";}
 				else{$critcons=" and comprobante_det.tipo_comp <> 19 ";}
 				
 				if($_POST['consolidado']!='1')
