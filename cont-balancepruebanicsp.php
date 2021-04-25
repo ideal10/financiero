@@ -292,39 +292,76 @@
 				ORDER BY comprobante_det.cuenta";
 
 				//compara si no es una entidad externa
-				if($_POST['tipocc'] != 'N')
+				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 					
 				//compara si es entidad externa y si es concejo
-				else if($_POST['tipocc'] == 'N' && $ccExterno == '05')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
 				{
-					
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 				}
 
 				//compara si es entidad externa y si es personeria
-				else if($_POST['tipocc'] == 'N' && $ccExterno == '06')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 
 				//compara si es entidad externa y si es servicios publicos
-				else if($_POST['tipocc'] == 'N' && $ccExterno == '07')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
 				}
-
-				while ($row = mysqli_fetch_row($res)) 
+				if($_POST['consolidado'] == '1')
 				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][2]=$row[1];
-					$pctasb["$row[0]"][3]=$row[2];
+					$res = mysqli_query($linkbd_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]=$row[1];
+						$pctasb["$row[0]"][3]=$row[2];
+					}
+
+					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]+=$row[1];
+						$pctasb["$row[0]"][3]+=$row[2];
+					}
+
+					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]+=$row[1];
+						$pctasb["$row[0]"][3]+=$row[2];
+					}
+
+					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]+=$row[1];
+						$pctasb["$row[0]"][3]+=$row[2];
+					}
 				}
+				else
+				{
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]=$row[1];
+						$pctasb["$row[0]"][3]=$row[2];
+					}
+				}
+				
 
 				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 				$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
@@ -354,36 +391,70 @@
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 
-				if($_POST['tipocc'] != 'N')
+				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 					
 				//compara si es entidad externa y si es concejo
-				else if($_POST['tipocc'] == 'N' && $ccExterno == '05')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 				}
 
 				//compara si es entidad externa y si es personeria
-				else if($_POST['tipocc'] == 'N' && $ccExterno == '06')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 
 				//compara si es entidad externa y si es servicios publicos
-				else if($_POST['tipocc'] == 'N' && $ccExterno == '07')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
 				}
-				
-				while ($row = mysqli_fetch_row($res)) 
+
+				if($_POST['consolidado'] == '1')
 				{
-					$pctasb["$row[0]"][0]=$row[0];
-					$pctasb["$row[0]"][1]=$row[1];
+					$res = mysqli_query($linkbd_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]=$row[1];
+					}
+
+					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1];
+					}
+
+					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1];
+					}
+
+					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1];
+					}
+				}
+				else
+				{
+					while ($row = mysqli_fetch_row($res)) 
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]=$row[1];
+					}
 				}
 				//*******MOVIMIENTOS PREVIOS PERIODO
 				if($fechafa2>='2018-01-01')
@@ -412,37 +483,71 @@
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
 
-					if($_POST['tipocc'] != 'N')
+					if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_v7, $sqlr3);
 						// echo $sqlr3;
 					}
 						
 					//compara si es entidad externa y si es concejo
-					else if($_POST['tipocc'] == 'N' && $ccExterno == '05')
+					if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 					}
 
 					//compara si es entidad externa y si es personeria
-					else if($_POST['tipocc'] == 'N' && $ccExterno == '06')
+					if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 						// echo $sqlr3;
 					}
 
 					//compara si es entidad externa y si es servicios publicos
-					else if($_POST['tipocc'] == 'N' && $ccExterno == '07')
+					if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 						// echo $sqlr3;
 					}
 					//  sort($pctasb[]);
-					while ($row =mysqli_fetch_row($res)) 
+					if($_POST['consolidado'] == '1')
 					{
-						$pctasb["$row[0]"][0]=$row[0];
-						$pctasb["$row[0]"][1]+=$row[1]; 
-					} 
+						$res = mysqli_query($linkbd_v7, $sqlr3);
+						while ($row = mysqli_fetch_row($res))
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+
+						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
+
+						while ($row = mysqli_fetch_row($res))
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+
+						$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
+						while ($row = mysqli_fetch_row($res))
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+
+						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+						while ($row = mysqli_fetch_row($res))
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+					}
+					else
+					{
+						while ($row =mysqli_fetch_row($res)) 
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1]; 
+						} 
+					}
 				}
 				
 				for ($y=0;$y<$_POST['nivel'];$y++)
