@@ -292,7 +292,7 @@
 				ORDER BY comprobante_det.cuenta";
 				//compara si no es una entidad externa
 				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
-				{
+				{echo "holi";
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					// echo $sqlr3;
 				}
@@ -305,14 +305,14 @@
 
 				//compara si es entidad externa y si es personeria
 				if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
-				{
+				{echo "holaaa";
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 
 				//compara si es entidad externa y si es servicios publicos
 				if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
-				{
+				{echo "hola";
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
 				}
