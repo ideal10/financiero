@@ -461,13 +461,15 @@
 										and tb1.vigencia='$vigusu' 
 										union all 
 										select distinct(p.id_cdp) id_cdp, p.vigencia, p.consvigencia,p.fecha,p.valor,p.estado,p.solicita,p.objeto,p.saldo,p.tipo_mov,p.user
-										from ccpetcdp p , ccpetcdp_detalle pd , cuentasccpet p2 
+										from ccpetcdp p , ccpetcdp_detalle pd , pptocuentas p2 
 										where  p.vigencia = pd.vigencia 
 										and   p.consvigencia = pd.consvigencia 
-										and   pd.cuenta  = p2.codigo
+										and   pd.vigencia  = p2.vigencia 
+										and   pd.cuenta  = p2.cuenta 
+										and   p2.regalias ='S'
 										and   p.tipo_mov ='201'
 										and   not exists (select null from ccpetcdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
-										";
+										and   p2.vigenciarg like '%$vigusu%'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
 										
 									}
