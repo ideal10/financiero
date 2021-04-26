@@ -290,7 +290,6 @@
 				AND comprobante_det.centrocosto like '%$_POST[cc]%'
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
-
 				//compara si no es una entidad externa
 				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
 				{
@@ -322,31 +321,52 @@
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
+						//echo $row[0]." -> ".$row[1]."<br>";
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]=$row[1];
 						$pctasb["$row[0]"][3]=$row[2];
 					}
 
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
-
+					
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111005001')
+						{
+							echo $pctasb["$row[0]"][2]." -concejo> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
+						if($row[0] == '111005001')
+						{
+							echo $pctasb["$row[0]"][2]." -concejo> ".$row[1]."<br>";
+						}
 					}
 
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111005001')
+						{
+							echo $pctasb["$row[0]"][2]." -personeria> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
+						if($row[0] == '111005001')
+						{
+							echo $pctasb["$row[0]"][2]." -personeria> ".$row[1]."<br>";
+						}
 					}
 
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111005001')
+						{
+							echo $pctasb["$row[0]"][2]." -servicios publicos> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
