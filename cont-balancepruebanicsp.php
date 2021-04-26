@@ -322,9 +322,17 @@
 					while ($row = mysqli_fetch_row($res))
 					{
 						//echo $row[0]." -> ".$row[1]."<br>";
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][2]." -central> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]=$row[1];
 						$pctasb["$row[0]"][3]=$row[2];
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][2]." -central> ".$row[1]."<br>";
+						}
 					}
 
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
