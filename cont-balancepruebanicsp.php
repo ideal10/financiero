@@ -209,6 +209,13 @@
 						{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
 					}
 				}
+				else
+				{
+					$sqlrcc = "select id_cc from centrocosto where entidad='N'";
+					$rescc = mysqli_query($linkbd_v7, $sqlrcc);
+					while($rowcc = mysqli_fetch_row($rescc))
+					{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+				}
 
 				$ccExterno = '';
 				if($_POST['tipocc']=='N' )
@@ -422,62 +429,30 @@
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -central> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]=$row[1];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -central> ".$row[1]."<br>";
-						}
 					}
 
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -concejo> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -concejo> ".$row[1]."<br>";
-						}
 					}
 
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -personeria> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -personeria> ".$row[1]."<br>";
-						}
 					}
 
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -servicios publicos> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][1]." -servicios publicos> ".$row[1]."<br>";
-						}
 					}
 				}
 				else
