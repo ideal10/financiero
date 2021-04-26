@@ -292,7 +292,7 @@
 				ORDER BY comprobante_det.cuenta";
 				//compara si no es una entidad externa
 				if($_POST['tipocc'] != 'N' && $_POST['consolidado'] != '1')
-				{echo "holi";
+				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					// echo $sqlr3;
 				}
@@ -305,14 +305,14 @@
 
 				//compara si es entidad externa y si es personeria
 				if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
-				{echo "holaaa";
+				{
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 
 				//compara si es entidad externa y si es servicios publicos
 				if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
-				{echo "hola";
+				{
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
 				}
@@ -322,59 +322,31 @@
 					while ($row = mysqli_fetch_row($res))
 					{
 						//echo $row[0]." -> ".$row[1]."<br>";
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -central> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]=$row[1];
 						$pctasb["$row[0]"][3]=$row[2];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -central> ".$row[1]."<br>";
-						}
 					}
 
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 					
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -concejo> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -concejo> ".$row[1]."<br>";
-						}
 					}
 
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -personeria> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -personeria> ".$row[1]."<br>";
-						}
 					}
 
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111013001')
-						{
-							echo $pctasb["$row[0]"][2]." -servicios publicos> ".$row[1]."<br>";
-						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
@@ -450,30 +422,62 @@
 					$res = mysqli_query($linkbd_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -central> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]=$row[1];
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -central> ".$row[1]."<br>";
+						}
 					}
 
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -concejo> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -concejo> ".$row[1]."<br>";
+						}
 					}
 
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -personeria> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -personeria> ".$row[1]."<br>";
+						}
 					}
 
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][2]." -servicios publicos> ".$row[1]."<br>";
+						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
+						if($row[0] == '111013001')
+						{
+							echo $pctasb["$row[0]"][1]." -servicios publicos> ".$row[1]."<br>";
+						}
 					}
 				}
 				else
