@@ -458,18 +458,7 @@
 										$sqlr = "select tb1.id_cdp, tb1.vigencia, tb1.consvigencia,tb1.fecha,tb1.valor,tb1.estado,tb1.solicita,tb1.objeto,tb1.saldo,tb1.tipo_mov,tb1.user
 										from  ccpetcdp tb1
 										where  tb1.tipo_mov='201'
-										and tb1.vigencia='$vigusu' 
-										union all 
-										select distinct(p.id_cdp) id_cdp, p.vigencia, p.consvigencia,p.fecha,p.valor,p.estado,p.solicita,p.objeto,p.saldo,p.tipo_mov,p.user
-										from ccpetcdp p , ccpetcdp_detalle pd , pptocuentas p2 
-										where  p.vigencia = pd.vigencia 
-										and   p.consvigencia = pd.consvigencia 
-										and   pd.vigencia  = p2.vigencia 
-										and   pd.cuenta  = p2.cuenta 
-										and   p2.regalias ='S'
-										and   p.tipo_mov ='201'
-										and   not exists (select null from ccpetcdp p3 where p3.vigencia = p.vigencia and p3.consvigencia = p.consvigencia and p3.tipo_mov ='401')
-										and   p2.vigenciarg like '%$vigusu%'";
+										and tb1.vigencia='$vigusu'";
 										//$sqlr="SELECT TB1.* FROM pptocdp TB1 WHERE TB1.vigencia='$vigusu' AND TB1.tipo_mov='201' ORDER BY TB1.consvigencia";
 										
 									}
