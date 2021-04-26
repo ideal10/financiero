@@ -331,14 +331,14 @@
 					
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111005001')
+						if($row[0] == '111013001')
 						{
 							echo $pctasb["$row[0]"][2]." -concejo> ".$row[1]."<br>";
 						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
-						if($row[0] == '111005001')
+						if($row[0] == '111013001')
 						{
 							echo $pctasb["$row[0]"][2]." -concejo> ".$row[1]."<br>";
 						}
@@ -347,14 +347,14 @@
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111005001')
+						if($row[0] == '111013001')
 						{
 							echo $pctasb["$row[0]"][2]." -personeria> ".$row[1]."<br>";
 						}
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][2]+=$row[1];
 						$pctasb["$row[0]"][3]+=$row[2];
-						if($row[0] == '111005001')
+						if($row[0] == '111013001')
 						{
 							echo $pctasb["$row[0]"][2]." -personeria> ".$row[1]."<br>";
 						}
@@ -363,7 +363,7 @@
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[0] == '111005001')
+						if($row[0] == '111013001')
 						{
 							echo $pctasb["$row[0]"][2]." -servicios publicos> ".$row[1]."<br>";
 						}
