@@ -194,28 +194,13 @@
 			$oculto=$_POST['oculto'];
 			if($_POST['oculto'])
 			{
-				if($_POST['consolidado']=='1'){$critcons=" and comprobante_det.tipo_comp <> 19 ";}
-				else{$critcons=" and comprobante_det.tipo_comp <> 19 ";}
+				$critcons=" and comprobante_det.tipo_comp <> 19 ";
 				
-				if($_POST['consolidado']!='1')
-				{
-					$critcons2="";
-					if($_POST['tipocc']=='N' ){$critcons2="";}
-					else
-					{
-						$sqlrcc = "select id_cc from centrocosto where entidad='N'";
-						$rescc = mysqli_query($linkbd_v7, $sqlrcc);
-						while($rowcc = mysqli_fetch_row($rescc))
-						{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
-					}
-				}
-				else
-				{
-					$sqlrcc = "select id_cc from centrocosto where entidad='N'";
-					$rescc = mysqli_query($linkbd_v7, $sqlrcc);
-					while($rowcc = mysqli_fetch_row($rescc))
-					{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
-				}
+				$sqlrcc = "select id_cc from centrocosto where entidad='N'";
+				$rescc = mysqli_query($linkbd_v7, $sqlrcc);
+				while($rowcc = mysqli_fetch_row($rescc))
+				{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
+				
 
 				$ccExterno = '';
 				if($_POST['tipocc']=='N' )
@@ -305,20 +290,20 @@
 				}
 					
 				//compara si es entidad externa y si es concejo
-				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '02' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 				}
 
 				//compara si es entidad externa y si es personeria
-				if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '03' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 
 				//compara si es entidad externa y si es servicios publicos
-				if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '04' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
@@ -405,20 +390,20 @@
 				}
 					
 				//compara si es entidad externa y si es concejo
-				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '02' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 				}
 
 				//compara si es entidad externa y si es personeria
-				if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '03' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 					// echo $sqlr3;
 				}
 
 				//compara si es entidad externa y si es servicios publicos
-				if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '04' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
@@ -497,20 +482,20 @@
 					}
 						
 					//compara si es entidad externa y si es concejo
-					if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+					if($_POST['tipocc'] == 'N' && $ccExterno == '02' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 					}
 
 					//compara si es entidad externa y si es personeria
-					if($_POST['tipocc'] == 'N' && $ccExterno == '06' && $_POST['consolidado'] != '1')
+					if($_POST['tipocc'] == 'N' && $ccExterno == '03' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_personeria_v7, $sqlr3);
 						// echo $sqlr3;
 					}
 
 					//compara si es entidad externa y si es servicios publicos
-					if($_POST['tipocc'] == 'N' && $ccExterno == '07' && $_POST['consolidado'] != '1')
+					if($_POST['tipocc'] == 'N' && $ccExterno == '04' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 						// echo $sqlr3;
