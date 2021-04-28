@@ -33,6 +33,226 @@
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+
+		<style>
+
+			.c2 input[type="checkbox"]:not(:checked),
+			.c2 input[type="checkbox"]:checked {
+			position: absolute !important;
+			left: -9999px !important;
+			}
+			.c2 input[type="checkbox"]:not(:checked) +  #t2,
+			.c2 input[type="checkbox"]:checked +  #t2 {
+			position: relative !important;
+			padding-left: 1.95em !important;
+			cursor: pointer !important;
+			}
+
+			/* checkbox aspect */
+			.c2 input[type="checkbox"]:not(:checked) +  #t2:before,
+			.c2 input[type="checkbox"]:checked +  #t2:before {
+			content: '' !important;
+			position: absolute !important;
+			left: 0 !important; top: -2 !important;
+			width: 1.55em !important; height: 1.55em !important;
+			border: 2px solid #ccc !important;
+			background: #fff !important;
+			border-radius: 4px !important;
+			box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+			}
+			/* checked mark aspect */
+			.c2 input[type="checkbox"]:not(:checked) +  #t2:after,
+			.c2 input[type="checkbox"]:checked + #t2:after {
+			content: url(imagenes/tilde.png) !important;
+			position: absolute !important;
+			top: .1em; left: .3em !important;
+			font-size: 1.3em !important;
+			line-height: 0.8 !important;
+			color: #09ad7e !important;
+			transition: all .2s !important;
+			}
+			/* checked mark aspect changes */
+			.c2 input[type="checkbox"]:not(:checked) +  #t2:after {
+			opacity: 0 !important;
+			transform: scale(0) !important;
+			}
+			.c2 input[type="checkbox"]:checked +  #t2:after {
+			opacity: 1 !important;
+			transform: scale(1) !important;
+			}
+			/* disabled checkbox */
+			.c2 input[type="checkbox"]:disabled:not(:checked) +  #t2:before,
+			.c2 input[type="checkbox"]:disabled:checked +  #t2:before {
+			box-shadow: none !important;
+			border-color: #bbb !important;
+			background-color: #ddd !important;
+			}
+			.c2 input[type="checkbox"]:disabled:checked +  #t2:after {
+			color: #999 !important;
+			}
+			.c2 input[type="checkbox"]:disabled +  #t2 {
+			color: #aaa !important;
+			}
+			/* accessibility */
+			.c2 input[type="checkbox"]:checked:focus + #t2:before,
+			.c2 input[type="checkbox"]:not(:checked):focus + #t2:before {
+			border: 2px dotted blue !important;
+			}
+
+			/* hover style just for information */
+			.c2 #t2:hover:before {
+			border: 2px solid #4778d9 !important;
+			}
+			#t2{
+				background-color: white !important;
+			}
+
+
+			.c1 input[type="checkbox"]:not(:checked),
+			.c1 input[type="checkbox"]:checked {
+			position: absolute !important;
+			left: -9999px !important;
+			}
+			.c1 input[type="checkbox"]:not(:checked) +  #t1,
+			.c1 input[type="checkbox"]:checked +  #t1 {
+			position: relative !important;
+			padding-left: 1.95em !important;
+			cursor: pointer !important;
+			}
+
+			/* checkbox aspect */
+			.c1 input[type="checkbox"]:not(:checked) +  #t1:before,
+			.c1 input[type="checkbox"]:checked +  #t1:before {
+			content: '' !important;
+			position: absolute !important;
+			left: 0 !important; top: -2 !important;
+			width: 1.55em !important; height: 1.55em !important;
+			border: 2px solid #ccc !important;
+			background: #fff !important;
+			border-radius: 4px !important;
+			box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+			}
+			/* checked mark aspect */
+			.c1 input[type="checkbox"]:not(:checked) +  #t1:after,
+			.c1 input[type="checkbox"]:checked + #t1:after {
+			content: url(imagenes/tilde.png) !important;
+			position: absolute !important;
+			top: .1em; left: .3em !important;
+			font-size: 1.3em !important;
+			line-height: 0.8 !important;
+			color: #09ad7e !important;
+			transition: all .2s !important;
+			}
+			/* checked mark aspect changes */
+			.c1 input[type="checkbox"]:not(:checked) +  #t1:after {
+			opacity: 0 !important;
+			transform: scale(0) !important;
+			}
+			.c1 input[type="checkbox"]:checked +  #t1:after {
+			opacity: 1 !important;
+			transform: scale(1) !important;
+			}
+			/* disabled checkbox */
+			.c1 input[type="checkbox"]:disabled:not(:checked) +  #t1:before,
+			.c1 input[type="checkbox"]:disabled:checked +  #t1:before {
+			box-shadow: none !important;
+			border-color: #bbb !important;
+			background-color: #ddd !important;
+			}
+			.c1 input[type="checkbox"]:disabled:checked +  #t1:after {
+			color: #999 !important;
+			}
+			.c1 input[type="checkbox"]:disabled +  #t1 {
+			color: #aaa !important;
+			}
+			/* accessibility */
+			.c1 input[type="checkbox"]:checked:focus + #t1:before,
+			.c1 input[type="checkbox"]:not(:checked):focus + #t1:before {
+			border: 2px dotted blue !important;
+			}
+
+			/* hover style just for information */
+			.c1 #t1:hover:before {
+			border: 2px solid #4778d9 !important;
+			}
+			#t1{
+				background-color: white !important;
+			}
+
+
+
+			.c3 input[type="checkbox"]:not(:checked),
+			.c3 input[type="checkbox"]:checked {
+			position: absolute !important;
+			left: -9999px !important;
+			}
+			.c3 input[type="checkbox"]:not(:checked) +  #t3,
+			.c3 input[type="checkbox"]:checked +  #t3 {
+			position: relative !important;
+			padding-left: 1.95em !important;
+			cursor: pointer !important;
+			}
+
+			/* checkbox aspect */
+			.c3 input[type="checkbox"]:not(:checked) +  #t3:before,
+			.c3 input[type="checkbox"]:checked +  #t3:before {
+			content: '' !important;
+			position: absolute !important;
+			left: 0 !important; top: -2 !important;
+			width: 1.55em !important; height: 1.55em !important;
+			border: 2px solid #ccc !important;
+			background: #fff !important;
+			border-radius: 4px !important;
+			box-shadow: inset 0 1px 3px rgba(0,0,0,.1) !important;
+			}
+			/* checked mark aspect */
+			.c3 input[type="checkbox"]:not(:checked) +  #t3:after,
+			.c3 input[type="checkbox"]:checked + #t3:after {
+			content: url(imagenes/tilde.png) !important;
+			position: absolute !important;
+			top: .1em; left: .3em !important;
+			font-size: 1.3em !important;
+			line-height: 0.8 !important;
+			color: #09ad7e !important;
+			transition: all .2s !important;
+			}
+			/* checked mark aspect changes */
+			.c3 input[type="checkbox"]:not(:checked) +  #t3:after {
+			opacity: 0 !important;
+			transform: scale(0) !important;
+			}
+			.c3 input[type="checkbox"]:checked +  #t3:after {
+			opacity: 1 !important;
+			transform: scale(1) !important;
+			}
+			/* disabled checkbox */
+			.c3 input[type="checkbox"]:disabled:not(:checked) +  #t3:before,
+			.c3 input[type="checkbox"]:disabled:checked +  #t3:before {
+			box-shadow: none !important;
+			border-color: #bbb !important;
+			background-color: #ddd !important;
+			}
+			.c3 input[type="checkbox"]:disabled:checked +  #t3:after {
+			color: #999 !important;
+			}
+			.c3 input[type="checkbox"]:disabled +  #t3 {
+			color: #aaa !important;
+			}
+			/* accessibility */
+			.c3 input[type="checkbox"]:checked:focus + #t3:before,
+			.c3 input[type="checkbox"]:not(:checked):focus + #t3:before {
+			border: 2px dotted blue !important;
+			}
+
+			/* hover style just for information */
+			.c3 #t3:hover:before {
+			border: 2px solid #4778d9 !important;
+			}
+			#t3{
+				background-color: white !important;
+			}
+		</style>
+
 		<script>
 		$(window).load(function () {
 				$('#cargando').hide();
@@ -86,6 +306,32 @@
 					document.form2.submit();
 				}
 			}
+
+			function validaExterno(e)
+			{
+				//console.log(e);
+				document.form2.oculto.value = '';
+				document.form2.externo.value = '1';
+				document.form2.consolidado.checked=false;
+				document.form2.submit();
+			}
+
+			function validaCierre(e)
+			{
+				//console.log(e);
+				document.form2.oculto.value = '';
+				document.form2.cierre.value = '1';
+				document.form2.submit();
+			}
+
+			function validaConsolidado(e)
+			{
+				//console.log(e);
+				document.form2.oculto.value = '';
+				document.form2.consolidado.value = '1';
+				document.form2.externo.checked=false;
+				document.form2.submit();
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -116,6 +362,9 @@
  				if($_POST['cierre'] == ''){$chkcierre=' ';}
  				else {$chkcierre = ' checked ';}
 				$_POST['tipocc'] = "";
+
+				if($_POST['externo'] == ''){$chkexterno=' ';}
+ 				else {$chkexterno = ' checked ';}
  			?>
 			<table  align="center" class="inicio" >
 			<tr>
@@ -140,16 +389,41 @@
         			</select>
       			</td>
        	 		<td class="saludo1" style="width:10%;">Mes Inicial:</td>
-        		<td style="width:11%;">
+        		<td style="width:10%;">
 					<input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="2"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha');" tabindex="3" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
         		<td class="saludo1" style="width:10%;">Mes Final:</td>
-        		<td style="width:11%;">
+        		<td style="width:10%;">
 					<input type="text" name="fecha2" id="fecha2" title="DD/MM/YYYY" style="width:80%;" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)"  maxlength="10" tabindex="4"/>&nbsp;<a href="#" onClick="displayCalendarFor('fecha2');" tabindex="5" title="Calendario"><img src="imagenes/calendario04.png" align="absmiddle" style="width:20px;"></a>
 				</td>
             	<td class="saludo1">
-                	<span  style=" vertical-align:middle; width:10px"> Consolidado <input type="checkbox" name="consolidado" id="consolidado" value="1" <?php echo $chkcomp ?>  style="vertical-align:middle; " tabindex="11"></span>
-            <span  style=" vertical-align:middle"> Cierre <input type="checkbox" name="cierre" id="cierre" value="1" <?php echo $chkcierre ?>  style="vertical-align:middle;" tabindex="12"></span>
+
+					<div style="display:inline-block;">
+						<label>Consolidado</label>
+					</div>
+					<div class="c1" style="display:inline-block; ">
+						<input type="checkbox" id="consolidado" name="consolidado" <?php if(isset($_POST['consolidado'])){echo "checked";} ?> value="<?php echo $_POST['consolidado']?>" onChange="validaConsolidado(this)" />
+						<label for="consolidado" id="t1" >
+						</label>
+					</div>
+
+					<div style="display:inline-block;">
+						<label>Cierre</label>
+					</div>
+					<div class="c2" style="display:inline-block; ">
+						<input type="checkbox" id="cierre" name="cierre" <?php if(isset($_POST['cierre'])){echo "checked";} ?> value="<?php echo $_POST['cierre']?>" onChange="validaCierre(this)" />
+						<label for="cierre" id="t2" >
+						</label>
+					</div>
+						
+					<div style="display:inline-block;">
+						<label>Externo</label>
+					</div>
+					<div class="c3" style="display:inline-block; ">
+						<input type="checkbox" id="externo" name="externo" <?php if(isset($_POST['externo'])){echo "checked";} ?> value="<?php echo $_POST['externo']?>" onChange="validaExterno(this)" />
+						<label for="externo" id="t3" >
+						</label>
+					</div>
        			</td>
    	 		</tr>
     		<tr> 
@@ -162,22 +436,35 @@
 					<select id='cc' name="cc" onKeyUp="return tabular(event,this)" style="width:70%;" tabindex="10">
     					<option value="" >Seleccione...</option>
 						<?php
-							$sqlr="select *from centrocosto where estado='S'";
-							$res = mysqli_query($linkbd_v7, $sqlr);
-							while ($row = mysqli_fetch_row($res)) 
+							if($_POST['externo'] == '1')
 							{
-								$entidad = '';
-								if($row[3] == 'N')
+								$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
+								$res = mysqli_query($linkbd_v7, $sqlr);
+								while ($row = mysqli_fetch_row($res)) 
 								{
-									$entidad = ' - EXTERNA';
+									if($row[0]==$_POST['cc'])
+									{
+										echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
+										$_POST['tipocc']=$row[3];
+									}
+									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
 								}
-								if($row[0]==$_POST['cc'])
-			 					{
-									echo "<option value=$row[0] SELECTED>$row[0] - $row[1]  $entidad</option>";
-			 						$_POST['tipocc']=$row[3];
-								}
-								else{echo "<option value=$row[0]>$row[0] - $row[1]  $entidad</option>";}
-							}	 	
+
+							}
+							else
+							{
+								$sqlr="select *from centrocosto where estado='S' AND  entidad='S'";
+								$res = mysqli_query($linkbd_v7, $sqlr);
+								while ($row = mysqli_fetch_row($res)) 
+								{
+									if($row[0]==$_POST['cc'])
+									{
+										echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
+										$_POST['tipocc']=$row[3];
+									}
+									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
+								}	 
+							}	
 						?>
    					</select>
 	 				<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
