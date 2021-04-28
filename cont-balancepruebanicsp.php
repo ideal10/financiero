@@ -329,6 +329,7 @@
 				//console.log(e);
 				document.form2.oculto.value = '';
 				document.form2.consolidado.value = '1';
+				document.form2.cc.value = '';
 				document.form2.externo.checked=false;
 				document.form2.submit();
 			}
@@ -399,7 +400,7 @@
             	<td class="saludo1">
 
 					<div style="display:inline-block;">
-						<label>Consolidado</label>
+						<label>Agregado</label>
 					</div>
 					<div class="c1" style="display:inline-block; ">
 						<input type="checkbox" id="consolidado" name="consolidado" <?php if(isset($_POST['consolidado'])){echo "checked";} ?> value="<?php echo $_POST['consolidado']?>" onChange="validaConsolidado(this)" />
