@@ -124,12 +124,12 @@
 					mysql_query($sqlr,$linkbd);
 					$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='10' and numerotipo='$row[0]'";
 					mysql_query($sqlr,$linkbd);
-					$sqlr="update tesoordenpago  set estado='S' where id_orden='$op'";
-					mysql_query($sqlr,$linkbd);	 
+					//$sqlr="update tesoordenpago  set estado='S' where id_orden='$op'";
+					//mysql_query($sqlr,$linkbd);	 
 					$sqlr="update tesoegresosnomina set estado='N' where id_egreso='$_POST[var1]'";
 					mysql_query($sqlr,$linkbd);	 
-					$sqlr="update tesoegresos set estado='N' where id_egreso='$_POST[var1]'";
-					mysql_query($sqlr,$linkbd);	 
+					//$sqlr="update tesoegresos set estado='N' where id_egreso='$_POST[var1]'";
+					//mysql_query($sqlr,$linkbd);	 
 					$sqlr="select * from tesoegresosnomina_det where id_egreso='$_POST[var1]'";
 					$res=mysql_query($sqlr,$linkbd);	 
 					while($row=mysql_fetch_row($res))
