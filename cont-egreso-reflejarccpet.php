@@ -577,6 +577,7 @@
 							<?php
 								//*** busca contenido del rp
 								$_POST[dcuentas]=array();
+								$_POST[dcuentasCheck]=array();
 								$_POST[drecursos]=array();
 								$_POST[indicador_producto]=array();
 								$_POST[dncuentas]=array();
@@ -590,16 +591,19 @@
 								{
 									//echo "hola".$_POST[vari];
 									$consec=$r[0];	  
-									$_POST[dcuentas][]=$r[2];
-									$_POST[drecursos][]=$r[8];
-									$_POST[indicador_producto][]=$r[10];
-									$_POST[productoservicio][]=$r[9];
+									$_POST['dcuentas'][]=$r[2];
+									$_POST['dcuentasCheck'][]=$r[2].''.$r[8].''.$r[9].''.$r[10];
+									$_POST['drecursos'][]=$r[8];
+									$_POST['indicador_producto'][]=$r[10];
+									$_POST['productoservicio'][]=$r[9];
 
-									$_POST[rubros][]=$r[2];
-									if($_POST[vari]!='3')
-									{$_POST[inicios][]=$r[2];}
-									$_POST[dvalores][]=$r[4];
-									$_POST[dncuentas][]=buscacuentaccpetgastos($r[2]);
+									$_POST['rubros'][]=$r[2];
+									if($_POST['vari']!='3')
+									{
+										$_POST['inicios'][$r[2].''.$r[8].''.$r[9].''.$r[10]]=$r[2].''.$r[8].''.$r[9].''.$r[10];
+									}
+									$_POST['dvalores'][]=$r[4];
+									$_POST['dncuentas'][]=buscacuentaccpetgastos($r[2]);
 								}
 							?>
 							<table class="inicio">
@@ -622,18 +626,25 @@
 									for ($x=0;$x<count($_POST[dcuentas]);$x++)
 									{
 										$chs='';
-										$ck=esta_en_array($_POST[inicios],$_POST[dcuentas][$x]);
+										$ck = esta_en_array($_POST['dcuentasCheck'],$_POST['inicios'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoservicio'][$x].''.$_POST['indicador_producto'][$x]]);
 										if($ck=='1')
 										{
 											$chs="checked";
-											$_POST[token]=$_POST[token]+$_POST[dvalores][$x];
+											$_POST['token']=$_POST['token']+$_POST['dvalores'][$x];
 										}
 										$sql1="SELECT regalias FROM pptocuentas WHERE cuenta='".$_POST[dcuentas][$x]."' AND (vigencia='$vigusu' or vigenciaf='$vigusu')";
 										$rst1=mysql_query($sql1,$linkbd);
 										$ar=mysql_fetch_row($rst1);
 										echo "
 										<tr class='$iter' style=\"cursor: hand \" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
-											<td style='width:3%;'><input type='checkbox' name='inicios[]' value='".$_POST[dcuentas][$x]."' onClick='checker()' $chs></td>
+											<td style='width:3%;'>
+												<input type='checkbox' 
+
+													name='inicios[".$_POST['dcuentas'][$x]."".$_POST['drecursos'][$x]."".$_POST['productoservicio'][$x]."".$_POST['indicador_producto'][$x]."]' 
+													value='".$_POST['dcuentas'][$x]."".$_POST['drecursos'][$x]."".$_POST['productoservicio'][$x]."".$_POST['indicador_producto'][$x]."' 
+
+													onClick='checker()' $chs>
+											</td>
 											<td style='width:20%'><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='hidden'><input name='dregalias[]' value='".$ar[0]."' type='hidden'><input name='rubros[]' value='".$_POST[rubros][$x]."' type='hidden'>".$_POST[dcuentas][$x]."</td>
 											<td style='width:60%'><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='hidden'>".$_POST[dncuentas][$x]."</td>
 											<td style='width:10%'><input name='drecursos[]' value='".$_POST[drecursos][$x]."' type='hidden'>".$_POST[drecursos][$x]."</td>
@@ -644,7 +655,11 @@
 										$aux=$iter;
 										$iter=$iter2;
 										$iter2=$aux;	
+
+										
 									}
+									
+
 									$resultado = convertir($_POST[totalc]);
 									$_POST[letras]=$resultado." PESOS M/CTE";
 									echo "
@@ -1126,48 +1141,65 @@
 
 					$cantCuentas = count($_POST['dcuentas']);
 					$cuentaResta=0;
-					$vigusu=$_POST[vigencia];
+					$vigusu=$_POST['vigencia'];
 					for($x = 0; $x < $cantCuentas; $x++)
 					{
-						$sqlrSelect = "SELECT * FROM tesoordenpago_cuenta WHERE id_orden='$consec' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."'";
+						$sqlrSelect = "DELETE FROM tesoordenpago_cuenta WHERE id_orden='$consec' AND rubro='".$_POST['dcuentas'][$x]."'  AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."'";
+						mysqli_query($linkbd_V7, $sqlrSelect);
+
+						$sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
+						mysqli_query($linkbd_V7, $sqlrCuentas);
+
+						echo "<script>despliegamodalm('visible','2','Recuerde reflejar el egreso.');</script>";
+
+						/*$sqlrSelect = "SELECT * FROM tesoordenpago_cuenta WHERE id_orden='$consec' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND estado='S'";
 						$resSelect = mysqli_query($linkbd_V7, $sqlrSelect);
 						$rowSelect = mysqli_fetch_row($resSelect);
 						if($rowSelect[0] == '')
 						{
+							$sqlr = "UPDATE tesoordenpago_cuenta SET estado='N' WHERE id_orden='$consec' AND  cuenta_deb!='".$_POST['cuentaDebito'][$x]."' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND estado='S'";
+							mysqli_query($linkbd_V7, $sqlr);
+							
 							$sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
 							mysqli_query($linkbd_V7, $sqlrCuentas);
 						}
 						else
 						{
 							$sqlr = "UPDATE tesoordenpago_cuenta SET estado='N' WHERE id_orden='$consec' AND  cuenta_deb!='".$_POST['cuentaDebito'][$x]."' AND rubro='".$_POST['dcuentas'][$x]."' AND fuente='".$_POST['drecursos'][$x]."' AND productoservicio='".$_POST['productoservicio'][$x]."' AND indicador_producto='".$_POST['indicador_producto'][$x]."' AND estado='S'";
-							if(mysqli_query($linkbd_V7, $sqlr))
+							mysqli_query($linkbd_V7, $sqlr);
+							//echo mysqli_affected_rows($linkbd_V7);
+							if(mysqli_affected_rows($linkbd_V7)>0)
 							{
 								$sqlrCuentas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($consec, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoservicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '201', '".$_SESSION['nickusu']."', 'S')";
+								//echo $sqlrCuentas."<br>";
 								mysqli_query($linkbd_V7, $sqlrCuentas);
 
 								echo "<script>despliegamodalm('visible','2','Recuerde reflejar el egreso.');</script>";
 							}
-						}
+						}*/
 					}
 
-					if($_POST[causacion]!='2')
+					if($_POST['causacion']!='2')
 					{
                         $cuentaResta=0;
-						$vigusu=$_POST[vigencia];
+						$vigusu=$_POST['vigencia'];
+
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-						//for ($y=0;$y<count($_POST[inicios]);$y++)
+						//for ($y=0;$y<count($_POST['inicios']);$y++)
 						//{
                             $cantCuentas = count($_POST['dcuentas']);
                             for($x = 0; $x<$cantCuentas; $x++)
                             {
-                                //if(0==strcmp($_POST[dcuentas][$x],$_POST[inicios][$y]))  
-                                //{
+								$contabiliza = esta_en_array($_POST['dcuentasCheck'],$_POST['inicios'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoservicio'][$x].''.$_POST['indicador_producto'][$x]]);
+								if($contabiliza=='1')
+								{
+									//if(0==strcmp($_POST['dcuentasCheck'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]],$_POST['inicios'][$_POST['dcuentas'][$y].''.$_POST['drecursos'][$y].''.$_POST['productoServicio'][$y].''.$_POST['indicador_producto'][$y]]))  
+									//{
                                     /*if($valorDescuentosDebito > 0)
                                     {
                                         $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','$_POST[tercero]','$_POST[cc]','Causacion ".$_POST['dncuentas'][$x]."','','".$valorDescuentosDebito."','0','1', '$_POST[vigencia]')";
                                         mysqli_query($linkbd_V7, $sqlr);
                                     }*/
-
 									if($_POST['dvalores'][$x] > 0)
 									{
 										$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','".$_POST['cuentaCredito'][$x]."','".$_POST['tercero']."','".$_POST['cc']."','Causacion ".$_POST['dncuentas'][$x]."','',0,'".$_POST['dvalores'][$x]."','1','".$vigusu."')";
@@ -1180,8 +1212,9 @@
 
                                     
                                     
-                                //}
+                                }
                             }
+						//}
 							/*for($x=0;$x<count($_POST[dcuentas]);$x++)
 							{
 								if(0==strcmp($_POST[dcuentas][$x],$_POST[inicios][$y]))  
@@ -1405,6 +1438,7 @@
 				//************CREACION DEL COMPROBANTE CONTABLE ************************
 				//***busca el consecutivo del comprobante contable
 			}//************ FIN DE IF OCULTO************
+			
 			?>	
             <div id="bgventanamodal2">
                 <div id="ventanamodal2">
