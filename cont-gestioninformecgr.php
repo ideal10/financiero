@@ -39,11 +39,12 @@
         	</tr>
         </table>
  		<form name="form2" method="post" action="">
-    		<table class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="2">.: Informes Contables CGN </td>
-        			<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
-      			</tr>
+		 	<div style="height:500px; overflow-x:hidden;">
+				<table class="inicio " >
+				<tr>
+					<td class="titulos" colspan="2">.: Informes Contables CGN </td>
+					<td class="cerrar" style="width:7%;" ><a href="cont-principal.php">&nbsp;Cerrar</a></td>
+				</tr>
 					<td width="70%" style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
 							<li onClick="location.href='cont-importacuentas.php'" style="cursor:pointer;">Importar Cuentas CGN</li>
@@ -52,18 +53,21 @@
 							<li onClick="location.href='cont-validarsaldos-ant.php'" style="cursor:pointer;">Validar saldos Finales vs Saldos Iniciales -> ANTERIOR</li>
 							<li onClick="location.href='cont-validarsaldos.php'" style="cursor:pointer;">Validar saldos Finales vs Saldos Iniciales</li>
 							<li onClick="location.href='cont-razonabilidadsaldo.php'" style="cursor:pointer;">Razonabilidad del Saldo</li>
-							<li onClick="location.href='cont-consolidarbalances.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS</li>
+							<li onClick="location.href='cont-consolidarbalances-ant.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS -> ANTERIOR</li>
+							<li onClick="location.href='cont-consolidarbalances.php'" style="cursor:pointer;">CGN2005_001_SALDOS_Y_MOVIMIENTOS </li>
 							<li onClick="location.href='cont-var_trimestral.php'" style="cursor:pointer;">CGN2016_01_VARIACIONES_TRIMESTRALES_SIGNIFICATIVAS</li>
 							<li onClick="location.href='cont-opereciprocas.php'" style="cursor:pointer;">CGN2005_002_OPERACIONES_RECIPROCAS</li>
 							<li onClick="location.href='cont-codigoscun.php'" style="cursor:pointer;">Codigo Unico Entidad Reciproca</li>
 							<li onClick="location.href='cont-marcarcuentasreciprocas.php'" style="cursor:pointer;">Marcar cuentas entidad reciproca</li>
-                        </ol>
+						</ol>
 					</td>
 					<td width="33%" align="center"  >
 						<img src="imagenes/contaduria.jpg" >
 					</td>
 				</tr>							
-    		</table>
+				</table>
+			</div>
+    		
 		</form>
 	</body>
 </html>
