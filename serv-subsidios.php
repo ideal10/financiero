@@ -123,9 +123,26 @@
 			{
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta informaci�n para crear el subsidio');}
+				var porcentaje = document.getElementById('porcentaje').value;
+				var valor = document.getElementById('valor').value;
+
+				if((porcentaje != '' && valor == '') || (porcentaje == '' && valor != ''))
+				{
+					if (validacion01.trim()!='' && validacion02.trim()) 
+					{
+						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+					}
+					else 
+					{
+						despliegamodalm('visible','2','Falta informaci&oacute;n para crear el subsidio');
+					}
+				}
+				else
+				{
+					despliegamodalm('visible','2','Un subsidio solo puede tener un porcentaje o un valor.');	
+				}
 			}
+
 			function cambiocheck()
 			{
 				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
@@ -189,8 +206,11 @@
 							?>
 						</select>
 					</td>
-					<td class="tamano01">Pocentaje:</td>
-					<td><input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/></td>
+					<td class="tamano01">Porcentaje:</td>
+					<td>
+						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:95%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/>
+						%
+					</td>
 					<td class="tamano01">valor:</td>
 					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!=''){echo 'readonly';}?>/></td>
 				</tr>
@@ -223,6 +243,25 @@
 							?>
 						</select>
 					</td>
+
+					<td class="tamano01">Servicio:</td>
+					<td>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -232,7 +271,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvsubsidios','id');
-					$sqlr="INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,valor,concepto,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest')";
+					$sqlr="INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,valor,concepto,estado,id_servicio) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['servicio']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

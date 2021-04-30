@@ -163,7 +163,12 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-otroscobros.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-otroscobrosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-otroscobros.php'" class="mgbt"/>
+					<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
+					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-otroscobrosbuscar.php'" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -220,11 +225,7 @@
 					<td colspan="2"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Pocentaje:</td>
-					<td><input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']=='' or $_POST['valor']=='0'){} else{echo 'readonly';}?>/></td>
-					<td class="tamano01">valor:</td>
-					<td style="width:15%;"><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/></td>
-					<td class="tamano01" >Concepto:</td>
+				<td class="tamano01" >Concepto:</td>
 					<td>
 						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
@@ -242,8 +243,7 @@
 							?>
 						</select>
 					</td>
-				</tr>
-				<tr>
+
 					<td class="tamano01">Servicio:</td>
 					<td>
 						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
@@ -262,6 +262,15 @@
 							?>
 						</select>
 					</td>
+
+					<td class="tamano01">valor:</td>
+					<td style="width:15%;">
+						<input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/>
+					</td>	
+				</tr>
+
+				<tr>
+					
 					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
@@ -282,7 +291,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvotroscobros','id');
-					$sqlr = "INSERT INTO srvotroscobros (id,nombre,id_estrato,porcentaje,valor,cuenta_p,concepto,estado,id_servicio) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '".$_POST['idestrato']."', '".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest', '".$_POST['servicio']."')";
+					$sqlr = "INSERT INTO srvotroscobros (id,nombre,id_estrato,valor,cuenta_p,concepto,estado,id_servicio) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '".$_POST['idestrato']."','".$_POST['valor']."','".$_POST['cuenta']."','".$_POST['concecont']."', '$valest', '".$_POST['servicio']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

@@ -221,7 +221,6 @@
 					$_POST['codban']	  = $row[0];
 					$_POST['nomban']	  = $row[1];
 					$_POST['idestrato']	  = $row[2];
-					$_POST['porcentaje']  = $row[4];
 					$_POST['valor']		  = $row[5];
 					$_POST['cuenta']	  = $row[3];
 					$_POST['concecont']	  = $row[6];
@@ -254,10 +253,6 @@
 					<td colspan="4"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Pocentaje:</td>
-					<td><input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']=='' or $_POST['valor']=='0'){} else{echo 'readonly';}?>/></td>
-					<td class="tamano01">valor:</td>
-					<td style="width:15%;"><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/></td>
 					<td class="tamano01" style="width:3cm;">Concepto:</td>
 					<td>
 						<select name="concecont" id="concecont" style="width:100%;" >
@@ -276,8 +271,7 @@
 							?>
 						</select>
 					</td>
-				</tr>
-				<tr>
+
 					<td class="tamano01">Servicio:</td>
 					<td>
 						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
@@ -296,6 +290,14 @@
 							?>
 						</select>
 					</td>
+
+					<td class="tamano01">valor:</td>
+					<td style="width:15%;">
+						<input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']=='' or $_POST['porcentaje']=='0'){} else{echo 'readonly';}?>/>
+					</td>
+				</tr>
+				<tr>
+					
 
 					<td class="tamano01">Estado:</td>
 					<td>

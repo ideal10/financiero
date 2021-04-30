@@ -20,16 +20,16 @@
 
 		<script>
 			var anterior;
-			function ponprefijo(dato1,dato2,dato3,dato4,dato5)
+			function ponprefijo(dato1,dato2,dato3,dato4,dato5,cedulanit)
 			{ 
+				parent.document.form2.terceros.value = cedulanit;
     			parent.document.form2.idcargoad.value = dato1;
 				parent.document.form2.nomcargoad.value = dato2;
 				parent.document.form2.cargo.value =dato3;
 				parent.document.form2.nivsal.value =dato4;
-				alert(dato4);
 				parent.document.form2.asigbas.value =dato5;
 				parent.document.form2.asigbas2.value =formatNumber.new(dato5, "$ ");	
-    			//parent.document.form2.cc.focus();
+    			parent.document.form2.terceros.focus();
 				parent.despliegamodal2("hidden");
 			} 
 		</script> 
@@ -78,7 +78,7 @@
 
                 // Codigo para paginación
 
-                $queryString = 'SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchNombre;
+                $queryString = 'SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchNombre;
 				
                 $resp = mysqli_query($linkbd, $queryString);
                 
@@ -86,7 +86,7 @@
                 
                 $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
                 
-				$queryString = 'SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchNombre.' ORDER BY id_tercero LIMIT '.$_POST['numpos'].', '.$_POST['numres'];
+				$queryString = 'SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchNombre.' ORDER BY id_tercero LIMIT '.$_POST['numpos'].', '.$_POST['numres'];
                 
                 $resp = mysqli_query($linkbd, $queryString);
                 
@@ -145,7 +145,7 @@
  				while ($row = mysqli_fetch_assoc($resp)) 
  				{
 	 				echo'
-					<tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$row['id_tercero'].'\', \''.$row['razonsocial'].'\',\''.$row['nombre1'].'\',\''.$row['nombre2'].'\',\''.$row['apellido1'].'\', \''.$row['apellido2'].'\' );">
+					<tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$row['id_tercero'].'\', \''.$row['razonsocial'].'\',\''.$row['nombre1'].'\',\''.$row['nombre2'].'\',\''.$row['apellido1'].'\', \''.$row['apellido2'].'\',  \''.$row['cedulanit'].'\' );">
 						<td>'.$row['id_tercero'].'</td>
                         <td>'.$row['razonsocial'].'</td>
 						<td>'.$row['nombre1'].'</td>

@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -256,7 +256,7 @@
                 }
                 elseif($_POST['direccion']!='')
                 {
-                    $crit1 = "AND  concat_ws(v.estandar, d.direccion_digito, d.direccion_letra_digito, d.direccion_cardinal_digito, d.direccion_conecta, d.direccion_letra_conecta, d.direccion_cardinal_conecta, d.direccion_consecutivo, d.direccion_complemento) LIKE '%".$_POST['direccion']."%'";
+                    $crit1 = "AND  concat_ws(v.estandar, d.direccion) LIKE '%".$_POST['direccion']."%'";
                 }
 				elseif($_POST['nombre_cliente']!='')
                 {
@@ -275,7 +275,7 @@
                 }
                 //llama la base de datos donde se encuentra el cod_usuario de cliente y documento
                 //$sqlr = " SELECT * FROM srvclientes WHERE estado = 'S' $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2 ";
-				$sqlr = "SELECT c.id, c.cod_usuario, c.cod_catastral, c.fecha_creacion, c.estado, t.cedulanit, t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial, v.estandar, d.direccion_digito, d.direccion_letra_digito, d.direccion_cardinal_digito, d.direccion_conecta, d.direccion_letra_conecta, d.direccion_cardinal_conecta, d.direccion_consecutivo, d.direccion_complemento FROM terceros t INNER JOIN srvclientes c ON t.id_tercero= c.id_tercero INNER JOIN srvdireccion_cliente d ON d.id_cliente = c.id INNER JOIN srvvia_principal v ON d.direccion_tipo = v.id WHERE c.estado = 'S' $crit1 ORDER BY CONVERT(c.id, SIGNED INTEGER) ASC $cond2";
+				$sqlr = "SELECT c.id, c.cod_usuario, c.cod_catastral, c.fecha_creacion, c.estado, t.cedulanit, t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial, v.estandar, d.direccion FROM terceros t INNER JOIN srvclientes c ON t.id_tercero= c.id_tercero INNER JOIN srvdireccion_cliente d ON d.id_cliente = c.id INNER JOIN srvvia_principal v WHERE c.estado = 'S' $crit1 ORDER BY CONVERT(c.id, SIGNED INTEGER) ASC $cond2";
 
                 $resp = mysqli_query($linkbd,$sqlr);
                 $con = 1;
@@ -385,7 +385,7 @@
                                 $nombreCompleto = $row['razonsocial'];
                             }
 
-							$direccionCompleta = $row['estandar'].' '.$row['direccion_digito'].' '.$row['direccion_letra_digito'].' '.$row['direccion_cardinal_digito'].' '.$row['direccion_conecta'].' '.$row['direccion_letra_conecta'].' '.$row['direccion_cardinal_conecta'].' '.$row['direccion_consecutivo'].' '.$row['direccion_complemento'];
+							$direccionCompleta = $row['direccion'];
 
                             echo " 
                                 <tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>

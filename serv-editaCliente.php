@@ -29,7 +29,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -336,15 +336,7 @@
 
                     $row = mysqli_fetch_row($resp);
 
-                    $_POST ['direcciontipo']    = $row[2];
-                    $_POST ['digito1']          = $row[3];
-                    $_POST ['letra1']           = $row[4];
-                    $_POST ['cardinal1']        = $row[5];
-                    $_POST ['digito2']          = $row[6];
-                    $_POST ['letra2']           = $row[7];
-                    $_POST ['cardinal2']        = $row[8];
-                    $_POST ['digito3']          = $row[9];
-                    $_POST ['compledireccion']  = $row[10];
+                    $_POST ['direccion']  = $row[2];
 
 
                     $sqlr = "SELECT * FROM srvclientes WHERE id='".$_GET['idban']."'";
@@ -488,138 +480,9 @@
 				?>
                 <tr>
 					<td class="tamano01">Direcci&oacute;n:</td>
-					<td colspan="3">
-						<select name="direcciontipo" id="direcciontipo" style="height:30px;text-transform:uppercase;">
-							<option value="-1">:::: Tipo :::</option>
-						
-							<?php
-							$sqlr = " SELECT * FROM srvvia_principal ORDER BY tipo ";
-									
-							$resp = mysqli_query($linkbd, $sqlr);
-								
-							while ($row =mysqli_fetch_row($resp)) 
-							{
-								if($_POST['direcciontipo']==$row[0]){
-									echo "<option value=$row[0] style='text-transform:uppercase' SELECTED>$row[2]</option>";
-								}else {
-									echo "<option value=$row[0] style='text-transform:uppercase'>$row[2]</option>";
-								}
-							}
-							?>
-          				</select>
-						<select name="digito1" id="digito1" style="height:30px;text-transform:uppercase;">
-							<option value="-1">N&uacute;mero</option>
-							<?php
-							
-							for($var=0; $var<400; $var++) 
-							{
-								if($_POST['digito1']==$var){
-									echo "<option value=$var style='text-transform:uppercase' SELECTED>$var</option>";
-								}else {
-									echo "<option value=$var style='text-transform:uppercase'>$var</option>";
-								}
-							}
-							?>
-          				</select>
-						<select name="letra1" id="letra1" style="height:30px;text-transform:uppercase;">
-							<option value="-1">Letra</option>
-							<?php
-							$s = 'A';
-							
-							for ($n=0; $n<27; $n++) {
-								if ($s=='AA') {
-									$s='BIS';
-								}
-								if($_POST['letra1']==$s){
-									echo "<option value=$s style='text-transform:uppercase' SELECTED>$s</option>";
-								}else {
-									echo "<option value=$s style='text-transform:uppercase'>$s</option>";
-								}
-								++$s;
-							}	
-							?>
-          				</select>
-						  <select name="cardinal1" id="cardinal1" style="height:30px;text-transform:uppercase;">
-							<option value="-1"></option>
-							<?php
-							$cardinales=array('Norte','Sur','Este','Oeste');
-							$count = count($cardinales);
-							for ($i = 0; $i < $count; $i++) {
-								
-								if($_POST['cardinal1']==$cardinales[$i]){
-									echo "<option value=".$cardinales[$i]." style='text-transform:uppercase' SELECTED>".$cardinales[$i]."</option>";
-								}else {
-									echo "<option value=".$cardinales[$i]." style='text-transform:uppercase'>".$cardinales[$i]."</option>";
-								}
-							}	
-							?>
-          				</select>
-						<label>#</label>
-						<select name="digito2" id="digito2" style="height:30px;text-transform:uppercase;">
-							<option value="-1">N&uacute;mero</option>
-							<?php
-							
-							for($var=0; $var<400; $var++) 
-							{
-								if($_POST['digito2']==$var){
-									echo "<option value=$var style='text-transform:uppercase' SELECTED>$var</option>";
-								}else {
-									echo "<option value=$var style='text-transform:uppercase'>$var</option>";
-								}
-							}
-							?>
-          				</select>
-						<select name="letra2" id="letra2" style="height:30px;text-transform:uppercase;">
-							<option value="-1">Letra</option>
-							<?php
-							$s = 'A';
-							
-							for ($n=0; $n<27; $n++) {
-								if ($s=='AA') {
-									$s='BIS';
-								}
-								if($_POST['letra2']==$s){
-									echo "<option value=$s style='text-transform:uppercase' SELECTED>$s</option>";
-								}else {
-									echo "<option value=$s style='text-transform:uppercase'>$s</option>";
-								}
-								++$s;
-							}	
-							?>
-          				</select>
-						<select name="cardinal2" id="cardinal2" style="height:30px;text-transform:uppercase;">
-							<option value="-1"></option>
-							<?php
-								$cardinales2=array('Norte','Sur','Este','Oeste');
-								$count1 = count($cardinales2);
-								for ($i = 0; $i < $count1; $i++) {
-									
-									if($_POST['cardinal2']==$cardinales2[$i]){
-										echo "<option value=".$cardinales2[$i]." style='text-transform:uppercase' SELECTED>".$cardinales2[$i]."</option>";
-									}else {
-										echo "<option value=".$cardinales2[$i]." style='text-transform:uppercase'>".$cardinales2[$i]."</option>";
-									}
-								}	
-								?>
-						</select>
-						<label>-</label>
-						<select name="digito3" id="digito3" style="height:30px;text-transform:uppercase;">
-							<option value="-1">N&uacute;mero</option>
-							<?php
-							
-							for($var=0; $var<400; $var++) 
-							{
-								if($_POST['digito3']==$var){
-									echo "<option value=$var style='text-transform:uppercase' SELECTED>$var</option>";
-								}else {
-									echo "<option value=$var style='text-transform:uppercase'>$var</option>";
-								}
-							}
-							?>
-          				</select>
-					</td>
-                    <td colspan="2">
-						<input type="text" name="compledireccion" id="compledireccion" value="<?php echo @ $_POST['compledireccion']?>" style="width:100%;height:30px;" />	
+					
+                    <td colspan="4">
+						<input type="text" name="direccion" id="direccion" value="<?php echo @ $_POST['direccion']?>" style="width:100%;height:30px;" />	
 					</td>
                 </tr>
                 <tr>
@@ -795,61 +658,6 @@
                     }
             	?>    
                 </table>
-                
-                               
-                    <div class="subpantallac5" style="height:50%; width:50%; margin-top:0px; overflow-x:hidden" id="divdet" >
-                    <div class="modal-content" scrollable>
-
-                    <?php
-						
-                        $sqlr = " SELECT * FROM srvcambio_tercero WHERE id_cliente='".$_POST['codban']."'";
-                        $resp = mysqli_query($linkbd,$sqlr);
-
-                        $_POST['numtop'] = mysqli_num_rows($resp);
-
-                        echo "
-                            <table class='inicio'>
-                                <tr>
-                                    <td colspan='6' class='titulos'>Clientes antiguos asociados con la cuenta:</td>
-                                    
-                                </tr>
-                                <tr>
-                                    <td class='titulos2' style='width:5%;'>Item</td>
-                                    <td class='titulos2' >Tercero Anterior</td>
-									<td class='titulos2' >Tercero Nuevo</td>
-                                    <td class='titulos2' >Fecha Cambio</td>
-									<td class='titulos2' style='width:30%;'>Novedad</td>
-                                </tr>";
-
-                            $iter = 'saludo1a';
-                            $iter2 = 'saludo2';
-                            $filas = 1;
-
-                            while ($row = mysqli_fetch_row($resp))
-                            {
-                                $con2 = $con+ $_POST['numpos'];
-                                $idcta = "'$row[1]'";
-								$con2 = $con2 + 1;
-
-                                echo"<tr class='$iter' style='text-transform:uppercase; $estilo'>
-                                        <td class='icoop'>$con2</td>
-                                        <td class='icoop'>$row[2]</td>
-                                        <td class='icoop'>$row[3]</td>
-										<td class='icoop'>$row[4]</td>
-                                        <td class='icoop'>$row[5]</td>
-                                    </tr>";
-
-                                $con += 1;
-                                $aux = $iter;
-                                $iter = $iter2;
-                                $iter2 = $aux;
-                                $filas++;
-                            }
-                        
-                        echo "</div>
-                        </div>
-                        </table>";	
-                        ?>
                     
                     <input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>">
                     <input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>">

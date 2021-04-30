@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -194,11 +194,26 @@
 				</tr>
 				<input type="hidden" name="bser" id="bser" value="0"/>
 				<tr>
-					<td class="tamano01" style="width:3cm;">Medici&oacute;n Inicial:</td>
-					<td style="width:15%;"><input type="text" name="medini" id="medini" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medini'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01" style="width:3cm;">Medici&oacute;n Final:</td>
-					<td style="width:15%;"><input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
+				<td class="tamano01">Estrato:</td>
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Valor Fijo:</td>
 					<td style="width:15%;"><input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
 					
 				
@@ -221,7 +236,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvcostos_estandar','id');
-					$sqlr="INSERT INTO srvcostos_estandar (id,id_servicio,medicion_inicial,medicion_final,costo_unidad,estado) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."','$valest')";
+					$sqlr="INSERT INTO srvcostos_estandar (id,id_servicio,id_estrato,costo_unidad,estado) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['idestrato']."','".$_POST['valuni']."','$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

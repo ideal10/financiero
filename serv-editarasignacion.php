@@ -20,7 +20,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -157,6 +157,12 @@
 				else{document.getElementById('myonoffswitch').value='S';}
 				document.form2.submit();
 			}
+			function cambiocheck2()
+			{
+				if(document.getElementById('tarifaMedidor').value=='S'){document.getElementById('tarifaMedidor').value='N';}
+				else{document.getElementById('tarifaMedidor').value='S';}
+				document.form2.submit();
+			}
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta=document.getElementById('codban').value;
@@ -227,8 +233,9 @@
 					$_POST['id_servicio']			=	$row[4];
 					$_POST['fecha_activacion']		=	date('d/m/Y',strtotime($row[5]));
 					$_POST['fecha_cancelacion']		=	date('d/m/Y',strtotime($row[6]));
-					$_POST['novedad_cancelacion']	=	$row[7];
-					$_POST['onoffswitch']			=	$row[8];
+					$_POST['tarifaMedidor']			=   $row[7];
+					$_POST['novedad_cancelacion']	=	$row[8];
+					$_POST['onoffswitch']			=	$row[9];
 
 					$sqlr="SELECT * FROM srvmedidores WHERE id='".$_POST['id_medidor']."' AND estado='S'";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -325,6 +332,18 @@
 					</td>
 				</tr>
 				<tr>
+					<td class="tamano01">Tarifa con medidor:</td>
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="tarifaMedidor" class="onoffswitch-checkbox" id="tarifaMedidor" value="<?php echo @ $_POST['tarifaMedidor'];?>" <?php if(@ $_POST['tarifaMedidor']=='S'){echo "checked";}?> onChange="cambiocheck2();"/>
+							<label class="onoffswitch-label" for="tarifaMedidor">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
+				</tr>
+				<tr>
 				<?php
 					if (@ $_POST['onoffswitch'] == '' || $_POST['onoffswitch'] == 'N' ) {
 				?>
@@ -358,8 +377,23 @@
 			<?php
 				if(@ $_POST['oculto']=="2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
+					if (@ $_POST['onoffswitch']!='S')
+					{
+						$valest='N';
+					}
+					else 
+					{
+						$valest='S';
+					}
+
+					if (@ $_POST['tarifaMedidor']!='S')
+					{
+						$tarifaMedidor='N';
+					}
+					else 
+					{
+						$tarifaMedidor='S';
+					}
 
 					if ($_POST['id_medidor'] != $_POST['medidor_actual']) {
 						$sqlr ="UPDATE srvmedidores SET asignacion='S' WHERE id='".$_POST['id_medidor']."'";
@@ -373,9 +407,9 @@
 					if (@$_POST['novedad_cancelacion']!='' && @$_POST['fecha_cancelacion']!='' && $valest=='N') {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_cancelacion'],$f);
 						$fecha="$f[3]-$f[2]-$f[1]";
-						$sqlr ="UPDATE srvasignacion_servicio SET id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='$fecha', novedad='".@$_POST['novedad_cancelacion']."', estado='$valest' WHERE id='".$_POST['codban']."'";
+						$sqlr ="UPDATE srvasignacion_servicio SET id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='$fecha', tarifa_medidor='$tarifaMedidor',novedad='".@$_POST['novedad_cancelacion']."', estado='$valest' WHERE id='".$_POST['codban']."'";
 					}elseif ($valest=='S') {
-						$sqlr ="UPDATE srvasignacion_servicio SET id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='', novedad='', estado='$valest' WHERE id='".$_POST['codban']."'";
+						$sqlr ="UPDATE srvasignacion_servicio SET id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='',tarifa_medidor='$tarifaMedidor' novedad='', estado='$valest' WHERE id='".$_POST['codban']."'";
 					}
 					if ($sqlr!='') {
 						mysqli_query($linkbd,$sqlr);
