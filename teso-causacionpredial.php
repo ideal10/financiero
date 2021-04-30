@@ -257,12 +257,12 @@
 									//echo $sqlr2;
 									$res3=mysql_query($sqlr2,$linkbd);
 									$r3=mysql_fetch_row($res3);
-									$bomberil=ceil($predial*($r3[5]/100));
+									$bomberil=ceil($base*($r3[5]/100));
 									$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by concepto";
 									//echo $sqlr2;
 									$res3=mysql_query($sqlr2,$linkbd);
 									$r3=mysql_fetch_row($res3);
-									$ambiental=ceil($predial*($r3[5]/100));
+									$ambiental=ceil($base*($r3[5]/100));
 									if($predial>0 && $bomberil>0 && $ambiental>0)
 									{
 										echo "<tr class='saludo3'>
