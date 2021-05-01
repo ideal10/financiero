@@ -21,6 +21,76 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<style>
+			.onoffswitch
+			{
+				position: relative; width: 71px;
+				-webkit-user-select:none;
+				-moz-user-select:none;
+				-ms-user-select: none;
+			}
+			.onoffswitch-checkbox {display: none;}
+			.onoffswitch-label 
+			{
+				display: block;
+				overflow: hidden;
+				cursor: pointer;
+				border: 2px solid #DDE6E2;
+				border-radius: 20px;
+			}
+			.onoffswitch-inner 
+			{
+				display: block;
+				width: 200%;
+				margin-left: -100%;
+				transition: margin 0.3s ease-in 0s;
+			}
+			.onoffswitch-inner:before, .onoffswitch-inner:after
+			{
+				display: block;
+				float: left;
+				width: 50%;
+				height: 23px;
+				padding: 0;
+				line-height: 23px;
+				font-size: 14px;
+				color: white;
+				font-family: Trebuchet, Arial, sans-serif;
+				font-weight: bold;
+				box-sizing: border-box;
+			}
+			.onoffswitch-inner:before
+			{
+				content: "SI";
+				padding-left: 10px;
+				background-color: #51C3E0;
+				color: #FFFFFF;
+			}
+			.onoffswitch-inner:after 
+			{
+				content: "NO";
+				padding-right: 10px;
+				background-color: #EEEEEE; color: #999999;
+				text-align: right;
+			}
+			.onoffswitch-switch 
+			{
+				display: block;
+				width: 17px; 
+				margin: 3px;
+				background: #FFFFFF;
+				position: absolute;
+				top: 0; 
+				bottom: 0;
+				right: 44px;
+				border: 2px solid #DDE6E2;
+				border-radius: 20px;
+				transition: all 0.3s ease-in 0s;
+			}
+			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
+			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
+		</style>
+
 		<script>
             function despliegamodal2(_valor, _table)
 			{
@@ -120,6 +190,7 @@
 			<?php 
 				if(@ $_POST['oculto']=="")
 				{
+					$_POST['onoffswitch'] = "S";
 					$_POST['codban']=selconsecutivo('srvasignacion_servicio','id');
 				}
 			?>
@@ -189,26 +260,41 @@
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp);
 
-					if ($row[0]=='S') {
+					
 				?>
 				<tr>
+					<td class="tamano01">Tarifa con medidor:</td>
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
+
                     <td class="saludo1">Medidor:</td>
 					<td>
 						<input type="text" name='serial' id='serial'  value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvmedidores');"  class="colordobleclik" readonly>
                         <input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo $_POST['id_medidor']?>">
 					</td>
-                    <td colspan="2">
-						<input type="text" name="referencia" id="referencia" value="<?php echo @$_POST['referencia']?>" style="width:100%;height:30px;" readonly>
-					</td>
+                    
 				</tr>
-				<?php 
-					}
-				?>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php 
 				if(@ $_POST['oculto']=="2")
 				{
+					if (@ $_POST['onoffswitch']!='S')
+					{
+						$valest='N';
+					}
+					else 
+					{
+						$valest='S';
+					} 
+
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaActivacion="$fecha[3]-$fecha[2]-$fecha[1]";
 
@@ -219,7 +305,7 @@
 						mysqli_query($linkbd,$sqlr);
 					}
 
-					$sqlr="INSERT INTO srvasignacion_servicio (id, id_clientes, id_frecuencia, id_medidor, id_servicio, fecha_activacion, estado) VALUES ('".$_POST['codban']."','".$_POST['cliente']."','".$_POST['frecuencia']."', '".@$_POST['id_medidor']."','".$_POST['servicio']."','$fechaActivacion','S')";
+					$sqlr="INSERT INTO srvasignacion_servicio (id, id_clientes, id_frecuencia, id_medidor, id_servicio, fecha_activacion,tarifa_medidor,estado) VALUES ('".$_POST['codban']."','".$_POST['cliente']."','".$_POST['frecuencia']."', '".@$_POST['id_medidor']."','".$_POST['servicio']."','$fechaActivacion','$valest','S')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

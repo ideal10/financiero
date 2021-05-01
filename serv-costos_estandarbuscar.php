@@ -210,7 +210,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -222,13 +222,12 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='8'>Costos Estandar Encontrados: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='6'>Costos Estandar Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>C�digo</td>
+							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Servicio</td>
-							<td class='titulos2' style='width:8%;'>Inicial</td>
-							<td class='titulos2' style='width:8%;'>Final</td>
+							<td class='titulos2' style='width:8%;'>Estrato</td>
 							<td class='titulos2' style='width:8%;'>Costo Und.</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
@@ -238,7 +237,7 @@
 						while ($row =mysqli_fetch_row($resp))
 						{
 							$con2=$con+ $_POST['numpos'];
-							if($row[5]=='S')
+							if($row[4]=='S')
 							{
 								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti="#0F0";
@@ -259,6 +258,9 @@
 							$sqlser="SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 							$resser = mysqli_query($linkbd,$sqlser);
 							$rowser =mysqli_fetch_row($resser);
+							$sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id='$row[2]' ORDER BY id ";
+							$resEstrato = mysqli_query($linkbd, $sqlEstrato);
+							$rowEstrato = mysqli_fetch_row($resEstrato);
 							$_POST['nomser']=$row[0];
 							$idcta="'$row[0]'";
 							$numfil="'$filas'";
@@ -267,9 +269,8 @@
 								<td class='icoop'>$con2</td>
 								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$rowser[0]</td>
-								<td class='icoop'>$row[2]</td>
+								<td class='icoop'>$rowEstrato[0]</td>
 								<td class='icoop'>$row[3]</td>
-								<td class='icoop'>$row[4]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";

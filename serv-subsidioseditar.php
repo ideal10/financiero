@@ -203,6 +203,7 @@
 					$_POST['valor']=$row[4];
 					$_POST['concecont']=$row[5];
 					$_POST['onoffswitch']=$row[6];
+					$_POST['servicio']=$row[7];
 				}
 			?>
 			<table class="inicio ancho">
@@ -236,10 +237,13 @@
 							?>
 						</select>
 					</td>
-					<td class="tamano01">Pocentaje:</td>
-					<td><input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/></td>
+					<td class="tamano01">Porcentaje:</td>
+					<td>
+						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:95%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!='' && @$_POST['valor'] != '0'){echo 'readonly';}?>/>
+						%
+					</td>
 					<td class="tamano01">valor:</td>
-					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!=''){echo 'readonly';}?>/></td>
+					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!='' && @$_POST['porcentaje'] != '0'){echo 'readonly';}?>/></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Estado:</td>
@@ -266,6 +270,25 @@
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 									}
 									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01">Servicio:</td>
+					<td>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 								}
 							?>
 						</select>

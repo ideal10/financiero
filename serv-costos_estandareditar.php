@@ -125,7 +125,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('codser').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el costo estandar');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para crear el costo estandar');}
 			}
 			function cambiocheck()
 			{
@@ -211,10 +211,9 @@
 					$row =mysqli_fetch_row($resp); 
 					$_POST['codban']=$row[0];
 					$_POST['codser']=$row[1];
-					$_POST['medini']=$row[2];
-					$_POST['medfin']=$row[3];
-					$_POST['valuni']=$row[4];
-					$_POST['onoffswitch']=$row[5];
+					$_POST['idestrato'] = $row[2];
+					$_POST['valuni']=$row[3];
+					$_POST['onoffswitch']=$row[4];
 					$sqlr="SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp);
@@ -243,11 +242,26 @@
 				</tr>
 				<input type="hidden" name="bser" id="bser" value="0"/>
 				<tr>
-					<td class="tamano01" style="width:3cm;">Medici&oacute;n Inicial:</td>
-					<td style="width:15%;"><input type="text" name="medini" id="medini" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medini'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01" style="width:3cm;">Medici&oacute;n Final:</td>
-					<td style="width:15%;"><input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
+				<td class="tamano01">Estrato:</td>
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Valor Fijo:</td>
 					<td style="width:15%;"><input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
 					
 				
@@ -271,11 +285,11 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					$sqlr ="UPDATE srvcostos_estandar SET id_servicio = '".$_POST['codser']."', medicion_inicial = '".$_POST['medini']."', medicion_final = '".$_POST['medfin']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr ="UPDATE srvcostos_estandar SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['idestrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

@@ -29,7 +29,7 @@
           		<td colspan="3" class="cinta">
                     <a class="mgbt"><img src="imagenes/add2.png"/></a>
                     <a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>              
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a><a href="#" class="mgbt" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>              
                 </td>
        	 	</tr>
         </table>
@@ -44,7 +44,7 @@
                     <td>
                         <ol id="lista2">
 							<li onClick="location.href='serv-corteFacturacion.php'" style="cursor:pointer;">Corte Facturaci&oacute;n</li>
-							<li onClick="location.href='serv-liquidarServiciosPublicos.php'" style="cursor:pointer;">Liquidar Servicios</li>					
+							<li onClick="location.href='serv-generarFacturacionPeriodo.php'" style="cursor:pointer;">Generar Facturaci&oacute;n Periodo</li>
                         </ol>
                     </td>
 				</tr>							

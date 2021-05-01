@@ -80,6 +80,7 @@
 					case 'srvclientes': 
 						document.getElementById('cliente').value = id;
 						document.getElementById('ntercero').value = nombre;
+						document.getElementById('serial').value = serial;
 						document.form2.submit();
 					break;
                 }
@@ -178,7 +179,7 @@
 					<td >
 						<input name="codigo" type="text" value="<?php echo $_POST['codigo']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="text-align:center" readonly>
 					</td>
-					<td class="saludo1">Fecha:</td>
+					<td class="saludo1">Fecha de Lectura:</td>
 					<td>
 						<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;" readonly>&nbsp;
 						<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
@@ -193,11 +194,11 @@
 					
 				</tr>
 				<tr>
-					<td class="saludo1">Medidor:</td>
+					<!-- <td class="saludo1">Medidor:</td>
 					<td>
 						<input type="text" name='serial' id='serial' value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick="despliegamodal2('visible', 'srvmedidores');" class="colordobleclik" readonly>
 						<input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo $_POST['id_medidor']?>">
-					</td>
+					</td> -->
 
 					<td class="tamano01">Servicio:</td>
 					<td>
@@ -217,13 +218,14 @@
 							?>
 						</select>
 					</td>
-				</tr>
-				<tr>
-					<td class="saludo1">Valor Lectura:</td>
+					<td class="saludo1">Lectura de Medidor:</td>
 					<td>
 						<input id="lectura" type="text" name="lectura" value="<?php echo $_POST['lectura']?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" min=0 onBlur="">
 					</td>
-					<td  class="saludo1">Observaci&oacute;n:</td>
+				</tr>
+				<tr>
+					
+					<td  class="saludo1">Novedad Lectura:</td>
 					<td  colspan="3">
 						<input name="observacion" type="text" value="<?php echo $_POST['observacion']?>"  onKeyUp="return tabular(event,this)">
 						<input name="oculto" type="hidden" value="1">	
@@ -234,13 +236,13 @@
 		<?php
 			if($_POST['oculto']=='2')
 			{	  
-				if ($_POST['fecha']!="" && $_POST['cliente']!="" && $_POST['lectura']!="" &&  $_POST['servicio']!="" && $_POST['id_medidor'] != '')
+				if ($_POST['fecha']!="" && $_POST['cliente']!="" && $_POST['lectura']!="" &&  $_POST['servicio']!="")
 				{
 					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];	 
 
 					$nr="1";
-					$sqlr="INSERT INTO srvlectura (fecha,id_cliente,id_servicio,id_medidor,valormedicion,observacion)VALUES ('$fechaf','$_POST[cliente]','$_POST[servicio]','$_POST[id_medidor]', $_POST[lectura],'$_POST[observacion]')";
+					$sqlr="INSERT INTO srvlectura (fecha,id_cliente,id_servicio,valormedicion,observacion)VALUES ('$fechaf','$_POST[cliente]','$_POST[servicio]',$_POST[lectura],'$_POST[observacion]')";
 
 					if (!mysqli_query($linkbd, $sqlr))
 					{

@@ -12,7 +12,7 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Clientes Servicios</title>
+		<title>:: IDEAL 10 - Clientes Servicios P&uacute;blicos</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -158,7 +158,7 @@
                             $resp3 = mysqli_query($linkbd, $query);
                             $row3 = mysqli_fetch_assoc($resp3);
                             
-                            $direccionCompleta = "".$row3['estandar']." ".$row2['direccion_digito']." ".$row2['direccion_letra_digito']." ".$row2['direccion_cardinal_digito']." ".$row2['direccion_conecta']." ".$row2['direccion_letra_conecta']." ".$row2['direccion_cardinal_conecta']." ".$row2['direccion_consecutivo']." ".$row2['direccion_complemento']."";
+                            $direccionCompleta = "".$row2['direccion']."";
                             
                             $pos = strstr("".$direccionCompleta."", "".$_POST['direccion']."");
                             
