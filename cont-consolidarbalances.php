@@ -344,8 +344,8 @@
 						while ($row =mysqli_fetch_row($res)) 
 						{
 							$pctasb["$row[0]"][0]=$row[0];
-							$pctasb["$row[0]"][2]=$row[1];
-							$pctasb["$row[0]"][3]=$row[2];
+							$pctasb["$row[0]"][2]+=$row[1];
+							$pctasb["$row[0]"][3]+=$row[2];
 						}
 
 						//personeria
@@ -353,8 +353,8 @@
 						while ($row =mysqli_fetch_row($res)) 
 						{
 							$pctasb["$row[0]"][0]=$row[0];
-							$pctasb["$row[0]"][2]=$row[1];
-							$pctasb["$row[0]"][3]=$row[2];
+							$pctasb["$row[0]"][2]+=$row[1];
+							$pctasb["$row[0]"][3]+=$row[2];
 						}
 
 						//servicios publicos
@@ -362,8 +362,8 @@
 						while ($row =mysqli_fetch_row($res)) 
 						{
 							$pctasb["$row[0]"][0]=$row[0];
-							$pctasb["$row[0]"][2]=$row[1];
-							$pctasb["$row[0]"][3]=$row[2];
+							$pctasb["$row[0]"][2]+=$row[1];
+							$pctasb["$row[0]"][3]+=$row[2];
 						}
 						
 //**** SALDO INICIAL ***
