@@ -194,7 +194,7 @@
 						$estilo="";
 						$stado="";	
 							
-						$sql="select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0]";
+						$sql="select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0] AND cuenta!=''";
 						//echo $sql."<br>";
 						$rs=mysql_query($sql,$linkbd);
 						$rw=mysql_fetch_row($rs);
