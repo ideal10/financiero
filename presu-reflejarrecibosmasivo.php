@@ -798,8 +798,8 @@
 															$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);
 															$valordeb=round($row[2]*$dat[0][porcentaje_valor],2);
 														}else{
-															$valorcred=$row[4]-$row[8];
-															$valordeb=$row[4]-$row[8];
+															$valorcred=$row[4]-$row[8]-$row[8];
+															$valordeb=$row[4]-$row[8]-$row[8];
 														}				 
 														if($valorcred>0)
 														{
@@ -807,7 +807,7 @@
 															if($_POST[tipo]=='1'){
 																$vi=$valordeb-$descpredial;
 															}else{
-																$vi=$row[4]-$descpredial-$row[8];
+																$vi=$row[4]-$descpredial-$row[8]-$row[8];
 															}	
 															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
@@ -1117,7 +1117,7 @@
 														if($_POST[tipo]=='1'){
 															$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);
 														}else{
-															$valorcred=$row[4]-$row[8];
+															$valorcred=$row[4]-$row[8]-$row[8];
 														}		 
 														$valordeb=$valorcred;	
 														if($valorcred>0)
@@ -1129,7 +1129,7 @@
 															if($_POST[tipo]=='1'){
 																$vi=$valordeb;
 															}else{
-																$vi=$row[4]-$tasadesc-$row[8];
+																$vi=$row[4]-$tasadesc-$row[8]-$row[8];
 															}
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	
