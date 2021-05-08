@@ -248,8 +248,8 @@
 						
 						if($rw[0] != null){
 							
-							$dif=$row[1]-round($rw[1],0);
-							$difround = round($dif);
+							$dif=$row[1]-round($rw[1]);
+							$difround = round($dif,-2);
 							if ($difround!=0)
 							{
 								$_POST[recaudocc][] = $row[0];
