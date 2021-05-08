@@ -25,6 +25,25 @@
 			}
 		}
 
+		function buscacta2(e,tipo)
+		{
+			if (tipo == 1)
+			{
+				document.form2.bc.value='2';
+				document.form2.submit();
+			}
+			if(tipo == 2)
+			{
+				document.form2.bc.value='3';
+				document.form2.submit();
+			}
+			if(tipo == 3)
+			{
+				document.form2.bc.value='4';
+				document.form2.submit();
+			}
+		}
+
 		function validar()
 		{
 			document.form2.submit();
@@ -243,7 +262,7 @@
 
 	  	if($_POST['bc']!='')
 		{
-			$nresul=buscaNombreCuentaCCPET($_POST['cuenta']);			
+			$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], '1');			
 			if($nresul!='')
 			{
 				$_POST['ncuenta']=$nresul;
@@ -251,6 +270,48 @@
 			else
 			{
 				$_POST['ncuenta']="";	
+			}
+		}
+
+		if($_POST['bc'] == '2')
+		{
+			$nresul = buscaNombreClasificadorCCPET($_POST['cuin'], '1');
+
+			if($nresul!='')
+			{
+				$_POST['ncuin']=$nresul;
+			}
+			else
+			{
+				$_POST['ncuin']="";	
+			}
+		}
+
+		if($_POST['bc'] == '3')
+		{
+			$nresul = buscaNombreClasificadorCCPET($_POST['clasificador'], '2');
+
+			if($nresul!='')
+			{
+				$_POST['nclasificador']=$nresul;
+			}
+			else
+			{
+				$_POST['nclasificador']="";	
+			}
+		}
+
+		if($_POST['bc'] == '4')
+		{
+			$nresul = buscaNombreClasificadorCCPET($_POST['clasificadorServicios'], '3');
+
+			if($nresul!='')
+			{
+				$_POST['nclasificadorServicios']=$nresul;
+			}
+			else
+			{
+				$_POST['nclasificadorServicios']="";	
 			}
 		}
 		?>
@@ -379,7 +440,7 @@
 		<tr>
 			<td style="width:7%;" class="saludo1">CUIN: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
+				<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,1)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
 				<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
 			</td>
@@ -394,7 +455,7 @@
 		<tr>
 			<td style="width:7%;" class="saludo1">Bienes Transportables: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
+				<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,2)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
 				<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
 			</td>
@@ -408,7 +469,7 @@
 		<tr>
 			<td style="width:7%;" class="saludo1">Servicios: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
+				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
 				<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
 			</td>
@@ -526,7 +587,7 @@
 		<tr>
 			<td style="width:7%;" class="saludo1">CUIN: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
+				<input type="text" id="cuin" name="cuin" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,1)" value="<?php echo $_POST['cuin']?>" onClick="document.getElementById('cuin').focus();document.getElementById('cuin').select();">
 				<a title="CUIN" onClick="despliegamodal5('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="ncuin" id="ncuin" style="width:33%;" value="<?php echo $_POST['ncuin']?>"  readonly>
 			</td>
@@ -541,7 +602,7 @@
 		<tr>
 			<td style="width:7%;" class="saludo1">Bienes Transportables: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
+				<input type="text" id="clasificador" name="clasificador" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,2)" value="<?php echo $_POST['clasificador']?>" onClick="document.getElementById('clasificador').focus();document.getElementById('clasificador').select();">
 				<a title="Cuentas presupuestales" onClick="despliegamodal3('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nclasificador" id="nclasificador" style="width:33%;" value="<?php echo $_POST['nclasificador']?>"  readonly>
 			</td>
@@ -555,7 +616,7 @@
 		<tr>
 			<td style="width:7%;" class="saludo1">Servicios: </td> 
 			<td style="width:50%;" valign="middle">
-				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
+				<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
 				<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 				<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:33%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
 			</td>
@@ -577,7 +638,7 @@
 				//**** busca cuenta
 				if($_POST['bc']!='')
 				{
-				  	$nresul=buscaNombreCuentaCCPET($_POST['cuenta']);
+				  	$nresul=buscaNombreCuentaCCPET($_POST['cuenta'],'1');
 				  	if($nresul!='')
 				   	{
 				  		$_POST['ncuenta']=$nresul;
