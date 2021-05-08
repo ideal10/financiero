@@ -139,7 +139,14 @@
 
             function generarFacturacion()
             {
-                if(document.form2.servicio.value != "")
+				var Servicio = document.getElementById('servicio').value;
+				var FechaInicial = document.getElementById('fecha_inicial').value;
+				var FechaFinal = document.getElementById('fecha_final').value;
+				var FechaLimite = document.getElementById('fecha_limite').value;
+				var FechaImpresion = document.getElementById('fecha_impresion').value;
+				var TipoMovimiento = document.getElementById('tipoMovimiento').value;
+
+                if(Servicio != '' && FechaInicial != '' && FechaFinal != '' && FechaLimite != '' && FechaImpresion != '' && TipoMovimiento != '')
                 {	 
                     document.form2.oculto.value = '3';
                     document.form2.submit();
@@ -149,6 +156,11 @@
                     alert("Falta informacion para poder Agregar");
                 }
             }
+
+			function funcionmensaje()
+			{
+				document.location.href = "serv-generarFacturacionPeriodo.php";
+			}
 
 			function guardar()
 			{
@@ -218,7 +230,7 @@
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">.: Generar Facturaci&oacute;n</td>
+					<td class="titulos" colspan="6">.: Generar Facturaci&oacute;n</td>
 					<td class="cerrar" style="width:10%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 
@@ -229,10 +241,10 @@
 					</td>
 
                     <td  class="tamano01">Servicios a Facturar</td>
-                    <td>
-                        <select  name="servicio" id="servicio" style="width:100%;height:30px;" onchange='actualizar()'>
+                    <td colspan="2">
+                        <select  name="servicio" id="servicio" style="width:100%;height:30px;"  onchange='actualizar()'>
 							<option value="-1">Seleccione ...</option>
-                            <option value="0">0 - TODOS LOS SERVICIOS</option>
+                            <option value="TODOS">0 - TODOS LOS SERVICIOS</option>
 							<?php
 								$sqlr="SELECT * FROM srvservicios";
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -257,7 +269,7 @@
                             </a>
                     </td>
 
-                    <td class="tamano01" style="width:3cm;">Fecha Final de Corte:</td>
+                    <td class="tamano01" style="width:15%;">Fecha Final de Corte:</td>
 					<td>
                         <input type="text" name="fecha_final" id="fecha_final" value="<?php echo @ $_POST['fecha_final']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;" readonly/>
                             <a href="#" onClick="displayCalendarFor('fecha_final');" title="Calendario">
@@ -273,23 +285,53 @@
                                 <img src="imagenes/calendario04.png" style="width:25px;">
                             </a>
                     </td>
-                    <td>
-                        <input type="button" name="agregar" id="agregar" style="height:30px;" value="Generar Facturaci&oacute;n" onClick="generarFacturacion()" >
+					<td class="tamano01" style="width:15%;">Fecha de Impresi&oacute;n:</td>
+					<td>
+                        <input type="text" name="fecha_impresion" id="fecha_impresion" value="<?php echo @ $_POST['fecha_impresion']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;" readonly/>
+                            <a href="#" onClick="displayCalendarFor('fecha_impresion');" title="Calendario">
+                                <img src="imagenes/calendario04.png" style="width:25px;">
+                            </a>
                     </td>
-                </tr>
 
+                </tr>
+				<tr>
+				<td  class="tamano01">Tipo de Movimiento</td>
+                    <td colspan="1">
+                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;">
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlr="SELECT * FROM srvtipo_movimiento";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['tipoMovimiento']==$row[0])
+									{
+										echo "<option value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
+									}
+									else{echo "<option value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>";}
+								}
+							?>
+						</select>
+                    </td>
+					<td></td>
+					<td>
+					<input type="button" name="agregar" id="agregar" style="height:30px;" value="Generar Facturaci&oacute;n" onClick="generarFacturacion()">
+					</td>
+				</tr>
 
 				
 			</table>
         <div class="subpantalla" style="height:56%; width:99.6%; overflow-x:hidden;">
             <table class="inicio">
                 <tr>
-                    <td class="titulos" colspan="8">Detalles de Clientes</td>
+                    <td class="titulos" colspan="9">Detalles de Clientes</td>
                 </tr>
                 <tr>
                     <td class="titulos2">Corte</td>
                     <td class="titulos2">Codigo Cliente</td>
                     <td class="titulos2">Cliente</td>
+					<td class="titulos2">Tipo Movimiento</td>
+					<td class="titulos2">Numero de Facturaci&oacute;n</td>
                     <td class="titulos2">Servicio</td>
                     <td class="titulos2">Tipo de Cobro</td>
                     <td class="titulos2">Credito</td>
@@ -300,20 +342,68 @@
 
 			<?php 
 
-				$_POST['codigoCliente']  = array();	
-				$_POST['nombreCliente']  = array();	
-				$_POST['nombreServicio'] = array();	
-				$_POST['tipoCobro']		 = array();
-				$_POST['credito']		 = array();
-				$_POST['debito']		 = array();
+				// $_POST['codigoCliente']  	= array();	
+				// $_POST['nombreCliente']  	= array();	
+				// $_POST['nombreServicio'] 	= array();	
+				// $_POST['tipoCobro']		 	= array();
+				// $_POST['credito']		 	= array();
+				// $_POST['debito']		 	= array();
+				// $_POST['numeroFacturacion'] = array();
+				// $_POST['tipoMovimiento2']	= array();
+
+
+				$corte = $_POST['codigo'];
+				$id_cliente = array();
+				$numero_facturacion = array();
+				$tipoMovimiento = array();
+				$fechaMovimiento = array();
+				$id_servicio = array();
+				$id_tipo_cobro = array();
+				$credito = array();
+				$debito = array();
+
+
+				//srvcortes_detalles
+				$id_cliente2 = array();
+				$id_corte = array();
+				$numero_facturacion2 = array();
+				$estado_pago = array();
+
+				//Variables publicas
+				$valortotalLectura = 0;
+				$cargoFijo = 0;
+				$porcentaje = 0;
+				$totalSubsidio = 0;
+				$contFacturacion = 0;
+				
 
                 if(@ $_POST['oculto'] == "3")
 				{						
+					$numeroTipoMovimiento = $_POST['tipoMovimiento'];
+					$contFacturacion = selconsecutivo('srvcortes_detalle','numero_facturacion');
+
 					$sqlCliente = "SELECT id,id_tercero,id_estrato FROM srvclientes ORDER BY id";
 					$respCliente = mysqli_query($linkbd,$sqlCliente);
 					
 					while($rowCliente = mysqli_fetch_row($respCliente))
-					{
+					{			
+						/*
+						Tipo de cobro
+						1. CARGO FIJO
+						2. TARIFA SIN MEDIDOR
+						3. TARIFA CON MEDIDOR
+						4. OTROS COBROS
+						5. SUBSIDIOS
+						6. EXONERACIONES
+						*/
+
+						//srvcortes_detalles
+
+						$id_cliente2[] 		  = $rowCliente[0];
+						$id_corte[] 		  = $_POST['codigo'];
+						$numero_facturacion2[] = $contFacturacion;
+						$estado_pago[]		  = 'S';
+
 						//nombre cliente
 						$sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial FROM terceros WHERE id_tercero = '$rowCliente[1]' ";
 						$respTercero = mysqli_query($linkbd,$sqlTercero);
@@ -333,6 +423,7 @@
 
 						while($rowAsignacionServicio = mysqli_fetch_row($respAsignacionServicio))
 						{
+							
 							//nombre servicio
 							$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicio[0]' ";
 							$respServicio = mysqli_query($linkbd,$sqlServicio);
@@ -343,13 +434,18 @@
 							$respCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 							$rowCargoFijo = mysqli_fetch_row($respCargoFijo);
 
-							$_POST['codigoCliente'][] = $rowCliente[0];
-							$_POST['nombreCliente'][]  = $nombreCompleto;	
-							$_POST['nombreServicio'][] = $rowServicio[0];	
-							$_POST['tipoCobro'][]	   = 'Cargo Fijo';
-							$_POST['credito'][]		   = $rowCargoFijo[0];
-							$_POST['debito'][]		   = 0;
+							$cargoFijo = $rowCargoFijo[0];
 
+							//Tiene datos
+
+							$id_cliente[] 		  = $rowCliente[0];
+							$numero_facturacion[] = $contFacturacion;
+							$tipoMovimiento[]	  = $_POST['tipoMovimiento'];
+							$id_servicio[] 		  = $rowAsignacionServicio[0];	
+							$id_tipo_cobro[]	  = 1;
+							$credito[]		   	  = $cargoFijo;
+							$debito[]		   	  = 0;
+							
 							//Tarifa con medidor o sin medidor
 							if($rowAsignacionServicio[1] == 'S')
 							{
@@ -360,14 +456,17 @@
 								$sqlTarifa = "SELECT costo_unidad FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND $rowLectura[0] BETWEEN rango_inicial AND  rango_final";
 								$respTarifa = mysqli_query($linkbd,$sqlTarifa);
 								$rowTarifa = mysqli_fetch_row($respTarifa);
-								$valortotal = $rowLectura[0] * $rowTarifa[0];
+								$valortotalLectura = $rowLectura[0] * $rowTarifa[0];
 
-								$_POST['codigoCliente'][] = $rowCliente[0];
-								$_POST['nombreCliente'][]  = $nombreCompleto;	
-								$_POST['nombreServicio'][] = $rowServicio[0];	
-								$_POST['tipoCobro'][]	   = 'Tarifa con medidor';
-								$_POST['credito'][]		   = $valortotal;
-								$_POST['debito'][]		   = 0;
+								//Tiene datos
+								
+								$id_cliente[] 		  = $rowCliente[0];
+								$numero_facturacion[] = $contFacturacion;
+								$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+								$id_servicio[] 		  = $rowAsignacionServicio[0];	
+								$id_tipo_cobro[]	  = 3;
+								$credito[]		   	  = $valortotalLectura;
+								$debito[]		   	  = 0;
 								
 							}
 							else
@@ -375,13 +474,17 @@
 								$sqlCostoEstandar = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' ";
 								$respCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
 								$rowCostoEstandar = mysqli_fetch_row($respCostoEstandar);
+								
+								$valortotalLectura = $rowCostoEstandar[0];
 
-								$_POST['codigoCliente'][] = $rowCliente[0];
-								$_POST['nombreCliente'][]  = $nombreCompleto;	
-								$_POST['nombreServicio'][] = $rowServicio[0];	
-								$_POST['tipoCobro'][]	   = 'Tarifa sin medidor';
-								$_POST['credito'][]		   = $rowCostoEstandar[0];
-								$_POST['debito'][]		   = 0;
+								//Tiene datos
+								$id_cliente[] 		  = $rowCliente[0];
+								$numero_facturacion[] = $contFacturacion;
+								$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+								$id_servicio[] 		  = $rowAsignacionServicio[0];	
+								$id_tipo_cobro[]	  = 2;
+								$credito[]		   	  = $valortotalLectura;
+								$debito[]		   	  = 0;
 								
 							}
 
@@ -400,65 +503,304 @@
 
 								if($rowOtroCobro != '')
 								{
-									$_POST['codigoCliente'][]  = $rowCliente[0];
-									$_POST['nombreCliente'][]  = $nombreCompleto;	
-									$_POST['nombreServicio'][] = $rowServicio[0];	
-									$_POST['tipoCobro'][]	   = 'Otros Cobros';
-									$_POST['credito'][]		   = $rowOtroCobro[0];
-									$_POST['debito'][]		   = 0;
+									//Tiene datos
+
+									$id_cliente[]  		  = $rowCliente[0];
+									$numero_facturacion[] = $contFacturacion;
+									$tipoMovimiento[]  	  = $_POST['tipoMovimiento'];
+									$id_servicio[] 		  = $rowAsignacionServicio[0];	
+									$id_tipo_cobro[]	  = 4;
+									$credito[]		   	  = $rowOtroCobro[0];
+									$debito[]		   	  = 0;
 								}
 								else
 								{
-									$_POST['codigoCliente'][] = $rowCliente[0];
-									$_POST['nombreCliente'][]  = $nombreCompleto;	
-									$_POST['nombreServicio'][] = $rowServicio[0];	
-									$_POST['tipoCobro'][]	   = 'Otros Cobros';
-									$_POST['credito'][]		   = 0;
-									$_POST['debito'][]		   = 0;
+									//NO Tiene datos
 								}
 							}
 							else
 							{
-									$_POST['codigoCliente'][] = $rowCliente[0];
-									$_POST['nombreCliente'][]  = $nombreCompleto;	
-									$_POST['nombreServicio'][] = $rowServicio[0];	
-									$_POST['tipoCobro'][]	   = 'Otros Cobros';
-									$_POST['credito'][]		   = 0;
-									$_POST['debito'][]		   = 0;
+								//NO Tiene datos
 							}
 
-							
-						}
-					}
-				}
+							//Subsidios
+							/* Aplicacion: 1. Cargo Fijo + Lectura, 2. Lectura, 3. Cargo Fijo*/
+							$sqlAsignacionSubsidio = "SELECT particular FROM srvasignacion_subsidios WHERE estado = 'S' ";
+							$respAsignacionSubsidio = mysqli_query($linkbd,$sqlAsignacionSubsidio);
+							$rowAsignacionSubsidio = mysqli_fetch_row($respAsignacionSubsidio);
 
-				for ($x=0;$x< count($_POST['tipoCobro']);$x++)
-				{
-					echo "
-						<tr>
-							<td class='saludo2'>
-								<input name='codigo' value='".$_POST['codigo']."' type='text' size='5' readonly>
-							</td>
-							<td class='saludo2'>
-								<input name='codigoCliente[]' value='".$_POST['codigoCliente'][$x]."' type='text' size='5' readonly>
-							</td>
-							<td class='saludo2'>
-								<input name='nombreCliente[]' value='".$_POST['nombreCliente'][$x]."' type='text' size='50' readonly>
-							</td>
-							<td class='saludo2'>
-								<input name='nombreServicio[]' value='".$_POST['nombreServicio'][$x]."' type='text' size='20' readonly>
-							</td>
-							<td class='saludo2'>
-								<input name='tipocobro[]' value='".$_POST['tipoCobro'][$x]."' type='text' size='20' readonly>
-							</td>
-							<td class='saludo2'>
-								<input name='credito[]' value='".$_POST['credito'][$x]."' type='text' size='10' readonly>
-							</td>
-							<td class='saludo2'>
-								<input name='debito[]' value='".$_POST['debito'][$x]."' type='text' size='10' readonly>
-							</td>
-						</tr>";
-				}	 
+							if($rowAsignacionSubsidio[0] == 'S')
+							{
+								$sqlAsignacionSubsidio = "SELECT id_subsidio FROM srvasignacion_subsidios WHERE id_cliente = '$rowCliente[0]' ";
+								$respAsignacionSubsidio = mysqli_query($linkbd,$sqlAsignacionSubsidio);
+								$rowAsignacionSubsidio = mysqli_fetch_row($respAsignacionSubsidio);
+
+								if($rowAsignacionSubsidio[0] != '')
+								{
+									$sqlSubsidio = "SELECT porcentaje, valor, aplicacion FROM srvsubsidios WHERE id = '$rowAsignacionSubsidio[0]' AND id_servicio = '$rowAsignacionServicio[0]' ";
+									$respSubsidio = mysqli_query($linkbd,$sqlSubsidio);
+									$rowSubsidio = mysqli_fetch_row($respSubsidio);
+
+									if($rowSubsidio[0] != 0)
+									{
+										//1. Cargo Fijo + Lectura
+										if($rowSubsidio[2] == 1)
+										{
+											//Tiene datos
+											$porcentaje = $rowSubsidio[0] / 100;
+											$totalCargoFijoAndLectura = 0;
+											$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
+											$totalSubsidio = $totalCargoFijoAndLectura * $porcentaje;
+
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];	
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 5;
+											$credito[]		   	  = 0;
+											$debito[]		   	  = $totalSubsidio;
+											
+											$porcentaje = 0;
+											$totalCargoFijoAndLectura = 0;
+										}
+
+										//2.Lectura
+										if($rowSubsidio[2] == 2)
+										{
+											//Tiene datos
+											$porcentaje = $rowSubsidio[0] / 100;
+											$totalCargoFijoAndLectura = 0;
+											$totalCargoFijoAndLectura = $valortotalLectura;
+											$totalSubsidio = $totalCargoFijoAndLectura * $porcentaje;
+
+											$corte[] 			  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];	
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 5;
+											$credito[]		   	  = 0;
+											$debito[]		      = $totalSubsidio;
+											
+											$porcentaje = 0;
+											$totalCargoFijoAndLectura = 0;
+										}
+
+										//3. Cargo Fijo
+										if($rowSubsidio[2] == 3)
+										{
+											//Tiene datos
+											$porcentaje = $rowSubsidio[0] / 100;
+											$totalCargoFijoAndLectura = 0;
+											$totalCargoFijoAndLectura = $cargoFijo;
+											$totalSubsidio = $totalCargoFijoAndLectura * $porcentaje;
+
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 5;
+											$credito[]		   	  = 0;
+											$debito[]		      = $totalSubsidio;
+											
+											$porcentaje = 0;
+											$totalCargoFijoAndLectura = 0;
+										}
+									}
+
+									if($rowSubsidio[1] != 0)
+									{
+										//1. Cargo Fijo + Lectura
+										if($rowSubsidio[2] == 1)
+										{
+											//Tiene datos
+											$porcentaje = $rowSubsidio[1];
+											$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
+											$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;
+
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 5;
+											$credito[]		   	  = 0;
+											$debito[]		   	  = $totalSubsidio;
+										}
+
+										//2. Lectura
+										if($rowSubsidio[2] == 2)
+										{
+											//Tiene datos
+											$porcentaje = $rowSubsidio[1];
+											$totalCargoFijoAndLectura = $valortotalLectura;
+											$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;
+
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 5;
+											$credito[]		   	  = 0;
+											$debito[]		      = $totalSubsidio;
+										}
+
+										//3. Cargo Fijo
+										if($rowSubsidio[2] == 3)
+										{
+											$porcentaje = $rowSubsidio[1];
+											$totalCargoFijoAndLectura = $cargoFijo;
+											$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;
+
+											//Tiene datos
+											$id_cliente[] 		  = $rowCliente[0];
+											$numero_facturacion[] = $contFacturacion;
+											$tipoMovimiento[]     = $_POST['tipoMovimiento'];
+											$id_servicio[] 		  = $rowAsignacionServicio[0];	
+											$id_tipo_cobro[]	  = 5;
+											$credito[]		   	  = 0;
+											$debito[]		      = $totalSubsidio;
+										}
+									}
+								}
+
+								else
+								{
+									//NO Tiene datos
+								}
+							}
+
+							if($rowAsignacionSubsidio[0] == 'N')
+							{
+								$sqlAsignacionSubsidio = "SELECT id_subsidio FROM srvasignacion_subsidios WHERE id_estrato = '$rowCliente[2]' ";
+								$respAsignacionSubsidio = mysqli_query($linkbd,$sqlAsignacionSubsidio);
+								$rowAsignacionSubsidio = mysqli_fetch_row($respAsignacionSubsidio);
+
+								$sqlSubsidio = "SELECT porcentaje, valor FROM srvsubsidios WHERE id = '$rowAsignacionSubsidio[0]' AND id_estrato = '$rowCliente[2]' ";
+								$respSubsidio = mysqli_query($linkbd,$sqlSubsidio);
+								$rowSubsidio = mysqli_fetch_row($respSubsidio);
+
+								if($rowAsignacionSubsidio[0] != '')
+								{
+									if($rowSubsidio[0] != 0)
+									{
+										$porcentaje = $rowSubsidio[0] / 100;
+										$totalCargoFijoAndLectura = 0;
+										$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
+										$totalSubsidio = $totalCargoFijoAndLectura * $porcentaje;
+
+										//Tiene datos
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 5;
+										$credito[]		   	  = 0;
+										$debito[]		      = $totalSubsidio;									
+									}
+									else
+									{
+										$porcentaje = $rowSubsidio[1];
+										$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
+										$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;
+
+										//Tiene datos
+										$id_cliente[]  		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 5;
+										$credito[]		   	  = 0;
+										$debito[]			  = $totalSubsidio;
+									}
+								}
+
+								else
+								{
+									//NO Tiene datos
+								}
+
+							}
+
+							//Exoneraciones
+
+							$sqlExoneraciones = "SELECT * FROM srvexoneraciones WHERE id_servicio = '$rowAsignacionServicio[0]' AND estado = 'S' ";
+							$respExoneraciones = mysqli_query($linkbd,$sqlExoneraciones);
+							$rowExoneraciones = mysqli_fetch_row($respExoneraciones);
+							if(isset($rowExoneraciones))
+							{
+								$sqlAsignacionExoneracion = "SELECT id FROM srvasignacion_exoneracion WHERE id_cliente ='$rowCliente[0]' AND id_exoneracion = '$rowExoneraciones[0]' AND estado = 'S' ";
+								$respAsignacionExoneracion = mysqli_query($linkbd,$sqlAsignacionExoneracion);
+								$rowAsignacionExoneracion = mysqli_fetch_row($respAsignacionExoneracion);
+
+								if(isset($rowAsignacionExoneracion[0]))
+								{
+									$totalExoneracion = $valortotalLectura + $cargoFijo;
+
+									$ExoneracionTotal = $valortotalLectura + $cargoFijo;
+
+									//Tiene datos
+									$id_cliente[] 		  = $rowCliente[0];
+									$numero_facturacion[] = $contFacturacion;
+									$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+									$id_servicio[] 		  = $rowAsignacionServicio[0];	
+									$id_tipo_cobro[]	  = 6;
+									$credito[]		   	  = 0;
+									$debito[]		   	  = $ExoneracionTotal;
+
+									$ExoneracionTotal = 0;
+								}
+								else
+								{
+									//NO Tiene datos
+								}
+							}
+							else
+							{
+								//NO Tiene datos
+							}
+
+						}
+
+						$contFacturacion++;
+					}
+
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_inicial'],$f);
+					$fechaInicial="$f[3]-$f[2]-$f[1]";
+
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_final'],$f);
+					$fechaFinal="$f[3]-$f[2]-$f[1]";
+
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_limite'],$f);
+					$fechaLimite="$f[3]-$f[2]-$f[1]";
+
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_impresion'],$f);
+					$fechaImpresion="$f[3]-$f[2]-$f[1]";
+
+					$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado) VALUES ('".$_POST['codigo']."', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '".$_POST['servicio']."', 'S')";
+					if (!mysqli_query($linkbd,$sqlCorte))
+					{
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n');</script>";
+					}
+					else 
+					{
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					}
+
+					for($x=0; $x < count($id_cliente2); $x++)
+					{
+						$sqlCortesDetalles = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$id_cliente2[$x]', '$id_corte[$x]', '$numero_facturacion2[$x]', '$estado_pago[$x]') ";
+						mysqli_query($linkbd,$sqlCortesDetalles);
+					}
+
+					for($x=0; $x < count($id_cliente); $x++)
+					{
+						$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '$tipoMovimiento[$x]', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$credito[$x]', '$debito[$x]', 'S') ";
+						mysqli_query($linkbd,$sqlDetalles_Facturacion);
+					}	
+
+					
+				}
+				$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
+
 
 				if(@ $_POST['oculto'] == "2")
 				{

@@ -20,7 +20,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -204,6 +204,7 @@
 					$_POST['concecont']=$row[5];
 					$_POST['onoffswitch']=$row[6];
 					$_POST['servicio']=$row[7];
+					$_POST['aplicacion'] = $row[8];
 				}
 			?>
 			<table class="inicio ancho">
@@ -246,19 +247,27 @@
 					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!='' && @$_POST['porcentaje'] != '0'){echo 'readonly';}?>/></td>
 				</tr>
 				<tr>
-					<td class="tamano01">Estado:</td>
+					<td class="tamano01" style="width:3cm;">Aplicaci&oacute;n Subsidio:</td>
 					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
+						<select name="aplicacion" id="aplicacion" style="width:100%;">
+						<?php
+								$sqlr="SELECT * FROM srvaplicacion_subsidios ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['aplicacion']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
 					</td>
+
 					<td class="tamano01" style="width:3cm;">Concepto:</td>
 					<td>
-						<select name="concecont" id="concecont" style="width:45%;" >
+						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
@@ -294,6 +303,18 @@
 						</select>
 					</td>
 				</tr>
+				<tr>
+					<td class="tamano01">Estado:</td>
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
+				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
@@ -303,7 +324,8 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					$sqlr ="UPDATE srvsubsidios SET nombre='".$_POST['nomban']."',id_estrato='".$_POST['idestrato']."',porcentaje='".$_POST['porcentaje']."', valor='".$_POST['valor']."',concepto='".$_POST['concecont']."',estado='$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr ="UPDATE srvsubsidios SET nombre='".$_POST['nomban']."',id_estrato='".$_POST['idestrato']."',porcentaje='".$_POST['porcentaje']."', valor='".$_POST['valor']."',concepto='".$_POST['concecont']."',estado='$valest', id_servicio = '".$_POST['servicio']."' , aplicacion = '".$_POST['aplicacion']."' WHERE id='".$_POST['codban']."'";
+					
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

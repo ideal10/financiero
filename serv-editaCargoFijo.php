@@ -150,7 +150,7 @@
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta=document.getElementById('codban').value;
-				location.href="serv-costos_estandarbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
+				location.href="serv-buscaCargoFijo.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 			function adelante(scrtop, numpag, limreg, filtro)
 			{
@@ -160,7 +160,7 @@
 				if(actual<=parseFloat(maximo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-costos_estandareditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-editaCargoFijo.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
@@ -171,7 +171,7 @@
 				if(actual>=parseFloat(minimo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-costos_estandareditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-editaCargoFijo.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 		</script>

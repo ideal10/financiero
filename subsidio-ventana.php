@@ -20,9 +20,9 @@
 			var anterior;
 			function ponprefijo(pref,opc)
 			{
-				parent.document.form2.otroCobro.value =pref;
-				parent.document.form2.nOtroCobro.value =opc;
-				parent.document.form2.otroCobro.focus();
+				parent.document.form2.subsidio.value =pref;
+				parent.document.form2.nSubsidio.value =opc;
+				parent.document.form2.subsidio.focus();
 
 				parent.despliegamodal2("hidden");	
 			} 
