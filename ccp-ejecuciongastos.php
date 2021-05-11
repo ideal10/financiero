@@ -1,4 +1,5 @@
 <?php
+    ini_set('max_execution_time',3600);
 	require "comun.inc";
     require "funciones.inc"; 
     $linkbd = conectar_v7();
@@ -21,6 +22,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/funciones.js"></script>
         <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+        <script type="text/javascript" src="JQuery/jquery-1.12.0.min.js"></script> 
         <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
@@ -31,6 +33,9 @@
         <?php titlepag();?> 
 
         <script>
+
+            $(window).load(function () { $('#cargando').hide();});
+
             function excell()
             {
                 document.form2.action="ccp-ejecuciongastosexcel.php";
@@ -71,7 +76,7 @@
         <div class="row" style="margin: 5px 4px 0px">
             <div class="col-12">
                 <form name="form2" method="post">
-
+                    <div class="loading" id="divcarga"><span>Cargando...</span></div>
                     <input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
 
                 <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
@@ -130,7 +135,6 @@
                     </div>
                     <div class="col-md-1" style="padding: 4px">
                         <select name="medioDePago" id="medioDePago" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
-                            <option value=''>Todos</option>
                             <option value='CSF' <?php if($_POST['medioDePago']=='CSF') echo "SELECTED"; ?>>CSF</option>
                             <option value='SSF' <?php if($_POST['medioDePago']=='SSF') echo "SELECTED"; ?>>SSF</option>
 			            </select>
@@ -166,6 +170,9 @@
                 </thead>
                 <tbody>
                     <?php
+
+                        if($_POST['oculto']==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
+
                         if($_POST['oculto'] == '3')
                         {
                             $crit2 = '';
@@ -179,7 +186,144 @@
 					        $fechaFin=''.$fechaf[3].'-'.$fechaf[2].'-'.$fechaf[1].'';
 
                             $vigencia = $fecha[3];
-                            $crit2 = "AND vigencia = '$vigencia'";
+
+                            $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion'";
+                            $res = mysqli_query($linkbd, $sql);
+                            $i = 0;
+                
+                            while($row = mysqli_fetch_row($res))
+                            {
+                                $valorTotal = 0;
+                                $valorCxp = 0;
+                                $valorEgreso = 0;
+                                $rubro = '';
+                                $negrilla = 'font-weight: normal;';
+                                $rubro = $row[0];
+
+                                if($row[2] == 'A')
+                                {
+                                    $rubro = $row[0].'%';
+                                    $negrilla = 'font-weight: bold;';
+                                }
+
+                                if($_POST['unidadEjecutora'] == '')
+                                {
+                                    $_POST['unidadEjecutora'] = '%';
+                                }
+
+                                $arregloGastos = reporteGastosCcpet($rubro, $_POST['unidadEjecutora'], $_POST['medioDePago'], $vigencia, $fechaIni, $fechaFin);
+
+                                if($arregloGastos[0] > 0 || $arregloGastos[1] > 0)
+                                {
+                                    $nombreCuenta = buscaNombreCuentaCCPET($row[0]);
+                                    $cuentas[$row[0]]["numCuenta"]=$row[0];
+                                    $cuentas[$row[0]]["nomCuenta"]="$nombreCuenta";
+                                    $cuentas[$row[0]]["tipo"]=$row[2];
+                                    $cuentas[$row[0]]["presuInicial"]=$arregloGastos[0];
+                                    $cuentas[$row[0]]["adicion"]=$arregloGastos[1];
+                                    $cuentas[$row[0]]["reduccion"]=$arregloGastos[2];
+                                    $cuentas[$row[0]]["credito"]=$arregloGastos[3];
+                                    $cuentas[$row[0]]["conCredito"]=$arregloGastos[4];
+                                    $cuentas[$row[0]]["presuDefinitivo"]=$arregloGastos[5];
+                                    $cuentas[$row[0]]["cdp"]=$arregloGastos[6];
+                                    $cuentas[$row[0]]["rp"]=$arregloGastos[7];
+                                    $cuentas[$row[0]]["cxp"]=$arregloGastos[8];
+                                    $cuentas[$row[0]]["egreso"]=$arregloGastos[9];
+                                    $cuentas[$row[0]]["saldo"]=$arregloGastos[10];
+                                }
+                                
+                            }
+
+                            $i = 0;
+
+                            foreach ($cuentas as $key => $value) 
+					        {
+                                $numeroCuenta=$cuentas[$key]['numCuenta'];
+                                $nombreCuenta=$cuentas[$key]['nomCuenta'];
+                                $tipo=$cuentas[$key]['tipo'];
+                                $presupuestoInicial=$cuentas[$key]['presuInicial'];
+                                $adicion=$cuentas[$key]['adicion'];
+                                $reduccion=$cuentas[$key]['reduccion'];
+                                $credito=$cuentas[$key]['credito'];
+                                $contracredito=$cuentas[$key]['conCredito'];
+                                $presupuestoDefinitivo=$cuentas[$key]['presuDefinitivo'];
+                                $cdp=$cuentas[$key]['cdp'];
+                                $rp=$cuentas[$key]['rp'];
+                                $cxp=$cuentas[$key]['cxp'];
+                                $egreso=$cuentas[$key]['egreso'];
+                                $saldo=$cuentas[$key]['saldo']; 
+                                 $style='';
+                                if(round($saldo,0)<0 || round($rp,0)>round($cdp,0) || round($egreso,0)>round($cxp,0) || round($cxp,0)>round($rp,0))
+                                {$style='background: yellow';} 
+                                $negrilla = 'font-weight: normal;';
+                                if($tipo == 'A')
+                                {
+                                    $negrilla = 'font-weight: bold;';
+                                }
+                                if($_POST['unidadEjecutora'] == '%')
+                                {
+                                    $_POST['unidadEjecutora'] = '';
+                                }
+
+                                $compromisoEnEjecucion = $rp - $cxp;
+                                $cuentasPorPagar = $cxp - $egreso;
+
+
+                                echo "
+                                <tr style='$negrilla font-size: 90%; $style'>
+                                    <td style='padding-left: 40px; padding-top: 15px'>";
+                                        if($tipo == 'C'){
+                                            echo "<a onClick='verDetalleGastos($i, \"$numeroCuenta\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$vigencia\",\"\",\"$fechaIni\",\"$fechaFin\")' style='cursor:pointer;'>
+                                            <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                            </a> 
+                                            ";
+                                        }
+                                    echo "
+                                    </td>
+                                    <td>$numeroCuenta</td>
+                                    <td>$nombreCuenta</td>
+                                    <td style='width:300px% !important;'>".number_format($presupuestoInicial, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($adicion, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($reduccion, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($credito, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($contracredito, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($presupuestoDefinitivo, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($cdp, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($rp, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($cxp, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($egreso, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($saldo, 2, ',', '.')."</td>
+                                    
+                                </tr>
+                                <input type='hidden' name='codigo[]' value='$numeroCuenta'>
+                                <input type='hidden' name='nombre[]' value='$nombreCuenta'>
+                                <input type='hidden' name='tipo[]' value='$tipo'>
+                                <input type='hidden' name='presupuestoInicial[]' value='$presupuestoInicial'>
+                                <input type='hidden' name='adicion[]' value='$adicion'>
+                                <input type='hidden' name='reduccion[]' value='$reduccion'>
+                                <input type='hidden' name='credito[]' value='$credito'>
+                                <input type='hidden' name='contracredito[]' value='$contracredito'>
+                                <input type='hidden' name='presupuestoDefinitivo[]' value='$presupuestoDefinitivo'>
+                                <input type='hidden' name='cdp[]' value='$cdp'>
+                                <input type='hidden' name='rp[]' value='$rp'>
+                                <input type='hidden' name='cxp[]' value='$cxp'>
+                                <input type='hidden' name='egreso[]' value='$egreso'>
+                                <input type='hidden' name='saldo[]' value='$saldo'>
+                                <input type='hidden' name='compromisoEnEjecucion[]' value='$compromisoEnEjecucion'>
+                                <input type='hidden' name='cuentasPorPagar[]' value='$cuentasPorPagar'>
+                                
+                                <tr cellspacing='0' cellpadding='0' style = ''>
+                                    <td align='center' style='padding: 0px !important; border: 0px'></td>
+                                    <td colspan='13' align='right' style='padding: 0px !important; border: 0px'>
+                                        <div id='detalle".$i."' style='display:none;'></div>
+                                    </td>
+                                </tr>";
+
+                                $i++;
+                            }
+
+                            echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+                            /* $crit2 = "AND vigencia = '$vigencia'";
 
                             $critinv2 = "AND CPY.vigencia = '$vigencia'";
 
@@ -460,7 +604,7 @@
                                         $definitivo = 0;
                                 }
 
-                            }
+                            } */
                         }
                     ?>
                     </form>

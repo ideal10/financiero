@@ -131,7 +131,6 @@ function verDetalleGastos(id,cuenta, unidadEjecutora='', medioPago='', vigencia=
 		}
 		var toLoad= 'ws/detalle_presupuesto_gastos.php';
 		$.post(toLoad,{cuenta:cuenta,unidadEjecutora:unidadEjecutora, medioPago:medioPago, vigencia:vigencia, codInv:codInv,fechaIni:fechaIni,fechaFin:fechaFin},function (data){
-			
 			$('#detalle'+id).html(data.detalle);
 			return false;
 		},'json');

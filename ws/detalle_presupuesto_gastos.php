@@ -3,6 +3,7 @@
     require_once "../funciones.inc";
 
     $linkbd = conectar_v7();	
+    $linkbd_V7 = conectar_v7();	
 
     $cuenta = $_POST['cuenta'];
     $unidadEjecutora = $_POST['unidadEjecutora'];
@@ -13,23 +14,28 @@
     $fechaFin = $_POST['fechaFin'];
 
     $crit = '';
+    $critBienesTransportables = '';
     if($_POST['unidadEjecutora'] != ''){
         $crit = "AND unidad = '$_POST[unidadEjecutora]'";
+        $critBienesTransportables = " AND CB.unidad = '$_POST[unidadEjecutora]'";
     }
     
     $crit1 = '';
+    $crit1BienesTransportables = '';
     if($_POST['medioPago'] != ''){
         $crit1 = "AND medioPago = '$medioPago'";
+        $crit1BienesTransportables = " AND CB.medioPago = '$medioPago'";
     }
 
     $critinv1 = '';
     if($_POST['medioPago'] != ''){
-        $critinv1 = "AND medio_pago = '$medioPago'";
+        $critinv1 = "AND CP.medio_pago = '$medioPago'";
     }
 
     $tabla='<table class="titulos" width="70%">';
 
-    $sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
+
+    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.unidad, CB.valor FROM ccpetinicialvalorgastos AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.cuenta_clasificadora='' AND NOT EXISTS(SELECT 1 FROM ccpetinicialvalorgastos AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.fuente = CBT.fuente)";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -50,6 +56,19 @@
                 </tr>';
                
         while($row = mysqli_fetch_array($result)){
+
+            $inicial = 0;
+            $adicion = 0;
+            $reduccion = 0;
+            $credito = 0;
+            $contracredito = 0;
+            $presupuestoDefinitivo = 0;
+            $totalCDPEnt = 0;
+            $totalRPEnt = 0;
+            $totalCxPEnt = 0;
+            $totalEgresoEnt = 0;
+            $saldo = 0;
+
             $sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
@@ -64,11 +83,167 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago='".$row[1]."'";
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+
+            $sqlrAdicion = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND cuenta_clasificadora = ''";
+            $resAdicion = mysqli_query($linkbd_V7, $sqlrAdicion);
+            $rowAdicion = mysqli_fetch_row($resAdicion);
+
+            $adicion = $rowAdicion[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+            
+            $sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND productoservicio = '' AND fuente='".$row[0]."'";
+            $resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
+            $rowCredito = mysqli_fetch_row($resCredito);
+
+            $credito = $rowCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            $sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND productoservicio = '' AND fuente='".$row[0]."'";
+            $resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
+            $rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
+
+            $contracredito = $rowContracreditoCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+
+            $sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,D.valor,D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago = '".$row[1]."' UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago = '".$row[1]."' AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')";
+            
+            $resCdp = mysqli_query($linkbd_V7, $sqlrCdp);
+            if(mysqli_num_rows($resCdp)!=0)
+            {
+                while($rowCdp = mysqli_fetch_row($resCdp))
+                {
+                    if($rowCdp[3]=='201')
+                    {
+                        $totalCDPEnt+=round($rowCdp[2],2);
+                    }
+                    else if( substr($rowCdp[3],0,1) == '4' )
+                    {
+                        $totalCDPEnt-=round($rowCdp[2],2);
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+
+            $sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,RD.valor,RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND RD.fuente = '".$row[0]."' AND RD.productoservicio = '' AND RD.medio_pago = '".$row[1]."' UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND RD.fuente = '".$row[0]."' AND RD.productoservicio = '' AND RD.medio_pago = '".$row[1]."'";
+            //echo $sqlrRp."<br>";
+            $resRp = mysqli_query($linkbd_V7, $sqlrRp);
+            if(mysqli_num_rows($resRp)!=0)
+            {
+                while($rowRp = mysqli_fetch_row($resRp))
+                {
+                    if( $rowRp[4]=='201')
+                    {
+                        $totalRPEnt+=$rowRp[3];
+                        $arregloRP[]=$rowRp[0];
+                    }
+                    else if( substr($rowRp[4],0,1) == '4')
+                    {
+                        $totalRPEnt-=$rowRp[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+
+            $sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin'  AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')  AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."'";
+
+            $resCxp = mysqli_query($linkbd_V7, $sqlrCxp);
+            if(mysqli_num_rows($resCxp)!=0)
+            {
+                while($rowCxp = mysqli_fetch_row($resCxp))
+                {
+                    if($rowCxp[5]=='201')
+                    {
+                        $totalCxPEnt+=$rowCxp[3];
+                    }
+                    else if($rowCxp[5]=='401')
+                    {
+                        $totalCxPEnt-=$rowCxp[3];
+                    }
+                }
+            }
+
+            for ($i=0; $i <sizeof($arregloRP); $i++) 
+            {
+                $sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,HNP.valor,HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta = '$cuenta' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HNP.medio_pago = '".$row[1]."' AND HNP.fuente = '".$row[0]."'";
+                
+                $resCxpNomina = mysqli_query($linkbd_V7, $sqlrCxpNomina);
+
+                if(mysqli_num_rows($resCxpNomina)==0)
+                    echo "";
+                else
+                {
+                    while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+                    {
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        
+                        $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
+                        $rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+                        $totalCxPEnt+=$rowCxpNomina[2];
+                        $totalEgresoEnt+=$rowEgresoNomina[0];
+                    }
+                }
+
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+            $sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND TD.productoservicio = '' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."'";
+
+            $resEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
+            if(mysqli_num_rows($resEgreso)!=0)
+            {
+                while($rowEgreso = mysqli_fetch_row($resEgreso))
+                {
+                    if($rowEgreso[2]=='201')
+                    {
+                        $totalEgresoEnt+=$rowEgreso[3];
+                    }
+                    else if($rowEgreso[2]=='401')
+                    {
+                        $totalEgresoEnt-=$rowEgreso[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+
+
+            /* $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago='".$row[1]."'";
 
             //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND fuente = '".$row[0]."' AND productoservicio = '' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
-            $row_cdp = mysqli_fetch_array($res_cdp);
+            $row_cdp = mysqli_fetch_array($res_cdp); 
 
             $sqlr_rp = "SELECT sum(D.valor) FROM ccpetrp AS C, ccpetrp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = '' AND D.medio_pago='".$row[1]."'";
 
@@ -98,31 +273,38 @@
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
-            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];*/
 
-            $saldo = 0;
-            $saldo = $row[3] - $row_cdp[0];
+            if($row[2] == 'I' || $row[2] == 'G')
+            {
+                $row[3] = 0;
+            }
+
+            $presupuestoDefinitivo = $row[3] + $adicion - $reduccion + $credito - $contracredito;
+
+		    $saldo = $presupuestoDefinitivo - $totalCDPEnt;
+
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.number_format($row[3], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row[3], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
         }
     }
 
-    $sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
+    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialigastosbienestransportables AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.clasificador='2' AND CA.cuenta_clasificadora!='' AND NOT EXISTS(SELECT 1 FROM ccpetinicialigastosbienestransportables AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) ";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -144,6 +326,21 @@
                 </tr>';
 
         while($row = mysqli_fetch_array($result)){
+
+            $inicial = 0;
+            $adicion = 0;
+            $reduccion = 0;
+            $credito = 0;
+            $contracredito = 0;
+            $presupuestoDefinitivo = 0;
+            $totalCDPEnt = 0;
+            $totalRPEnt = 0;
+            $totalCxPEnt = 0;
+            $totalEgresoEnt = 0;
+            $saldo = 0;
+
+
+
             $sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
@@ -162,7 +359,160 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+
+            $sqlrAdicion = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND cuenta_clasificadora = '".$row[2]."'";
+            $resAdicion = mysqli_query($linkbd_V7, $sqlrAdicion);
+            $rowAdicion = mysqli_fetch_row($resAdicion);
+
+            $adicion = $rowAdicion[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+            
+            $sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+            $resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
+            $rowCredito = mysqli_fetch_row($resCredito);
+
+            $credito = $rowCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            $sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+            $resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
+            $rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
+
+            $contracredito = $rowContracreditoCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+
+            $sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,D.valor,D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.fuente = '".$row[0]."' AND D.productoservicio = '".$row[2]."' AND D.medio_pago = '".$row[1]."' UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND D.fuente = '".$row[0]."' AND D.productoservicio = '".$row[2]."' AND D.medio_pago = '".$row[1]."' AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')";
+            
+            $resCdp = mysqli_query($linkbd_V7, $sqlrCdp);
+            if(mysqli_num_rows($resCdp)!=0)
+            {
+                while($rowCdp = mysqli_fetch_row($resCdp))
+                {
+                    if($rowCdp[3]=='201')
+                    {
+                        $totalCDPEnt+=round($rowCdp[2],2);
+                    }
+                    else if( substr($rowCdp[3],0,1) == '4' )
+                    {
+                        $totalCDPEnt-=round($rowCdp[2],2);
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            
+            $sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,RD.valor,RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND RD.fuente = '".$row[0]."' AND RD.productoservicio = '".$row[2]."' AND RD.medio_pago = '".$row[1]."' UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND RD.fuente = '".$row[0]."' AND RD.productoservicio = '".$row[2]."' AND RD.medio_pago = '".$row[1]."'";
+            //echo $sqlrRp."<br>";
+            $resRp = mysqli_query($linkbd_V7, $sqlrRp);
+            if(mysqli_num_rows($resRp)!=0)
+            {
+                while($rowRp = mysqli_fetch_row($resRp))
+                {
+                    if( $rowRp[4]=='201')
+                    {
+                        $totalRPEnt+=$rowRp[3];
+                        $arregloRP[]=$rowRp[0];
+                    }
+                    else if( substr($rowRp[4],0,1) == '4')
+                    {
+                        $totalRPEnt-=$rowRp[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+
+            $sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin'  AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')  AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."'";
+
+            $resCxp = mysqli_query($linkbd_V7, $sqlrCxp);
+            if(mysqli_num_rows($resCxp)!=0)
+            {
+                while($rowCxp = mysqli_fetch_row($resCxp))
+                {
+                    if($rowCxp[5]=='201')
+                    {
+                        $totalCxPEnt+=$rowCxp[3];
+                    }
+                    else if($rowCxp[5]=='401')
+                    {
+                        $totalCxPEnt-=$rowCxp[3];
+                    }
+                }
+            }
+
+            for ($i=0; $i <sizeof($arregloRP); $i++) 
+            {
+                $sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,HNP.valor,HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta = '$cuenta' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HNP.medio_pago = '".$row[1]."' AND HNP.fuente = '".$row[0]."'";
+                
+                $resCxpNomina = mysqli_query($linkbd_V7, $sqlrCxpNomina);
+
+                if(mysqli_num_rows($resCxpNomina)==0)
+                    echo "";
+                else
+                {
+                    while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+                    {
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        
+                        $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
+                        $rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+                        $totalCxPEnt+=$rowCxpNomina[2];
+                        $totalEgresoEnt+=$rowEgresoNomina[0];
+                    }
+                }
+
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+            $sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."'";
+
+            $resEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
+            if(mysqli_num_rows($resEgreso)!=0)
+            {
+                while($rowEgreso = mysqli_fetch_row($resEgreso))
+                {
+                    if($rowEgreso[2]=='201')
+                    {
+                        $totalEgresoEnt+=$rowEgreso[3];
+                    }
+                    else if($rowEgreso[2]=='401')
+                    {
+                        $totalEgresoEnt-=$rowEgreso[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+            /* $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
 
             //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
@@ -198,7 +548,16 @@
 
             $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
 
-            $saldo = $row[4] - $row_cdp[0];
+            $saldo = $row[4] - $row_cdp[0]; */
+
+            if($row[3] == 'I' || $row[3] == 'G')
+            {
+                $row[4] = 0;
+            }
+
+            $presupuestoDefinitivo = $row[4] + $adicion - $reduccion + $credito - $contracredito;
+
+		    $saldo = $presupuestoDefinitivo - $totalCDPEnt;
 
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
@@ -206,22 +565,23 @@
                         <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
         }
     }
 
-    $sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
+    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialservicios AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.cuenta_clasificadora!='' AND CA.clasificador='3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente)";
+
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -243,6 +603,20 @@
                 </tr>';
 
         while($row = mysqli_fetch_array($result)){
+
+            $inicial = 0;
+            $adicion = 0;
+            $reduccion = 0;
+            $credito = 0;
+            $contracredito = 0;
+            $presupuestoDefinitivo = 0;
+            $totalCDPEnt = 0;
+            $totalRPEnt = 0;
+            $totalCxPEnt = 0;
+            $totalEgresoEnt = 0;
+            $saldo = 0;
+
+
             $sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
@@ -261,7 +635,160 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+
+            $sqlrAdicion = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND cuenta_clasificadora = '".$row[2]."'";
+            $resAdicion = mysqli_query($linkbd_V7, $sqlrAdicion);
+            $rowAdicion = mysqli_fetch_row($resAdicion);
+
+            $adicion = $rowAdicion[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+            
+            $sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+            $resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
+            $rowCredito = mysqli_fetch_row($resCredito);
+
+            $credito = $rowCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            $sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+            $resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
+            $rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
+
+            $contracredito = $rowContracreditoCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+            $sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,D.valor,D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.fuente = '".$row[0]."' AND D.productoservicio = '".$row[2]."' AND D.medio_pago = '".$row[1]."' UNION SELECT C.consvigencia, C.tipo_mov,SUM(D.valor),D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND D.fuente = '".$row[0]."' AND D.productoservicio = '".$row[2]."' AND D.medio_pago = '".$row[1]."' AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')";
+            
+            $resCdp = mysqli_query($linkbd_V7, $sqlrCdp);
+            if(mysqli_num_rows($resCdp)!=0)
+            {
+                while($rowCdp = mysqli_fetch_row($resCdp))
+                {
+                    if($rowCdp[3]=='201')
+                    {
+                        $totalCDPEnt+=round($rowCdp[2],2);
+                    }
+                    else if( substr($rowCdp[3],0,1) == '4' )
+                    {
+                        $totalCDPEnt-=round($rowCdp[2],2);
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            
+            $sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,RD.valor,RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND RD.fuente = '".$row[0]."' AND RD.productoservicio = '".$row[2]."' AND RD.medio_pago = '".$row[1]."' UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND RD.fuente = '".$row[0]."' AND RD.productoservicio = '".$row[2]."' AND RD.medio_pago = '".$row[1]."'";
+            //echo $sqlrRp."<br>";
+            $resRp = mysqli_query($linkbd_V7, $sqlrRp);
+            if(mysqli_num_rows($resRp)!=0)
+            {
+                while($rowRp = mysqli_fetch_row($resRp))
+                {
+                    if( $rowRp[4]=='201')
+                    {
+                        $totalRPEnt+=$rowRp[3];
+                        $arregloRP[]=$rowRp[0];
+                    }
+                    else if( substr($rowRp[4],0,1) == '4')
+                    {
+                        $totalRPEnt-=$rowRp[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+
+            $sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin'  AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')  AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."'";
+
+            $resCxp = mysqli_query($linkbd_V7, $sqlrCxp);
+            if(mysqli_num_rows($resCxp)!=0)
+            {
+                while($rowCxp = mysqli_fetch_row($resCxp))
+                {
+                    if($rowCxp[5]=='201')
+                    {
+                        $totalCxPEnt+=$rowCxp[3];
+                    }
+                    else if($rowCxp[5]=='401')
+                    {
+                        $totalCxPEnt-=$rowCxp[3];
+                    }
+                }
+            }
+
+            for ($i=0; $i <sizeof($arregloRP); $i++) 
+            {
+                $sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,HNP.valor,HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta = '$cuenta' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HNP.medio_pago = '".$row[1]."' AND HNP.fuente = '".$row[0]."'";
+                
+                $resCxpNomina = mysqli_query($linkbd_V7, $sqlrCxpNomina);
+
+                if(mysqli_num_rows($resCxpNomina)==0)
+                    echo "";
+                else
+                {
+                    while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+                    {
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        
+                        $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
+                        $rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+                        $totalCxPEnt+=$rowCxpNomina[2];
+                        $totalEgresoEnt+=$rowEgresoNomina[0];
+                    }
+                }
+
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+            $sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND TD.productoservicio = '".$row[2]."' AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."'";
+
+            $resEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
+            if(mysqli_num_rows($resEgreso)!=0)
+            {
+                while($rowEgreso = mysqli_fetch_row($resEgreso))
+                {
+                    if($rowEgreso[2]=='201')
+                    {
+                        $totalEgresoEnt+=$rowEgreso[3];
+                    }
+                    else if($rowEgreso[2]=='401')
+                    {
+                        $totalEgresoEnt-=$rowEgreso[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+            /* $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND D.productoservicio = ".$row[2]." AND D.medio_pago='".$row[1]."'";
 
             //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$row[2]." AND fuente = '".$row[0]."' AND medio_pago='".$row[1]."'";
             $res_cdp = mysqli_query($linkbd, $sqlr_cdp);
@@ -295,31 +822,45 @@
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
-            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0]; 
 
-            $saldo = $row[4] - $row_cdp[0];
+            $saldo = $row[4] - $row_cdp[0];*/
+
+            if($row[3] == 'I' || $row[3] == 'G')
+            {
+                $row[4] = 0;
+            }
+
+            $presupuestoDefinitivo = $row[4] + $adicion - $reduccion + $credito - $contracredito;
+
+		    $saldo = $presupuestoDefinitivo - $totalCDPEnt;
+        
+
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
         }
     }
 
-    $sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase, codproyecto, indicador_producto, metas FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' $critinv1";
+    //$sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialservicios AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente)";
+
+
+    $sqlr = "SELECT CP.id_fuente, CP.medio_pago, CP.subproducto, CP.codigocuin, CP.valorcsf, CP.valorssf, CP.subclase, CP.codproyecto, CP.indicador_producto, CP.metas FROM ccpproyectospresupuesto_presupuesto AS CP WHERE CP.rubro = '$cuenta' $critinv1 UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.clasificador, CA.valor, CA.valor, CA.tipo, CA.tipo, CA.indicadorproducto, CA.tipo FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)='2.3' AND NOT EXISTS(SELECT 1 FROM ccpproyectospresupuesto_presupuesto AS CBT WHERE CBT.rubro = '$cuenta' AND (CA.cuenta_clasificadora = CBT.subproducto OR CA.cuenta_clasificadora = CBT.subclase) AND CA.fuente = CBT.id_fuente AND CA.indicadorproducto = CBT.indicador_producto)";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -345,6 +886,20 @@
                 </tr>';
 
         while($row = mysqli_fetch_array($result)){
+
+            $inicial = 0;
+            $adicion = 0;
+            $reduccion = 0;
+            $credito = 0;
+            $contracredito = 0;
+            $presupuestoDefinitivo = 0;
+            $totalCDPEnt = 0;
+            $totalRPEnt = 0;
+            $totalCxPEnt = 0;
+            $totalEgresoEnt = 0;
+            $saldo = 0;
+
+
             $sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
@@ -377,7 +932,161 @@
             }
 
 
-            $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND D.productoservicio = ".$codigoProducto." AND D.medio_pago='".$row[1]."'";
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+
+            $sqlrAdicion = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND (cuenta_clasificadora = '".$row[2]."' OR cuenta_clasificadora = '".$row[6]."') AND indicadorproducto = '".$row[8]."'";
+            $resAdicion = mysqli_query($linkbd_V7, $sqlrAdicion);
+            $rowAdicion = mysqli_fetch_row($resAdicion);
+
+            $adicion = $rowAdicion[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+            
+            $sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND (productoservicio = '".$row[2]."' OR productoservicio = '".$row[6]."') AND fuente='".$row[0]."' AND indicador_producto = '".$row[8]."'";
+            $resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
+            $rowCredito = mysqli_fetch_row($resCredito);
+
+            $credito = $rowCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            $sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND (productoservicio = '".$row[2]."' OR productoservicio = '".$row[6]."') AND fuente='".$row[0]."' AND indicador_producto = '".$row[8]."'";
+            $resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
+            $rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
+
+            $contracredito = $rowContracreditoCredito[0];
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+            $sqlrCdp = "SELECT C.consvigencia, C.tipo_mov,D.valor,D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND D.tipo_mov='201' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.fuente = '".$row[0]."' AND (D.productoservicio = '".$row[2]."' OR D.productoservicio = '".$row[6]."') AND D.medio_pago = '".$row[1]."' AND D.indicador_producto = '".$row[8]."' UNION SELECT C.consvigencia, C.tipo_mov,D.valor,D.tipo_mov FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta = '$cuenta' AND D.vigencia='$vigencia' AND D.consvigencia=C.consvigencia AND C.vigencia='$vigencia' AND NOT(D.estado='N') AND D.valor>0 AND D.tipo_mov=C.tipo_mov AND (D.tipo_mov='401' OR D.tipo_mov='402') AND D.fuente = '".$row[0]."' AND (D.productoservicio = '".$row[2]."' OR D.productoservicio = '".$row[6]."') AND D.medio_pago = '".$row[1]."' AND D.indicador_producto = '".$row[8]."' AND EXISTS(SELECT 1 FROM ccpetcdp DAUX WHERE DAUX.consvigencia=D.consvigencia AND DAUX.tipo_mov='201' AND DAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')";
+            
+            $resCdp = mysqli_query($linkbd_V7, $sqlrCdp);
+            if(mysqli_num_rows($resCdp)!=0)
+            {
+                while($rowCdp = mysqli_fetch_row($resCdp))
+                {
+                    if($rowCdp[3]=='201')
+                    {
+                        $totalCDPEnt+=round($rowCdp[2],2);
+                    }
+                    else if( substr($rowCdp[3],0,1) == '4' )
+                    {
+                        $totalCDPEnt-=round($rowCdp[2],2);
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            
+            $sqlrRp = "SELECT R.consvigencia,R.fecha,R.tipo_mov,RD.valor,RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND R.tipo_mov='201' AND RD.valor>0 AND R.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND RD.fuente = '".$row[0]."' AND (RD.productoservicio = '".$row[2]."' OR RD.productoservicio = '".$row[6]."') AND RD.medio_pago = '".$row[1]."' AND RD.indicador_producto = '".$row[8]."' UNION SELECT R.consvigencia,R.fecha,R.tipo_mov,RD.valor,RD.tipo_mov FROM ccpetrp R,ccpetrp_detalle RD where  R.vigencia='$vigencia' AND RD.cuenta = '$cuenta' AND RD.consvigencia=R.consvigencia AND RD.vigencia='$vigencia'  AND NOT(R.estado='N') AND R.tipo_mov=RD.tipo_mov AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.valor>0 AND EXISTS(SELECT 1 FROM ccpetrp RAUX WHERE RAUX.consvigencia=R.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND RD.fuente = '".$row[0]."' AND (RD.productoservicio = '".$row[2]."' OR RD.productoservicio = '".$row[6]."') AND RD.medio_pago = '".$row[1]."' AND RD.indicador_producto = '".$row[8]."'";
+            //echo $sqlrRp."<br>";
+            $resRp = mysqli_query($linkbd_V7, $sqlrRp);
+            if(mysqli_num_rows($resRp)!=0)
+            {
+                while($rowRp = mysqli_fetch_row($resRp))
+                {
+                    if( $rowRp[4]=='201')
+                    {
+                        $totalRPEnt+=$rowRp[3];
+                        $arregloRP[]=$rowRp[0];
+                    }
+                    else if( substr($rowRp[4],0,1) == '4')
+                    {
+                        $totalRPEnt-=$rowRp[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS RPS =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+
+            $sqlrCxp = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND T.tipo_mov='201' AND T.fecha BETWEEN '$fechaIni' AND '$fechaFin'  AND (TD.productoservicio = '".$row[2]."' OR TD.productoservicio = '".$row[6]."') AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' AND TD.indicador_producto = '".$row[8]."' UNION SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,TD.tipo_mov FROM tesoordenpago T,tesoordenpago_det TD WHERE T.vigencia=$vigencia  AND T.id_orden=TD.id_orden AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap = '$cuenta' AND T.tipo_mov=TD.tipo_mov AND (T.tipo_mov='401' OR T.tipo_mov='402') AND EXISTS(SELECT 1 FROM tesoordenpago TAUX WHERE TAUX.id_orden=T.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin')  AND (TD.productoservicio = '".$row[2]."' OR TD.productoservicio = '".$row[6]."') AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' AND TD.indicador_producto = '".$row[8]."'";
+
+            $resCxp = mysqli_query($linkbd_V7, $sqlrCxp);
+            if(mysqli_num_rows($resCxp)!=0)
+            {
+                while($rowCxp = mysqli_fetch_row($resCxp))
+                {
+                    if($rowCxp[5]=='201')
+                    {
+                        $totalCxPEnt+=$rowCxp[3];
+                    }
+                    else if($rowCxp[5]=='401')
+                    {
+                        $totalCxPEnt-=$rowCxp[3];
+                    }
+                }
+            }
+
+            for ($i=0; $i <sizeof($arregloRP); $i++) 
+            {
+                $sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,HNP.valor,HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta = '$cuenta' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HNP.medio_pago = '".$row[1]."' AND HNP.fuente = '".$row[0]."'";
+                
+                $resCxpNomina = mysqli_query($linkbd_V7, $sqlrCxpNomina);
+
+                if(mysqli_num_rows($resCxpNomina)==0)
+                    echo "";
+                else
+                {
+                    while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
+                    {
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        
+                        $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
+                        $rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+                        $totalCxPEnt+=$rowCxpNomina[2];
+                        $totalEgresoEnt+=$rowEgresoNomina[0];
+                    }
+                }
+
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LAS CXP =========//
+
+            //============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+            $sqlrEgreso = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD, tesoordenpago TIA where TIA.vigencia='$vigencia' AND TIA.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='201' AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (TD.productoservicio = '".$row[2]."' OR TD.productoservicio = '".$row[6]."') AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' AND TD.indicador_producto = '".$row[8]."' UNION SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,TD.valor FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where TIO.vigencia='$vigencia' AND TIO.id_orden=TD.id_orden AND TD.cuentap = '$cuenta' AND TE.id_orden=TD.id_orden AND  NOT(TE.estado='N') AND TD.valor >0 AND TE.tipo_mov='401'  AND EXISTS(SELECT 1 FROM tesoegresos TEAUX WHERE TEAUX.id_egreso=TE.id_egreso AND TEAUX.tipo_mov='201' AND TEAUX.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND (TD.productoservicio = '".$row[2]."' OR TD.productoservicio = '".$row[6]."') AND TD.fuente = '".$row[0]."' AND TD.medio_pago = '".$row[1]."' AND TD.indicador_producto = '".$row[8]."'";
+
+            $resEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
+            if(mysqli_num_rows($resEgreso)!=0)
+            {
+                while($rowEgreso = mysqli_fetch_row($resEgreso))
+                {
+                    if($rowEgreso[2]=='201')
+                    {
+                        $totalEgresoEnt+=$rowEgreso[3];
+                    }
+                    else if($rowEgreso[2]=='401')
+                    {
+                        $totalEgresoEnt-=$rowEgreso[3];
+                    }
+                }
+            }
+
+            //============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL VALOR DE LOS EGRESOS =========//
+
+
+
+            /* $sqlr_cdp = "SELECT sum(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE C.consvigencia = D.consvigencia AND C.vigencia = D.vigencia AND D.cuenta='$cuenta' AND C.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND D.tipo_mov = '201' AND D.fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND D.productoservicio = ".$codigoProducto." AND D.medio_pago='".$row[1]."'";
 
 
             //$sqlr_cdp = "SELECT sum(valor) FROM ccpetcdp_detalle WHERE cuenta='$cuenta' AND productoservicio = ".$codigoProducto." AND fuente = '".$row[0]."' AND indicador_producto = '".$row[8]."' AND medio_pago='".$row[1]."'";
@@ -412,7 +1121,7 @@
             $res_egreso_nom = mysqli_query($linkbd, $sqlr_egreso_nom);
             $row_egreso_nom = mysqli_fetch_row($res_egreso_nom);
 
-            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0];
+            $valorEgreso = $row_egreso[0] + $row_egreso_nom[0]; */
 
             $sector = substr($row[8], 0, 2);
             $sqlr_sector = "SELECT nombre FROM ccpetsectores WHERE codigo=".$sector;
@@ -427,7 +1136,17 @@
             $res_metapdm = mysqli_query($linkbd, $sqlr_metapdm);
             $row_metapdm = mysqli_fetch_array($res_metapdm);
             
-            $saldo = $valor - $row_cdp[0];
+            //$saldo = $valor - $row_cdp[0];
+
+            if($row[6] == 'I' || $row[6] == 'G')
+            {
+                $valor = 0;
+            }
+
+            $presupuestoDefinitivo = $valor + $adicion - $reduccion + $credito - $contracredito;
+
+		    $saldo = $presupuestoDefinitivo - $totalCDPEnt;
+        
             
             $tabla.='<tr>
                         <td class="cssdeta">'.$sector.' - '.$row_sector[0].'</td>
@@ -439,15 +1158,15 @@
                         <td class="cssdeta" >'.$_POST['unidadEjecutora'].' - '.$row_unidad[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_cuin[0].'</td>
                         <td class="cssdeta" >'.number_format($valor, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valor, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_cdp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row_rp[0], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorCxp, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($valorEgreso, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($adicion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($reduccion, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($credito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($contracredito, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($presupuestoDefinitivo, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCDPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalRPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalCxPEnt, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalEgresoEnt, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($saldo, 2, ',', '.').'</td>
                     </tr>
                     ';
