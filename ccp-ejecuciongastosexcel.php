@@ -1096,9 +1096,9 @@
 					}
 				}
 	
-				for ($i=0; $i <sizeof($arregloRP); $i++) 
+				for ($xi=0; $xi <sizeof($arregloRP); $xi++) 
 				{
-					$sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,HNP.valor,HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta = '".$_POST['codigo'][$xx]."' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HNP.medio_pago = '".$row[1]."' AND HNP.fuente = '".$row[0]."'";
+					$sqlrCxpNomina = "SELECT HN.id_nom,HN.periodo,HNP.valor,HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$xi] AND HNR.nomina=HNP.id_nom AND HNP.cuenta = '".$_POST['codigo'][$xx]."' AND HNR.vigencia='$vigencia' AND  NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HNP.medio_pago = '".$row[1]."' AND HNP.fuente = '".$row[0]."'";
 					
 					$resCxpNomina = mysqli_query($linkbd_V7, $sqlrCxpNomina);
 	
