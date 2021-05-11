@@ -1258,8 +1258,8 @@
 				mysql_query($sqlrEliminarCab,$linkbd);
 				for ($x=0;$x< count($_POST[dclase]);$x++)
 				{
-					if($_POST[origen]=='07')
-					{
+					//if($_POST[origen]=='07')
+					//{
 						$fechaBase = cambiarFormatoFecha($_POST[fecha]);
 						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
 						if($cuentaCredito["cuenta"]!='')
@@ -1279,7 +1279,7 @@
 							//echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd);  				
 						}
-					}
+					//}
 				}
 			}
 			if($_POST[tipomov]=='3')
