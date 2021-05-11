@@ -1201,8 +1201,6 @@
 				}
 				
 
-				$i++;
-
 				$compromisoEnEjecucion = $totalRPEnt - $totalCxPEnt;
 
 				$cuentasPorPagar = $totalCxPEnt - $totalEgresoEnt;
