@@ -84,15 +84,15 @@
 					}
 					if ($_POST[nombre]!="")
 					{
-						$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";
+						$crit2.="AND concat_ws(' ', nombre,id) LIKE '%$_POST[nombre]%'";
 					}
-					$sqlr="SELECT * FROM tesomediodepago WHERE estado='S'";
+					$sqlr="SELECT * FROM tesomediodepago WHERE estado='S' $crit2 ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM tesomediodepago WHERE estado='S' $cond2 ";
+					$sqlr="SELECT * FROM tesomediodepago WHERE estado='S' $crit2 $cond2 ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
