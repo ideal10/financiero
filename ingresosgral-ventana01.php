@@ -86,13 +86,13 @@
 					{
 						$crit1.="AND concat_ws(' ', nombre,codigo) LIKE '%$_POST[nombre]%'";
 					}
-					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' $crit1 $union ";
+					$sqlr="SELECT * FROM tesomediodepago WHERE estado='S'";
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
 					$cond2="";
 					if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT t1.codigo, t1.nombre, t1.tipo, t1.estado, t1.tipoIngreso FROM tesoingresos AS t1 WHERE estado='S' $crit1 $union $cond2 ";
+					$sqlr="SELECT * FROM tesomediodepago WHERE estado='S' $cond2 ";
 					$resp = mysql_query($sqlr,$linkbd);
 					$numcontrol=$_POST[nummul]+1;
 					if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
