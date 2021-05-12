@@ -1,6 +1,6 @@
 <!--V 1.0 24/02/2015-->
 <?php
-	error_reporting(0);
+	error_reporting(1);
 	include_once ($_SERVER['DOCUMENT_ROOT'].'/financiero/dirs.php');
 	require "comun.inc";
 	require "funciones.inc";
@@ -1249,23 +1249,26 @@
 				mysql_query($sqlr,$linkbd);
 				/** */
 			}
+			
 			$consec=$_POST[orden];
-			if($_POST[tipomov]=='1')
+			if($_POST[tipomov]=='101')
 			{
 				$torigen=substr($_POST[origen],0,1);
 				$origen=substr($_POST[origen],2);
 				$sqlrEliminarCab = "DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$consec'";
-				mysql_query($sqlrEliminarCab,$linkbd);
+				mysql_query($sqlrEliminarCab,$linkbd);echo "$origen <br>";
 				for ($x=0;$x< count($_POST[dclase]);$x++)
 				{
 					//if($_POST[origen]=='07')
 					//{
-						$fechaBase = cambiarFormatoFecha($_POST[fecha]);
-						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
+						$valact=str_replace(',','.',str_replace('.','',$_POST[dvalor][$x]));
+						//$fechaBase = cambiarFormatoFecha($_POST[fecha]);
+						//echo $_POST[fecha];
+						$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$_POST[fecha]);
 						if($cuentaCredito["cuenta"]!='')
 						{
 							/**** concepto contable */
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$_POST[valor].",'$estadc','".$vigusu."')";
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST[cc]."','Cta Destino compra ".$origen."','',0,".$valact.",'$estadc','".$vigusu."')";
 							//	echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd); 
 							
@@ -1275,7 +1278,7 @@
 						//echo $sqlr;
 						while ($row =mysql_fetch_row($resp)) 
 						{
-							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$_POST[valor].",0,'$estadc','".$vigusu."')";
+							$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST[cc]."','Cta Clasificacion Activo ".$_POST[clasificacion]."','',".$valact.",0,'$estadc','".$vigusu."')";
 							//echo "$sqlr <br>";
 							mysql_query($sqlr,$linkbd);  				
 						}
@@ -1285,10 +1288,6 @@
 			if($_POST[tipomov]=='3')
 			{
 				$sqlr="update comprobante_cab set estado='0' where numerotipo=$consec and tipo_comp=70";
-			}
-			if(!mysql_query($sqlr,$linkbd)) 
-			{
-				echo "<table class='inicio'><tr><td class='saludo1'><center>No se ha creado el comprobante contable, <img src='imagenes\alert.png'> Error:".mysql_error().$sqlr."</center></td></tr></table>";
 			}
 			else
 			{
