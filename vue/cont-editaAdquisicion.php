@@ -82,12 +82,22 @@
             array_push($centroCostos, $rowS);
         }
 
+        $destinoCompras = array();
+
+        $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
+        $respDestinoCompra = mysqli_query($linkbd,$sqlDestinoCompra);
+        while($rowDestinoCompra = mysqli_fetch_row($respDestinoCompra))
+        {
+            array_push($destinoCompras, $rowDestinoCompra);
+        }
+
 		$vigencia = date('Y');
 
         // $out['codigo'] = $codigo;
         $out['vigencia'] = $vigencia;
         $out['conceptos'] = $conceptos;
         $out['centroCostos'] = $centroCostos;
+        $out['destinoCompras'] = $destinoCompras;
 		
 		
 		$sqlr = 'SELECT fechainicial, cuenta, credito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\' AND credito=\'S\' ';
@@ -131,7 +141,7 @@
         $out['cuentaAsociada'] = $cuentaAsociada;
 		
 
-        $sqlr = 'SELECT fechainicial, cuenta, cc, debito, asociado_a, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\' AND debito=\'S\' ';
+        $sqlr = 'SELECT fechainicial, cuenta, cc, debito, asociado_a, id_det, destino_compra FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\' AND debito=\'S\' ';
 		
         $res = mysqli_query($linkbd, $sqlr);
 
@@ -165,11 +175,11 @@
             
             $datosFuncionamiento2[$cont][] = $row['asociado_a'];
 
+            $datosFuncionamiento2[$cont][] = $row['destino_compra'];
+
             $datosFuncionamiento2[$cont][] = $row3['nombre'];
 
             $datosFuncionamiento2[$cont][] = $row['id_det'];
-
-            
 			
 			$cont += 1;
 		}
@@ -392,7 +402,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'")';
+                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'","'.$conceptos_det[6].'")';
                     
                     mysqli_query($linkbd, $sql);
 
