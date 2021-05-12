@@ -561,7 +561,7 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Centro Costo:</label>
                                 </div>
-                                <div class="col-md-1" style="padding: 4px">
+                                <div class="col-md-3" style="padding: 4px">
                                     <select v-model="cc2" class="form-control select">
                                         <option v-for="centroCosto in centroCostos" v-bind:value = "centroCosto[0]">
                                             {{ centroCosto[0] }} - {{ centroCosto[1] }}
@@ -572,7 +572,7 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Destino Compra:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 4px">
+                                <div class="col-md-3" style="padding: 4px">
                                     <select v-model="dc" class="form-control select">
                                         <option v-for="destinoCompra in destinoCompras" v-bind:value = "destinoCompra[0]">
                                             {{ destinoCompra[0] }} - {{ destinoCompra[1] }}
