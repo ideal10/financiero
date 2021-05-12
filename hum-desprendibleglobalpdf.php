@@ -115,7 +115,11 @@ EOD;
 		$resp = mysqli_query($linkbd,$sqlr);
 		while ($row =mysqli_fetch_row($resp))
 		{
-			$tipopago=buscavariblespagonomina($row[0]);
+			$sqlfe="SELECT YEAR(fecha) FROM humnomina WHERE id_nom = '".$_POST['pdfidnom'][$xy]."'";
+			$resfe = mysqli_query($linkbd,$sqlfe);
+			$rowfe =mysqli_fetch_row($resfe);
+			if($rowfe[0]<= 2020){$tipopago=buscavariblespagonomina($row[0]);}
+			else {$tipopago=nombrevariblespagonomina($row[0]);}
 			$tsalud=$tsalud+$row[2];
 			$tpension=$tpension+$row[3];
 			$tfondosol=$tfondosol+$row[4];
