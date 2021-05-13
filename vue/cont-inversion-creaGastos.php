@@ -49,6 +49,17 @@
             array_push($centroCostos, $rowS);
         }
 
+        $destinoCompras = array();
+
+        $sqlDestinoCompra = "SELECT codigo, nombre FROM almdestinocompra WHERE estado = 'S' ORDER BY codigo"; 
+        $respDestinoCompra = mysqli_query($linkbd,$sqlDestinoCompra);
+        while($rowDestinoCompra = mysqli_fetch_row($respDestinoCompra))
+        {
+            array_push($destinoCompras, $rowDestinoCompra);
+        }
+
+        $out['destinoCompras'] = $destinoCompras;
+
         $vigencia=date(Y);
 
         $out['codigo'] = $codigo;
@@ -208,7 +219,7 @@
 
                 $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det2[1].'", "'.$conceptos_det2[3].'", \'S\', \'N\', \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det2[5].'")';
+                $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a,destino_compra) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det2[1].'", "'.$conceptos_det2[3].'", \'S\', \'N\', \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det2[5].'", "'.$conceptos_det2[6].'")';
                 
                 mysqli_query($linkbd, $sql);
 

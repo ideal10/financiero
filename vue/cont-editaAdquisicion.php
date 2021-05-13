@@ -91,13 +91,15 @@
             array_push($destinoCompras, $rowDestinoCompra);
         }
 
+        $out['destinoCompras'] = $destinoCompras;
+        
 		$vigencia = date('Y');
 
         // $out['codigo'] = $codigo;
         $out['vigencia'] = $vigencia;
         $out['conceptos'] = $conceptos;
         $out['centroCostos'] = $centroCostos;
-        $out['destinoCompras'] = $destinoCompras;
+        
 		
 		
 		$sqlr = 'SELECT fechainicial, cuenta, credito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\' AND credito=\'S\' ';

@@ -45,6 +45,8 @@
             array_push($destinoCompras, $rowDestinoCompra);
         }
 
+        $out['destinoCompras'] = $destinoCompras;
+
         $sqlrS = 'SELECT id_cc, nombre FROM centrocosto WHERE estado=\'S\'';
 
         $resS = mysqli_query($linkbd, $sqlrS);
@@ -62,7 +64,7 @@
         $out['vigencia'] = $vigencia;
         $out['conceptos'] = $conceptos;
         $out['centroCostos'] = $centroCostos;
-        $out['destinoCompras'] = $destinoCompras;
+        
     }
 
     if($action == 'buscarCuentas'){

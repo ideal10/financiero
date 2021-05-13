@@ -29,6 +29,8 @@ var app = new Vue({
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
         cc2: '',
+        destinoCompras: [],
+        dc: '',
         detalles: [],
         detalles2: [],
         numeroRecarga: '', //Variable usada para ir al editar de ese codigo despuès que se guarda
@@ -54,6 +56,7 @@ var app = new Vue({
                 app.numero = response.data.codigo;
                 app.conceptos = response.data.conceptos;
                 app.centroCostos = response.data.centroCostos;
+                app.destinoCompras = response.data.destinoCompras;
                 this.numeroRecarga = this.numero;
             });
         },
@@ -221,7 +224,7 @@ var app = new Vue({
             var fec2 = document.getElementById('fecha2').value;
             
 
-            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != ''){
+            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != ''&& this.dc != ''){
                 var detallesAgr = [];
                 detallesAgr.push(fec2);
                 detallesAgr.push(this.cuentaDebito);
@@ -229,6 +232,7 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
+                detallesAgr.push(this.dc);
 
                 var i = 0;
                 var nombre = '';
