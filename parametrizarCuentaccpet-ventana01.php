@@ -77,7 +77,7 @@
 
 					if(substr($_POST['cuenta'], 0, 5) == '2.1.1')
 					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
+						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
 						$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
 
 						$con=1;
@@ -88,11 +88,13 @@
 								<td class='titulos2' style='width:3%'>Item</td>
 								<td class='titulos2' style='width:20%'>Cuenta contable</td>
 								<td class='titulos2' style='width:60'>Nombre cuenta</td>
+								<td class='titulos2' style='width:10/'>Centro costo</td>
 							</tr>";	
 						$iter='saludo1a';
 						$iter2='saludo2'; 
 						$cuentasDebito = array();
 						$cuentasCredito = array();
+						$cc = array();
 						while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
 						{
 							if($rowCuentaContable[1] == 'S')
@@ -103,6 +105,7 @@
 							{
 								$cuentasCredito[] = $rowCuentaContable[0];
 							}
+							$cc[] = $rowCuentaContable[3];
 						}
 						for($x = 0; $x < count($cuentasDebito); $x++)
 						{
@@ -114,6 +117,7 @@
 								<td>$con2</td>
 								<td>$cuentasDebito[$x]</td>
 								<td>$nombreCuentaContable</td>
+								<td>$cc[$x]</td>
 							</tr>";
 							$con+=1;
 							$aux=$iter;
@@ -124,7 +128,7 @@
 					}
 					else if(substr($_POST['cuenta'], 0, 5) == '2.3.1')
 					{
-						$sqlrCuentaContable = "SELECT cuenta, debito, credito FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
+						$sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]'";
 						$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
 
 						$con=1;
@@ -135,11 +139,13 @@
 								<td class='titulos2' style='width:3%'>Item</td>
 								<td class='titulos2' style='width:20%'>Cuenta contable</td>
 								<td class='titulos2' style='width:60'>Nombre cuenta</td>
+								<td class='titulos2' style='width:10%'>Centro costo</td>
 							</tr>";	
 						$iter='saludo1a';
 						$iter2='saludo2'; 
 						$cuentasDebito = array();
 						$cuentasCredito = array();
+						$cc = array();
 						while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
 						{
 							if($rowCuentaContable[1] == 'S')
@@ -150,6 +156,7 @@
 							{
 								$cuentasCredito[] = $rowCuentaContable[0];
 							}
+							$cc[] = $rowCuentaContable[3];
 						}
 						for($x = 0; $x < count($cuentasDebito); $x++)
 						{
@@ -163,6 +170,7 @@
 									<td>$con2</td>
 									<td>$cuentasDebito[0]</td>
 									<td>$nombreCuentaContable</td>
+									<td>$cc[$x]</td>
 								</tr>";
 								$con+=1;
 								$aux=$iter;
@@ -174,7 +182,7 @@
 					}
 					else
 					{
-						$sqlrCuentaContable = "SELECT cuenta, asociado_a FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND debito = 'S'";
+						$sqlrCuentaContable = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND tipo = '$rowconceptoContable[1]' AND debito = 'S'";
 						$resCuentaContable = mysqli_query($linkbd_V7, $sqlrCuentaContable);
 
 						$con=1;
@@ -185,6 +193,7 @@
 								<td class='titulos2' style='width:3%'>Item</td>
 								<td class='titulos2' style='width:20%'>Cuenta contable</td>
 								<td class='titulos2' style='width:60'>Nombre cuenta</td>
+								<td class='titulos2' style='width:10%'>Centro costo</td>
 							</tr>";	
 						$iter='saludo1a';
 						$iter2='saludo2'; 
@@ -200,6 +209,7 @@
 									<td>$con2</td>
 									<td>$rowCuentaContable[0]</td>
 									<td>$nombreCuentaContable</td>
+									<td>$rowCuentaContable[2]</td>
 								</tr>";
 								$con+=1;
 								$aux=$iter;
