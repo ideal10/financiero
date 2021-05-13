@@ -24,6 +24,8 @@ var app = new Vue({
         debcredOpciones: ['DEBITO', 'CREDITO'],
         centroCostos: [],
         cc2: '',
+        destinoCompras: [],
+        dc: '',
         detalles: [],
         detalles2: [],
         detallesFuncionamiento: [],
@@ -84,6 +86,7 @@ var app = new Vue({
                 console.log(response.data.datosCredito);
                 app.detallesFuncionamiento2 = response.data.datosDebito;
                 app.cuentasCredito          = response.data.cuentaAsociada;
+                app.destinoCompras          = response.data.destinoCompras;
                 
                 app.paginaActual = this.idcodigo;
                 app.numeroMax = response.data.numeroMax.length;
@@ -265,7 +268,7 @@ var app = new Vue({
             var fec2 = document.getElementById('fecha2').value;
             
 
-            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != ''){
+            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != '' && this.dc != ''){
                 var detallesAgr = [];
                 
                 detallesAgr.push(fec2);
@@ -274,6 +277,7 @@ var app = new Vue({
                 detallesAgr.push(this.cc2);
                 detallesAgr.push(this.debcred2);
                 detallesAgr.push(this.cuentaAsociada);
+                detallesAgr.push(this.dc);
 
                 var i = 0;
                 var nombre = '';
