@@ -14,6 +14,8 @@
 
 	$linkbd_servicios_v7 = conectar_servicios_V7();
 
+	$linkbd_regalias_v7 = conectar_regalias_V7();
+
 
 	//$linkbd_concejo = conectar_concejo_V7();
 
@@ -596,6 +598,12 @@
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 					// echo $sqlr3;
 				}
+				//compara si es entidad externa y si es Regalias
+				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+				{
+					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+					// echo $sqlr3;
+				}
 				if($_POST['consolidado'] == '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
@@ -625,6 +633,14 @@
 					}
 
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]+=$row[1];
+						$pctasb["$row[0]"][3]+=$row[2];
+					}
+
+					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
@@ -697,6 +713,13 @@
 					// echo $sqlr3;
 				}
 
+				//compara si es entidad externa y si es regalias
+				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+				{
+					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+					// echo $sqlr3;
+				}
+
 				if($_POST['consolidado'] == '1')
 				{
 					$res = mysqli_query($linkbd_v7, $sqlr3);
@@ -722,6 +745,13 @@
 					}
 
 					$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+					while ($row = mysqli_fetch_row($res))
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1];
+					}
+
+					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					while ($row = mysqli_fetch_row($res))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
@@ -788,6 +818,13 @@
 						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
 						// echo $sqlr3;
 					}
+
+					//compara si es entidad externa y si es servicios publicos
+					if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+					{
+						$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+						// echo $sqlr3;
+					}
 					//  sort($pctasb[]);
 					if($_POST['consolidado'] == '1')
 					{
@@ -814,6 +851,13 @@
 						}
 
 						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+						while ($row = mysqli_fetch_row($res))
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+						}
+
+						$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 						while ($row = mysqli_fetch_row($res))
 						{
 							$pctasb["$row[0]"][0]=$row[0];

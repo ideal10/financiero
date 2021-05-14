@@ -13,6 +13,8 @@
 
 	$linkbd_servicios_v7 = conectar_servicios_V7();
 
+	$linkbd_regalias_v7 = conectar_regalias_V7();
+
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
@@ -363,6 +365,16 @@
 						$pctasb["$row[0]"][4]+=$row[3];
 					}
 
+					//Regalias
+					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+					while ($row =mysqli_fetch_row($res)) 
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][2]+=$row[1];
+						$pctasb["$row[0]"][3]+=$row[2];
+						$pctasb["$row[0]"][4]+=$row[3];
+					}
+
 					//**** SALDO INICIAL ***
 					$sqlr3="SELECT DISTINCT
 					SUBSTR(comprobante_det.cuenta,1,$tam),
@@ -421,7 +433,14 @@
 						$pctasb["$row[0]"][1]+=$row[1];
 						$pctasb["$row[0]"][4]=$row[2];
 					}
-
+					//servicios publicos
+					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
+					while ($row =mysqli_fetch_row($res)) 
+					{
+						$pctasb["$row[0]"][0]=$row[0];
+						$pctasb["$row[0]"][1]+=$row[1];
+						$pctasb["$row[0]"][4]=$row[2];
+					}
 
 
 					//*******MOVIMIENTOS PREVIOS PERIODO
@@ -488,6 +507,15 @@
 						}
 						//servicios publicos
 						$res = mysqli_query($linkbd_servicios_v7, $sqlr3);
+						while ($row =mysqli_fetch_row($res)) 
+						{
+							$pctasb["$row[0]"][0]=$row[0];
+							$pctasb["$row[0]"][1]+=$row[1];
+							$pctasb["$row[0]"][4]=$row[2];
+						}
+
+						//Regalias
+						$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 						while ($row =mysqli_fetch_row($res)) 
 						{
 							$pctasb["$row[0]"][0]=$row[0];
