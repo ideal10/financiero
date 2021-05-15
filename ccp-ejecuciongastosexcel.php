@@ -288,12 +288,18 @@
 					{
 						while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
 						{
-							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
+							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
 							
 							$resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
-							$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+							if(mysqli_num_rows($resEgresoNomina)!=0)
+							{
+								while($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina))
+								{
+									$totalEgresoEnt+=$rowEgresoNomina[0];
+								}
+							}
 							$totalCxPEnt+=$rowCxpNomina[2];
-							$totalEgresoEnt+=$rowEgresoNomina[0];
+							//$totalEgresoEnt+=$rowEgresoNomina[0];
 						}
 					}
 	
@@ -555,12 +561,18 @@
 					{
 						while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
 						{
-							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
+							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
 							
 							$resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
-							$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+							if(mysqli_num_rows($resEgresoNomina)!=0)
+							{
+								while($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina))
+								{
+									$totalEgresoEnt+=$rowEgresoNomina[0];
+								}
+							}
 							$totalCxPEnt+=$rowCxpNomina[2];
-							$totalEgresoEnt+=$rowEgresoNomina[0];
+							//$totalEgresoEnt+=$rowEgresoNomina[0];
 						}
 					}
 	
@@ -812,12 +824,21 @@
 					{
 						while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
 						{
-							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
-							
+							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
+							//echo $sqlrEgresoNomina."<br>";
 							$resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
-							$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+							//$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+
+							if(mysqli_num_rows($resEgresoNomina)!=0)
+							{
+								while($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina))
+								{
+									$totalEgresoEnt+=$rowEgresoNomina[0];
+								}
+							}
+
 							$totalCxPEnt+=$rowCxpNomina[2];
-							$totalEgresoEnt+=$rowEgresoNomina[0];
+							
 						}
 					}
 	
@@ -1108,12 +1129,18 @@
 					{
 						while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
 						{
-							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
+							$sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '".$_POST['codigo'][$xx]."' AND TEND.fuente = '".$row[0]."' ";
 							
 							$resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
-							$rowEgresoNomina = mysqli_fetch_row($resEgresoNomina);
+							if(mysqli_num_rows($resEgresoNomina)!=0)
+							{
+								while($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina))
+								{
+									$totalEgresoEnt+=$rowEgresoNomina[0];
+								}
+							}
 							$totalCxPEnt+=$rowCxpNomina[2];
-							$totalEgresoEnt+=$rowEgresoNomina[0];
+							//$totalEgresoEnt+=$rowEgresoNomina[0];
 						}
 					}
 	
