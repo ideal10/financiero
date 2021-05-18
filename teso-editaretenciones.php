@@ -628,9 +628,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
           				<input type="text" style="width:80%;" id="cuentap" name="cuentap" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST[cuentap]?>" onClick="document.getElementById('cuentap').focus();document.getElementById('cuentap').select();">
           				<input type="hidden" value="" name="bcp" id="bcp">
 						<input type="hidden" value="" name="bcp1" id="bcp1">
-          				<a href="#" onClick="mypop=window.open('scuentasppto-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px'); mypop.focus();">
-          					<img src="imagenes/buscarep.png" align="absmiddle" border="0">
-          				</a>
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
           			</td>
 					<td valign="middle">
 						<input name="ncuentap" style="width:100%;" type="text" value="<?php echo $_POST[ncuentap]?>" readonly>
