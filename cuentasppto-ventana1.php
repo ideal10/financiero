@@ -81,7 +81,7 @@
 					
 					$maxVersion = ultimaVersionIngresosCCPET();
 
-					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND departamento = '1' AND version = '$maxVersion'  $cond";
+					$sqlr = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion'  $cond";
 					
 					$resp = mysqli_query($link, $sqlr);			
 					$co = 'saludo1a';
