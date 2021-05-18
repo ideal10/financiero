@@ -94,6 +94,19 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		}
 	}
 
+	function despliegamodal2(_valor)
+	{
+		document.getElementById("bgventanamodal2").style.visibility=_valor;
+		if(_valor=="hidden")
+		{
+			document.getElementById('ventana2').src="";
+		}
+		else 
+		{
+			document.getElementById('ventana2').src="cuentasppto-ventana2.php";
+		}
+	}
+
 	function funcionmensaje(){}
 	function respuestaconsulta(pregunta){
 		switch(pregunta){
@@ -268,7 +281,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 							  	$_POST[dvalores][$cont]=$row["porcentaje"];	
 							  	$_POST[tcuentas][$cont]='N';
 								$_POST[dcuentasp][$cont]=$row3["cuentapres"];
-								$_POST[dncuentasp][$cont]=buscacuentapres($row3["cuentapres"],1);
+								$_POST[dncuentasp][$cont]=buscaNombreCuentaCCPET($row3["cuentapres"],1);
 								$_POST[destinoRetencion][$cont]=buscaDestino($row["destino"]);
 				 			}
 							if($row["tipo"]=='S')
@@ -278,7 +291,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 								$_POST[conceptoingreso]=$row["conceptoingreso"];
 								$_POST[nconceptoingreso]=$row2["codigo"]." ".$row2["nombre"];
 								$_POST[cuentap]=$row3["cuentapres"];	 		  			 
-								$_POST[ncuentap]=buscacuentapres($row3["cuentapres"],1);
+								$_POST[ncuentap]=buscaNombreCuentaCCPET($row3["cuentapres"],1);
 								$_POST[conceptosgr]=$row["conceptosgr"];
 								$_POST[nconceptosgr]=$row4["codigo"]." ".$row4["nombre"];
 				 			}
@@ -325,7 +338,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					<?php //**** busca cuentas
 			  			if($_POST[bcp]!='')
 						{
-							$nresul=buscacuentapres($_POST[cuentap],1);		
+							$nresul=buscaNombreCuentaCCPET($_POST[cuentap],1);		
 							if($nresul!='')	
 							{
 								$_POST[ncuentap]=$nresul;
@@ -515,12 +528,10 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 			 	<tr>
 			 		<td style="width:10%;" class="saludo1">Cuenta presupuestal: </td> 
 					<td style="width:50%;" colspan="3" valign="middle" >
-          				<input type="text" id="cuentap" name="cuentap" style="width:10%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST[cuentap]?>" onClick="document.getElementById('cuentap').focus();document.getElementById('cuentap').select();">
+          				<input type="text" id="cuentap" name="cuentap" style="width:25%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscactap(event)" value="<?php echo $_POST[cuentap]?>" onClick="document.getElementById('cuentap').focus();document.getElementById('cuentap').select();">
           				<input type="hidden" value="" name="bcp" id="bcp">
 						<input type="hidden" value="" name="bcp1" id="bcp1">
-          				<a href="#" onClick="mypop=window.open('scuentasppto-ventana.php?ti=1','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=700px,height=500px'); mypop.focus();">
-          					<img src="imagenes/buscarep.png" align="absmiddle" border="0">
-          				</a>
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 						<input name="ncuentap" type="text" style="width:60%;" value="<?php echo $_POST[ncuentap]?>" readonly>
           			</td>
 					<td></td>
@@ -688,7 +699,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 			//**** busca cuenta
 			if($_POST[bcp]!='')
 			{
-			  	$nresul=buscacuentapres($_POST[cuentap],1);
+			  	$nresul=buscaNombreCuentaCCPET($_POST[cuentap],1);
 			  	if($nresul!='')
 			   	{
 			  		$_POST[ncuentap]=$nresul;
@@ -1000,6 +1011,12 @@ if($_POST[oculto]=='2')
 ?> </td></tr>
      
 </table>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"> 
+				</IFRAME>
+			</div>
+       	</div>
     </form>
 
 </body>
