@@ -166,7 +166,7 @@
 						$res=mysql_query($sqlr,$linkbd);
 						$vigencias="";
 						while($row = mysql_fetch_row($res)){$vigencias.=($row[0]."-");}
-						$vigencias=utf8_decode("Años liquidados: ".substr($vigencias,0,-1));
+						$vigencias=utf8_decode("Aï¿½os liquidados: ".substr($vigencias,0,-1));
 						$sql="select * from tesoacuerdopredial where idacuerdo=$_POST[idrecaudo] and estado<>'N' ";
 						$result=mysql_query($sql,$linkbd);
 						$_POST[encontro]="";
@@ -557,7 +557,7 @@
 									$iter2='saludo2';
 									while($rowd=mysql_fetch_row($resd))
 									{
-								    	$nresult=buscacuentapres($rowd[1],$rowd[4]);
+								    	$nresult=buscaNombreCuentaCCPET($rowd[1],1);
 										echo "
 										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
 										<input type='hidden' name='ncuenta[]' value='$nresult'/>
