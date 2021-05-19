@@ -8,14 +8,14 @@
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -147,16 +147,34 @@
 				}
 				else 
 				{
-					document.getElementById('ventana2').src="cuentasppto-ventana01.php?ti=1";
+					document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";
 				}
 			}
-			function buscacta()
+			function despliegamodal4(_valor)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="servicios-ventana.php";
+				}
+			}
+			function buscacta(e)
 			{
 				if (document.form2.cuenta.value!="")
 				{
 					document.form2.bc.value='1';
 					document.form2.submit();
 				}
+			}
+
+			function buscacta2(e)
+			{
+					document.form2.bc.value='4';
+					document.form2.submit();
 			}
 		</script>
 		<?php titlepag();?>
@@ -186,10 +204,32 @@
 				}
 				if(@ $_POST['bc']!='')
 				{
-					$nresul=buscacuentapres(@ $_POST['cuenta'],1);
-					if($nresul!=''){$_POST['ncuenta']=utf8_decode($nresul);}
-					else{$_POST['ncuenta']="";}
+					
+					$nresul=buscaNombreCuentaCCPET($_POST['cuenta'], '1');			
+					if($nresul!='')
+					{
+						$_POST['ncuenta']=$nresul;
+					}
+					else
+					{
+						$_POST['ncuenta']="";	
+					}
+				}	
+
+				if($_POST['bc'] == '4')
+				{
+					$nresul = buscaNombreClasificadorCCPET($_POST['clasificadorServicios'], '3');
+
+					if($nresul!='')
+					{
+						$_POST['nclasificadorServicios']=$nresul;
+					}
+					else
+					{
+						$_POST['nclasificadorServicios']="";	
+					}
 				}
+				
 			?>
 			<table class="inicio ancho">
 				<tr>
@@ -198,25 +238,76 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3.5cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><input  type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
+
+					<td style="width:15%;">
+						<input  type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
+
+					<td colspan="3">
+						<input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+					</td>
 				</tr>
 				<tr>
 					<td class="tamano01">Cuenta Presupuestal:</td> 
-					<td><input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta()" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="2"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
-					<td class="tamano01">Medidor:</td> 
+
 					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch1" class="onoffswitch-checkbox" id="myonoffswitch1" value="<?php echo @ $_POST['onoffswitch1'];?>" <?php if(@ $_POST['onoffswitch1']=='S'){echo "checked";}?> onChange="cambiocheck1();"/>
-							<label class="onoffswitch-label" for="myonoffswitch1">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
+
+						<input type="text" id="cuenta" name="cuenta" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+
+					</td>
+
+					<td colspan="2">
+
+						<input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly>
+
 					</td>
 				</tr>
+
+				<?php
+
+					$buscarClasificador = '';
+
+					$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
+					
+					$resp = mysqli_query($linkbd, $sqlr);
+				
+					$row = mysqli_fetch_row($resp);
+
+					if($row[0] == '3')
+					{
+						//servicios
+						
+						$buscarClasificador = '3';
+					}
+
+				?>
+
+				<?php
+					if($buscarClasificador == '3')
+					{
+				?>
+				
+				<tr>
+					<td class="saludo1">Servicios: </td> 
+
+					<td>
+					<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
+					<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+					</td>
+
+					<td colspan="2">
+					<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:100%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
+					</td>
+				</tr>
+
+				<?php
+					}
+				?>
+				
 				<tr>
 					<td class="tamano01">Estado:</td>
 					<td>
@@ -228,9 +319,19 @@
 							</label>
 						</div>
 					</td>
-					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
+					<td class="tamano01">Medidor:</td> 
 					<td>
-						<select name="concecont" id="concecont" style="width:45%;" >
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch1" class="onoffswitch-checkbox" id="myonoffswitch1" value="<?php echo @ $_POST['onoffswitch1'];?>" <?php if(@ $_POST['onoffswitch1']=='S'){echo "checked";}?> onChange="cambiocheck1();"/>
+							<label class="onoffswitch-label" for="myonoffswitch1">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
+					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
+					<td colspan="">
+						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
@@ -248,7 +349,7 @@
 					</td>
 				</tr>
 			</table>
-			<input type="hidden" name="bc" id="bc" value=""/>
+			
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php 
 				if(@ $_POST['oculto']=="2")
@@ -258,7 +359,7 @@
 					if (@ $_POST['onoffswitch1']!='S'){$valest1='N';}
 					else {$valest1='S';}
 					$_POST['codban']=selconsecutivo('srvservicios','id');
-					$sqlr="INSERT INTO srvservicios (nombre,cuenta_presupuestal,concepto,medidor,estado) VALUES ('".$_POST['nomban']."','".$_POST['cuenta']."','".$_POST['concecont']."','$valest1', '$valest')";
+					$sqlr="INSERT INTO srvservicios (nombre,cuenta_presupuestal,clasificador,concepto,medidor,estado) VALUES ('".$_POST['nomban']."','".$_POST['cuenta']."','".$_POST['clasificadorServicios']."','".$_POST['concecont']."','$valest1', '$valest')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

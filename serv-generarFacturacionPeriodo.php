@@ -421,7 +421,11 @@
 
 							//Tiene datos
 
-							$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 1 ";
+							$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 1 ";
+							$respId = mysqli_query($linkbd,$sqlId);
+							$rowId = mysqli_fetch_row($respId);
+
+							$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 							$respSaldo = mysqli_query($linkbd,$sqlSaldo);
 							$rowSaldo = mysqli_fetch_row($respSaldo);
 
@@ -449,9 +453,13 @@
 
 								//Tiene datos
 
-								$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 3 ";
+								$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 3 ";
+								$respId = mysqli_query($linkbd,$sqlId);
+								$rowId = mysqli_fetch_row($respId);
+	
+								$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 								$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-								$rowSaldo = mysqli_fetch_row($respSaldo);
+								$rowSaldo = mysqli_fetch_row($respSaldo);								
 								
 								$id_cliente[] 		  = $rowCliente[0];
 								$numero_facturacion[] = $contFacturacion;
@@ -471,9 +479,13 @@
 								
 								$valortotalLectura = $rowCostoEstandar[0];
 
-								$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 2 ";
+								$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 2 ";
+								$respId = mysqli_query($linkbd,$sqlId);
+								$rowId = mysqli_fetch_row($respId);
+	
+								$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 								$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-								$rowSaldo = mysqli_fetch_row($respSaldo);
+								$rowSaldo = mysqli_fetch_row($respSaldo);								
 
 								//Tiene datos
 								$id_cliente[] 		  = $rowCliente[0];
@@ -503,9 +515,13 @@
 								if($rowOtroCobro != '')
 								{
 
-									$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 4 ";
+									$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 4 ";
+									$respId = mysqli_query($linkbd,$sqlId);
+									$rowId = mysqli_fetch_row($respId);
+		
+									$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 									$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-									$rowSaldo = mysqli_fetch_row($respSaldo);
+									$rowSaldo = mysqli_fetch_row($respSaldo);									
 
 									//Tiene datos
 
@@ -551,9 +567,13 @@
 										//1. Cargo Fijo + Lectura
 										if($rowSubsidio[2] == 1)
 										{
-											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$respId = mysqli_query($linkbd,$sqlId);
+											$rowId = mysqli_fetch_row($respId);
+				
+											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 											$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-											$rowSaldo = mysqli_fetch_row($respSaldo);
+											$rowSaldo = mysqli_fetch_row($respSaldo);											
 
 											//Tiene datos
 											$porcentaje = $rowSubsidio[0] / 100;
@@ -577,9 +597,13 @@
 										//2.Lectura
 										if($rowSubsidio[2] == 2)
 										{
-											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$respId = mysqli_query($linkbd,$sqlId);
+											$rowId = mysqli_fetch_row($respId);
+				
+											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 											$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-											$rowSaldo = mysqli_fetch_row($respSaldo);
+											$rowSaldo = mysqli_fetch_row($respSaldo);											
 
 											//Tiene datos
 											$porcentaje = $rowSubsidio[0] / 100;
@@ -603,9 +627,13 @@
 										//3. Cargo Fijo
 										if($rowSubsidio[2] == 3)
 										{
-											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$respId = mysqli_query($linkbd,$sqlId);
+											$rowId = mysqli_fetch_row($respId);
+				
+											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 											$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-											$rowSaldo = mysqli_fetch_row($respSaldo);
+											$rowSaldo = mysqli_fetch_row($respSaldo);											
 
 											//Tiene datos
 											$porcentaje = $rowSubsidio[0] / 100;
@@ -632,9 +660,13 @@
 										//1. Cargo Fijo + Lectura
 										if($rowSubsidio[2] == 1)
 										{
-											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$respId = mysqli_query($linkbd,$sqlId);
+											$rowId = mysqli_fetch_row($respId);
+				
+											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 											$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-											$rowSaldo = mysqli_fetch_row($respSaldo);
+											$rowSaldo = mysqli_fetch_row($respSaldo);											
 
 											//Tiene datos
 											$porcentaje = $rowSubsidio[1];
@@ -654,9 +686,13 @@
 										//2. Lectura
 										if($rowSubsidio[2] == 2)
 										{
-											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$respId = mysqli_query($linkbd,$sqlId);
+											$rowId = mysqli_fetch_row($respId);
+				
+											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 											$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-											$rowSaldo = mysqli_fetch_row($respSaldo);
+											$rowSaldo = mysqli_fetch_row($respSaldo);											
 
 											//Tiene datos
 											$porcentaje = $rowSubsidio[1];
@@ -680,9 +716,13 @@
 											$totalCargoFijoAndLectura = $cargoFijo;
 											$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;
 
-											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+											$respId = mysqli_query($linkbd,$sqlId);
+											$rowId = mysqli_fetch_row($respId);
+				
+											$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 											$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-											$rowSaldo = mysqli_fetch_row($respSaldo);
+											$rowSaldo = mysqli_fetch_row($respSaldo);											
 
 											//Tiene datos
 											$id_cliente[] 		  = $rowCliente[0];
@@ -722,7 +762,11 @@
 										$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
 										$totalSubsidio = $totalCargoFijoAndLectura * $porcentaje;
 
-										$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+										$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+										$respId = mysqli_query($linkbd,$sqlId);
+										$rowId = mysqli_fetch_row($respId);
+			
+										$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 										$respSaldo = mysqli_query($linkbd,$sqlSaldo);
 										$rowSaldo = mysqli_fetch_row($respSaldo);										
 
@@ -742,9 +786,13 @@
 										$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
 										$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;
 
-										$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+										$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+										$respId = mysqli_query($linkbd,$sqlId);
+										$rowId = mysqli_fetch_row($respId);
+			
+										$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 										$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-										$rowSaldo = mysqli_fetch_row($respSaldo);
+										$rowSaldo = mysqli_fetch_row($respSaldo);										
 
 										//Tiene datos
 										$id_cliente[]  		  = $rowCliente[0];
@@ -782,9 +830,13 @@
 
 									$ExoneracionTotal = $valortotalLectura + $cargoFijo;
 
-									$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowMAXCorte[0]' AND id_cliente = '$rowCliente[0]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+									$sqlId = "SELECT MAX(id) FROM srvdetalles_facturacion WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND id_tipo_cobro = 5 ";
+									$respId = mysqli_query($linkbd,$sqlId);
+									$rowId = mysqli_fetch_row($respId);
+		
+									$sqlSaldo = "SELECT saldo FROM srvdetalles_facturacion WHERE id = '$rowId[0]' ";
 									$respSaldo = mysqli_query($linkbd,$sqlSaldo);
-									$rowSaldo = mysqli_fetch_row($respSaldo);
+									$rowSaldo = mysqli_fetch_row($respSaldo);									
 
 									//Tiene datos
 									$id_cliente[] 		  = $rowCliente[0];

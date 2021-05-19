@@ -12,8 +12,6 @@
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -170,8 +168,26 @@
 			function despliegamodal2(_valor)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
-				else {document.getElementById('ventana2').src="cuentasppto-ventana01.php?ti=1";}
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="cuentasppto-ventana1.php?ti=1";
+				}
+			}
+			function despliegamodal4(_valor)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="servicios-ventana.php";
+				}
 			}
 			function buscacta(e)
 			{
@@ -180,6 +196,11 @@
 					document.form2.bc.value='1';
 					document.form2.submit();
 				}
+			}
+			function buscacta2(e)
+			{
+					document.form2.bc.value='4';
+					document.form2.submit();
 			}
 		</script>
 		<?php titlepag();?>
@@ -213,26 +234,46 @@
 					$r=mysqli_fetch_row($res);
 					$_POST['minimo']=$r[0];
 					$_POST['maximo']=$r[1];
+
 					$sqlr="SELECT * FROM srvservicios WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
 					$_POST['codban']=$row[0];
 					$_POST['nomban']=$row[1];
-					$_POST['concecont']=$row[3];
-					$_POST['onoffswitch1']=$row[4];
-					$_POST['onoffswitch']=$row[5];
+					$_POST['concecont']=$row[4];
+					$_POST['onoffswitch1']=$row[5];
+					$_POST['onoffswitch']=$row[6];
 					if($row[2]!='')
 					{
 						$_POST['cuenta']=$row[2];
-						$nresul=buscacuentapres(@ $_POST['cuenta'],1);
+						$nresul=buscaNombreCuentaCCPET(@ $_POST['cuenta'],'1');
 						$_POST['ncuenta']=utf8_decode($nresul);
+					}
+					if($row[3])
+					{
+						$_POST['clasificadorServicios']=$row[3];
+						$nresul = buscaNombreClasificadorCCPET($_POST['clasificadorServicios'], '3');
+						$_POST['nclasificadorServicios']=utf8_decode($nresul);
 					}
 				}
 				if(@ $_POST['bc']!='')
 				{
-					$nresul=buscacuentapres(@ $_POST['cuenta'],1);
+					$nresul=buscaNombreCuentaCCPET(@ $_POST['cuenta'],1);
 					if($nresul!=''){$_POST['ncuenta']=utf8_decode($nresul);}
 					else{$_POST['ncuenta']="";}
+				}
+				if($_POST['bc'] == '4')
+				{
+					$nresul = buscaNombreClasificadorCCPET($_POST['clasificadorServicios'], '3');
+
+					if($nresul!='')
+					{
+						$_POST['nclasificadorServicios']=$nresul;
+					}
+					else
+					{
+						$_POST['nclasificadorServicios']="";	
+					}
 				}
 			?>
 			<table class="inicio ancho">
@@ -250,10 +291,66 @@
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
 					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
 				</tr>
+
 				<tr>
 					<td class="tamano01">Cuenta Presupuestal:</td> 
-					<td><input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta(event)" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="2"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+
+					<td>
+
+						<input type="text" id="cuenta" name="cuenta" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event)" value="<?php echo $_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+
+					</td>
+
+					<td colspan="2">
+
+						<input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly>
+
+					</td>
+				</tr>
+
+				<?php
+
+					$buscarClasificador = '';
+
+					$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '".$_POST['cuenta']."' ";
+					
+					$resp = mysqli_query($linkbd, $sqlr);
+				
+					$row = mysqli_fetch_row($resp);
+
+					if($row[0] == '3')
+					{
+						//servicios
+						
+						$buscarClasificador = '3';
+					}
+
+				?>
+
+				<?php
+					if($buscarClasificador == '3')
+					{
+				?>
+				
+				<tr>
+					<td class="saludo1">Servicios: </td> 
+
+					<td>
+					<input type="text" id="clasificadorServicios" name="clasificadorServicios" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta2(event,3)" value="<?php echo $_POST['clasificadorServicios']?>" onClick="document.getElementById('clasificadorServicios').focus();document.getElementById('clasificadorServicios').select();">
+					<a title="Clasificador Servicios" onClick="despliegamodal4('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+					</td>
+
+					<td colspan="2">
+					<input type="text" name="nclasificadorServicios" id="nclasificadorServicios" style="width:100%;" value="<?php echo $_POST['nclasificadorServicios']?>"  readonly>
+					</td>
+				</tr>
+
+				<?php
+					}
+				?>
+				<tr>
 					<td class="tamano01">Medidor:</td> 
 					<td>
 						<div class="onoffswitch">
@@ -264,8 +361,7 @@
 							</label>
 						</div>
 					</td>
-				</tr>
-				<tr>
+
 					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
@@ -276,9 +372,10 @@
 							</label>
 						</div>
 					</td>
+
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 					<td>
-						<select name="concecont" id="concecont" style="width:45%;" >
+						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
@@ -307,7 +404,7 @@
 					else {$valest='S';}
 					if (@ $_POST['onoffswitch1']!='S'){$valest1='N';}
 					else {$valest1='S';}
-					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',concepto='".$_POST['concecont']."',medidor='$valest1', estado='$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',clasificador = '".$_POST['clasificadorServicios']."',concepto='".$_POST['concecont']."',medidor='$valest1', estado='$valest' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
