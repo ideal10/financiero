@@ -138,39 +138,44 @@
 				{
 					if(@$_POST['oculto']==1)
 					{
-						$sqlr="SELECT fecha_inicial, fecha_final, fecha_limite_pago, servicio FROM srvcortes WHERE numero_corte = '".$_POST['numeroCorte']."'";
-						$resp=mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($resp))
-						{
-							$_POST['oculto']=2;
-							echo"<script>document.getElementById('oculto').value=2;</script>";
-							
-                            $_POST['fechaInicial'] = $row[0];
-                            $_POST['fechaFinal'] = $row[1];
-                            $_POST['fechaLimite'] = $row[2];
-                            
-                            // $_POST['vigencias'] = "$row[0]";
-							// $_POST['periodo']   = "$row[1]";
-							// $_POST['periodo2']  = "$row[2]";
-							// $_POST['fecha']     = "$row[3]";
-							// @$_POST['servicios'] == "$row[4]";
-                            
+						$sqlCorte="SELECT fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio FROM srvcortes WHERE numero_corte = '".$_POST['numeroCorte']."'";
 
-							$sqlmm="SELECT MAX(numero_facturacion), MIN(numero_facturacion) FROM srvcortes_detalles WHERE id_corte = '".$_POST['numeroCorte']."'";
-							$resmm=mysqli_query($linkbd,$sqlmm);
-							$rowmm=mysqli_fetch_row($resmm); 
-							$_POST['facturaini']=$rowmm[1];
-							$_POST['facturafin']=$rowmm[0];
-							if($row[3]==""){$_POST['nomservicio']="TODOS";}
+						$respCorte=mysqli_query($linkbd,$sqlCorte);
+
+						while ($rowCorte = mysqli_fetch_row($respCorte))
+						{	
+                            $_POST['fechaInicial']	 = $rowCorte[0];
+                            $_POST['fechaFinal'] 	 = $rowCorte[1];
+                            $_POST['fechaLimite']	 = $rowCorte[2];
+							$_POST['fechaImpresion'] = $rowCorte[3];
+
+
+							$sqlCorteDetalles = "SELECT MAX(numero_facturacion), MIN(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '".$_POST['numeroCorte']."'";
+
+							$respCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
+
+							$rowCorteDetalles = mysqli_fetch_row($respCorteDetalles); 
+
+							$_POST['facturaini'] = $rowCorteDetalles[1];
+							$_POST['facturafin'] = $rowCorteDetalles[0];
+
+							if($row[4] == 0)
+							{
+								$_POST['nomservicio'] = "TODOS";
+							}
 							else
 							{
-								$sqlrsv="SELECT nombre FROM servservicios WHERE codigo='$row[5]'";
-								$resv=mysqli_query($linkbd,$sqlrsv);
-								$rowsv =mysqli_fetch_row($resv); 
-								$_POST['nomservicio']="$rowsv[0]";
+								$sqlNombreServicio="SELECT nombre FROM servservicios WHERE codigo='$row[4]'";
+
+								$respNombreServicio = mysqli_query($linkbd,$sqlNombreServicio);
+
+								$rowNombreServicio = mysqli_fetch_row($respNombreServicio); 
+
+								$_POST['nomservicio']="$rowNombreServicio[0]";
 							}
 						}	
-						$_POST['facturatot']=(float)$_POST['facturafin']-(float)$_POST['facturaini']+1;
+
+						$_POST['facturatot'] = (float)$_POST['facturafin'] - (float)$_POST['facturaini'] + 1;
 						echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
 					echo"
@@ -187,18 +192,26 @@
                         <input type='hidden' name='' id='fechaInicial' value='".$_POST['fechaInicial']."'/>
                         <input type='hidden' name='fecha' id='fechaFinal' value='".$_POST['fechaFinal']."'/>
                         <input type='hidden' name='fecha' id='fechaLimite' value='".$_POST['fechaLimite']."'/>
+						<input type='hidden' name='fecha' id='fechaImpresion' value='".$_POST['fechaImpresion']."'/>
                         
 					";
-					if(@$_POST['servicios']==""){$nombreser="Todos";}
-					else {$nombreser=$_POST['nomservicio'];}
+					if(@$_POST['servicios']=="")
+					{
+						$nombreser="Todos";
+					}
+					else 
+					{
+						$nombreser=$_POST['nomservicio'];
+					}
 					echo"
 					<table class='inicio'>
-						<tr><td class='titulos' colspan='8'>Facturaci&oacute;n sin Corte</td></tr>
+						<tr><td class='titulos' colspan='9'>Facturaci&oacute;n sin Corte</td></tr>
 						<tr>
 							<td class='titulos2' style='width:8%'>N&deg; Corte</td>
 							<td class='titulos2' style='width:8%'>Fecha Inicial</td>
 							<td class='titulos2' style='width:8%'>Fecha Final</td>
 							<td class='titulos2' style='width:8%'>Fecha limite de Pago</td>
+							<td class='titulos2' style='width:8%'>Fecha de Impresion</td>
 							<td class='titulos2' style='width:14%'>N&deg; Facturaci&oacute;n</td>
 							<td class='titulos2' style='width:8%'>Total Facturas</td>
 							<td class='titulos2' style='width:15%'>Sevicios</td>
@@ -209,6 +222,7 @@
 							<td>".$_POST['fechaInicial']."</td>
 							<td>".$_POST['fechaFinal']."</td>
 							<td>".$_POST['fechaLimite']."</td>
+							<td>".$_POST['fechaImpresion']."</td>
 							<td>".$_POST['facturaini']." - ".$_POST['facturafin']."</td>
 							<td>".$_POST['facturatot']."</td>
 							<td>$nombreser</td>
@@ -225,95 +239,13 @@
 				}
 				if(@$_POST['oculto']==3)
 				{
-					ini_set('max_execution_time', 7200);
-					$_POST['oculto']=2;
-					$sqlr="SELECT diasplazo FROM servparametros";
-					$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
-					$diaplazo=$row[0];
-					$facrevi="0";
-					$c=0;
-					$sqlr="SELECT T1.codusuario,T1.estado,T1.fecha,T1.id_liquidacion,T2.servicio FROM servliquidaciones T1,servliquidaciones_det T2 WHERE T1.id_liquidacion>='".$_POST['facturaini']."' AND T1.liquidaciongen = '".$_POST['numeroCorte']."' AND (T1.estado='S' OR T1.estado='A') AND T1.id_liquidacion = T2.id_liquidacion ORDER BY T1.id_liquidacion, T1.codusuario, T2.servicio ASC";
-					$respn=mysqli_query($linkbd,$sqlr);
-					$totalcli=mysqli_affected_rows ($linkbd);
-					while ($rown =mysqli_fetch_row($respn)) 
-					{
-						$c+=1;
-						$porcentaje = $c * 100 / $totalcli; 
-						echo"<script>progres='".round($porcentaje)."';callprogress(progres);</script>"; 
-						flush();
-						ob_flush();
-						usleep(5);//microsegundos
-						//ACTUALIZAR FACTURA
-						$sqlrsl=" SELECT valorliquidacion, abono FROM servliquidaciones_det WHERE id_det=(SELECT MAX(id_det) FROM servliquidaciones_det WHERE codusuario='$rown[0]' AND servicio='$rown[4]')";
-						$respsl = mysqli_query($linkbd,$sqlrsl);
-						$rowsl =mysqli_fetch_row($respsl);
-						$saldofin=$rowsl[0]-$rowsl[1];
-						$xyx=0;
-						$yy=0;
-						$datidgen=array();
-						$datidliq=array();
-						$dattarif=array();
-						$datsubsi=array();
-						$datsaldo=array();
-						$datvalli=array();
-						$databono=array();
-						$databgen=array();
-						$datinter=array();
-						$datinabo=array();
-						$datestad=array();
-						$sqlr="
-						SELECT id_det,id_liquidacion,tarifa,subsidio,saldo,valorliquidacion,abono,abonogen,intereses,inabono,estado
-						FROM servliquidaciones_det
-						WHERE codusuario='$rown[0]' AND servicio='$rown[4]'
-						ORDER BY id_liquidacion DESC";
-						$resp = mysqli_query($linkbd,$sqlr);
-						while (($row =mysqli_fetch_row($resp))&&($xyx<1)) 
-						{
-							$datidgen[$yy]=$row[0];
-							$datidliq[$yy]=$row[1];
-							$dattarif[$yy]=$row[2];
-							$datsubsi[$yy]=$row[3];
-							$datsaldo[$yy]=$row[4];
-							$datvalli[$yy]=$row[5];
-							$databono[$yy]=$row[6];
-							$databgen[$yy]=$row[7];
-							$datinter[$yy]=$row[8];
-							$datinabo[$yy]=$row[9];
-							$datestad[$yy]=$row[10];
-							if($row[4]==0){$xyx=2;}
-							$yy++;
-						}
-						$varcont=count($datidgen)-1;
-						for ($xf=$varcont;$xf>=0;$xf--)
-						{
-							if($datestad[$xf]!='PA')
-							{
-								$sqlrxf="SELECT fecha FROM servliquidaciones WHERE id_liquidacion='$datidliq[$xf]'";
-								$rowxf =mysqli_fetch_row(mysqli_query($linkbd,$sqlrxf));
-								$fecha = new DateTime($rowxf[0]);
-								$fecha->add(new DateInterval('P'.$diaplazo.'D'));
-								$fechapl=$fecha->format('Y-m-d H:i:s');
-								$segundos=strtotime($fechapl)-strtotime('now');
-								$diasmora=abs(intval($segundos/60/60/24));
-								$valormes=@$dattarif[$xf]-@$datsubsi[$xf]-@$databgen[$yy];
-								$interes=$valormes*0.06*($diasmora/360);
-								$sqlrff="UPDATE servliquidaciones_det SET intereses='$interes' WHERE id_det='$datidgen[$xf]'";
-								mysqli_query($linkbd,$sqlrff);
-							}
-						}
-						if($facrevi!=$rown[3])
-						{
-							$sqlrmy="UPDATE servfacturas SET estado='V' WHERE id_factura='$rown[3]'";
-							mysqli_query($linkbd,$sqlrmy);
-							$sqlrmy="UPDATE servliquidaciones SET estado='V' WHERE factura='$rown[3]'";
-							mysqli_query($linkbd,$sqlrmy);
-						}
-						$facrevi=$rown[3];
-					}
-					echo"<script>document.getElementById('divcarga').style.display='none';</script>";
-					$sqlr="UPDATE servliquidaciones_gen set estado='C' where id_cab='".$_POST['numeroCorte']."'";
-					mysqli_query($linkbd,$sqlr);
-				  }
+					$sqlCorte = "UPDATE srvcortes SET estado = 'C' WHERE numero_corte = '".$_POST['numeroCorte']."' AND estado = 'S' ";
+					mysqli_query($linkbd, $sqlCorte);
+
+					$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE id_corte = '".$_POST['numeroCorte']."' AND estado = 'S' ";
+					mysqli_query($linkbd, $sqlCorteDetalles);
+			
+				}
 			  ?>
 		</form>
 	</body>
