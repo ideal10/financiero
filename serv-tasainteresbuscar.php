@@ -122,7 +122,7 @@
 						<td style="width:15%">vigencia</td>
 						<td>Mes</td>
 						<td style="width:15%">porcentaje</td>
-						<td style="width:10%">Estado</td>
+						
 					</tr>
 
 					<?php
@@ -154,7 +154,6 @@
 								<td>".$_POST['vigenciat']."</td>
 								<td>$mestexto</td>
 								<td>$row[2]</td>
-								<td style='text-align:center;'>$imgsem</td>
 							<tr>
 							";
 
