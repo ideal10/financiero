@@ -248,9 +248,36 @@
 					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
 				</tr>
 				<tr>
+					<td class="tamano01">Estrato:</td>
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
+									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
+									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+
 					<td class="tamano01">Cuenta Presupuestal:</td> 
-					<td><input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta()" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/></td>
-					<td colspan="4"><input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly></td>
+					<td>
+						<input type="text" id="cuenta" name="cuenta" style="width:100%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onChange="buscacta()" value="<?php echo @ $_POST['cuenta']?>" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/>
+					</td>
+					<td colspan="2">
+						<input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly>
+					</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">Concepto:</td>

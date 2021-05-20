@@ -90,7 +90,7 @@
                     <a class="mgbt"><img src="imagenes/buscad.png"/></a>
                     <a class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" /><?php echo $boatras;?></a>
                     <a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                    <a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>              
+                    <a href="#" class="mgbt" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>              
                 </td>
 			</tr>
 		</table>

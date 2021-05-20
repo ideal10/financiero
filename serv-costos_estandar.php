@@ -121,10 +121,18 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('codser').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-				else {despliegamodalm('visible','2','Falta informaci�n para crear el costo estandar');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('codser').value;
+				var validacion03 = document.getElementById('idestrato').value;
+				
+				if (validacion01.trim()!='' && validacion02.trim() && validacion03 != '-1') 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaci�n para crear el costo estandar');
+				}
 			}
 			function cambiocheck()
 			{
@@ -199,15 +207,19 @@
 						<select name="idestrato" id="idestrato" style="width:100%">
 							<option value="-1">:: Seleccione Estrato ::</option>
 							<?php
-								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
+									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
+									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
+									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+
 									if($_POST['idestrato']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+									else {echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";}
 								}
 							?>
 						</select>
