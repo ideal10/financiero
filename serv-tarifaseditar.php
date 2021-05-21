@@ -122,10 +122,18 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('codser').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de modificar la tarifa','1');}
-				else {despliegamodalm('visible','2','Falta información para modificar la tarifa');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('codser').value;
+				var validacion03 = document.getElementById('idestrato').value;
+				
+				if (validacion01.trim()!='' && validacion02.trim() && validacion03 != '-1') 
+				{
+					despliegamodalm('visible','4','Esta Seguro de modificar la tarifa','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta informaci&oacute;n para modificar la tarifa');
+				}
 			}
 			function cambiocheck()
 			{
@@ -250,15 +258,19 @@
 						<select name="idestrato" id="idestrato" style="width:100%">
 							<option value="-1">:: Seleccione Estrato ::</option>
 							<?php
-								$sqlr="SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
+									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
+									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
+									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+
 									if($_POST['idestrato']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>no";}
+									else {echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";}
 								}
 							?>
 						</select>
@@ -271,9 +283,6 @@
 					<td style="width:15%;"><input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3cm;">Cargo fijo:</td>
-					<td style="width:15%;"><input type="text" name="cargofijo" id="cargofijo" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['cargofijo'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01">Estado:</td>
 					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
@@ -298,7 +307,7 @@
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n: $e');</script>";
 					}
 					else 
 					{

@@ -63,8 +63,8 @@
 				<tr >
 					<td width="10%" class="titulos2" >C&oacute;digo</td>
 					<td width="30%" class="titulos2" >Nombre</td>
-					<td width="30%" class="titulos2" >Servicio</td>	  
-					<td width="10%" class="titulos2" >Estrato</td>
+					<td width="20%" class="titulos2" >Servicio</td>	  
+					<td width="20%" class="titulos2" >Estrato</td>
                     <td width="10%" class="titulos2" >Valor</td>
 				</tr>
 				<?php
@@ -88,13 +88,17 @@
 					
 					while ($row = mysqli_fetch_row($resp)) 
 					{
-                        $sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = '$row[2]' ";
+                        $sqlEstrato = "SELECT descripcion, uso FROM srvestratos WHERE id = '$row[2]' ";
                         $respEstrato = mysqli_query($link,$sqlEstrato);
                         $rowEstrato = mysqli_fetch_row($respEstrato);
 
                         $sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$row[3]' ";
                         $respServicio = mysqli_query($link,$sqlServicio);
                         $rowServicio = mysqli_fetch_row($respServicio);
+
+						$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' ";
+						$respUsoSuelo = mysqli_query($link,$sqlUsoSuelo);
+						$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
 
 						echo 
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
@@ -106,7 +110,7 @@
                             <td>$row[0]</td>
                             <td>$row[1]</td>
                             <td>$rowServicio[0]</td>
-                            <td>$rowEstrato[0]</td>
+                            <td>$rowEstrato[0] - $rowUsoSuelo[0]</td>
                             <td>$row[4]</td>
 						</tr> ";
 						

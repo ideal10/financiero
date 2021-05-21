@@ -146,10 +146,18 @@
 			}
 			function guardar()
 			{
-				var validacion01=document.getElementById('codban').value;
-				var validacion02=document.getElementById('cliente').value;
-				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta información para modificar la Asignación');}
+				var validacion01 = document.getElementById('codban').value;
+				var validacion02 = document.getElementById('cliente').value;
+				var validacion03 = document.getElementById('servicio').value;
+
+				if (validacion01.trim()!='' && validacion02.trim() && validacion03 != '-1') 
+				{
+					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
+				}
+				else 
+				{
+					despliegamodalm('visible','2','Falta información para modificar la Asignación');
+				}
 			}
 			function cambiocheck()
 			{
@@ -230,7 +238,7 @@
 					$_POST['cliente']				=	$row[1];
 					$_POST['frecuencia']			=	$row[2];
 					$_POST['id_medidor']			=	$row[3];
-					$_POST['id_servicio']			=	$row[4];
+					$_POST['servicio']				=	$row[4];
 					$_POST['fecha_activacion']		=	date('d/m/Y',strtotime($row[5]));
 					$_POST['fecha_cancelacion']		=	date('d/m/Y',strtotime($row[6]));
 					$_POST['tarifaMedidor']			=   $row[7];
@@ -286,31 +294,17 @@
                     </td>
 				</tr>
 				<tr>
-					<?php
-						if ($_POST['id_medidor']!=0) {						
-					?>
-                    <td class="saludo1">Medidor:</td>
+				<tr>
+                    <td class="tamano01">Servicio:</td>
 					<td>
-						<input type="text" name='serial' id='serial'  value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvmedidores');"  class="colordobleclik" readonly>
-                        <input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo @$_POST['id_medidor']?>">
-						<input type="hidden" name='medidor_actual' id='medidor_actual' value="<?php echo $_POST['medidor_actual']?>">
-					</td>
-                    <td>
-						<input type="text" name="referencia" id="referencia" value="<?php echo @$_POST['referencia']?>" style="width:100%;height:30px;" readonly>
-					</td>
-					<?php
-						}
-					?>
-					<td class="tamano01">Frecuencia de Pago:</td>
-					<td>
-						<select name="frecuencia" id="frecuencia" style="width:100%;"  >
-							<option value="-1">Seleccione ....</option>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+							<option value="-1">Seleccione ...</option>
 							<?php
-								$sqlr="SELECT * FROM srvfrecuencias";
+								$sqlr="SELECT * FROM srvservicios";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if(@ $_POST['frecuencia']==$row[0])
+									if(@ $_POST['servicio']==$row[0])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									}
@@ -319,16 +313,15 @@
 							?>
 						</select>
 					</td>
-					<td class="tamano01">Servicio:</td>
+
+                    <td class="saludo1">Medidor:</td>
 					<td>
-						<?php
-							$sqlr="SELECT * FROM srvservicios WHERE id='".$_POST['id_servicio']."'";
-							$resp = mysqli_query($linkbd,$sqlr);
-							$row =mysqli_fetch_row($resp);
-							$_POST['servicio'] = $row[1];	
-						?>
-						<input type="text" name="servicio" value="<?php echo @$_POST['servicio']?>" style="width: 100%; text-align:center;" readonly>
-						<input type="hidden" name='id_servicio' id='id_servicio' value="<?php echo $_POST['id_servicio']?>">
+						<input type="text" name='serial' id='serial'  value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvmedidores');"  class="colordobleclik" readonly>
+                        <input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo @$_POST['id_medidor']?>">
+						<input type="hidden" name='medidor_actual' id='medidor_actual' value="<?php echo $_POST['medidor_actual']?>">
+					</td>
+                    <td>
+						<input type="text" name="referencia" id="referencia" value="<?php echo @$_POST['referencia']?>" style="width:100%;height:30px;" readonly>
 					</td>
 				</tr>
 				<tr>
@@ -407,7 +400,7 @@
 					if (@$_POST['novedad_cancelacion']!='' && @$_POST['fecha_cancelacion']!='' && $valest=='N') {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_cancelacion'],$f);
 						$fecha="$f[3]-$f[2]-$f[1]";
-						$sqlr ="UPDATE srvasignacion_servicio SET id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='$fecha', tarifa_medidor='$tarifaMedidor',novedad='".@$_POST['novedad_cancelacion']."', estado='$valest' WHERE id='".$_POST['codban']."'";
+						$sqlr ="UPDATE srvasignacion_servicio SET id_servicio = '".$_POST['servicio']."',id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='$fecha', tarifa_medidor='$tarifaMedidor',novedad='".@$_POST['novedad_cancelacion']."', estado='$valest' WHERE id='".$_POST['codban']."'";
 					}elseif ($valest=='S') {
 						$sqlr ="UPDATE srvasignacion_servicio SET id_frecuencia='".$_POST['frecuencia']."', id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='',tarifa_medidor='$tarifaMedidor' novedad='', estado='$valest' WHERE id='".$_POST['codban']."'";
 					}

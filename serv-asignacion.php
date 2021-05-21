@@ -213,24 +213,6 @@
 					</td>
 				</tr>
 				<tr>
-                    <td class="tamano01">Frecuencia:</td>
-					<td>
-						<select name="frecuencia" id="frecuencia" style="width:100%;">
-							<option value="-1">Seleccione ....</option>
-							<?php
-								$sqlr="SELECT * FROM srvfrecuencias";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									if(@ $_POST['frecuencia']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-								}
-							?>
-						</select>
-					</td>
                     <td class="tamano01">Servicio:</td>
 					<td>
 						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
@@ -249,6 +231,13 @@
 							?>
 						</select>
 					</td>
+
+					<td class="saludo1">Medidor:</td>
+					<td>
+						<input type="text" name='serial' id='serial'  value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvmedidores');"  class="colordobleclik" readonly>
+                        <input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo $_POST['id_medidor']?>">
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Fecha Activaci&oacute;n:</td>
 					<td style="width:15%;">
                         <input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;
@@ -274,11 +263,7 @@
 						</div>
 					</td>
 
-                    <td class="saludo1">Medidor:</td>
-					<td>
-						<input type="text" name='serial' id='serial'  value="<?php echo @$_POST['serial']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvmedidores');"  class="colordobleclik" readonly>
-                        <input type="hidden" name='id_medidor' id='id_medidor' value="<?php echo $_POST['id_medidor']?>">
-					</td>
+                    
                     
 				</tr>
 			</table>

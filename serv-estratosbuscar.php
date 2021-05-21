@@ -353,24 +353,19 @@
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
 
-							$sqlr1 = " SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id; ";
+							$sqlr1 = " SELECT id,nombre FROM srvusosdesuelo WHERE id = '$row[3]' AND estado = 'S' ORDER BY id; ";
 
 							$resp1 = mysqli_query($linkbd,$sqlr1);
 
 							$row1 = mysqli_fetch_row($resp1);
-							if ($row1[0]=$row[3]) {
-								$nombreuso=$row1[1];
-							}
-							else {
-								$nombreuso='';
-							}
+							
 
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td class='icoop'>$con2</td>
 								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
 								<td class='icoop'>$row[2]</td>
-								<td class='icoop'>$nombreuso</td>
+								<td class='icoop'>$row1[1]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";

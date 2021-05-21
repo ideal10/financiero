@@ -132,8 +132,9 @@
 			{
 				var validacion01 = document.getElementById('codban').value;
 				var validacion02 = document.getElementById('nomban').value;
+				var validacion03 = document.getElementById('vuso').value;
 
-				if (validacion01.trim() != '' && validacion02.trim()) 
+				if (validacion01.trim() != '' && validacion02.trim() && validacion03 != '-1') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 				}

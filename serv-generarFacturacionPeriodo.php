@@ -322,23 +322,7 @@
 
 				
 			</table>
-        <div class="subpantalla" style="height:56%; width:99.6%; overflow-x:hidden;">
-            <table class="inicio">
-                <tr>
-                    <td class="titulos" colspan="9">Detalles de Clientes</td>
-                </tr>
-                <tr>
-                    <td class="titulos2">Corte</td>
-                    <td class="titulos2">Codigo Cliente</td>
-                    <td class="titulos2">Cliente</td>
-					<td class="titulos2">Tipo Movimiento</td>
-					<td class="titulos2">Numero de Facturaci&oacute;n</td>
-                    <td class="titulos2">Servicio</td>
-                    <td class="titulos2">Tipo de Cobro</td>
-                    <td class="titulos2">Credito</td>
-                    <td class="titulos2">Debito</td>
-                </tr>
-        </div>
+        
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 
 			<?php 
