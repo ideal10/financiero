@@ -5282,6 +5282,11 @@ function nombrefuncionario($codigo)
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
+		$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '$medioPago'";
+		$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
+		$rowReduccion = mysqli_fetch_row($resReduccion);
+
+		$reduccion = $rowReduccion[0];
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 

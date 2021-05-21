@@ -182,7 +182,12 @@
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+				
+				$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND cuenta_clasificadora = '".$row[2]."'";
+				$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
+				$rowReduccion = mysqli_fetch_row($resReduccion);
 	
+				$reduccion = $rowReduccion[0];
 	
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 	
@@ -457,7 +462,12 @@
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+				
+				$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND cuenta_clasificadora = '".$row[2]."'";
+				$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
+				$rowReduccion = mysqli_fetch_row($resReduccion);
 	
+				$reduccion = $rowReduccion[0];
 	
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 	
@@ -718,7 +728,13 @@
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+				
+				$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND cuenta_clasificadora = ''";
+				$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
+				$rowReduccion = mysqli_fetch_row($resReduccion);
 	
+				$reduccion = $rowReduccion[0];
+
 	
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 	
@@ -958,7 +974,7 @@
 
 		//$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase, codproyecto, indicador_producto, metas FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST['codigo'][$xx]."' $critinv1";
 
-		$sqlr = "SELECT CP.id_fuente, CP.medio_pago, CP.subproducto, CP.codigocuin, CP.valorcsf, CP.valorssf, CP.subclase, CP.codproyecto, CP.indicador_producto, CP.metas FROM ccpproyectospresupuesto_presupuesto AS CP WHERE CP.rubro = '".$_POST['codigo'][$xx]."' $critinv1 UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.clasificador, CA.valor, CA.valor, CA.tipo, CA.tipo, CA.indicadorproducto, CA.tipo FROM ccpetadiciones AS CA WHERE CA.cuenta = '".$_POST['codigo'][$xx]."' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)='2.3' AND NOT EXISTS(SELECT 1 FROM ccpproyectospresupuesto_presupuesto AS CBT WHERE CBT.rubro = '".$_POST['codigo'][$xx]."' AND (CA.cuenta_clasificadora = CBT.subproducto OR CA.cuenta_clasificadora = CBT.subclase) AND CA.fuente = CBT.id_fuente AND CA.indicadorproducto = CBT.indicador_producto)";
+		$sqlr = "SELECT CP.id_fuente, CP.medio_pago, CP.subproducto, CP.codigocuin, SUM(CP.valorcsf), SUM(CP.valorssf), CP.subclase, CP.codproyecto, CP.indicador_producto, CP.metas FROM ccpproyectospresupuesto_presupuesto AS CP WHERE CP.rubro = '".$_POST['codigo'][$xx]."' $critinv1 GROUP BY CP.id_fuente, CP.medio_pago, CP.subproducto, CP.codigocuin, CP.subclase, CP.indicador_producto UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.clasificador, CA.valor, CA.valor, CA.tipo, CA.tipo, CA.indicadorproducto, CA.tipo FROM ccpetadiciones AS CA WHERE CA.cuenta = '".$_POST['codigo'][$xx]."' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)='2.3' AND NOT EXISTS(SELECT 1 FROM ccpproyectospresupuesto_presupuesto AS CBT WHERE CBT.rubro = '".$_POST['codigo'][$xx]."' AND (CA.cuenta_clasificadora = CBT.subproducto OR CA.cuenta_clasificadora = CBT.subclase) AND CA.fuente = CBT.id_fuente AND CA.indicadorproducto = CBT.indicador_producto) GROUP BY CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.indicadorproducto";
 
 
 		$result = mysqli_query($linkbd, $sqlr);
@@ -1025,7 +1041,12 @@
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+				
+				$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND (cuenta_clasificadora = '".$row[2]."' OR cuenta_clasificadora = '".$row[6]."') AND indicadorproducto = '".$row[8]."'";
+				$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
+				$rowReduccion = mysqli_fetch_row($resReduccion);
 	
+				$reduccion = $rowReduccion[0];
 	
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 	

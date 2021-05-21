@@ -45,6 +45,14 @@
                 document.form2.action="";
                 document.form2.target="";
             }
+            function excell1()
+            {
+                document.form2.action="ccp-ejecuciongastosexcel1.php";
+                document.form2.target="_BLANK";
+                document.form2.submit(); 
+                document.form2.action="";
+                document.form2.target="";
+            }
             function validar()
             {
                 document.form2.submit();
@@ -70,6 +78,7 @@
 					<a><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='#'" class="mgbt"/></a>
 					<a href="#" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
                     <img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/>
+                    <img src="imagenes/excel.png" title="Excel Acumulado" onClick='excell1()' class="mgbt"/>
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-ejecucionpresupuestal.php'" class="mgbt"/>
 				</td>
         	</tr>
