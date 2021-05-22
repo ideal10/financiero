@@ -45,6 +45,8 @@
                         <ol id="lista2">
 							<li onClick="location.href='serv-corteFacturacion.php'" style="cursor:pointer;">Corte Facturaci&oacute;n</li>
 							<li onClick="location.href='serv-generarFacturacionPeriodo.php'" style="cursor:pointer;">Generar Facturaci&oacute;n Periodo</li>
+							<li onClick="location.href='serv-imprimirFacturacion.php'" style="cursor:pointer;">Imprimir Facturas</li>
+							<li onClick="location.href='serv-buscarFacturacion.php'" style="cursor:pointer;">Ver Facturas</li>
                         </ol>
                     </td>
 				</tr>							

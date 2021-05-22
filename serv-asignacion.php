@@ -136,6 +136,12 @@
 					break;	
                 }
             }
+			function cambiocheck()
+			{
+				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
+				else{document.getElementById('myonoffswitch').value='S';}
+				document.form2.submit();
+			}
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
@@ -153,11 +159,10 @@
 			function guardar()
 			{
 				var v1=document.getElementById('codban').value;
-				var v3=document.getElementById('frecuencia').value;
 				var v4=document.getElementById('servicio').value;
 				var v5=document.getElementById('cliente').value;
 
-				if (v1 != "" && v3 != "-1" && v4 != "-1" && v5 > 0) {
+				if (v1 != "" && v4 != "-1" && v5 > 0) {
                     despliegamodalm('visible','4','Esta Seguro de Guardar','1');
                 }
 				else {
@@ -290,7 +295,7 @@
 						mysqli_query($linkbd,$sqlr);
 					}
 
-					$sqlr="INSERT INTO srvasignacion_servicio (id, id_clientes, id_frecuencia, id_medidor, id_servicio, fecha_activacion,tarifa_medidor,estado) VALUES ('".$_POST['codban']."','".$_POST['cliente']."','".$_POST['frecuencia']."', '".@$_POST['id_medidor']."','".$_POST['servicio']."','$fechaActivacion','$valest','S')";
+					$sqlr="INSERT INTO srvasignacion_servicio (id, id_clientes, id_medidor, id_servicio, fecha_activacion,tarifa_medidor,estado) VALUES ('".$_POST['codban']."','".$_POST['cliente']."', '".@$_POST['id_medidor']."','".$_POST['servicio']."','$fechaActivacion','$valest','S')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
