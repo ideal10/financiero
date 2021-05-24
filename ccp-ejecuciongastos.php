@@ -145,6 +145,7 @@
                     </div>
                     <div class="col-md-1" style="padding: 4px">
                         <select name="medioDePago" id="medioDePago" style="width:85%;" class="form-control select" onChange="validar()" onKeyUp="return tabular(event,this)">
+                            <option value=''>Todos</option>
                             <option value='CSF' <?php if($_POST['medioDePago']=='CSF') echo "SELECTED"; ?>>CSF</option>
                             <option value='SSF' <?php if($_POST['medioDePago']=='SSF') echo "SELECTED"; ?>>SSF</option>
 			            </select>
