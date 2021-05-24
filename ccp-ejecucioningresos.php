@@ -192,7 +192,7 @@
 
                             $maxVersion = ultimaVersionIngresosCCPET();
 
-                            $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id DESC";
+                            $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
                             $res = mysqli_query($linkbd, $sql);
                             $i = 0;
                             while($row = mysqli_fetch_row($res))
