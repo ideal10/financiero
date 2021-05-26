@@ -156,17 +156,6 @@
  		<form name="form2" method="post" action="">
         	<input type="hidden" name="ordestados" id="ordestados" value="<?php echo $_POST[ordestados];?>"/>
  			<?php
-			 	function calculavalordevengado123($codigo)
-				{
-					global $linkbd;
-					$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo'";
-					$res=mysql_query($sql,$linkbd);
-					$row = mysql_fetch_row($res);
-					/* if($row[0] < 1687297)
-						$row[0]=$row[0]+60170; */
-					return $row[0];
-				}
-
  				if($_POST[oculto]=="")
  				{
 					
@@ -188,7 +177,7 @@
 						$_POST[terceros][]=$row[5];
 						$_POST[nterceros][]=buscatercero($row[5]);
 						$_POST[conceptos][]=$row[6];	 
-						$_POST[valoresb][]=calculavalordevengado123($row[2]);	 	 	 	 	 	 
+						$_POST[valoresb][]=$row[7];	 	 	 	 	 	 
 						$_POST[valores][]=$row[8];
 						$_POST[valoresiv][]=$row[9];	 
 						$_POST[estados][]=$row[10];	 
