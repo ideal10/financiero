@@ -339,6 +339,7 @@
 					$iter2='zebra22';
 					function calculavalordevengado123($codigo)
 					{
+						global $linkbd;
 						$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo'";
 						$res=mysql_query($sql,$linkbd);
 						$row = mysql_fetch_row($res);
