@@ -337,7 +337,13 @@
 					//echo "nr:".$nr;
 					$iter='zebra11';
 					$iter2='zebra22';
-					
+					function calculavalordevengado123($codigo)
+					{
+						$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo'";
+						$res=mysql_query($sql,$linkbd);
+						$row = mysql_fetch_row($res);
+						return $row[0];
+					}
  					while ($row2 =mysql_fetch_row($resp2)) 
  					{
 						$valorExogena = '';
@@ -359,7 +365,7 @@
 							<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-							<td ><input type='hidden' name='valoresb[]' value='$row2[5]'>".number_format(calculavalordevengado($row2[0]),2)."</td>
+							<td ><input type='hidden' name='valoresb[]' value='".calculavalordevengado123($row2[0])."'>".number_format(calculavalordevengado123($row2[0]),2)."</td>
 							<td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
 							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
 							<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
@@ -383,7 +389,7 @@
 							 <td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							 <td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-							 <td ><input type='hidden' name='valoresb[]' value='$row2[23]'>".number_format($row2[23],2)."</td>
+							 <td ><input type='hidden' name='valoresb[]' value='".calculavalordevengado123($row2[0])."'>".number_format(calculavalordevengado123($row2[0]),2)."</td>
 							 <td ><input type='hidden' name='valores[]' value='$row2[6]'>".number_format($row2[6],2)."</td>
 							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>".number_format($valretiva,2)."</td>
 							 <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>".strtoupper("EGRESO NOMINA ".$row2[8])."</td>
