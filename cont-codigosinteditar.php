@@ -167,7 +167,7 @@
 					while ($row =mysql_fetch_row($resp))
 					{
 						$_POST['dcodigo'][$cont]=$row[2];
-						$_POST['dncuentas'][$cont]=buscapptovarnom($row[2],'N',2020);
+						$_POST['dncuentas'][$cont]=$row[3];
 						$_POST['dconceptos'][$cont]=$row[4];
 						$cont=$cont+1;
 					}
