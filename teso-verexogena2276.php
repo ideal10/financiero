@@ -177,7 +177,7 @@
 						$_POST[terceros][]=$row[5];
 						$_POST[nterceros][]=buscatercero($row[5]);
 						$_POST[conceptos][]=$row[6];	 
-						$_POST[valoresb][]=$row[7];	 	 	 	 	 	 
+						$_POST[valoresb][]=calculavalordevengado($row[2]);	 	 	 	 	 	 
 						$_POST[valores][]=$row[8];
 						$_POST[valoresiv][]=$row[9];	 
 						$_POST[estados][]=$row[10];	 
