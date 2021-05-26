@@ -29,7 +29,7 @@
 			{
 				if(document.getElementById('ncuentap').value!="" )
 				{document.form2.agregadet.value=1;document.form2.submit();}
- 				else {despliegamodalm('visible','2','Falta información para poder Agregar Detalle');}
+ 				else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar Detalle');}
 			}
 			function eliminar(variable)
 			{
@@ -167,7 +167,7 @@
 					while ($row =mysql_fetch_row($resp))
 					{
 						$_POST['dcodigo'][$cont]=$row[2];
-						$_POST['dncuentas'][$cont]=$row[3];
+						$_POST['dncuentas'][$cont]=buscapptovarnom($row[2],'N',2020);
 						$_POST['dconceptos'][$cont]=$row[4];
 						$cont=$cont+1;
 					}
@@ -302,7 +302,7 @@
 						$sqlr="UPDATE contcodigosinternos SET nombre='".iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$_POST['nombre'])."' WHERE idnum = '".$_POST['idnum']."'";
 						if (!mysql_query($sqlr,$linkbd))
 						{
-							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la petición');</script>";
+							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos, No se pudo ejecutar la peticiï¿½n');</script>";
 						}
 						else
 						{
@@ -314,7 +314,7 @@
 								$sqlr="INSERT INTO contcodigosinternos_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','".$_POST['idnum']."','".$_POST[dcodigo][$x]."','".$_POST[dncuentas][$x]."', '".$_POST[dconceptos][$x]."','S')";
 								if (!mysql_query($sqlr,$linkbd))
 								{
-									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la petición');</script>";
+									echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contcodigosinternos_det, No se pudo ejecutar la peticiï¿½n');</script>";
 								}
 								else{echo "<script>despliegamodalm('visible','3','Se ha almacenado la Variable con Exito');</script>";}
 							}//***** fin del for	
