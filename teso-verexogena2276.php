@@ -159,7 +159,7 @@
 			 	function calculavalordevengado123($codigo)
 				{
 					global $linkbd;
-					$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo' and (tipo='01' or tipo='N')";
+					$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo' and (tipo='01' or tipo='N' or tipo='16')";
 					$res=mysql_query($sql,$linkbd);
 					$row = mysql_fetch_row($res);
 					/* if($row[0] < 1687297)
