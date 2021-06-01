@@ -327,7 +327,7 @@
 					{
 						$sqlr="SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
 					}
-					$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('01','02','03', '04', '05', '06', '07', '08', '09', '10', '11', '12','13','14','15','16','17','18','19','20', 'DS') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
+					//$sqlr2="SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso and tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' and tesoegresosnomina.estado='S' and tesoegresosnomina_det.tipo NOT IN ('01','02','03', '04', '05', '06', '07', '08', '09', '10', '11', '12','13','14','15','16','17','18','19','20', 'DS') group by tesoegresosnomina.id_egreso order by tesoegresosnomina.id_egreso DESC";
 
 					//$sqlr3="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_PAGO>-1 $crit5 $crit8 $crit11 AND YEAR(tesopagoterceros.fecha)='$_POST[vigencias]' and estado='S' order by tesopagoterceros.id_PAGO DESC";
 
@@ -335,8 +335,8 @@
 					//echo "<div><div>sqlr:".$sqlr."</div></div>"; //sistem@s2014
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
-					$resp2 = mysql_query($sqlr2,$linkbd);
-					$ntr2 = mysql_num_rows($resp2);
+					//$resp2 = mysql_query($sqlr2,$linkbd);
+					//$ntr2 = mysql_num_rows($resp2);
 					//$resp3 = mysql_query($sqlr3,$linkbd);
 					//$ntr3 = mysql_num_rows($resp3);
 					$resp4 = mysql_query($sqlr4,$linkbd);
@@ -443,7 +443,7 @@
 							  fputs($Descriptor1,$row[0].";".$row[2].";".$row[11].";".$ntr.";".$row[3].";".$row[10].";".number_format($row[5],2,".","").";".$valret.";".$valretiva.";".number_format($row[7],2,".","").";".strtoupper("EGRESO ".$row[8]).";".strtoupper($row[13])."\r\n");
 						}
  					}
- 					while ($row2 =mysql_fetch_row($resp2)) 
+ 					/* while ($row2 =mysql_fetch_row($resp2)) 
  					{
 						$valorExogena = '';
 						$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[18]' AND CT.idnum = C.idnum ";
@@ -498,7 +498,7 @@
 						   $iter2=$aux;
 						fputs($Descriptor1,$row2[0].";".$row2[2].";".$row2[11].";".$ntr.";".$row2[3].";".$row2[10].";".number_format($row2[5],2,".","").";".$row2[6].";".$valretiva.";".number_format($row2[7],2,".","").";".strtoupper("EGRESO NOMINA".$row2[8]).";".strtoupper($row2[13])."\r\n");
 						 }
-					}
+					} */
 					/*while ($row3 =mysql_fetch_row($resp3)) 
 					{
 	 					$ntr=buscatercero($row3[1]);
