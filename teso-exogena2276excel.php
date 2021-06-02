@@ -843,21 +843,17 @@
 	//echo "hola".$sqlrExogena;
 	while($row=mysql_fetch_row($resExogena))
   	{
-		$sqlrNomina = "select tipo,valor from humnomina_saludpension where id_nom>='$min' and id_nom<=$max and empleado='$row[0]'";
+		$sqlrNomina = "select salud, pension, fondosolid from humnomina_det where id_nom>='$min' and id_nom<=$max and cedulanit='$row[0]'";
 		//echo $sqlrNomina."<br>";
 		$restNomina = mysql_query($sqlrNomina,$linkbd);
 		$salud = 0;
 		$pension = 0;
 		while($rowtNomina = mysql_fetch_row($restNomina))
 		{
-			if($rowtNomina[0]=='SE')
-			{
-				$salud = $salud + $rowtNomina[1];
-			}
-			if ($rowtNomina[0]=='PE')
-			{
-				$pension = $pension + $rowtNomina[1];
-			}
+			$salud = $salud + $rowtNomina[0];
+
+			$pension = $pension + $rowtNomina[1] + $rowtNomina[2];
+
 		}
 		$row[14] = $row[14] + $salud;
 		$row[15] = $row[15] + $pension;
