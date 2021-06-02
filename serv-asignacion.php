@@ -249,13 +249,7 @@
                         <img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
                     </td>
 				</tr>
-				<?php 
-					$sqlr="SELECT medidor FROM srvservicios WHERE id='".@$_POST['servicio']."'";
-					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp);
 
-					
-				?>
 				<tr>
 					<td class="tamano01">Tarifa con medidor:</td>
 					<td>

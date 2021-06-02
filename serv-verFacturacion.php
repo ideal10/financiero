@@ -1,0 +1,502 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
+	$linkbd = conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+	$scroll=$_GET['scrtop'];
+	$totreg=$_GET['totreg'];
+	$idcta=$_GET['idcta'];
+	$altura=$_GET['altura'];
+	$filtro="'".$_GET['filtro']."'";
+?>
+<!DOCTYPE >
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/calendario.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
+
+		<script>	
+			function iratras(scrtop, numpag, limreg, filtro)
+			{
+				var idcta = document.getElementById('codigoFactura').value;
+				location.href="serv-buscarFacturacion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
+			}
+		</script>
+
+		<?php titlepag();?>
+
+	</head>
+
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<?php
+			$numpag=@ $_GET['numpag'];
+			$limreg=@ $_GET['limreg'];
+			$scrtop=26*$totreg;
+		?>
+		<table>
+			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("serv");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
+                    <img src="imagenes/add2.png" title="Nuevo" class="mgbt"/>
+                    <img src="imagenes/guardad.png" title="Guardar" class="mgbt"/>
+                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href=''" class="mgbt"/>
+                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+                    <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/>
+                </td>
+			</tr>
+		</table>
+        
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
+
+		<form name="form2" method="post" action="">
+			<?php
+				if(@$_POST['oculto'] == "")
+				{
+					$sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '".$_GET['corte']."' ";
+                    $resCorte = mysqli_query($linkbd,$sqlCorte);
+                    $rowCorte = mysqli_fetch_row($resCorte);
+
+                    $sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago FROM srvcortes_detalle WHERE id_corte = '".$_GET['corte']."' AND numero_facturacion = '".$_GET['idban']."' ";
+                    $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
+                    $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
+
+                    $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowCorteDetalles[0]' ";
+                    $resCliente = mysqli_query($linkbd,$sqlCliente);
+                    $rowCliente = mysqli_fetch_row($resCliente);
+
+                    $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
+                    $resDireccion = mysqli_query($linkbd,$sqlDireccion);
+                    $rowDireccion = mysqli_fetch_row($resDireccion);
+
+                    $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                    $resTercero = mysqli_query($linkbd,$sqlTercero);
+                    $rowTercero = mysqli_fetch_row($resTercero);
+
+                    $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = '$rowCliente[3]' ";
+                    $resBarrio = mysqli_query($linkbd,$sqlBarrio);
+                    $rowBarrio = mysqli_fetch_row($resBarrio);
+
+                    $sqlEstrato = "SELECT descripcion,uso FROM srvestratos WHERE id = '$rowCliente[4]' ";
+                    $resEstrato = mysqli_query($linkbd,$sqlEstrato);
+                    $rowEstrato = mysqli_fetch_row($resEstrato);
+
+                    $sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' ";
+                    $resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
+                    $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
+
+                    $nombreCompleto = $rowTercero[0].' '.$rowTercero[1].' '.$rowTercero[2].' '.$rowTercero[3];
+
+                    if ($row['razonsocial'] != '') 
+                    {
+                        $nombreCompleto = $row['razonsocial'];
+                    }
+
+
+
+                    //Validacion de estado de pago
+                    switch ($rowCorteDetalles[2]) 
+                    {
+                        case 'S': 	$estado="Pago Pendiente";
+                                    break;
+                        case 'P':	$estado="Pago Realizado";
+                                    break;
+                        case 'V':	$estado="Pago Vencido";
+                                    break;
+                        case 'R':	$estado="Factura Sin Realizar";
+                                    break;
+                        case 'A':	$estado="Abono"
+                                    ;break;
+                        default:	$estado="";
+                    }
+
+                    //Variables para guardar en detalles facturacion
+                    $saldos = array();
+                    $abonos = array();
+
+                    $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ";
+                    $resAsignacionServicios = mysqli_query($linkbd,$sqlAsignacionServicios);
+                    while($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios))
+                    {
+                        /*
+						Tipo de cobro
+						1. CARGO FIJO
+						2. TARIFA SIN MEDIDOR
+						3. TARIFA CON MEDIDOR
+						4. OTROS COBROS
+						5. SUBSIDIOS
+						6. EXONERACIONES
+						*/
+
+                        $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
+                        $resServicios = mysqli_query($linkbd,$sqlServicios);
+                        $rowServicios = mysqli_fetch_row($resServicios);
+
+                        //Codigo y nombre de servicio
+                        $_POST['codigoServicio'][] = $rowAsignacionServicios[0];
+                        $_POST['nombreServicio'][] = $rowServicios[0];
+
+                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 1 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Cargo Fijo del servicio
+                        $cargoFijo = $rowDetallesFacturacion[0]; 
+
+                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 3 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Valida si existe cobro por medio de medidor
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $cobroConMedidor = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $cobroConMedidor = 0;
+                        }
+
+                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 2 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Valida si existe cobro sin medidor
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $cobroSinMedidor = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $cobroSinMedidor = 0;
+                        }
+
+                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 4 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Valida si existe otros cobros
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $otrosCobros = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $otrosCobros = 0;
+                        }
+
+                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 5 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Valida si existe subsidios
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $subsidios = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $subsidios = 0;
+                        }
+
+                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 6 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Valida si existe exoneraciones
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $exoneraciones = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $exoneraciones = 0;
+                        }
+
+
+                        $sqlDetallesFacturacion = "SELECT SUM(saldo) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $saldo = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $saldo = 0;
+                        }
+
+                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '202' AND id_servicio = '$rowAsignacionServicios[0]' ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        $abonos = $rowDetallesFacturacion[0];
+
+                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '201' AND id_servicio = '$rowAsignacionServicios[0]' ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        $abonos = $abonos + $rowDetallesFacturacion[0];
+
+                        $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $saldo - $subsidios - $exoneraciones;
+
+                        $_POST['cargoFijo'][]     = $cargoFijo;
+                        $_POST['conMedidor'][]    = $cobroConMedidor;
+                        $_POST['sinMedidor'][]    = $cobroSinMedidor;
+                        $_POST['otrosCobros'][]   = $otrosCobros;
+                        $_POST['subsidios'][]     = $subsidios;
+                        $_POST['exoneraciones'][] = $exoneraciones;
+                        $_POST['saldo'][]         = $saldo;
+                        $_POST['valorReal'][]     = $valorReal;
+                        $_POST['abonos'][]        = $abonos;
+
+
+                        $_POST['totalCargoFijo'] = $_POST['totalCargoFijo'] + $cargoFijo;
+                        $_POST['totalCobroConMedidor'] = $_POST['totalCobroConMedidor'] + $cobroConMedidor;
+                        $_POST['totalCobroSinMedidor'] = $_POST['totalCobroSinMedidor'] + $cobroSinMedidor;
+                        $_POST['totalOtrosCobros'] = $_POST['totalOtrosCobros'] + $otrosCobros;
+                        $_POST['totalSubsidios'] = $_POST['totalSubsidios'] + $subsidios;
+                        $_POST['totalExoneraciones'] = $_POST['totalExoneraciones'] + $exoneraciones;
+                        $_POST['totalSaldo'] = $_POST['totalSaldo'] + $saldo;
+                        $_POST['totalValorReal'] = $_POST['totalValorReal'] + $valorReal;
+                        $_POST['totalAbonos'] = $_POST['totalAbonos'] + $abonos;  
+                    }
+                                        
+
+                    //Llenado información General de Factura
+
+                    $_POST['codigoFactura']  = $rowCorteDetalles[1];
+                    $_POST['fechaImpresion'] = $rowCorte[4];
+                    $_POST['codigoCorte']    = $rowCorte[0];
+                    $_POST['estado']         = $estado;
+                    $_POST['codigoUsuario']  = $rowCliente[1];
+                    $_POST['fechaInicial']   = $rowCorte[1];
+                    $_POST['fechaFinal']     = $rowCorte[2];
+
+                    //Llenado informacion General Usuario
+
+                    $_POST['documentoUsuario'] = $rowTercero[5];
+                    $_POST['nombre'] = $nombreCompleto;
+                    $_POST['codigoCatastral'] = $rowCliente[2];
+                    $_POST['barrio'] = $rowBarrio[0];
+                    $_POST['usoDeSuelo'] = $rowUsoDeSuelo[0];
+                    $_POST['estrato'] = $rowEstrato[0];
+                    $_POST['direccion'] = $rowDireccion[0];
+				}
+			?>
+			<table class="inicio ancho">
+				<tr>
+					<td class="titulos" colspan="9">.: Informaci&oacute;n General de Factura</td>
+
+					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+				</tr>
+				
+                <tr>
+                    <td class="tamano01" style="width:3.5cm;">C&oacute;digo de Factura</td>
+
+                    <td>
+                        <input type="text" name="codigoFactura" id="codigoFactura" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoFactura'];?>"  readonly/>
+                    </td>
+
+                    <td class="tamano01" style="width:3.5cm;">Fecha de Impresi&oacute;n</td>
+
+                    <td>
+                        <input type="date" name="fechaImpresion" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaImpresion']; ?>" readonly/>
+                    </td>
+
+                    <td class="tamano01" style="text-align:center;width:3.5cm;">N&deg; Corte</td>
+
+                    <td>
+                        <input type="text" name="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
+                    </td>
+
+                    <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
+
+                    <td>
+                        <input type="text" name="estado" style="text-align:center;height:30px;" value="<?php echo @ $_POST['estado'];?>"  readonly/>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="tamano01" style="width:3.5cm;">C&oacute;digo Usuario</td>
+
+                    <td>
+                        <input type="text" name="codigoUsuario" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoUsuario'];?>" readonly/>
+                    </td>
+
+                    <td class="tamano01" style="width:3.5cm;">Fecha Inicial de Corte</td>
+
+                    <td>
+                        <input type="date" name="fechaInicial" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaInicial']; ?>" readonly/> 
+                    </td>
+
+                    <td class="tamano01" style="width:3.5cm;">Fecha Final de Corte</td>
+
+                    <td>
+                        <input type="date" name="fechaFinal" style="text-align:center;width:91%;height:30px;" value="<?php echo @$_POST['fechaFinal']; ?>" readonly/> 
+                    </td>
+                </tr>
+			</table>
+
+            <table class="inicio ancho">
+				<tr>
+					<td class="titulos" colspan="6">.: Informaci&oacute;n General Usuario</td>
+				</tr>
+                
+				<tr>
+					<td class="tamano01" style="width:3.5cm;">Documento Usuario</td>
+
+					<td style="width:13%;">
+						<input type="text" name="documentoUsuario" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['documentoUsuario'];?>"  readonly/>
+					</td>
+
+					<td class="tamano01" style="text-align:center;width:3.5cm;">Nombre</td>
+
+					<td colspan="3">
+						<input type="text" name="nombre" style="width:90%;height:30px;" value="<?php echo @ $_POST['nombre'];?>" readonly/>
+					</td>
+				</tr>
+
+                <tr>
+                    <td class="tamano01">C&oacute;odigo Catastral</td>
+
+                    <td>
+                        <input type="text" name="codigoCatastral" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCatastral'];?>" readonly/>
+                    </td>
+
+                    <td class="tamano01" style="text-align:center;width:3.5cm;">Uso</td>
+
+                    <td style="width:11.5%;">
+                        <input type="text" name="usoDeSuelo" style="text-align:center;width:90%;height:30px;" value="<?php echo @ $_POST['usoDeSuelo'];?>" readonly/>
+                    </td>
+
+                    <td class="tamano01" style="text-align:center;width:3.5cm;">Barrio</td>
+
+                    <td >
+                        <input type="text" name="barrio" style="text-align:center;width:85%;height:30px;" value="<?php echo @ $_POST['barrio'];?>" readonly/>
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="tamano01" style="text-align:center;width:3.5cm;">Estrato</td>
+
+					<td style="width:13%;">
+						<input type="text" name="estrato" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['estrato'];?>"  readonly/>
+					</td>
+
+					<td class="tamano01" style="text-align:center;width:3.5cm;">Direcci&oacute;n</td>
+
+					<td colspan="3">
+						<input type="text" name="direccion" style="width:51.3%;height:30px;" value="<?php echo @ $_POST['direccion'];?>" readonly/>
+					</td>
+                </tr>
+			</table>
+
+            <table class="inicio">
+                <tr><td class="titulos" colspan="11">.: Informaci&oacute;n Servicios</td></tr>
+
+                <tr class="titulos2">
+                    <td style="text-align:center;">C&oacute;digo</td>
+                    <td style="text-align:center;">Servicio</td>
+                    <td style="text-align:center;">Cargo Fijo</td>
+                    <td style="text-align:center;">Cobro con medidor</td>
+                    <td style="text-align:center;">Cobro sin medidor</td>
+                    <td style="text-align:center;">Otros cobros</td>
+                    <td style="text-align:center;">Subsidios</td>
+                    <td style="text-align:center;">Exoneraciones</td>
+                    <td style="text-align:center;">Saldos</td>
+                    <td style="text-align:center;">Valor real</td>
+                    <td style="text-align:center;">Abonos</td>
+                </tr>
+
+                <?php
+				for ($x=0;$x< count($_POST['codigoServicio']);$x++)
+				{
+					echo "
+						<tr class='saludo1a'>
+                            <td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
+
+                            <td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
+
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
+							
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
+						
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
+					
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
+								
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
+				
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
+						
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
+						
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
+					
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['abonos'][$x],2,',','.')."</td>	
+						</tr>";
+				}
+                
+                echo "
+                <tr class='titulos2'>
+                    <td style='text-align:center;' colspan='2'>Total:</td>
+
+                    <td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
+                    
+                    <td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
+                    
+
+                    <td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
+
+                    <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
+                        
+                    <td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
+                        
+                    <td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
+
+                    <td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
+
+                    <td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
+
+                    <td style='text-align:center;'>".number_format($_POST['totalAbonos'],2,',','.')."</td>
+                </tr>";    
+			?>
+            </table>
+
+			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
+			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
+			<input type="hidden" name="bc" id="bc" value=""/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+
+			<?php
+				if(@ $_POST['oculto']=="2")
+				{
+					
+				}
+			?>
+		</form>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+			</div>
+		</div>
+	</body>
+</html>

@@ -105,6 +105,18 @@
 					}
 				}
 			}
+			function despliegamodal2(_valor)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="cuentasPresupuestalesGastos-ventana.php";
+				}
+			}
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
@@ -118,6 +130,10 @@
 								document.form2.submit();
 								break;
 				}
+			}
+			function actualizar()
+			{
+				document.form2.submit();
 			}
 			function guardar()
 			{
@@ -165,10 +181,24 @@
 					$_POST['onoffswitch']="S";
 					$_POST['codban']=selconsecutivo('srvexoneraciones','id');
 				}
+
+				if(@ $_POST['bc'] == '')
+				{
+					$nresul=buscaNombreCuentaCCPET(@$_POST['cuenta'], '2');			
+
+					if($nresul != '')
+					{
+						$_POST['ncuenta'] = $nresul;
+					}
+					else
+					{
+						$_POST['ncuenta'] = '';	
+					}
+				}
 			?>
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="4">.: Ingresar Exoneraci&oacute;n</td>
+					<td class="titulos" colspan="4">.: Crear Exoneraci&oacute;n</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -178,6 +208,23 @@
 					<td><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
 					
 				</tr>
+
+				<tr>
+					<td class="tamano01" style="width: 3cm;">Cuenta Presupuestal:</td> 
+
+					<td>
+						<input type="text" id="cuenta" name="cuenta" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="actualizar()" value="<?php echo @$_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+
+						<input type="hidden" value="" name="bc" id="bc">
+					</td>
+
+					<td colspan="2">
+						<input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly>
+					</td>
+				</tr>
+
 				<tr>
 					<td class="tamano01">Servicio:</td>
 					<td>
@@ -237,7 +284,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvexoneraciones','id');
-					$sqlr="INSERT INTO srvexoneraciones (id,nombre,concepto,estado,id_servicio) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['concecont']."', '$valest', '".$_POST['servicio']."')";
+					$sqlr="INSERT INTO srvexoneraciones (id,nombre,concepto,estado,id_servicio,cuenta_presupuestal) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['concecont']."', '$valest', '".$_POST['servicio']."', '".$_POST['cuenta']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

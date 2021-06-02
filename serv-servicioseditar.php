@@ -241,8 +241,8 @@
 					$_POST['codban']=$row[0];
 					$_POST['nomban']=$row[1];
 					$_POST['concecont']=$row[4];
-					$_POST['onoffswitch1']=$row[5];
-					$_POST['onoffswitch']=$row[6];
+					$_POST['onoffswitch']=$row[5];
+					$_POST['cc']=$row[6];
 					if($row[2]!='')
 					{
 						$_POST['cuenta']=$row[2];
@@ -351,30 +351,9 @@
 					}
 				?>
 				<tr>
-					<td class="tamano01">Medidor:</td> 
-					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch1" class="onoffswitch-checkbox" id="myonoffswitch1" value="<?php echo @ $_POST['onoffswitch1'];?>" <?php if(@ $_POST['onoffswitch1']=='S'){echo "checked";}?> onChange="cambiocheck1();"/>
-							<label class="onoffswitch-label" for="myonoffswitch1">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
-					</td>
-
-					<td class="tamano01">Estado:</td>
-					<td>
-						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-							<label class="onoffswitch-label" for="myonoffswitch">
-								<span class="onoffswitch-inner"></span>
-								<span class="onoffswitch-switch"></span>
-							</label>
-						</div>
-					</td>
-
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
-					<td>
+
+					<td colspan="">
 						<select name="concecont" id="concecont" style="width:100%;" >
 							<option value="-1">Seleccione ....</option>
 							<?php
@@ -391,6 +370,37 @@
 							?>
 						</select>
 					</td>
+
+					<td class="tamano01" style="width:3cm;">Centro Costo:</td>
+					<td colspan="">
+						<select name="cc" id="cc" style="width:100%;" >
+							<option value="-1">Seleccione ...</option>
+							<?php
+								$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
+								$resCentroCosto = mysqli_query($linkbd,$sqlCentroCosto);
+								while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto))
+								{
+									if(@ $_POST['cc'] == $rowCentroCosto[0])
+									{
+										echo "<option value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
+									}
+									else{echo "<option value='$rowCentroCosto[0]'>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01">Estado:</td>
+
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
 				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
@@ -402,9 +412,8 @@
 				{
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
-					if (@ $_POST['onoffswitch1']!='S'){$valest1='N';}
-					else {$valest1='S';}
-					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',clasificador = '".$_POST['clasificadorServicios']."',concepto='".$_POST['concecont']."',medidor='$valest1', estado='$valest' WHERE id='".$_POST['codban']."'";
+					
+					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',clasificador = '".$_POST['clasificadorServicios']."',concepto='".$_POST['concecont']."',estado='$valest', cc='".$_POST['cc']."' WHERE id='".$_POST['codban']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

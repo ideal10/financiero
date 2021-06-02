@@ -21,7 +21,7 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
-			function verUltimaPos(idcta, filas, filtro)
+			function verUltimaPos(idcta, corte, filas, filtro)
 			{
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
@@ -30,7 +30,7 @@
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
-				location.href="serv-servicioseditar.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="serv-verFacturacion.php?idban="+idcta+"&corte="+corte+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -95,6 +95,7 @@
                     <img src="imagenes/guardad.png" class="mgbt1"/>
                     <img src="imagenes/busca.png" title="Buscar" onClick="location.href=''" class="mgbt"/>
                     <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+                    <a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -239,7 +240,7 @@
 						<tr>
                             <td class='titulos2' style='width:5%;height: 30px;'>N&deg; Corte</td>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo Factura</td>
-							<td class='titulos2' style='width:5%;'>C&oacute;digo Usuario</td>
+							<td class='titulos2' style='width:5%;'>ID Cliente</td>
                             <td class='titulos2'>Nombre Usuario</td>
                             <td class='titulos2' style='width:10%;'>N&deg; Documento</td>
                             <td class='titulos2' style='width:15%;'>Dirrecci&oacute;n</td>
@@ -295,14 +296,27 @@
 
 							if($gidcta!="")
 							{
-								if($gidcta==$row[0]){$estilo='background-color:yellow';}
-								else {$estilo="";}
+								if($gidcta==$row[0])
+								{
+									$estilo='background-color:yellow';
+								}
+								else
+								{
+									$estilo="";
+								}
 							}
-							else {$estilo="";}
-							$idcta="'$row[0]'";
-							$numfil="'$filas'";
-							$filtro="'".@ $_POST['nombre']."'";
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+							else
+							{
+								$estilo="";
+							}
+
+							$idcta  = "'$row[0]'";
+							$corte  = "'$row[2]'";
+							$numfil = "'$filas'";
+							$filtro = "'".@ $_POST['nombre']."'";
+
+
+							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $corte, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td class='icoop' style='height: 35px;text-align:center;'>$row[2]</td>
 								<td class='icoop' style='text-align:center;'>$row[3]</td>
 								<td class='icoop' style='text-align:center;'>$row[1]</td>

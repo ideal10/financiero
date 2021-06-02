@@ -128,8 +128,10 @@
                         <td class='titulos2' width='10%'>Codigo Usuario</td>
 						<td class='titulos2' width='11%'>Cedula / Nit</td>
                         <td class='titulos2' width='20%'>Nombre</td>
-                        <td class='titulos2' width='30%'>Direcci&oacute;n</td>
-					    <td class='titulos2' width='12%'>Codigo Catastral</td>					
+                        <td class='titulos2' width='24%'>Direcci&oacute;n</td>
+					    <td class='titulos2' width='12%'>Codigo Catastral</td>	
+                        <td class='titulos2' width='10%'>Estrato</td>	
+
 				    </tr>";	
 				$iter = 'saludo1a';
                 $iter2 = 'saludo2';
@@ -153,14 +155,18 @@
                                 <td>'.str_pad($row['id'], 10, "0", STR_PAD_LEFT).'</td>
                                 <td>'.$row['cod_usuario'].'</td>
                                 <td>'.$row1['cedulanit'].'</td>';
-
-                            $query = 'SELECT * FROM srvvia_principal WHERE id='.$row2['direccion_tipo'].'';
-                            $resp3 = mysqli_query($linkbd, $query);
-                            $row3 = mysqli_fetch_assoc($resp3);
                             
                             $direccionCompleta = "".$row2['direccion']."";
                             
                             $pos = strstr("".$direccionCompleta."", "".$_POST['direccion']."");
+
+                            $sqlEstrato = "SELECT descripcion,uso FROM srvestratos WHERE id = '".$row['id_estrato']."' AND estado = 'S' ";
+                            $resEstrato = mysqli_query($linkbd,$sqlEstrato);
+                            $rowEstrato = mysqli_fetch_row($resEstrato);
+
+                            $sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' AND estado = 'S' ";
+                            $resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
+                            $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
                             
                             if ($pos) {
                                 $_POST['oculto2']= $row['id'];
@@ -168,6 +174,7 @@
                             echo    '<td>'.strtoupper($nombreCompleto).'</td>
                                     <td>'.strtoupper($direccionCompleta).'</td>
                                     <td>'.$row['cod_catastral'].'</td>
+                                    <td>'.$rowEstrato[0].' - '.$rowUsoDeSuelo[0].'</td>
                                 </tr>';
                         }
                     }

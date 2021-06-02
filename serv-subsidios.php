@@ -105,6 +105,18 @@
 					}
 				}
 			}
+			function despliegamodal2(_valor)
+			{
+				document.getElementById("bgventanamodal2").style.visibility=_valor;
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventana2').src="";
+				}
+				else 
+				{
+					document.getElementById('ventana2').src="cuentasPresupuestalesGastos-ventana.php?ti=1";
+				}
+			}
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
@@ -143,7 +155,10 @@
 					despliegamodalm('visible','2','Un subsidio solo puede tener un porcentaje o un valor.');	
 				}
 			}
-
+			function actualizar()
+			{
+				document.form2.submit();
+			}
 			function cambiocheck()
 			{
 				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
@@ -175,6 +190,20 @@
 					$_POST['onoffswitch']="S";
 					$_POST['codban']=selconsecutivo('srvsubsidios','id');
 				}
+
+				if(@ $_POST['bc'] == '')
+				{
+					$nresul=buscaNombreCuentaCCPET(@$_POST['cuenta'], '2');			
+
+					if($nresul != '')
+					{
+						$_POST['ncuenta'] = $nresul;
+					}
+					else
+					{
+						$_POST['ncuenta'] = '';	
+					}
+				}
 			?>
 			<table class="inicio ancho">
 				<tr>
@@ -183,11 +212,34 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><input  type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
+
+					<td style="width:15%;">
+						<input  type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
-					
+
+					<td colspan="3">
+						<input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+					</td>
 				</tr>
+					
+				<tr>
+					<td class="tamano01">Cuenta Presupuestal:</td> 
+
+					<td>
+						<input type="text" id="cuenta" name="cuenta" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="actualizar()" value="<?php echo @$_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
+
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+
+						<input type="hidden" value="" name="bc" id="bc">
+					</td>
+
+					<td colspan="4">
+						<input name="ncuenta" type="text" style="width:100%;" value="<?php echo @ $_POST['ncuenta']?>" readonly>
+					</td>
+				</tr>
+
 				<tr>
 					<td class="tamano01">Estrato:</td>
 					<td>
@@ -293,10 +345,18 @@
 			<?php 
 				if(@ $_POST['oculto']=="2")
 				{
-					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
-					else {$valest='S';}
-					$_POST['codban']=selconsecutivo('srvsubsidios','id');
-					$sqlr="INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,valor,concepto,estado,id_servicio,aplicacion) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['servicio']."', '".$_POST['aplicacion']."')";
+					if (@ $_POST['onoffswitch']!='S')
+					{
+						$valest='N';
+					}
+					else 
+					{
+						$valest='S';
+					}
+
+					$_POST['codban'] = selconsecutivo('srvsubsidios','id');
+
+					$sqlr="INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,valor,concepto,estado,id_servicio,aplicacion,cuenta_presupuestal) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['servicio']."', '".$_POST['aplicacion']."','".$_POST['cuenta']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
