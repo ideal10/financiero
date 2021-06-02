@@ -340,7 +340,7 @@
 					function calculavalordevengado123($codigo, $tipo)
 					{
 						global $linkbd;
-						$sql="SELECT valordevengado FROM tesoegresosnomina_det WHERE id_egreso='$codigo' AND tipo='$tipo'";
+						$sql="SELECT SUM(valordevengado) FROM tesoegresosnomina_det WHERE id_egreso='$codigo' AND tipo='$tipo'";
 						$res=mysql_query($sql,$linkbd);
 						$row = mysql_fetch_row($res);
 						return $row[0];
