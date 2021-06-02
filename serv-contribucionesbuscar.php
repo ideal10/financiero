@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -71,8 +71,8 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar esta contribución','1');}
-				else{despliegamodalm('visible','4','Desea desactivar esta contribución','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar esta contribuciï¿½n','1');}
+				else{despliegamodalm('visible','4','Desea desactivar esta contribuciï¿½n','2');}
 			}
 		</script>
 		<?php 
@@ -225,7 +225,7 @@
 						<tr><td colspan='5'>Contribuciones Encontrados: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>Código</td>
+							<td class='titulos2' style='width:5%;'>Cï¿½digo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";

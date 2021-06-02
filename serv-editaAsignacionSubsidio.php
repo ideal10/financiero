@@ -382,11 +382,15 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
+									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
+									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
+									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+
 									if($_POST['idestrato']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>";}
+									else {echo "<option value='$row[0]'>$row[1] - - $rowUsoSuelo[0]</option>";}
 								}
 							?>
 						</select>

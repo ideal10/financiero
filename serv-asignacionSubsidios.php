@@ -175,7 +175,7 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacionOtrosCobros.php'" class="mgbt"/>
+                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacionSubsidios.php'" class="mgbt"/>
                     <img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
                     <img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaAsignacionSubsidios.php'" class="mgbt"/>
                     <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
@@ -222,7 +222,6 @@
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">.: Ingresar asignaci&oacute;n subsidio Particular</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
@@ -260,13 +259,12 @@
 			</table>
             <?php 
             } 
-            if($_POST['tipo'] == 'G')
+            if($_POST['tipo'] == 'G')//General
             {
             ?>
             <table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">.: Ingresar asignaci&oacute;n subsidio General</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
@@ -282,11 +280,15 @@
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
+									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
+									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
+									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+
 									if($_POST['idestrato']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
 									}
-									else {echo "<option value='$row[0]'>$row[1]</option>";}
+									else {echo "<option value='$row[0]'>$row[1] - - $rowUsoSuelo[0]</option>";}
 								}
 							?>
 						</select>
