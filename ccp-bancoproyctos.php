@@ -866,19 +866,17 @@
 									<table>
 										<thead>
 											<tr>
-												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px; width:10%;">Id fuente</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px; width:4.9%;">Id fuente</td>
 												<td class='titulos' style="font: 160% sans-serif; width:10%;">Entidad financiadora</td>
-												<td class='titulos' style="font: 160% sans-serif; border-radius: 0px 5px 0px 0px;">Fuente de financiaci&oacute;n</td>
 											</tr>
 										</thead>
 									</table>
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
-												<tr v-for="(result,index) in results" v-on:click="cargafuente(result[2],result[3])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-													<td width="10%" style="font: 160% sans-serif;">{{ result[2] }}</td>
+												<tr v-for="(result,index) in results" v-on:click="cargafuente(result[1],result[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
 													<td width="30%" style="font: 160% sans-serif;">{{ result[1] }}</td>
-													<td width="60%" style="font: 160% sans-serif;">{{ result[3] }}</td>
+													<td width="60%" style="font: 160% sans-serif;">{{ result[2] }}</td>
 												</tr>
 											</tbody>
 										</table>
