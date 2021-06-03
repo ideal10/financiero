@@ -393,11 +393,17 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	$condServicio = '';
 	$condProctoInv = '';
 	$critCdp = '';
+	$condProdAdicion = '';
+	$condServicioAdicion ='';
+	$productoServ = '';
+
 	if($producto != '')
 	{
 		$condProdcuto = "AND subclase = '$producto' ";
 		$critCdp = " AND D.productoservicio = '$producto' ";
+		$productoServ = " AND productoservicio = '$producto' ";
 		$condProctoInv = "AND subproducto = '$producto' ";
+		$condProdAdicion = " AND cuenta_clasificadora = '$producto'";
 	}
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' AND medioPago='$medioPago' $condProdcuto";
 	$res = mysqli_query($linkbd, $sqlr);
@@ -410,6 +416,8 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	{
 		$condServicio = "AND subclase = '$servicio' ";
 		$critCdp = " AND D.productoservicio = '$servicio' ";
+		$productoServ = " AND productoservicio = '$servicio' ";
+		$condServicioAdicion = " AND cuenta_clasificadora = '$servicio'";
 		//$condProctoInv = "AND subclase = '$producto' ";
 	}
 
@@ -445,10 +453,76 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 			$result += $row[0];
 		}
 	}
-	
+
 
 	$fechaf = $vigencia."-01-01";
 	$fechaf2 = $vigencia."-12-31";
+
+	//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+	$sqlrAdicion = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaf' AND '$fechaf2' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '$medioPago' AND fuente = '$fuente' AND indicadorproducto = '$codigoProgramatico' $condProdAdicion $condServicioAdicion GROUP BY cuenta, fuente, mediopago, cuenta_clasificadora, indicadorproducto";
+
+	$resAdicion = mysqli_query($linkbd, $sqlrAdicion);
+
+	if(mysqli_num_rows($resAdicion) != 0)
+	{
+		while($row=mysqli_fetch_array($resAdicion))
+		{
+			$result += $row[0];
+		}
+	}
+
+	//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
+
+    //============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+	$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaf' AND '$fechaf2' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '$medioPago' AND fuente = '$fuente' AND indicadorproducto = '$codigoProgramatico' $condProdAdicion $condServicioAdicion GROUP BY cuenta, fuente, mediopago, cuenta_clasificadora, indicadorproducto";
+
+	$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
+
+	if(mysqli_num_rows($resReduccion) != 0)
+	{
+		while($row=mysqli_fetch_array($resReduccion))
+		{
+			$result += $row[0];
+		}
+	}
+
+	//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
+
+    //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
+
+	$sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaf' AND '$fechaf2' AND vigencia='$vigencia' AND estado!='N' AND fuente='$fuente' AND mediopago = '$medioPago' AND tipo='C' AND indicador_producto = '$codigoProgramatico' $productoServ GROUP BY cuenta, fuente, mediopago, productoservicio, indicador_producto";
+
+	$resCredito = mysqli_query($linkbd, $sqlrCredito);
+
+	if(mysqli_num_rows($resCredito) != 0)
+	{
+		while($row=mysqli_fetch_array($resCredito))
+		{
+			$result += $row[0];
+		}
+	}
+
+	//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA CREDITO =========//
+
+    //============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
+
+	$sqlrContraCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechaf' AND '$fechaf2' AND vigencia='$vigencia' AND estado!='N' AND fuente='$fuente' AND mediopago = '$medioPago' AND tipo='R' AND indicador_producto = '$codigoProgramatico' $productoServ GROUP BY cuenta, fuente, mediopago, productoservicio, indicador_producto";
+
+	$resContraCredito = mysqli_query($linkbd, $sqlrContraCredito);
+
+	if(mysqli_num_rows($resContraCredito) != 0)
+	{
+		while($row=mysqli_fetch_array($resContraCredito))
+		{
+			$result -= $row[0];
+		}
+	}
+
+	//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA CONTRACREDITO =========//
+
+	
 
 	$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp C, ccpetcdp_detalle D WHERE D.cuenta='$cuenta' AND D.vigencia=$vigencia AND medio_pago = '$medioPago' AND D.vigencia=C.vigencia AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND C.vigencia=$vigencia  AND fuente = '$fuente' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' $critCdp GROUP BY D.cuenta";
 	$valCDP=0.0;
