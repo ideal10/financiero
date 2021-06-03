@@ -734,7 +734,7 @@ var app = new Vue({
 		},
 		buscarfuentes: function()
 		{
-			axios.post('vue/ccp-fuentes.php')
+			axios.post('vue/ccp-fuentes-cuipo.php')
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
@@ -835,7 +835,7 @@ var app = new Vue({
 		searchMonitorfuentes: async function()
 		{
 			var keyword = this.toFormData(this.searchfuentes);
-			await axios.post('vue/ccp-fuentes.php?action=search', keyword)
+			await axios.post('vue/ccp-fuentes-cuipo.php?action=search', keyword)
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
