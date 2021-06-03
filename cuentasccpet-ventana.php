@@ -90,7 +90,7 @@
 					}
 					elseif($_POST['tipo'] == '2')
 					{
-						$sqlr = "SELECT codigo, nombre, padre, tipo FROM cuentasccpet WHERE codigo LIKE '%2%' $cond";
+						$sqlr = "SELECT codigo, nombre, padre, tipo FROM cuentasccpet WHERE codigo NOT LIKE '%2.3%' $cond";
 					}
 					
 					$resp = mysqli_query($link,$sqlr);			
