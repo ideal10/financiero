@@ -247,6 +247,14 @@
 									<input type="text" v-model="nPoliticaPublica" ref="nPoliticaPublica" v-on:dblclick='toggleModal14' style="width:100%;height:30px;" class="colordobleclik" readonly>
 									<input type="hidden" v-model="codigoPoliticaPublica"/>
 								</td>
+
+								<td class="tamano01" style="">Vigencia del Gasto:</td>
+								<td style="width:60%" colspan="3">
+									<select v-model="vigenciaGasto" style="width:100%">
+										<option disabled value="">Seleccione una vigencia</option>
+										<option v-for="vigenciadeGasto in vigenciasdeGastos" :value="vigenciadeGasto[1]">{{vigenciadeGasto[1]}} - {{vigenciadeGasto[2]}}</option>
+									</select>
+								</td>
 							</tr>
 						</table>
 						<table class="inicio ancho" v-show="showopcion1">
@@ -259,6 +267,7 @@
 								<td colspan="2"><input type="text" v-model="codigocuin" style="width:100%;height:30px;" readonly></td>
 								<td style="width:7%"></td>
 							</tr>
+							<!-- Agregar para clasificador CUIN -->
 							<tr>
 								<td class='tamano01' >Entidad:</td>
 								<td colspan="3"><input type="text" v-model="nomentidad" style="width:100%;height:30px;" readonly/></td>
@@ -267,11 +276,12 @@
 								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta1()">Agregar</em></td>
 							</tr>
 						</table>
+						<!-- Agregar para sin clasificador -->
 						<table class="inicio ancho" v-show="showopcion2">
 							<tr>
 								<td class='tamano01' style="width:3cm;">Valor:</td>
 								<td width="26.2%"><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
-								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar1</em></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
 							</tr>
 						</table>
 						<table class="inicio ancho" v-show="showopcion2_3">
@@ -292,6 +302,7 @@
 								<td  class='tamano01' v-show="clasificador == 2 ? true : false">Producto:</td>
 								<td v-show="clasificador == 2 ? true : false"><input type="text" v-model="subproducto" v-on:dblclick='toggleModal12' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" ref="subproducto" v-on:keyup="validasubproducto(subproducto)"/><input type="hidden" v-model="csubproducto"/></td>
 							</tr>
+							<!-- Agregar para clasificador bienes transportables y servicios -->
 							<tr>
 								<td class='tamano01' >Valor:</td>
 								<td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro" v-bind:class="parpadeovalorrubro" v-on:keydown="parpadeovalorrubro='';"/></td>
@@ -312,6 +323,7 @@
 												<td>Rubro</td>
 												<td>Identificador Producto</td>
 												<td>Pol&iacute;tica P&uacute;blica</td>
+												<td>Vigencia de Gasto</td>
 												
 												<td>valor</td>
 												<td></td>
@@ -323,6 +335,7 @@
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[6] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[8] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[9] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[2] }}</td>
 												<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2],vsinclasificador[5])"><img src='imagenes/del.png'></td>
 											</tr>
@@ -346,6 +359,8 @@
 												<td>Entidad</td>
 												<td>C&oacute;digo CUIN</td>
 												<td>Identificador</td>
+												<td>Pol&iacute;tica P&uacute;blica</td>
+												<td>Vigencia de Gasto</td>
 												<td>valor</td>
 												<td></td>
 											</tr>
@@ -359,6 +374,8 @@
 												<td style="font: 120% sans-serif; padding-left:10px; width:35%;">{{ vcodigocuin[2] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[3] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[9] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[11] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ vcodigocuin[12] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vcodigocuin[4] }}</td>
 												<td style="width:5%;" v-on:click="eliminacuenta1(index,vcodigocuin[4],vcodigocuin[8])"><img src='imagenes/del.png'></td>
 											</tr>
@@ -380,6 +397,8 @@
 												<td>Subclase</td>
 												<td>producto</td>
 												<td>Identificador</td>
+												<td>Pol&iacute;tica P&uacute;blica</td>
+												<td>Vigencia de Gasto</td>
 												<td>valor</td>
 												<td></td>
 											</tr>
@@ -391,6 +410,8 @@
 												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ vccuenta[2] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[6] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[8] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[10] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;width:20%;">{{ vccuenta[11] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; ">{{ vccuenta[3] }}</td>
 												<td style="width:5%;" v-on:click="eliminacuentas(index,vccuenta[3],vccuenta[7])"><img src='imagenes/del.png'></td>
 											</tr>

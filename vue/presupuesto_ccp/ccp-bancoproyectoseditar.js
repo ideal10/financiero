@@ -23,6 +23,7 @@ var app = new Vue({
 		showModal10: false,
 		showModal11: false,
 		showModal12: false,
+		showModal13: false,
 		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2:false,
@@ -153,6 +154,15 @@ var app = new Vue({
 		tapheight1:'79%',
 		tapheight2:'79%',
 		tapheight3:'79%',
+		identproducto:'',
+		nomidentproducto:'',
+		nombreidentproducto:[],
+		contador:0,
+		metaf:'',
+		infometas:[],
+		cmetaf:'',
+		searchsubproductos:{keywordsubproductos: ''},
+		searchmetas:{keywordmetas: ''},
 	},
 	created()
 	{
@@ -609,6 +619,12 @@ var app = new Vue({
 			if(this.showModal12== true)
 			{this.buscarsubproductos()}
 		},
+		toggleModal13: function()
+		{
+			this.showModal13 = !this.showModal13;
+			if(this.showModal13== true)
+			{this.buscarmetas()}
+		},
 		fetchMembers: async function()
 		{
 			await axios.post('vue/ccp-producto.php')
@@ -928,6 +944,14 @@ var app = new Vue({
 				app.results = response.data.codigos;
 			});
 		},
+		buscarmetas: function()
+		{
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?tablas=metas')
+			.then(function(response)
+			{
+				app.infometas = response.data.codigos;
+			});
+		},
 		buscarsubproductos: function()
 		{
 			var codbuscador='';
@@ -1019,6 +1043,17 @@ var app = new Vue({
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
+				if(response.data.codigos == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		searchMonitorMetas: async function()
+		{
+			var keywordmetas = this.toFormData(this.searchmetas);
+			await axios.post('vue/ccp-politicapublica.php?action=search2', keywordmetas)
+			.then(function(response)
+			{
+				app.infometas = response.data.codigos;
 				if(response.data.codigos == ''){app.noMember = true;}
 				else {app.noMember = false;}
 			});
@@ -1267,6 +1302,12 @@ var app = new Vue({
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
 		},
+		cargametas: function(id,cod,nom)
+		{
+			this.cmetaf=id;
+			this.metaf=cod+" - "+nom;
+			this.showModal13 = false;
+		},
 		cargasubproducto: function(cod,nom)
 		{
 			this.csubproducto=cod;
@@ -1325,9 +1366,11 @@ var app = new Vue({
 					var varauxib=[this.cproducto,this.cindicadorpro,this.csector,this.cprograma,this.csubprograma];
 					this.selecproductosa.push(varauxia);
 					this.selecproductosb.push(varauxib);
+					this.nombreidentproducto[this.contador]=this.indicadorpro;
 					this.cindicadorpro=this.indicadorpro=this.cproducto=this.producto='';
 					this.sectordobleclick='';
 					this.programadobleclick= '';
+					this.contador++;
 				}
 				else
 				{

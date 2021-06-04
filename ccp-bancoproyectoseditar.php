@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -192,15 +192,36 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
-								<td class="titulos" colspan="4">Ingresar Presupuesto</td>
+								<td class="titulos" colspan="6">Ingresar Presupuesto</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
-								<td class='tamano01'>Fuente:</td>
-								
-								<td><input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cfuentef"/></td>
-								<td class='tamano01'>Medio de Pago:</td>
+								<td class='tamano01' style="width:3cm;">Id. Producto:</td>
 								<td>
+									<select v-show="(selecproductosa.length > 0) ? true : false" v-model="identproducto" style="width:100%;text-transform: uppercase;" v-on:Change="nomidentproducto=nombreidentproducto[identproducto];">
+										<option v-for="(vcproducto, index) in selecproductosa" :value="vcproducto[7]" >{{ vcproducto[3] }}</option>
+									</select>
+									<select v-show="(selecproductosa.length == 0) ? true : false" style="width:100%">
+										<option value="-1" selected>Ingresas primero un producto</option>
+									</select>
+								</td>
+								<td colspan="4">
+									<input type="text" v-model="nomidentproducto" style="width:100%;height:30px;text-transform: uppercase;font-weight: bold;" readonly/>
+								</td>
+							</tr>
+							<tr>
+								<td class='tamano01'>Fuente:</td>
+								<td>
+									<input type="text" v-model="fuentef" ref ="fuentef" v-on:dblclick='toggleModal10' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cfuentef"/>
+								</td>
+
+								<td class='tamano01'>Meta:</td>
+								<td>
+									<input type="text" v-model="metaf" ref ="metaf" v-on:dblclick='toggleModal13' style="width:100%;height:30px;" v-bind:class="fuentedobleclick" autocomplete="off" readonly/><input type="hidden" v-model="cmetaf"/>
+								</td>
+
+								<td class='tamano01'>Medio de Pago:</td>
+								<td style="width:14%;">
 									<select v-model="mediopago" style="width:100%" v-bind:class="parpadeomediopago" v-on:click="parpadeomediopago='';" >
 										<option disabled value="">Seleccione un medio de pago</option>
 										<option value='CSF'>Con Situaci&oacute;n de Fondos</option>
@@ -952,6 +973,46 @@
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[2] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[3] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ subprod[4] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<div v-show="showModal13">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR META</td>
+											<td class="cerrar" style="width:7%" @click="showModal13 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">Meta:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre del producto" v-on:keyup="searchMonitorMetas" v-model="searchmetas.keywordmetas" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td width="10%" class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0;">Id</td>
+												<td width="20%" class='titulos' style="font: 160% sans-serif;">Cod. Meta</td>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Descripci&oacute;n</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<tr v-for="(metasvs,index) in infometas" v-on:click="cargametas(metasvs[0],metasvs[1],metasvs[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[0] }}</td>
+													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[1] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ metasvs[2] }}</td>
 												</tr>
 											</tbody>
 										</table>

@@ -44,6 +44,21 @@ if($action=='search'){
 
 	$out['codigos'] = $codigos;
 }
+if($action=='search2')
+	{ 
+		$keyword=$_POST['keywordmetas'];
+		   // $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
+		$sql="SELECT * FROM ccpet_metapdm WHERE concat_ws(' ', id_meta, meta_pdm) LIKE '%$keyword%' ";
+		$res=mysqli_query($linkbd,$sql);
+		$codigos = array();
+		
+		while($row=mysqli_fetch_row($res))
+		{
+			array_push($codigos, $row);
+		}
+	
+		$out['codigos'] = $codigos;
+	}
 //var_dump($out);
 header("Content-type: application/json");
 echo json_encode($out);
