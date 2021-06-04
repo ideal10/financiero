@@ -468,11 +468,12 @@
 												<form class="form-inline" style='padding-left:10px'>
 													<div class="form-group">
 															<label for="valorTotal">Valor Total:</label>
-															<input type="number" v-model="valorTotal" class="form-control mx-sm-3" readonly>
+															<input type="number" v-model="valorTotal" clazss="form-control mx-sm-3" readonly>
 													</div>
 												</form>
 											</div>
 										</div>
+                                        <!-- tabla de valores -->
 										<div class="modal-body" style='height:140px; paddind: 0px'>
 											<table v-if="show_table_search" class="table table-hover" >
 												<thead>
@@ -481,15 +482,21 @@
 														<th>Nombre</th>
                                                         <th>Ud</th>
 														<th>Valor</th>
-														<th>Eliminar</th>
+														<th>Editar</th>
+                                                        <th>Eliminar</th>
 													</tr>
 												</thead>
 												<tbody>
+                                                    <!-- array de datos -->
 													<tr v-for="cuenta in cuentasSubClaseAgr" style="font-weight: normal">
 														<td>{{ cuenta[0] }}</td>
 														<td>{{ cuenta[1] }}</td>
 														<td>{{ cuenta[2] }}</td>
-														<td>{{ cuenta[3] }}</td>
+                                                        <td>{{ cuenta[3] }}</td> 
+                                                        <td>
+                                                            <input type="number" v-model="valorTotal" clazss="form-control mx-sm-3">
+															<button type="button" class="btn btn-primary" v-on:click="editarBienes(cuenta[3])"> Editar </button>
+														</td>
 														<td>
 															<button type="button" class="btn btn-danger" v-on:click="eliminarBienes(cuenta)">Eliminar</button>
 														</td>
@@ -844,6 +851,7 @@
 												<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
 											</button>
 										</div>
+
                                         <div class="modal-body">
                                             <div class="modal-intermedio-agregar">
                                                 <div class="row" style="margin-left: 15px;">
