@@ -1,7 +1,7 @@
 var app = new Vue({
     el: '#mypolitp',
     data:{
-        search: {keyword: ''},
+        search: {keywordpp: ''},
         noMember: false,
         results: [],
         show_table_search: false,
@@ -15,8 +15,8 @@ var app = new Vue({
   
     methods:{
         searchMonitor: function() {
-            var keyword = app.toFormData(app.search);
-            axios.post('vue/ccp-politicapublica.php?action=search', keyword)
+            var keywordpp = app.toFormData(app.search);
+            axios.post('vue/ccp-politicapublica.php?action=search', keywordpp)
                 .then(function(response){
                     
                     app.results = response.data.codigos;
@@ -34,7 +34,7 @@ var app = new Vue({
             setTimeout(() => {
                 document.getElementById("end_page").scrollIntoView({behavior: 'smooth'});   
             }, 50);
-            app.search.keyword = '';
+            app.search.keywordpp = '';
         },
   
         fetchMembers: function(){
