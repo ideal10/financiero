@@ -994,17 +994,14 @@
 		  							$res3=mysql_query($sqlr,$linkbd);	
 		  							while($row3 =mysql_fetch_row($res3))
 		   							{
-		   								if(substr($row3[4],0,1)=='2')
-		    							{
-		   									$vpor=$row2[5];
-		   									$_POST[mtdescuentos][]='I';
-	   	   									$_POST[mddesvalores][]=$row[1]*($vpor/100);
-		   									$_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
-		   									$_POST[mddescuentos][]=$row[0];
-		   									$_POST[mdctas][]=$row3[4];
-		   									$_POST[mdndescuentos][]=buscaingreso($row[0]);
-		   									$totalpagar+=$row[1]*($vpor/100);		   
-										}
+										$vpor=$row2[5];
+										$_POST[mtdescuentos][]='I';
+										$_POST[mddesvalores][]=$row[1]*($vpor/100);
+										$_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
+										$_POST[mddescuentos][]=$row[0];
+										$_POST[mdctas][]=$row3[4];
+										$_POST[mdndescuentos][]=buscaingreso($row[0]);
+										$totalpagar+=$row[1]*($vpor/100);		
 		   							}
 		  						}
 		 					}
