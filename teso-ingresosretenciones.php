@@ -549,7 +549,7 @@ $check3='checked';
 		 }
 		 
 		 //*****INGRESOS PROPIOS
-		 $sqlr="select distinct tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor), tesosinreciboscaja.cuentabanco,tesosinreciboscaja.cuentacaja, tesosinreciboscaja.valor ,tesosinreciboscaja.ID_RECIBOS from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S'and tesoreciboscaja.fecha>='$_POST[fechaini]' AND tesoreciboscaja.fecha<='$_POST[fechafin]' and tesosinreciboscaja_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos ";
+		 $sqlr="select distinct tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor), tesosinreciboscaja.cuentabanco,tesosinreciboscaja.cuentacaja, tesosinreciboscaja.valor ,tesosinreciboscaja.ID_RECIBOS from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S'and tesosinreciboscaja.fecha>='$_POST[fechaini]' AND tesosinreciboscaja.fecha<='$_POST[fechafin]' and tesosinreciboscaja_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos ";
 		 $res=mysql_query($sqlr,$linkbd);		 
 		//echo "<br> H3: ".$sqlr;
 		while ($row =mysql_fetch_row($res)) 
@@ -577,6 +577,7 @@ $check3='checked';
 						$totalpagar+=$row[1]*($vpor/100);		   
 					   //$nv=buscaingreso($row[0]);
 					   //echo "ing:$nv";
+					   break;
 					}
 				}
 			}
