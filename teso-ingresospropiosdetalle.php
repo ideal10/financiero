@@ -761,8 +761,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		 									// echo "$row2[1] - ".$sqlr;
 											while($row3 =mysql_fetch_row($res3))
 											{
-		   										/* if(substr($row3[4],0,1)=='2')
-		    									{ */
+		   										if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4')
+		    									{
 													$vpor=$row2[5];
 													$_POST[mtdescuentos][]='I';
 													$_POST[mddesvalores][]=$row[1]*($vpor/100);
@@ -774,7 +774,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 													$totalpagar+=$row[1]*($vpor/100);		   
 													//$nv=buscaingreso($row[0]);
 													//echo "ing:$nv";
-												//}
+												}
 		   									}
 		  								}
 		 							}
