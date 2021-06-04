@@ -240,6 +240,14 @@
 									</select>
 								</td>
 							</tr>
+							<!-- Creación input politica publica -->
+							<tr>
+								<td class='tamano01' style="width:3cm;">Pol&iacute;tica P&uacute;blica</td>
+								<td style="width:35%;">
+									<input type="text" v-model="nPoliticaPublica" ref="nPoliticaPublica" v-on:dblclick='toggleModal14' style="width:100%;height:30px;" class="colordobleclik" readonly>
+									<input type="hidden" v-model="codigoPoliticaPublica"/>
+								</td>
+							</tr>
 						</table>
 						<table class="inicio ancho" v-show="showopcion1">
 							<tr>
@@ -263,7 +271,7 @@
 							<tr>
 								<td class='tamano01' style="width:3cm;">Valor:</td>
 								<td width="26.2%"><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
-								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
+								<td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar1</em></td>
 							</tr>
 						</table>
 						<table class="inicio ancho" v-show="showopcion2_3">
@@ -303,6 +311,7 @@
 												<td>Medio Pago</td>
 												<td>Rubro</td>
 												<td>Identificador Producto</td>
+												<td>Pol&iacute;tica P&uacute;blica</td>
 												
 												<td>valor</td>
 												<td></td>
@@ -313,6 +322,7 @@
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[4] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px">{{ vsinclasificador[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[6] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:25%;">{{ vsinclasificador[8] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:10%;">{{ vsinclasificador[2] }}</td>
 												<td style="width:5%;" v-on:click="eliminacuenta2(index,vsinclasificador[2],vsinclasificador[5])"><img src='imagenes/del.png'></td>
 											</tr>
@@ -1021,6 +1031,45 @@
 													<td width="10%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[0] }}</td>
 													<td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ metasvs[1] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ metasvs[2] }}</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
+					</transition>
+				</div>
+				<!-- MODAL DE POLITICAS PUBLICAS -->
+				<div v-show="showModal14">
+					<transition name="modal">
+						<div class="modal-mask">
+							<div class="modal-wrapper">
+								<div class="modal-container3">
+									<table class="inicio ancho">
+										<tr>
+											<td class="titulos" colspan="2" >SELECCIONAR POL&Iacute;TICA P&Uacute;BLICA</td>
+											<td class="cerrar" style="width:7%" @click="showModal14 = false">Cerrar</td>
+										</tr>
+										<tr>
+											<td class="tamano01" style="width:3cm">NOMBRE:</td>
+											<td><input type="text" class="form-control" placeholder="Buscar por nombre de la Fuente" v-on:keyup="searchMonitorpp" v-model="searchpoliticaspublicas.keywordpp" style="width:100%" /></td>
+										</tr>
+									</table>
+									<table>
+										<thead>
+											<tr>
+												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px; width:4.9%;">Codigo</td>
+												<td class='titulos' style="font: 160% sans-serif; width:10%;">Nombre</td>
+											</tr>
+										</thead>
+									</table>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+										<table class='inicio inicio--no-shadow'>
+											<tbody>
+												<tr v-for="(resultpp,index) in resultspp" v-on:click="cargapp(resultpp[1],resultpp[2])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+													<td width="30%" style="font: 160% sans-serif;">{{ resultpp[1] }}</td>
+													<td width="60%" style="font: 160% sans-serif;">{{ resultpp[2] }}</td>
 												</tr>
 											</tbody>
 										</table>

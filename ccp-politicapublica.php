@@ -86,7 +86,7 @@
 					</div>
 					
 					<div class="col-md-6" style="padding: 4px">
-						<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Proposito General Libre Destinacion" v-on:keyup.enter="searchMonitor"  v-model="search.keyword">
+						<input type="text" class="form-control" style="height: auto; border-radius:0;" placeholder="Ej: Proposito General Libre Destinacion" v-on:keyup.enter="searchMonitor"  v-model="search.keywordpp">
 					</div>
 					<div class="col-md-2 col-sm-4 col-md-offset-1" style="padding: 4px">
 						<button type="submit" class="btn btn-dark" value="Buscar" style="height: auto; border-radius:0;" v-on:click="searchMonitor">Buscar</button>

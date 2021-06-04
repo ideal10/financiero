@@ -23,6 +23,7 @@ var app = new Vue({
 		showModal11: false,
 		showModal12: false,
 		showModal13: false,
+		showModal14: false,
 		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2:false,
@@ -36,6 +37,7 @@ var app = new Vue({
 		searchProduct: {keywordProduct: ''},
 		searchCuentaPresupuestal: {keywordCuentaPresupuestal: ''},
 		searchfuentes:{keyword: ''},
+		searchpoliticaspublicas:{keywordpp: ''},
 		searchsubproductos:{keywordsubproductos: ''},
 		searchsubclase:{keywordsubclase:''},
 		//MODULO PROYECTO
@@ -151,6 +153,7 @@ var app = new Vue({
 		cmetaf:'',
 		metaf:'',
 		results:[],
+		resultspp:[],
 		infometas:[],
 		vfuente:'',
 		opcionmensaje:'',
@@ -162,6 +165,8 @@ var app = new Vue({
 		tapheight2:'79%',
 		tapheight3:'79%',
 		contador:0,
+		nPoliticaPublica: '',
+		codigoPoliticaPublica: '',
 	},
 	mounted: 
 	function()
@@ -418,6 +423,14 @@ var app = new Vue({
 			this.showModal13 = !this.showModal13;
 			if(this.showModal13== true)
 			{this.buscarmetas()}
+		},
+		toggleModal14: function()
+		{
+			this.showModal14 = !this.showModal14;
+			if(this.showModal14 == true)
+			{
+				this.buscarpoliticaspublicas()
+			}
 		},
 		fetchMembers: async function()
 		{
@@ -740,6 +753,14 @@ var app = new Vue({
 				app.results = response.data.codigos;
 			});
 		},
+		buscarpoliticaspublicas: function()
+		{
+			axios.post('vue/ccp-politicapublica.php')
+			.then(function(response)
+			{
+				app.resultspp = response.data.codigos;
+			});
+		},
 		buscarmetas: function()
 		{
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?tablas=metas')
@@ -839,6 +860,17 @@ var app = new Vue({
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
+				if(response.data.codigos == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		searchMonitorpp: async function()
+		{
+			var keywordpp = this.toFormData(this.searchpoliticaspublicas);
+			await axios.post('vue/ccp-politicapublica.php?action=search', keywordpp)
+			.then(function(response)
+			{
+				app.resultspp = response.data.codigos;
 				if(response.data.codigos == ''){app.noMember = true;}
 				else {app.noMember = false;}
 			});
@@ -1086,6 +1118,12 @@ var app = new Vue({
 			this.cfuentef=cod;
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
+		},
+		cargapp: function(cod,nom)
+		{
+			this.codigoPoliticaPublica = cod;
+			this.nPoliticaPublica = cod + " - " + nom;
+			this.showModal14 = false;
 		},
 		cargametas: function(id,cod,nom)
 		{
@@ -1451,31 +1489,41 @@ var app = new Vue({
 					{
 						if(this.valorsinclasifi!='')
 						{
-							if(bandera01==0)
-							{
-								if(!this.valorsinclasifi.includes('.'))
+							if(this.codigoPoliticaPublica != '')
+							{	
+								if(bandera01==0)
 								{
-									this.tabgroup2=1;
-									var tempidpriducto=this.identproducto;
-									var codigoidt=this.codigoidentproducto[tempidpriducto];
-									var nombreidt=this.nombreidentproducto[tempidpriducto];
-									var unionaux = this.cfuentef + '<->' + this.codrubro + '<->' + tempidpriducto;
-									this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorsinclasifi);
-									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-									var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,nombreidt,this.metaf];
-									var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,codigoidt,this.cmetaf];
-									this.selectcuetase.push(varauxia);
-									this.selectcuetasf.push(varauxib);
-									this.selectbuscar2.push(unionaux);
-									this.valorsinclasifi=this.nrubro=this.codrubro='';
-									this.clasificador=0;
+									if(!this.valorsinclasifi.includes('.'))
+									{
+										this.tabgroup2=1;
+										var tempidpriducto=this.identproducto;
+										var codigoidt=this.codigoidentproducto[tempidpriducto];
+										var nombreidt=this.nombreidentproducto[tempidpriducto];
+										var unionaux = this.cfuentef + '<->' + this.codrubro + '<->' + tempidpriducto;
+										this.valoridentproducto[tempidpriducto]=Number(this.valoridentproducto[tempidpriducto]) + Number(this.valorsinclasifi);
+										this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
+										var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,nombreidt,this.metaf,this.nPoliticaPublica];
+										var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,tempidpriducto,codigoidt,this.cmetaf,this.codigoPoliticaPublica];
+										this.selectcuetase.push(varauxia);
+										this.selectcuetasf.push(varauxib);
+										this.selectbuscar2.push(unionaux);
+										this.valorsinclasifi=this.nrubro=this.codrubro='';
+										this.clasificador=0;
+									}
+									else
+									{
+										this.toggleMensaje();
+										this.colortitulosmensaje='crimson';
+										this.titulomensaje='Mensaje de Error';
+										this.contenidomensaje='No puede ingresar el valor en decimales!';
+									}
 								}
 								else
 								{
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
-									this.contenidomensaje='No puede ingresar el valor en decimales!';
+									this.contenidomensaje='Rubro duplicado';
 								}
 							}
 							else
@@ -1483,8 +1531,8 @@ var app = new Vue({
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='Rubro duplicado';
-							}
+								this.contenidomensaje='Falta ingresar la politica publica para poder agregar';	
+							}	
 						}
 						else
 						{

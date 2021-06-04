@@ -31,7 +31,7 @@ if($action=='show'){
 }
 
 if($action=='search'){ 
-    $keyword=$_POST['keyword'];
+    $keyword=$_POST['keywordpp'];
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql="SELECT * FROM ccpet_politicapublica WHERE concat_ws(' ', codigo, nombre) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_politicapublica )";
     $res=mysqli_query($linkbd,$sql);
