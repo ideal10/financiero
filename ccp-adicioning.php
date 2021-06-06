@@ -404,11 +404,13 @@
 			</tr>
 
         	<tr>
-         		<td colspan="3" class="cinta">
-				<a href="ccp-adicioning.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-				<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-				<a href="ccp-buscaradicioning.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-				<a href="#" class="mgbt" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+         		<td colspan="5" class="cinta">
+					<a href="ccp-adicioning.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a href="ccp-buscaradicioning.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="#" class="mgbt" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="menuAdicion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
         	</tr>
         </table>
 
