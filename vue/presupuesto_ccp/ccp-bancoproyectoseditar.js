@@ -319,7 +319,7 @@ var app = new Vue({
 						}
 						
 						var varauxia=[codigorubro,nombrerubro,valorsinclas,nombrefuente,tipodepago,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
-						var varauxib=[codigorubro,valorsinclas,codigoFuente,tipodepago];
+						var varauxib=[codigorubro,valorsinclas,codigoFuente,tipodepago,identificador,meta,politicapublica,vigencia];
 						this.selectcuetase.push(varauxia);
 						this.selectcuetasf.push(varauxib);
 					}
@@ -1968,6 +1968,7 @@ var app = new Vue({
 				this.titulomensaje='Almacenado en el Sitema';
 				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
 			}
+			setTimeout(()=>{location.reload()}, 3000)
 		},
 		guardarcabecera: function(idnum)
 		{
