@@ -316,7 +316,7 @@
 				</tr>
 
 				<tr>
-					<td class="tamano01" style="width:3cm;">Aplicaci&oacute;n Subsidio:</td>
+					<td class="tamano01" style="width:3cm;">Aplicaci&oacute;n Contribuci&oacute;n:</td>
 
 					<td>
 						<select name="aplicacion" id="aplicacion" style="width:100%;">

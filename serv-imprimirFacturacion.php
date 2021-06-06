@@ -64,7 +64,7 @@
 
 				//Validación para que las facturas que se vayan a imprimir este entre la factura inicial y la final del corte
 
-				if(facturaInicial >= minimo && facturaFinal <= maximo)
+				if((facturaInicial >= minimo && facturaFinal <= maximo) && (facturaInicial <= 0 && facturaFinal <= 0))
 				{
 					document.form2.oculto.value='1';
 					document.form2.submit();

@@ -43,7 +43,7 @@
 				<tr>
                     <td>
                         <ol id="lista2">
-							<li onClick="location.href=''" style="cursor:pointer;">Recaudo por ventanilla</li>
+							<li onClick="location.href='serv-recaudoCompleto.php'" style="cursor:pointer;">Recaudo por ventanilla</li>
                         </ol>
                     </td>
 				</tr>							
