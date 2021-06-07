@@ -24,6 +24,7 @@ var app = new Vue({
 		showModal11: false,
 		showModal12: false,
 		showModal13: false,
+		showModal14: false,
 		showModalUnidadEj: false,
 		showopcion1:false,
 		showopcion2:false,
@@ -163,6 +164,14 @@ var app = new Vue({
 		cmetaf:'',
 		searchsubproductos:{keywordsubproductos: ''},
 		searchmetas:{keywordmetas: ''},
+		resultspp:[],
+		nPoliticaPublica: '',
+		codigoPoliticaPublica: '',
+		vigenciaGasto: '',
+		vigenciasdeGastos: [],
+		searchpoliticaspublicas:{keywordpp: ''},
+		codigoidentproducto:[],
+		idProducto: '',
 	},
 	created()
 	{
@@ -174,6 +183,7 @@ var app = new Vue({
 		this.fetchMembers();
 		this.idinicial(this.idproyecto);
 		this.cargayears();
+		this.buscarvigencias();
 	},
 	computed:
 	{
@@ -286,14 +296,41 @@ var app = new Vue({
 				{
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
-						var nombrefuente = response.data.codigos[x][0];
+						var codigoFuente = response.data.codigos[x][0];
+						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][6];;
 						var tipodepago = response.data.codigos[x][1];
 						var codigorubro = response.data.codigos[x][2];
 						var nombrerubro = response.data.codigos[x][2] + " - " + response.data.codigos[x][5];
-						if (tipodepago == 'CSF'){var valorsinclas = response.data.codigos[x][3];}
-						else {var valorsinclas = response.data.codigos[x][4];}
-						var varauxia=[codigorubro,nombrerubro,valorsinclas,nombrefuente,tipodepago ];
-						var varauxib=[codigorubro,valorsinclas,nombrefuente,tipodepago];
+						
+						if (response.data.codigos[x][7] != undefined) 
+						{
+							var identificador = response.data.codigos[x][7];
+							var nombreIdentificador = response.data.codigos[x][7] + " - " + response.data.codigos[x][11];
+							var meta = response.data.codigos[x][8];
+							var nombreMeta = response.data.codigos[x][8] + " - " + response.data.codigos[x][12];
+							var politicapublica = response.data.codigos[x][9];
+							var nombrePoliticaPublica = response.data.codigos[x][9] + " - " + response.data.codigos[x][13];
+							var vigencia = response.data.codigos[x][10];
+						}
+						else
+						{
+							var nombreIdentificador = "No tiene identificador";
+							var nombreMeta = "No tiene meta";
+							var nombrePoliticaPublica = "No tiene politica publica";
+							var vigencia = "No tiene vigencia";
+						}
+
+						if (tipodepago == 'CSF')
+						{
+							var valorsinclas = response.data.codigos[x][3];
+						}
+						else 
+						{
+							var valorsinclas = response.data.codigos[x][4];
+						}
+						
+						var varauxia=[codigorubro,nombrerubro,valorsinclas,nombrefuente,tipodepago,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
+						var varauxib=[codigorubro,valorsinclas,codigoFuente,tipodepago,identificador,meta,politicapublica,vigencia];
 						this.selectcuetase.push(varauxia);
 						this.selectcuetasf.push(varauxib);
 					}
@@ -316,10 +353,19 @@ var app = new Vue({
 						var nitentidad = response.data.codigos[x][4];
 						var nomentidad = response.data.codigos[x][8];
 						var numcuin = response.data.codigos[x][5];
+						var identificador = response.data.codigos[x][10];
+						var nombreIdentificador = response.data.codigos[x][10] + " - " + response.data.codigos[x][14];
+						var meta = response.data.codigos[x][11];
+						var nombreMeta = response.data.codigos[x][11] + " - " + response.data.codigos[x][15];
+						var politicapublica = response.data.codigos[x][12];
+						var nombrePoliticaPublica = response.data.codigos[x][12] + " - " + response.data.codigos[x][16];
+						var vigencia = response.data.codigos[x][13];
 						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][6];}
 						else {var valorclas1 = response.data.codigos[x][7];}
-						var varauxia=[identidad,nitentidad,nomentidad,numcuin,valorclas1,nombrefuente,tipodepago,codigorubro];
-						var varauxib=[codigorubro,identidad,nitentidad,numcuin,valorclas1,codfuente,tipodepago];
+						//Para mostrar
+						var varauxia=[identidad,nitentidad,nomentidad,numcuin,valorclas1,nombrefuente,tipodepago,codigorubro,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
+						//Para guardar
+						var varauxib=[codigorubro,identidad,nitentidad,numcuin,valorclas1,codfuente,tipodepago,identificador,meta,politicapublica,vigencia];
 						this.selectcuetasc.push(varauxia);
 						this.selectcuetasd.push(varauxib);
 						
@@ -347,11 +393,26 @@ var app = new Vue({
 						var codsubclase = response.data.codigos[x][7];
 						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
 						var subproducto = response.data.codigos[x][13];
-						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][8];}
-						else {var valorclas1 = response.data.codigos[x][9];}
+						var identificador = response.data.codigos[x][14];
+						var nombreIdentificador = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
+						var meta = response.data.codigos[x][15];
+						var nombreMeta = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
+						var politicapublica = response.data.codigos[x][16];
+						var nombrePoliticaPublica = response.data.codigos[x][16] + " - " + response.data.codigos[x][20];
+						var vigencia = response.data.codigos[x][17];
+
+						if (tipodepago == 'CSF')
+						{
+							var valorclas1 = response.data.codigos[x][8];
+						}
+						else 
+						{
+							var valorclas1 = response.data.codigos[x][9];
+						}
+						
 						var unionaux = '2' + '<->' + codigorubro + '<->' + codsubclase;
-						var varauxia=['2',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto];
-						var varauxib=[codigorubro,'2',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto];
+						var varauxia=['2',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
+						var varauxib=[codigorubro,'2',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto,identificador,meta,politicapublica,vigencia];
 						var buscaraux=[unionaux];
 						this.selectcuetasa.push(varauxia);
 						this.selectcuetasb.push(varauxib);
@@ -381,10 +442,24 @@ var app = new Vue({
 						var codsubclase = response.data.codigos[x][7];
 						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
 						var subproducto = response.data.codigos[x][13];
-						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][8];}
-						else {var valorclas1 = response.data.codigos[x][9];}
+						var identificador = response.data.codigos[x][14];
+						var nombreIdentificador = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
+						var meta = response.data.codigos[x][15];
+						var nombreMeta = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
+						var politicapublica = response.data.codigos[x][16];
+						var nombrePoliticaPublica = response.data.codigos[x][16] + " - " + response.data.codigos[x][20];
+						var vigencia = response.data.codigos[x][17];
+
+						if (tipodepago == 'CSF')
+						{
+							var valorclas1 = response.data.codigos[x][8];
+						}
+						else 
+						{
+							var valorclas1 = response.data.codigos[x][9];
+						}
 						var unionaux = '3' + '<->' + codigorubro + '<->' + codsubclase;
-						var varauxia=['3',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto];
+						var varauxia=['3',nombrerubro,nomsubclase,valorclas1,nombrefuente,tipodepago,subproducto,nombreIdentificador,nombreMeta,nombrePoliticaPublica,vigencia];
 						var varauxib=[codigorubro,'3',codseccion,coddivicion,codgrupo,codclase, codsubclase,valorclas1,codfuente,tipodepago,subproducto];
 						var buscaraux=[unionaux];
 						this.selectcuetasa.push(varauxia);
@@ -624,6 +699,14 @@ var app = new Vue({
 			this.showModal13 = !this.showModal13;
 			if(this.showModal13== true)
 			{this.buscarmetas()}
+		},
+		toggleModal14: function()
+		{
+			this.showModal14 = !this.showModal14;
+			if(this.showModal14 == true)
+			{
+				this.buscarpoliticaspublicas()
+			}
 		},
 		fetchMembers: async function()
 		{
@@ -938,10 +1021,26 @@ var app = new Vue({
 		},
 		buscarfuentes: function()
 		{
-			axios.post('vue/ccp-fuentes.php')
+			axios.post('vue/ccp-fuentes-cuipo.php')
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
+			});
+		},
+		buscarpoliticaspublicas: function()
+		{
+			axios.post('vue/ccp-politicapublica.php')
+			.then(function(response)
+			{
+				app.resultspp = response.data.codigos;
+			});
+		},
+		buscarvigencias: function()
+		{
+			axios.post('vue/ccp-vigenciadelgasto.php')
+			.then(function(response)
+			{
+				app.vigenciasdeGastos = response.data.codigos;
 			});
 		},
 		buscarmetas: function()
@@ -1043,6 +1142,17 @@ var app = new Vue({
 			.then(function(response)
 			{
 				app.results = response.data.codigos;
+				if(response.data.codigos == ''){app.noMember = true;}
+				else {app.noMember = false;}
+			});
+		},
+		searchMonitorpp: async function()
+		{
+			var keywordpp = this.toFormData(this.searchpoliticaspublicas);
+			await axios.post('vue/ccp-politicapublica.php?action=search', keywordpp)
+			.then(function(response)
+			{
+				app.resultspp = response.data.codigos;
 				if(response.data.codigos == ''){app.noMember = true;}
 				else {app.noMember = false;}
 			});
@@ -1302,6 +1412,12 @@ var app = new Vue({
 			this.fuentef=cod+" - "+nom;
 			this.showModal10 = false;
 		},
+		cargapp: function(cod,nom)
+		{
+			this.codigoPoliticaPublica = cod;
+			this.nPoliticaPublica = cod + " - " + nom;
+			this.showModal14 = false;
+		},
 		cargametas: function(id,cod,nom)
 		{
 			this.cmetaf=id;
@@ -1366,7 +1482,6 @@ var app = new Vue({
 					var varauxib=[this.cproducto,this.cindicadorpro,this.csector,this.cprograma,this.csubprograma];
 					this.selecproductosa.push(varauxia);
 					this.selecproductosb.push(varauxib);
-					this.nombreidentproducto[this.contador]=this.indicadorpro;
 					this.cindicadorpro=this.indicadorpro=this.cproducto=this.producto='';
 					this.sectordobleclick='';
 					this.programadobleclick= '';
@@ -1394,15 +1509,26 @@ var app = new Vue({
 			this.selecproductosb.splice(index, 1);
 			if(this.selecproductosa.length==0){this.programadobleclick=this.sectordobleclick='colordobleclik';}
 		},
+		guardarIdProducto: function()
+		{
+			var nombre_id = this.identproducto;
+
+			var id = nombre_id.slice(0,9);
+
+			this.nomidentproducto = nombre_id;
+
+			this.idProducto = id
+		},
 		agregarcuenta: function()
 		{
+			console.log(this.identproducto);
 			var bandera01=0;
 			if(this.selectbuscar.length>0)
 			{
 				for (const auxarray in this.selectbuscar)
 				{
 					var auxlong=`${this.selectbuscar[auxarray]}`;
-					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
+					var auxbusq=this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase + '<->' +this.nomidentproducto;
 					if(auxlong.includes(auxbusq)==true)
 					{
 						bandera01=1;
@@ -1425,37 +1551,58 @@ var app = new Vue({
 									{
 										if(this.valorrubro > 0 )
 										{
-											if(!this.valorrubro.includes('.'))
-											{
-												if(bandera01==0)
-												{
-													var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase;
-													this.tabgroup2=3;
-													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
-													var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto];
-													var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto];
-													var buscaraux=[unionaux];
-													this.selectcuetasa.push(varauxia);
-													this.selectcuetasb.push(varauxib);
-													this.selectbuscar.push(unionaux);
-													this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro=this.nrubro=this.codrubro='';
-													this.clasificador=0;
+											if(this.codigoPoliticaPublica != '')
+											{	
+												if(this.vigenciaGasto != '')
+												{				
+													if(!this.valorrubro.includes('.'))
+													{
+														if(bandera01==0)
+														{
+															var tempidpriducto = this.identproducto;
+															var unionaux = this.cfuentef + '<->' + this.clasificador + '<->' + this.codrubro + '<->' + this.csubclase + '<->' + tempidpriducto;
+															this.tabgroup2=3;
+															this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubro);
+															var varauxia=[this.clasificador,this.nrubro,this.subclase,this.valorrubro,this.fuentef,this.mediopago, this.subproducto,this.nomidentproducto,this.metaf,this.nPoliticaPublica,this.vigenciaGasto];
+															var varauxib=[this.codrubro,this.clasificador,this.cseccion,this.cdivision,this.cgrupo,this.cclase, this.csubclase,this.valorrubro, this.cfuentef,this.mediopago,this.csubproducto,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
+															var buscaraux=[unionaux];
+															this.selectcuetasa.push(varauxia);
+															this.selectcuetasb.push(varauxib);
+															this.selectbuscar.push(unionaux);
+															this.csubproducto=this.subproducto=this.cseccion=this.cdivision=this.cgrupo=this.cclase=this.csubclase= this.seccion=this.division=this.grupo=this.clase=this.subclase=this.valorrubro=this.nrubro=this.codrubro='';
+															this.clasificador=0;
+														}
+														else
+														{
+															this.toggleMensaje();
+															this.colortitulosmensaje='crimson';
+															this.titulomensaje='Mensaje de Error';
+															this.contenidomensaje='Rubro duplicado';
+														}
+													}
+													else
+													{
+														this.parpadeovalorrubro='parpadea';
+														this.toggleMensaje();
+														this.colortitulosmensaje='crimson';
+														this.titulomensaje='Mensaje de Error';
+														this.contenidomensaje='No puede ingresar el valor en decimales!';
+													}
 												}
 												else
 												{
 													this.toggleMensaje();
 													this.colortitulosmensaje='crimson';
 													this.titulomensaje='Mensaje de Error';
-													this.contenidomensaje='Rubro duplicado';
+													this.contenidomensaje='Falta ingresar la vigencia de gasto';
 												}
 											}
 											else
 											{
-												this.parpadeovalorrubro='parpadea';
 												this.toggleMensaje();
 												this.colortitulosmensaje='crimson';
 												this.titulomensaje='Mensaje de Error';
-												this.contenidomensaje='No puede ingresar el valor en decimales!';
+												this.contenidomensaje='Falta ingresar la politica publica';
 											}
 										}
 										else
@@ -1562,27 +1709,49 @@ var app = new Vue({
 					{
 						if(this.valorcuin>0)
 						{
-							if(!this.valorcuin.includes('.'))
-							{
-								if(bandera01==0)
-								{
-									this.tabgroup2=2;
-									var unionaux = this.cfuentef + '<->' + this.codigocuin;
-									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
-									var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago,this.codrubro];
-									var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago];
-									this.selectcuetasc.push(varauxia);
-									this.selectcuetasd.push(varauxib);
-									this.selectbuscar1.push(unionaux);
-									this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
-									this.clasificador=0;
+							if(this.codigoPoliticaPublica != '')
+							{	
+								if(this.vigenciaGasto != '')
+								{	
+									if(!this.valorcuin.includes('.'))
+									{
+										if(bandera01==0)
+										{
+											var tempidpriducto = this.identproducto;
+											this.tabgroup2=2;
+											var unionaux = this.cfuentef + '<->' + this.codigocuin + '<->' + tempidpriducto;
+											this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuin);
+											var varauxia=[this.identidad,this.nitentidad,this.nomentidad,this.codigocuin,this.valorcuin,this.fuentef,this.mediopago,this.codrubro,this.nomidentproducto,this.metaf,this.nPoliticaPublica,this.vigenciaGasto];
+											var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
+											this.selectcuetasc.push(varauxia);
+											this.selectcuetasd.push(varauxib);
+											console.log(this.selectcuetasd);
+											this.selectbuscar1.push(unionaux);
+											this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
+											this.clasificador=0;
+										}
+										else
+										{
+											this.toggleMensaje();
+											this.colortitulosmensaje='crimson';
+											this.titulomensaje='Mensaje de Error';
+											this.contenidomensaje='Rubro duplicado';
+										}
+									}
+									else
+									{
+										this.toggleMensaje();
+										this.colortitulosmensaje='crimson';
+										this.titulomensaje='Mensaje de Error';
+										this.contenidomensaje='No puede ingresar el valor en decimales!';
+									}
 								}
 								else
 								{
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
-									this.contenidomensaje='Rubro duplicado';
+									this.contenidomensaje='Falta ingresar la vigencia de gasto';
 								}
 							}
 							else
@@ -1590,7 +1759,7 @@ var app = new Vue({
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='No puede ingresar el valor en decimales!';
+								this.contenidomensaje='Falta ingresar la politica publica';
 							}
 						}
 						else
@@ -1654,27 +1823,47 @@ var app = new Vue({
 				{
 					if(this.valorsinclasifi!='')
 					{
-						if(bandera01==0)
-						{
-							if(!this.valorsinclasifi.includes('.'))
-							{
-								this.tabgroup2=1;
-								var unionaux = this.cfuentef + '<->' + this.codrubro;
-								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
-								var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
-								var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago];
-								this.selectcuetase.push(varauxia);
-								this.selectcuetasf.push(varauxib);
-								this.selectbuscar2.push(unionaux);
-								this.valorsinclasifi=this.nrubro=this.codrubro='';
-								this.clasificador=0;
+						if(this.codigoPoliticaPublica != '')
+						{	
+							if(this.vigenciaGasto != '')
+							{	
+								if(bandera01==0)
+								{
+									if(!this.valorsinclasifi.includes('.'))
+									{
+										this.tabgroup2=1;
+										var unionaux = this.cfuentef + '<->' + this.codrubro;
+										this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifi);
+										var varauxia=[this.codrubro,this.nrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.nomidentproducto,this.metaf,this.nPoliticaPublica,this.vigenciaGasto];
+										var varauxib=[this.codrubro,this.valorsinclasifi,this.cfuentef,this.mediopago,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
+										this.selectcuetase.push(varauxia);
+										this.selectcuetasf.push(varauxib);
+										this.selectbuscar2.push(unionaux);
+										this.valorsinclasifi=this.nrubro=this.codrubro='';
+										this.clasificador=0;
+									}
+									else
+									{
+										this.toggleMensaje();
+										this.colortitulosmensaje='crimson';
+										this.titulomensaje='Mensaje de Error';
+										this.contenidomensaje='No puede ingresar el valor en decimales!';
+									}
+								}
+								else
+								{
+									this.toggleMensaje();
+									this.colortitulosmensaje='crimson';
+									this.titulomensaje='Mensaje de Error';
+									this.contenidomensaje='Rubro duplicado';
+								}
 							}
 							else
 							{
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='No puede ingresar el valor en decimales!';
+								this.contenidomensaje='Falta ingresar la vigencia de gasto';
 							}
 						}
 						else
@@ -1682,7 +1871,7 @@ var app = new Vue({
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
-							this.contenidomensaje='Rubro duplicado';
+							this.contenidomensaje='Falta ingresar la politica publica';							
 						}
 					}
 					else
@@ -1789,8 +1978,8 @@ var app = new Vue({
 				this.colortitulosmensaje='darkgreen';
 				this.titulomensaje='Almacenado en el Sitema';
 				this.contenidomensaje='La informaci\xf3n del Proyecto No '+idnum+' se almaceno con exito';
-				setTimeout(()=>{location.reload()}, 3000)
 			}
+			setTimeout(()=>{location.reload()}, 3000)
 		},
 		guardarcabecera: function(idnum)
 		{
@@ -1823,10 +2012,12 @@ var app = new Vue({
 			formData.append("idnum",idnum);
 			for(i in this.selectcuetasb)
 			{
+				console.log(this.selectcuetasb);
 				formData.append(`infcuentasb[${i}]`, this.selectcuetasb[i]);
 			}
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=cuentasb', formData)
-			.then();
+			.then(
+					(response)=>{console.log(response.data)});
 		},
 		guardarcuin: function(idnum)
 		{
@@ -1834,10 +2025,12 @@ var app = new Vue({
 			formData.append("idnum",idnum);
 			for(i in this.selectcuetasd)
 			{
+				console.log(this.selectcuetasd);
 				formData.append(`infcuentascuin[${i}]`, this.selectcuetasd[i]);
 			}
-			axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?guardar=ccuentascuin', formData)
-			.then();
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=ccuentascuin', formData)
+			.then(
+					(response)=>{console.log(response.data)});
 		},
 		guardarsinclasificador: function(idnum)
 		{
