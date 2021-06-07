@@ -229,6 +229,19 @@
                             $exoneraciones = 0;
                         }
 
+                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 7 ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                        //Valida si existe contribuciones
+                        if(isset($rowDetallesFacturacion[0]))
+                        {
+                            $contribuciones = $rowDetallesFacturacion[0]; 
+                        } 
+                        else
+                        {
+                            $contribuciones = 0;
+                        }
 
                         $sqlDetallesFacturacion = "SELECT SUM(saldo) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
@@ -255,28 +268,30 @@
 
                         $abonos = $abonos + $rowDetallesFacturacion[0];
 
-                        $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $saldo - $subsidios - $exoneraciones;
+                        $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $contribuciones + $saldo - $subsidios - $exoneraciones;
 
-                        $_POST['cargoFijo'][]     = $cargoFijo;
-                        $_POST['conMedidor'][]    = $cobroConMedidor;
-                        $_POST['sinMedidor'][]    = $cobroSinMedidor;
-                        $_POST['otrosCobros'][]   = $otrosCobros;
-                        $_POST['subsidios'][]     = $subsidios;
-                        $_POST['exoneraciones'][] = $exoneraciones;
-                        $_POST['saldo'][]         = $saldo;
-                        $_POST['valorReal'][]     = $valorReal;
-                        $_POST['abonos'][]        = $abonos;
+                        $_POST['cargoFijo'][]      = $cargoFijo;
+                        $_POST['conMedidor'][]     = $cobroConMedidor;
+                        $_POST['sinMedidor'][]     = $cobroSinMedidor;
+                        $_POST['otrosCobros'][]    = $otrosCobros;
+                        $_POST['subsidios'][]      = $subsidios;
+                        $_POST['exoneraciones'][]  = $exoneraciones;
+                        $_POST['contribuciones'][] = $contribuciones;
+                        $_POST['saldo'][]          = $saldo;
+                        $_POST['valorReal'][]      = $valorReal;
+                        $_POST['abonos'][]         = $abonos;
 
 
-                        $_POST['totalCargoFijo'] = $_POST['totalCargoFijo'] + $cargoFijo;
+                        $_POST['totalCargoFijo']       = $_POST['totalCargoFijo'] + $cargoFijo;
                         $_POST['totalCobroConMedidor'] = $_POST['totalCobroConMedidor'] + $cobroConMedidor;
                         $_POST['totalCobroSinMedidor'] = $_POST['totalCobroSinMedidor'] + $cobroSinMedidor;
-                        $_POST['totalOtrosCobros'] = $_POST['totalOtrosCobros'] + $otrosCobros;
-                        $_POST['totalSubsidios'] = $_POST['totalSubsidios'] + $subsidios;
-                        $_POST['totalExoneraciones'] = $_POST['totalExoneraciones'] + $exoneraciones;
-                        $_POST['totalSaldo'] = $_POST['totalSaldo'] + $saldo;
-                        $_POST['totalValorReal'] = $_POST['totalValorReal'] + $valorReal;
-                        $_POST['totalAbonos'] = $_POST['totalAbonos'] + $abonos;  
+                        $_POST['totalOtrosCobros']     = $_POST['totalOtrosCobros'] + $otrosCobros;
+                        $_POST['totalContribuciones']  = $_POST['totalContribuciones'] + $contribuciones;
+                        $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
+                        $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
+                        $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldo;
+                        $_POST['totalValorReal']       = $_POST['totalValorReal'] + $valorReal;
+                        $_POST['totalAbonos']          = $_POST['totalAbonos'] + $abonos;  
                     }
                                         
 
@@ -410,7 +425,7 @@
 			</table>
 
             <table class="inicio">
-                <tr><td class="titulos" colspan="11">.: Informaci&oacute;n Servicios</td></tr>
+                <tr><td class="titulos" colspan="12">.: Informaci&oacute;n Servicios</td></tr>
 
                 <tr class="titulos2">
                     <td style="text-align:center;">C&oacute;digo</td>
@@ -419,6 +434,7 @@
                     <td style="text-align:center;">Cobro con medidor</td>
                     <td style="text-align:center;">Cobro sin medidor</td>
                     <td style="text-align:center;">Otros cobros</td>
+                    <td style="text-align:center;">Contribuciones</td>
                     <td style="text-align:center;">Subsidios</td>
                     <td style="text-align:center;">Exoneraciones</td>
                     <td style="text-align:center;">Saldos</td>
@@ -442,6 +458,8 @@
                             <td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
 					
                             <td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
+
+                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
 								
                             <td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
 				
@@ -467,6 +485,8 @@
                     <td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
 
                     <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
+
+                    <td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
                         
                     <td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
                         

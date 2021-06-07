@@ -13,7 +13,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
 		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: SPID - Servicios Publicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<style>
 			form input[type='text'] {
 				width:100%;
@@ -87,7 +87,7 @@
 
 			function funcionmensaje()
 			{
-				document.location.href = "serv-lecturamedidores.php";
+				
             }
 
 			function respuestaconsulta(pregunta)
@@ -161,9 +161,11 @@
 					$row  = mysqli_fetch_row($resp);
 					$_POST['codigo'] = $row[0];
 					$_POST['servicio'] = $row[2];
-					$_POST['fecha'] = $row[4];
+					$_POST['fecha'] = date('d/m/Y',strtotime($row[4]));
 					$_POST['lectura'] = $row[5];
 					$_POST['observacion'] = $row[6];
+					$_POST['cliente'] = $row[1];
+					$_POST['id_medidor'] = $row[3];
 
 					$sqlr1 = "SELECT id_tercero FROM srvclientes WHERE id = $row[1]";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
@@ -186,7 +188,7 @@
 	
 			<table class="inicio ancho" align="center" >
 				<tr>
-					<td class="titulos" colspan="10">.: Agregar Lectura Medidores</td>
+					<td class="titulos" colspan="10">.: Modificar Lectura Medidores</td>
 					<td class="cerrar" onclick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -196,12 +198,15 @@
 					</td>
 					<td class="saludo1">Fecha:</td>
 					<td>
-						<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;" readonly>&nbsp;
-						<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
+                        <input type="text" name="fecha" id="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;width:85%" readonly/>
+
+						<a href="#" onClick="displayCalendarFor('fecha');" title="Calendario">
+							<img src="imagenes/calendario04.png" style="width:25px;">
+						</a>
 					</td>
 					<td class="saludo1">Cliente:</td>
 					<td>
-						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
+						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px; text-align:center;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
                     </td>
 					<td colspan="2">
 						<input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%;height:30px;" readonly>
@@ -250,38 +255,29 @@
 		<?php
 			if($_POST['oculto']=='2')
 			{	  
-				if ($_POST['fecha']!="" && $_POST['cliente']!="" && $_POST['lectura']!="" &&  $_POST['servicio']!="" && $_POST['id_medidor'] != '')
+				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
+				$fecha="$f[3]-$f[2]-$f[1]";	 
+
+				$nr="1";
+				$sqlr = "UPDATE srvlectura SET fecha = '$fecha', id_cliente='$_POST[cliente]', id_servicio='$_POST[servicio]', id_medidor='$_POST[id_medidor]', valormedicion='$_POST[lectura]', observacion='$_POST[observacion]' WHERE id = '$_POST[codigo]' ";
+
+				if (!mysqli_query($linkbd, $sqlr))
 				{
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-					$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];	 
-
-					$nr="1";
-					$sqlr = "UPDATE srvlectura SET fecha=$fechaf, id_cliente='$_POST[cliente]', id_servicio='$_POST[servicio]', id_medidor='$_POST[id_medidor]', valormedicion='$_POST[lectura]', observacion='$_POST[observacion]' WHERE id = '$_POST[codigo]' ";
-
-					if (!mysqli_query($linkbd, $sqlr))
-					{
-						$e = mysqli_error($linkbd);
-                        
-                        echo "
-                            <script> 
-                                despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion');
-                            </script>";
-					}
-					else
-					{
-						echo "
-                            <script>
-								despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
-                            </script>";
-					}
+					$e = mysqli_error($linkbd);
+					
+					echo "
+						<script> 
+							despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion');
+						</script>";
 				}
 				else
 				{
 					echo "
-                            <script> 
-                                despliegamodalm('visible', '2', 'Falta información para llenar la lectura');
-                            </script>";
+						<script>
+							despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
+						</script>";
 				}
+				
 			}
 		?>
 		<div id="bgventanamodal2">

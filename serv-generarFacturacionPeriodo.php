@@ -432,7 +432,7 @@
 							//Tarifa con medidor o sin medidor
 							if($rowAsignacionServicio[1] == 'S')
 							{
-								$sqlLectura = "SELECT valormedicion FROM srvlectura WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' ";
+								$sqlLectura = "SELECT valormedicion FROM srvlectura WHERE id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]' AND fecha BETWEEN fecha_inicial AND fecha_final ";
 								$respLectura = mysqli_query($linkbd,$sqlLectura);
 								$rowLectura = mysqli_fetch_row($respLectura);
 								
