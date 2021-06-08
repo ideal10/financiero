@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -111,6 +111,7 @@
 		</script>
 		<?php titlepag();?>
 	</head>
+
 	<body >
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -121,6 +122,7 @@
 				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-rp.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" onClick="#" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='ccp-buscarp.php'" class="mgbt"/><img src="imagenes/agenda1.png" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" title="Agenda"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" ><img  src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-buscarp.php'"class="mgbt"/></td>
 			</tr>
 		</table>
+
 		<?php
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]); 
 			$oculto=$_POST['oculto'];
@@ -135,6 +137,7 @@
 				$r=mysqli_fetch_row($res);
 	 			$_POST[maximo]=$r[0];
 			}
+
 			$_POST[dcuentas]=array();
 			$_POST[dncuentas]=array();
 			$_POST[dingresos]=array();
@@ -154,6 +157,7 @@
 			$_POST[numerocdp]="";
 			$_POST[estadoc]="";
 			$_POST[ncontrato]="";
+
 			$sqlr="select * from ccpetrp, ccpetcdp where ccpetrp.idcdp=ccpetcdp.consvigencia  and ccpetrp.consvigencia=$_POST[ncomp] and  ccpetrp.vigencia=$vigusu and ccpetcdp.tipo_mov='201' and ccpetrp.tipo_mov=$_POST[tipomov] ";
 			$res=mysqli_query($linkbd,$sqlr);
 			$cont=0;
@@ -213,6 +217,7 @@
 				$_POST[cuentaing]=0;
 			}	 
 		?>
+
 		<form name="form2" method="post" action="">
 			<table class="inicio" width="99.6%" >
 				<tr>
@@ -234,33 +239,38 @@
 					<td width="30" class="saludo1">Contrato:</td>
 					<td width="60" ><input id="ncontrato" type="text" name="ncontrato" size="6" onKeyUp="return tabular(event,this)"  onKeyPress="javascript:return solonumeros(event)"  value="<?php echo $_POST[ncontrato]?>" ></td><td width="25" class="saludo1">Estado</td>
 					<td style = 'width:10%' >
-						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST[estadoc] ?>" readonly  <?php echo $color; ?>/>&nbsp;<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
-					<?php
-						$codMovimiento='201';
-						if(isset($_POST['movimiento']))
-						{
-							if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
-						}
-						$sql="SELECT tipo_mov FROM ccpetrp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
-						$resultMov=mysqli_query($linkbd,$sql);
-						$movimientos=Array();
-						$movimientos["201"]["nombre"]="201-Documento de Creacion";
-						$movimientos["201"]["estado"]="";
-						$movimientos["401"]["nombre"]="401-Reversion Total";
-						$movimientos["401"]["estado"]="";
-						$movimientos["402"]["nombre"]="402-Reversion Parcial";
-						$movimientos["402"]["estado"]="";
-						while($row = mysqli_fetch_row($resultMov))
-						{
-							$mov=$movimientos[$row[0]]["nombre"];
-							$movimientos[$codMovimiento]["estado"]="selected";
-							$state=$movimientos[$row[0]]["estado"];
-							echo "<option value='$row[0]' $state>$mov</option>";
-						}
-						$movimientos[$codMovimiento]["estado"]="";
-						echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
-					?>        
-					</select></td>
+						<input name="estadoc" type="text" id="estadoc" value="<?php echo $_POST[estadoc] ?>" readonly  <?php echo $color; ?>/>&nbsp;
+                        <select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)" onChange="validar()" style="float:right">
+					
+                            <?php
+                                $codMovimiento='201';
+                                if(isset($_POST['movimiento']))
+                                {
+                                    if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
+                                }
+
+                                $sql="SELECT tipo_mov FROM ccpetrp where consvigencia=$_POST[ncomp] AND vigencia='$vigusu' ORDER BY tipo_mov";
+                                $resultMov=mysqli_query($linkbd,$sql);
+                                $movimientos=Array();
+                                $movimientos["201"]["nombre"]="201-Documento de Creacion";
+                                $movimientos["201"]["estado"]="";
+                                $movimientos["401"]["nombre"]="401-Reversion Total";
+                                $movimientos["401"]["estado"]="";
+                                $movimientos["402"]["nombre"]="402-Reversion Parcial";
+                                $movimientos["402"]["estado"]="";
+
+                                while($row = mysqli_fetch_row($resultMov))
+                                {
+                                    $mov=$movimientos[$row[0]]["nombre"];
+                                    $movimientos[$codMovimiento]["estado"]="selected";
+                                    $state=$movimientos[$row[0]]["estado"];
+                                    echo "<option value='$row[0]' $state>$mov</option>";
+                                }
+                                $movimientos[$codMovimiento]["estado"]="";
+                                echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
+                            ?>        
+					    </select>
+                    </td>
 				</tr>
 				<tr>
 					<td class="saludo1">Numero CDP:</td>
@@ -284,35 +294,35 @@
 					<td class="saludo1">Saldo:</td>
 					<td><input name="saldo" type="text" value="<?php echo $_POST[saldo]?>" size="30" readonly></td>
 					<td class="saludo1" style="width:10%">Destino de compra:</td>
-			<td width="21%"> 
-							<select name="destcompra" id="destcompra" style="width: 95%">
-								<?php
-									if($_POST[oculto]!='2')
+			        <td width="21%"> 
+						<select name="destcompra" id="destcompra" style="width: 95%">
+							<?php
+								if($_POST[oculto]!='2')
+								{
+									$sq = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
+									$resalma = mysqli_query($linkbd,$sq);
+									$rowalma = mysqli_fetch_row($resalma);
+									$_POST[destcompra] = '';
+									if($rowalma[0]!='')
 									{
-										$sq = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[idcomp]' AND vigencia='$_POST[vigencia]'";
-										$resalma = mysqli_query($linkbd,$sq);
-										$rowalma = mysqli_fetch_row($resalma);
-										$_POST[destcompra] = '';
-										if($rowalma[0]!='')
-										{
-											$_POST[destcompra] =$rowalma[1];
-										}
+										$_POST[destcompra] =$rowalma[1];
 									}
+								}
 									
-									$sql="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
-									$result=mysqli_query($linkbd,$sql);
-									while($row = mysqli_fetch_row($result)){
-										if($_POST[destcompra]==$row[0]){
-											echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-										}else{
-											echo "<option value='$row[0]'>$row[1]</option>";
-										}
-										
+								$sql="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
+								$result=mysqli_query($linkbd,$sql);
+								while($row = mysqli_fetch_row($result)){
+									if($_POST[destcompra]==$row[0]){
+										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+									}else{
+										echo "<option value='$row[0]'>$row[1]</option>";
 									}
-								?>
-							</select>
-						</td>
-						<td colspan="3"><em class="botonflecha" onClick="guardar()">Cambiar Destino</em></td>
+										
+								}
+							?>
+						</select>
+					</td>
+					<td colspan="3"><em class="botonflecha" onClick="guardar()">Cambiar Destino</em></td>
 					<?php
 						if($_POST[movimiento]=='401' || $_POST[movimiento]=='402')
 						{
@@ -328,27 +338,36 @@
 					?>
 				</tr>
 			</table>
+
 			<div class="subpantalla" style="height:55.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
-					<tr><td class="titulos" colspan="5">Detalle RP</td></tr>
+					<tr><td class="titulos" colspan="9">.: Detalle RP</td></tr>
 					<tr>
-						<td class="titulos2" style='width:10%'>Cuenta</td>
-						<td class="titulos2">Nombre Cuenta</td>
-						<td class="titulos2">Fuente</td>
-						<td class="titulos2">Producto/Servicio</td>
-						<td class="titulos2">Indicador Producto</td>
-						<td class="titulos2">Medio de Pago</td>
-						<td class="titulos2" style='width:10%'>Valor</td>
+                        <td class="titulos2"><center>Vigencia del Gasto</center></td>
+						<td class="titulos2" style='width:10%'><center>Cuenta</center></td>
+						<td class="titulos2"><center>Nombre Cuenta</center></td>
+						<td class="titulos2"><center>Fuente</center></td>
+						<td class="titulos2"><center>Producto/Servicio</center></td>
+						<td class="titulos2"><center>Indicador Producto</center></td>
+						<td class="titulos2"><center>Pol&iacute;tica P&uacute;plica</center></td>
+                        <td class="titulos2"><center>Medio de Pago</center></td>
+						<td class="titulos2" style='width:10%'><center>Valor</center></td>
 					</tr>
+
 					<?php
-						$_POST[dcuentas]=array();
-						$_POST[dncuentas]=array();
-						$_POST[dgastos]=array();
-						$_POST[dfuentes]=array();
-						$_POST[dcfuentes]=array();
-						$_POST[dindicador]=array();
-						$_POST[dcindicador]=array();
-						$_POST[medioPago]=array();
+						$_POST[dcuentas]      = array();
+						$_POST[dncuentas]     = array();
+						$_POST[dgastos]       = array();
+						$_POST[dfuentes]      = array();
+						$_POST[dcfuentes]     = array();
+						$_POST[dindicador]    = array();
+						$_POST[dcindicador]   = array();
+						$_POST[medioPago]     = array();
+                        $_POST[codVigenciag]  = array();
+                        $_POST[nomVigenciag]  = array();
+                        $_POST[codPoliticap]  = array();
+                        $_POST[nomPoliticap]  = array();
+
 						if($_POST[movimiento]!='')
 							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 						else
@@ -370,7 +389,7 @@
 							$_POST[dnindicador][] = $nindicador;
 							$_POST[medioPago][] = $row[12];
 
-							$nproductoservicio = buscaservicioccpetgastos($row[4]);
+                            $nproductoservicio = buscaservicioccpetgastos($row[4]);
 				
 							if($nproductoservicio == ''){
 								$nproductoservicio = buscaproductoccpetgastos($row[4]);
@@ -378,6 +397,20 @@
 							}
 							$_POST[dServProduct][]=$row[4];
 	  	 					$_POST[dnServProduct][]=$nproductoservicio;
+
+                            $sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$row[14]'";
+                            $rescodVigenciag = mysql_query($sqlcodVigenciag, $linkbd);
+                            $rowcodVigenciag = mysql_fetch_row($rescodVigenciag);
+                            $_POST['nomVigenciag'][$cont] = $rowcodVigenciag[0]; 
+                            $_POST['codVigenciag'][$cont] = $row[14];
+
+                            $sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$row[15]'";
+                            $rescodPoliticap = mysql_query($sqlcodPoliticap, $linkbd);
+                            $rowcodPoliticap = mysql_fetch_row($rescodPoliticap);
+                            $_POST['nomPoliticap'][$cont] = $rowcodPoliticap[0];
+                            $_POST['codPoliticap'][$cont] = $row[15];
+
+							
 						}
 						$co="zebra1";
 						$co2="zebra2";		
@@ -386,23 +419,32 @@
 						{
 		 					echo "
 							<tr class='$co'>
+
+                                <input type='text' name='codVigenciag[]' value='".$_POST[codVigenciag][$x]."'/>
+                                <input type='text' name='nomVigenciag[]' value='".$_POST[nomVigenciag][$x]."'/>
 								<input type='hidden' name='dcuentas[]' value='".$_POST[dcuentas][$x]."' />
 								<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
 								<input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
 								<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
 								<input type='hidden' name='dindicador[]' value='".$_POST[dindicador][$x]."'/>
 								<input type='hidden' name='dnindicador[]' value='".$_POST[dnindicador][$x]."'/>
+                                <input type='text' name='codPoliticap[]' value='".$_POST[codPoliticap][$x]."'/>
+                                <input type='text' name='nomPoliticap[]' value='".$_POST[nomPoliticap][$x]."'/>
 								<input type='hidden' name='medioPago[]' value='".$_POST[medioPago][$x]."'/>
 								<input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
 								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
 								<input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'>
-								<td>".$_POST[dcuentas][$x]."</td>
+								
+                                <td>".$_POST[codVigenciag][$x]." - ".$_POST[nomVigenciag][$x]."</td>
+                                <td>".$_POST[dcuentas][$x]."</td>
 								<td>".$_POST[dncuentas][$x]."</td>
 								<td>".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
 								<td>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
 								<td>".$_POST[dindicador][$x]." - ".$_POST[dnindicador][$x]."</td>
+                                <td>".$_POST[codPoliticap][$x]." - ".$_POST[nomPoliticap][$x]."</td>
 								<td>".$_POST[medioPago][$x]."</td>
-								<td style='text-align:right;'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
+								
+                                <td style='text-align:right;'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 							</tr>";
 							$gas=$_POST[dgastos][$x];
 							$_POST[cuentagas]=$_POST[cuentagas]+$gas;
@@ -417,12 +459,12 @@
 						<input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
 						<input type='hidden'  name='letras' id='letras' value='$_POST[letras]'/>
 						<tr class='$co' style='text-align:right;'>
-							<td colspan='6'>Total:</td>
+							<td colspan='8'>Total:</td>
 							<td>$ ".number_format($_POST[cuentagas],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 						</tr>
 						<tr>
 							<td class='saludo1'>Son:</td>
-							<td class='saludo1' colspan= '6'>$_POST[letras]</td>
+							<td class='saludo1' colspan= '8'>$_POST[letras]</td>
 						</tr>";
 		?>
 		</table>
@@ -522,7 +564,7 @@
  }
 
  }); 
-</script>
+    </script>
 </body>
 
 </html>

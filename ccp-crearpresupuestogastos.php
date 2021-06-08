@@ -494,8 +494,7 @@
 														<td>{{ cuenta[2] }}</td>
                                                         <td>{{ cuenta[3] }}</td> 
                                                         <td>
-                                                            <input type="number" v-model="valorTotal" clazss="form-control mx-sm-3">
-															<button type="button" class="btn btn-primary" v-on:click="editarBienes(cuenta[3])"> Editar </button>
+                                                            <input type="number" v-model="valorEditado"> 
 														</td>
 														<td>
 															<button type="button" class="btn btn-danger" v-on:click="eliminarBienes(cuenta)">Eliminar</button>
