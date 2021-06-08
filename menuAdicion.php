@@ -44,7 +44,11 @@
                     <td>
                         <ol id="lista2">
 							<li onClick="location.href='ccp-adicioning.php'" style="cursor:pointer;">Adici&oacute;n Funcionamiento</li>
+<<<<<<< HEAD
 							<li onClick="location.href=''" style="cursor:pointer;">Adici&oacute;n Inversi&oacute;n</li>
+=======
+							<li onClick="location.href='ccp-adicionInversion.php'" style="cursor:pointer;">Adici&oacute;n Inversi&oacute;n</li>
+>>>>>>> f4a44f4850cd21ab87d7039b728abf89a5b451de
                         </ol>
                     </td>
 				</tr>							

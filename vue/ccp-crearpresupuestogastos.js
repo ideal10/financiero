@@ -79,6 +79,7 @@ var app = new Vue({
 		valorTotal: 0,
 		valorTotalServicios: 0,
 		valorSolo: 0,
+        valorEditado: 0,
 		vigencia: 0,
 		searchBienes: {keyword: ''},
 		searchDivision: {keywordDivision: ''},
@@ -1089,6 +1090,20 @@ var app = new Vue({
         },
 
         eliminarBienes: function(cuenta){
+            this.valorTotal = parseFloat(this.valorTotal) - parseFloat(cuenta[3]);
+            var i = cuenta.indexOf( cuenta[3] );
+         
+            if ( i !== -1 ) {
+                cuenta.splice( i, 1 );
+            }
+
+
+            //this.resultsCuin.unshift(cuenta);
+            this.removeItemFromArrCuin(cuenta);
+
+        },
+
+        editarBienes: function(cuenta){
             this.valorTotal = parseFloat(this.valorTotal) - parseFloat(cuenta[3]);
             var i = cuenta.indexOf( cuenta[3] );
          
