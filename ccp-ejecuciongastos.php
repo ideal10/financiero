@@ -198,7 +198,7 @@
 
                             $vigencia = $fecha[3];
 
-                            $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion'";
+                            $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
                             $res = mysqli_query($linkbd, $sql);
                             $i = 0;
                 
