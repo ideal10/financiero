@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<title>.: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -179,6 +179,7 @@
                     <img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
                     <img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaAsignacionExoneracion.php'" class="mgbt"/>
                     <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+                    <img src="imagenes/iratras.png" title="Regresar" onClick="location.href='serv-menuAsignaciones.php'" class="mgbt"/>
                 </td>
 			</tr>
 		</table>
