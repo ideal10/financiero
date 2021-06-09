@@ -124,8 +124,9 @@
 				var validacion01 = document.getElementById('codban').value;
 				var validacion02 = document.getElementById('codser').value;
 				var validacion03 = document.getElementById('idestrato').value;
+                var validacion04 = document.getElementById('tipounidad').value;
 
-				if (validacion01.trim()!='' && validacion02.trim() && validacion03 != '-1') 
+				if (validacion01.trim()!='' && validacion02.trim() && validacion03 != '-1'&& validacion04 != '-1') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 				}
@@ -202,7 +203,34 @@
 				</tr>
 				<input type="hidden" name="bser" id="bser" value="0"/>
 				<tr>
-					<td class="tamano01">Estrato:</td>
+                    <td class="tamano01" style="width:3cm;">Rango Inicial:</td>
+					<td style="width:15%;"><input type="text" name="medini" id="medini" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medini'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
+					<td class="tamano01" style="width:3cm;">Rango Final:</td>
+					<td style="width:15%;"><input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
+					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
+					<td style="width:15%;"><input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
+                    
+                    <td class="tamano01" style="width:1.5cm;">Unidad medida:</td>
+                    <td>
+                        <select name="tipounidad" id="tipounidad" style="width:100%">
+                            <option value="-1"> Seleccione unidad de medida </option>  
+                            <?php
+								$sqlr="SELECT id,nombre FROM srvtipo_unidad";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($_POST['tipounidad']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>no";}
+								}
+							?>
+                        </select>
+                    </td>
+				</tr>
+				<tr>
+                <td class="tamano01">Estrato:</td>
 					<td>
 						<select name="idestrato" id="idestrato" style="width:100%">
 							<option value="-1">:: Seleccione Estrato ::</option>
@@ -224,15 +252,7 @@
 							?>
 						</select>
 					</td>
-					<td class="tamano01" style="width:3cm;">Rango Inicial:</td>
-					<td style="width:15%;"><input type="text" name="medini" id="medini" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medini'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01" style="width:3cm;">Rango Final:</td>
-					<td style="width:15%;"><input type="text" name="medfin" id="medfin" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['medfin'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-					<td class="tamano01" style="width:3cm;">Valor unidad:</td>
-					<td style="width:15%;"><input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/></td>
-				</tr>
-				<tr>
-					
+
 					<td class="tamano01">Estado:</td>
 					<td>
 						<div class="onoffswitch">
@@ -252,7 +272,7 @@
 					if (@ $_POST['onoffswitch']!='S'){$valest='N';}
 					else {$valest='S';}
 					$_POST['codban']=selconsecutivo('srvtarifas','id');
-					$sqlr="INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,cargo_fijo,estado) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['idestrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."', '".$_POST['cargofijo']."','$valest')";
+					$sqlr="INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,cargo_fijo,estado,id_unidad_medida) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['idestrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."', '".$_POST['cargofijo']."','$valest', '".$_POST['tipounidad']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));

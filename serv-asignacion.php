@@ -183,7 +183,13 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacion.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaasignacion.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacion.php'" class="mgbt"/>
+                    <img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
+                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaasignacion.php'" class="mgbt"/>
+                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+                    <img src="imagenes/iratras.png" title="Regresar" onClick="location.href='serv-menuAsignaciones.php'" class="mgbt"/>
+                </td>    
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">

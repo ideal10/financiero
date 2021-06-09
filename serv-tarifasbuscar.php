@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -96,7 +96,13 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-tarifas.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-tarifasbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-tarifas.php'" class="mgbt"/>
+                    <img src="imagenes/guardad.png" class="mgbt1"/>
+                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-tarifasbuscar.php'" class="mgbt"/>
+                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+                    <img src="imagenes/iratras.png" title="Regresar" onClick="location.href='serv-menuTarifas.php'" class="mgbt"/>
+                </td>
 			</tr>
 		</table>
 		<?php
@@ -225,7 +231,7 @@
 						<tr><td colspan='10'>Tarifas Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>Código</td>
+							<td class='titulos2' style='width:5%;'>Cï¿½digo</td>
 							<td class='titulos2' >Servicio</td>
 							<td class='titulos2' style='width:20%;'>Estrato</td>
 							<td class='titulos2' style='width:8%;'>Inicial</td>

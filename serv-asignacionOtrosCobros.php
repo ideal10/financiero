@@ -178,6 +178,7 @@
                     <img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
                     <img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaAsignacionOtrosCobros.php'" class="mgbt"/>
                     <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+                    <img src="imagenes/iratras.png" title="Regresar" onClick="location.href='serv-menuAsignaciones.php'" class="mgbt"/>
                 </td>
 			</tr>
 		</table>
