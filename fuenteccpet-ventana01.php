@@ -47,6 +47,8 @@
 			$_POST['cuenta'] = $_GET['cuentaCcpet'];
 			$_POST['vigencia'] = $_GET['vigencia'];
 			$_POST['medioPago'] = $_GET['medioPago'];
+			$_POST['tipoGasto'] = $_GET['tipoGasto'];
+			$_POST['proyecto'] = $_GET['proyecto'];
 			?>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
@@ -55,76 +57,39 @@
        		<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'];?>"/>
        		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia'];?>"/>
        		<input type="hidden" name="medioPago" id="medioPago" value="<?php echo $_POST['medioPago'];?>"/>
+			<input type="hidden" name="tipoGasto" id="tipoGasto" value="<?php echo $_POST['tipoGasto']?>"/>
+			<input type="hidden" name="proyecto" id="proyecto" value="<?php echo $_POST['proyecto']?>"/>
 
             <div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
                 <?php
-					//$cuenta = $_GET['cuentaCcpet'];
-					
-                    $sqlr = "Select * from 	ccpet_fuentes";
-                    
-                    $resp = mysqli_query($linkbd, $sqlr);	
-                    
-                    $_POST['numtop'] = mysqli_num_rows($resp);
-                    //var_dump(mysqli_num_rows($resp));
-                    $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
-                    $cond2="";
-
-                    if ($_POST['numres']!="-1")
-                    {
-                        $cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
-                    }
-                    
-					$sqlr = "Select id_fuente, fuente_financiacion from ccpet_fuentes  order by id_fuente";
+					if($_POST['tipoGasto'] == '4')
+					{
+						$sqlr = "SELECT F.id_fuente, F.fuente_financiacion FROM ccpet_fuentes AS F, ccpproyectospresupuesto_presupuesto  AS CP WHERE CP.id_fuente = F.id_fuente AND CP.codproyecto = '$_POST[proyecto]' ORDER BY F.id_fuente";
+					}
+					else
+					{
+						$sqlr = "SELECT id_fuente, fuente_financiacion FROM ccpet_fuentes  ORDER BY id_fuente";
+					}
                     $resp = mysqli_query($linkbd, $sqlr);
                     
 					$co = 'saludo1a';
 					$co2 = 'saludo2';	
 					$i = 1;
-					$numcontrol = $_POST['nummul']+1;
-					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
-					{
-						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-					}
-					else 
-					{
-						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-					}
-					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
-					{
-						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-					}
-					else
-					{
-						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-					}
+					
 					
 					echo"
 					<table class='inicio'>
     					<tr>
-      						<td colspan='3' class='titulos'>Resultados Busqueda</td>
-							<td class='submenu'>
-									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-									</select>
-								</td>
-      						</tr>
-							<tr><td colspan='4'></td></tr>
-    						<tr>
-      							<td class='titulos2' style='width:8%;'>Item</td>
-      							<td class='titulos2' style='width:20%;'>Subclase</td>
-      							<td class='titulos2'>Descripcion</td>
-      							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
-    						</tr>";
+      						<td colspan='4' class='titulos'>Resultados Busqueda</td>
+      					</tr>
+						<tr><td colspan='4'></td></tr>
+    					<tr>
+							<td class='titulos2' style='width:8%;'>Item</td>
+							<td class='titulos2' style='width:20%;'>Subclase</td>
+							<td class='titulos2'>Descripcion</td>
+							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
+    					</tr>";
 					while ($r = mysqli_fetch_row($resp)) 
 					{
 						if(tieneValor($r[0]))
@@ -135,7 +100,8 @@
 									<td>$i</td>
 									<td >$r[0]</td>
 									<td>".ucwords(strtolower($r[1]))."</td>
-									<td> S </td></tr>";
+									<td> S </td>
+							</tr>";
 							$aux=$co;
 							$co=$co2;
 							$co2=$aux;
@@ -167,15 +133,6 @@
 						{
 							return false;
 						}
-					}
-					if ($_POST['numtop']==0)
-					{
-						echo "
-						<table class='inicio'>
-							<tr>
-								<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
-							</tr>
-						</table>";
 					}
 					 echo"
 					</table>

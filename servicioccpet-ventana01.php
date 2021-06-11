@@ -58,11 +58,11 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "Select * from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago'";
+						$sqlr = "SELECT DISTINCT subclase FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago'";
 					}
 					else
 					{
-						$sqlr = "Select * from ccpetinicialservicios where  cuenta = '$cuenta' and  fuente = '$fuente' and medioPago='$medioPago'";
+						$sqlr = "SELECT DISTINCT subclase FROM ccpetinicialservicios WHERE  cuenta = '$cuenta' AND  fuente = '$fuente' AND medioPago='$medioPago'";
 					}
                     
                     $resp = mysqli_query($linkbd, $sqlr);	
@@ -80,11 +80,11 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "Select subclase from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago' order by subclase $cond2";
+						$sqlr = "SELECT DISTINCT subclase FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago' ORDER BY subclase $cond2";
 					}
 					else
 					{
-						$sqlr = "Select subclase from ccpetinicialservicios where cuenta = '$cuenta' and  fuente = '$fuente' and medioPago='$medioPago' order by subclase $cond2";
+						$sqlr = "SELECT DISTINCT subclase FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND  fuente = '$fuente' AND medioPago='$medioPago' ORDER BY subclase $cond2";
 					}
 
                     $resp = mysqli_query($linkbd, $sqlr);
