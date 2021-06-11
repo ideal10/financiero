@@ -121,7 +121,9 @@
 				}
 				if (razonsocial != '') 
 				{
+					document.getElementById('id_tercero').value = id;
 					document.getElementById('ntercero').value = razonsocial;
+					document.form2.submit();
 				} 
                 
                 document.getElementById('bgventanamodal2').style.visibility = 'hidden';
