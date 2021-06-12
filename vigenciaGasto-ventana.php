@@ -42,7 +42,7 @@
                 <tr>
                     <td height="25" colspan="4" class="titulos" >Buscar VIGENCIA DEL GASTO</td>
                     <td class="cerrar">
-                        <a onClick="parent.desplegarmodal2('hidden');">&nbsp;Cerrar</a>
+                        <a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a>
                     </td>
                 </tr>
 

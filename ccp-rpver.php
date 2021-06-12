@@ -341,7 +341,7 @@
 
 			<div class="subpantalla" style="height:55.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
-					<tr><td class="titulos" colspan="9">.: Detalle RP</td></tr>
+					<tr><td class="titulos" colspan="10">.: Detalle RP</td></tr>
 					<tr>
                         <td class="titulos2"><center>Vigencia del Gasto</center></td>
 						<td class="titulos2" style='width:10%'><center>Cuenta</center></td>
@@ -372,8 +372,10 @@
 							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='$_POST[movimiento]'  order by CUENTA";
 						else
 							$sqlr="Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[ncomp] and tipo_mov='201' order by CUENTA";
-		 				$resp = mysqli_query($linkbd,$sqlr);
-						while ($row =mysqli_fetch_row($resp))
+		 				
+                            $resp = mysqli_query($linkbd,$sqlr);
+						
+                            while ($row =mysqli_fetch_row($resp))
 						{
 							$_POST[dcuentas][]=$row[3];
  	 						$nresul=buscacuentaccpetgastos($row[3]);
@@ -389,6 +391,18 @@
 							$_POST[dnindicador][] = $nindicador;
 							$_POST[medioPago][] = $row[12];
 
+                            $sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$row[14]'";
+                            $rescodVigenciag = mysqli_query($linkbd,$sqlcodVigenciag);
+                            $rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
+                            $_POST['nomVigenciag'][] = $rowcodVigenciag[0]; 
+                            $_POST['codVigenciag'][] = $row[14];
+
+                            $sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$row[15]'";
+                            $rescodPoliticap = mysqli_query($linkbd,$sqlcodPoliticap);
+                            $rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
+                            $_POST['nomPoliticap'][] = $rowcodPoliticap[0];
+                            $_POST['codPoliticap'][] = $row[15];
+
                             $nproductoservicio = buscaservicioccpetgastos($row[4]);
 				
 							if($nproductoservicio == ''){
@@ -398,17 +412,7 @@
 							$_POST[dServProduct][]=$row[4];
 	  	 					$_POST[dnServProduct][]=$nproductoservicio;
 
-                            $sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$row[14]'";
-                            $rescodVigenciag = mysql_query($sqlcodVigenciag, $linkbd);
-                            $rowcodVigenciag = mysql_fetch_row($rescodVigenciag);
-                            $_POST['nomVigenciag'][$cont] = $rowcodVigenciag[0]; 
-                            $_POST['codVigenciag'][$cont] = $row[14];
-
-                            $sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$row[15]'";
-                            $rescodPoliticap = mysql_query($sqlcodPoliticap, $linkbd);
-                            $rowcodPoliticap = mysql_fetch_row($rescodPoliticap);
-                            $_POST['nomPoliticap'][$cont] = $rowcodPoliticap[0];
-                            $_POST['codPoliticap'][$cont] = $row[15];
+                            
 
 							
 						}
@@ -446,6 +450,7 @@
 								
                                 <td style='text-align:right;'>$ ".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 							</tr>";
+
 							$gas=$_POST[dgastos][$x];
 							$_POST[cuentagas]=$_POST[cuentagas]+$gas;
 							$resultado = convertir($_POST[cuentagas]);
