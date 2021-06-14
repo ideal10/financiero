@@ -420,16 +420,16 @@
 		 					echo "
 							<tr class='$co'>
 
-                                <input type='text' name='codVigenciag[]' value='".$_POST[codVigenciag][$x]."'/>
-                                <input type='text' name='nomVigenciag[]' value='".$_POST[nomVigenciag][$x]."'/>
+                                <input type='hidden' name='codVigenciag[]' value='".$_POST[codVigenciag][$x]."'/>
+                                <input type='hidden' name='nomVigenciag[]' value='".$_POST[nomVigenciag][$x]."'/>
 								<input type='hidden' name='dcuentas[]' value='".$_POST[dcuentas][$x]."' />
 								<input type='hidden' name='dncuentas[]' value='".$_POST[dncuentas][$x]."'/>
 								<input type='hidden' name='dnfuentes[]' value='".$_POST[dnfuentes][$x]."'/>
 								<input type='hidden' name='dfuentes[]' value='".$_POST[dfuentes][$x]."'/>
 								<input type='hidden' name='dindicador[]' value='".$_POST[dindicador][$x]."'/>
 								<input type='hidden' name='dnindicador[]' value='".$_POST[dnindicador][$x]."'/>
-                                <input type='text' name='codPoliticap[]' value='".$_POST[codPoliticap][$x]."'/>
-                                <input type='text' name='nomPoliticap[]' value='".$_POST[nomPoliticap][$x]."'/>
+                                <input type='hidden' name='codPoliticap[]' value='".$_POST[codPoliticap][$x]."'/>
+                                <input type='hidden' name='nomPoliticap[]' value='".$_POST[nomPoliticap][$x]."'/>
 								<input type='hidden' name='medioPago[]' value='".$_POST[medioPago][$x]."'/>
 								<input type='hidden' name='dServProduct[]' value='".$_POST[dServProduct][$x]."'/>
 								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
