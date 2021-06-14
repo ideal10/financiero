@@ -178,12 +178,14 @@
 										<td>Producto</td>
 										<td>Indicador</td>
 										<td>Valor</td>
+										<td>Eliminar</td>
 										<td></td>
 									</tr>
 									<tr v-for="(vcproducto, index) in selecproductosa" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 										
 										<td width="50%" style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[1] }}</td>
 										<td style="font: 120% sans-serif; padding-left:10px">{{ vcproducto[3] }}</td>
+										<td style="font: 120% sans-serif; padding-left:10px"></td>
 										<td  v-on:click="eliminaproducto(index)"><img src='imagenes/del.png'></td>
 
 									</tr>

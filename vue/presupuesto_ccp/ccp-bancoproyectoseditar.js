@@ -181,9 +181,9 @@ var app = new Vue({
 	function()
 	{
 		this.fetchMembers();
-		this.idinicial(this.idproyecto);
 		this.cargayears();
 		this.buscarvigencias();
+		this.idinicial(this.idproyecto);
 	},
 	computed:
 	{
