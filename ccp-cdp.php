@@ -202,10 +202,15 @@
 			function despliegamodal2(_valor,ventana)
 			{
 				var tipoGasto = document.getElementById('tipocuenta').value;
-				var proyecto = document.getElementById('idproyecto').value;
+				if(document.getElementById('idproyecto'))
+				{
+					var proyecto = document.getElementById('idproyecto').value;
+				}
+				//var proyecto = '';
 
 				if(tipoGasto == '4' && ventana == '1')
 				{
+
 					if(proyecto != '')
 					{
 						document.getElementById("bgventanamodal2").style.visibility=_valor;

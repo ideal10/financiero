@@ -18,10 +18,18 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<style>
+        <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
+		
+        <script>
+            $(window).load(function() {
+                $('#cargando').hide();
+            });
+        </script>
 
+        <style>
 			.onoffswitch
 			{
 				position: relative; width: 71px;
@@ -103,7 +111,6 @@
         </style>
 
 		<script>
-
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -192,6 +199,14 @@
 				document.form2.submit();
 			}
 
+            function actualizar(){
+                document.form2.submit();
+            }
+
+            $(window).load(function() {
+                $('#cargando').hide();
+            });
+                      
 		</script>
 
 		<?php titlepag();?>
@@ -228,7 +243,7 @@
 					$_POST['codigo'] = selconsecutivo('srvcortes','numero_corte');
 				}
 			?>
-
+            
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="6">.: Generar Facturaci&oacute;n</td>
@@ -243,7 +258,7 @@
 
                     <td  class="tamano01">Servicios a Facturar</td>
                     <td colspan="2">
-                        <select  name="servicio" id="servicio" style="width:100%;height:30px;"  onchange='actualizar()'>
+                        <select  name="servicio" id="servicio" style="width:100%;height:30px;"  >
 							<option value="-1">Seleccione ...</option>
                             <option value="TODOS">0 - TODOS LOS SERVICIOS</option>
 							<?php
@@ -314,17 +329,15 @@
 							?>
 						</select>
                     </td>
-					<td></td>
+					<td></td> 
 					<td>
-					<input type="button" name="agregar" id="agregar" style="height:30px;" value="Generar Facturaci&oacute;n" onClick="generarFacturacion()">
-					</td>
+					    <input type="button" name="agregar" id="agregar" style="height:30px;" value="Generar Facturaci&oacute;n" onClick="generarFacturacion();" >
+                    </td>
 				</tr>
-
-				
 			</table>
         
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
-
+            
 			<?php 
 
 				$corte = $_POST['codigo'];
@@ -360,7 +373,9 @@
 				
 
                 if(@ $_POST['oculto'] == "3")
-				{						
+				{		
+                    //echo"<div class='loading' id='divcarga'><span></span>";
+
 					$numeroTipoMovimiento = $_POST['tipoMovimiento'];
 					$contFacturacion = selconsecutivo('srvcortes_detalle','numero_facturacion');
 
@@ -910,7 +925,7 @@
 
 						$contFacturacion++;
 					}
-
+                    
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_inicial'],$f);
 					$fechaInicial="$f[3]-$f[2]-$f[1]";
 
@@ -934,7 +949,6 @@
 					// {
 					// 	echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
 					// }
-
 					for($x=0; $x < count($id_cliente2); $x++)
 					{
 						$sqlCortesDetalles = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$id_cliente2[$x]', '$id_corte[$x]', '$numero_facturacion2[$x]', '$estado_pago[$x]') ";
@@ -973,7 +987,7 @@
 									if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
 									{
 										$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('06 $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $corte de la factura $numero_facturacion[$x]','',0,".$credito[$x].",'1' ,'$vigencia')";
-										mysqli_query($linkbd,$sqlr);
+										mysqli_query($linkbd,$sqlr);                                      
 									}
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
 									{
@@ -1155,18 +1169,18 @@
 										mysqli_query($linkbd,$sqlr);
 									}
 								}
-								break;
+								break;   
 						}
-
 
 						$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '$tipoMovimiento[$x]', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$credito[$x]', '$debito[$x]', '$saldo[$x]','S') ";
 						mysqli_query($linkbd,$sqlDetalles_Facturacion);
 					}	
-
-					
+                    //echo"<script>document.getElementById('divcarga').style.display='none';</script>";					
 				}
-				$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
 
+                
+
+				$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
 
 				if(@ $_POST['oculto'] == "2")
 				{

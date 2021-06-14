@@ -158,6 +158,7 @@ EOD;
 	$pdf->Cell(18,5,'OBJETO: ',0,'L');
 	$pdf->SetFont('helvetica','',10);
 	$pdf->MultiCell(262,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[objeto]),0,'L',false,1,'','',true,4,false,true,60,'T',false);
+    
 	if(isset($_POST[detaller]))
 	{
 		if(!empty($_POST[detaller]))
@@ -168,6 +169,8 @@ EOD;
 			$pdf->MultiCell(262,2,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[detaller]),0,'L',false,1,'','',true,4,false,true,14,'T',false);
 		}
 	}
+    
+    $pdf->ln(2);
 	$posy=$pdf->GetY();
 	$pdf->line(10,$posy+1,290,$posy+1);
 	$pdf->ln(2);
@@ -175,18 +178,20 @@ EOD;
 	$pdf->Cell(181,5,''.$_POST[beneficiario],0,0,'L');
 	$posy=$pdf->GetY();
 	$pdf->RoundedRect(10,$posy+1, 280, 5, 1.2,'' );
-	$pdf->SetFont('helvetica','B',10);
+	$pdf->SetFont('helvetica','B',6);
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 	$pdf->Cell(0.1);
+    $pdf->Cell(25,5,"VIGENCIA DEL GASTO",1,0,'C'); 
 	$pdf->Cell(25,5,"CODIGO",1,0,'C'); 
-	$pdf->Cell(70,5,'RUBRO',1,0,'C');
-	$pdf->Cell(60,5,'FUENTE',1,0,'C');
+	$pdf->Cell(52,5,'RUBRO',1,0,'C');
+	$pdf->Cell(36,5,'FUENTE',1,0,'C');
 	$pdf->Cell(40,5,'PRODUCTO/SERVICIO',1,0,'C');
-	$pdf->Cell(55,5,'INDICADOR PRODUCTO',1,0,'C');
+	$pdf->Cell(36,5,'INDICADOR PRODUCTO',1,0,'C');
+    $pdf->Cell(36,5,'POLÍTICA PÚBLICA',1,0,'C');
 	$pdf->Cell(30,5,'INGRESOS',1,1,'C');
 	$pdf->SetFont('helvetica','I',9);
-	$pdf->ln(2);
+	$pdf->ln(0);
 	//$posy=$pdf->GetY()+$_POST[desplaza];
 	//$pdf->SetY(5+$posy);   
 	$con=0;
@@ -196,8 +201,11 @@ EOD;
 		$altini=6;
 		$ancini=60;
 		$altaux=0;
-		$colst01=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]));
-		$colst02=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dnServProduct][$con]));
+
+        
+		$colst01=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nomPoliticap][$con]));
+		$colst02=strlen(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dnfuentes][$con]));
+
 		if($colst01>$colst02){$cantidad_lineas= $colst01;}
 		else{$cantidad_lineas= $colst02;}
 		if($cantidad_lineas > $ancini)
@@ -209,14 +217,20 @@ EOD;
 		if($altaux>$altura){$altura=$altaux;}
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
-		$pdf->SetFont('times','',9);
+		$pdf->SetFont('times','',8);
+
+        $pdf->MultiCell(25,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[codVigenciag][$con].' - '.$_POST[nomVigenciag][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(25,$altura,"  ".$_POST[dcuentas][$con],1,0,'L',true,0,0,false,'T','C');
-		$pdf->MultiCell(70,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(60,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dfuFentes][$con].' - '.$_POST[dnfuentes][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+        //$pdf->Cell(25,$altura,"  ".$_POST[dfuentes][$con],1,0,'L',true,0,0,false,'T','C');
+        $pdf->MultiCell(52,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dncuentas][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dfuentes][$con].' - '.$_POST[dnfuentes][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(40,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(55,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dindicador][$con].' - '.$_POST[dnindicador][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dindicador][$con].' - '.$_POST[dnindicador][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+        $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[codPoliticap][$con].' - '.$_POST[nomPoliticap][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->Cell(30,$altura,"$ ".number_format($_POST[dgastos][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
+
+        
 	}	
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->ln(2);

@@ -212,7 +212,7 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='5'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='10'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr style='text-align:center;'>
 							<td class='titulos2' >C&oacute;digo</td>
 							<td class='titulos2' >Matr&iacute;cula</td>
@@ -279,17 +279,17 @@
                                 $nombreCompleto = $row['razonsocial'];
                             }
 
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>".$row['id']."</td>
-								<td class='icoop'>".str_pad($row[1], 10, "0", STR_PAD_LEFT)."</td>
-								<td class='icoop'>".$row['cedulanit']."</td>
-								<td class='icoop' style='width:auto;'>".$nombreCompleto."</td>
-								<td class='icoop'>".$row1['serial']."</td>
-								<td class='icoop'>".$row1['referencia']."</td>
-								<td class='icoop'>".$row4['nombre']."</td>
-								<td class='icoop'>".$row0['nombre']."</td>
-								<td class='icoop'>".$row['fecha_activacion']."</td>
-								<td class='icoop' style='text-align:center; width:auto;'>
+							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" >
+								<td class=''>".$row['id']."</td>
+								<td class=''>".str_pad($row[1], 10, "0", STR_PAD_LEFT)."</td>
+								<td class=''>".$row['cedulanit']."</td>
+								<td class='' style=''>".$nombreCompleto."</td>
+								<td class=''>".$row1['serial']."</td>
+								<td class=''>".$row1['referencia']."</td>
+								<td class=''>".$row4['nombre']."</td>
+								<td class=''>".$row0['nombre']."</td>
+								<td class=''>".$row['fecha_activacion']."</td>
+								<td class='' >
 									<img $imgsem style='width:20px'/>
 								</td>
 							</tr>";

@@ -5,6 +5,7 @@
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
+    $linkbd_v7 = conectar_v7();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	header("Content-Type: text/html;charset=iso-8859-1");
@@ -124,30 +125,24 @@
                 }
             }
 
-            function desplegarmodal2(_valor, pos){
+            function despliegamodal2(_valor, ventana, pos){
+
                 document.getElementById("bgventanamodal2").style.visibility=_valor;
-                if(_valor=="hidden")
+                
+                if(_valor=="hidden" && ventana == "")
                 {
-                    document.getElementById('ventana2').src="";
+                    document.getElementById('ventana2').src = "";
                 }
-                else 
-                {
-                    document.getElementById('ventana2').src="vigenciaGasto-ventana.php?pos="+pos;
+                else if(ventana == 1){
+                    document.getElementById('ventana2').src = "ccp-proyectos.php";
+                }
+                else if(ventana == 2){
+                    document.getElementById('ventana2').src = "vigenciaGasto-ventana.php?pos="+pos;
+                }
+                else if(ventana == 3){
+                    document.getElementById('ventana2').src = "politicaP-ventana.php?pos="+pos;
                 }
             }
-
-            function desplegarmodal3(_valor, pos){
-                document.getElementById("bgventanamodal2").style.visibility=_valor;
-                if(_valor=="hidden")
-                {
-                    document.getElementById('ventana2').src="";
-                }
-                else 
-                {
-                    document.getElementById('ventana2').src="politicaP-ventana.php?pos="+pos;
-                }
-            }
-
 		</script>
         
 		<?php titlepag();?>
@@ -176,11 +171,16 @@
 			{
 		 		if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
 			}
-			if(!$_POST[oculto])
+			if(!$_POST[oculto] || $_POST[oculto] == '1')
 			{	
 				$_POST[vigencia]=$vigusu;
-				$_POST[ncomp]=$_GET[is];
-				$_POST[idcomp]=$_GET[is];
+                if($_GET[is])
+                {
+                    $_POST[ncomp]=$_GET[is];
+				    $_POST[idcomp]=$_GET[is];
+                }
+				
+
 
 				$sqlr = "SELECT consvigencia FROM  ccpetcdp WHERE vigencia = '$vigusu' AND tipo_mov='$codMovimiento' ORDER BY consvigencia DESC";
 				$res=mysql_query($sqlr,$linkbd);
@@ -224,11 +224,28 @@
                     $p3=substr($row[3],8,2);
                     $_POST[fecha]=$row[3];	
                     ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
-                    $_POST[fecha]=$fecha[3]."/".$fecha[2]."/".$fecha[1];			
-                    $_POST[solicita]=$row[6];
-                    $_POST[objeto]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
-                    $_POST[numero]=$row[2];
+                    $_POST['fecha']=$fecha[3]."/".$fecha[2]."/".$fecha[1];			
+                    $_POST['solicita']=$row[6];
+                    $_POST['objeto']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
+                    $_POST['numero']=$row[2];
                 }
+
+                $_POST['idproyecto'] = '';
+                $_POST['codigoproy'] = '';
+                $_POST['nproyecto'] = '';
+
+                $sqlrProy_cdp = "SELECT id_proyecto FROM ccpetcdp_proyecto WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[ncomp]' AND estado != 'N'";
+                $resProy_cdp = mysql_query($sqlrProy_cdp,$linkbd); 
+                $rowProy_cdp = mysql_fetch_row($resProy_cdp);
+
+                $_POST['idproyecto'] = $rowProy_cdp[0];
+
+                $sqlrProy = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE id = '$_POST[idproyecto]'";
+                $resProy = mysql_query($sqlrProy,$linkbd); 
+                $rowProy = mysql_fetch_row($resProy);
+
+                $_POST['codigoproy'] = $rowProy[0];
+                $_POST['nproyecto'] = $rowProy[1];
 
                 $_POST[dcuentas]      = array(); 		 
                 $_POST[dncuentas]     = array(); 		 
@@ -366,7 +383,19 @@
                     <td class="saludo1"><input type="hidden" value="1" name="oculto">Solicita:</td>
                     <td colspan="3"><input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo $_POST[solicita]?>" ></td>
                     <td class="saludo1">Objeto:</td>
-                    <td  colspan="3"><input name="objeto" style="width:100%;" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST[objeto])?>" ></td>
+                    <td colspan="3"><input name="objeto" style="width:100%;" type="text" id="objeto" onKeyUp="return tabular(event,this)" value="<?php echo htmlspecialchars($_POST[objeto])?>" ></td>
+                </tr>
+
+                <tr>
+                <td  class="saludo1" style='width:8%;'>Proyecto:</td>
+                    <td colspan = "1">
+                        <input type='text' name='codigoproy' id='codigoproy' value="<?php echo $_POST['codigoproy'] ?>" style='width:70%;' readonly>
+                        <input type='hidden' name='idproyecto' id='idproyecto' value="<?php echo $_POST['idproyecto'] ?>" style='width:70%;' readonly>
+                        <a href='#' onClick="despliegamodal2('visible','1')"><img src='imagenes/find02.png' style='width:20px;cursor:pointer;'/></a>
+                    </td>
+                    <td colspan = "6">
+                        <input type='text' name='nproyecto' id='nproyecto' value="<?php echo $_POST['nproyecto'] ?>" style='width:100%;' readonly>
+                    </td>
                 </tr>
 
 			</table>
@@ -435,14 +464,14 @@
                             <input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
 
                             <tr class=$iter1>
-                                <td  style='width:10%; background-color:#F4D03F;' onDblClick='desplegarmodal2(\"visible\",$x)'> ".$_POST[codVigenciag][$x]." - ".$_POST[nomVigenciag][$x]." </>
+                                <td style='width:10%; background-color:#F4D03F;' onClick='despliegamodal2(\"visible\",\"2\",$x)'> ".$_POST[codVigenciag][$x]." - ".$_POST[nomVigenciag][$x]." </td>
                                 <td style='width:10%;'>".$_POST[dcuentas][$x]."</td>
                                 <td style='width:32%;'>".$_POST[dncuentas][$x]."</td>
                                 <td style='width:20%; background-color:#F4D03F;' onDblClick='desplegarmodal(\"visible\",$x)'> ".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
                                 <td style='width:20%;'>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
 								<td style='width:20%;'>".$_POST[dIndicador][$x]." - ".$_POST[dnIndicador][$x]."</td>
-                                <td style='width:20%; background-color:#F4D03F;' onDblClick='desplegarmodal3(\"visible\",$x)'> ".$_POST[codPoliticap][$x]." - ".$_POST[nomPoliticap][$x]." </td>
-								<td style='width:32%;'>".$_POST[medioPago][$x]."</td>
+                                <td style='width:20%; background-color:#F4D03F;' onClick='despliegamodal2(\"visible\",\"3\",$x)'> ".$_POST[codPoliticap][$x]." - ".$_POST[nomPoliticap][$x]." </td>
+                                <td style='width:32%;'>".$_POST[medioPago][$x]."</td>
 
                                 <td style='width:20%;text-align:right;'>".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             </tr>";
@@ -498,9 +527,18 @@
                             
                             for($i = 0; $i < count($_POST['codVigenciag']); $i++)
                             {
-                                $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$_POST['numero']."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' ";
+                                $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$_POST['idcomp']."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' ";
 
                                 mysql_query($sqlr,$linkbd);
+                            }
+
+                            $sqlrD = "DELETE FROM ccpetcdp_proyecto WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]'";
+                            mysql_query($sqlrD,$linkbd);
+
+                            if($_POST['idproyecto'])
+                            {
+                                $sqlr = "INSERT INTO ccpetcdp_proyecto(vigencia, consvigencia, id_proyecto, estado, tipo_mov) VALUES ('$_POST[vigencia]','$_POST[idcomp]','$_POST[idproyecto]','$_POST[estadoc]','$_POST[tipomov]')";
+                                mysql_query($sqlr,$linkbd);	
                             }
                             
                         }//*** if de control de guardado                

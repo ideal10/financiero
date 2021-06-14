@@ -1,8 +1,8 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
 	error_reporting(0);
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
     $linkbd_v7 = conectar_v7();	
@@ -22,14 +22,17 @@
 			function ponprefijo(cod,desc,cons)
 			{
 				parent.document.getElementById('codigoproy').value = cod;
-				//parent.document.form2.bcproyectos.value ="1";
+                parent.document.getElementById('nproyecto').value = desc;
+                parent.document.getElementById('idproyecto').value = cons;
+				parent.despliegamodal2('hidden');
+                //parent.document.form2.bcproyectos.value ="1";
 				parent.document.form2.oculto.value ="1";
 				parent.document.form2.cuenta.value ="";
 				parent.document.form2.ncuenta.value ="";
 				parent.document.form2.fuente.value ="";
 				parent.document.form2.nfuente.value ="";
 				parent.document.form2.idproyecto.value = cons;
-				parent.document.form2.nproyecto.value =desc;
+				parent.document.form2.nproyecto.value = desc;
 				parent.document.form2.submit();
 				parent.despliegamodal2('hidden');
 			} 
