@@ -171,11 +171,16 @@
 			{
 		 		if(!empty($_POST['movimiento'])){$codMovimiento=$_POST['movimiento'];}
 			}
-			if(!$_POST[oculto])
+			if(!$_POST[oculto] || $_POST[oculto] == '1')
 			{	
 				$_POST[vigencia]=$vigusu;
-				$_POST[ncomp]=$_GET[is];
-				$_POST[idcomp]=$_GET[is];
+                if($_GET[is])
+                {
+                    $_POST[ncomp]=$_GET[is];
+				    $_POST[idcomp]=$_GET[is];
+                }
+				
+
 
 				$sqlr = "SELECT consvigencia FROM  ccpetcdp WHERE vigencia = '$vigusu' AND tipo_mov='$codMovimiento' ORDER BY consvigencia DESC";
 				$res=mysql_query($sqlr,$linkbd);
@@ -219,11 +224,28 @@
                     $p3=substr($row[3],8,2);
                     $_POST[fecha]=$row[3];	
                     ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
-                    $_POST[fecha]=$fecha[3]."/".$fecha[2]."/".$fecha[1];			
-                    $_POST[solicita]=$row[6];
-                    $_POST[objeto]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
-                    $_POST[numero]=$row[2];
+                    $_POST['fecha']=$fecha[3]."/".$fecha[2]."/".$fecha[1];			
+                    $_POST['solicita']=$row[6];
+                    $_POST['objeto']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[7]);
+                    $_POST['numero']=$row[2];
                 }
+
+                $_POST['idproyecto'] = '';
+                $_POST['codigoproy'] = '';
+                $_POST['nproyecto'] = '';
+
+                $sqlrProy_cdp = "SELECT id_proyecto FROM ccpetcdp_proyecto WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[ncomp]' AND estado != 'N'";
+                $resProy_cdp = mysql_query($sqlrProy_cdp,$linkbd); 
+                $rowProy_cdp = mysql_fetch_row($resProy_cdp);
+
+                $_POST['idproyecto'] = $rowProy_cdp[0];
+
+                $sqlrProy = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE id = '$_POST[idproyecto]'";
+                $resProy = mysql_query($sqlrProy,$linkbd); 
+                $rowProy = mysql_fetch_row($resProy);
+
+                $_POST['codigoproy'] = $rowProy[0];
+                $_POST['nproyecto'] = $rowProy[1];
 
                 $_POST[dcuentas]      = array(); 		 
                 $_POST[dncuentas]     = array(); 		 
@@ -505,13 +527,20 @@
                             
                             for($i = 0; $i < count($_POST['codVigenciag']); $i++)
                             {
-                                $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$_POST['numero']."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' ";
+                                $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$_POST['idcomp']."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' ";
 
                                 mysql_query($sqlr,$linkbd);
                             }
 
-                            $sqlr = "INSERT INTO ccpetcdp_proyecto(vigencia, consvigencia, id_proyecto, estado, tipo_mov) VALUES ('$_POST[vigencia]','$_POST[numero]','$_POST[idproyecto]','$_POST[estadoc]','$_POST[tipomov]')";
-                            mysql_query($sqlr,$linkbd);	
+                            $sqlrD = "DELETE FROM ccpetcdp_proyecto WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]'";
+                            mysql_query($sqlrD,$linkbd);
+
+                            if($_POST['idproyecto'])
+                            {
+                                $sqlr = "INSERT INTO ccpetcdp_proyecto(vigencia, consvigencia, id_proyecto, estado, tipo_mov) VALUES ('$_POST[vigencia]','$_POST[idcomp]','$_POST[idproyecto]','$_POST[estadoc]','$_POST[tipomov]')";
+                                mysql_query($sqlr,$linkbd);	
+                            }
+                            
                         }//*** if de control de guardado                
                     ?>
 
