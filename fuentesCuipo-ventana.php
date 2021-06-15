@@ -25,6 +25,7 @@
                 
                 parent.document.getElementsByName('dfuentes[]').item(pos).value = pref;
                 parent.document.getElementsByName('dnfuentes[]').item(pos).value = opc;
+                parent.document.form2.oculto.value = '3';
                 parent.document.form2.submit();								
 				parent.desplegarmodal("hidden");	
 			}

@@ -464,13 +464,13 @@
                             <input type='hidden' name='dgastos[]' value='".$_POST[dgastos][$x]."'/>
 
                             <tr class=$iter1>
-                                <td style='width:10%; background-color:#F4D03F;' onClick='despliegamodal2(\"visible\",\"2\",$x)'> ".$_POST[codVigenciag][$x]." - ".$_POST[nomVigenciag][$x]." </td>
+                                <td style='width:10%; background-color:#F4D03F;' onDblClick='despliegamodal2(\"visible\",\"2\",$x)'> ".$_POST[codVigenciag][$x]." - ".$_POST[nomVigenciag][$x]." </td>
                                 <td style='width:10%;'>".$_POST[dcuentas][$x]."</td>
                                 <td style='width:32%;'>".$_POST[dncuentas][$x]."</td>
                                 <td style='width:20%; background-color:#F4D03F;' onDblClick='desplegarmodal(\"visible\",$x)'> ".$_POST[dfuentes][$x]." - ".$_POST[dnfuentes][$x]."</td>
                                 <td style='width:20%;'>".$_POST[dServProduct][$x]." - ".$_POST[dnServProduct][$x]."</td>
 								<td style='width:20%;'>".$_POST[dIndicador][$x]." - ".$_POST[dnIndicador][$x]."</td>
-                                <td style='width:20%; background-color:#F4D03F;' onClick='despliegamodal2(\"visible\",\"3\",$x)'> ".$_POST[codPoliticap][$x]." - ".$_POST[nomPoliticap][$x]." </td>
+                                <td style='width:20%; background-color:#F4D03F;' onDblClick='despliegamodal2(\"visible\",\"3\",$x)'> ".$_POST[codPoliticap][$x]." - ".$_POST[nomPoliticap][$x]." </td>
                                 <td style='width:32%;'>".$_POST[medioPago][$x]."</td>
 
                                 <td style='width:20%;text-align:right;'>".number_format($_POST[dgastos][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
@@ -527,9 +527,31 @@
                             
                             for($i = 0; $i < count($_POST['codVigenciag']); $i++)
                             {
-                                $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$_POST['idcomp']."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' ";
+                                $sqlr = "UPDATE ccpetcdp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$_POST['idcomp']."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' AND indicador_producto = '".$_POST['dIndicador'][$i]."'";
 
                                 mysql_query($sqlr,$linkbd);
+                            }
+
+                            $sqlrRp = "SELECT consvigencia FROM ccpetrp WHERE vigencia = '$_POST[vigencia]' AND idcdp = '$_POST[idcomp]'";
+                            $respRp = mysql_query($sqlrRp, $linkbd);
+                            while($rowRp = mysql_fetch_row($respRp))
+                            {
+                                for($i = 0; $i < count($_POST['codVigenciag']); $i++)
+                                {
+                                    $sqlr = "UPDATE ccpetrp_detalle SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  consvigencia = '".$rowRp[0]."' AND vigencia = '".$_POST['vigencia']."' AND cuenta = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' AND indicador_producto = '".$_POST['dIndicador'][$i]."'";
+                                    mysql_query($sqlr,$linkbd);
+                                }
+
+                                $sqlrCxp = "SELECT id_orden FROM tesoordenpago WHERE vigencia = '$_POST[vigencia]' AND id_rp = '$rowRp[0]'";
+                                $respCxp = mysql_query($sqlrCxp, $linkbd);
+                                while($rowCxp = mysql_fetch_row($respCxp))
+                                {
+                                    for($i = 0; $i < count($_POST['codVigenciag']); $i++)
+                                    {
+                                        $sqlr = "UPDATE tesoordenpago_det SET codigo_vigenciag = '".$_POST['codVigenciag'][$i]."', fuente = '".$_POST['dfuentes'][$i]."', codigo_politicap = '".$_POST['codPoliticap'][$i]."' WHERE  id_orden = '".$rowCxp[0]."' AND vigencia = '".$_POST['vigencia']."' AND cuentap = '".$_POST['dcuentas'][$i]."' AND productoservicio = '".$_POST['dServProduct'][$i]."' AND medio_pago = '".$_POST['medioPago'][$i]."' AND indicador_producto = '".$_POST['dIndicador'][$i]."'";
+                                        mysql_query($sqlr,$linkbd);
+                                    }
+                                }
                             }
 
                             $sqlrD = "DELETE FROM ccpetcdp_proyecto WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]'";
