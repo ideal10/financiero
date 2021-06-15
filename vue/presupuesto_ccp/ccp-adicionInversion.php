@@ -528,6 +528,18 @@
 					$out['cuentaclasifi'] = $codigos;
 				}
 			}break;
+			
+			case 'actos':
+			{
+				$sqlActos = "SELECT consecutivo,numero_acuerdo FROM ccpetacuerdos WHERE estado = 'S' ";
+				$resActos = mysqli_query($linkbd,$sqlActos);
+				$codigos = array();
+				while($row = mysqli_fetch_row($resActos))
+				{
+					array_push($codigos, $row);
+				}
+				$out['codigos'] = $codigos;
+			}break;
 		}
 	}
 	if(isset($_GET['tablas']))

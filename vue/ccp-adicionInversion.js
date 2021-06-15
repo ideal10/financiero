@@ -239,6 +239,8 @@ var app = new Vue({
 		presupuestoTotalIngresos: [],
 		presupuestoTotalGastos: [],
 		tabGastos:1,
+		actosAdministrativos: [],
+		actoAdministrativo: '',
 
 	},
 	mounted: 
@@ -248,6 +250,7 @@ var app = new Vue({
 		this.fetchMembersUnidadEj();
 		this.cargayears();
 		this.buscarvigencias();
+		this.buscaractos();
 	},
 	computed:
 	{
@@ -1189,6 +1192,15 @@ var app = new Vue({
 			.then(function(response)
 			{
 				app.vigenciasdeGastos = response.data.codigos;
+			});
+		},
+		buscaractos: function()
+		{
+			axios.post('vue/presupuesto_ccp/ccp-adicionInversion.php?buscar=actos')
+			.then(function(response)
+			{
+				console.log(response.data);
+				app.actosAdministrativos = response.data.codigos;
 			});
 		},
 		buscarmetas: function()

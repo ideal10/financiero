@@ -170,11 +170,20 @@
 								</td>
 
                                 <td class="tamano01" style="width:3cm" v-show="showProyectos">Proyectos Existentes:</td>
-                                <td colspan="3" v-show="showProyectos">
+                                <td colspan="" v-show="showProyectos">
                                     <input type="text" v-model="proyecto" v-on:dblclick='toggleModalProyecto' style="width:100%;height:30px;" v-bind:class="sectordobleclick"  autocomplete="off" readonly/>
 									<input type="hidden" v-model="cProyecto"/>
                                 </td>
                             </tr>
+							<tr>
+								<td class="tamano01">Actos Administrativos:</td>
+								<td style="width:60%">
+									<select v-model="actoAdministrativo" style="width:100%">
+										<option disabled value="">Seleccione un acto</option>
+										<option v-for="actos in actosAdministrativos" :value="actos[1]">{{actos[0]}} - {{actos[1]}}</option>
+									</select>
+								</td>
+							</tr>
                         </table>
                         <table class="inicio ancho" v-show="showTable1">
                             <tr>
