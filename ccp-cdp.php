@@ -549,10 +549,10 @@
 								}
 								else
 								{
-									$vsal=generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['indicadorProducto']);
+									$vsal=generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']);
 									//echo '------------->'.$vsal.'<br>';
 									$_POST['saldo']=round($vsal,2);
-									$_POST['calculado']="$".number_format(generaSaldoCcpet($_POST['cuenta'],$vigenciai, $_POST['fuente'],$_POST['medioPago'], $_POST['indicadorProducto']),2,',','.');
+									$_POST['calculado']="$".number_format(generaSaldoCcpet($_POST['cuenta'],$vigenciai, $_POST['fuente'],$_POST['medioPago'],'', '', $_POST['indicadorProducto']),2,',','.');
 									$ind=substr($_POST['cuenta'],0,1);
 									//$reg=substr($_POST[cuenta],0,1);	
 								}				  	
