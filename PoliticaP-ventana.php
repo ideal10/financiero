@@ -25,6 +25,7 @@
                 
                 parent.document.getElementsByName('codPoliticap[]').item(pos).value = pref;
                 parent.document.getElementsByName('nomPoliticap[]').item(pos).value = opc;
+                parent.document.form2.oculto.value = '3';
                 parent.document.form2.submit();								
 				parent.desplegarmodal3("hidden");	
 			}
