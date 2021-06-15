@@ -25,8 +25,9 @@
                 
                 parent.document.getElementsByName('codVigenciag[]').item(pos).value = pref;
                 parent.document.getElementsByName('nomVigenciag[]').item(pos).value = opc;
+                parent.document.form2.oculto.value = '3';	
                 parent.document.form2.submit();								
-				parent.desplegarmodal2("hidden");	
+				parent.desplegarmodal("hidden");	
 			}
 
 		</script> 
