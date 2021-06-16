@@ -152,9 +152,9 @@ var app = new Vue({
 		tb2:2,
 		tb3:3,
 		tabgroup2:1,
-		tapheight1:'79%',
-		tapheight2:'79%',
-		tapheight3:'79%',
+		tapheight1:'60%',
+		tapheight2:'60%',
+		tapheight3:'60%',
 		identproducto:'',
 		nomidentproducto:'',
 		nombreidentproducto:[],
@@ -815,9 +815,9 @@ var app = new Vue({
 				if(this.cclasificados == '')
 				{
 					this.tabgroup2=1;
-					this.tapheight1='69.5%';
-					this.tapheight2='69.5%';
-					this.tapheight3='69.5%';
+					this.tapheight1='60%';
+					this.tapheight2='60%';
+					this.tapheight3='60%';
 					this.showopcion1=false;
 					this.showopcion2=true;
 					this.showopcion2_3=false;
@@ -1254,9 +1254,9 @@ var app = new Vue({
 		{
 			switch (this.clasificador)
 			{	case '1':
-					this.tapheight1='61%';
-					this.tapheight2='61%';
-					this.tapheight3='61%';
+					this.tapheight1='60%';
+					this.tapheight2='60%';
+					this.tapheight3='60%';
 					this.tabgroup2=2;
 					this.showopcion1=true;
 					this.showopcion2=false;
@@ -1264,9 +1264,9 @@ var app = new Vue({
 					break;
 				case '2':
 				case '3':
-					this.tapheight1='52.5%';
-					this.tapheight2='52.5%';
-					this.tapheight3='52.5%';
+					this.tapheight1='60%';
+					this.tapheight2='60%';
+					this.tapheight3='60%';
 					this.tabgroup2=3;
 					this.showopcion1=false;
 					this.showopcion2=false;
