@@ -37,10 +37,10 @@
 				$valortotal=$_POST['valortotal'];
 				$sql="DELETE FROM ccpproyectospresupuesto WHERE id = $numid";
 				mysqli_query($linkbd,$sql);
-				$sql="DELETE FROM ccpproyectospresupuesto_productos WHERE codproyecto = $numid";
-				$res=mysqli_query($linkbd,$sql);
-				$sql="DELETE FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = $numid";
-				$res=mysqli_query($linkbd,$sql);
+				//$sql="DELETE FROM ccpproyectospresupuesto_productos WHERE codproyecto = $numid";
+				//$res=mysqli_query($linkbd,$sql);
+				//$sql="DELETE FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = $numid";
+				//$res=mysqli_query($linkbd,$sql);
 				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
 				mysqli_query($linkbd,$sql);
 			}break;
@@ -48,6 +48,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infproyectos'];
+				echo $codigos;
 				for($x=0;$x < count($codigo);$x++)
 				{ 
 					$productos = explode(",", $codigo[$x]);

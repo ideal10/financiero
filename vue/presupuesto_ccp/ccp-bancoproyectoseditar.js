@@ -2012,10 +2012,10 @@ var app = new Vue({
 			{
 				var idnum= this.idproyecto;
 				this.guardarcabecera(idnum);
-				this.guardarproductos(idnum);
-				this.guardarcuin(idnum);
-				this.guardarpresupuestob(idnum);
-				this.guardarsinclasificador(idnum);
+				//this.guardarproductos(idnum);
+				//this.guardarcuin(idnum);
+				//this.guardarpresupuestob(idnum);
+				//this.guardarsinclasificador(idnum);
 				this.toggleMensaje();
 				this.colortitulosmensaje='darkgreen';
 				this.titulomensaje='Almacenado en el Sitema';
@@ -2043,6 +2043,7 @@ var app = new Vue({
 			formData.append("idnum",idnum);
 			for(i in this.selecproductosb)
 			{
+				console.log(response.data);
 				formData.append(`infproyectos[${i}]`, this.selecproductosb[i]);
 			}
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=productos', formData)
