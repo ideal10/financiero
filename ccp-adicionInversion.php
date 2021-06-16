@@ -22,6 +22,7 @@
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script src="vue/vue.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
+		
 		<style>
 			.modal-mask
 			{
@@ -178,10 +179,14 @@
 							<tr>
 								<td class="tamano01">Actos Administrativos:</td>
 								<td style="width:60%">
-									<select v-model="actoAdministrativo" style="width:100%">
+									<select v-model="actoAdministrativo" v-on:change="buscarValorActoAdmin()" style="width:100%">
 										<option disabled value="">Seleccione un acto</option>
-										<option v-for="actos in actosAdministrativos" :value="actos[1]">{{actos[0]}} - {{actos[1]}}</option>
+										<option v-for="actos in actosAdministrativos" :value="actos[0]">{{actos[0]}} - {{actos[1]}}</option>
 									</select>
+								</td>
+								<td class="tamano01">Valor Acto administrativo:</td>
+								<td>
+									<input type="text" v-model="valorActoAdmin" style="width:100%;height:30px;"  readonly>
 								</td>
 							</tr>
                         </table>
@@ -625,7 +630,7 @@
 								<td style="width:35%"><input type="text" v-model="rubroIngreso" v-on:dblclick='toggleModalCuentasIngresos' class="colordobleclik" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="codigoRubroIngreso"/></td>
 								<td class='tamano01' style="width:3cm;">Clasificador:</td>
 								<td colspan="3">
-									<select v-show="(clasificadosIngresos.length > 0) ? true : false" v-model="clasificadorIngresos" v-on:change="desplegar();deshacer('12');" style="width:100%">
+									<select v-show="(clasificadosIngresos.length > 0) ? true : false" v-model="clasificadorIngresos" v-on:change="deplegarIngresos();deshacer('12');" style="width:100%">
 										<option disabled value="">Seleccione un medio de pago</option>
 										<option v-for="cclasifica in clasificadosIngresos" :value="cclasifica[0]">{{ cclasifica[0] }} - {{ cclasifica[1] }}</option>
 									</select>
@@ -707,7 +712,7 @@
 						</table>
 						<div class="tabsmeci" style="width:99.8%" >
 							<div class="tab" >
-								<input type="radio" id="tab-1h" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="tb1" >
+								<input type="radio" id="tab-1h" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="tbI1" >
 								<label for="tab-1h">Sin Clasificador</label>
 								<div class="content" style="overflow-x:hidden;" v-bind:style="{ height: tabheight1 }">
 									<table class='inicio inicio--no-shadow'>
@@ -733,7 +738,7 @@
 								</div>
 							</div>
 							<div class="tab">
-								<input type="radio" id="tab-2h" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="tb2" >
+								<input type="radio" id="tab-2h" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="tbI2" >
 								<label for="tab-2h">Clasificador CUIN</label>
 								<div class="content" style="overflow-x:hidden" v-bind:style="{ height: tabheight2 }">
 									<table class='inicio inicio--no-shadow'>
@@ -765,7 +770,7 @@
 								</div>
 							</div>
 							<div class="tab">
-								<input type="radio" id="tab-3h" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="tb3" >
+								<input type="radio" id="tab-3h" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="tbI3" >
 								<label for="tab-3h">Clasificador B y S</label>
 								<div class="content" style="overflow-x:hidden" v-bind:style="{ height: tapheight3 }">
 									<table class='inicio inicio--no-shadow'>
@@ -815,13 +820,16 @@
 						
 						<div class="tabsmeci" style="width:99.8%" >
 							<div class="tab" >
-								<input type="radio" id="tab-1g" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="1" >
+								<input type="radio" id="tab-1g" name="tabgroupAdicion" v-model="tabgroupAdicion" v-bind:value="1" >
 								<label for="tab-1g">Presupuesto Gastos</label>
 								<div class="content" style="overflow-x:hidden;" v-bind:style="{ height: tabheight1 }">
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr class="titulos">
 												<td>Bpin</td>
+												<td>U. Ejecutora</td>
+												<td>Nombre</td>
+												<td>Vigencia</td>
 												<td>Rubro</td>
 												<td>Fuente</td>
 												<td>Vigencia del Gasto</td>
@@ -841,19 +849,27 @@
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[6] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[7] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[8] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[9] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[10] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[11] }}</td>
+											</tr>
+											<tr style="background-color: #76FDA6">
+												<td colspan='11' style="font:150% sans-serif; padding-left:30px; font-weight: bold">Total Gastos</td>
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ valorTotalGastos }}</td>
 											</tr>									
 										</tbody>
 									</table>
 								</div>	
 							</div>
 							<div class="tab" >
-								<input type="radio" id="tab-2g" name="tabgroupIngresos" v-model="tabgroupIngresos" v-bind:value="2" >
+								<input type="radio" id="tab-2g" name="tabgroupAdicion" v-model="tabgroupAdicion" v-bind:value="2" >
 								<label for="tab-2g">Presupuesto Ingresos</label>
 								<div class="content" style="overflow-x:hidden;" v-bind:style="{ height: tabheight1 }">
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
 											<tr class="titulos">
-												<td>Bpin</td>
+												<td>U. Ejecutora</td>
+												<td>Vigencia</td>
 												<td>Rubro</td>
 												<td>Fuente</td>
 												<td>Vigencia del Gasto</td>
@@ -867,7 +883,12 @@
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[3] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[5] }}</td>
-											</tr>									
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[6] }}</td>
+											</tr>
+											<tr style="background-color: #76FDA6">
+												<td colspan='6' style="font:150% sans-serif; padding-left:30px; font-weight: bold">Total Ingresos</td>
+												<td style="font: 120% sans-serif; padding-left:10px;">{{ valorTotalIngresos }}</td>
+											</tr>							
 										</tbody>
 									</table>
 								</div>
@@ -1584,7 +1605,7 @@
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
 												<tr v-for="(proyec,index) in proyectos" v-on:click="cargaProyectosExistentes(proyec[0],proyec[1],proyec[2],proyec[4],proyec[5])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-													<td width="10%" style="font: 120% sans-serif;text-align:center;">{{ proyec[0] }}</td>
+													<td width="10%" style="font: 120% sans-serif;text-align:center;">{{ proyec[5] }}</td>
 													<td width="40%" style="font: 120% sans-serif;">{{ proyec[1] }}</td>
                                                     <td width="40%" style="font: 120% sans-serif;">{{ proyec[2] }}</td>
                                                     <td width="10%" style="font: 120% sans-serif;">{{ proyec[3] }}</td>

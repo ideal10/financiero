@@ -126,7 +126,7 @@
 			case 'gglobal':
 			{
 				//guardar cabecera
-				$numid=$_POST['idnum'];
+				/* $numid=$_POST['idnum'];
 				$idunidadej=$_POST['idunidadej'];
 				$codigo1=$_POST['codigo'];
 				$vigencia=$_POST['vigencia'];
@@ -134,23 +134,28 @@
 				$descripcion=$_POST['descripcion'];
 				$valortotal=$_POST['valortotal'];
 				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo1','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
-				mysqli_query($linkbd,$sql);
-				//guardar productos
-				$codigo2=$_POST['infproyectos'];
-				$valorpro=$_POST['valproductos'];
-				for($x=0;$x < count($codigo2);$x++)
+				mysqli_query($linkbd,$sql); */
+
+				$actoAdministrativo = $_POST['actoAdmin'];
+
+				//guardar gastos
+
+				$gastos = $_POST['infGastos'];
+				for($x=0;$x < count($gastos);$x++)
 				{
-					$productos = explode(",", $codigo2[$x]);
-					$idproducto=selconsecutivo('ccpproyectospresupuesto_productos','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_productos (id,codproyecto,sector,programa,subprograma,producto,indicador,estado,valortotal) VALUES ('$idproducto','$numid','$productos[2]','$productos[3]','$productos[4]','$productos[0]','$productos[1]','S','".$valorpro[$productos[5]]."')";
-					mysqli_query($linkbd,$sql);
-					unset($productos);
-				}
-				//guardar cuentas cuin
-				$codigo3=$_POST['infcuentascuin'];
-				for($x=0;$x < count($codigo3);$x++)
-				{
-					$cuentas = explode(",", $codigo3[$x]);
+					$cuentas = explode(",", $gastos[$x]);
+					var_dump($cuentas);
+
+					$sqlr = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = '$actoAdministrativo' AND codigo = '$cuentas[0]' ";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_row($resp);
+					if($row[0] == '')
+					{
+						$sqlrInt = "INSERT INTO ccpetadicion_inversion (id_unidad, codigo, vigencia, nombre, descripcion, valortotal, id_acuerdo, aprobado, estado) VALUES ('$cuentas[1]', '$cuentas[0]', '$cuentas[3]', '$cuentas[2]', '$cuentas[2]', '', '$actoAdministrativo', 'N', 'S')";
+						mysqli_query($linkbd, $sqlrInt);
+					}
+
+
 					if($cuentas[6]=='CSF')
 					{
 						$valcsf=$cuentas[4];
@@ -163,49 +168,10 @@
 					}
 					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
 					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas,politicas_publicas,vigencia_gasto) VALUES ('$idcuenta','$numid','$cuentas[5]', '$cuentas[6]','$cuentas[0]','1','','','','','','$cuentas[1]','$cuentas[2]','$cuentas[3]','$valcsf','$valssf','S','$cuentas[8]','$cuentas[9]','$cuentas[10]','$cuentas[11]')";
-					mysqli_query($linkbd,$sql);
+					//mysqli_query($linkbd,$sql);
 					unset($cuentas);
 				}
-				//guardar cuentas sin clasificador
-				$codigo4=$_POST['infcuentassinclasificador'];
-				for($x=0;$x < count($codigo4);$x++)
-				{
-					$cuentas = explode(",", $codigo4[$x]);
-					if($cuentas[3]=='CSF')
-					{
-						$valcsf=$cuentas[1];
-						$valssf=0;
-					}
-					else
-					{
-						$valcsf=0;
-						$valssf=$cuentas[1];
-					}
-					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo,clase, subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas,politicas_publicas,vigencia_gasto) VALUES ('$idcuenta','$numid','$cuentas[2]','$cuentas[3]', '$cuentas[0]','0', '','','','','','','','','$valcsf','valssf','S','$cuentas[5]','$cuentas[6]','$cuentas[7]','$cuentas[8]')";
-					mysqli_query($linkbd,$sql);
-					unset($cuentas);
-				}
-				//guardar cuentas b
-				$codigo5=$_POST['infcuentasb'];
-				for($x=0;$x < count($codigo5);$x++)
-				{
-					$cuentas = explode(",", $codigo5[$x]);
-					if($cuentas[9]=='CSF')
-					{
-						$valcsf=$cuentas[7];
-						$valssf=0;
-					}
-					else
-					{
-						$valcsf=0;
-						$valssf=$cuentas[7];
-					}
-					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,subproducto,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas,politicas_publicas,vigencia_gasto) VALUES ('$idcuenta','$numid', '$cuentas[8]','$cuentas[9]','$cuentas[0]','$cuentas[1]','$cuentas[2]','$cuentas[3]','$cuentas[4]','$cuentas[5]', '$cuentas[6]','$cuentas[10]', '','','','$valcsf','$valssf', 'S','$cuentas[12]','$cuentas[13]','$cuentas[14]','$cuentas[15]')";
-					mysqli_query($linkbd,$sql);
-					unset($cuentas);
-				}
+				
 			}break;
 			//default: echo 'H:'.$guardar;
 		}
@@ -475,7 +441,9 @@
 					array_push($codigos,$rowProyectosProductos);
 				}
 
-				$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T3.meta_pdm,T4.nombre,T5.indicador_producto,T6.nombre,T7.nombre FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN ccpet_metapdm AS T3 ON T1.metas = T3.id INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador INNER JOIN ccpet_politicapublica AS T6 ON T1.politicas_publicas = T6.codigo INNER JOIN ccpet_vigenciadelgasto AS T7 ON T1.vigencia_gasto = T7.codigo WHERE T1.codproyecto = $id ";
+				$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T4.nombre,T5.indicador_producto FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador WHERE T1.codproyecto = $id ";
+
+				//$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T3.meta_pdm,T4.nombre,T5.indicador_producto,T6.nombre,T7.nombre FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN ccpet_metapdm AS T3 ON T1.metas = T3.id INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador INNER JOIN ccpet_politicapublica AS T6 ON T1.politicas_publicas = T6.codigo INNER JOIN ccpet_vigenciadelgasto AS T7 ON T1.vigencia_gasto = T7.codigo WHERE T1.codproyecto = $id ";//echo $sqlPresupuesto;
 				$presupuestoGasto = array();
 				$resPresupuesto = mysqli_query($linkbd,$sqlPresupuesto);
 				while($rowPresupuesto = mysqli_fetch_row($resPresupuesto))
@@ -531,14 +499,18 @@
 			
 			case 'actos':
 			{
-				$sqlActos = "SELECT consecutivo,numero_acuerdo FROM ccpetacuerdos WHERE estado = 'S' ";
+				$sqlActos = "SELECT consecutivo, numero_acuerdo, valoradicion FROM ccpetacuerdos WHERE estado = 'S' ";
 				$resActos = mysqli_query($linkbd,$sqlActos);
 				$codigos = array();
+				$valorAdicion = array();
+
 				while($row = mysqli_fetch_row($resActos))
 				{
+					$valorAdicion[$row[0]] = $row[2];
 					array_push($codigos, $row);
 				}
 				$out['codigos'] = $codigos;
+				$out['valorAdicion'] = $valorAdicion;
 			}break;
 		}
 	}
