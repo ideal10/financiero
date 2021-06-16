@@ -302,7 +302,17 @@ var app = new Vue({
 						var codigorubro = response.data.codigos[x][2];
 						var nombrerubro = response.data.codigos[x][2] + " - " + response.data.codigos[x][5];
 						
-						if (response.data.codigos[x][7] != undefined) 
+						if (response.data.codigos[x][12] == undefined) 
+						{
+							var identificador = response.data.codigos[x][7];
+							var nombreIdentificador = response.data.codigos[x][7] + " - " + response.data.codigos[x][11];
+							var meta = response.data.codigos[x][8];
+							var nombreMeta = response.data.codigos[x][8];
+							var politicapublica = response.data.codigos[x][9];
+							var nombrePoliticaPublica = response.data.codigos[x][9];
+							var vigencia = response.data.codigos[x][10];
+						}
+						else
 						{
 							var identificador = response.data.codigos[x][7];
 							var nombreIdentificador = response.data.codigos[x][7] + " - " + response.data.codigos[x][11];
@@ -311,13 +321,6 @@ var app = new Vue({
 							var politicapublica = response.data.codigos[x][9];
 							var nombrePoliticaPublica = response.data.codigos[x][9] + " - " + response.data.codigos[x][13];
 							var vigencia = response.data.codigos[x][10];
-						}
-						else
-						{
-							var nombreIdentificador = "No tiene identificador";
-							var nombreMeta = "No tiene meta";
-							var nombrePoliticaPublica = "No tiene politica publica";
-							var vigencia = "No tiene vigencia";
 						}
 
 						if (tipodepago == 'CSF')
@@ -345,6 +348,7 @@ var app = new Vue({
 				{
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
+						console.log(response.data);
 						var codfuente = response.data.codigos[x][0];
 						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][9];
 						var tipodepago = response.data.codigos[x][1];
@@ -355,11 +359,24 @@ var app = new Vue({
 						var numcuin = response.data.codigos[x][5];
 						var identificador = response.data.codigos[x][10];
 						var nombreIdentificador = response.data.codigos[x][10] + " - " + response.data.codigos[x][14];
-						var meta = response.data.codigos[x][11];
-						var nombreMeta = response.data.codigos[x][11] + " - " + response.data.codigos[x][15];
-						var politicapublica = response.data.codigos[x][12];
-						var nombrePoliticaPublica = response.data.codigos[x][12] + " - " + response.data.codigos[x][16];
-						var vigencia = response.data.codigos[x][13];
+						
+						if(response.data.codigos[x][15] == undefined)
+						{
+							var meta = response.data.codigos[x][11];
+							var nombreMeta = response.data.codigos[x][11];
+							var politicapublica = response.data.codigos[x][12];
+							var nombrePoliticaPublica = response.data.codigos[x][12];
+							var vigencia = response.data.codigos[x][13];	
+						}
+						else
+						{
+							var meta = response.data.codigos[x][11];
+							var nombreMeta = response.data.codigos[x][11] + " - " + response.data.codigos[x][15];
+							var politicapublica = response.data.codigos[x][12];
+							var nombrePoliticaPublica = response.data.codigos[x][12] + " - " + response.data.codigos[x][16];
+							var vigencia = response.data.codigos[x][13];
+						}
+
 						if (tipodepago == 'CSF'){var valorclas1 = response.data.codigos[x][6];}
 						else {var valorclas1 = response.data.codigos[x][7];}
 						//Para mostrar
@@ -395,11 +412,23 @@ var app = new Vue({
 						var subproducto = response.data.codigos[x][13];
 						var identificador = response.data.codigos[x][14];
 						var nombreIdentificador = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
-						var meta = response.data.codigos[x][15];
-						var nombreMeta = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
-						var politicapublica = response.data.codigos[x][16];
-						var nombrePoliticaPublica = response.data.codigos[x][16] + " - " + response.data.codigos[x][20];
-						var vigencia = response.data.codigos[x][17];
+						
+						if(response.data.codigos[x][19] == undefined)
+						{
+							var meta = response.data.codigos[x][15];
+							var nombreMeta = response.data.codigos[x][15];
+							var politicapublica = response.data.codigos[x][16];
+							var nombrePoliticaPublica = response.data.codigos[x][16];
+							var vigencia = response.data.codigos[x][17];
+						}
+						else
+						{
+							var meta = response.data.codigos[x][15];
+							var nombreMeta = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
+							var politicapublica = response.data.codigos[x][16];
+							var nombrePoliticaPublica = response.data.codigos[x][16] + " - " + response.data.codigos[x][20];
+							var vigencia = response.data.codigos[x][17];
+						}
 
 						if (tipodepago == 'CSF')
 						{
@@ -428,6 +457,7 @@ var app = new Vue({
 			.then(
 				(response)=>
 				{
+					
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
 						var codfuente = response.data.codigos[x][0];
@@ -441,14 +471,26 @@ var app = new Vue({
 						var codclase = response.data.codigos[x][6];
 						var codsubclase = response.data.codigos[x][7];
 						var nomsubclase = response.data.codigos[x][7] + " - " + response.data.codigos[x][12];
-						var subproducto = response.data.codigos[x][13];
-						var identificador = response.data.codigos[x][14];
-						var nombreIdentificador = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
-						var meta = response.data.codigos[x][15];
-						var nombreMeta = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
-						var politicapublica = response.data.codigos[x][16];
-						var nombrePoliticaPublica = response.data.codigos[x][16] + " - " + response.data.codigos[x][20];
-						var vigencia = response.data.codigos[x][17];
+						var subproducto = response.data.codigos[x][12];
+						var identificador = response.data.codigos[x][13];
+						var nombreIdentificador = response.data.codigos[x][13] + " - " + response.data.codigos[x][17];
+						var meta = response.data.codigos[x][14];
+
+						if(response.data.codigos[x][18] == undefined)
+						{
+							var nombreMeta = response.data.codigos[x][14] + " - " + response.data.codigos[x][18];
+							var politicapublica = response.data.codigos[x][15];
+							var nombrePoliticaPublica = response.data.codigos[x][15] + " - " + response.data.codigos[x][19];
+							var vigencia = response.data.codigos[x][16];
+						}
+						else
+						{
+							var nombreMeta = response.data.codigos[x][14];
+							var politicapublica = response.data.codigos[x][15];
+							var nombrePoliticaPublica = response.data.codigos[x][15];
+							var vigencia = response.data.codigos[x][16];
+						}
+
 
 						if (tipodepago == 'CSF')
 						{
