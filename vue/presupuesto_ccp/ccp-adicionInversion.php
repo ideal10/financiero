@@ -126,15 +126,6 @@
 			case 'gglobal':
 			{
 				//guardar cabecera
-				/* $numid=$_POST['idnum'];
-				$idunidadej=$_POST['idunidadej'];
-				$codigo1=$_POST['codigo'];
-				$vigencia=$_POST['vigencia'];
-				$nombre=$_POST['nombre'];
-				$descripcion=$_POST['descripcion'];
-				$valortotal=$_POST['valortotal'];
-				$sql="INSERT INTO ccpproyectospresupuesto (id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado) VALUES ('$numid', '$idunidadej', '$codigo1','$vigencia','$nombre', '$descripcion','$valortotal','N','S')";
-				mysqli_query($linkbd,$sql); */
 
 				$actoAdministrativo = $_POST['actoAdmin'];
 
@@ -144,32 +135,63 @@
 				for($x=0;$x < count($gastos);$x++)
 				{
 					$cuentas = explode(",", $gastos[$x]);
-					var_dump($cuentas);
+					//var_dump($cuentas);
 
 					$sqlr = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = '$actoAdministrativo' AND codigo = '$cuentas[0]' ";
 					$resp = mysqli_query($linkbd, $sqlr);
 					$row = mysqli_fetch_row($resp);
-					if($row[0] == '')
+					if($row[0] == NULL)
 					{
-						$sqlrInt = "INSERT INTO ccpetadicion_inversion (id_unidad, codigo, vigencia, nombre, descripcion, valortotal, id_acuerdo, aprobado, estado) VALUES ('$cuentas[1]', '$cuentas[0]', '$cuentas[3]', '$cuentas[2]', '$cuentas[2]', '', '$actoAdministrativo', 'N', 'S')";
+						$sqlrInt = "INSERT INTO ccpetadicion_inversion (id_unidad_ejecutora, codigo, vigencia, nombre, descripcion, valortotal, id_acuerdo, aprobado, estado) VALUES ('$cuentas[1]', '$cuentas[0]', '$cuentas[3]', '$cuentas[2]', '$cuentas[2]', '', '$actoAdministrativo', 'N', 'S')";
 						mysqli_query($linkbd, $sqlrInt);
+						$id = mysqli_insert_id($linkbd);
+					}
+					else
+					{
+						$id = $row[0];
 					}
 
-
-					if($cuentas[6]=='CSF')
+					if($cuentas[9]=='CSF')
 					{
-						$valcsf=$cuentas[4];
+						$valcsf=$cuentas[11];
 						$valssf=0;
 					}
 					else
 					{
 						$valcsf=0;
-						$valssf=$cuentas[4];
+						$valssf=$cuentas[11];
 					}
-					$idcuenta=selconsecutivo('ccpproyectospresupuesto_presupuesto','id');
-					$sql="INSERT INTO ccpproyectospresupuesto_presupuesto (id,codproyecto,id_fuente,medio_pago,rubro,clasificacion,seccion,divicion,grupo, clase,subclase,identidad,nitentidad,codigocuin,valorcsf,valorssf,estado,indicador_producto,metas,politicas_publicas,vigencia_gasto) VALUES ('$idcuenta','$numid','$cuentas[5]', '$cuentas[6]','$cuentas[0]','1','','','','','','$cuentas[1]','$cuentas[2]','$cuentas[3]','$valcsf','$valssf','S','$cuentas[8]','$cuentas[9]','$cuentas[10]','$cuentas[11]')";
-					//mysqli_query($linkbd,$sql);
+
+					$sqlr = "INSERT INTO ccpetadicion_inversion_detalles (codproyecto, id_fuente, rubro, subclase, valorcsf, valorssf, indicador_producto, metas, politicas_publicas, vigencia_gasto, estado) VALUES ('$id', '$cuentas[5]', '$cuentas[4]', '$cuentas[10]', '$valcsf', '$valssf', '$cuentas[12]', '$cuentas[8]', '$cuentas[7]', '$cuentas[6]', 'S')";
+					mysqli_query($linkbd, $sqlr);
+					
 					unset($cuentas);
+				}
+
+				$ingresos = $_POST['infIngresos'];
+				for($x=0;$x < count($ingresos);$x++)
+				{
+					$cuentasi = explode(",", $ingresos[$x]);
+					//var_dump($cuentas);
+
+					$sqlr = "SELECT MAX(id) FROM ccpetadicion_inversion WHERE id_acuerdo = '$actoAdministrativo' ";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_row($resp);
+					if($row[0] == NULL)
+					{
+						$sqlrInt = "INSERT INTO ccpetadicion_inversion (id_unidad_ejecutora, codigo, vigencia, nombre, descripcion, valortotal, id_acuerdo, aprobado, estado) VALUES ('$cuentasi[0]', '', '$cuentasi[1]', '', '', '', '$actoAdministrativo', 'N', 'S')";
+						mysqli_query($linkbd, $sqlrInt);
+						$id = mysqli_insert_id($linkbd);
+					}
+					else
+					{
+						$id = $row[0];
+					}
+
+					$sqlr = "INSERT INTO ccpetadicion_inversion_detalles (codproyecto, id_fuente, rubro, valorcsf, politicas_publicas, vigencia_gasto, estado) VALUES ('$id', '$cuentasi[3]', '$cuentasi[2]', '$cuentasi[6]', '$cuentasi[5]', '$cuentasi[4]', 'S')";
+					mysqli_query($linkbd, $sqlr);
+					
+					unset($cuentasi);
 				}
 				
 			}break;
@@ -499,7 +521,7 @@
 			
 			case 'actos':
 			{
-				$sqlActos = "SELECT consecutivo, numero_acuerdo, valoradicion FROM ccpetacuerdos WHERE estado = 'S' ";
+				$sqlActos = "SELECT consecutivo, numero_acuerdo, valoradicion FROM ccpetacuerdos WHERE estado = 'S' AND valoradicion > 0 ";
 				$resActos = mysqli_query($linkbd,$sqlActos);
 				$codigos = array();
 				$valorAdicion = array();

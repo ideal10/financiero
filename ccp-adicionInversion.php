@@ -99,9 +99,9 @@
 				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
 					<td colspan="3" class="cinta">
-                        <img src="imagenes/add.png" onClick="location.href='ccp-bancoproyctos.php'" class="mgbt" title="Nuevo" />
+                        <img src="imagenes/add.png" onClick="location.href='ccp-adicionInversion.php'" class="mgbt" title="Nuevo" />
                         <img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/>
-                        <img src="imagenes/busca.png" onClick="location.href='ccp-buscabancoproyectos.php'" class="mgbt" title="Buscar"/>
+                        <img src="imagenes/busca.png" onClick="location.href='#'" class="mgbt" title="Buscar"/>
                         <img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
                         <a href="menuAdicion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					</td>
@@ -150,7 +150,7 @@
 							$chek4='checked';break;
 					}
 				?>
-			<div class="tabsmeci" style="height:74.5%; width:99.6%" >
+			<div class="tabsmeci" style="height:77.5%; width:99.6%" >
 				<div class="tab" >
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Proyecto</label>
@@ -838,6 +838,7 @@
 												<td>Medio de Pago</td>
 												<td>Cuin/Bienes/Servicios</td>
 												<td>Valor Gasto</td>
+												<td></td>
 											</tr>
 											<tr v-for="(vccuenta, index) in presupuestoTotalGastos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"' >
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[0] }}</td>
@@ -852,6 +853,7 @@
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[9] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[10] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[11] }}</td>
+												
 											</tr>
 											<tr style="background-color: #76FDA6">
 												<td colspan='11' style="font:150% sans-serif; padding-left:30px; font-weight: bold">Total Gastos</td>
