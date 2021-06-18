@@ -226,7 +226,6 @@
 					document.getElementById("bgventanamodal2").style.visibility=_valor;
 				}
 				
-
 				
 				//alert(tipoGasto);
 				if(_valor == "hidden")

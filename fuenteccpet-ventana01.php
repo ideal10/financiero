@@ -65,7 +65,7 @@
 
 					if($_POST['tipoGasto'] == '4')
 					{
-						$sqlr = "SELECT F.id_fuente, F.fuente_financiacion FROM ccpet_fuentes AS F, ccpproyectospresupuesto_presupuesto  AS CP WHERE CP.id_fuente = F.id_fuente AND CP.codproyecto = '$_POST[proyecto]' ORDER BY F.id_fuente";
+						$sqlr = "SELECT F.id_fuente, F.fuente_financiacion FROM ccpet_fuentes AS F, ccpproyectospresupuesto_presupuesto  AS CP WHERE CP.id_fuente = F.id_fuente AND CP.codproyecto = '$_POST[proyecto]' UNION SELECT FC.codigo_fuente, FC.nombre FROM ccpet_fuentes_cuipo AS FC, ccpproyectospresupuesto_presupuesto  AS CP WHERE CP.id_fuente = FC.codigo_fuente AND CP.codproyecto = '$_POST[proyecto]'";
 					}
 					else
 					{

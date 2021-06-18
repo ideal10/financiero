@@ -1748,6 +1748,16 @@ function buscafuenteccpet($fuente)
 		$valor2=$r[0];
 	}
 
+	if($valor2 == '')
+	{
+		$sqlr = "select nombre from ccpet_fuentes_cuipo where codigo_fuente='$fuente'";
+		$res  =mysqli_query($conexion,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor2=$r[0];
+		}
+	}
+
 	$nombre=@$valor2;
 
 	return $nombre;
@@ -1818,6 +1828,16 @@ function buscaNombreFuenteCCPET($codigo)
 	while($r=mysqli_fetch_row($res))
 	{
 		$valor2=$r[0];
+	}
+
+	if($valor2 == '')
+	{
+		$sqlr = "select nombre from ccpet_fuentes_cuipo where codigo_fuente='$fuente'";
+		$res  =mysqli_query($conexion,$sqlr);
+		while($r=mysqli_fetch_row($res))
+		{
+			$valor2=$r[0];
+		}
 	}
 
 	$nombre=@$valor2;
