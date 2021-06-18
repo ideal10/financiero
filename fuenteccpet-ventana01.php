@@ -69,7 +69,7 @@
 					}
 					else
 					{
-						$sqlr = "SELECT id_fuente, fuente_financiacion FROM ccpet_fuentes  ORDER BY id_fuente";
+						$sqlr = "SELECT id_fuente, fuente_financiacion FROM ccpet_fuentes  UNION SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
 					}
                     $resp = mysqli_query($linkbd, $sqlr);
                     
