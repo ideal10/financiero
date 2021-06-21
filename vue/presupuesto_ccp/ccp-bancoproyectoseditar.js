@@ -457,7 +457,7 @@ var app = new Vue({
 			.then(
 				(response)=>
 				{
-					
+					console.log(response.data);
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
 						var codfuente = response.data.codigos[x][0];
