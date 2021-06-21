@@ -1,0 +1,288 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require 'comun.inc';
+	require 'funciones.inc';
+	require 'validaciones.inc';
+	require 'conversor.php';
+	session_start();
+	$linkbd=conectar_v7();
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+?>
+
+<!DOCTYPE >
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>IDEAL 10 - Tesoreria </title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
+        <link rel="stylesheet" href="bootstrap/css/estilos.css">
+		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+        <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
+		<script src="vue/vue.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"> </script>
+		<script type="text/javascript" src="css/calendario.js"></script>
+		<style>
+			.modal-mask
+			{
+				position: fixed;
+				z-index: 9998;
+				top: 0;
+				left: 0;
+				width: 100%;
+				height: 100%;
+				background-color: rgba(0, 0, 0, .5);
+				display: table;
+				transition: opacity .3s ease;
+			}
+			.modal-wrapper 
+			{
+				display: table-cell;
+				vertical-align: middle;
+			}
+			.modal-container
+			{
+				width: 60%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 2px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			.modal-container1
+			{
+				width: 50%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 10px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			.modal-container2
+			{
+				width: 80%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 2px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			.modal-container3
+			{
+				width: 90%;
+				margin: 0px auto;
+				padding: 20px 30px;
+				text-align: left;
+				background:linear-gradient(#99bbcc, #B6CEDA);
+				border-radius: 2px;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
+				transition: all .3s ease;
+			}
+			footer
+			{
+				text-align: right;
+			}
+		</style>
+		<style>
+			.background_active_color{
+				background: #16a085;
+			}
+            .background_active_clasificador{
+                font-family: calibri !important;
+				font-weight: bold !important;
+				font-size:14px !important;
+            }
+			.background_active{
+				/* font: 115% sans-serif !important; */
+    			/*font-weight: 700 !important;*/
+				/*font-family: "Constantia", serif !important;*/
+				font-family: calibri !important;
+				font-weight: bold !important;
+				font-size:20px !important;
+			}
+			.background_active_1{
+				/* font: 115% sans-serif !important; */
+    			/*font-weight: 700 !important;*/
+				/*font-family: "Constantia", serif !important;*/
+				font-family: helvética !important;
+				font-size:20px !important;
+			}
+			.inicio--no-shadow{
+				box-shadow: none;
+			}
+			.btn-delete{
+				background: red; 	
+				color: white;
+				border-radius: 5px;
+				border: none;
+				font-size: 13px;
+			}
+			.btn-delete:hover, .btn-delete:focus{
+				background: white; 	
+				color: red;
+			}
+			.modal-mask {
+			position: fixed;
+			z-index: 9998;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: rgba(0, 0, 0, .5);
+			display: table;
+			transition: opacity .3s ease;
+			}
+
+			.modal-wrapper {
+			display: table-cell;
+			vertical-align: middle;
+			}
+			.modal-body{
+				max-height: 250px;
+				overflow-y: scroll;
+			}
+			.modal-intermetio{
+				margin: 0 15px;
+				font-family: helvética !important;
+				font-size: 26px !important;
+				padding: 10px 0;
+			}
+			.modal-intermedio-agregar{
+				text-align:right;
+				padding: 4px;
+				margin-top: 6px;
+				margin-right: 20px
+			}
+			.modal-body_1{
+				padding-top: 15px;
+				height: 40px;
+			}
+
+			.loader-table{
+				/* background-color: #dff9fb;
+				opacity: .5; */
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				height: 75%;
+			}
+			.spinner{
+				border: 4px solid rgba(0, 0, 0, 0.2);
+				border-left-color: #39C;
+				border-radius: 50%;
+				width: 50px;
+				height: 50px;
+				animation: spin .9s linear infinite;
+			}
+			@keyframes spin {
+				to { transform: rotate(360deg); }
+			}
+		</style>
+		<?php titlepag();?>
+	</head>
+
+    <body>
+		<div id="myapp">
+			<table>
+				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+				<tr><?php menu_desplegable("teso");?></tr>
+                <tr>
+					<td colspan="3" class="cinta">
+                        <img src="imagenes/add.png" onClick="location.href='teso-superavit-ccpet.php'" class="mgbt" title="Nuevo" />
+                        <img src="imagenes/guardad.png" title="Guardar" class="mgbt"/>
+                        <img src="imagenes/busca.png" onClick="location.href='teso-buscaSuperavit-ccpet.php'" class="mgbt" title="Buscar"/>
+                        <img src="imagenes/nv.png" onClick="mypop=window.open('teso-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                        <a href="teso-buscaSuperavit-ccpet.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					</td>
+				</tr>
+            </table>
+
+            <form name="form" method="post" action="">
+                <table class="inicio">
+                    <tr>
+                        <td class="titulos" colspan="6">.: Ver Superavit</td>
+                        <td class="cerrar" style="width:7%"><a onClick="location.href='ccp-principal.php'">Cerrar</a></td>
+                    </tr>
+
+					<tr>
+						<td class="tamano01" style="width:5%">Consecutivo</td>
+						<td style="width:15%;">
+                            <input type="text" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>" style="height:30px;text-align:center" readonly/>
+						</td>
+
+						<td class="tamano01" style="width:5%;">Fecha:</td>
+						<td style="width:15%;">
+							<input type="text" name="fecha" v-model="fecha" id="fecha"  title="DD/MM/YYYY" placeholder="DD/MM/YYYY" style="width:80%;height:30px;text-align:center;" readonly>
+						</td>
+
+						<td class="tamano01" style="width:5%;">Vigencia:</td>
+						<td style="width: 7%">
+                            <input type="text" id="vigencia" name="vigencia"v-model="vigencia" style="height:30px;text-align:center" readonly>
+						</td>
+					</tr>
+
+                    <tr>          
+                        <td class="tamano01" style="width:5%;">Concepto:</td>
+						<td colspan="3">
+							<input type="text" v-model="concepto" style="width:100%;height:30px;" ref="concepto" readonly/>
+						</td>			
+                    </tr>
+
+					<tr>
+						<td class="tamano01">Tipos de acuerdo:</td>
+                        <td colspan="3">
+                            <input type="text" v-model="acuerdo" style="width:100%;height:30px;" ref="acuerdo" readonly/>
+                        </td>
+
+                        <td class="tamano01">Valor Total:</td>
+                        <td style="width: 7%">
+                            <input type="text" v-model="valorTotal" style="height:30px;text-align:center;" ref="valorTotal" readonly/>
+                        </td>
+					</tr>
+                </table> 
+
+                <div class='subpantalla' style='height:59%; width:99.5%; margin-top:10px; overflow-x:hidden'>
+                    <table class='inicio inicio--no-shadow'>
+                        <tbody>
+                            <tr class="titulos">
+                                <td>Rubro</td>
+                                <td>Fuente</td>
+                                <td>Vigencia del Gasto</td>
+                                <td>Cuin/Bienes/Servicios</td>
+                                <td>Valor Ingresos</td>
+                            </tr>
+                            <tr v-for="(ingreso, index) in mostrarIngresos" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important;'>
+                                <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[0] }}</td>
+                                <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[1] }}</td>
+                                <td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
+								<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
+								<td style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
+                            </tr>						
+                        </tbody>
+                    </table>  
+                </div>
+		    </form>
+            <input type="hidden" v-model="idcodigo" :value="idcodigo=<?php echo $_GET['is']; ?>"/>
+        </div>
+
+		
+        <script src="Librerias/vue/vue.min.js"></script>
+		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/vue"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.19.2/axios.min.js"></script>
+		<script src="vue/teso-verSuperavit-ccpet.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    </body>
+</html>
