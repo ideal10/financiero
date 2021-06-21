@@ -348,7 +348,6 @@ var app = new Vue({
 				{
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
-						console.log(response.data);
 						var codfuente = response.data.codigos[x][0];
 						var nombrefuente = response.data.codigos[x][0] + " - " + response.data.codigos[x][9];
 						var tipodepago = response.data.codigos[x][1];
@@ -457,7 +456,6 @@ var app = new Vue({
 			.then(
 				(response)=>
 				{
-					console.log(response.data);
 					for(var x=0; x < response.data.codigos.length;x++)
 					{
 						var codfuente = response.data.codigos[x][0];
@@ -1563,7 +1561,6 @@ var app = new Vue({
 		},
 		agregarcuenta: function()
 		{
-			console.log(this.identproducto);
 			var bandera01=0;
 			if(this.selectbuscar.length>0)
 			{
@@ -1722,7 +1719,6 @@ var app = new Vue({
 		},
 		eliminacuentas: function(index,valor)
 		{
-			console.log( this.valorproyecto + "-" + valor)
 			this.valorproyecto = Number(this.valorproyecto) - Number(valor);
 			this.valorproyecto = Number(this.valorproyecto)
 			this.selectcuetasa.splice(index, 1);
@@ -1767,7 +1763,6 @@ var app = new Vue({
 											var varauxib=[this.codrubro,this.identidad,this.nitentidad,this.codigocuin,this.valorcuin,this.cfuentef,this.mediopago,this.idProducto,this.cmetaf,this.codigoPoliticaPublica,this.vigenciaGasto];
 											this.selectcuetasc.push(varauxia);
 											this.selectcuetasd.push(varauxib);
-											console.log(this.selectcuetasd);
 											this.selectbuscar1.push(unionaux);
 											this.identidad=this.nitentidad=this.codigocuin=this.nomentidad=this.valorcuin=this.nrubro=this.codrubro='';
 											this.clasificador=0;
@@ -2025,7 +2020,6 @@ var app = new Vue({
 		},
 		guardarcabecera: function(idnum)
 		{
-			console.log(app.cunidadejecutora)
 			var formData = new FormData();
 			formData.append("idnum",idnum);
 			formData.append("idunidadej", app.cunidadejecutora);
@@ -2043,7 +2037,6 @@ var app = new Vue({
 			formData.append("idnum",idnum);
 			for(i in this.selecproductosb)
 			{
-				console.log(response.data);
 				formData.append(`infproyectos[${i}]`, this.selecproductosb[i]);
 			}
 			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=productos', formData)
@@ -2055,12 +2048,9 @@ var app = new Vue({
 			formData.append("idnum",idnum);
 			for(i in this.selectcuetasb)
 			{
-				console.log(this.selectcuetasb);
 				formData.append(`infcuentasb[${i}]`, this.selectcuetasb[i]);
 			}
-			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=cuentasb', formData)
-			.then(
-					(response)=>{console.log(response.data)});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=cuentasb', formData);
 		},
 		guardarcuin: function(idnum)
 		{
@@ -2068,12 +2058,9 @@ var app = new Vue({
 			formData.append("idnum",idnum);
 			for(i in this.selectcuetasd)
 			{
-				console.log(this.selectcuetasd);
 				formData.append(`infcuentascuin[${i}]`, this.selectcuetasd[i]);
 			}
-			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=ccuentascuin', formData)
-			.then(
-					(response)=>{console.log(response.data)});
+			axios.post('vue/presupuesto_ccp/ccp-bancoproyectoseditar.php?guardar=ccuentascuin', formData);
 		},
 		guardarsinclasificador: function(idnum)
 		{
