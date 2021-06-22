@@ -58,7 +58,7 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "SELECT DISTINCT subclase FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago'";
+						$sqlr = "SELECT DISTINCT subclase FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago' UNION SELECT DISTINCT subclase FROM ccpetadicion_inversion_detalles WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago'";
 					}
 					else
 					{
@@ -80,7 +80,7 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "SELECT DISTINCT subclase FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago' ORDER BY subclase $cond2";
+						$sqlr = "SELECT DISTINCT subclase FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago' UNION SELECT DISTINCT subclase FROM ccpetadicion_inversion_detalles WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago='$medioPago' ORDER BY subclase $cond2";
 					}
 					else
 					{

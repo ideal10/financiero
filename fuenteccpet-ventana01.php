@@ -63,14 +63,14 @@
             <div  class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
                 <?php
 
-					if($_POST['tipoGasto'] == '4')
+					/* if($_POST['tipoGasto'] == '4')
 					{
 						$sqlr = "SELECT F.id_fuente, F.fuente_financiacion FROM ccpet_fuentes AS F, ccpproyectospresupuesto_presupuesto  AS CP WHERE CP.id_fuente = F.id_fuente AND CP.codproyecto = '$_POST[proyecto]' UNION SELECT FC.codigo_fuente, FC.nombre FROM ccpet_fuentes_cuipo AS FC, ccpproyectospresupuesto_presupuesto  AS CP WHERE CP.id_fuente = FC.codigo_fuente AND CP.codproyecto = '$_POST[proyecto]'";
 					}
 					else
-					{
+					{ */
 						$sqlr = "SELECT id_fuente, fuente_financiacion FROM ccpet_fuentes  UNION SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
-					}
+					//}
                     $resp = mysqli_query($linkbd, $sqlr);
                     
 					$co = 'saludo1a';
@@ -125,7 +125,10 @@
 						$sqlrP = 'SELECT * FROM ccpproyectospresupuesto_presupuesto WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente="'.$fuente.'"  AND medio_pago="'.$_POST['medioPago'].'"';
 						$resP = mysqli_query($linkbd1, $sqlrP);//echo $sqlrP.'<br>';
 						//var_dump( mysqli_num_rows($resBT));
-						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0)
+
+						$sqlrA = 'SELECT * FROM ccpetadicion_inversion_detalles WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente="'.$fuente.'"  AND medio_pago="'.$_POST['medioPago'].'"';
+						$resA = mysqli_query($linkbd1, $sqlrA);
+						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0 || mysqli_num_rows($resA) > 0)
 						{
 							return true;
 						}

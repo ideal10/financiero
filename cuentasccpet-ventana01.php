@@ -44,6 +44,7 @@
 					$_POST['tipo']=$_GET['ti'];
 					$_POST['tipoGasto'] = $_GET['tipoGasto'];
 					$_POST['proyecto'] = $_GET['proyecto'];
+					$_POST['bpim'] = $_GET['bpim'];
 				}
 				?>
   			<table class="inicio" style="width:99.4%;">
@@ -59,6 +60,7 @@
 				  		<input type="hidden" name="tipo" id="tipo" value="<?php echo $_POST['tipo']?>"/>
 				  		<input type="hidden" name="tipoGasto" id="tipoGasto" value="<?php echo $_POST['tipoGasto']?>"/>
 				  		<input type="hidden" name="proyecto" id="proyecto" value="<?php echo $_POST['proyecto']?>"/>
+				  		<input type="hidden" name="bpim" id="bpim" value="<?php echo $_POST['bpim']?>"/>
 			      		
                         <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 			      	</td>
@@ -90,7 +92,23 @@
 					{
 						$cond="AND (C.codigo LIKE '%$_POST[numero]%' OR C.nombre LIKE '%$_POST[numero]%')";
 
-						$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpproyectospresupuesto_presupuesto  AS CP WHERE  C.municipio = 1 AND CP.codproyecto = '$_POST[proyecto]' AND C.codigo = CP.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond";
+						$sqlrProy = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$_POST[bpim]'";
+						$respProy = mysqli_query($linkbd_v7, $sqlrProy);
+						$rowProy = mysqli_fetch_row($respProy);
+
+						if($rowProy [0] != '')
+						{
+							$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpproyectospresupuesto_presupuesto  AS CP WHERE  C.municipio = 1 AND CP.codproyecto = '$rowProy[0]' AND C.codigo = CP.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond";
+						}
+
+						$sqlrAd = "SELECT id FROM ccpetadicion_inversion WHERE codigo = '$_POST[bpim]'";
+						$respAd = mysqli_query($linkbd_v7, $sqlrAd);
+						$rowAd = mysqli_fetch_row($respAd);
+						if($rowAd [0] != '')
+						{
+							$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpetadicion_inversion_detalles AS CPA WHERE  C.municipio = 1 AND  CPA.codproyecto = '$rowAd[0]' AND  C.codigo = CPA.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond";
+						}
+						
 					}
 					else
 					{
@@ -110,7 +128,31 @@
                     
 					if($_POST['tipoGasto'] == '4')
 					{
-						$sqlr="SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpproyectospresupuesto_presupuesto  AS CP WHERE C.municipio = 1 AND CP.codproyecto = '$_POST[proyecto]' AND C.codigo = CP.rubro AND C.codigo like '$inicioCodigo%'  AND C.version='$maxVersion' $cond ORDER BY codigo $cond2";
+						$sqlrProy = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$_POST[bpim]'";
+						$respProy = mysqli_query($linkbd_v7, $sqlrProy);
+						$rowProy = mysqli_fetch_row($respProy);
+
+						$sqlrAd = "SELECT id FROM ccpetadicion_inversion WHERE codigo = '$_POST[bpim]'";
+						$respAd = mysqli_query($linkbd_v7, $sqlrAd);
+						$rowAd = mysqli_fetch_row($respAd);
+
+						$sqlrProy = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$_POST[bpim]'";
+						$respProy = mysqli_query($linkbd_v7, $sqlrProy);
+						$rowProy = mysqli_fetch_row($respProy);
+
+						if($rowProy [0] != '')
+						{
+
+							$sqlr="SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpproyectospresupuesto_presupuesto  AS CP WHERE C.municipio = 1 AND CP.codproyecto = '$rowProy[0]'  AND C.codigo = CP.rubro AND C.codigo like '$inicioCodigo%'  AND C.version='$maxVersion' $cond ORDER BY codigo $cond2";
+						}
+
+						$sqlrAd = "SELECT id FROM ccpetadicion_inversion WHERE codigo = '$_POST[bpim]'";
+						$respAd = mysqli_query($linkbd_v7, $sqlrAd);
+						$rowAd = mysqli_fetch_row($respAd);
+						if($rowAd [0] != '')
+						{
+							$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpetadicion_inversion_detalles AS CPA WHERE  C.municipio = 1 AND  CPA.codproyecto = '$rowAd[0]' AND  C.codigo = CPA.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond ORDER BY codigo $cond2";
+						}
 					}
 					else
 					{

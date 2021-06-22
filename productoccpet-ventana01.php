@@ -58,7 +58,7 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "Select * from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago'";
+						$sqlr = "Select * from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago' UNION Select * from ccpetadicion_inversion_detalles where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago'";
 					}
 					else
 					{
@@ -81,7 +81,7 @@
 					
 					if($tipoGasto == '2.3')
 					{
-						$sqlr = "Select subproducto from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago' order by subproducto $cond2";
+						$sqlr = "Select subproducto from ccpproyectospresupuesto_presupuesto where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago' UNION Select subproducto from ccpetadicion_inversion_detalles where  rubro = '$cuenta' and  id_fuente = '$fuente' and medio_pago='$medioPago' order by subproducto $cond2";
 					}
 					else
 					{

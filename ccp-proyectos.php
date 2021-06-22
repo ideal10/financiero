@@ -63,11 +63,11 @@
 				<?php
                     $crit1=" ";
                     if ($_POST['nombre']!=""){$crit1=" AND concat_ws(' ',codigo,nombre) like '%$_POST[nombre]%'";}
-                    $sqlr="SELECT * FROM ccpproyectospresupuesto WHERE estado='S' $crit1";
+                    $sqlr="SELECT id, codigo, vigencia, nombre FROM ccpproyectospresupuesto WHERE estado='S' $crit1 UNION SELECT id, codigo, vigencia, nombre FROM ccpetadicion_inversion WHERE estado='S' $crit1 ";
                     $resp = mysqli_query($linkbd_v7, $sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-                    $sqlr="SELECT * FROM ccpproyectospresupuesto WHERE estado='S' $crit1 ORDER BY CAST(id AS UNSIGNED) LIMIT $_POST[numpos], $_POST[numres]";
+                    $sqlr="SELECT id, codigo, vigencia, nombre FROM ccpproyectospresupuesto WHERE estado='S' $crit1 UNION SELECT id, codigo, vigencia, nombre FROM ccpetadicion_inversion WHERE estado = 'S' $crit1 ORDER BY CAST(id AS UNSIGNED) LIMIT $_POST[numpos], $_POST[numres]";
                     $resp = mysqli_query($linkbd_v7, $sqlr);		
                     $con=1;
 					$numcontrol=$_POST['nummul']+1;
@@ -116,11 +116,11 @@
                     while ($row =mysqli_fetch_row($resp)) 
                     {
                         echo"
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[2]','$row[4]','$row[0]');\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[3]','$row[0]');\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
-                     		<td>$row[2]</td>
-                   			<td>$row[3]</td>
-                      		<td colspan='2'>$row[4]</td>
+                     		<td>$row[1]</td>
+                   			<td>$row[2]</td>
+                      		<td colspan='2'>$row[3]</td>
                      	</tr>";
                    		$con+=1;
                         $aux=$iter;
