@@ -205,6 +205,7 @@
 				if(document.getElementById('idproyecto'))
 				{
 					var proyecto = document.getElementById('idproyecto').value;
+					var bpim = document.getElementById('codigoproy').value;
 				}
 				//var proyecto = '';
 
@@ -236,7 +237,7 @@
 				{
 					if(ventana == 1)
 					{
-						document.getElementById('ventana2').src="cuentasccpet-ventana01.php?ti=2&tipoGasto="+tipoGasto+"&proyecto="+proyecto;
+						document.getElementById('ventana2').src="cuentasccpet-ventana01.php?ti=2&tipoGasto="+tipoGasto+"&proyecto="+proyecto+"&bpim="+bpim;
 					}
 					else if(ventana == 2)
 					{

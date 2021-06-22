@@ -63,7 +63,7 @@
                         $cond = ' AND subclase = '.$servicio;
                     }
 					
-					$sqlr = "SELECT codproyecto FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond ";
+					$sqlr = "SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond UNION SELECT indicador_producto FROM ccpetadicion_inversion_detalles WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond";
 					
                     
                     $resp = mysqli_query($linkbd, $sqlr);
@@ -97,26 +97,22 @@
     						</tr>";
 					while ($r = mysqli_fetch_row($resp)) 
 					{
-						$sqlrI = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$r[0]'";
-						$resI = mysqli_query($linkbd, $sqlrI);//echo $sqlrI;
-                        while($rowI = mysqli_fetch_row($resI))
-						{
-							$sqlrN = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowI[0]'";
+							$sqlrN = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$r[0]'";
 							$resN = mysqli_query($linkbd, $sqlrN);
 							$rowN = mysqli_fetch_row($resN); 
 							
 							echo "
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; echo" onClick=\"javascript:ponprefijo('$rowI[0]','$rowN[0]')\""; 
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; echo" onClick=\"javascript:ponprefijo('$r[0]','$rowN[0]')\""; 
 							echo">
 									<td>$i</td>
-									<td >$rowI[0]</td>
+									<td >$r[0]</td>
 									<td>".ucwords(strtolower($rowN[0]))."</td>
 									<td> S </td></tr>";
 							$aux=$co;
 							$co=$co2;
 							$co2=$aux;
 							$i=1+$i;
-						}
+						
                         
                         
 						

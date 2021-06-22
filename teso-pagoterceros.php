@@ -934,55 +934,54 @@
 		   								}
 		  							}
 		 						}
-							}
-							//****** RECAUDO TRANSFERENCIAS *******
+								 //****** RECAUDO TRANSFERENCIAS *******
 							$sqlr="select tesorecaudotransferencia_det.ingreso, sum(tesorecaudotransferencia_det.valor), tesorecaudotransferencia.banco,tesorecaudotransferencia.ncuentaban from  tesorecaudotransferencia_det,tesorecaudotransferencia where tesorecaudotransferencia.estado='S' and MONTH(tesorecaudotransferencia.fecha)='$_POST[mes]' and YEAR(tesorecaudotransferencia.fecha)='".$_POST[vigencias]."' and tesorecaudotransferencia_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo group by tesorecaudotransferencia_det.ingreso";
 							
-		 					$res=mysql_query($sqlr,$linkbd);		 
-							while ($row =mysql_fetch_row($res)) 
-	    					{
-		 						$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
-		  						$res2=mysql_query($sqlr,$linkbd);	
-		  						while($row2 =mysql_fetch_row($res2))
-		   						{
-									$sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
-									//echo $sq;
-									$re=mysql_query($sq,$linkbd);
-									while($ro=mysql_fetch_assoc($re))
-									{
-										$_POST[fechacausa]=$ro["fechainicial"];
-									}
-		  							$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
-		  							$res3=mysql_query($sqlr,$linkbd);	
-		   							while($row3 =mysql_fetch_row($res3))
-		   							{
-		   								if(substr($row3[4],0,1)=='2')
-		    							{
-									  		$vpor=$row2[5];
-									   		$_POST[mtdescuentos][]='I';
-									   		$_POST[mddesvalores][]=$row[1]*($vpor/100);
-									   		$_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
-									   		$_POST[mddescuentos][]=$row[0];
-		   									$_POST[mdctas][]=$row3[4];
-		   									$_POST[mdndescuentos][]=buscaingreso($row[0]);
-		   									$totalpagar+=$row[1]*($vpor/100);		   
-		   									//$nv=buscaingreso($row[0]);
-		   									//echo "ing:$nv";
-										}
-		  							}
-		  						}
-		 					}		
+							$res=mysql_query($sqlr,$linkbd);		 
+						   while ($row =mysql_fetch_row($res)) 
+						   {
+								$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
+								 $res2=mysql_query($sqlr,$linkbd);	
+								 while($row2 =mysql_fetch_row($res2))
+								  {
+								   $sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
+								   //echo $sq;
+								   $re=mysql_query($sq,$linkbd);
+								   while($ro=mysql_fetch_assoc($re))
+								   {
+									   $_POST[fechacausa]=$ro["fechainicial"];
+								   }
+									 $sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST[fechacausa]."'";
+									 $res3=mysql_query($sqlr,$linkbd);	
+									  while($row3 =mysql_fetch_row($res3))
+									  {
+										  if(substr($row3[4],0,1)=='2')
+									   {
+											 $vpor=$row2[5];
+											  $_POST[mtdescuentos][]='I';
+											  $_POST[mddesvalores][]=$row[1]*($vpor/100);
+											  $_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
+											  $_POST[mddescuentos][]=$row[0];
+											  $_POST[mdctas][]=$row3[4];
+											  $_POST[mdndescuentos][]=buscaingreso($row[0]);
+											  $totalpagar+=$row[1]*($vpor/100);		   
+											  //$nv=buscaingreso($row[0]);
+											  //echo "ing:$nv";
+									   }
+									 }
+								 }
+							}		
 							//*****INGRESOS PROPIOS
-		 					$sqlr="select tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor),tesosinreciboscaja.cuentabanco, tesosinreciboscaja.cuentacaja from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S' and MONTH(tesosinreciboscaja.fecha)='$_POST[mes]' and YEAR(tesosinreciboscaja.fecha)='".$_POST[vigencias]."' and tesosinreciboscaja_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  tesosinreciboscaja_det.ingreso ";
-		 					$res=mysql_query($sqlr,$linkbd);		 
+							$sqlr="select tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor),tesosinreciboscaja.cuentabanco, tesosinreciboscaja.cuentacaja from  tesosinreciboscaja_det,tesosinreciboscaja where tesosinreciboscaja.estado='S' and MONTH(tesosinreciboscaja.fecha)='$_POST[mes]' and YEAR(tesosinreciboscaja.fecha)='".$_POST[vigencias]."' and tesosinreciboscaja_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  tesosinreciboscaja_det.ingreso ";echo $sqlr;
+							$res=mysql_query($sqlr,$linkbd);		 
 							while ($row =mysql_fetch_row($res)) 
-	    					{
+							{
 								
-		 						$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
-		  						$res2=mysql_query($sqlr,$linkbd);	
-		  						//echo "$row[0] - ".$sqlr;
-		  						while($row2 =mysql_fetch_row($res2))
-		   						{
+									$sqlr="select *from  tesoingresos_det where codigo='$row[0]' and vigencia='$_POST[vigencias]'";
+									$res2=mysql_query($sqlr,$linkbd);	
+									//echo "$row[0] - ".$sqlr;
+									while($row2 =mysql_fetch_row($res2))
+									{
 									$sq="select fechainicial from conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf1' and cuenta!='' order by fechainicial asc";
 									//echo $sq;
 									$re=mysql_query($sq,$linkbd);
@@ -990,24 +989,26 @@
 									{
 										$_POST[fechacausa]=$ro["fechainicial"];
 									}
-		   							$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST[fechacausa]."' group by cuenta";
-		  							$res3=mysql_query($sqlr,$linkbd);	
-		  							while($row3 =mysql_fetch_row($res3))
-		   							{
-		   								if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4')
-		    							{
-		   									$vpor=$row2[5];
-		   									$_POST[mtdescuentos][]='I';
-	   	   									$_POST[mddesvalores][]=$row[1]*($vpor/100);
-		   									$_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
-		   									$_POST[mddescuentos][]=$row[0];
-		   									$_POST[mdctas][]=$row3[4];
-		   									$_POST[mdndescuentos][]=buscaingreso($row[0]);
-		   									$totalpagar+=$row[1]*($vpor/100);		   
+										$sqlr="select *from  conceptoscontables_det where codigo='$row2[2]' and modulo='4' and tipo='C' and fechainicial='".$_POST[fechacausa]."' group by cuenta";
+										$res3=mysql_query($sqlr,$linkbd);	
+										while($row3 =mysql_fetch_row($res3))
+										{
+											if(substr($row3[4],0,1)=='2' || substr($row3[4],0,1)=='4')
+										{
+												$vpor=$row2[5];
+												$_POST[mtdescuentos][]='I';
+													$_POST[mddesvalores][]=$row[1]*($vpor/100);
+												$_POST[mddesvalores2][]=$row[1]*($vpor/100);		   
+												$_POST[mddescuentos][]=$row[0];
+												$_POST[mdctas][]=$row3[4];
+												$_POST[mdndescuentos][]=buscaingreso($row[0]);
+												$totalpagar+=$row[1]*($vpor/100);		   
 										}
-		   							}
-		  						}
-		 					}
+										}
+									}
+								}
+							}
+							
 						}//********************************
 						$co="saludo1a";
 		  				$co2="saludo2";
