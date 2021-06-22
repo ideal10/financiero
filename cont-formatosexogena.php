@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -11,11 +11,11 @@ date_default_timezone_set("America/Bogota");
 <head>
 <meta http-equiv="Content-Type" content="text/html"  />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: Spid - Contabilidad</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />	
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
+<title>:: IDEAL 10 - Contabilidad</title>
+<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />	
+<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="css/programas.js"></script>
 <script>
 //************* ver reporte ************
 //***************************************
@@ -129,7 +129,8 @@ function validar(){document.form2.submit();}
 			<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar" /></a>
 			<a href="cont-buscaformatosexogena.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
+			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a>
+            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 			<a href="cont-parametrosexogena.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>
@@ -486,9 +487,9 @@ if (mysql_query($sqlr,$linkbd))
   	$sqlr="insert into contexogenaforma_campos (codigo, codcampo, nombrecampo,valor) values ('".$_POST[codigo]."','".$_POST[idcampos][$x]."','".$_POST[dcampos][$x]."',".$_POST[dvalores][$x].") ";
   	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 	// $e = mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>".mysql_error($linkbd);
      //echo htmlentities($e['sqltext']);
@@ -512,9 +513,9 @@ if (mysql_query($sqlr,$linkbd))
   	$sqlr="insert into contexogenaforma_basicos(codigo, codcampo, nombrecampo) values ('".$_POST[codigo]."','".$_POST[tcampos][$x]."','".$_POST[comentarios][$x]."') ";
   		if (!mysql_query($sqlr,$linkbd))
 		{
-	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 	// $e = mysql_error($respquery);
-	 	echo "Ocurrió el siguiente problema:<br>";
+	 	echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 	echo "<pre>".mysql_error($linkbd);
      //echo htmlentities($e['sqltext']);
@@ -535,9 +536,9 @@ if (mysql_query($sqlr,$linkbd))
   	$sqlr="insert into contexogenaforma_det (codigo, concepto,tipo,estado) values ('".$_POST[codigo]."','".$_POST[dcuentas][$x]."','','S') ";
   	 if (!mysql_query($sqlr,$linkbd))
 	 {
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 	// $e = mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>".mysql_error($linkbd);
      //echo htmlentities($e['sqltext']);
@@ -557,9 +558,9 @@ if (mysql_query($sqlr,$linkbd))
   	$sqlr="insert into contexogenaforma_campos_conce (codigo, codcampo, concepto,cuenta,estado) values ('".$_POST[codigo]."','".$_POST[camposvar][$x]."','".$_POST[didconc][$x]."','".$_POST[didcuentas][$x]."','S') ";
   	 if (!mysql_query($sqlr,$linkbd))
 	 {
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 	// $e = mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>".mysql_error($linkbd);
      //echo htmlentities($e['sqltext']);
@@ -576,9 +577,9 @@ if (mysql_query($sqlr,$linkbd))
   }
   else
   {
-	   echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b></b></font></p>";
+	   echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b></b></font></p>";
 	// $e = mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>".mysql_error($linkbd);
      //echo htmlentities($e['sqltext']);

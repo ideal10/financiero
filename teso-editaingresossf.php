@@ -1,110 +1,117 @@
 <?php //V 1000 12/12/16 ?>
+
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
- $linkbd=conectar_bd();
+$linkbd=conectar_bd();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$idcta=$_GET['idcta'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+$scroll=$_GET['scrtop'];
+$totreg=$_GET['totreg'];
+$idcta=$_GET['idcta'];
+$altura=$_GET['altura'];
+$filtro="'".$_GET['filtro']."'";
 ?>
+
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
-<script>
-	function buscacta(e){
-		if (document.form2.cuenta.value!=""){
-			document.form2.bc.value='1';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		}
-	}
+    <meta http-equiv="Content-Type" content="text/html" />
+    <meta http-equiv="X-UA-Compatible" content="IE=9" />
+    <title>:: IDEAL 10 - Contabilidad</title>
 
-	function buscactac(e){
-		if (document.form2.cuentac.value!=""){
- 			document.form2.bcc.value='1';
-			document.getElementById('oculto').value='7';
- 			document.form2.submit();
- 		}
- 	}
+    <script>
 
-	function buscactag(e){
-		if (document.form2.cuentag.value!=""){
-			document.form2.bcg.value='1';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		}
-	}
+	    function buscacta(e){
+		    if (document.form2.cuenta.value!=""){
+			    document.form2.bc.value='1';
+			    document.getElementById('oculto').value='7';
+			    document.form2.submit();
+		    }
+	    }
 
-	function buscactap(e){
-		if (document.form2.cuentap.value!=""){
-			document.form2.bcp.value='1';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		}
-	}
+	    function buscactac(e){
+		    if (document.form2.cuentac.value!=""){
+ 			    document.form2.bcc.value='1';
+			    document.getElementById('oculto').value='7';
+ 			    document.form2.submit();
+ 		    }
+ 	    }
 
-	function buscactap2(e){
-		if (document.form2.cuentap2.value!=""){
-			document.form2.bcp2.value='1';
-			document.getElementById('oculto').value='7';
-			document.form2.submit();
-		}
-	}
+	    function buscactag(e){
+		    if (document.form2.cuentag.value!=""){
+			    document.form2.bcg.value='1';
+			    document.getElementById('oculto').value='7';
+			    document.form2.submit();
+		    }
+	    }
 
-	function validar(){
-		document.getElementById('oculto').value='7';
-		document.form2.submit();
-	}
+	    function buscactap(e){
+		    if (document.form2.cuentap.value!=""){
+			    document.form2.bcp.value='1';
+			    document.getElementById('oculto').value='7';
+			    document.form2.submit();
+		    }
+	    }
 
-	function guardar(){
-		if (document.form2.codigo.value!='' && document.form2.nombre.value!='' && document.form2.concecont.value!=-1 ){
-			despliegamodalm('visible','4','Esta Seguro de Guardar los Cambios','1');
-		}
-		else{
-			despliegamodalm('visible','2','Faltan datos para Modificar los Datos');
-			document.form2.nombre.focus();document.nombre.modalidad.select();
-		}
-	}
+	    function buscactap2(e){
+		    if (document.form2.cuentap2.value!=""){
+			    document.form2.bcp2.value='1';
+			    document.getElementById('oculto').value='7';
+			    document.form2.submit();
+		    }
+	    }
 
-	function despliegamodalm(_valor,_tip,mensa,pregunta){
-		document.getElementById("bgventanamodalm").style.visibility=_valor;
-		if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-		else{
-			switch(_tip){
-				case "1":
-					document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-				case "2":
-					document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-				case "3":
-					document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-				case "4":
-					document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
-			}
-		}
-	}
+	    function validar(){
+		    document.getElementById('oculto').value='7';
+		    document.form2.submit();
+	    }
 
-	function funcionmensaje(){}
+	    function guardar(){
+		    if (document.form2.codigo.value!='' && document.form2.nombre.value!='' && document.form2.concecont.value!=-1 ){
+			    despliegamodalm('visible','4','Esta Seguro de Guardar los Cambios','1');
+		    }
+		    else{
+			    despliegamodalm('visible','2','Faltan datos para Modificar los Datos');
+			    document.form2.nombre.focus();document.nombre.modalidad.select();
+		    }
+	    }
 
-	function respuestaconsulta(pregunta){
-		switch(pregunta){
-			case "1":	document.getElementById('oculto').value='2';document.form2.submit();break;
-      case "2":	document.getElementById('oculto').value='6';
-			document.form2.submit();break;
-		}
-	}
+	    function despliegamodalm(_valor,_tip,mensa,pregunta){
+		    document.getElementById("bgventanamodalm").style.visibility=_valor;
+		    if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+		    else{
+			    switch(_tip){
+				    case "1":
+					    document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+                    case "2":
+                        document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+                    case "3":
+                        document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+                    case "4":
+                        document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
+			    }
+		    }
+	    }
 
-</script>
-<script src="css/programas.js"></script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script>
+	    function funcionmensaje(){}
+
+        function respuestaconsulta(pregunta){
+            switch(pregunta){
+                case "1":	document.getElementById('oculto').value='2';document.form2.submit();break;
+        case "2":	document.getElementById('oculto').value='6';
+                document.form2.submit();break;
+            }
+        }
+
+    </script>
+
+    <script src="css/programas.js"></script>
+    <link href="css/css2.css" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+		
+        <script>
+
 			function adelante(scrtop, numpag, limreg, filtro, next){
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('codigo').value;
@@ -133,65 +140,76 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				var idcta=document.getElementById('codigo').value;
 				location.href="teso-buscaingresossf.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
-      function agregardetalle(){
+
+            function agregardetalle(){
     		//var cuenta=document.form2.dcuentas[].value.trim();
-    		if(document.form2.cuenta2.value!="" ){
-    			document.form2.agregadet.value=1;
-    			document.getElementById('oculto').value='7';
-    			document.form2.submit();
-    		 }
-    		 else {
-    			 despliegamodalm('visible','2','Faltan datos para Agregar el Registro');
-    		}
-    	}
-      function eliminar(variable){
-    		document.getElementById('elimina').value=variable;
-    		despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
-    	}
+                if(document.form2.cuenta2.value!="" ){
+                    document.form2.agregadet.value=1;
+                    document.getElementById('oculto').value='7';
+                    document.form2.submit();
+                }
+                else {
+                    despliegamodalm('visible','2','Faltan datos para Agregar el Registro');
+                }
+    	    }
+
+            function eliminar(variable){
+                document.getElementById('elimina').value=variable;
+                despliegamodalm('visible','4','Esta Seguro de Eliminar el Registro','2');
+            }
+
 		</script>
-<?php titlepag();?>
+
+    <?php titlepag();?>
+
 </head>
+
 <body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
+
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+        
         <?php
 		$numpag=$_GET[numpag];
 		$limreg=$_GET[limreg];
 		$scrtop=26*$totreg;
 		?>
-<table>
-	<tr>
-		<script>barra_imagenes("teso");</script>
-		<?php cuadro_titulos();?>
-	</tr>
-	<tr>
-		<?php menu_desplegable("teso");?>
-	</tr>
-	<tr>
-  		<td colspan="3" class="cinta">
-			<a href="teso-ingresossf.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a>
-			<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
-			<a href="teso-buscaingresossf.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" />  </a>
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
-			<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" ></a>
-		</td>
-	</tr>
-</table>
+
+    <table>
+        <tr>
+            <script>barra_imagenes("teso");</script>
+            <?php cuadro_titulos();?>
+        </tr>
+        <tr>
+            <?php menu_desplegable("teso");?>
+        </tr>
+        <tr>
+            <td colspan="3" class="cinta">
+                <a href="teso-ingresossf.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a>
+                <a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
+                <a href="teso-buscaingresossf.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" />  </a>
+                <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+                <a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
+                <a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" ></a>
+            </td>
+        </tr>
+    </table>
+
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 		<?php
 			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-      if($_POST[oculto]=='1')
-      {
-        $sqlr="select *from tesoingresossf_cab INNER JOIN tesoingresossf_det ON tesoingresossf_cab.codigo=tesoingresossf_det.codigo where  tesoingresossf_cab.codigo='$_POST[codigo]' and tesoingresossf_det.vigencia=$vigusu";
-				//echo $sqlr;
-				$cont=0;
-        unset($_POST[dcuentas]);
-        unset($_POST[dncuentas]);
-        unset($_POST[cuenta2]);
-        unset($_POST[ncuenta2]);
+            if($_POST[oculto]=='1')
+            {
+                $sqlr="select *from tesoingresossf_cab INNER JOIN tesoingresossf_det ON tesoingresossf_cab.codigo=tesoingresossf_det.codigo where  tesoingresossf_cab.codigo='$_POST[codigo]' and tesoingresossf_det.vigencia=$vigusu";
+                    //echo $sqlr;
+                $cont=0;
+                unset($_POST[dcuentas]);
+                unset($_POST[dncuentas]);
+                unset($_POST[cuenta2]);
+                unset($_POST[ncuenta2]);
 	 			$resp = mysql_query($sqlr,$linkbd);
+
 				while ($row =mysql_fetch_row($resp))
 				{
 			 		$_POST[concecont]=$row[5];
@@ -201,56 +219,58 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				 	$_POST[dcuentas][]=$row[9];
 				 	$_POST[dncuentas][]=buscacuentapres($row[9],2);
 				}
-      }
+            }
+
 			if($_POST[oculto]=='')
 			{
 				if ($_GET[idr]!="")
 				{
 					echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";
 				}
-				$sqlr="select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from tesoingresossf_cab ORDER BY CONVERT(codigo, SIGNED INTEGER)";
-				$res=mysql_query($sqlr,$linkbd);
-				$r=mysql_fetch_row($res);
-				$_POST[minimo]=$r[0];
-				$_POST[maximo]=$r[1];
-				if($_POST[oculto]==""){
-					if ($_POST[codrec]!="" || $_GET[idr]!=""){
-						if($_POST[codrec]!="")
-						{
-							$sqlr="select *from tesoingresossf_cab where codigo='$_POST[codrec]'";
-						}
-						else
-						{
-							$sqlr="select *from tesoingresossf_cab where codigo ='$_GET[idr]'";
-						}
-					}
-					else
-					{
-						$sqlr="select * from  tesoingresossf_cab ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
-					}
-					$res=mysql_query($sqlr,$linkbd);
-					$row=mysql_fetch_row($res);
-					$_POST[codigo]=$row[0];
-				}
-				$sqlr="select *from tesoingresossf_cab INNER JOIN tesoingresossf_det ON tesoingresossf_cab.codigo=tesoingresossf_det.codigo where  tesoingresossf_cab.codigo='$_POST[codigo]' and tesoingresossf_det.vigencia=$vigusu";
-				//echo $sqlr;
-				$cont=0;
-        unset($_POST[dcuentas]);
-        unset($_POST[dncuentas]);
-        unset($_POST[cuenta2]);
-        unset($_POST[ncuenta2]);
-	 			$resp = mysql_query($sqlr,$linkbd);
-				while ($row =mysql_fetch_row($resp))
-				{
-			 		$_POST[concecont]=$row[5];
-				 	$_POST[concecontgas]=$row[6];
-				 	$_POST[cuentap]=$row[8];
-				 	$_POST[ncuentap]=buscacuentapres($row[8],1);
-				 	$_POST[dcuentas][]=$row[9];
-				 	$_POST[dncuentas][]=buscacuentapres($row[9],2);
-				}
+                    $sqlr="select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from tesoingresossf_cab ORDER BY CONVERT(codigo, SIGNED INTEGER)";
+                    $res=mysql_query($sqlr,$linkbd);
+                    $r=mysql_fetch_row($res);
+                    $_POST[minimo]=$r[0];
+                    $_POST[maximo]=$r[1];
+                    if($_POST[oculto]==""){
+                        if ($_POST[codrec]!="" || $_GET[idr]!=""){
+                            if($_POST[codrec]!="")
+                            {
+                                $sqlr="select *from tesoingresossf_cab where codigo='$_POST[codrec]'";
+                            }
+                            else
+                            {
+                                $sqlr="select *from tesoingresossf_cab where codigo ='$_GET[idr]'";
+                            }
+                        }
+                        else
+                        {
+                            $sqlr="select * from  tesoingresossf_cab ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
+                        }
+                        $res=mysql_query($sqlr,$linkbd);
+                        $row=mysql_fetch_row($res);
+                        $_POST[codigo]=$row[0];
+                    }
+                    $sqlr="select *from tesoingresossf_cab INNER JOIN tesoingresossf_det ON tesoingresossf_cab.codigo=tesoingresossf_det.codigo where  tesoingresossf_cab.codigo='$_POST[codigo]' and tesoingresossf_det.vigencia=$vigusu";
+                    //echo $sqlr;
+                    $cont=0;
+                    unset($_POST[dcuentas]);
+                    unset($_POST[dncuentas]);
+                    unset($_POST[cuenta2]);
+                    unset($_POST[ncuenta2]);
+                    $resp = mysql_query($sqlr,$linkbd);
+                    while ($row =mysql_fetch_row($resp))
+                    {
+                        $_POST[concecont]=$row[5];
+                        $_POST[concecontgas]=$row[6];
+                        $_POST[cuentap]=$row[8];
+                        $_POST[ncuentap]=buscacuentapres($row[8],1);
+                        $_POST[dcuentas][]=$row[9];
+                        $_POST[dncuentas][]=buscacuentapres($row[9],2);
+                    }
 
-			}
+			    }
+
 	 			if(($_POST[oculto]!="2")&&($_POST[oculto]!="7"))
 	 			{
 					$sqlr="select *from tesoingresossf_cab where  tesoingresossf_cab.codigo='$_POST[codigo]' ";
@@ -264,9 +284,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 					}
 				}
 
-
-
-			//NEXT
+			    //NEXT
 				$sqln="select *from tesoingresossf_cab WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 				$resn=mysql_query($sqln,$linkbd);
 				$row=mysql_fetch_row($resn);
@@ -276,7 +294,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 				$resp=mysql_query($sqlp,$linkbd);
 				$row=mysql_fetch_row($resp);
 				$prev="'".$row[0]."'";
-	?>
+	    ?>
 
 		<div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">

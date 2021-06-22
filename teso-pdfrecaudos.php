@@ -80,7 +80,7 @@ function Footer()
 
     $this->SetY(-15);
 	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+	$this->Cell(0,10,'Impreso por: IDEAL 10 - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 	
 	
 }
@@ -201,5 +201,3 @@ $pdf->cell(39,$niy-78,'','L',0);
 //**********************************************************************************************************
 $pdf->Output();
 ?> 
-
-

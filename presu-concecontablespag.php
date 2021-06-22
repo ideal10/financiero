@@ -8,7 +8,7 @@ session_start();
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" />
-		<title>:: Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<script>
 			//************* ver reporte ************
 			//***************************************
@@ -175,7 +175,15 @@ session_start();
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="presu-concecontablespag.php" ><img src="imagenes/add.png"  alt="Nuevo" border="0" class="mgbt"/></a> <a href="#"  onClick="guardar()"><img src="imagenes/guarda.png"  alt="Guardar" class="mgbt"/></a> <a href="presu-buscaconcecontablespag.php"><img src="imagenes/busca.png"  alt="Buscar" border="0" class="mgbt"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" class="mgbt"></a> <a href="presu-concecontables.php"><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt"></a></td>
+  				<td colspan="3" class="cinta">
+                    <a href="presu-concecontablespag.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a> 
+                    <a href="presu-buscaconcecontablespag.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                    <a href="presu-buscaconcecontablespag.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
 			</tr>
 		</table>
 		<tr>

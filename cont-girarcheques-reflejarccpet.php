@@ -1,6 +1,6 @@
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 require "conversor.php";
 session_start();
 
@@ -10,7 +10,7 @@ $linkbd_V7 = conectar_v7();
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Contabilidad</title>
+<title>:: IDEAL 10 - Contabilidad</title>
 <script language="JavaScript1.2">
 	function validar(){
 		document.form2.submit();

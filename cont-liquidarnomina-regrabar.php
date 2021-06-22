@@ -1,9 +1,9 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
-	require"funciones_nomina.inc";
+	require "comun.inc";
+	require "funciones.inc";
+	require "funciones_nomina.inc";
 	require 'funcionesnomima.inc';
 	sesion();
 	$linkbd=conectar_bd();	
@@ -16,7 +16,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -79,7 +79,17 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" onClick="location.href='cont-liquidarnomina-regrabar.php'" title="Nuevo" class='mgbt'/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" class='mgbt1'/><img src="imagenes/nv.png" title="Nueva Ventana" class='mgbt' onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"/><img src="imagenes/reflejar1.png" title="Reflejar" class='mgbt' onClick="guardar()"/><img src="imagenes/printd.png" class='mgbt1'/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'/><img src="imagenes/iratras.png" title="Retornar" onClick="location.href='cont-reflejardocs.php'" class='mgbt'/></td>
+				<td colspan="3" class="cinta">
+                    <a href='cont-liquidarnomina-regrabar.php' class='mgbt'><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class='mgbt'><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class='mgbt'><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                    <a onClick="guardar()" class='mgbt'><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;"/></a>
+                    <a onClick='excell()' class='mgbt'><img src="imagenes/excel.png" title="Excel"/></a>
+                    <a href='cont-reflejardocs.php' class='mgbt'><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+                </td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
@@ -943,7 +953,7 @@
 								<td>$row[0]</td>
 								<td>$empleado</td>
 								<td>$row[18]</td>
-								<td>Retención $rowcodi[1] Mes $meslnomina</td>
+								<td>Retenciï¿½n $rowcodi[1] Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($rowd1[0],0)."</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							</tr>";
@@ -970,7 +980,7 @@
 								<td>$row[0]</td>
 								<td>$empleado</td>
 								<td>$row[18]</td>
-								<td>Retención $rowcodi[1] Mes $meslnomina</td>
+								<td>Retenciï¿½n $rowcodi[1] Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($rowd1[0],0)."</td>
 							</tr>";
@@ -979,7 +989,7 @@
 							$listaterceros[]=$row[0];	
 							$listanombreterceros[]=$empleado;	
 							$listaccs[]=$row[18];
-							$listadetalles[]="Retención $rowcodi[1] Mes $meslnomina";
+							$listadetalles[]="Retenciï¿½n $rowcodi[1] Mes $meslnomina";
 							$listadebitos[]=0;
 							$listacreditos[]=$rowd1[0];
 							$listatipo[]="RE<->CR";
@@ -1000,14 +1010,14 @@
 					$totalinstecnicos=array_sum($listainstecnicos[$rowcc[0]]);
 					$totalesap=array_sum($listaesap[$rowcc[0]]);
 					$ccosto=$rowcc[0];
-					if($totalcajacf!=0)//Caja de compensación familiar 
+					if($totalcajacf!=0)//Caja de compensaciï¿½n familiar 
 					{
 						$ctaconcepto=$ctacont='';
 						$parafiscal=$_POST[pcajacomp];
 						$nomparafiscal=buscatercero($_POST[cajacomp]);
 						$nitparafiscal=$_POST[cajacomp];
  						$valparafiscal=$totalcajacf;
-						//Cuenta debito Caja de compensación familiar
+						//Cuenta debito Caja de compensaciï¿½n familiar
 						$ctacont=cuentascontables::cuentadebito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctacont);
 						echo "
@@ -1018,7 +1028,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
-							<td>Aportes Caja Compensación Mes $meslnomina</td>
+							<td>Aportes Caja Compensaciï¿½n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -1027,7 +1037,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Caja Compensación Mes $meslnomina";
+						$listadetalles[]="Aportes Caja Compensaciï¿½n Mes $meslnomina";
 						$listadebitos[]=$valparafiscal;
 						$listacreditos[]=0;
 						$listatipo[]="P1<->DB";
@@ -1035,7 +1045,7 @@
 						$iter=$iter2;
 						$iter2=$aux;
 						$con+=1;
-						//Cuenta credito Caja de compensación familiar
+						//Cuenta credito Caja de compensaciï¿½n familiar
 						$ctaconcepto=cuentascontables::cuentacredito_parafiscales($parafiscal,$ccosto,$vigenomina, $_POST['fechafi']);
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
@@ -1046,7 +1056,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$ccosto</td>
-							<td>Aportes Caja Compensación Mes $meslnomina</td>
+							<td>Aportes Caja Compensaciï¿½n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 						</tr>";
@@ -1055,7 +1065,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Caja Compensación Mes $meslnomina";
+						$listadetalles[]="Aportes Caja Compensaciï¿½n Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$valparafiscal;
 						$listatipo[]="P1<->CR";
@@ -1210,7 +1220,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
-							<td>Aportes Inst técnicos Mes $meslnomina</td>
+							<td>Aportes Inst tï¿½cnicos Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -1219,7 +1229,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Inst técnicos Mes $meslnomina";
+						$listadetalles[]="Aportes Inst tï¿½cnicos Mes $meslnomina";
 						$listadebitos[]=$valparafiscal;
 						$listacreditos[]=0;
 						$listatipo[]="P4<->DB";
@@ -1238,7 +1248,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$ccosto</td>
-							<td>Aportes Inst técnicos Mes $meslnomina</td>
+							<td>Aportes Inst tï¿½cnicos Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 						</tr>";
@@ -1247,7 +1257,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Inst técnicos Mes $meslnomina";
+						$listadetalles[]="Aportes Inst tï¿½cnicos Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$valparafiscal;
 						$listatipo[]="P4<->CR";

@@ -1,11 +1,12 @@
 <?php
 //V 1000 12/12/16 
-require('fpdf.php');
-require"comun.inc";
-require"funciones.inc";
+require "fpdf.php";
+require "comun.inc";
+require "funciones.inc";
 session_start();
-$linkbd=conectar_bd();	
+$linkbd = conectar_bd();	
 date_default_timezone_set("America/Bogota");
+
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
@@ -14,7 +15,7 @@ class PDF extends FPDF
 
 //Cabecera de página
 function Header()
-{	
+{
 	$linkbd=conectar_bd();
 	$sqlr="select *from configbasica where estado='S'";
 	//echo $sqlr;
@@ -43,13 +44,11 @@ if ($_POST[estado]=='0'){
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
 	
-
-	
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
     $this->Cell(50.1);
-	$sql="Select nombre from tipo_comprobante WHERE codigo='".$_POST[tipocomprobante]."' AND estado='S' ";
+	$sql="SELECT nombre FROM tipo_comprobante WHERE codigo='".$_POST[tipocomprobante]."' AND estado='S' ";
 	$res=mysql_query($sql,$linkbd);
 	$fila=mysql_fetch_row($res);
     $this->Cell(149,15,''.$fila[0],0,0,'C'); 
@@ -207,33 +206,20 @@ if ($ct%$control==0)
 	$pdf->RoundedRect($x+66.5, $v, 65.5, 15, 1.2,'' );
 	$pdf->RoundedRect($x+132.5, $v, 66.5, 15, 1.2,'' );
 
-	$pdf->Cell(66,5,'ELABORO: '.$_POST[elaboro],0,0,'L');
+	$pdf->Cell(66,5,'ELABORO: ',0,0,'L');
 	
 	$pdf->Cell(66,5,'REVISO: ',0,0,'L');
 	
 	$pdf->Cell(67,5,'APROBO: ',0,1,'L');
 	
-	
-	
 	$pdf->SetLineWidth(0.4);	
 	$pdf->ln(2);
 	$pdf->cell(6);
-	$pdf->Cell(54,5,'SOFTWARE SPID','B',0,'C');
+	$pdf->Cell(54,5,'IDEAL 10','B',0,'C');
 	$pdf->cell(12);
 	$pdf->Cell(54,5,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_SESSION[usuario]),'B',0,'C');
 	$pdf->cell(12);
 	$pdf->Cell(54,5,'','B',1,'L');
 	
-	
-	//$pdf->SetLineWidth(0.2);	
-	//$ny=$niy-50;
-	//$pdf->sety(50);
-	//$pdf->cell(199,$niy-50,'',1,0);
-
-
-
-
 $pdf->Output();
 ?> 
-
-

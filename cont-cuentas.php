@@ -1,8 +1,8 @@
 <?php //V 1000 12/12/16 ?> 
 <!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -14,14 +14,14 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 		function crearexcel(){
-			document.form2.action="cont-buscacatalogocuentasexce.php";
+			document.form2.action="cont-buscacatalogocuentasexcel.php";
 			document.form2.target="_BLANK";
 			document.form2.submit();
 			document.form2.action="";
@@ -112,10 +112,11 @@
   				<td colspan="3" class="cinta">
 					<?php echo $botonnuevo;?>
 					<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
-					<a onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a href="" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("cont");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a>
+					<a onClick="<?php echo paginasnuevas("cont");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+					<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 				</td>
     		</tr>
         </table>
@@ -220,9 +221,9 @@
 					$resp=mysql_query($sqlr,$linkbd);
 					if (!$resp) 
 					{	
-						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 						//$e =mysql_error($respquery);
-						echo "Ocurrió el siguiente problema:<br>";
+						echo "Ocurriï¿½ el siguiente problema:<br>";
 						echo "<pre>";
 						echo "</pre></center></td></tr></table>";
 					}

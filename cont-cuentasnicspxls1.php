@@ -5,15 +5,17 @@
 	session_start();
 	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
+    
 	//----Propiedades----
 	$objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
+        ->setCreator("IDEAL 10")
+        ->setLastModifiedBy("IDEAL 10")
         ->setTitle("Catalogo de Cuentas NICSP")
         ->setSubject("Contabilidad")
         ->setDescription("Contabilidad")
         ->setKeywords("Contabilidad")
         ->setCategory("Contabilidad");
+        
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'NICSP');
@@ -84,7 +86,7 @@
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="REPORTE CUENTAS NICSP.xls"');
+header('Content-Disposition: attachment;filename="CATALOGO CUENTAS NICSP.xls"');
 header('Cache-Control: max-age=0');
  
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');

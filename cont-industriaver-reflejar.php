@@ -13,7 +13,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: SPID - Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -95,7 +95,16 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='cont-buscaindustria-reflejar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/reflejar1.png" onClick="guardar()" class="mgbt"  title="Reflejar"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-reflejardocs.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+                    <a class="mgbt1"><img src="imagenes/add2.png"/></a>
+                    <a class="mgbt1"><img src="imagenes/guardad.png"/></a> 
+                    <a onClick="location.href='cont-buscaindustria-reflejar.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;"/></a>
+                    <a href='cont-reflejardocs.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
 			</tr>
 		</table>
 		<?php

@@ -1,15 +1,15 @@
 <?php  
-require_once 'PHPExcel/Classes/PHPExcel.php';
-require"comun.inc";
-require"funciones.inc";
-session_start();
-$linkbd=conectar_bd();  
-$objPHPExcel = new PHPExcel();
+    require_once 'PHPExcel/Classes/PHPExcel.php';
+    require "comun.inc";
+    require "funciones.inc";
+    session_start();
+    $linkbd=conectar_bd();  
+    $objPHPExcel = new PHPExcel();
 
-//----Propiedades----
-$objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
+    //----Propiedades----
+    $objPHPExcel->getProperties()
+        ->setCreator("IDEAL 10")
+        ->setLastModifiedBy("IDEAL 10")
         ->setTitle("Exportar Excel con PHP")
         ->setSubject("Documento de prueba")
         ->setDescription("Documento generado con PHPExcel")
@@ -69,7 +69,7 @@ $objPHPExcel->setActiveSheetIndex(0);
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Cont-ArchM-Catalogos-Cuentas.xls"');
+header('Content-Disposition: attachment;filename="CATALOGO CUENTAS 2007.xls"');
 header('Cache-Control: max-age=0');
  
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');

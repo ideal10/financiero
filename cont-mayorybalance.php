@@ -10,7 +10,7 @@ session_start();
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" />
 		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: Spid - Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -61,14 +61,16 @@ session_start();
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="cont-mayorybalance.php" class="mgbt"><img src="imagenes/add.png"  alt="Nuevo" title="Nuevo"/></a>
-					<a href="#"  onClick="document.form2.submit();" class="mgbt"><img src="imagenes/guarda.png" alt="Guardar" title="Guardar"/></a>
-					<a href="#" onClick="document.form2.submit()" class="mgbt"> <img src="imagenes/busca.png" alt="Buscar" title="Buscar"/></a>
+					<a href="cont-mayorybalance.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a> <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir"></a>
-					<a href="cont-balancepruebaexcel.php" target="_blank" class="mgbt"><img src="imagenes/excel.png"  alt="excel" title="Excel"></a>
-					<a href="<?php echo "archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  alt="csv" title="csv"></a>
-					<a href="cont-librosoficiales.php" class="mgbt"><img src="imagenes/iratras.png" title="Retornar"></a>
+					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
+					<a href="cont-balancepruebaexcel.php" target="_blank" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+					<a href="<?php echo "archivos/".$_SESSION[usuario]."balanceprueba-nivel$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+					<a href="cont-librosoficiales.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
 		</table>

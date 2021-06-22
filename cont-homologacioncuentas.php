@@ -1,9 +1,9 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
 	ini_set('max_execution_time',3600);
-	require"comun.inc";
-	require"funciones.inc";
-	require"validaciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
+	require "validaciones.inc";
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]); 
 	header("Cache-control: private"); // Arregla IE 6
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -155,7 +155,14 @@
 			?>
 			<tr>
   				<td colspan="3" class="cinta">
-				<a href="<?php echo "$dire"; ?>" class="mgbt"><img src="<?php echo "$imagen"; ?>" title="Nuevo" /></a><a class="mgbt" onClick="<?php echo "$guar"; ?>"><img src="<?php echo "$guardad"; ?>"/></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="#" onClick="excel();" class="mgbt"><img src="imagenes/excel.png" title="excel"></a></td>
+                    <a/></a>
+                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                </td>
          	</tr>
     	</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">

@@ -23,7 +23,7 @@ if ($_POST[estadoc]=='ANULADO'){
 	$this->SetY(10);
 
 $linkbd=conectar_bd();
-$sqlr="select *from configbasica where estado='S'";
+$sqlr="SELECT*FROM configbasica WHERE estado='S'";
 //echo $sqlr;
 $res=mysql_query($sqlr,$linkbd);
 while($row=mysql_fetch_row($res))
@@ -91,7 +91,7 @@ function Footer()
 
     $this->SetY(1);
 	$this->SetFont('Arial','I',10);
-	$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
+	$this->Cell(0,10,'Impreso por: IDEAL 10 - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de {nb}',0,0,'R'); // el parametro {nb} 
 	
 	
 }

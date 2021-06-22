@@ -1,7 +1,7 @@
 <!--V 1.0 24/02/2015-->
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID- Contabilidad</title>
+		<title>:: IDEAL 10- Contabilidad</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -25,7 +25,7 @@
 				valorcred=quitarpuntos(document.form2.vlrcre.value)
 				if((document.form2.cuenta.value!="") && (document.form2.tercero.value!="") && (document.form2.cc.value!="") && (document.form2.detalle.value!="") && (valordeb>0 || valorcred>0))
 					{document.form2.agregadet.value=1;document.form2.submit();}
-				else {despliegamodalm('visible','2','Falta información para poder Agregar');}
+				else {despliegamodalm('visible','2','Falta informaciï¿½n para poder Agregar');}
 			}
 			function eliminar(variable)
 			{
@@ -41,7 +41,7 @@
 					var validacion01=document.getElementById('concepto').value;
 					if((document.form2.fecha.value!='')&&(document.form2.tipocomprobante.value!="")&&(validacion01.trim()!=''))
 						{despliegamodalm('visible','4','Esta Seguro de Guardar','2');}
-					else{despliegamodalm('visible','2',"Falta información para poder guardar")}
+					else{despliegamodalm('visible','2',"Falta informaciï¿½n para poder guardar")}
 				}
 				else 
 				{
@@ -180,8 +180,10 @@
 					<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
 					<a href="cont-buscacomprobantes.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a href="" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
-					<a href="#" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a>
+					<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+					<a class="mgbt"><img src="imagenes/printd.png"></a>
+                    <a href="cont-buscacomprobantes.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
            	</tr>
     	</table>
@@ -244,7 +246,7 @@
 		  				</select>
           				<input type="hidden" name="ntipocomp" id="ntipocomp" value="<?php echo $_POST[ntipocomp]?>">
                		</td>
-                 	<td class="saludo1" >N°:</td>
+                 	<td class="saludo1" >N&uacute;mero:</td>
           			<td >
                     	<input name="ncomp" type="text" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[ncomp]?>" size="7" readonly >
                         <input type="hidden" value="a" name="atras">
@@ -316,7 +318,7 @@
 			  				}
 			 				else
 							{
-			  					echo "<script>despliegamodalm('visible','4','Tercero Incorrecto o no Existe, ¿Desea Agregar un Tercero?','1');</script>";
+			  					echo "<script>despliegamodalm('visible','4','Tercero Incorrecto o no Existe, ï¿½Desea Agregar un Tercero?','1');</script>";
 			 				}
 			 			}
 			 			//*** centro  costo
@@ -336,7 +338,7 @@
         		</tr>
       		</table>
             <div class="subpantallac2" style="height:47.2%; width:99.6%; overflow-x:hidden;">
-	    		<table class="inicio" width="99%">
+	    		<table class="inicio" width="100%">
         			<tr><td class="titulos" colspan="20">Detalle Comprobantes</td></tr>
 					<tr>
 						<td class="titulos2" style='width:7%'>Cuenta</td>
@@ -475,7 +477,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 						}
 						if (!mysql_query($sqlr,$linkbd))
 						{
-	 						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>Ocurrió el siguiente problema:<br><pre></pre></center></td></tr></table>";
+	 						echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>Ocurriï¿½ el siguiente problema:<br><pre></pre></center></td></tr></table>";
 						}
   						else
   		 				{
@@ -489,9 +491,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 		 						$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('$_POST[tipocomprobante] $_POST[ncomp]','".$_POST[dcuentas][$x]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','".$_POST[ddetalles][$x]."','',".$_POST[ddebitos][$x].",".$_POST[dcreditos][$x].",'1','".$vigusu."')";
 		 						if (!mysql_query($sqlr,$linkbd))
 								{
-		 							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+		 							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 		 							$e =mysql_error($respquery);
-	 								echo "Ocurrió el siguiente problema:<br><pre></pre></center></td></tr></table>";
+	 								echo "Ocurriï¿½ el siguiente problema:<br><pre></pre></center></td></tr></table>";
 								}
   								else{echo "<script>despliegamodalm('visible','1','Se ha almacenado el detalle con Exito ');</script>";}
 		  					}

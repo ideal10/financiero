@@ -53,6 +53,3 @@ for($x=0;$x<count($_POST[tipocomps]);$x++)
  }
 
 ?>
-
-
-	

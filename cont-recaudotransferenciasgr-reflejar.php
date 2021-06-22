@@ -9,7 +9,7 @@ session_start();
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: Ideal 10</title>
+<title>:: IDEAL 10 - Contabiliadad</title>
 
 <script>
 //************* ver reporte ************
@@ -189,11 +189,14 @@ session_start();
 	    <tr><?php menu_desplegable("cont");?></tr>
         <tr>
             <td colspan="3" class="cinta">
-                <a href="#" class="mgbt" ><img src="imagenes/add2.png" alt="Nuevo"  border="0" /></a>
-                <a href="#" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" /></a>
-                <a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
-                <a><img src="imagenes/reflejar1.png" title="Reflejar" class="mgbt" onclick="guardar()"/></a>
-				<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                <a onClick="guardar()" class="mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;"/></a>
+				<a href="cont-reflejardocs.php" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
             </td>
         </tr>		  
     </table>

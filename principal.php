@@ -34,7 +34,7 @@
 		if ($user == "")
 		{
 			//login incorrecto
-			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>SPID</b></font></center></td></tr>";
+			echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>IDEAL 10</b></font></center></td></tr>";
 			echo "<TR bgcolor='#99bbcc' colspan='1'><td>";
 			die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o Contrase&ntilde;a Incorrecta, para volver a intentarlo da <a href=index.php >click aqui</a></font></h3></center></td></TR></table></center>");
 		}
@@ -102,6 +102,7 @@
 		<title>:: FINANCIERO</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        
 		<!-- Start of  Zendesk Widget script -->
 		<script id="ze-snippet" src="https://static.zdassets.com/ekr/snippet.js?key=b8b9a1b1-9a0e-4e76-bbf2-bd209c380d4e"></script>
 		<!-- End of  Zendesk Widget script -->
@@ -226,7 +227,7 @@
 			</tr>
 			<tr>
 				<td valign="top" colspan="2">
-				<div  class="inicio" style=" width:99.2%; height:10%;" ><img src="imagenes/soluciones.png" alt="soluciones estrategicas integrales" style=" width:55%; height:100%;">
+				<div  class="inicio" style=" width:99.2%; height:10%;" ><img src="imagenes/Principalideal.png" alt="informacion digital estrategica administrativa en linea" style=" width:55%; height:100%;">
 						<?php
 						echo "<label class='saludo1' style='float:right; margin-top:3px; vertical-align:central; margin-bottom:0px;'>:::: ".vigencia_usuarios($_SESSION['cedulausu'])." <img src='imagenes\confirm.png'> ::::</label>";
 						?>
@@ -314,7 +315,7 @@
 							<td>
 								<div class="cmarquesina" >
 									<img src="imagenes\tareas.png">
-									<a href="plan-actareasbusca.php" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: Tareas Spid ::: </a>
+									<a href="plan-actareasbusca.php" style="font-size:13px; font-weight:normal; background-color: #990; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif" >::: TAREAS IDEAL 10::: </a>
 									<label class="etiq1">(<script>document.write(contarmen);</script>)</label><br>
 									<marquee  id="cmarquesina"  direction="up" scrollamount="2" scrolldelay="100" height="60">
 										<script>
@@ -329,7 +330,7 @@
 							<td>
 								<div class="cmarquesina">
 									<img src="imagenes\agenda.png">
-									<a href="plan-agenda.php?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: Agenda Spid ::: </a>
+									<a href="plan-agenda.php?pagini=principal.php" style="font-size:13px; font-weight:normal; background-color: #39F;color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: AGENDA IDEAL 10 ::: </a>
 									<label class="etiq1">(<script>document.write(acontarmen);</script>)</label>
 									<marquee  id="cmarquesina2"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
 										<script>
@@ -343,7 +344,7 @@
 							</td>
 							<td>
 								<div class="cmarquesina"><img src="imagenes\infoma.png">
-									<a href="#" style="font-size:13px; font-weight:normal; background-color: #F90; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: Publicaciones Spid :::</a>
+									<a href="#" style="font-size:13px; font-weight:normal; background-color: #F90; color:#FFF; font-weight:bold; font-family: Tahoma, Geneva, sans-serif">::: PUBLICACIONES IDEAL 10 :::</a>
 									<label class="etiq1">(<script>document.write(infcontarmen);</script>)</label><br>
 									<marquee  id="cmarquesina3"  direction="up" scrollamount="2" scrolldelay="100" height="60" onMouseOut="arrancarmar(this.id);" onMouseMove="detenermar(this.id);">
 										<script>

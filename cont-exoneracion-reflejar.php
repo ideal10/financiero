@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -11,7 +11,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Contabilidad</title>
+<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script src="css/programas.js"></script>
@@ -88,13 +88,13 @@ function guardar(){
 	<tr><?php menu_desplegable("cont");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a> 
-			<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a> 
-			<a href="teso-buscaexoneracion-reflejar.php" onClick="'" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a> 
+			<a class="mgbt"><img src="imagenes/add2.png"/></a> 
+			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a> 
+			<a href="teso-buscaexoneracion-reflejar.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a> 
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
+			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 			<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" /></a>
-			<a href="#" onClick="pdf()" class="mgbt"> <img src="imagenes/print.png"  alt="Buscar" title="Imprimir" /></a> 
 			<a href="cont-reflejardocs.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>		  

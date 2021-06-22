@@ -1,14 +1,14 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
-<title>Spid - Contabilidad</title>
+<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -64,11 +64,12 @@ document.form2.submit();
     <tr><?php menu_desplegable("cont");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="#" class="mgbt"><img src="imagenes/add2.png"  alt="Nuevo" border="0" /></a>
-			<a href="#" class="mgbt"><img src="imagenes/guardad.png"  alt="Guardar" /></a>
-			<a href="#" class="mgbt"><img src="imagenes/buscad.png"  alt="Buscar" border="0" /></a>
+			<a class="mgbt"><img src="imagenes/add2.png"/></a>
+			<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+			<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
+			<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 		</td> 
 	</tr>
 </table>

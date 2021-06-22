@@ -1,6 +1,6 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
@@ -14,7 +14,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -121,7 +121,15 @@
 			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='cont-buscapagonomina-reflejar.php'" class="mgbt" /><img src="imagenes/nv.png" Title="Nueva Ventana" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" class="mgbt" onClick="guardar()"/><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" onClick="pdf();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-reflejardocs.php'"></td>
+				<td colspan="3" class="cinta">
+                <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                <a href='cont-buscapagonomina-reflejar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" Title="Nueva ventana"/></a>
+                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                <a onClick="guardar()" class="mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;"/></a>
+                <a href='cont-reflejardocs.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+                </td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">

@@ -59,6 +59,3 @@ for($x=0;$x<count($_POST[dcuentas]);$x++)
 //printf($ft,'','TOTALES',$sumapi,$sumapad,$sumapred,$sumapcr,$sumapccr,$sumai,$sumacdp,$sumarp,$sumaop,$sumap); 
 // echo "<tr><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>$".number_format($sumapi,2)."</td><td class='saludo3' align='right'>$".number_format($sumapad,2)."</td><td class='saludo3' align='right'>$".number_format($sumared,2)."</td><td class='saludo3' align='right'>$".number_format($sumapcr,2)."</td><td class='saludo3' align='right'>$".number_format($sumapccr,2)."</td><td class='saludo3' align='right'>$".number_format($sumai,2)."</td><td class='saludo3' align='right'>$".number_format($sumacdp,2)."</td><td class='saludo3' align='right'>$".number_format($sumarp,2)."</td><td class='saludo3' align='right'>$".number_format($sumaop,2)."</td><td class='saludo3'  align='right'>$".number_format($sumap,2)."</td></tr>"; 
 ?>
-
-
-	

@@ -14,7 +14,7 @@
   <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-<title>:: Contabilidad</title>
+<title>:: IDEAL 10 - Contabilidad</title>
 <script>
 //************* ver reporte ************
 //***************************************
@@ -108,9 +108,20 @@ document.form2.razonsocial.value="";
 <table>
     <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
     <tr><?php menu_desplegable("cont");?></tr>
-<tr>
-  <td colspan="3" class="cinta"><a href="hum-inversion.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" border="0" /></a><a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a><a href="#" onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" border="0" /></a><a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a> <a href="hum-concecontables.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td></tr>	
-</table><tr><td colspan="3" class="tablaprin"> 
+    <tr>
+        <td colspan="3" class="cinta">
+            <a href="hum-inversion.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+            <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar"/></a>
+            <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+            <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+            <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+            <a href="hum-concecontables.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+        </td>
+    </tr>	
+</table>
+    <tr>
+        <td colspan="3" class="tablaprin"> 
         <?php
 		if($_GET[numpag]!=""){
 			$oculto=$_POST[oculto];

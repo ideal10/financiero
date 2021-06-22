@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 sesion();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -27,7 +27,7 @@ if (!isset($_SESSION["usuario"])){
    		//login incorrecto 
    		echo"<br><br><br><br><br><br><br><center><table border='1' cellpadding='0' cellspacing='0' bordercolor='#FFFFFF' width='50%'><tr bgcolor='#000066' colspan='1'><td><center><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif' size='4' ><b>Contabilidad</b></font></center></td></tr>";
    		echo "<TR bgcolor='#ffffff' colspan='1'><td>";
-   		die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseña Incorrecta, para volver a intentarlo da <a href=principal.php >click aqui</a></font></h3></center></td></TR></table></center>");
+   		die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o contraseï¿½a Incorrecta, para volver a intentarlo da <a href=principal.php >click aqui</a></font></h3></center></td></TR></table></center>");
   	}
 	else{
    //login correcto
@@ -88,7 +88,7 @@ else
   <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-<title>:: Spid - Contabilidad</title>
+<title>:: IDEAL 10 - Contabilidad</title>
 <script>
 //************* ver reporte ************
 //***************************************
@@ -110,7 +110,7 @@ function genrep(idfac)
 <script type="text/javascript" src="css/funciones.js"></script>
 <script type="text/javascript" src="chat/js/chat.js"></script>
 <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 <link type="text/css" rel="stylesheet" media="all" href="chat/css/chat.css" />
 <link type="text/css" rel="stylesheet" media="all" href="chat/css/screen.css" />
 <?php titlepag();?>

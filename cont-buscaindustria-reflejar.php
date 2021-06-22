@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,112 +13,119 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SieS - Contabilidad</title>
+        <title>:: IDEAL 10 - Contabilidad</title>
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js"></script>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<script>
-//************* ver reporte ************
-//***************************************
-function verep(idfac)
-{
-  document.form1.oculto.value=idfac;
-  document.form1.submit();
-  }
+    <script>
+        //************* ver reporte ************
+        //***************************************
+        function verep(idfac)
+        {
+        document.form1.oculto.value=idfac;
+        document.form1.submit();
+        }
+        //************* genera reporte ************
+        //***************************************
+        function genrep(idfac)
+        {
+            document.form2.oculto.value=idfac;
+            document.form2.submit();
+        }
 
-//************* genera reporte ************
-//***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
+        function buscacta(e)
+        {
+            if (document.form2.cuenta.value!="")
+            {
+                document.form2.bc.value='1';
+                document.form2.submit();
+            }
+        }
+        function validar()
+        {
+            document.form2.submit();
+        }
+        function buscater(e)
+        {
+            if (document.form2.tercero.value!="")
+            {
+                document.form2.bt.value='1';
+                document.form2.submit();
+            }
+        }
+        function agregardetalle()
+        {
+            if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
+            { 
+                document.form2.agregadet.value=1;
+    //			document.form2.chacuerdo.value=2;
+                document.form2.submit();
+            }
+            else {
+                alert("Falta informacion para poder Agregar");
+            }
+        }
+        //************* genera reporte ************
+        //***************************************
+        function eliminar(idr)
+        {
+            if (confirm("Esta Seguro de Anular la Liquidacion de Industria y Comercio No "+idr))
+            {
+            document.form2.oculto.value=2;
+            document.form2.var1.value=idr;
+            document.form2.submit();
+            }
+        }
 
-function buscacta(e)
- {
-if (document.form2.cuenta.value!="")
-{
- document.form2.bc.value='1';
- document.form2.submit();
- }
- }
-function validar()
-{
-document.form2.submit();
-}
-function buscater(e)
- {
-if (document.form2.tercero.value!="")
-{
- document.form2.bt.value='1';
- document.form2.submit();
- }
- }
-function agregardetalle()
-{
-if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-{ 
-				document.form2.agregadet.value=1;
-	//			document.form2.chacuerdo.value=2;
-				document.form2.submit();
- }
- else {
- alert("Falta informacion para poder Agregar");
- }
-}
-//************* genera reporte ************
-//***************************************
-function eliminar(idr)
-{
-	if (confirm("Esta Seguro de Anular la Liquidacion de Industria y Comercio No "+idr))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.var1.value=idr;
-	document.form2.submit();
-  	}
-}
+        //************* genera reporte ************
+        //***************************************
+        function guardar()
+        {
+            if (document.form2.fecha.value!='')
+            {
+                if (confirm("Esta Seguro de Guardar"))
+                {
+                document.form2.oculto.value=2;
+                document.form2.submit();
+                }
+            }
+            else{
+                alert('Faltan datos para completar el registro');
+                document.form2.fecha.focus();
+                document.form2.fecha.select();
+            }
+        }
+        function pdf()
+        {
+            document.form2.action="teso-pdfconsignaciones.php";
+            document.form2.target="_BLANK";
+            document.form2.submit(); 
+            document.form2.action="";
+            document.form2.target="";
+        }
+    </script>
 
-//************* genera reporte ************
-//***************************************
-function guardar()
-{
-
-if (document.form2.fecha.value!='')
-  {
-	if (confirm("Esta Seguro de Guardar"))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.submit();
-  	}
-  }
-  else{
-  alert('Faltan datos para completar el registro');
-  	document.form2.fecha.focus();
-  	document.form2.fecha.select();
-  }
-}
-function pdf()
-{
-document.form2.action="teso-pdfconsignaciones.php";
-document.form2.target="_BLANK";
-document.form2.submit(); 
-document.form2.action="";
-document.form2.target="";
-}
-</script>
-
-<?php titlepag();?>
+    <?php titlepag();?>
 </head>
 <body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-	<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
-	<tr><?php menu_desplegable("cont");?></tr>
-<tr>
-  <td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add2.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a> <a href="cont-reflejardocs.php"><img src="imagenes/iratras.png" alt="nueva ventana"></a></td></tr>	
-</table>
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+    <table>
+        <tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
+        <tr><?php menu_desplegable("cont");?></tr>
+        <tr>
+            <td colspan="3" class="cinta">
+                <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                <a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
+                <a href="cont-industriaver-reflejar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+            </td>
+        </tr>	
+    </table>
 <form name="form2" method="post" action="cont-buscaindustria-reflejar.php">
 		<?php if ($_POST[oculto]==""){$_POST[numres]=10;$_POST[numpos]=0;$_POST[nummul]=0;}?>
         <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>

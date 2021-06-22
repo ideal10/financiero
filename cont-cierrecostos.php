@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]); 
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Contabilidad</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -109,10 +109,11 @@
             <tr>
                 <td colspan="3" class="cinta">
 					<a class="mgbt"><img src="imagenes/add2.png"/></a>
-					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png"  title="Guardar"/></a>
+					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/guarda.png" title="Guardar"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a href="#" class="mgbt" onClick="<?php echo paginasnuevas("cont");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 				</td>
             </tr>
         </table>
@@ -446,7 +447,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 <td ><input type='hidden' name='creditosc[]' value='$rowc[5]'>$rowc[5]</td>
                             </tr>";	 
                             $porcentaje = $i * 100 / $valortotal; 	
-                            echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la función JS(JavaScript) para actualizar el progreso
+                            echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la funciï¿½n JS(JavaScript) para actualizar el progreso
                             flush(); //con esta funcion hago que se muestre el resultado de inmediato y no espere a terminar todo el bucle con los 25 registros para recien mostrar el resultado
 ob_flush(); 
                             $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('31 $maximo', '$rowc[0]', '$rowc[2]','$rowc[3]','CIERRE DE COSTOS TRASLADO SALDO VIGENCIA $_POST[ages] $_POST[periodo]','',$rowc[4],$rowc[5],'1',$_POST[ages],31,$maximo)";
@@ -456,7 +457,7 @@ ob_flush();
                     }	
                     else
                     {
-                        echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición');</script>";
+                        echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la peticiï¿½n');</script>";
                         $e =mysql_error($respquery);
                     }   
                     echo "</table> </div>";
@@ -501,7 +502,7 @@ ob_flush();
                             $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia,tipo_comp,numerotipo) values ('31 $maximo', '$rowc[1]', '$rowc[3]','$rowc[4]','CIERRE DE COSTOS VIGENCIA $_POST[ages]  $_POST[periodo]','',$rowc[5],$rowc[6],'1',$_POST[ages],31,$maximo)";
                             mysql_query($sqlr,$linkbd); 
                             $porcentaje = $i * 100 / $valortotal; 	
-                            echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la función JS(JavaScript) para actualizar el progreso
+                            echo "<script>progres=".round($porcentaje).";callprogress(progres);</script>"; //llamo a la funciï¿½n JS(JavaScript) para actualizar el progreso
                             flush(); //con esta funcion hago que se muestre el resultado de inmediato y no espere a terminar todo el bucle con los 25 registros para recien mostrar el resultado
                             ob_flush(); 
                         }
@@ -509,7 +510,7 @@ ob_flush();
                     }
                     else
                     {
-                        echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición')</script>;";
+                        echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la peticiï¿½n')</script>;";
                         
                     }
                     echo"</table></div>";
