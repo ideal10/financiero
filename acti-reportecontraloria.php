@@ -1,6 +1,6 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]); 
 	header("Cache-control: private"); 
@@ -10,7 +10,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 		<?php require 'head.php';?>
-		<title>:: Spid - Control de activos</title>
+		<title>:: IDEAL 10 - Control de activos</title>
 		<script>
 
 			function csv()
@@ -50,12 +50,13 @@
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-					<a class="tooltip bottom  mgbt"><img src="imagenes/add2.png"/></a>
-					<a class="tooltip bottom  mgbt"><img src="imagenes/guardad.png"/></a>
-					<a href="acti-reportecontraloria.php" class="tooltip bottom mgbt"><img src="imagenes/busca.png"/><span class="tiptext">Buscar</span></a>
-					<a onClick="csv();" class="tooltip bottom  mgbt"><img src="imagenes/csv.png"><span class="tiptext">Exportar CSV</span></a>
-					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="tooltip bottom  mgbt"><img src="imagenes/nv.png"><span class="tiptext">Nueva Ventana</span></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png"><span class="tiptext">Duplicar pesta&ntilde;a</span></a>
+					<a class="mgbt"><img src="imagenes/add2.png"/></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+					<a href="acti-reportecontraloria.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"/></a>
+                    <a onClick="csv();" class="mgbt"><img src="imagenes/csv.png" title="Cvs"/></a>
 				</td>
 		 	</tr>
 		</table>

@@ -1,8 +1,8 @@
 <?php
 //V 1000 12/12/16  
 	require_once("tcpdf/tcpdf_include.php");
-	require('comun.inc');
-	require"funciones.inc"; 
+	require 'comun.inc';
+	require "funciones.inc"; 
 	session_start();
 	class MYPDF extends TCPDF 
 	{

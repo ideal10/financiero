@@ -22,7 +22,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Activos Fijos</title>
+		<title>:: IDEAL 10 - Control de activos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -115,7 +115,15 @@
 			<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("acti");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='acti-reporteactivos.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"/><a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST['clasificacion']."&tipo=".$_POST['tipo']."&grupo=".$_POST['grupo']."&fecha1=".$_POST['fecha1']."&fecha2=".$_POST['fecha2']."&placa1=".$_POST['placaini']."&placa2=".$_POST['placafin']; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png"  title="csv"></a></td>
+				<td colspan="3" class="cinta">
+                    <a href='acti-reporteactivos.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='acti-reporteactivos.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href="<?php echo "acti-reporteactivoscsv.php?clasificacion=".$_POST['clasificacion']."&tipo=".$_POST['tipo']."&grupo=".$_POST['grupo']."&fecha1=".$_POST['fecha1']."&fecha2=".$_POST['fecha2']."&placa1=".$_POST['placaini']."&placa2=".$_POST['placafin']; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></>
+                </td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action=""> 
