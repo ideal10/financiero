@@ -63,7 +63,7 @@
                         $cond = ' AND subclase = '.$servicio;
                     }
 					
-					$sqlr = "SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond UNION SELECT indicador_producto FROM ccpetadicion_inversion_detalles WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond";echo $sqlr;
+					$sqlr = "SELECT indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond UNION SELECT indicador_producto FROM ccpetadicion_inversion_detalles WHERE  rubro = '$cuenta' AND  id_fuente = '$fuente' AND medio_pago = '$medioPago'  $cond";
 					
                     
                     $resp = mysqli_query($linkbd, $sqlr);
