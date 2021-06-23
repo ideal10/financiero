@@ -1,6 +1,6 @@
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 require "conversor.php";
 session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -9,7 +9,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID- Activos Fijos</title>
+<title>:: IDEAL 10 - Control de activos</title>
 
 <script>
 //************* ver reporte ************
@@ -237,11 +237,12 @@ function despliegamodal2(_valor,v)
 	<tr><?php menu_desplegable("acti");?></tr>
 	<tr  class="cinta">
 		<td colspan="3"  class="cinta">
-			<a href="acti-traslados.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" /></a>
-			<a href="#"  onClick="guardar(<?php echo $_POST[tipomov]; ?>)" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" /></a>
-			<a href="acti-buscatraslados.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" border="0" /></a>
-			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
+			<a href="acti-traslados.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+			<a onClick="guardar(<?php echo $_POST[tipomov]; ?>)" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+			<a href="acti-buscatraslados.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a>
+			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+			<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+            <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 			<a onclick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="AtrÃ¡s"></a>
 		</td>
 	</tr>		  
@@ -755,9 +756,9 @@ if($_POST[oculto]=='2')
 					$sqlr="insert into actitraslados (id_trasladocab,activo,concepto,cco,area1,ubicacion1,prototipo,dispoactivo,ccd,area2,ubicacion2,prototipo2,dispoactivo2,estado,tipomov) values($_POST[idcomp],'".$_POST[numero]."','".$_POST[concepto]."','".$_POST[cc]."','".$_POST[area]."','".$_POST[ubicacion]."','".$_POST[prototipo]."','".$_POST[dispactivos]."','".$_POST[cc2]."','".$_POST[area2]."','".$_POST[ubicacion2]."','".$_POST[prototipo2]."','".$_POST[dispactivos2]."','S','".$_POST[tipomov]."')";
 					if (!mysql_query($sqlr,$linkbd))
 					{
-						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 						//$e =mysql_error($respquery);
-						echo "Ocurrió el siguiente problema:<br>";
+						echo "Ocurriï¿½ el siguiente problema:<br>";
 						//echo htmlentities($e['message']);
 						echo "<pre>";
 						//echo htmlentities($e['sqltext']);
@@ -771,9 +772,9 @@ if($_POST[oculto]=='2')
 					$sqlr="update acticrearact_det SET cc='".$_POST[cc2]."', area='".$_POST[area2]."', ubicacion='".$_POST[ubicacion2]."', prototipo='".$_POST[prototipo2]."', dispoact='".$_POST[dispactivos2]."' where placa=".$_POST[numero];
 					if (!mysql_query($sqlr,$linkbd))
 					{
-						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 						//$e =mysql_error($respquery);
-						echo "Ocurrió el siguiente problema:<br>";
+						echo "Ocurriï¿½ el siguiente problema:<br>";
 						//echo htmlentities($e['message']);
 						echo "<pre>";
 						//echo htmlentities($e['sqltext']);
@@ -844,9 +845,9 @@ if($_POST[oculto]=='2')
 				$sqlr="update actitraslados SET estado='R' where id_trasladocab=".$_POST[traslid];
 				if (!mysql_query($sqlr,$linkbd))
 				{
-					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 					//	 $e =mysql_error($respquery);
-					echo "Ocurrió el siguiente problema:<br>";
+					echo "Ocurriï¿½ el siguiente problema:<br>";
 					//echo htmlentities($e['message']);
 					echo "<pre>";
 					//echo htmlentities($e['sqltext']);
@@ -860,9 +861,9 @@ if($_POST[oculto]=='2')
 				$sqlr="insert into actitraslados (id_trasladocab,activo,concepto,cco,area1,ubicacion1,prototipo,dispoactivo,ccd,area2,ubicacion2,prototipo2,dispoactivo2,estado,tipomov) values('".$_POST[traslid]."','".$_POST[numero]."','".$_POST[concepto]."','".$_POST[cc]."','".$_POST[area]."','".$_POST[ubicacion]."','".$_POST[prototipo]."','".$_POST[dispactivos]."','".$_POST[cc2]."','".$_POST[area2]."','".$_POST[ubicacion2]."','".$_POST[prototipo2]."','".$_POST[dispactivos2]."','S','".$_POST[tipomov]."')";
 				if (!mysql_query($sqlr,$linkbd))
 				{
-					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 					//	 $e =mysql_error($respquery);
-					echo "Ocurrió el siguiente problema:<br>";
+					echo "Ocurriï¿½ el siguiente problema:<br>";
 					//echo htmlentities($e['message']);
 					echo "<pre>";
 					//echo htmlentities($e['sqltext']);
@@ -876,9 +877,9 @@ if($_POST[oculto]=='2')
 				$sqlr="update acticrearact_det SET cc='".$_POST[cc]."', area='".$_POST[area]."', ubicacion='".$_POST[ubicacion]."', prototipo='".$_POST[prototipo]."', dispoact='".$_POST[dispactivos]."' where placa=".$_POST[numero];
 				if (!mysql_query($sqlr,$linkbd))
 				{
-					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 					//$e =mysql_error($respquery);
-					echo "Ocurrió el siguiente problema:<br>";
+					echo "Ocurriï¿½ el siguiente problema:<br>";
 					//echo htmlentities($e['message']);
 					echo "<pre>";
 					//echo htmlentities($e['sqltext']);

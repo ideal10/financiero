@@ -20,7 +20,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: IDEAL10 - Activos Fijos</title>
+    <title>:: IDEAL 10 - Control de activos</title>
 
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -56,16 +56,13 @@
             <tr><?php menu_desplegable("acti");?></tr>
             <tr>
                 <td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" class="mgbt"
-                        onClick="location.href='acti-trasladoresponsable10.php'" />
-                    <img src="imagenes/guarda.png" title="Guardar" class="mgbt"
-                        onClick="guardarTrasladoResponsable()" />
-                    <img src="imagenes/buscad.png" title="Buscar" class="mgbt" />
-                    <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();">
-                        <img src="imagenes/nv.png" title="Nueva Ventana">
-                    </a>
-                    <a class="mgbt" href='acti-gestiondelosactivos.php'><img src="imagenes/iratras.png"
-                            title="Atras"></a>
+                    <a href='acti-trasladoresponsable10.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardarTrasladoResponsable()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a class="mgbt" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a class="mgbt" href='acti-gestiondelosactivos.php'><img src="imagenes/iratras.png" title="Atras"></a>
                 </td>
             </tr>
         </table>
