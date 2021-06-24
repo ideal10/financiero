@@ -484,31 +484,31 @@ function barra_imagenes(modulo)
 	switch(modulo)
 	{
 		case "plan":
-			imgmodulo="logoplan.png";break;
+			imgmodulo="NuevosLogos/logoplaneacionv2.png";break;
 		case "acti":
-			imgmodulo="logoacti.png";break;
+			imgmodulo="NuevosLogos/logocontrolactv2.png";break;
 		case "adm":
-			imgmodulo="logoadmin.png";break;
+			imgmodulo="NuevosLogos/logoadministracionv2.png";break;
 		case "cont":
-			imgmodulo="logoconta.png";break;
+			imgmodulo="NuevosLogos/logocontabilidadv2.png";break;
 		case "contra":
-			imgmodulo="logocontra.png";break;
+			imgmodulo="NuevosLogos/logocontratacionv2.png";break;
 		case "hum":
-			imgmodulo="logohum.png";break;
+			imgmodulo="NuevosLogos/logogestionhv2.png";break;
 		case "presu":
-			imgmodulo="logopresu.png";break;
+			imgmodulo="NuevosLogos/logopresupuestov2.png";break;
 		case "inve":
-			imgmodulo="logoalma.png";break;
+			imgmodulo="NuevosLogos/logoalmacenv2.png";break;
 		case "meci":
-			imgmodulo="logomeci.png";break;
+			imgmodulo="NuevosLogos/logocalidadv2.png";break;
 		case "serv":
-			imgmodulo="logoserv.png";break;
+			imgmodulo="NuevosLogos/logoserviciosprv2.png";break;
 		case "teso":
-			imgmodulo="logoteso.png";break;
+			imgmodulo="NuevosLogos/logoatesoreriav2.png";break;
 		case "ccpet":
-			imgmodulo="logoccpet.png";break;
+			imgmodulo="NuevosLogos/logoccpetv2.png";break;
 		case "ayuda":
-			imgmodulo="logoayuda.png";break;
+			imgmodulo="NuevosLogos/logoayudaidealv2.png";break;
 	}
 	document.write('<td  style="background:url(imagenes/'+imgmodulo+'); background-repeat:no-repeat; background-position:center; background-size: 100% 95%;height:50px; width:33%;border-radius:4px;"></td>');
 }
