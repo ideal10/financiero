@@ -13,7 +13,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -105,7 +105,16 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-descuentosnom.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-descuentosnom.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick='excell()' class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
+                    <a href='hum-menunomina.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="hum-buscadescuentosnom.php">
@@ -159,7 +168,7 @@
 			?>
 			<table class="inicio" align="center" >
 				<tr>
-					<td class="titulos" colspan="8">:. Buscar Descuentos de Nomina</td>
+					<td class="titulos" colspan="8">.: Buscar descuentos de nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -314,7 +323,7 @@
 					echo "
 					<table class='inicio' align='center' id='columns'>
 						<tr>
-							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados b&uacute;squeda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>

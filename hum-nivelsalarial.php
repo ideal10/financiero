@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-  	require"funciones.inc";
+	require "comun.inc";
+  	require "funciones.inc";
   	session_start();
   	$linkbd=conectar_bd();  
   	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>        
@@ -22,7 +22,7 @@
 			{
 				var validacion01=document.getElementById('nombre').value;
 				if (document.getElementById('codigo').value!='' && validacion01.trim()!='' && document.getElementById('valor').value !='')
- 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+ 				{despliegamodalm('visible','4','Esta seguro de guardar','1')}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -59,7 +59,15 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="hum-nivelsalarial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a href="#" onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a><a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" /></a><a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+  				<td colspan="3" class="cinta">
+                    <a href="hum-nivelsalarial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href="hum-buscanivelsalarial.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
 			</tr>		  
 		</table>
      	<div id="bgventanamodalm" class="bgventanamodalm">
@@ -82,7 +90,7 @@
  		<form name="form2" method="post" action="hum-nivelsalarial.php">
     		<table class="inicio" align="center" >
       			<tr>
-        			<td class="titulos" colspan="8">.: Agregar Nivel Salarial</td>
+        			<td class="titulos" colspan="8">.: Agregar nivel salarial</td>
                     <td class="cerrar" style="width:7%" ><a href="hum-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
       			<tr>
@@ -109,9 +117,9 @@
 					$sqlr="INSERT INTO humnivelsalarial (id_nivel,nombre,valor,estado)VALUES ('$_POST[codigo]','$_POST[nombre]',$_POST[valor],'$_POST[estado]')";
 					if (!mysql_query($sqlr,$linkbd))
 					{
-						echo"<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n humnivelsalarial');</script>";
+						echo"<script>despliegamodalm('visible','2','Manejador de errores de la clase BD, no se pudo ejecutar la petición humnivelsalarial');</script>";
 					}
-					else {echo"<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
+					else {echo"<script>despliegamodalm('visible','1','Se ha almacenado con éxito');</script>";}
 				}
 			?> 
 		</form>

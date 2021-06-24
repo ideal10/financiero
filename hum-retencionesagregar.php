@@ -5,7 +5,7 @@
 	require 'funciones.inc';
 	require 'conversor.php';
 	require_once '/controllers/HumRetencionesNominaController.php';
-	require_once '/controllers/TesoRetencionesController.php';
+	require_once '/controllers/TesoRetencionesController.php';           //ERROR ENCONTRADO, INICIO SESION
 	require_once '/controllers/MesesController.php';
 	sesion();
 	$linkbd=conectar_v7();
@@ -19,7 +19,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -103,17 +103,17 @@
 							}
 							else{despliegamodalm('visible','2','Falta asignar la vigencia');}
 						}
-						else{despliegamodalm('visible','2','Falta asignar el valor de la retención');}
+						else{despliegamodalm('visible','2','Falta asignar el valor de la retenciÃ³n');}
 					}
 					else{despliegamodalm('visible','2','Falta asignar un funcionario');}
 				
 				}
-				else{despliegamodalm('visible','2','Falta seleccionar el tipo de retención');}
+				else{despliegamodalm('visible','2','Falta seleccionar el tipo de retenciÃ³n');}
 			}
 			function eliminar(variable)
 			{
 				document.getElementById('elimina').value=variable;
-				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
+				despliegamodalm('visible','4','Esta seguro de eliminar','2');
 			}
 		</script>
 		<?php titlepag();?>
@@ -125,7 +125,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr> 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-retencionesagregar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-retencionesbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-retencionesagregar.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-retencionesbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a class='mgbt' href='hum-menunomina.php'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -161,11 +169,11 @@
 			?>
 			<table  class="inicio" style="width:99.7%;">
 				<tr>
-					<td class="titulos" colspan="10">:: Retenciones Funcionarios</td>
+					<td class="titulos" colspan="10">:: Retenciones funcionarios</td>
 					<td style="width:7%"><label class="boton02" onClick="location.href='hum-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:4cm;">Fecha Registro:</td>
+					<td class="tamano01" style="width:4cm;">Fecha registro:</td>
 					<td style="width:12%"><input type="text" name="fecha" value="<?php echo @$_POST['fecha']?>" style="width:98%;" readonly/></td>
 					<td class="tamano01" style="width:3.5cm;">Tipo Retenci&oacute;n:</td>
 					<td colspan="7">
@@ -237,9 +245,9 @@
 						<td class="titulos2" style="width:5%;">Item</td>
 						<td class="titulos2" style="width:5%;">T.R.</td>
 						<td class="titulos2" style="width:10%;">Documento</td>
-						<td class="titulos2">Nombre Funcionario</td>
-						<td class="titulos2" style="width:10%;">Salario B&aacute;sico</td>
-						<td class="titulos2" style="width:10%;">Valor Retenci&oacute;n</td>
+						<td class="titulos2">Nombre funcionario</td>
+						<td class="titulos2" style="width:10%;">Salario b&aacute;sico</td>
+						<td class="titulos2" style="width:10%;">Valor retenci&oacute;n</td>
 						<td class="titulos2" style="width:10%;">Mes</td>
 						<td class="titulos2" style="width:5%;">Vigencia</td>
 						<td class="titulos2" style="width:3%;text-align:center;"><img src="imagenes/del.png"/></td>

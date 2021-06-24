@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	sesion();
 	$linkbd=conectar_bd();	
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -82,7 +82,7 @@
 				{
 					if (document.form2.tercero.value!='' && document.form2.periodo.value!='')
 					{
-						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
+						despliegamodalm('visible','4','Esta seguro de guardar','1');
 					}
 					else{despliegamodalm('visible','2','Faltan datos para completar la incapacidad');}
 				}
@@ -166,7 +166,7 @@
 								}
 								else{despliegamodalm('visible','2','Falta asignar porcentaje de incapacidad');}
 							}
-							else{despliegamodalm('visible','2','Falta asignar días de incapacidad');}
+							else{despliegamodalm('visible','2','Falta asignar dÃ­as de incapacidad');}
 						}
 						else{despliegamodalm('visible','2','Falta asignar el mes');}
 					}
@@ -178,7 +178,7 @@
 			function eliminar(variable)
 			{
 				document.getElementById('elimina').value=variable;
-				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
+				despliegamodalm('visible','4','Esta seguro de eliminar','2');
 			}
 			function cambiocheck(id)
 			{	
@@ -208,7 +208,15 @@
  			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-incapacidadesagregar.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-incapacidadesbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana"  class="mgbt" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-incapacidadesagregar.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-incapacidadesbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-menunomina.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
   			</tr>	
   		</table>
   		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -261,7 +269,7 @@
 				<tr> 
 					<td class="saludo1" style="width:3.5cm;">No Incapacidad:</td>
 					<td style="width:12%"><input type="text" name="idcomp" id="idcomp" value="<?php echo $_POST[idcomp]?>" style="width:98%;" readonly/></td>
-					<td class="saludo1"  style="width:4cm;">Fecha Registro:</td>
+					<td class="saludo1"  style="width:4cm;">Fecha registro:</td>
 					<td style="width:12%"><input type="date" name="fecha"  value="<?php echo $_POST[fecha]?>" style="width:98%;" readonly/></td>
 					<td class="saludo1" style="width:3.5cm;">Vigencia:</td>
 					<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST[vigenciat];?>" style="width:100%;" readonly/></td>
@@ -278,15 +286,15 @@
        				<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST[incaeps]?>" style="width:98%;"/></td>
        				<td class="saludo1">Cod Incapacidad Ant. EPS:</td>
        				<td><input name="incaepsant" type="text"  value="<?php echo $_POST[incaepsant]?>" style="width:98%;"/></td>
-                    <td class="saludo1">Salario Basico:</td>
+                    <td class="saludo1">Salario basico:</td>
           			<td><input type="text" name="salbas" value="<?php echo $_POST[salbas]?>" style="width:100%;"/></td>
           		</tr>   	 
          		<tr>
-                	<td class="saludo1">Fecha Inicial:</td>
+                	<td class="saludo1">Fecha inicial:</td>
                     <td><input type="text" name="fechai" value="<?php echo $_POST[fechai]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
-                    <td class="saludo1">Fecha Final:</td>
+                    <td class="saludo1">Fecha final:</td>
                     <td><input type="text" name="fechaf" value="<?php echo $_POST[fechaf]?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td> 
-          			<td class="saludo1">Tipo Incapacidad:</td>
+          			<td class="saludo1">Tipo incapacidad:</td>
           			<td >
           				<select name="tipoinca" id="tipoinca" style="width:100%;" >
 				  			<option value="">Seleccione ....</option>
@@ -362,7 +370,7 @@
                             </label>
                         </div>
            			</td>
-                    <td class="saludo1" >Pagar Parafiscales:</td>
+                    <td class="saludo1" >Pagar parafiscales:</td>
         			<td style="width:7%">
                     	<div class="swparafiscal">
                             <input type="checkbox" name="swparafiscal" class="swparafiscal-checkbox" id="idswparafiscal" value="<?php echo $_POST[swparafiscal];?>" <?php if($_POST[swparafiscal]=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
@@ -381,7 +389,7 @@
          	<input type="hidden" name="salmin" id="salmin"  value="<?php echo $_POST[salmin]?>"/>
 			<div class="subpantalla" style="height:46.5%; width:50.6%;overflow-x:hidden" > 
       			<table class="inicio" width="99%">
-          			<tr><td class="titulos" colspan="9">Detalles Incapacidad</td></tr>
+          			<tr><td class="titulos" colspan="9">Detalles incapacidad</td></tr>
                 	<tr>
                     	<td class="titulos2" style="width:6%">Item</td>
                         <td class="titulos2" style="width:6%">Tipo</td>

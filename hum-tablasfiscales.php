@@ -1,6 +1,6 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
+	require "comun.inc";
   	require "funciones.inc";
   	session_start();
   	$linkbd=conectar_bd();
@@ -13,7 +13,7 @@
 	<head>
     	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
     	<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -136,7 +136,16 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="hum-tablasfiscales.php" onClick="hum-tablasfiscales.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" /></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="hum-buscatablasfiscales.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td></tr>		
+  				<td colspan="3" class="cinta">
+                    <a href="hum-tablasfiscales.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href="hum-buscatablasfiscales.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href="hum-buscatablasfiscales.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
+            </tr>		
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">

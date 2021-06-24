@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -19,7 +19,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -37,13 +37,13 @@
 			function eliminar(variable)
 			{
 					document.form2.elimina.value=variable;
-					despliegamodalm('visible','4','Esta Seguro de Eliminar Detalle','1');
+					despliegamodalm('visible','4','Esta seguro de eliminar detalle','1');
 			}
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
 				if (document.form2.codigo.value!='' && validacion01.trim()!='' && document.form2.condeta.value >0)
-				{despliegamodalm('visible','4','Esta Seguro de Guardar','2')}
+				{despliegamodalm('visible','4','Esta seguro de guardar','2')}
 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
  			}
 			function despliegamodal2(_valor)
@@ -140,7 +140,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-tablasparafiscalesccpet.php'" class="mgbt" /><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='hum-buscaparafiscalesccpet.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-tablasparafiscalesccpet.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-buscaparafiscalesccpet.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+                </td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -223,7 +231,7 @@
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<table class="inicio ancho">
-				<tr><td colspan='8' class='titulos'>Agregar Detalle Variable de Pago</td></tr>
+				<tr><td colspan='8' class='titulos'>Agregar detalle variable de pago</td></tr>
 				<tr>
 					<td class="tamano01" style="width: 4cm;">Funcionamiento: </td>
 					<td style="width: 25%;">
@@ -418,7 +426,7 @@
 					$sqlr="UPDATE humparafiscalesccpet SET nombre='".$_POST['nombre']."', tipo='".$_POST['tipo']."', porcentaje='".$_POST['porcentaje']."' WHERE codigo='".$_POST['codigo']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						despliegamodalm('visible','2','Manejador de Errores BD, No se pudo ejecutar la petici�n humparafiscales');
+						despliegamodalm('visible','2','Manejador de errores BD, No se pudo ejecutar la petición humparafiscales');
 					}
 					else
 					{
@@ -429,17 +437,17 @@
 							$numid_det=selconsecutivo('humparafiscalesccpet_det','id_det');
 							$sqlr="INSERT INTO humparafiscalesccpet_det (id_det,codigo,funcionamiento,funcionamientotemp,inversion,inversiontemp,sector,estado)VALUES ('$numid_det','".$_POST['codigo']."','".$_POST['idfuncionamiento'][$x]."', '".$_POST['idfuncionamientotemp'][$x]."', '".$_POST['idinversion'][$x]."', '".$_POST['idinversiontemp'][$x]."','".$_POST['idsector'][$x]."','S')";
 							if (!mysqli_query($linkbd,$sqlr))
-							{despliegamodalm('visible','2','Manejador de Errores BD, No se pudo ejecutar la petici�n humparafiscales_det');}
+							{despliegamodalm('visible','2','Manejador de errores BD, No se pudo ejecutar la petición humparafiscales_det');}
 							$c=$c+1;
 						}
 						?>
 						<script>
-						despliegamodalm("visible","3","Se ha almacenado Registros en el Detalle de la Variable con Exito")
+						despliegamodalm("visible","3","Se ha almacenado registros en el detalle de la variable con éxito")
 						</script>;
 						<?php
 					}
 				}
-				else {despliegamodalm('visible','2','Falta informacion para Crear la Variable');}
+				else {despliegamodalm('visible','2','Falta información para crear la variable');}
 			}
 			?>
 			<div id="bgventanamodal2">

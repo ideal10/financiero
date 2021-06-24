@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -16,7 +16,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -97,7 +97,14 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-tablasparafiscalesccpet.php'" class="mgbt"/><img src="imagenes/guarda.png"  title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='hum-buscaparafiscalesccpet.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt">
+				<td colspan="3" class="cinta">
+                    <a href='hum-tablasparafiscalesccpet.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-buscaparafiscalesccpet.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href="hum-buscaparafiscalesccpet.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
 		</table>
@@ -153,7 +160,7 @@
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<table class="inicio ancho">
-				<tr><td colspan='8' class='titulos'>Agregar Detalle Variable de Pago</td></tr>
+				<tr><td colspan='8' class='titulos'>Agregar detalle variable de pago</td></tr>
 				<tr>
 					<td class="tamano01" style="width: 4cm;">Funcionamiento: </td>
 					<td style="width: 25%;">
@@ -250,12 +257,12 @@
 			</table>
 			<div class="subpantalla" style="height:48.5%; width:99.6%; overflow-x:hidden;">
 				<table  class="inicio ancho">
-					<tr><td class="titulos" colspan="10">Detalle Variable - Parametrizacion</td></tr>
+					<tr><td class="titulos" colspan="10">Detalle variable - Parametrizaci&oacute;n</td></tr>
 					<tr class="titulos2">
 						<td style='width:20%;'>Funcionamiento</td>
-						<td style='width:20%;'>Funcionamiento Temporal</td>
+						<td style='width:20%;'>Funcionamiento temporal</td>
 						<td style='width:20%;'>Inversi&oacute;n</td>
-						<td style='width:20%;'>Inversi&oacute;n Temporal</td>
+						<td style='width:20%;'>Inversi&oacute;n temporal</td>
 						<td>Sector</td>
 						<td style='width:5%;'>Eliminar<input type='hidden' name='elimina' id='elimina'></td>
 					</tr>
@@ -344,7 +351,7 @@
 					$sqlr="INSERT INTO humparafiscalesccpet (id,codigo,nombre,tipo,porcentaje,estado)VALUES ('$numid','".$_POST['codigo']."','".$_POST['nombre']."', '".$_POST['tipo']."' ,'".$_POST['porcentaje']."','S')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						echo "<script>despliegamodalm('visible','2','Manejador de Errores BD, No se pudo ejecutar la petici�n humparafiscales');</script>";
+						echo "<script>despliegamodalm('visible','2','Manejador de errores BD, no se pudo ejecutar la petición humparafiscales');</script>";
 					}
 					else
 					{
@@ -355,7 +362,7 @@
 							$sqlr="INSERT INTO humparafiscalesccpet_det (id_det,codigo,funcionamiento,funcionamientotemp,inversion,inversiontemp,sector,estado)VALUES ('$numid_det','".$_POST['codigo']."','".$_POST['idfuncionamiento'][$x]."', '".$_POST['idfuncionamientotemp'][$x]."', '".$_POST['idinversion'][$x]."', '".$_POST['idinversiontemp'][$x]."','".$_POST['idsector'][$x]."','S')";
 							mysqli_query($linkbd,$sqlr);
 						}//***** fin del for	
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado el Detalle de la Variable con Exito');</script>";
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado el detalle de la variable con éxito');</script>";
 					}
 				}
 			?>

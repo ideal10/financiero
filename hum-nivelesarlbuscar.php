@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gesti&oacute;n Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -59,8 +59,8 @@
 			function cambioswitch(id,valor)
 			{
 				document.getElementById('idestado').value=id;
-				if(valor==1){despliegamodalm('visible','4','Desea activar este Banco','1');}
-				else{despliegamodalm('visible','4','Desea Desactivar este Banco','2');}
+				if(valor==1){despliegamodalm('visible','4','Desea activar este banco','1');}
+				else{despliegamodalm('visible','4','Desea desactivar este banco','2');}
 			}
 		</script>
 		<?php titlepag();?>
@@ -72,7 +72,15 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nivelesarl.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src="imagenes/iratras.png" title="Men&uacute; Nomina" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-nivelesarl.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-menunomina.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+                </td>
         	</tr>
      	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -124,11 +132,11 @@
 			?>
         	<table class="inicio">
       			<tr>
-                    <td class="titulos" colspan="4">:: Buscar Niveles ARL</td>
+                    <td class="titulos" colspan="4">.: Buscar niveles ARL</td>
                     <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
       			</tr>
                 <tr>
-        			<td class="saludo1" style='width:4cm;'>:: C&oacute;digo o Nombre:</td>
+        			<td class="saludo1" style='width:4cm;'>:: C&oacute;digo o nombre:</td>
         			<td>
                     	<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style='width:50%;'/>
                         <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
@@ -178,7 +186,7 @@
 					echo "
 						<table class='inicio'>
 							<tr>
-								<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='6' class='titulos'>.: Resultados b&uacute;squeda:</td>
 								<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
@@ -190,10 +198,10 @@
 								</select>
 							</td>
 							</tr>
-							<tr><td colspan='7'>Terceros Encontrados: $_POST[numtop]</td></tr>
+							<tr><td colspan='7'>Terceros encontrados: $_POST[numtop]</td></tr>
 							<tr class='titulos2'>
 								<td style='width:5%;'>Item</td>
-								<td style='width:5%;'>Código</td>
+								<td style='width:5%;'>C&oacute;digo</td>
 								<td>Actividades</td>
 								<td style='width:5%;' >Tarifa</td>
 								<td colspan='2' style='width:7%;' >Estado</td>

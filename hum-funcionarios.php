@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_v7();
@@ -18,7 +18,7 @@
 		<!--<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>-->
 		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gesti&oacute;n Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -104,7 +104,7 @@
 			function guardar()
 			{
 				if ((document.form2.fechain.value!='' && existeFecha(document.form2.fechain.value))  && (document.form2.fechaeps.value != '' && existeFecha(document.form2.fechaeps.value)) && (document.form2.fechaarl.value != '' && existeFecha(document.form2.fechaarl.value))  && document.form2.nomcargoad.value!='' && document.form2.ntercero.value != '' && document.form2.neps.value!='' && document.form2.narp.value!='' && document.form2.nivsal.value!='' && document.form2.numcc.value!='')
-				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+				{despliegamodalm('visible','4','Esta seguro de guardar','1');}
 				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 		</script>
@@ -116,7 +116,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' onClick="location.href='hum-menunomina.php'" class='mgbt'></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-funcionarios.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-funcionariosbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-funcionariosbuscar.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"></a>
+                </td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -151,7 +159,7 @@
 			<div class="tabs" style="height:74.5%; width:99.6%" >
 				<div class="tab" >
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-					<label for="tab-1">Informaci&oacute;n General</label>
+					<label for="tab-1">Informaci&oacute;n general</label>
 					<div class="content" style="overflow:hidden;">
 						<?php
 							if (@$_POST['vbuscar']=="1")
@@ -193,11 +201,11 @@
 						?>
 						<table class="inicio ancho">
 							<tr>
-								<td class="titulos" colspan="7">.: Ingresar Funcionario Nuevo</td>
+								<td class="titulos" colspan="7">.: Ingresar funcionario nuevo</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
-								<td class='tamano01' style="width:3cm;">.: Fecha Ingreso:</td>
+								<td class='tamano01' style="width:3cm;">.: Fecha ingreso:</td>
 								<td><input type="text" name="fechain" id="fc_1198971547" value="<?php echo @$_POST['fechain']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971547');" class="icobut" title="Calendario"/></td>
 								<td class='tamano01'>.: Cargo:</td>
 								<td colspan="2"><input type="text" name="nomcargoad" id="nomcargoad" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['nomcargoad']?>" style="width:100%" readonly></td>
@@ -265,7 +273,7 @@
 										<option value="15"<?php if(@$_POST['tperiodo']==15){echo"SELECTED";}?>>QUINCENAL</option>
 									</select>
 								</td>
-								<td class="tamano01">.: Centro de Costo:</td>
+								<td class="tamano01">.: Centro de costo:</td>
 								<td colspan="3">
 									<select name="numcc" id="numcc" style='text-transform:uppercase; width:70%; height:22px;'>
 										<option value="">....</option>
@@ -296,7 +304,7 @@
 										<option value="P"<?php if(@$_POST['pvinculacion']=='P'){echo" SELECTED";}?>>PERMANENTE</option>
 									</select>
 								</td>
-								<td class="tamano01">.: Unidad Ejecutora</td>
+								<td class="tamano01">.: Unidad ejecutora</td>
 								<td colspan="3">
 									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;'>
 										<option value="">....</option>
@@ -313,7 +321,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01">.: Tipo Presupuesto:</td>
+								<td class="tamano01">.: Tipo presupuesto:</td>
 								<td>
 									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
@@ -345,7 +353,7 @@
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
-								<td class="titulos" colspan="6">.: Seguridad Social</td>
+								<td class="titulos" colspan="6">.: Seguridad social</td>
 								<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 							</tr>
 							<tr>
@@ -370,14 +378,14 @@
 								<td><img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971550');" class="icobut" title="Fecha Ingreso AFP"/></td>
 							</tr>
 							<tr>
-								<td class="tamano01">.: Fondo Cesantias:</td>
+								<td class="tamano01">.: Fondo cesant&iacute;as:</td>
 								<td ><input type="text" id="fondocesa" name="fondocesa" value="<?php echo @$_POST['fondocesa']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('5')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" title="Lista" onClick="despliegamodal2('visible','5');"></td>
 								<td colspan="2"><input id="nfondocesa" name="nfondocesa" type="text" value="<?php echo @$_POST['nfondocesa']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
 								<td><input type="text" name="fechafdc" id="fc_1198971551" value="<?php echo @$_POST['fechafdc']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
 								<td><img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971551');" class="icobut" title="Fecha Ingreso Fondo Cesantias"/></td>
 							</tr>
 							<tr>
-								<td class="tamano01">.: Pago Cesantias:</td>
+								<td class="tamano01">.: Pago cesant&iacute;as:</td>
 								<td>
 									<select name="pagces" id="pagces" style="width:80%;">
 										<option value="" <?php if(@$_POST['pagces']==""){echo "SELECTED";} ?>> ...</option>
@@ -404,7 +412,7 @@
 								</td>
 							</tr>
 							<tr>
-								<td class="tamano01">.: Tipo Presupuesto:</td>
+								<td class="tamano01">.: Tipo presupuesto:</td>
 								<td>
 									<select name="tpresupuestop" id="tpresupuestop" style="width:80%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
@@ -517,9 +525,9 @@
 						
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 					}
-					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado el funcionario con Exito');</script>";}
+					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado el funcionario con éxito');</script>";}
 				}
 			?>
 		</form>

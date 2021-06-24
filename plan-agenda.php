@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 $linkbd=conectar_bd();
 session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -12,7 +12,7 @@ date_default_timezone_set("America/Bogota");
 	<head>
         <meta http-equiv="Content-Type" content="text/html;"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9" />
-        <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+        <title>:: IDEAL 10 - Planeaci&oacute;n Estrat&eacute;gica</title>
 		    <link href="css/css2.css" rel="stylesheet" type="text/css" />
             <link href="css/css3.css" rel="stylesheet" type="text/css" />
             <link href="calendario1/css/agenda.css" rel="stylesheet" type="text/css" />
@@ -94,10 +94,12 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 			<script>var pagini = '<?php echo $_GET[pagini];?>';</script>
 				<td colspan="3" class="cinta">
-					<a href="plan-agenda.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" /></a>
-					<a href=""  class="mgbt"><img src="imagenes/guardad.png"  title="Guardar" /></a>
+					<a href="plan-agenda.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a href="plan-agendabusca.php" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a>
-					<a href="#" onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				</td>
 			</tr>
         </table>	

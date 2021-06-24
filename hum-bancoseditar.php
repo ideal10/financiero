@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gesti&oacute;n Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -123,7 +123,7 @@
 				var validacion01=document.getElementById('codban').value;
 				var validacion02=document.getElementById('nomban').value;
 				if (validacion01.trim()!='' && validacion02.trim()) {despliegamodalm('visible','4','Esta Seguro de Modificar','1');}
-				else {despliegamodalm('visible','2','Falta información para crear el Banco');}
+				else {despliegamodalm('visible','2','Falta informaciÃ³n para crear el banco');}
 			}
 			function cambiocheck()
 			{
@@ -146,7 +146,15 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-bancos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-bancosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src="imagenes/iratras.png" title="Men&uacute; Nomina" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-bancos.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-bancosbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-bancosbuscar.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+                </td>
         	</tr>
      	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -172,11 +180,11 @@
 				if($_POST[validaco]=="1")
 				{	if($_POST[codaux]!=$_POST[codban])
 					{
-						$sqlr="select codigo from hum_bancosfun where codigo='$_POST[codban]'";
+						$sqlr="SELECT codigo FROM hum_bancosfun WHERE codigo='$_POST[codban]'";
 						$resultado=mysql_query($sqlr,$linkbd) or die (mysql_error());
 						if (mysql_num_rows($resultado)>0)
 						{
-							echo"<script>despliegamodalm('visible','2','Ya existe este código de banco N° $_POST[codban]');</script>";
+							echo"<script>despliegamodalm('visible','2','Ya existe este cÃ³digo de banco NÂº $_POST[codban]');</script>";
 							$_POST[validaco]="0";
 							$_POST[codban]=$_POST[codaux];
 						} 
@@ -217,14 +225,14 @@
 					if (!mysql_query($sqlr,$linkbd))
 					{
 						$e =mysql_error(mysql_query($sqlr,$linkbd));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiÃ³n: $e');</script>";
 					}
   					else 
 					{
 						$accion="MODIFICO BANCO: $sqlr";
 						$origen=getUserIpAddr();
 						generaLogs($_SESSION["nickusu"],'HUM','M',$accion,$origen);
-						echo "<script>despliegamodalm('visible','1','Se ha Edito con Exito');</script>";
+						echo "<script>despliegamodalm('visible','1','Se ha modificado con Ã©xito');</script>";
 					}
 				}
 			?>

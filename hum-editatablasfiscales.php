@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	sesion();
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -19,7 +19,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js"></script>
@@ -225,7 +225,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><a href="hum-tablasfiscales.php" onClick="adm-tablasfiscales.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo" /></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a href="hum-buscatablasfiscales.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a></a><a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a><a onClick="iratras(<?php echo "$scrtop, $numpag,$limreg,$filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+				<td colspan="3" class="cinta">
+                    <a href="hum-tablasfiscales.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href="hum-buscatablasfiscales.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="iratras(<?php echo "$scrtop, $numpag,$limreg,$filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -292,7 +300,7 @@
 			?>
 			<table class="inicio" style="width:99.6%">
 				<tr>
-						<td class="titulos" colspan="4">:: Tablas Fiscales</td>
+						<td class="titulos" colspan="4">.: Tablas fiscales</td>
 						<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -309,23 +317,23 @@
 				<tr>
 					<td class="saludo1">:: UVT:</td>
 					<td><input name="uvt" type="text" value="<?php echo $_POST['uvt']?>"  onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
-					<td class="saludo1" style="width:16%">:: Salario Minimo:</td>
+					<td class="saludo1" style="width:16%">:: Salario m&iacute;nimo:</td>
 					<td><input name="salario" type="text" value="<?php echo $_POST['salario']?>" onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
 				</tr>
 				<tr>
-					<td class="saludo1">:: Subsidio Alimentación:</td>
+					<td class="saludo1">:: Subsidio alimentaci&oacute;n:</td>
 					<td><input name="alimentacion" type="text" value="<?php echo $_POST['alimentacion']?>" onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
-					<td class="saludo1">:: Subsidio Transporte:</td>
+					<td class="saludo1">:: Subsidio transporte:</td>
 					<td><input name="transporte" type="text" value="<?php echo $_POST['transporte']?>" onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
 				</tr>    
 				<tr>
-					<td class="saludo1">:: Base Aux Alimentaciópn:</td>
+					<td class="saludo1">:: Base aux alimentaci&oacute;n:</td>
 					<td><input name="balimentacion" type="text" value="<?php echo $_POST['balimentacion']?>"  onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
-					<td class="saludo1">:: Base Aux Transporte:</td>
+					<td class="saludo1">:: Base aux transporte:</td>
 					<td><input name="btransporte" type="text" value="<?php echo $_POST['btransporte']?>" onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
 				</tr>   
 				<tr>
-					<td class="saludo1" style="width:3cm;">Vincular Aux Alimentación con Nomina:</td>
+					<td class="saludo1" style="width:3cm;">:: Vincular aux alimentaci&oacute;n con nomina:</td>
 					<td >
 						<div class="swauxali">
 							<input type="checkbox" name="swauxali" class="swauxali-checkbox" id="idswauxali" value="<?php echo $_POST[swauxali];?>" <?php if($_POST['swauxali']=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
@@ -335,7 +343,7 @@
 							</label>
 						</div>
 					</td>
-					<td class="saludo1" style="width:3cm;">Vincular Aux Transporte con Nomina:</td>
+					<td class="saludo1" style="width:3cm;">:: Vincular aux transporte con nomina:</td>
 					<td >
 						<div class="swauxtra">
 							<input type="checkbox" name="swauxtra" class="swauxtra-checkbox" id="idswauxtra" value="<?php echo $_POST['swauxtra'];?>" <?php if($_POST['swauxtra']=='S'){echo "checked";}?> onChange="cambiocheck('2');"/>
@@ -347,30 +355,30 @@
 					</td>
 				</tr>
 				<tr>
-					<td class="saludo1">:: Base F Solidaridad:</td>
+					<td class="saludo1">:: Base F solidaridad:</td>
 					<td><input name="bfsol" type="text" value="<?php echo $_POST['bfsol']?>"  onKeyPress="javascript:return solonumeros(event)" style="width:30%"></td>
 				</tr>
 			</table>
 			<table class="inicio" style="width:99.6%">
-				<tr><td class="titulos" colspan="5">:: Empresas Prestadoras de Servicios</td></tr>
+				<tr><td class="titulos" colspan="5">.: Empresas prestadoras de servicios</td></tr>
 				<tr>
-					<td class="saludo1">.: Caja de Compensacion:</td>
+					<td class="saludo1">:: Caja de Compensaci&oacute;n:</td>
 					<td><input id="cajas" name="cajas" type="text" value="<?php echo $_POST['cajas']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('4')"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','4');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="ncajas" name="ncajas" type="text" value="<?php echo $_POST['ncajas']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
 
 
-					<td class="saludo1">.: ICBF:</td>
+					<td class="saludo1">:: ICBF:</td>
 					<td><input id="icbf" name="icbf" type="text" value="<?php echo $_POST['icbf']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('1')"/>&nbsp;<a href="#" onClick="despliegamodal2('visible','1');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="nicbf" name="nicbf" type="text" value="<?php echo $_POST['nicbf']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
 				</tr>
 				<tr>
-					<td class="saludo1">.: SENA:</td>
+					<td class="saludo1">:: SENA:</td>
 					<td><input id="sena" name="sena" type="text" value="<?php echo $_POST['sena']?>"  onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('2')">&nbsp;<a href="#" onClick="despliegamodal2('visible','2');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="nsena" name="nsena" type="text" value="<?php echo $_POST['nsena']?>"  onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
-					<td class="saludo1">.: ESAP:</td>
+					<td class="saludo1">:: ESAP:</td>
 					<td><input id="esap" name="esap" type="text" value="<?php echo $_POST['esap']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('5')">&nbsp;<a href="#" onClick="despliegamodal2('visible','5');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="nesap" name="nesap" type="text" value="<?php echo $_POST['nesap']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
 				</tr>        
 				<tr>
-				<td class="saludo1">.: Institutos Tecnicos:</td>
+				<td class="saludo1">:: Institutos t&eacute;cnicos:</td>
 					<td><input id="iti" name="iti" type="text" value="<?php echo $_POST['iti']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('3')">&nbsp;<a href="#" onClick="despliegamodal2('visible','3');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="niti" name="niti" type="text" value="<?php echo $_POST['niti']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly> </td>
-				<td class="saludo1">.: ARL:</td>
+				<td class="saludo1">:: ARL:</td>
 					<td><input id="arp" name="arp" type="text" value="<?php echo $_POST['arp']?>" onKeyUp="return tabular(event,this)" style="width:25%" onBlur="busquedas('6')">&nbsp;<a href="#" onClick="despliegamodal2('visible','6');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>&nbsp;<input id="narp" name="narp" type="text" value="<?php echo $_POST['narp']?>" onKeyUp="return tabular(event,this)" style="width:65%" readonly></td>
 				</tr>
 			</table>

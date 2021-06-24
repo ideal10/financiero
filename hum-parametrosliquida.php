@@ -1,5 +1,5 @@
 <?php
-	require"comun.inc";
+	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -72,7 +72,14 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="hum-parametrosliquida.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a><a class="mgbt"><img src="imagenes/buscad.png" /></a><a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
+  				<td colspan="3" class="cinta">
+                    <a href="hum-parametrosliquida.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                </td>
            	</tr>		
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -594,7 +601,7 @@
 					if($nresul!='')
 					{echo"<script>document.getElementById('naprueba').value='$nresul';document.getElementById('sueldo').focus();</script>";}
 					else
-					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento Incorrecto');</script>";}
+					{echo"<script>document.getElementById('valfocus').value='1';despliegamodalm('visible','2','Documento incorrecto');</script>";}
 				}
                 if($_POST[oculto]=="2")
                 {
@@ -602,9 +609,9 @@
                     mysql_query($sqlr,$linkbd);
                     $sqlr="insert into humparametrosliquida (`aprueba`, `sueldo`, `prima_navidad`, `prima_vacaciones`, `indemni_vacaciones`, `bonifica_direccion`, `int_cesantias`, `sub_alimentacion`, `aux_transporte`, `aux_cesantias`, `recar_nocturno`, `horaext_diurno`, `horaext_nocturno`, `horaord_dominical`, `horaext_diurnadom`, `horaext_noctdom`, `cajacompensacion`, `icbf`, `sena`, `iti`, `esap`, `arp`, `salud_empleador`, `salud_empleado`, `pension_empleador`, `pension_empleado`, `provi_cesantias`, `int_cesantiaspara`,`incapacidades`) values ('$_POST[aprueba]','$_POST[sueldo]','$_POST[primnav]','$_POST[primvac]','$_POST[indevac]','$_POST[bondir]','$_POST[intcesa]','$_POST[subalim]','$_POST[auxtrans]','$_POST[auxcesa]','$_POST[recnoct]','$_POST[horextdiu]','$_POST[horextnoct]','$_POST[hororddom]','$_POST[horextdiudom]','$_POST[horextnoctdom]','$_POST[cajacomp]','$_POST[icbf]','$_POST[sena]','$_POST[iti]','$_POST[esap]','$_POST[arp]','$_POST[saludemr]','$_POST[saludemp]','$_POST[pensionemr]','$_POST[pensionemp]','$_POST[provcesa]','$_POST[intcesapara]','$_POST[incapacidades]') ";
                     if (!mysql_query($sqlr,$linkbd))
-					{echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humparametrosliquida');</script>";}
+					{echo "<script>despliegamodalm('visible','2','Manejador de errores de la clase BD humparametrosliquida');</script>";}
                     else
-                    {echo "<script>despliegamodalm('visible','3','Se ha agregado la información a la Parametrización de la nomina');</script>";}
+                    {echo "<script>despliegamodalm('visible','3','Se ha agregado la informaciÃ³n a la parametrizaciÃ³n de la nomina');</script>";}
             	}
          	?>
  		</form>

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SieS - Contabilidad</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <script type="text/javascript" src="css/programas.js"></script>
@@ -143,7 +143,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-terceros01.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png"  title="Buscar"  onClick="location.href='hum-buscaterceros.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' onClick="location.href='hum-menunomina.php'" class='mgbt'></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-terceros01.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-buscaterceros.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-buscaterceros.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
           	</tr>
      	</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -155,11 +163,11 @@
  		<form name="form2" method="post" action="">
     		<table class="inicio" align="center" width="80%" >
                 <tr>
-                    <td class="titulos" colspan="5">.: Agregar Terceros</td>
+                    <td class="titulos" colspan="5">.: Agregar terceros</td>
                     <td class="cerrar" style='width:7%'><a onClick="location.href='hum-principal.php'">&nbsp;Cerrar</a></td>
                 </tr>
 	   			<tr>
-        			<td class="saludo1" style="width:3.5cm;">.: Tipo Persona:</td>
+        			<td class="saludo1" style="width:3.5cm;">.: Tipo persona:</td>
         			<td style="width:30%">
                     	<select name="persona" id="persona" style="width:30%;" onChange="validar()">
                             <option value="-1">...</option>
@@ -209,23 +217,23 @@
         			<td><input type="text" name="documento" id="documento" value="<?php echo $_POST[documento]?>" onBlur="buscater(event)"  onKeyUp="return tabular(event,this)" style="width:35%;"/>&nbsp;-&nbsp;<input type="text" name="codver" id="codver" value="<?php echo $_POST[codver]?>" style="width:6%;" readonly/></td>
 		   		</tr>
 		 		<tr>
-        			<td class="saludo1">.: Primer Apellido:</td>
+        			<td class="saludo1">.: Primer apellido:</td>
         			<td><input type="text" name="apellido1" id="apellido1" value="<?php echo $_POST[apellido1]?>" style="width:98%;" onKeyUp="return tabular(event,this)" /></td>
-         			<td class="saludo1">.: Segundo Apellido:</td>
+         			<td class="saludo1">.: Segundo apellido:</td>
         			<td><input type="text" name="apellido2" id="apellido2" value="<?php echo $_POST[apellido2]?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
         		</tr>
 				<tr>
-        			<td class="saludo1">.: Primer Nombre:</td>
+        			<td class="saludo1">.: Primer nombre:</td>
         			<td><input type="text" name="nombre1" id="nombre1" value="<?php echo $_POST[nombre1]?>" style="width:98%;" onKeyUp="return tabular(event,this)"/></td>
-					<td class="saludo1">.: Segundo Nombre:</td>
+					<td class="saludo1">.: Segundo nombre:</td>
         			<td><input type="text" name="nombre2" id="nombre2" value="<?php echo $_POST[nombre2]?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
 	  			</tr>
 	   			<tr>
-        			<td class="saludo1">.: Razon Social:</td>
+        			<td class="saludo1">.: Razon social:</td>
         			<td colspan="3"><input type="text" name="razonsocial" id="razonsocial"  value="<?php echo $_POST[razonsocial]?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>	
              	</tr>  
 	   			<tr>
-        			<td class="saludo1">.: Direccion:</td>
+        			<td class="saludo1">.: Direcci&oacute;n:</td>
         			<td colspan="3"><input type="text" name="direccion" id="direccion" value="<?php echo $_POST[direccion]?>" style="width:100%;" onKeyUp="return tabular(event,this)"/></td>
 				</tr>
 				<tr>
@@ -237,14 +245,14 @@
 	    		<tr>
         			<td class="saludo1">.: E-mail:</td>
         			<td><input type="text" name="email" id="email" value="<?php echo $_POST[email]?>" style="width:98%;" onKeyUp="return tabular(event,this)"></td>
-         			<td class="saludo1">.: Pagina Web:</td>
+         			<td class="saludo1">.: Pagina web:</td>
         			<td><input type="text" name="web" id="web" value="<?php echo $_POST[web]?>" style="width:100%;" onKeyUp="return tabular(event,this)"></td>
        			</tr> 
 	   			<tr>
         			<td class="saludo1">:: Dpto :</td>
         			<td>
                     	<select name="dpto" id="dpto" onChange="validar()">
-                    		<option value="-1">:::: Seleccione Departamento :::</option>
+                    		<option value="-1">:::: Seleccione departamento :::</option>
             				<?php
   		   						$sqlr="Select * from danedpto order by nombredpto";
 		 						$resp = mysql_query($sqlr,$linkbd);
@@ -259,7 +267,7 @@
         			<td class="saludo1">:: Municipio :</td>
         			<td>
                     	<select name="mnpio" id="mnpio">
-							<option value="-1">:::: Seleccione Municipio ::::</option>
+							<option value="-1">:::: Seleccione municipio ::::</option>
               				<?php
   		   						$sqlr="Select * from danemnpio where  danemnpio.danedpto='$_POST[dpto]' order by nom_mnpio";
 		  						$resp = mysql_query($sqlr,$linkbd);
@@ -273,11 +281,11 @@
         			</td>
       			</tr> 
 	       		<tr style="height:22px;">
-        			<td class="saludo1">.: Tipo Tercero:</td>
+        			<td class="saludo1">.: Tipo tercero:</td>
         			<td colspan="2"  > 
                         :: Contribuyente:&nbsp;<input type="checkbox" name="contribuyente" id="contribuyente" class="defaultcheckbox" value="<?php echo $_POST[contribuyente];?>" onClick="verificacheckfull(this.id);" <?php if(isset($_REQUEST['contribuyente'])){echo "checked";} ?>/>&nbsp;&nbsp;
                         :: Proveedor:&nbsp;<input type="checkbox" name="proveedor" id="proveedor" class="defaultcheckbox" value="<?php echo $_POST[proveedor];?>" onClick="verificacheckfull(this.id);" <?php if(isset($_REQUEST['proveedor'])){echo "checked";} ?>/>&nbsp;&nbsp; 
-                        :: Empresa Prestadora de Servicios:&nbsp;<input type="checkbox" name="emprse" id="emprse" class="defaultcheckbox" value="<?php echo $_POST[emprse];?>" onClick="verificacheckfull(this.id);" <?php if(isset($_REQUEST['emprse'])){echo "checked";} ?>/>
+                        :: Empresa prestadora de servicios:&nbsp;<input type="checkbox" name="emprse" id="emprse" class="defaultcheckbox" value="<?php echo $_POST[emprse];?>" onClick="verificacheckfull(this.id);" <?php if(isset($_REQUEST['emprse'])){echo "checked";} ?>/>
         			</td>   
                     <td>
                     	<select name="tipo" id="tipoemprse"  onChange="validar()" <?php if($_POST[emprse]=="1"){echo "style='width:32%; visibility:visible'";} else {echo "style='width:32%; visibility:hidden'";}?>>  			
@@ -349,7 +357,7 @@
   					if (!mysql_query($sqlr,$linkbd))
 					{
 						$e =mysql_error(mysql_query($sqlr,$linkbd));
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 					}
   					else 
 					{
@@ -365,7 +373,7 @@
 							$origen=getUserIpAddr();
         					generaLogs($_SESSION["nickusu"],'HUM','C',$accion,$origen);
 						}
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con éxito');</script>";
 					}
  				}
 			?>

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -205,7 +205,7 @@
 			{
 				
 				if (document.getElementById('codigo').value !='')
- 				{despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+ 				{despliegamodalm('visible','4','Esta seguro de guardar','1')}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
  			}
 			function buscater(e)
@@ -348,14 +348,14 @@
 						}
 						else {despliegamodalm('visible','2','Faltan seleccionar un funcionario');}
 					}
-					else {despliegamodalm('visible','2','Faltan seleccionar el Mes');}
+					else {despliegamodalm('visible','2','Faltan seleccionar el mes');}
 				}
-				else {despliegamodalm('visible','2','Faltan seleccionar un tipo de Pago');}
+				else {despliegamodalm('visible','2','Faltan seleccionar un tipo de pago');}
 			}
 			function eliminar(variable)
 			{
 				document.getElementById('elimina').value=variable;
-				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
+				despliegamodalm('visible','4','Esta seguro de eliminar','2');
 			}
 			function fmodificar(pos)
 			{
@@ -377,7 +377,15 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-novedadespagoscrear.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-novedadespagosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-novedadespagoscrear.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-novedadespagosbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-novedadespagosbuscar.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
 			</tr>		  
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -590,7 +598,7 @@
 			<input type="hidden" name="lfuncionarios" id="lfuncionarios" value="<?php echo $_POST[lfuncionarios];?>"/>
     		<table class="inicio" align="center" >
       			<tr>
-        			<td class="titulos" colspan="11">.: Agregar Novedad de Pagos Funcionario</td>
+        			<td class="titulos" colspan="11">.: Agregar novedad de pagos funcionario</td>
                     <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
       			</tr>
       			<tr>
@@ -620,7 +628,7 @@
 							?>
 		  				</select>
                  	</td>
-					<td class="saludo1" >Tipo de Pago:</td>
+					<td class="saludo1" >Tipo de pago:</td>
 					<td >
 						<select name="variablepago" id="variablepago" style="width:100%;" onChange="cambiotippago();">
 							<option value="-1">Seleccione ....</option>
@@ -647,11 +655,11 @@
 				<tr>
         			<td class="saludo1">Descripci&oacute;n:</td>
         			<td colspan="8"><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion];?>" onKeyUp="return tabular(event,this)" style="width:100%;"></td>
-					<td style="padding-bottom:5px"><em class="botonflecha" onClick="despliegamodal2('visible','2');">Lista Funcionarios</em></td>
+					<td style="padding-bottom:5px"><em class="botonflecha" onClick="despliegamodal2('visible','2');">Lista funcionarios</em></td>
        			</tr> 
       		</table>
 	    	<table class="inicio">
-	   			<tr><td colspan="10" class="titulos">Detalle Novedad de Pagos Funcionario</td></tr>                  
+	   			<tr><td colspan="10" class="titulos">Detalle Novedad de pagos funcionario</td></tr>                  
 	  		  	<tr>
                 	<td class="saludo1" style="width:2.5cm;">Empleado:</td>
           			<td style="width:15%"><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" style="width:80%;"/>&nbsp;&nbsp<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"></td>
@@ -671,9 +679,9 @@
 	  			</tr>
     		</table>
 			<table class="inicio">
-	   			<tr><td colspan="11" class="titulos">Detalle Seguridad Social y Parafiscales</td></tr>
+	   			<tr><td colspan="11" class="titulos">Detalle seguridad social y parafiscales</td></tr>
 				<tr>
-					<td class="saludo1" style="width:3.5cm">Pagar Salud Empleado:</td>
+					<td class="saludo1" style="width:3.5cm">Pagar salud empleado:</td>
 					<td style="width:7%">
                     	<div class="swslse">
                             <input type="checkbox" name="swslse" class="swslse-checkbox" id="idswslse" value="<?php echo $_POST[swslse];?>" <?php if($_POST[swslse]=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
@@ -683,7 +691,7 @@
                             </label>
                         </div>
            			</td>
-					<td class="saludo1" style="width:3.5cm">Pagar Salud Empresa:</td>
+					<td class="saludo1" style="width:3.5cm">Pagar salud empresa:</td>
         			<td style="width:7%">
                     	<div class="swslsr">
                             <input type="checkbox" name="swslsr" class="swslsr-checkbox" id="idswslsr" value="<?php echo $_POST[swslsr];?>" <?php if($_POST[swslsr]=='S'){echo "checked";}?> onChange="cambiocheck('2');"/>
@@ -693,7 +701,7 @@
                             </label>
                         </div>
            			</td>
-					<td class="saludo1" style="width:4cm">Pagar Pension Empleado:</td>
+					<td class="saludo1" style="width:4cm">Pagar pension empleado:</td>
         			<td style="width:7%">
                     	<div class="swslpe">
                             <input type="checkbox" name="swslpe" class="swslpe-checkbox" id="idswslpe" value="<?php echo $_POST[swslpe];?>" <?php if($_POST[swslpe]=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
@@ -703,7 +711,7 @@
                             </label>
                         </div>
            			</td>
-					<td class="saludo1" style="width:4cm">Pagar Pension Empresa:</td>
+					<td class="saludo1" style="width:4cm">Pagar pension empresa:</td>
         			<td style="width:7%">
                     	<div class="swslpr">
                             <input type="checkbox" name="swslpr" class="swslpr-checkbox" id="idswslpr" value="<?php echo $_POST[swslpr];?>" <?php if($_POST[swslpr]=='S'){echo "checked";}?> onChange="cambiocheck('4');"/>
@@ -780,7 +788,7 @@
 			</table>
 			<div class="subpantalla" style="height:35%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio" width="99%">
-					<tr><td class="titulos" colspan="18">funcionarios Agregados</td></tr>
+					<tr><td class="titulos" colspan="18">Funcionarios agregados</td></tr>
 					<tr>
                     	<td class="titulos2" style="width:4%">No</td>
                         <td class="titulos2" style="width:4%">Tipo</td>
@@ -1025,7 +1033,7 @@
 						}
 						mysql_query($sqlr,$linkbd);
 					}
-  					echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+  					echo "<script>despliegamodalm('visible','1','Se ha almacenado con éxito');</script>";
 				}
 			?> 
 		</form>

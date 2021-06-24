@@ -1,6 +1,6 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_bd();	
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gesti&oacute;n Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -102,7 +102,7 @@
 			}
 			function fguardar()
 			{
-					if (document.form2.tipoacti.value=='S' ){despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
+					if (document.form2.tipoacti.value=='S' ){despliegamodalm('visible','4','Esta seguro de guardar','1');}
 					else{despliegamodalm('visible','2','Faltan datos para poder guardar');}
 			}
 			function funcionmensaje()
@@ -180,7 +180,7 @@
 				}
 				else if(document.form2.idcomp.value != document.form2.idcomph.value)
 				{
-					despliegamodalm('visible','2','El numero de Preliquidacion esta fuera de rango');
+					despliegamodalm('visible','2','El numero de preliquidacion esta fuera de rango');
 					document.form2.idcomp.value = document.form2.idcomph.value;
 				}
 					
@@ -195,7 +195,15 @@
             <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("hum");?></tr>
         	<tr>
-          		<td colspan="3" class="cinta"><img src="imagenes/add.png" class="mgbt1"  title="Nuevo" onClick="location.href='hum-prepararnomina.php'"/><img src="imagenes/guarda.png" title="Guardar" onClick="fguardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-prepararnominabuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+          		<td colspan="3" class="cinta">
+                    <a href='hum-prepararnomina.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="fguardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-prepararnominabuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-menunomina.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
         	</tr>
         </table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -434,8 +442,8 @@
 									else{$imgsemd="src='imagenes/sema_rojoON.jpg' title='No Pagar'";}
 									if($_POST[ppar01][$x]=='S'){$imgseme="src='imagenes/sema_verdeON.jpg' title=' Si Pagar'";}
 									else{$imgseme="src='imagenes/sema_rojoON.jpg' title='No Pagar'";}
-									if($_POST[retiro01][$x]=='S'){$imgsemf="src='imagenes/sema_verdeON.jpg' title=' Paga días asignados'";}
-									else{$imgsemf="src='imagenes/sema_rojoON.jpg' title='Paga los 30 días'";}
+									if($_POST[retiro01][$x]=='S'){$imgsemf="src='imagenes/sema_verdeON.jpg' title=' Paga dï¿½as asignados'";}
+									else{$imgsemf="src='imagenes/sema_rojoON.jpg' title='Paga los 30 dï¿½as'";}
 									echo "
 											<input type='hidden' name='codigofun[]' value='$row[0]'/>
 											<input type='hidden' name='cargofun[]' value='$datos[0]'/>
@@ -552,7 +560,7 @@
 									$datos = explode('<->', $row[1]);
 									$_POST["hordias".$vtiponum[$xtipos]][$x]=$rowf[4];
 									$_POST["valasig".$vtiponum[$xtipos]][$x]=$rowf[6];
-									if(($vtiponum[$xtipos]=='07') && ($_POST[anauxalim]=='S'))//calcular auxilio de alimentación
+									if(($vtiponum[$xtipos]=='07') && ($_POST[anauxalim]=='S'))//calcular auxilio de alimentaciï¿½n
 									{
 										if($_POST["hordias".$vtiponum[$xtipos]][$x]=='')
 										{$_POST["hordias".$vtiponum[$xtipos]][$x]=$_POST[diast][$x];}
@@ -704,11 +712,11 @@
 										$x++;
 									}
 								}
-								if($numerror==0) {echo "<script>despliegamodalm('visible','1','La Preliquidación Almacenada Exitosamente');</script>";}
-								else {echo"<script>despliegamodalm('visible','2','La Preliquidación Almacenada con $numerror errores');</script>";}
+								if($numerror==0) {echo "<script>despliegamodalm('visible','1','La Preliquidaciï¿½n Almacenada Exitosamente');</script>";}
+								else {echo"<script>despliegamodalm('visible','2','La Preliquidaciï¿½n Almacenada con $numerror errores');</script>";}
 							}
 						}
-						else {echo"<script>despliegamodalm('visible','2','Error al crear la Preliquidación');</script>";}
+						else {echo"<script>despliegamodalm('visible','2','Error al crear la Preliquidaciï¿½n');</script>";}
 					}
             	?>
             </div>

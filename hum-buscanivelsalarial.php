@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";  
+	require "comun.inc";
+	require "funciones.inc";  
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -102,7 +102,14 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a href="hum-nivelsalarial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+  				<td colspan="3" class="cinta">
+                    <a href="hum-nivelsalarial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                </td>
        		</tr>	
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -155,11 +162,11 @@
 			?> 
 			<table  class="inicio" align="center" >
       			<tr>
-        			<td class="titulos" colspan="6">:. Buscar Niveles Salariales </td>
+        			<td class="titulos" colspan="6">.: Buscar niveles salariales </td>
         			<td class="cerrar" style="width:7%"><a href="hum-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
       			<tr>
-         			<td class="saludo1" style="width:15%;">:: N&deg; Código o Nombre</td>
+         			<td class="saludo1" style="width:15%;">:: N&deg; C&oacute;digo o nombre</td>
     				<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:35%;"/></td>
         		</tr>                       
     		</table>  
@@ -224,9 +231,9 @@
 								</select>
 							</td>
 						</tr>
-                        <tr><td colspan='2'>Variables Encontradas: $_POST[numtop]</td></tr>
+                        <tr><td colspan='2'>Variables encontradas: $_POST[numtop]</td></tr>
                         <tr>
-                            <td width='150' class='titulos2'>Codigo</td>
+                            <td width='150' class='titulos2'>C&oacute;digo</td>
                             <td class='titulos2'>Nombre</td>
                             <td class='titulos2' style='text-align:center;width:15%;'>Valor</td>
                             <td class='titulos2' colspan='2' style='text-align:center;width:6%;'>Estado</td>
