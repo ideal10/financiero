@@ -988,11 +988,11 @@
                 }
                 if($producto == '')
                 {
-                    $saldo = generaSaldoCcpet($cuenta,$vigencia,'360',$medioPago,$servicio,'','');
+                    $saldo = generaSaldoCcpet($cuenta,$vigencia,$fuente,$medioPago,$servicio,'','');
                 }
                 if($producto == '' && $servicio == '')
                 {
-                    $saldo = generaSaldoCcpet($cuenta,$vigencia,'360',$medioPago,'','','');
+                    $saldo = generaSaldoCcpet($cuenta,$vigencia,$fuente,$medioPago,'','','');
                 }
 
                 $out['saldo'] = $saldo;

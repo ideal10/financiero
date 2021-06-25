@@ -2519,7 +2519,7 @@ var app = new Vue({
 		{
 			var bandera01=0;
 			
-			if(this.valorrubroFuncionamiento > this.maximaReduccionFuncionamiento)
+			if(this.valorrubroFuncionamiento < this.maximaReduccionFuncionamiento)
 			{
 				if(this.fuenteFuncionamiento!='')
 				{
@@ -2814,7 +2814,7 @@ var app = new Vue({
 		{
 			var bandera01=0;
 
-			if(this.valorcuinFuncionamiento > this.maximaReduccionFuncionamiento)
+			if(this.valorcuinFuncionamiento < this.maximaReduccionFuncionamiento)
 			{
 				if(this.codigoFuenteFuncionamiento!='')
 				{
