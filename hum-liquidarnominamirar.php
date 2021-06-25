@@ -16,7 +16,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -49,7 +49,17 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img class="mgbt" src="imagenes/busca.png" onClick="location.href='hum-liquidarnominabuscar.php'" title="Buscar"/><img class="mgbt" src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-nominacrear.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a href='hum-liquidarnominabuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
+                    <a onClick='excell()' class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
+                    <a href='hum-liquidarnominabuscar.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
 			</tr>
 		</table>
  		<form name="form2" method="post" action="">
@@ -135,7 +145,7 @@
 		?>
 			<table  class="inicio">
 				<tr>
-					<td class="titulos" colspan="8" style='width:93%'>:: Liquidar Nomina</td>
+					<td class="titulos" colspan="8" style='width:93%'>:: Liquidar nomina</td>
 					<td class="cerrar" style='width:7%'><a href="hum-principal.php">Cerrar</a></td>
 				</tr>
 				<tr>
@@ -183,7 +193,7 @@
 						$crit2=" ";
 						echo "
 						<table class='inicio' align='center' width='99%'>
-							<tr><td colspan='33' class='titulos'>.: Resultados Busqueda: $ntr Empleados</td></tr>
+							<tr><td colspan='34' class='titulos'>.: Resultados b&uacute;squeda: $ntr Empleados</td></tr>
 							<tr>
 								<th class='titulos2'>ID</th>
 								<th class='titulos2'>TIPO</th>

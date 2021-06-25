@@ -1,127 +1,139 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 sesion();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: Spid - Gestion Humana</title>
-<script>
-//************* ver reporte ************
-//***************************************
-function verep(idfac)
-{
-  document.form1.oculto.value=idfac;
-  document.form1.submit();
-  }
-//************* genera reporte ************
-//***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
-//************* genera reporte ************
-//***************************************
-function guardar()
-{
-if (document.form2.tperiodo.value!='' && document.form2.periodo.value!='')
-  {
-	if (confirm("Esta Seguro de Guardar"))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.submit();
-  	}
-  }
-  else{
-  alert('Faltan datos para completar el registro');
-  }
- }
+    <meta http-equiv="Content-Type" content="text/html" />
+    <meta http-equiv="X-UA-Compatible" content="IE=9" />
+    <title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+    <script>
+        //************* ver reporte ************
+        //***************************************
+        function verep(idfac)
+        {
+            document.form1.oculto.value=idfac;
+            document.form1.submit();
+        }
+        //************* genera reporte ************
+        //***************************************
+        function genrep(idfac)
+        {
+            document.form2.oculto.value=idfac;
+            document.form2.submit();
+        }
+        //************* genera reporte ************
+        //***************************************
+        function guardar()
+        {
+            if (document.form2.tperiodo.value!='' && document.form2.periodo.value!='')
+            {
+                if (confirm("Esta seguro de guardar"))
+                {
+                    document.form2.oculto.value=2;
+                    document.form2.submit();
+                }
+            }
+            else{
+                alert('Faltan datos para completar el registro');
+            }
+        }
 
-function validar(formulario)
-{
-//document.form2.cperiodo.value='1';	
-document.form2.cperiodo.value='2';
-document.form2.action="hum-liquidarnominaaprobar.php";
-document.form2.submit();
-}
+        function validar(formulario)
+        {
+            //document.form2.cperiodo.value='1';	
+            document.form2.cperiodo.value='2';
+            document.form2.action="hum-liquidarnominaaprobar.php";
+            document.form2.submit();
+        }
 
-function cleanForm()
-{
-document.form2.nombre1.value="";
-document.form2.nombre2.value="";
-document.form2.apellido1.value="";
-document.form2.apellido2.value="";
-document.form2.documento.value="";
-document.form2.codver.value="";
-document.form2.telefono.value="";
-document.form2.direccion.value="";
-document.form2.email.value="";
-document.form2.web.value="";
-document.form2.celular.value="";
-document.form2.razonsocial.value="";
-}
+        function cleanForm()
+        {
+            document.form2.nombre1.value="";
+            document.form2.nombre2.value="";
+            document.form2.apellido1.value="";
+            document.form2.apellido2.value="";
+            document.form2.documento.value="";
+            document.form2.codver.value="";
+            document.form2.telefono.value="";
+            document.form2.direccion.value="";
+            document.form2.email.value="";
+            document.form2.web.value="";
+            document.form2.celular.value="";
+            document.form2.razonsocial.value="";
+        }
 
-//************* genera reporte ************
-//***************************************
-function marcar(indice,posicion)
-{
-vvigencias=document.getElementsByName('empleados[]');
-vtabla=document.getElementById('fila'+indice);
-clase=vtabla.className;
-//alert(' este '+indice+' ch '+posicion);
-	 if(vvigencias.item(posicion).checked)
-	 {
-		//alert(' este '+indice+' ch '+indice);
-		vtabla.style.backgroundColor='#3399bb'; 
-	 }
-	 else
-	 {
-		e=vvigencias.item(posicion).value;
-		//alert(' este '+indice+' sch '+indice);
-		document.getElementById('fila'+e).style.backgroundColor='#ffffff';
-	 }
-	 sumarconc();
- }
+        //************* genera reporte ************
+        //***************************************
+        function marcar(indice,posicion)
+        {
+            vvigencias=document.getElementsByName('empleados[]');
+            vtabla=document.getElementById('fila'+indice);
+            clase=vtabla.className;
+            //alert(' este '+indice+' ch '+posicion);
+            if(vvigencias.item(posicion).checked)
+            {
+                //alert(' este '+indice+' ch '+indice);
+                vtabla.style.backgroundColor='#3399bb'; 
+            }
+            else
+            {
+                e=vvigencias.item(posicion).value;
+                //alert(' este '+indice+' sch '+indice);
+                document.getElementById('fila'+e).style.backgroundColor='#ffffff';
+            }
+            sumarconc();
+        }
 
-function excell()
-{
-document.form2.action="hum-liquidarnominaexcel.php";
-document.form2.target="_BLANK";
-document.form2.submit(); 
-document.form2.action="";
-document.form2.target="";
-}
+        function excell()
+        {
+            document.form2.action="hum-liquidarnominaexcel.php";
+            document.form2.target="_BLANK";
+            document.form2.submit(); 
+            document.form2.action="";
+            document.form2.target="";
+        }
 
-function pdf()
-{
-document.form2.action="pdfplanillapago.php";
-document.form2.target="_BLANK";
-document.form2.submit(); 
-document.form2.action="";
-document.form2.target="";
-}
-</script>
-<script type="text/javascript" src="css/calendario.js"></script>
-<script type="text/javascript" src="css/programas.js"></script>
-<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<?php titlepag();?>
+        function pdf()
+        {
+            document.form2.action="pdfplanillapago.php";
+            document.form2.target="_BLANK";
+            document.form2.submit(); 
+            document.form2.action="";
+            document.form2.target="";
+        }
+    </script>
+    <script type="text/javascript" src="css/calendario.js"></script>
+    <script type="text/javascript" src="css/programas.js"></script>
+    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <?php titlepag();?>
 </head>
+
 <body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-    <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
-    <tr><?php menu_desplegable("hum");?></tr>
-<tr>
-  <td colspan="3" class="cinta"><a href="hum-liquidarnominaaprobar.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" /></a><a href="#"  onClick="" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" /></a><a onClick="document.form2.submit();" href="hum-buscanominasaprobadas.php" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" /></a> <a href="#" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"> <img src="imagenes/nv.png" alt="nueva ventana"> </a><a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" alt="imprimir"></a><a href="#" onClick='excell()' class="mgbt"> <img src="imagenes/excel.png"  alt="excel"> </a></td></tr>	
-  		</table>
+    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+    <span id="todastablas2"></span>
+    <table>
+        <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+        <tr><?php menu_desplegable("hum");?></tr>
+        <tr>
+            <td colspan="3" class="cinta">
+                <a href="hum-liquidarnominaaprobar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                <a href="hum-buscanominasaprobadas.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
+                <a onClick='excell()' class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+                <a href="hum-buscanominasaprobadas.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+            </td>
+        </tr>	
+  	</table>
 <tr><td colspan="3" class="tablaprin"> 
  <form name="form2" method="post" action="">
 <?php

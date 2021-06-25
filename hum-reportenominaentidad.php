@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -37,7 +37,14 @@
             <tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
             <tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"></td>
+  				<td colspan="3" class="cinta">
+                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                </td>
        		</tr>	
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -54,7 +61,7 @@
                     <td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
                 </tr>
                 <tr>
-                    <td class="saludo1"style="width:2.5cm">No Nomina:</td>
+                    <td class="saludo1"style="width:2.5cm">N&deg; Nomina:</td>
                     <td ><input type="text" name="numero" id="numero" value="<?php echo $_POST[numero];?>" ></td>
                 </tr>                       
             </table> 
@@ -74,12 +81,14 @@
 				$resp = mysql_query($sqlr,$linkbd);
 				$_POST[numtop]=mysql_num_rows($resp);
 				$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-				$sqlr="SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC LIMIT $_POST[numpos],$_POST[numres]";
+                if ($_POST[numres]!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
+				else{$cond2="";}
+				$sqlr="SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC $cond2";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
 				$con=1;
 				$numcontrol=$_POST[nummul]+1;
-				if($nuncilumnas==$numcontrol)
+				if($nuncilumnas==$numcontrol||($_POST[numres]=="-1"))
 				{
 					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -89,7 +98,7 @@
 					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if($_POST[numpos]==0)
+				if($_POST[numpos]==0 ||($_POST[numres]=="-1"))
 				{
 					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -102,7 +111,7 @@
 				echo "
 				<table class='inicio' align='center' >
 					<tr>
-						<td colspan='7' class='titulos'>.: REPORTE DE NOMINA POR ENTIDADES.</td>
+						<td colspan='7' class='titulos'>.: Reporte de nomina por entidades</td>
 						<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
@@ -110,16 +119,17 @@
 								<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
 								<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
 								<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+                                <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 					</tr>
-					<tr><td colspan='8'>Liquidaciones Encontradas: $_POST[numtop]</td></tr>
+					<tr><td colspan='8'>Liquidaciones encontradas: $_POST[numtop]</td></tr>
 					<tr>
 						<td class='titulos2' style='width:5%'>N&deg; Nomina</td>
 						<td class='titulos2' style='width:8%'>Fecha</td>
 						<td class='titulos2' style='width:15%'>Periodo</td>
 						<td class='titulos2' style='width:10%'>Mes</td>
-						<td class='titulos2'>Centro de Costo</td>
+						<td class='titulos2'>Centro de costo</td>
 						<td class='titulos2' style='width:8%'>Vigencia</td>
 						<td class='titulos2' style='width:4%'>Estado</td>
 						<td class='titulos2' style='width:4%'>Ver</td>

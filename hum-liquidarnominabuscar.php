@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_bd();	
@@ -14,7 +14,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -23,12 +23,12 @@
 			function deshacerli(idliq)
 			{
 				document.getElementById('desdel').value=idliq;
-				despliegamodalm('visible','4','Esta seguro de DESHACER la liquidación de nomina N° '+idliq,'1');
+				despliegamodalm('visible','4','Esta seguro de DESHACER la liquidaciÃ³n de nomina NÂº '+idliq,'1');
 			}
 			function botanular(idliq)
 			{
 				document.getElementById('desdel').value=idliq;
-				despliegamodalm('visible','4','Esta Seguro de ANULAR la liquidación de nomina N° '+idliq,'2');
+				despliegamodalm('visible','4','Esta seguro de ANULAR la liquidaciÃ³n de nomina NÂº '+idliq,'2');
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -68,7 +68,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-nominacrear.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-nominacrear.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
 			</tr>	
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -81,11 +89,11 @@
 			<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="6" >:. Buscar Nomina Liquidada</td>
+					<td class="titulos" colspan="6" >.: Buscar nomina liquidada</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td  class="saludo1">Liquidacion:</td>
+					<td  class="saludo1">Liquidaci&oacute;n:</td>
 					<td ><input type="text" name="numero" id="nuemro" value="<?php echo $_POST[numero];?>" ></td>
 				</tr>                       
 			</table> 
@@ -148,12 +156,14 @@
 				$resp = mysql_query($sqlr,$linkbd);
 				$_POST[numtop]=mysql_num_rows($resp);
 				$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-				$sqlr="SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC LIMIT $_POST[numpos],$_POST[numres]";
+                if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
+				else{$cond2='';}
+				$sqlr="SELECT * FROM humnomina WHERE estado!='' $crit1 ORDER BY id_nom DESC $cond2";
 				$resp = mysql_query($sqlr,$linkbd);
 				$ntr = mysql_num_rows($resp);
 				$con=1;
 				$numcontrol=$_POST[nummul]+1;
-				if($nuncilumnas==$numcontrol)
+				if($nuncilumnas==$numcontrol||($_POST['numres']=="-1"))
 				{
 					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -163,7 +173,7 @@
 					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if($_POST[numpos]==0)
+				if($_POST[numpos]==0||($_POST['numres']=="-1"))
 				{
 					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -184,6 +194,7 @@
 								<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
 								<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
 								<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+                                <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 					</tr>
@@ -235,7 +246,7 @@
 					$conid=selconsecutivo('humnomina','id_nom')-1;
 					if($conid==$row[0] && $rowdes[0]=="SI")
 					{
-						$imgdes="src='imagenes/flechades.png' title='Deshacer Liquidación' onClick='deshacerli(\"$row[0]\");'";
+						$imgdes="src='imagenes/flechades.png' title='Deshacer Liquidacion' onClick='deshacerli(\"$row[0]\");'";
 						$imgedi="src='imagenes/b_edit.png' title='Editar' onClick=\"location.href='hum-liquidarnominamirar.php?idnomi=$row[0]'\"";
 					}
 					else

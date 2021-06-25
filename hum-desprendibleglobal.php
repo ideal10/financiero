@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_v7();
@@ -16,7 +16,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -96,7 +96,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" class="mgbt1"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"/><img src='imagenes/print.png' title='Imprimir' onClick="pdf2();" class="mgbt"/></td>
+				<td colspan="3" class="cinta">
+                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="pdf2();" class="mgbt"><img src='imagenes/print.png' title='Imprimir'/></a>
+                </td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -118,13 +126,13 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td colspan="10" class="titulos">Detalle Desprendible de Nomina</td>
+					<td colspan="10" class="titulos">Detalle desprendible de nomina</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
+					<td class="saludo1" style="width:2.2cm;">Fecha inicial:</td>
 					<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo @$_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-					<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
+					<td class="saludo1" style="width:2.2cm;">Fecha final:</td>
 					<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo @$_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 					<td class="saludo1" style='width:5%'>Tercero:</td>
 					<td style="width:10%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo @$_POST['tercero']?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();" style='width:80%'/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','1');" title="Listado de Funcionarios"/></td>
@@ -151,7 +159,7 @@
 							$_POST['ntercero']="";
 							echo
 							"<script>
-								alert('Tercero Incorrecto o no Existe');
+								alert('Tercero incorrecto o no existe');
 								document.form2.tercero.focus();	
 							</script>";
 						}
@@ -159,19 +167,19 @@
 					if(@$_POST['oculto']==2 && (@$_POST['tercero']!=''))
 					{
 						echo "<table class='inicio'>
-						<tr><td colspan='12' class='titulos'>Nominas Liquidadas</td></tr>
+						<tr><td colspan='12' class='titulos'>Nominas liquidadas</td></tr>
 						<tr>
 							<td class='titulos2'>No N&oacute;mina</td>
 							<td class='titulos2'>Mes</td>
 							<td class='titulos2'>Vigencia</td>
 							<td class='titulos2'>Empleado</td>
-							<td class='titulos2'>D&iacute;as Lab</td>
+							<td class='titulos2'>D&iacute;as lab</td>
 							<td class='titulos2'>Devengado</td>
-							<td class='titulos2'>Aux Alimentaci&oacute;n</td>
-							<td class='titulos2'>Aux Transporte</td>
-							<td class='titulos2'>Salud Funcionario</td>
-							<td class='titulos2'>Pension Funcionario</td>
-							<td class='titulos2'>Total Deducciones</td>
+							<td class='titulos2'>Aux alimentaci&oacute;n</td>
+							<td class='titulos2'>Aux transporte</td>
+							<td class='titulos2'>Salud funcionario</td>
+							<td class='titulos2'>Pension funcionario</td>
+							<td class='titulos2'>Total deducciones</td>
 							<td class='titulos2' style='text-align:right;'>Total Pago</td>
 						</tr>";
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-  require"comun.inc";
-  require"funciones.inc"; 
+  require "comun.inc";
+  require "funciones.inc"; 
   session_start();
   $linkbd=conectar_bd();  
   cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
         <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Gestion Humana</title>
+        <title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -52,7 +52,7 @@
 			function fundeshacer(coddes)
 			{
 				document.getElementById('descod').value=coddes;
-				despliegamodalm('visible','4','Esta Seguro de Deshacer la aprobación de la nomina N°:'+coddes,'1');
+				despliegamodalm('visible','4','Esta seguro de deshacer la aprobaciÃ³n de la nomina NÂº:'+coddes,'1');
 			}
 		</script>
 		<?php titlepag();?>
@@ -64,7 +64,15 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a onClick="location.href='hum-liquidarnominaaprobar.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png" title="Guardar" /></a><a onClick="location.href='hum-buscanominasaprobadas.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-liquidarnominaaprobar.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a href='hum-buscanominasaprobadas.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href="hum-liquidarnominaaprobar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
     		</tr>	
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -77,7 +85,7 @@
         	<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
 			<table  class="inicio" align="center" >
       			<tr>
-        			<td class="titulos" colspan="6">:. Buscar Nominas Aprobadas</td>
+        			<td class="titulos" colspan="6">:. Buscar nominas aprobadas</td>
                     <td class="cerrar" style="width:7%;"><a onClick="location.href='hum-principal.php'">&nbsp;Cerrar</a></td>
      			</tr>
       			<tr>
@@ -113,7 +121,7 @@
 						mysql_query($sqlr,$linkbd);
 						$sqlr ="DELETE FROM comprobante_det WHERE numerotipo='$_POST[descod]' AND tipo_comp='4'";
 						mysql_query($sqlr,$linkbd);
-						echo"<script>despliegamodalm('visible','3','Se Deshizo la aprobación de la nomina N°:$_POST[descod]');</script>";
+						echo"<script>despliegamodalm('visible','3','Se Deshizo la aprobaciÃ³n de la nomina NÂº:$_POST[descod]');</script>";
 					}
 					$crit1=" ";
 					$crit2=" ";
@@ -123,7 +131,9 @@
 					$resp = mysql_query($sqlr,$linkbd);
 					$_POST[numtop]=mysql_num_rows($resp);
 					$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-					$sqlr="select humnomina.id_nom, humnomina_aprobado.id_aprob, humnomina.fecha, humnomina.fecha, humnomina_aprobado.id_rp, humnomina.mes, humnomina.vigencia, humnomina_aprobado.estado from humnomina,humnomina_aprobado where humnomina.id_nom=humnomina_aprobado.id_nom and  humnomina_aprobado.estado='S' $crit1 $crit2 order by humnomina.id_nom LIMIT $_POST[numpos],$_POST[numres]";
+                    if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
+				    else{$cond2='';}
+					$sqlr="select humnomina.id_nom, humnomina_aprobado.id_aprob, humnomina.fecha, humnomina.fecha, humnomina_aprobado.id_rp, humnomina.mes, humnomina.vigencia, humnomina_aprobado.estado from humnomina,humnomina_aprobado where humnomina.id_nom=humnomina_aprobado.id_nom and  humnomina_aprobado.estado='S' $crit1 $crit2 order by humnomina.id_nom $cond2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$con=1;
 					$numcontrol=$_POST[nummul]+1;
@@ -158,6 +168,7 @@
 									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
 									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
 									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
+                                    <option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
 								  </select>
 							  </td>
 						</tr>

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	sesion();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -23,7 +23,7 @@
 			{
 				if (document.form2.tperiodo.value!='' && document.form2.periodo.value!='')
   				{
-					if (confirm("Esta Seguro de Guardar"))
+					if (confirm("Esta seguro de guardar"))
   					{
   						document.form2.oculto.value=2;
   						document.form2.submit();
@@ -76,7 +76,18 @@
  			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
  			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-liquidarnomina-regrabar.php'" class='mgbt'/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" class='mgbt' onClick="location.href='hum-buscanominasaprobadas.php'"/><img src="imagenes/nv.png" title="Nueva Ventana" class='mgbt' onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src="imagenes/reflejar1.png" title="Reflejar" class='mgbt' onClick="guardar()"/><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class='mgbt'/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class='mgbt'/><img src="imagenes/iratras.png" title="Retornar" onClick="location.href='hum-actualizardatos.php'" class='mgbt'/></td>
+  				<td colspan="3" class="cinta">
+                    <a href='hum-liquidarnomina-regrabar.php' class='mgbt'><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a href='hum-buscanominasaprobadas.php' class='mgbt'><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class='mgbt'><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="guardar()" class='mgbt'><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;"/></a>
+                    <a onClick="pdf()" class='mgbt'><img src="imagenes/print.png" title="Imprimir"/></a>
+                    <a onClick='excell()' class='mgbt'><img src="imagenes/excel.png" title="Excel"/></a>
+                    <a href='hum-actualizardatos.php' class='mgbt'><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+                </td>
          	</tr>	
   		</table>
  		<form name="form2" method="post" action="">
@@ -86,7 +97,7 @@
             ?>
 			<table  class="inicio" align="center" >
       		<tr>
-        		<td class="titulos" colspan="10">:: Buscar Liquidaciones</td>
+        		<td class="titulos" colspan="10">:: Buscar liquidaciones</td>
                 <td class="cerrar" ><a href="hum-principal.php">Cerrar</a></td>
       		</tr>
       		<tr>
@@ -157,7 +168,7 @@
                 <td><input type="text" id="valorrp" name="valorrp" value="<?php echo $_POST[valorrp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
                 <td class="saludo1">Saldo:</td>
                 <td><input type="text" id="saldorp" name="saldorp"  value="<?php echo $_POST[saldorp]?>" size="15" onKeyUp="return tabular(event,this)" readonly></td>
-	  			<td class="saludo1" >Valor a Pagar:</td>
+	  			<td class="saludo1" >Valor a pagar:</td>
                 <td><input type="text" id="valor" name="valor" value="<?php echo $_POST[valor]?>" size="15" readonly></td>
      		</tr>
       		<tr>
@@ -256,7 +267,7 @@
                     <input id="tperiodonom" name="tperiodonom" type="hidden" value="<?php echo $_POST[tperiodonom]?>" >
                     <input name="cperiodo" type="hidden" value="">
               	</td>
-        		<td class="saludo1">Dias:</td>
+        		<td class="saludo1">D&iacute;as:</td>
         		<td><input name="diasperiodo" type="text" id="diasperiodo" value="<?php echo $_POST[diasperiodo]?>" size="5" readonly></td>
                 <input name="oculto" type="hidden" value="1">
           		<td class="saludo1">CC:</td>
@@ -333,7 +344,7 @@
 				$vigenomina=$row[1]; 
                 echo "
                 <table class='inicio'>
-					<tr><td colspan='89' class='titulos'>.: Detalles Comprobantes</td></tr>
+					<tr><td colspan='89' class='titulos'>.: Detalles comprobantes</td></tr>
 					<tr>
 						<td class='titulos2'>ITEM</td>
 						<td class='titulos2'>CUENTA</td>
@@ -374,7 +385,7 @@
 						<td>$row[0]</td>
 						<td>$empleado</td>
 						<td>$ccosto</td>
-						<td>Causación Salario Mes $meslnomina </td>
+						<td>Causaciï¿½n Salario Mes $meslnomina </td>
 						<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[1],0)."</td>
 						<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 					</tr>";
@@ -383,7 +394,7 @@
 					$listaterceros[]=$row[0];	
 					$listanombreterceros[]=$empleado;	
 					$listaccs[]=$ccosto;
-					$listadetalles[]="Causación Salario Mes $meslnomina";
+					$listadetalles[]="Causaciï¿½n Salario Mes $meslnomina";
 					$listadebitos[]=$row[1];
 					$listacreditos[]=0;
 					$listatipo[]="SL<->DB";
@@ -401,7 +412,7 @@
 						<td>$row[0]</td>
 						<td>$empleado</td>
 						<td>$ccosto</td>
-						<td>Causación Salario Mes $meslnomina</td>
+						<td>Causaciï¿½n Salario Mes $meslnomina</td>
 						<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[1],0)."</td>
 					</tr>";
@@ -441,7 +452,7 @@
 							<td>$row[0]</td>
 							<td>$empleado</td>
 							<td>$ccosto</td>
-							<td>Causación Aux Alimentacion Mes $meslnomina</td>
+							<td>Causaciï¿½n Aux Alimentacion Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[2],0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -450,7 +461,7 @@
 						$listaterceros[]=$row[0];	
 						$listanombreterceros[]=$empleado;	
 						$listaccs[]=$ccosto;
-						$listadetalles[]="Causación Aux Alimentacion Mes $meslnomina";
+						$listadetalles[]="Causaciï¿½n Aux Alimentacion Mes $meslnomina";
 						$listadebitos[]=$row[2];
 						$listacreditos[]=0;
 						$listatipo[]="AA<->DB";
@@ -468,7 +479,7 @@
 							<td>$row[0]</td>
 							<td>$empleado</td>
 							<td>$ccosto</td>
-							<td>Causación Aux Alimentacion Mes $meslnomina</td>
+							<td>Causaciï¿½n Aux Alimentacion Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[2],0)."</td>
 						</tr>";
@@ -477,7 +488,7 @@
 						$listaterceros[]=$row[0];	
 						$listanombreterceros[]=$empleado;	
 						$listaccs[]=$ccosto;
-						$listadetalles[]="Causación Aux Alimentacion Mes $meslnomina";
+						$listadetalles[]="Causaciï¿½n Aux Alimentacion Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$row[2];
 						$listatipo[]="AA<->CR";
@@ -509,7 +520,7 @@
 							<td>$row[0]</td>
 							<td>$empleado</td>
 							<td>$ccosto</td>
-							<td>Causación Aux Transporte Mes $meslnomina</td>
+							<td>Causaciï¿½n Aux Transporte Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[3],0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -518,7 +529,7 @@
 						$listaterceros[]=$row[0];	
 						$listanombreterceros[]=$empleado;	
 						$listaccs[]=$ccosto;
-						$listadetalles[]="Causación Aux Transporte Mes $meslnomina";
+						$listadetalles[]="Causaciï¿½n Aux Transporte Mes $meslnomina";
 						$listadebitos[]=$row[3];
 						$listacreditos[]=0;
 						$listatipo[]="AT<->DB";
@@ -536,7 +547,7 @@
 							<td>$row[0]</td>
 							<td>$empleado</td>
 							<td>$ccosto</td>
-							<td>Causación Aux transporte Mes $meslnomina</td>
+							<td>Causaciï¿½n Aux transporte Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($row[3],0)."</td>
 						</tr>";
@@ -545,7 +556,7 @@
 						$listaterceros[]=$row[0];	
 						$listanombreterceros[]=$empleado;	
 						$listaccs[]=$ccosto;
-						$listadetalles[]="Causación Aux transporte Mes $meslnomina";
+						$listadetalles[]="Causaciï¿½n Aux transporte Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$row[3];
 						$listatipo[]="AT<->CR";
@@ -1067,7 +1078,7 @@
 					$totalicbf=array_sum($listaicbf[$rowcc[0]]);
 					$totalinstecnicos=array_sum($listainstecnicos[$rowcc[0]]);
 					$totalesap=array_sum($listaesap[$rowcc[0]]);
-					//Caja de compensación familiar 
+					//Caja de compensaciï¿½n familiar 
 					if($totalcajacf!=0)
 					{
 						$parafiscal=$_POST[pcajacomp];
@@ -1084,7 +1095,7 @@
 							if($rowcu[2]=='S'){$ctaconcepto=$rowcu[0];}
 							if($rowcu[1]=='S'){$ctacont=$rowcu[0];}	 
 						}
-						//Cuenta debito Caja de compensación familiar
+						//Cuenta debito Caja de compensaciï¿½n familiar
 						$nresul=buscacuenta($ctacont);
 						echo "
 						<tr class='$iter'>
@@ -1094,7 +1105,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
-							<td>Aportes Caja Compensación Mes $meslnomina</td>
+							<td>Aportes Caja Compensaciï¿½n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -1103,7 +1114,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Caja Compensación Mes $meslnomina";
+						$listadetalles[]="Aportes Caja Compensaciï¿½n Mes $meslnomina";
 						$listadebitos[]=$valparafiscal;
 						$listacreditos[]=0;
 						$listatipo[]="P1<->DB";
@@ -1111,7 +1122,7 @@
 						$iter=$iter2;
 						$iter2=$aux;
 						$con+=1;
-						//Cuenta credito Caja de compensación familiar
+						//Cuenta credito Caja de compensaciï¿½n familiar
 						$nresul=buscacuenta($ctaconcepto);
 						echo "
 						<tr class='$iter'>
@@ -1121,7 +1132,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$ccosto</td>
-							<td>Aportes Caja Compensación Mes $meslnomina</td>
+							<td>Aportes Caja Compensaciï¿½n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 						</tr>";
@@ -1130,7 +1141,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Caja Compensación Mes $meslnomina";
+						$listadetalles[]="Aportes Caja Compensaciï¿½n Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$valparafiscal;
 						$listatipo[]="P1<->CR";
@@ -1310,7 +1321,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$rowcc[0]</td>
-							<td>Aportes Inst técnicos Mes $meslnomina</td>
+							<td>Aportes Inst tï¿½cnicos Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 						</tr>";
@@ -1319,7 +1330,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Inst técnicos Mes $meslnomina";
+						$listadetalles[]="Aportes Inst tï¿½cnicos Mes $meslnomina";
 						$listadebitos[]=$valparafiscal;
 						$listacreditos[]=0;
 						$listatipo[]="P4<->DB";
@@ -1337,7 +1348,7 @@
 							<td>$nitparafiscal</td>
 							<td>$nomparafiscal</td>
 							<td>$ccosto</td>
-							<td>Aportes Inst técnicos Mes $meslnomina</td>
+							<td>Aportes Inst tï¿½cnicos Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format(0,0)."</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$".number_format($valparafiscal,0)."</td>
 						</tr>";
@@ -1346,7 +1357,7 @@
 						$listaterceros[]=$nitparafiscal;	
 						$listanombreterceros[]=$nomparafiscal;	
 						$listaccs[]=$rowcc[0];
-						$listadetalles[]="Aportes Inst técnicos Mes $meslnomina";
+						$listadetalles[]="Aportes Inst tï¿½cnicos Mes $meslnomina";
 						$listadebitos[]=0;
 						$listacreditos[]=$valparafiscal;
 						$listatipo[]="P4<->CR";

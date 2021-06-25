@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
@@ -72,7 +72,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><a class="mgbt1"><img src="imagenes/add2.png"/></a><a class="mgbt1"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a><a onClick="<?php echo paginasnuevas("hum");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a class="mgbt" onClick="pdf();" ><img src="imagenes/print.png" title="Imprimir" style="width:29px; height:25px;"></a></td>
+  				<td colspan="3" class="cinta">
+                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a class="mgbt" onClick="pdf();"><img src="imagenes/print.png" title="Imprimir" style="width:29px; height:25px;"></a>
+                </td>
           	</tr>	
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
@@ -84,7 +92,7 @@
  		<form name="form2" method="post" action="hum-reptercerosnomina.php">
         	<table  class="inicio">
       			<tr>
-        			<td class="titulos" colspan="6">:. Información General Funcionarios Nomina</td>
+        			<td class="titulos" colspan="6">:. Informaci&oacute;n general funcionarios nomina</td>
         			<td class="cerrar" style="width:7%;"><a onClick="location.href='hum-principal.php'">&nbsp;Cerrar</a></td>
            		<tr>
                 	<td class="saludo1" style="width:3.5cm;">Documento o Nombre:</td>
@@ -129,7 +137,7 @@
 					echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='8' class='titulos'>.: Resultados b&uacute;squeda:</td>
 						</tr>
 						<tr>
 							<td colspan='8'>Funcionarios: $ntr</td>

@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Gestion Humana</title>
+		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -72,7 +72,7 @@
 			{
 				if (document.form2.idpreli.value!='-1')
 				{
-					if (document.form2.ttippen.value!='N'){despliegamodalm('visible','4','Esta Seguro de Guardar','1')}
+					if (document.form2.ttippen.value!='N'){despliegamodalm('visible','4','Esta seguro de guardar','1')}
 					else {despliegamodalm('visible','2','Error con los tipos de pension');}
 				}
 				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
@@ -151,7 +151,15 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-nominacrear.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img class="mgbt" src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-liquidarnominabuscar.php'"/><img class="mgbt" src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();"/><img src='imagenes/iratras.png' title='Men&uacute; Nomina' class='mgbt' onClick="location.href='hum-menunomina.php'"/></td>
+				<td colspan="3" class="cinta">
+                    <a href='hum-nominacrear.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='hum-liquidarnominabuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a href='hum-menunomina.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"/></a>
+                </td>
 			</tr>	
 		</table>	
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -1320,7 +1328,7 @@
 				else{$_POST['saldocuentas']="0";}
 			?>
 			<div class="tabscontra" style="height:64%; width:99.6%"> 
-				<!--Pestaña liquidación de Empleados-->
+				<!--Pestaï¿½a liquidaciï¿½n de Empleados-->
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
 					<label for="tab-1">Liquidaci&oacute;n Individual</label>
@@ -1455,7 +1463,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaña liquidación de Empleados totales-->
+				<!--Pestaï¿½a liquidaciï¿½n de Empleados totales-->
 				<div class="tab">
 					<input type="radio" id="tab-8" name="tabgroup1" value="8" <?php echo $check8;?> >
 					<label for="tab-8">Liquidaci&oacute;n Global</label>
@@ -1632,7 +1640,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaña Aporte Parafiscales-->
+				<!--Pestaï¿½a Aporte Parafiscales-->
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 					<label for="tab-2">Aportes Parafiscales</label>
@@ -1699,7 +1707,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaña Presupuesto-->
+				<!--Pestaï¿½a Presupuesto-->
 				<div class="tab">
 					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?> >
 					<label for="tab-3">Presupuesto</label>
@@ -1781,7 +1789,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaña Vacaciones-->
+				<!--Pestaï¿½a Vacaciones-->
 				<div class="tab">
 					<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4;?> >
 					<label for="tab-4">Vacaciones</label>
@@ -1848,7 +1856,7 @@
 						</table>
 					</div>  
 				</div>
-				<!--Pestaña Incapacidades-->
+				<!--Pestaï¿½a Incapacidades-->
 				<div class="tab">
 					<input type="radio" id="tab-5" name="tabgroup1" value="5" <?php echo $check5;?> >
 					<label for="tab-5">Incapacidades</label>
@@ -1912,7 +1920,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaña Descuentos-->
+				<!--Pestaï¿½a Descuentos-->
 				<div class="tab">
 					<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6;?> >
 					<label for="tab-6">Descuentos</label>
@@ -1965,7 +1973,7 @@
 						</table>
 					</div>
 				</div>
-				<!--Pestaña Retenciones-->
+				<!--Pestaï¿½a Retenciones-->
 				<div class="tab">
 					<input type="radio" id="tab-7" name="tabgroup1" value="7" <?php echo $check7;?> >
 					<label for="tab-7">Retenciones</label>
@@ -2117,7 +2125,7 @@
 								{
 									$iddescu=selconsecutivo('humnominaretenemp','id_des');
 									$numcot=1;
-									$sqlret="INSERT INTO humnominaretenemp (id_nom,id,cedulanit,fecha,descripcion,valor,ncta,estado,id_des, tipo_des) VALUES ('$id','$rowh[0]','$rowh[3]','$fechaf','RETENCIÓN $rowh[4]','$rowh[6]','$numcot','S','$iddescu','RE')";
+									$sqlret="INSERT INTO humnominaretenemp (id_nom,id,cedulanit,fecha,descripcion,valor,ncta,estado,id_des, tipo_des) VALUES ('$id','$rowh[0]','$rowh[3]','$fechaf','RETENCIï¿½N $rowh[4]','$rowh[6]','$numcot','S','$iddescu','RE')";
 									mysql_query($sqlret,$linkbd);
 								}
 							}

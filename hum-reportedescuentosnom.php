@@ -1,6 +1,6 @@
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SPID - Gestion Humana</title>
+        <title>:: IDEAL 10 - Gesti&oacute;n humana</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -128,7 +128,14 @@
     		<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
     		<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/buscad.png" class="mgbt1"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><?php if($_POST[nnomina]!='' || $_POST[vigencias]!=''){ echo "<img src='imagenes/print.png' onClick=\"pdf2();\" title='Imprimir' class='mgbt'/>"; } else {echo "<img src='imagenes/print_off.png' class='mgbt1'/>";} ?><img <?php if($_POST[nnomina]!='' || $_POST[vigencias]!=''){ echo "onClick=\"excel();\""; } ?> src="imagenes/csv.png"  title="csv" class='mgbt'/></td>
+  				<td colspan="3" class="cinta">
+                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <?php if($_POST[nnomina]!='' || $_POST[vigencias]!=''){ echo "<img src='imagenes/print.png' onClick=\"pdf2();\" title='Imprimir' class='mgbt'/>"; } else {echo "<img src='imagenes/print_off.png' class='mgbt1'/>";} ?><img <?php if($_POST[nnomina]!='' || $_POST[vigencias]!=''){ echo "onClick=\"excel();\""; } ?> src="imagenes/csv.png"  title="csv" class='mgbt'/></td>
 			</tr>		  
 		</table>
 
