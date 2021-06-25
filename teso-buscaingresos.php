@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Tesoreria</title>
+        <title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -36,7 +36,7 @@
 			{
 				if(valor==0)
 				{
-					if (confirm("Desea activar Estado"))
+					if (confirm("Desea activar estado"))
 					{
 						document.form2.cambioestado.value="1";
 					}
@@ -47,7 +47,7 @@
 				}
 				else
 				{
-					if (confirm("Desea Desactivar Estado"))
+					if (confirm("Desea desactivar estado"))
 					{
 						document.form2.cambioestado.value="0";
 					}
@@ -64,7 +64,7 @@
         <script>
 			function anular(actdes,descri)
 			{
-				if (confirm("Esta Seguro desea Desactivar: "+descri))
+				if (confirm("Esta seguro desea desactivar: "+descri))
 				{
 					document.getElementById("ocules").value="2";
 					document.getElementById("actdes").value=actdes;
@@ -73,7 +73,7 @@
 			}
 			function activar(actdes,descri)
 			{
-				if (confirm("Esta Seguro desea Activar: "+descri))
+				if (confirm("Esta seguro desea activar: "+descri))
 				{
 				document.getElementById("ocules").value="3";
 				document.getElementById("actdes").value=actdes;
@@ -184,18 +184,20 @@
 			?>
             <table  class="inicio" align="center" >
                 <tr>
-                    <td class="titulos" colspan="2">:. Buscar Ingresos </td>
+                    <td class="titulos" colspan="2">.: Buscar ingresos </td>
                     <td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
                 </tr>
               	<tr>
-                	<td style="width:3.5cm" class="saludo1">:. C�digo o Nombre:</td>
-                	<td style="width:80%">
-                    	<input name="nombre" type="text" style="width:50%" value="<?php echo $_POST[nombre]; ?>">
-                    	<input name="oculto" id="oculto" type="hidden" value="1"> 
-                	</td>
-                	<td style="width:7%"></td>
+                    <td style='width:5cm' class="saludo1">C&oacute;digo o nombre del ingreso:</td>
+                    <td>
+                    	<input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style='width:50%'/>
+                    	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+                    </td>
                	</tr>                       
-            </table>    
+            </table> 
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
+            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
+            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>   
             <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
                 <?php
                     $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
@@ -265,15 +267,15 @@
 									</td>
                                 </tr>
                                 <tr>
-                                    <td colspan='8'>Ingresos Encontrados: $ntr</td>
+                                    <td colspan='8'>Ingresos encontrados: $ntr</td>
                                 </tr>
                                 <tr>
-                                    <td width='150' class='titulos2'>Codigo</td>
+                                    <td width='150' class='titulos2'>C&oacute;digo</td>
                                     <td class='titulos2'>Nombre</td>
                                     <td class='titulos2'>Presupuesto</td>
                                     <td class='titulos2'>Concepto</td>
                                     <td class='titulos2' style=\"width:5%; text-align:center;\">Estado</td>
-                                    <td class='titulos2' style=\"width:8%; text-align:center;\">Tipo Ingreso</td>
+                                    <td class='titulos2' style=\"width:8%; text-align:center;\">Tipo ingreso</td>
                                 </tr>";	
 							$iter='saludo1a';
 							$iter2='saludo2';
