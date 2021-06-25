@@ -945,30 +945,58 @@
             }break;
 
             case 'clasificadores':
+            {
+                $cuenta = $_GET['cuenta'];
+
+                $sql="SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '$cuenta' ORDER BY clasificadores"; 
+                $res=mysqli_query($linkbd,$sql);
+                $row=mysqli_fetch_row($res);
+                $idclasificador = explode(",",$row[0]);
+                $numidecla=count($idclasificador);
+                if($numidecla > 0)
                 {
-                    $cuenta = $_GET['cuenta'];
-    
-                    $sql="SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta like '$cuenta' ORDER BY clasificadores"; 
-                    $res=mysqli_query($linkbd,$sql);
-                    $row=mysqli_fetch_row($res);
-                    $idclasificador = explode(",",$row[0]);
-                    $numidecla=count($idclasificador);
-                    if($numidecla > 0)
+                    $codigos = array();
+                    for($x=0;$x < $numidecla;$x++)
                     {
-                        $codigos = array();
-                        for($x=0;$x < $numidecla;$x++)
+                        if($idclasificador[$x]!='')
                         {
-                            if($idclasificador[$x]!='')
-                            {
-                                $sql2="SELECT id,nombre FROM ccpetclasificadores WHERE id='$idclasificador[$x]'";
-                                $res2=mysqli_query($linkbd,$sql2);
-                                $row2=mysqli_fetch_row($res2);
-                                array_push($codigos, $row2);
-                            }
+                            $sql2="SELECT id,nombre FROM ccpetclasificadores WHERE id='$idclasificador[$x]'";
+                            $res2=mysqli_query($linkbd,$sql2);
+                            $row2=mysqli_fetch_row($res2);
+                            array_push($codigos, $row2);
                         }
-                        $out['cuentaclasifi'] = $codigos;
                     }
-                }break;
+                    $out['cuentaclasifi'] = $codigos;
+                }
+            }break;
+
+            case 'clasificadorbys':
+            {
+                $cuenta    = $_GET['cuenta'];
+                $vigencia  = $_GET['vigencia'];
+                $fuente    = $_GET['fuente'];
+                $medioPago = $_GET['medioPago'];
+                $servicio  = $_GET['subclase'];
+                $producto  = $_GET['producto'];
+                $saldo;
+
+                //echo $cuenta.' '.$vigencia.' '.$fuente.' '.$medioPago.' '.$servicio.' '.$producto;
+
+                if($producto != '')
+                {
+                    $saldo = generaSaldoCcpet($cuenta,$vigencia,$fuente,$medioPago,'',$producto,'');
+                }
+                if($producto == '')
+                {
+                    $saldo = generaSaldoCcpet($cuenta,$vigencia,'360',$medioPago,$servicio,'','');
+                }
+                if($producto == '' && $servicio == '')
+                {
+                    $saldo = generaSaldoCcpet($cuenta,$vigencia,'360',$medioPago,'','','');
+                }
+
+                $out['saldo'] = $saldo;
+            }break;
 		}
 	}
 	if(isset($_GET['tablas']))

@@ -822,6 +822,14 @@
                                         </select>
                                     </td>
                                 </tr>
+								<tr>
+									<td class='tamano01' style="width:3cm;">Saldo maxio reducir</td>
+                                    <td style="width:35%;">
+                                        <input type="text" v-model="maximaReduccionFuncionamiento" style="width:100%;height:30px;" readonly>
+                                    </td>
+									<td></td>
+									<td style=" height: 30px;"><em class="botonflecha" v-on:click="validarSaldo()">Cosultar Saldo</em></td>
+								</tr>
                             </table>
                             <table class="inicio ancho" v-show="showopcionFuncionamiento1">
                                 <tr>
@@ -883,7 +891,10 @@
                                     <td><input type="text" v-model="subclaseFuncionamiento" v-on:dblclick='toggleModalSubClasesFuncionamiento' v-bind:class="subclasedobleclick"  style="width:100%;height:30px;"/><input type="hidden" v-model="csubclaseIngresos" readonly/></td>
                                     
                                     <td  class='tamano01' v-show="clasificadorFuncionamiento == 2 ? true : false">Producto:</td>
-                                    <td v-show="clasificadorFuncionamiento == 2 ? true : false"><input type="text" v-model="subproductoFuncionamiento" v-on:dblclick='toggleModalProductoFuncionamiento' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" readonly/><input type="hidden" v-model="csubproductoFuncionamiento"/></td>
+                                    <td v-show="clasificadorFuncionamiento == 2 ? true : false">
+										<input type="text" v-model="subproductoFuncionamiento" v-on:dblclick='toggleModalProductoFuncionamiento' v-bind:class="subproductodobleclick" style="width:100%;height:30px;" readonly/>
+										<input type="hidden" v-model="csubproductoFuncionamiento"/>
+									</td>
                                 </tr>
                                 <!-- Agregar para clasificador bienes transportables y servicios -->
                                 <tr>

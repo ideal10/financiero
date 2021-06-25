@@ -245,6 +245,7 @@ var app = new Vue({
 		nombreClasificador: '',
 		nombreVigenciaGasto: '',
 		maximaReduccion: 0,
+		maximaReduccionFuncionamiento: 0,
 		showopcionFuncionamiento1: false,
 		showopcionFuncionamiento2: false,
 		showopcionFuncionamiento3: false,
@@ -2514,122 +2515,132 @@ var app = new Vue({
 				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
 			}
 		},
-		agregarcuentaFuncionamiento: function()
+		agregarcuentaFuncionamiento: async function()
 		{
 			var bandera01=0;
 			
-			if(this.fuenteFuncionamiento!='')
+			if(this.valorrubroFuncionamiento > this.maximaReduccionFuncionamiento)
 			{
-				if(this.seccionFuncionamiento!='')
+				if(this.fuenteFuncionamiento!='')
 				{
-					if(this.divisionFuncionamiento!='')
+					if(this.seccionFuncionamiento!='')
 					{
-						if(this.grupoFuncionamiento!='')
+						if(this.divisionFuncionamiento!='')
 						{
-							if(this.claseFuncionamiento!='')
+							if(this.grupoFuncionamiento!='')
 							{
-								if(this.csubclaseFuncionamiento!='')
+								if(this.claseFuncionamiento!='')
 								{
-									if(this.valorrubroFuncionamiento > 0 )
+									if(this.csubclaseFuncionamiento!='')
 									{
-										if(!this.valorrubroFuncionamiento.includes('.'))
+										if(this.valorrubroFuncionamiento > 0 )
 										{
-											if(bandera01==0)
+											if(!this.valorrubroFuncionamiento.includes('.'))
 											{
-												this.tabgroupFuncionamiento = 3;
+												if(bandera01==0)
+												{
+													this.tabgroupFuncionamiento = 3;
 
-												this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubroFuncionamiento);
+													this.valorproyecto = Number(this.valorproyecto) + Number(this.valorrubroFuncionamiento);
 
-												var varauxia=[this.clasificadorFuncionamiento,this.rubroFuncionamiento,this.subclaseFuncionamiento,this.valorrubroFuncionamiento,this.fuenteFuncionamiento,this.subproductoFuncionamiento,this.nPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
+													var varauxia=[this.clasificadorFuncionamiento,this.rubroFuncionamiento,this.subclaseFuncionamiento,this.valorrubroFuncionamiento,this.fuenteFuncionamiento,this.subproductoFuncionamiento,this.nPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
 
-												var varauxib=[this.codigoRubroFuncionamiento,this.clasificadorFuncionamiento,this.cseccionFuncionamiento,this.cdivisionFuncionamiento,this.cgrupoFuncionamiento,this.cclaseFuncionamiento,this.csubclaseFuncionamiento, this.valorrubroFuncionamiento,this.codigoFuenteFuncionamiento,this.csubproductoFuncionamiento,this.codigoPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
-		
-												this.selectcuetasaFuncionamiento.push(varauxia);
-												this.selectcuetasbFuncionamiento.push(varauxib);
-												
-												this.csubproductoFuncionamiento=this.subproductoFuncionamiento=this.cseccionFuncionamiento=this.cdivisionFuncionamiento=this.cgrupoFuncionamiento=this.cclaseFuncionamiento=this.csubclaseFuncionamiento=this.seccionFuncionamiento=this.divisionFuncionamiento=this.grupoFuncionamiento=this.claseFuncionamiento=this.subclaseFuncionamiento=this.valorrubroFuncionamiento=this.rubroFuncionamiento=this.codigoRubroFuncionamiento=this.fuenteFuncionamiento=this.nPoliticaPublicaFuncionamiento=''; this.clasificadorFuncionamiento=0;
+													var varauxib=[this.codigoRubroFuncionamiento,this.clasificadorFuncionamiento,this.cseccionFuncionamiento,this.cdivisionFuncionamiento,this.cgrupoFuncionamiento,this.cclaseFuncionamiento,this.csubclaseFuncionamiento, this.valorrubroFuncionamiento,this.codigoFuenteFuncionamiento,this.csubproductoFuncionamiento,this.codigoPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
+			
+													this.selectcuetasaFuncionamiento.push(varauxia);
+													this.selectcuetasbFuncionamiento.push(varauxib);
+													
+													this.csubproductoFuncionamiento=this.subproductoFuncionamiento=this.cseccionFuncionamiento=this.cdivisionFuncionamiento=this.cgrupoFuncionamiento=this.cclaseFuncionamiento=this.csubclaseFuncionamiento=this.seccionFuncionamiento=this.divisionFuncionamiento=this.grupoFuncionamiento=this.claseFuncionamiento=this.subclaseFuncionamiento=this.valorrubroFuncionamiento=this.rubroFuncionamiento=this.codigoRubroFuncionamiento=this.fuenteFuncionamiento=this.nPoliticaPublicaFuncionamiento=''; this.clasificadorFuncionamiento=0;
+												}
+												else
+												{
+													this.toggleMensaje();
+													this.colortitulosmensaje='crimson';
+													this.titulomensaje='Mensaje de Error';
+													this.contenidomensaje='Rubro duplicado';
+												}
 											}
 											else
 											{
+												this.parpadeovalorrubro='parpadea';
 												this.toggleMensaje();
 												this.colortitulosmensaje='crimson';
 												this.titulomensaje='Mensaje de Error';
-												this.contenidomensaje='Rubro duplicado';
+												this.contenidomensaje='No puede ingresar el valor en decimales!';
 											}
 										}
 										else
 										{
 											this.parpadeovalorrubro='parpadea';
+											this.opcionmensaje='4';
 											this.toggleMensaje();
 											this.colortitulosmensaje='crimson';
 											this.titulomensaje='Mensaje de Error';
-											this.contenidomensaje='No puede ingresar el valor en decimales!';
+											this.contenidomensaje='Falta ingresar el valor para poder agregar';
 										}
+											
 									}
 									else
 									{
-										this.parpadeovalorrubro='parpadea';
-										this.opcionmensaje='4';
+										this.subclasedobleclick='parpadea colordobleclik';
 										this.toggleMensaje();
 										this.colortitulosmensaje='crimson';
 										this.titulomensaje='Mensaje de Error';
-										this.contenidomensaje='Falta ingresar el valor para poder agregar';
+										this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
 									}
-										
 								}
 								else
 								{
-									this.subclasedobleclick='parpadea colordobleclik';
+									this.clasedobleclick='parpadea colordobleclik';
 									this.toggleMensaje();
 									this.colortitulosmensaje='crimson';
 									this.titulomensaje='Mensaje de Error';
-									this.contenidomensaje='Falta ingresar la Subclase para poder agregar';
+									this.contenidomensaje='Falta ingresar una Clase para poder agregar';
 								}
 							}
 							else
 							{
-								this.clasedobleclick='parpadea colordobleclik';
+								this.grupodobleclick='parpadea colordobleclik';
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='Falta ingresar una Clase para poder agregar';
+								this.contenidomensaje='Falta ingresar un Grupo para poder agregar';
 							}
 						}
 						else
 						{
-							this.grupodobleclick='parpadea colordobleclik';
+							this.divisiondobleclick='parpadea colordobleclik';
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
-							this.contenidomensaje='Falta ingresar un Grupo para poder agregar';
+							this.contenidomensaje='Falta ingresar Divisi\xf3n para poder agregar';
 						}
 					}
 					else
 					{
-						this.divisiondobleclick='parpadea colordobleclik';
+						this.secciondobleclick='parpadea colordobleclik';
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
-						this.contenidomensaje='Falta ingresar Divisi\xf3n para poder agregar';
+						this.contenidomensaje='Falta ingresar Secci\xf3n para poder agregar';
 					}
+					
 				}
 				else
 				{
-					this.secciondobleclick='parpadea colordobleclik';
+					this.fuentedobleclick='parpadea colordobleclik';
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='Falta ingresar Secci\xf3n para poder agregar';
+					this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
 				}
-				
 			}
 			else
 			{
-				this.fuentedobleclick='parpadea colordobleclik';
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
-				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
+				this.contenidomensaje='Valor a ingresar es mayor al permitido a reducir';
 			}
 		},
 		eliminacuentas: function(index,valor,idenproducto)
@@ -2799,60 +2810,70 @@ var app = new Vue({
 				this.contenidomensaje='Falta ingresar Fuente para poder agregar';
 			}
 		},
-		agregarcuentaFuncionamiento1:function()
+		agregarcuentaFuncionamiento1: async function()
 		{
 			var bandera01=0;
 
-			if(this.codigoFuenteFuncionamiento!='')
+			if(this.valorcuinFuncionamiento > this.maximaReduccionFuncionamiento)
 			{
-				if(this.identidadFuncionamiento!='')
+				if(this.codigoFuenteFuncionamiento!='')
 				{
-					if(this.valorcuinFuncionamiento>0)
+					if(this.identidadFuncionamiento!='')
 					{
-						
-						if(!this.valorcuinFuncionamiento.includes('.'))
+						if(this.valorcuinFuncionamiento>0)
 						{
-							if(bandera01==0)
+							
+							if(!this.valorcuinFuncionamiento.includes('.'))
 							{
-								this.tabgroupFuncionamiento=2;
-								
-								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuinFuncionamiento);
-								
-								var varauxia=[this.identidadFuncionamiento,this.nitentidadFuncionamiento,this.nomentidadFuncionamiento,this.codigocuinFuncionamiento,this.valorcuinFuncionamiento,this.fuenteFuncionamiento,this.rubroFuncionamiento,this.nPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
+								if(bandera01==0)
+								{
+									this.tabgroupFuncionamiento=2;
+									
+									this.valorproyecto = Number(this.valorproyecto) + Number(this.valorcuinFuncionamiento);
+									
+									var varauxia=[this.identidadFuncionamiento,this.nitentidadFuncionamiento,this.nomentidadFuncionamiento,this.codigocuinFuncionamiento,this.valorcuinFuncionamiento,this.fuenteFuncionamiento,this.rubroFuncionamiento,this.nPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
 
-								
-								var varauxib=[this.codigoRubroFuncionamiento,this.identidadFuncionamiento,this.nitentidadFuncionamiento,this.codigocuinFuncionamiento,this.valorcuinFuncionamiento,this.codigoFuenteFuncionamiento,this.codigoPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
+									
+									var varauxib=[this.codigoRubroFuncionamiento,this.identidadFuncionamiento,this.nitentidadFuncionamiento,this.codigocuinFuncionamiento,this.valorcuinFuncionamiento,this.codigoFuenteFuncionamiento,this.codigoPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
 
-								this.selectcuetascFuncionamiento.push(varauxia);
-								
-								this.selectcuetasdFuncionamiento.push(varauxib);
-								
-								this.identidadFuncionamiento=this.nitentidadFuncionamiento=this.codigocuinFuncionamiento=this.nomentidadFuncionamiento=this.valorcuinFuncionamiento=this.rubroFuncionamiento=this.codigoRubroFuncionamiento=this.nPoliticaPublicaFuncionamiento=this.codigoPoliticaPublicaFuncionamiento=this.vigenciaGastoFuncionamiento='';
-								this.clasificadorFuncionamiento=0;
+									this.selectcuetascFuncionamiento.push(varauxia);
+									
+									this.selectcuetasdFuncionamiento.push(varauxib);
+									
+									this.identidadFuncionamiento=this.nitentidadFuncionamiento=this.codigocuinFuncionamiento=this.nomentidadFuncionamiento=this.valorcuinFuncionamiento=this.rubroFuncionamiento=this.codigoRubroFuncionamiento=this.nPoliticaPublicaFuncionamiento=this.codigoPoliticaPublicaFuncionamiento=this.vigenciaGastoFuncionamiento='';
+									this.clasificadorFuncionamiento=0;
+								}
+								else
+								{
+									this.toggleMensaje();
+									this.colortitulosmensaje='crimson';
+									this.titulomensaje='Mensaje de Error';
+									this.contenidomensaje='Rubro duplicado';
+								}
 							}
 							else
 							{
 								this.toggleMensaje();
 								this.colortitulosmensaje='crimson';
 								this.titulomensaje='Mensaje de Error';
-								this.contenidomensaje='Rubro duplicado';
+								this.contenidomensaje='No puede ingresar el valor en decimales!';
 							}
 						}
 						else
 						{
+							this.opcionmensaje='4';
 							this.toggleMensaje();
 							this.colortitulosmensaje='crimson';
 							this.titulomensaje='Mensaje de Error';
-							this.contenidomensaje='No puede ingresar el valor en decimales!';
+							this.contenidomensaje='Falta ingresar el valor para poder agregar';
 						}
 					}
 					else
 					{
-						this.opcionmensaje='4';
 						this.toggleMensaje();
 						this.colortitulosmensaje='crimson';
 						this.titulomensaje='Mensaje de Error';
-						this.contenidomensaje='Falta ingresar el valor para poder agregar';
+						this.contenidomensaje='Falta ingresar la Entidad para poder agregar';
 					}
 				}
 				else
@@ -2860,7 +2881,7 @@ var app = new Vue({
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='Falta ingresar la Entidad para poder agregar';
+					this.contenidomensaje='Falta ingresar Fuente para poder agregar';
 				}
 			}
 			else
@@ -2868,7 +2889,7 @@ var app = new Vue({
 				this.toggleMensaje();
 				this.colortitulosmensaje='crimson';
 				this.titulomensaje='Mensaje de Error';
-				this.contenidomensaje='Falta ingresar Fuente para poder agregar';
+				this.contenidomensaje='Valor a ingresar es mayor al permitido a reducir';
 			}
 		},
 		eliminacuentaIngresos1:function(index,valor)
@@ -3030,57 +3051,25 @@ var app = new Vue({
 			}
 			
 		},
-		agregarcuentaFuncionamiento2:function()
+		validarSaldo: function()
 		{
-			var bandera01=0;
-
 			if(this.fuenteFuncionamiento!='')
-			{
-				
-				if(this.valorsinclasifiFuncionamiento!='')
+			{				
+				if(this.medioPagoFuncionamiento != '')
 				{
-					
-					if(bandera01==0)
+					axios.post('vue/presupuesto_ccp/ccp-reduccion.php?buscar=clasificadorbys&cuenta=' + this.codigoRubroFuncionamiento + '&vigencia=' + this.vigencia + '&fuente=' + this.codigoFuenteFuncionamiento + '&medioPago=' + this.medioPagoFuncionamiento + '&subclase=' + this.csubclaseIngresos + '&producto=' + this.csubproductoFuncionamiento)
+					.then(function(response)
 					{
-						if(!this.valorsinclasifiFuncionamiento.includes('.'))
-						{
-							this.tabgroupFuncionamiento=1;
-							
-							this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifiFuncionamiento);
-
-							var varauxia=[this.codigoRubroFuncionamiento,this.rubroFuncionamiento,this.valorsinclasifiFuncionamiento,this.fuenteFuncionamiento,this.nPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
-
-							var varauxib=[this.codigoRubroFuncionamiento,this.valorsinclasifiFuncionamiento,this.codigoFuenteFuncionamiento,this.codigoPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
-
-							this.selectcuetaseFuncionamiento.push(varauxia);
-							this.selectcuetasfFuncionamiento.push(varauxib);
-							
-							this.valorsinclasifiFuncionamiento=this.rubroFuncionamiento=this.codigoRubroFuncionamiento=this.fuenteFuncionamiento=this.codigoFuenteFuncionamiento=this.nPoliticaPublicaFuncionamiento=this.codigoPoliticaPublicaFuncionamiento=this.vigenciaGastoFuncionamiento=this.fuenteFuncionamiento='';
-							this.clasificadorFuncionamiento=0;
-						}
-						else
-						{
-							this.toggleMensaje();
-							this.colortitulosmensaje='crimson';
-							this.titulomensaje='Mensaje de Error';
-							this.contenidomensaje='No puede ingresar el valor en decimales!';
-						}
-					}
-					else
-					{
-						this.toggleMensaje();
-						this.colortitulosmensaje='crimson';
-						this.titulomensaje='Mensaje de Error';
-						this.contenidomensaje='Rubro duplicado';
-					}
-						
+						app.maximaReduccionFuncionamiento = response.data.saldo;
+						console.log(response.data);
+					});
 				}
 				else
 				{
 					this.toggleMensaje();
 					this.colortitulosmensaje='crimson';
 					this.titulomensaje='Mensaje de Error';
-					this.contenidomensaje='Falta ingresar el valor para poder agregar';
+					this.contenidomensaje='Falta ingresar el medio de pago';	
 				}
 			}
 			else
@@ -3090,7 +3079,78 @@ var app = new Vue({
 				this.titulomensaje='Mensaje de Error';
 				this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
 			}
-			
+		},
+
+		agregarcuentaFuncionamiento2: function()
+		{
+			var bandera01=0;
+
+			if(this.maximaReduccionFuncionamiento > this.valorsinclasifiFuncionamiento)
+			{
+				if(this.fuenteFuncionamiento!='')
+				{
+					
+					if(this.valorsinclasifiFuncionamiento!='')
+					{
+						
+						if(bandera01==0)
+						{
+							if(!this.valorsinclasifiFuncionamiento.includes('.'))
+							{
+								this.tabgroupFuncionamiento=1;
+								
+								this.valorproyecto = Number(this.valorproyecto) + Number(this.valorsinclasifiFuncionamiento);
+
+								var varauxia=[this.codigoRubroFuncionamiento,this.rubroFuncionamiento,this.valorsinclasifiFuncionamiento,this.fuenteFuncionamiento,this.nPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
+
+								var varauxib=[this.codigoRubroFuncionamiento,this.valorsinclasifiFuncionamiento,this.codigoFuenteFuncionamiento,this.codigoPoliticaPublicaFuncionamiento,this.vigenciaGastoFuncionamiento,this.medioPagoFuncionamiento];
+
+								this.selectcuetaseFuncionamiento.push(varauxia);
+								this.selectcuetasfFuncionamiento.push(varauxib);
+								
+								this.valorsinclasifiFuncionamiento=this.rubroFuncionamiento=this.codigoRubroFuncionamiento=this.fuenteFuncionamiento=this.codigoFuenteFuncionamiento=this.nPoliticaPublicaFuncionamiento=this.codigoPoliticaPublicaFuncionamiento=this.vigenciaGastoFuncionamiento=this.fuenteFuncionamiento='';
+								this.clasificadorFuncionamiento=0;
+							}
+							else
+							{
+								this.toggleMensaje();
+								this.colortitulosmensaje='crimson';
+								this.titulomensaje='Mensaje de Error';
+								this.contenidomensaje='No puede ingresar el valor en decimales!';
+							}
+						}
+						else
+						{
+							this.toggleMensaje();
+							this.colortitulosmensaje='crimson';
+							this.titulomensaje='Mensaje de Error';
+							this.contenidomensaje='Rubro duplicado';
+						}
+							
+					}
+					else
+					{
+						this.toggleMensaje();
+						this.colortitulosmensaje='crimson';
+						this.titulomensaje='Mensaje de Error';
+						this.contenidomensaje='Falta ingresar el valor para poder agregar';
+					}
+				}
+				else
+				{
+					this.toggleMensaje();
+					this.colortitulosmensaje='crimson';
+					this.titulomensaje='Mensaje de Error';
+					this.contenidomensaje='Falta ingresar la Fuente para poder agregar';
+				}
+			}
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Valor a ingresar es mayor al permitido a reducir';
+			}
 		},
 		eliminacuenta2:function(index,valor,idenproducto)
 		{
