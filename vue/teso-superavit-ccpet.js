@@ -135,18 +135,25 @@ var app = new Vue({
             valorOriginal = parseInt(this.validacionValores[this.posicion]);
             valorNuevo = parseInt(this.valorSolo);
 
-            if(valorOriginal >= valorNuevo)
+            if(valorNuevo > 0)
             {
-                this.mostrarIngresos[this.posicion][4] = this.valorSolo;
-                this.valorSolo = '';
-                this.showModal_Solo_Presupuesto = !this.showModal_Solo_Presupuesto;
+                if(valorOriginal >= valorNuevo)
+                {
+                    this.mostrarIngresos[this.posicion][4] = this.valorSolo;
+                    this.valorSolo = '';
+                    this.showModal_Solo_Presupuesto = !this.showModal_Solo_Presupuesto;
+                }
+                else
+                {
+                    alert("Valor digitado mayor al original, error digitacion");
+                    this.valorSolo = '';
+                }
             }
             else
             {
-                alert("Valor digitado mayor al original, error digitacion");
+                alert('Valor digitado menor a 0, error de digitacion');
                 this.valorSolo = '';
             }
-            
         },
 
         guardar: function()
