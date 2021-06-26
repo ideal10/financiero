@@ -68,59 +68,73 @@ var app = new Vue({
 
         muestraIngresos: async function()
         {
-            await axios.post('vue/presupuesto_ccp/teso-reservas-ccpet.php?buscar=buscarAcuerdos&acuerdo='+this.acuerdo)
-			.then(
-				(response)=>
-				{
-                    
-					app.ingresos = response.data.codigos;
-                    
-				}
-			);
-            this.mostrarIngresos = [];
-
-            for(let i = 0; i < this.ingresos.length; i++)
+            if(this.vigencia != '')
             {
-                var rubro = this.ingresos[i][0];
-                var fuente = this.ingresos[i][1];
-                var vigenciaGasto = this.ingresos[i][2];
-                var clasificacion = this.ingresos[i][3];
-                var clasificador;
-                var valorIngreso;
-
-                switch(this.ingresos[i][3])
+                if(this.acuerdo != '')
                 {
-                    case '0':
-                        clasificador = 0;
-                        break;
-                    case '1':
-                        clasificador = this.ingresos[i][6];
-                        break;
-                    case '2':
-                        clasificador = this.ingresos[i][5];
-                        break;
-                    case '3':
-                        clasificador = this.ingresos[i][4];
-                        break;
-                    default: 
-                    clasificador = 0;
-                        break;
-                }
+                    await axios.post('vue/presupuesto_ccp/teso-reservas-ccpet.php?buscar=buscarAcuerdos&acuerdo='+this.acuerdo+'&vigencia='+this.vigencia)
+                    .then(
+                        (response)=>
+                        {
+                            
+                            app.ingresos = response.data.codigos;
+                            
+                        }
+                    );
+                    this.mostrarIngresos = [];
 
-                switch (this.ingresos[i][7]) 
+                    for(let i = 0; i < this.ingresos.length; i++)
+                    {
+                        var rubro = this.ingresos[i][0];
+                        var fuente = this.ingresos[i][1];
+                        var vigenciaGasto = this.ingresos[i][2];
+                        var clasificacion = this.ingresos[i][3];
+                        var clasificador;
+                        var valorIngreso;
+
+                        switch(this.ingresos[i][3])
+                        {
+                            case '0':
+                                clasificador = 0;
+                                break;
+                            case '1':
+                                clasificador = this.ingresos[i][6];
+                                break;
+                            case '2':
+                                clasificador = this.ingresos[i][5];
+                                break;
+                            case '3':
+                                clasificador = this.ingresos[i][4];
+                                break;
+                            default: 
+                            clasificador = 0;
+                                break;
+                        }
+
+                        switch (this.ingresos[i][7]) 
+                        {
+                            case 'CSF':
+                                valorIngreso = this.ingresos[i][8];
+                                break;
+                            case 'SSF':
+                                valorIngreso = this.ingresos[i][9];
+                                break;
+                        }
+
+                        var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion];
+                        this.mostrarIngresos.push(mostrar);
+                        this.validacionValores.push(valorIngreso);
+                    } 
+                }
+                else
                 {
-                    case 'CSF':
-                        valorIngreso = this.ingresos[i][8];
-                        break;
-                    case 'SSF':
-                        valorIngreso = this.ingresos[i][9];
-                        break;
+                    alert('No ha seleccionado el acuerdo');
                 }
-
-                var mostrar = [rubro,fuente,vigenciaGasto,clasificador,valorIngreso,clasificacion];
-                this.mostrarIngresos.push(mostrar);
-                this.validacionValores.push(valorIngreso);
-            } 
+            }
+            else
+            {
+                alert('No ha seleccionado vigencia');
+            }
         },
 
         toggleModal: function(posicion)

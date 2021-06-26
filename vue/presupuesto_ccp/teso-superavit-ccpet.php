@@ -81,14 +81,15 @@
 		{
 			case 'buscarAcuerdos':
             {
-                $id_acuerdo=$_GET['acuerdo'];
+                $id_acuerdo = $_GET['acuerdo'];
+                $vigencia   = $_GET['vigencia'];
                 $codigos = array();
 
-                $sqlAdicion = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = $id_acuerdo ";    
+                $sqlAdicion = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia";
                 $resAdicion = mysqli_query($linkbd,$sqlAdicion);
                 while($rowAdicion = mysqli_fetch_row($resAdicion))//2
                 {
-                    $sqlDetalles = "SELECT rubro,id_fuente,vigencia_gasto,clasificacion,subclase,subproducto,codigo_cuin,medio_pago,valorcsf,valorssf FROM ccpetadicion_inversion_detalles WHERE codproyecto = $rowAdicion[0] AND rubro LIKE '%1%' ";
+                    $sqlDetalles = "SELECT rubro,id_fuente,vigencia_gasto,clasificacion,subclase,subproducto,codigo_cuin,medio_pago,valorcsf,valorssf FROM ccpetadicion_inversion_detalles WHERE codproyecto = $rowAdicion[0] AND rubro LIKE '1%' ";
                     $resDetalles = mysqli_query($linkbd,$sqlDetalles);
                     while($rowDetalles = mysqli_fetch_row($resDetalles))
                     {

@@ -71,7 +71,8 @@
 
     if(isset($_GET['buscar']))
 	{
-		$buscar=$_GET['buscar'];
+		$buscar   = $_GET['buscar'];
+        $vigencia = $_GET['vigencia'];
 
 		switch ($buscar)
 		{
@@ -80,11 +81,11 @@
                 $id_acuerdo=$_GET['acuerdo'];
                 $codigos = array();
 
-                $sqlAdicion = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = $id_acuerdo ";    
+                $sqlAdicion = "SELECT id FROM ccpetadicion_inversion WHERE id_acuerdo = $id_acuerdo AND vigencia = $vigencia ";    
                 $resAdicion = mysqli_query($linkbd,$sqlAdicion);
                 while($rowAdicion = mysqli_fetch_row($resAdicion))//2
                 {
-                    $sqlDetalles = "SELECT rubro,id_fuente,vigencia_gasto,clasificacion,subclase,subproducto,codigo_cuin,medio_pago,valorcsf,valorssf FROM ccpetadicion_inversion_detalles WHERE codproyecto = $rowAdicion[0] AND rubro LIKE '%1%' ";
+                    $sqlDetalles = "SELECT rubro,id_fuente,vigencia_gasto,clasificacion,subclase,subproducto,codigo_cuin,medio_pago,valorcsf,valorssf FROM ccpetadicion_inversion_detalles WHERE codproyecto = $rowAdicion[0] AND rubro LIKE '1%' ";
                     $resDetalles = mysqli_query($linkbd,$sqlDetalles);
                     while($rowDetalles = mysqli_fetch_row($resDetalles))
                     {
