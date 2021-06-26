@@ -299,8 +299,7 @@
 											<form class="form-inline">
 												<div class="form-group" >
 													<label style = "font-family:courier,arial,helvética;" for="valorSolo">Valor:</label>
-													<input type="number" v-model="valorSolo" class="form-control mx-sm-3" style="text-align: center;">
-													
+													<input type="number" v-model="valorSolo" class="form-control mx-sm-3" style="text-align: center;">	
 												</div>
 											</form>
 										</div>
