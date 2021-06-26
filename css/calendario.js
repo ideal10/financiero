@@ -224,7 +224,7 @@
 	function fc_generateHTML() {
 		var my;
 		var actual=new Date();
-		var html = '<TABLE style="width:97%; margin: 0 auto;"><tr><td colspan="6" height="10px"></td></tr><TR><TD CLASS="fc_head" COLSPAN="4"><DIV STYLE="float: right"></DIV><i class="fa fa-calendar fa-lg"></i> Calendario:</TD><td colspan="2"><div id="imgcal" align="center"><img src="imagenes/spid_cal.png" width="80px" height="25px"></div></td><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').hide();"><B>X</B></TD></TR>';
+		var html = '<TABLE style="width:97%; margin: 0 auto;"><tr><td colspan="6" height="10px"></td></tr><TR><TD CLASS="fc_head" COLSPAN="4"><DIV STYLE="float: right"></DIV><i class="fa fa-calendar fa-lg"></i> Calendario:</TD><td colspan="2"><div id="imgcal" align="center"><img src="imagenes/ideal10_cal.png" width="80px" height="25px"></div></td><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').hide();"><B>X</B></TD></TR>';
 		html += '<TR><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(-12);"><B><<</B></TD><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(-1);"><B><</B></TD>';
 		html+='<TD COLSPAN="3" CLASS="fc_wk"><select id="cal_months'+ this.id +'" class="sl_date" onchange="getCalendar(\'' + this.id + '\').selMonth(cal_months'+ this.id +')">'; 
 		for(my=0;my<this.showDate.getMonth();my++){ 
@@ -477,4 +477,3 @@
       		if (1 * val1 == 1 * val2) return true;
       		return false;
       }
-
