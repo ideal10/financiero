@@ -45,7 +45,7 @@
                     array_push($codigos,$rowProyectosProductos);
                 }
 
-                $sqlPresupuesto = "SELECT rubro,medio_pago,valorcsf,valorssf,clasificacion FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = $id ";
+                $sqlPresupuesto = "SELECT rubro,medio_pago,valorcsf,valorssf,clasificacion,subclase,subproducto,id_fuente,indicador_producto FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto = $id ";
                 $presupuestoGasto = array();
                 $nombresCCPET = array();
                 $resPresupuesto = mysqli_query($linkbd,$sqlPresupuesto);
@@ -1043,9 +1043,9 @@
                     $gastos = explode(",", $_POST['gastos'][$x]);
         
                     $sql = "INSERT INTO ccpetreduccion(acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor) VALUES ('$gastos[0]','$gastos[1]','$gastos[2]','$gastos[3]','$gastos[4]','$gastos[5]','$gastos[6]','$gastos[7]','$gastos[8]','$gastos[9]','$gastos[10]','$gastos[11]','$gastos[12]','$gastos[13]') ";
-                    //echo $sql;
+                    
                     mysqli_query($linkbd, $sql);
-        
+                    $out['insertaBien'] = true;
                 }
                 
                 //Guarda Debito

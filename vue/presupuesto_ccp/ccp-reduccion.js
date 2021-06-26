@@ -2183,11 +2183,15 @@ var app = new Vue({
 			for (let j = 0; j < this.presupuestoGastos.length; j++) 
 			{
 				var codigoRubro = this.presupuestoGastos[j][0];
-                var nombreRubro = this.presupuestoGastos[j][5];
+                var nombreRubro = this.presupuestoGastos[j][9];
 				var clasificacion = this.presupuestoGastos[j][4];
 				var valor;
                 var medioPago = this.presupuestoGastos[j][1];
-				var tipo = this.presupuestoGastos[j][6];
+				var tipo = this.presupuestoGastos[j][10];
+				var subclase = this.presupuestoGastos[j][5];
+				var subproducto = this.presupuestoGastos[j][6];
+				var fuente = this.presupuestoGastos[j][7];
+				var indicador = this.presupuestoGastos[j][8];
 
 				if(medioPago == 'CSF')
 				{
@@ -2198,7 +2202,7 @@ var app = new Vue({
 					valor = this.presupuestoGastos[j][3];
 				}
 
-                var rubros = [codigoRubro,nombreRubro,tipo,valor,medioPago,clasificacion];
+                var rubros = [codigoRubro,nombreRubro,tipo,valor,medioPago,clasificacion,subclase,subproducto,fuente,indicador];
                 
                 this.rubrosExistentes.push(rubros);
 
@@ -3173,215 +3177,227 @@ var app = new Vue({
 		},
 		MostrarPresupuesto: function()
 		{
-			//codigo,rubro,fuente,meta,mediopago,vigenciagasto,politicapublica,producto/servicio,valor
-			var gastos = [];
-			var codigosGastos = [];
-			var codigosIngresos = [];
-			var ingresos = [];
+			if(this.actoAdministrativo != '')
+			{			
+				var gastos = [];
+				var codigosGastos = [];
+				var codigosIngresos = [];
+				var ingresos = [];
 
-			//Gastos
+				//Gastos
 
-			for (let i = 0; i < this.selectcuetase.length; i++) 
-			{
-				gastos = [this.codigo,this.selectcuetase[i][1],this.selectcuetase[i][3],this.selectcuetase[i][9],this.selectcuetase[i][8],this.selectcuetase[i][7],this.selectcuetase[i][4],'',this.selectcuetase[i][2]];
-				this.presupuestoTotalGastos.push(gastos);
-			}			
-			
-			for (let i = 0; i < this.selectcuetasc.length; i++) 
-			{
-				gastos=[this.codigo,this.selectcuetasc[i][7],this.selectcuetasc[i][5],this.selectcuetasc[i][12],this.selectcuetasc[i][11],this.selectcuetasc[i][10],this.selectcuetasc[i][6],this.selectcuetasc[i][3],this.selectcuetasc[i][4]];	
-				this.presupuestoTotalGastos.push(gastos);
-			}
-
-			for (let i = 0; i < this.selectcuetasa.length; i++) 
-			{
-				gastos=[this.codigo,this.selectcuetasa[i][1],this.selectcuetasa[i][4],this.selectcuetasa[i][11],this.selectcuetasa[i][10],this.selectcuetasa[i][9],this.selectcuetasa[i][5],this.selectcuetasa[i][2],this.selectcuetasa[i][3]];	
-				this.presupuestoTotalGastos.push(gastos);
-			}
-
-			
-			if(this.selectcuetase != '' || this.selectcuetasc != '' || this.selectcuetasa != '')
-			{
-				//Sin clasificador
-				for (let i = 0; i < this.selectcuetasf.length; i++) 
+				for (let i = 0; i < this.selectcuetase.length; i++) 
 				{
-					codigosGastos = [this.actoAdministrativo,this.selectcuetasf[i][0],this.selectcuetasf[i][2],this.selectcuetasf[i][8],this.selectcuetasf[i][7],this.selectcuetasf[i][6],this.selectcuetasf[i][4],this.selectcuetasf[i][3],0,'',this.cProyecto,this.codigo,this.vigencia,this.selectcuetasf[i][1]];
-
-					this.guardarCodigosGastos.push(codigosGastos);
-				}
-
-				for (let i = 0; i < this.selectcuetasd.length; i++) 
-				{
-					codigosGastos = [this.actoAdministrativo,this.selectcuetasd[i][0],this.selectcuetasd[i][5],this.selectcuetasd[i][11],this.selectcuetasd[i][10],this.selectcuetasd[i][9],this.selectcuetasd[i][7],this.selectcuetasd[i][6],'1',this.selectcuetasd[i][3],this.cProyecto,this.codigo,this.vigencia,this.selectcuetasd[i][4]];	
-
-					this.guardarCodigosGastos.push(codigosGastos);
-				}
-
-				for (let i = 0; i < this.selectcuetasb.length; i++) 
-				{
-					var clasificacion;
-					var clasificador;
-					if(this.selectcuetasb[i][10] != '')
-					{
-						clasificacion = '2';
-						clasificador = this.selectcuetasb[i][10];
-					}
-					else
-					{
-						clasificacion = '3';
-						clasificador = this.selectcuetasb[i][6];
-					}
-
-					codigosGastos = [this.actoAdministrativo,this.selectcuetasb[i][0],this.selectcuetasb[i][8],this.selectcuetasb[i][15],this.selectcuetasb[i][14],this.selectcuetasb[i][13],this.selectcuetasb[i][11],this.selectcuetasb[i][9],clasificacion,clasificador,this.cProyecto,this.codigo,this.vigencia,this.selectcuetasb[i][7]];
-
-					this.guardarCodigosGastos.push(codigosGastos);
-				}
+					gastos = [this.codigo,this.selectcuetase[i][1],this.selectcuetase[i][3],this.selectcuetase[i][9],this.selectcuetase[i][8],this.selectcuetase[i][7],this.selectcuetase[i][4],'',this.selectcuetase[i][2]];
+					this.presupuestoTotalGastos.push(gastos);
+				}			
 				
-			}
-
-			//Ingresos
-			for (let i = 0; i < this.selectcuetaseIngresos.length; i++) 
-			{
-				ingresos = [this.selectcuetaseIngresos[i][1],this.selectcuetaseIngresos[i][3],this.selectcuetaseIngresos[i][5],this.selectcuetaseIngresos[i][4],'',this.selectcuetaseIngresos[i][2]];	
-				this.presupuestoTotalIngresos.push(ingresos);
-			}
-	
-			for (let i = 0; i < this.selectcuetascIngresos.length; i++) 
-			{
-				ingresos=[this.selectcuetascIngresos[i][6],this.selectcuetascIngresos[i][5],this.selectcuetascIngresos[i][8],this.selectcuetascIngresos[i][7],this.selectcuetascIngresos[i][3],this.selectcuetascIngresos[i][4]];	
-				this.presupuestoTotalIngresos.push(ingresos);
-			}
-
-			for (let i = 0; i < this.selectcuetasaIngresos.length; i++) 
-			{
-				ingresos=[this.selectcuetasaIngresos[i][1],this.selectcuetasaIngresos[i][4],this.selectcuetasaIngresos[i][7],this.selectcuetasaIngresos[i][6],this.selectcuetasaIngresos[i][2],this.selectcuetasaIngresos[i][3]];	
-				this.presupuestoTotalIngresos.push(ingresos);
-			}
-
-			if(this.selectcuetaseIngresos != '' || this.selectcuetascIngresos != '' || this.selectcuetasaIngresos)
-			{
-				for (let i = 0; i < this.selectcuetasfIngresos.length; i++) 
+				for (let i = 0; i < this.selectcuetasc.length; i++) 
 				{
-					codigosIngresos = [this.actoAdministrativo,this.selectcuetasfIngresos[i][0],this.selectcuetasfIngresos[i][2],this.selectcuetasfIngresos[i][4],this.selectcuetasfIngresos[i][3],'','',this.selectcuetasfIngresos[i][5],'0','','','',this.vigencia,this.selectcuetasfIngresos[i][1]];
-
-					this.guardarCodigosIngresos.push(codigosIngresos);
+					gastos=[this.codigo,this.selectcuetasc[i][7],this.selectcuetasc[i][5],this.selectcuetasc[i][12],this.selectcuetasc[i][11],this.selectcuetasc[i][10],this.selectcuetasc[i][6],this.selectcuetasc[i][3],this.selectcuetasc[i][4]];	
+					this.presupuestoTotalGastos.push(gastos);
 				}
 
-				for (let i = 0; i < this.selectcuetasdIngresos.length; i++) 
+				for (let i = 0; i < this.selectcuetasa.length; i++) 
 				{
-					codigosIngresos = [this.actoAdministrativo,this.selectcuetasdIngresos[i][0],this.selectcuetasdIngresos[i][5],this.selectcuetasdIngresos[i][7],this.selectcuetasdIngresos[i][6],'','',this.selectcuetasdIngresos[i][8],'1',this.selectcuetasdIngresos[i][3],'','',this.vigencia,this.selectcuetasdIngresos[i][4]];
-
-					this.guardarCodigosIngresos.push(codigosIngresos);
+					gastos=[this.codigo,this.selectcuetasa[i][1],this.selectcuetasa[i][4],this.selectcuetasa[i][11],this.selectcuetasa[i][10],this.selectcuetasa[i][9],this.selectcuetasa[i][5],this.selectcuetasa[i][2],this.selectcuetasa[i][3]];	
+					this.presupuestoTotalGastos.push(gastos);
 				}
 
-				for (let i = 0; i < this.selectcuetasbIngresos.length; i++) 
+				
+				if(this.selectcuetase != '' || this.selectcuetasc != '' || this.selectcuetasa != '')
 				{
-					var clasificacion;
-					var clasificador;
-	
-					if(this.selectcuetasbIngresos[i][9] != '')
+					//Sin clasificador
+					for (let i = 0; i < this.selectcuetasf.length; i++) 
 					{
-						clasificacion = '2';
-						clasificador = this.selectcuetasbIngresos[i][9];
-					}
-					else
-					{
-						clasificacion = '3';
-						clasificador = this.selectcuetasbIngresos[i][6];
+						codigosGastos = [this.actoAdministrativo,this.selectcuetasf[i][0],this.selectcuetasf[i][2],this.selectcuetasf[i][8],this.selectcuetasf[i][7],this.selectcuetasf[i][6],this.selectcuetasf[i][4],this.selectcuetasf[i][3],0,'',this.cProyecto,this.codigo,this.vigencia,this.selectcuetasf[i][1]];
+
+						this.guardarCodigosGastos.push(codigosGastos);
 					}
 
-					codigosIngresos = [this.actoAdministrativo,this.selectcuetasbIngresos[i][0],this.selectcuetasbIngresos[i][8],this.selectcuetasbIngresos[i][11],this.selectcuetasbIngresos[i][10],'','',this.selectcuetasbIngresos[i][12],clasificacion,clasificador,'','',this.vigencia,this.selectcuetasbIngresos[i][7]];	
-
-					this.guardarCodigosIngresos.push(codigosIngresos);
-				}
-			}
-
-			
-			//Funcionamiento
-
-			for (let i = 0; i < this.selectcuetaseFuncionamiento.length; i++) 
-			{
-				ingresos = ['',this.selectcuetaseFuncionamiento[i][1],this.selectcuetaseFuncionamiento[i][3],this.selectcuetaseFuncionamiento[i][5],this.selectcuetaseFuncionamiento[i][4],'',this.selectcuetaseFuncionamiento[i][6],'',this.selectcuetaseFuncionamiento[i][2]];	
-				this.presupuestoTotalGastos.push(ingresos);
-			}
-	
-			for (let i = 0; i < this.selectcuetascFuncionamiento.length; i++) 
-			{
-				ingresos=['',this.selectcuetascFuncionamiento[i][6],this.selectcuetascFuncionamiento[i][5],this.selectcuetascFuncionamiento[i][8],this.selectcuetascFuncionamiento[i][7],'',this.selectcuetascFuncionamiento[i][9],this.selectcuetascFuncionamiento[i][3],this.selectcuetascFuncionamiento[i][4]];	
-				this.presupuestoTotalGastos.push(ingresos);
-			}
-
-			for (let i = 0; i < this.selectcuetasaFuncionamiento.length; i++) 
-			{
-				ingresos=['',this.selectcuetasaFuncionamiento[i][1],this.selectcuetasaFuncionamiento[i][4],this.selectcuetasaFuncionamiento[i][7],this.selectcuetasaFuncionamiento[i][6],'',this.selectcuetasaFuncionamiento[i][8],this.selectcuetasaFuncionamiento[i][2],this.selectcuetasaFuncionamiento[i][3]];	
-				this.presupuestoTotalGastos.push(ingresos);
-			}
-
-
-			if(this.selectcuetaseFuncionamiento != '' || this.selectcuetascFuncionamiento != '' || this.selectcuetasaFuncionamiento)
-			{
-				for (let i = 0; i < this.selectcuetasfFuncionamiento.length; i++) 
-				{
-					codigosGastos = [this.actoAdministrativo,this.selectcuetasfFuncionamiento[i][0],this.selectcuetasfFuncionamiento[i][2],this.selectcuetasfFuncionamiento[i][4],this.selectcuetasfFuncionamiento[i][3],'','',this.selectcuetasfFuncionamiento[i][5],'0','','','',this.vigencia,this.selectcuetasfFuncionamiento[i][1]];
-
-					this.guardarCodigosGastos.push(codigosGastos);
-				}
-
-				for (let i = 0; i < this.selectcuetasdFuncionamiento.length; i++) 
-				{
-					codigosGastos = [this.actoAdministrativo,this.selectcuetasdFuncionamiento[i][0],this.selectcuetasdFuncionamiento[i][5],this.selectcuetasdFuncionamiento[i][7],this.selectcuetasdFuncionamiento[i][6],'','',this.selectcuetasdFuncionamiento[i][8],'1',this.selectcuetasdFuncionamiento[i][3],'','',this.vigencia,this.selectcuetasdFuncionamiento[i][4]];
-
-					this.guardarCodigosGastos.push(codigosGastos);
-				}
-
-				for (let i = 0; i < this.selectcuetasbFuncionamiento.length; i++) 
-				{
-					var clasificacion;
-					var clasificador;
-	
-					if(this.selectcuetasbFuncionamiento[i][9] != '')
+					for (let i = 0; i < this.selectcuetasd.length; i++) 
 					{
-						clasificacion = '2';
-						clasificador = this.selectcuetasbFuncionamiento[i][9];
-					}
-					else
-					{
-						clasificacion = '3';
-						clasificador = this.selectcuetasbFuncionamiento[i][6];
+						codigosGastos = [this.actoAdministrativo,this.selectcuetasd[i][0],this.selectcuetasd[i][5],this.selectcuetasd[i][11],this.selectcuetasd[i][10],this.selectcuetasd[i][9],this.selectcuetasd[i][7],this.selectcuetasd[i][6],'1',this.selectcuetasd[i][3],this.cProyecto,this.codigo,this.vigencia,this.selectcuetasd[i][4]];	
+
+						this.guardarCodigosGastos.push(codigosGastos);
 					}
 
-					codigosGastos = [this.actoAdministrativo,this.selectcuetasbFuncionamiento[i][0],this.selectcuetasbFuncionamiento[i][8],this.selectcuetasbFuncionamiento[i][11],this.selectcuetasbFuncionamiento[i][10],'','',this.selectcuetasbFuncionamiento[i][12],clasificacion,clasificador,'','',this.vigencia,this.selectcuetasbFuncionamiento[i][7]];	
+					for (let i = 0; i < this.selectcuetasb.length; i++) 
+					{
+						var clasificacion;
+						var clasificador;
+						if(this.selectcuetasb[i][10] != '')
+						{
+							clasificacion = '2';
+							clasificador = this.selectcuetasb[i][10];
+						}
+						else
+						{
+							clasificacion = '3';
+							clasificador = this.selectcuetasb[i][6];
+						}
 
-					this.guardarCodigosGastos.push(codigosGastos);
+						codigosGastos = [this.actoAdministrativo,this.selectcuetasb[i][0],this.selectcuetasb[i][8],this.selectcuetasb[i][15],this.selectcuetasb[i][14],this.selectcuetasb[i][13],this.selectcuetasb[i][11],this.selectcuetasb[i][9],clasificacion,clasificador,this.cProyecto,this.codigo,this.vigencia,this.selectcuetasb[i][7]];
+
+						this.guardarCodigosGastos.push(codigosGastos);
+
+					}
+					
 				}
+
+				//Ingresos
+				for (let i = 0; i < this.selectcuetaseIngresos.length; i++) 
+				{
+					ingresos = [this.selectcuetaseIngresos[i][1],this.selectcuetaseIngresos[i][3],this.selectcuetaseIngresos[i][5],this.selectcuetaseIngresos[i][4],'',this.selectcuetaseIngresos[i][2]];	
+					this.presupuestoTotalIngresos.push(ingresos);
+				}
+		
+				for (let i = 0; i < this.selectcuetascIngresos.length; i++) 
+				{
+					ingresos=[this.selectcuetascIngresos[i][6],this.selectcuetascIngresos[i][5],this.selectcuetascIngresos[i][8],this.selectcuetascIngresos[i][7],this.selectcuetascIngresos[i][3],this.selectcuetascIngresos[i][4]];	
+					this.presupuestoTotalIngresos.push(ingresos);
+				}
+
+				for (let i = 0; i < this.selectcuetasaIngresos.length; i++) 
+				{
+					ingresos=[this.selectcuetasaIngresos[i][1],this.selectcuetasaIngresos[i][4],this.selectcuetasaIngresos[i][7],this.selectcuetasaIngresos[i][6],this.selectcuetasaIngresos[i][2],this.selectcuetasaIngresos[i][3]];	
+					this.presupuestoTotalIngresos.push(ingresos);
+				}
+
+				if(this.selectcuetaseIngresos != '' || this.selectcuetascIngresos != '' || this.selectcuetasaIngresos)
+				{
+					for (let i = 0; i < this.selectcuetasfIngresos.length; i++) 
+					{
+						codigosIngresos = [this.actoAdministrativo,this.selectcuetasfIngresos[i][0],this.selectcuetasfIngresos[i][2],this.selectcuetasfIngresos[i][4],this.selectcuetasfIngresos[i][3],'','',this.selectcuetasfIngresos[i][5],'0','','','',this.vigencia,this.selectcuetasfIngresos[i][1]];
+
+						this.guardarCodigosIngresos.push(codigosIngresos);
+					}
+
+					for (let i = 0; i < this.selectcuetasdIngresos.length; i++) 
+					{
+						codigosIngresos = [this.actoAdministrativo,this.selectcuetasdIngresos[i][0],this.selectcuetasdIngresos[i][5],this.selectcuetasdIngresos[i][7],this.selectcuetasdIngresos[i][6],'','',this.selectcuetasdIngresos[i][8],'1',this.selectcuetasdIngresos[i][3],'','',this.vigencia,this.selectcuetasdIngresos[i][4]];
+
+						this.guardarCodigosIngresos.push(codigosIngresos);
+					}
+
+					for (let i = 0; i < this.selectcuetasbIngresos.length; i++) 
+					{
+						var clasificacion;
+						var clasificador;
+		
+						if(this.selectcuetasbIngresos[i][9] != '')
+						{
+							clasificacion = '2';
+							clasificador = this.selectcuetasbIngresos[i][9];
+						}
+						else
+						{
+							clasificacion = '3';
+							clasificador = this.selectcuetasbIngresos[i][6];
+						}
+
+						codigosIngresos = [this.actoAdministrativo,this.selectcuetasbIngresos[i][0],this.selectcuetasbIngresos[i][8],this.selectcuetasbIngresos[i][11],this.selectcuetasbIngresos[i][10],'','',this.selectcuetasbIngresos[i][12],clasificacion,clasificador,'','',this.vigencia,this.selectcuetasbIngresos[i][7]];	
+
+						this.guardarCodigosIngresos.push(codigosIngresos);
+					}
+				}
+
+				
+				//Funcionamiento
+
+				for (let i = 0; i < this.selectcuetaseFuncionamiento.length; i++) 
+				{
+					ingresos = ['',this.selectcuetaseFuncionamiento[i][1],this.selectcuetaseFuncionamiento[i][3],this.selectcuetaseFuncionamiento[i][5],this.selectcuetaseFuncionamiento[i][4],'',this.selectcuetaseFuncionamiento[i][6],'',this.selectcuetaseFuncionamiento[i][2]];	
+					this.presupuestoTotalGastos.push(ingresos);
+				}
+		
+				for (let i = 0; i < this.selectcuetascFuncionamiento.length; i++) 
+				{
+					ingresos=['',this.selectcuetascFuncionamiento[i][6],this.selectcuetascFuncionamiento[i][5],this.selectcuetascFuncionamiento[i][8],this.selectcuetascFuncionamiento[i][7],'',this.selectcuetascFuncionamiento[i][9],this.selectcuetascFuncionamiento[i][3],this.selectcuetascFuncionamiento[i][4]];	
+					this.presupuestoTotalGastos.push(ingresos);
+				}
+
+				for (let i = 0; i < this.selectcuetasaFuncionamiento.length; i++) 
+				{
+					ingresos=['',this.selectcuetasaFuncionamiento[i][1],this.selectcuetasaFuncionamiento[i][4],this.selectcuetasaFuncionamiento[i][7],this.selectcuetasaFuncionamiento[i][6],'',this.selectcuetasaFuncionamiento[i][8],this.selectcuetasaFuncionamiento[i][2],this.selectcuetasaFuncionamiento[i][3]];	
+					this.presupuestoTotalGastos.push(ingresos);
+				}
+
+
+				if(this.selectcuetaseFuncionamiento != '' || this.selectcuetascFuncionamiento != '' || this.selectcuetasaFuncionamiento)
+				{
+					for (let i = 0; i < this.selectcuetasfFuncionamiento.length; i++) 
+					{
+						codigosGastos = [this.actoAdministrativo,this.selectcuetasfFuncionamiento[i][0],this.selectcuetasfFuncionamiento[i][2],this.selectcuetasfFuncionamiento[i][4],this.selectcuetasfFuncionamiento[i][3],'','',this.selectcuetasfFuncionamiento[i][5],'0','','','',this.vigencia,this.selectcuetasfFuncionamiento[i][1]];
+
+						this.guardarCodigosGastos.push(codigosGastos);
+					}
+
+					for (let i = 0; i < this.selectcuetasdFuncionamiento.length; i++) 
+					{
+						codigosGastos = [this.actoAdministrativo,this.selectcuetasdFuncionamiento[i][0],this.selectcuetasdFuncionamiento[i][5],this.selectcuetasdFuncionamiento[i][7],this.selectcuetasdFuncionamiento[i][6],'','',this.selectcuetasdFuncionamiento[i][8],'1',this.selectcuetasdFuncionamiento[i][3],'','',this.vigencia,this.selectcuetasdFuncionamiento[i][4]];
+
+						this.guardarCodigosGastos.push(codigosGastos);
+					}
+
+					for (let i = 0; i < this.selectcuetasbFuncionamiento.length; i++) 
+					{
+						var clasificacion;
+						var clasificador;
+		
+						if(this.selectcuetasbFuncionamiento[i][9] != '')
+						{
+							clasificacion = '2';
+							clasificador = this.selectcuetasbFuncionamiento[i][9];
+						}
+						else
+						{
+							clasificacion = '3';
+							clasificador = this.selectcuetasbFuncionamiento[i][6];
+						}
+
+						codigosGastos = [this.actoAdministrativo,this.selectcuetasbFuncionamiento[i][0],this.selectcuetasbFuncionamiento[i][8],this.selectcuetasbFuncionamiento[i][11],this.selectcuetasbFuncionamiento[i][10],'','',this.selectcuetasbFuncionamiento[i][12],clasificacion,clasificador,'','',this.vigencia,this.selectcuetasbFuncionamiento[i][7]];	
+
+						this.guardarCodigosGastos.push(codigosGastos);
+					}
+				}
+
+				console.log(this.guardarCodigosGastos);
+
+				this.sector=this.csector=this.programa=this.cprograma=this.subprograma=this.csubprograma=this.indicadorpro=this.cindicadorpro=this.producto=this.cproducto=this.identproducto=this.fuentef=this.cfuentef=this.metaf=this.cmetaf=this.mediopago=this.nrubro=this.codrubro=this.clasificador=this.nPoliticaPublica=this.vigenciaGasto=this.fuenteIngreso=this.rubroIngreso=this.clasificadorIngresos=this.nPoliticaPublicaIngresos=this.vigenciaGastoIngresos='';
+				//this.proyecto=this.cProyecto=this.codigo=this.nombre=this.valorproyecto=this.descripcion
+
+				this.selectProductosExistentes=[];
+				this.selecproductosa=[];
+				this.cclasificados=[];
+				this.selectPresupuestoGastos=[];
+				this.selectcuetase=[];
+				this.selectcuetasc=[];
+				this.selectcuetasa=[];
+				this.clasificadosIngresos=[];
+				this.selectcuetaseIngresos=[];
+				this.selectcuetascIngresos=[];
+				this.tabgroupIngresos=[];
+				this.selectcuetasf = [];
+				this.selectcuetasd = [];
+				this.selectcuetasb = [];
+
+				this.selectcuetascFuncionamiento = [];
+				this.selectcuetasdFuncionamiento = [];
+				this.selectcuetaseFuncionamiento = [];
+				this.selectcuetasfFuncionamiento = [];
+				this.selectcuetasaFuncionamiento = [];
+				this.selectcuetasbFuncionamiento = [];
+
+				this.tabgroupMostrar = 1;
 			}
-
-			console.log(this.guardarCodigosGastos);
-			console.log(this.guardarCodigosIngresos);
-
-			this.sector=this.csector=this.programa=this.cprograma=this.subprograma=this.csubprograma=this.indicadorpro=this.cindicadorpro=this.producto=this.cproducto=this.identproducto=this.fuentef=this.cfuentef=this.metaf=this.cmetaf=this.mediopago=this.nrubro=this.codrubro=this.clasificador=this.nPoliticaPublica=this.vigenciaGasto=this.fuenteIngreso=this.rubroIngreso=this.clasificadorIngresos=this.nPoliticaPublicaIngresos=this.vigenciaGastoIngresos='';
-			//this.proyecto=this.cProyecto=this.codigo=this.nombre=this.valorproyecto=this.descripcion
-
-			this.selectProductosExistentes=[];
-			this.selecproductosa=[];
-			this.cclasificados=[];
-			this.selectPresupuestoGastos=[];
-			this.selectcuetase=[];
-			this.selectcuetasc=[];
-			this.selectcuetasa=[];
-			this.clasificadosIngresos=[];
-			this.selectcuetaseIngresos=[];
-			this.selectcuetascIngresos=[];
-			this.tabgroupIngresos=[];
-
-			this.selectcuetascFuncionamiento = [];
-			this.selectcuetasdFuncionamiento = [];
-			this.selectcuetaseFuncionamiento = [];
-			this.selectcuetasfFuncionamiento = [];
-			this.selectcuetasaFuncionamiento = [];
-			this.selectcuetasbFuncionamiento = [];
-
-			this.tabgroupMostrar = 1;
+			else
+			{
+				this.toggleMensaje();
+				this.colortitulosmensaje='crimson';
+				this.titulomensaje='Mensaje de Error';
+				this.contenidomensaje='Falta ingresar el acto administrativo';
+			}
 		},
 		deshacer: function(id)
 		{

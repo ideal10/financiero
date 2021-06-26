@@ -1151,9 +1151,13 @@
 										<thead>
 											<tr>
 
-												<td class='titulos' style="width:30%; font: 160% sans-serif; ">C&oacute;digo</td>
-												<td class='titulos' style="width:48%; font:160% sans-serif; ">Nombre</td>
-												<td class='titulos' style="width:7.7%; font: 160% sans-serif; ">Tipo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">C&oacute;digo</td>
+												<td class='titulos' style="font:160% sans-serif; ">Nombre</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Tipo</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Fuente</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Indicador</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Subclase</td>
+												<td class='titulos' style="font: 160% sans-serif; ">Subproducto</td>
                                                 <td class='titulos' style="font: 160% sans-serif; ">Valor</td>
 
 											</tr>
@@ -1163,9 +1167,13 @@
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
 												<tr v-for="(cuentapre,index) in rubrosExistentes" v-on:click="cargacuenta(cuentapre[0],cuentapre[1],cuentapre[4],cuentapre[3],cuentapre[5])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-													<td style="font: 120% sans-serif; padding-left:10px; width: 30%;">{{ cuentapre[0] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px; width: 10%;">{{ cuentapre[0] }}</td>
 													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[1] }}</td>
 													<td  style="width: 8%; font: 120% sans-serif; padding-left:10px">{{ cuentapre[2] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[8] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[9] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[6] }}</td>
+													<td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[7] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px">{{ cuentapre[3] }}</td>
 												</tr>
 											</tbody>
