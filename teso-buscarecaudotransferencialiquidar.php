@@ -21,7 +21,9 @@
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
         <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 		<script>
-			function validar(){document.form2.submit();}
+			function validar(){
+                document.form2.submit();
+            }
 			function buscater(e)
  			{
 				if (document.form2.tercero.value!="")
@@ -78,9 +80,26 @@
 				location.href="teso-editarecaudotransferencialiquidar.php?idrecaudo="+idcta;
 			}
 
-
 			</script>
 			<?php titlepag();?>
+            <?php
+			if(isset($_GET[fini]) && isset($_GET[ffin])){
+				if(!empty($_GET[fini]) && !empty($_GET[ffin])){
+					$_POST[fecha]=$_GET[fini];
+					$_POST[fecha2]=$_GET[ffin];
+				}
+			}
+			$fech1=split("/",$_POST[fecha]);
+			$fech2=split("/",$_POST[fecha2]);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			
+            $scrtop=$_GET['scrtop'];
+			if($scrtop=="") {$scrtop=0;}
+			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
+			$gidcta=$_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST[nombre]=$_GET['filtro'];}
+		?>
 		</head>
 		<body>
 			<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -89,29 +108,70 @@
 				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 				<tr><?php menu_desplegable("teso");?></tr>
 				<tr>
-  					<td colspan="3" class="cinta"><a href="teso-recaudotransferencialiquidar.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png" alt="Guardar"  /> </a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar" /></a><a class="mgbt" href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a>
+  					<td colspan="3" class="cinta">
+                        <a href="teso-recaudotransferencialiquidar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                        <a class="mgbt"><img src="imagenes/guardad.png"/></a>
+                        <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                        <a class="mgbt" href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					</td>
              	</tr>	
 			</table>
-        <tr>
-            <td colspan="3" class="tablaprin"> 
+            <?php
+                if($_GET[numpag]!="")
+                {
+                    $oculto=$_POST['oculto'];
+                    if($oculto!=2)
+                    {
+                        $_POST[numres]=$_GET[limreg];
+                        $_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
+                        $_POST[nummul]=$_GET[numpag]-1;
+                    }
+                }
+                else
+                {
+                    if($_POST[nummul]=="")
+                    {
+                        $_POST[numres]=10;
+                        $_POST[numpos]=0;
+                        $_POST[nummul]=0;
+                    }
+                }
+            ?>
+            <tr>
                 <form name="form2" method="post" action="teso-buscarecaudotransferencialiquidar.php">
+                    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
+                    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
+                    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
                     <table  class="inicio" align="center" >
                         <tr >
-                            <td class="titulos" colspan="6">.: Buscar Liquidacion Recaudos Transferencia</td>
-                            <td width="70" class="cerrar" ><a href="teso-principal.php"> Cerrar</a></td>
+                            <td class="titulos" colspan="9">.: Buscar Liquidacion Recaudos Transferencia</td>
+                            <td class="cerrar" width="7%"><a href="teso-principal.php">&nbsp;Cerrar</a></td>
                         </tr>
                         <tr>
-                            <td style='width:4cm' class="saludo1">C&oacute;digo de recaudo:</td>
-                            <td>
-                    	        <input type="text" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style='width:50%'/>
-                            </td>
-                        </tr>                    
+                            <td style="width:5cm" class="saludo1">C&oacute;digo o nombre liquidacion: </td>
+                            <td style="width:20%"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:95%;height:30px;"/></td>
+                            <td class="saludo1" style="width:2cm;">Fecha inicial:</td>
+                            <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+                            <td class="saludo1" style="width:2cm;">Fecha final:</td>
+                            <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+                            <td style="padding-bottom:5px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>      
+                        </tr>              
                     </table>
-                </form> 
-                <div class="subpantallap">
+                </form>
+                <input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST[oculto] ?>" >
+                <input type="hidden" name="var1" id="var1"  value="<?php echo $_POST[var1] ?>" />
+                <!-- <script>
+                    document.form2.nombre.focus();
+                    document.form2.nombre.select();
+                </script> -->
+                <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST[fecham1]; ?>"/>
+    		    <input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST[fecham2]; ?>"/>
+                <div class="subpantallap" style="overflow-x:hidden" id="divdet">
                     <?php
-                        $oculto=$_POST['oculto'];
+                        $_POST[fecham1]=$f1;
+                        $_POST[fecham2]=$f2;
+
+                        $oculto=$_POST[oculto];
                         if($_POST[oculto]==2)
                         {
                         $linkbd=conectar_bd();	
@@ -134,33 +194,87 @@
                         
                         }
                     ?>
-        
+
                     <?php
-                        $oculto=$_POST['oculto'];
-                        //if($_POST[oculto])
+                        $oculto=$_POST[oculto];
                         {
                         $linkbd=conectar_bd();
-                        $crit1=" ";
-                        $crit2=" ";
-                        if ($_POST[numero]!="")
-                        $crit1=" and tesorecaudotransferencialiquidar.id_recaudo  like '%".$_POST[numero]."%' ";
-                        if ($_POST[nombre]!="")
-                        $crit2=" and tesorecaudotransferencialiquidar.concepto like '%".$_POST[nombre]."%'  ";
-                        //sacar el consecutivo 
-                        //$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
-                            $sqlr="select *from tesorecaudotransferencialiquidar where tesorecaudotransferencialiquidar.id_RECAUDO>-1 ".$crit1.$crit2." order by tesorecaudotransferencialiquidar.id_RECAUDO desc";
+                        
+                        $crit1="";
+                        
+                        if ($_POST['nombre'] != ""){$crit1="AND concat_ws(' ', id_recaudo, concepto) LIKE '%$_POST[nombre]%'";}
 
-                        // echo "<div><div>sqlr:".$sqlr."</div></div>";
+                        if($_POST['nombre'] == "" || $_POST['fecha'] == "" || $_POST['fecha2'] == "")
+					    {
+                            $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC";                                
+                            if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                                if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                                    $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id_recaudo DESC";
+                                }
+                            }
+                            
+                            $resp = mysql_query($sqlr,$linkbd);
+                            $ntr = mysql_num_rows($resp);
+                            $_POST[numtop]=$ntr;
+                            $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+                            
+                            $cond2="";
+                            if ($_POST[numres]!="-1")
+                            {
+                                $cond2="LIMIT $_POST[numpos], $_POST[numres]";
+                            }
+                            $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC $cond2";
+                            if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                                if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                                    $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id_recaudo DESC $cond2";
+                                }
+                            }
+                        }
+                        
                         $resp = mysql_query($sqlr,$linkbd);
-                        $ntr = mysql_num_rows($resp);
+                        $numcontrol=$_POST[nummul]+1;
+            
+                        if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+                        {
+                            
+                            $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
+                            $imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
+                        }
+                        else
+                        {
+                            $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+                            $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+                        }
+                        if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+                        {
+                            $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
+                            $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+                        }
+                        else
+                        {
+                            $imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+                            $imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+                        }
+
                         $con=1;
 
-                        echo "<table class='inicio' align='center' >
+                            echo "
+                            <table class='inicio' align='center' >
                                 <tr>
-                                    <td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+                                    <td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
+                                    <td class='submenu'>
+                                        <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+											<option value='10'"; if ($_POST['numres']=='10'){echo 'selected';} echo ">10</option>
+											<option value='20'"; if ($_POST['numres']=='20'){echo 'selected';} echo ">20</option>
+											<option value='30'"; if ($_POST['numres']=='30'){echo 'selected';} echo ">30</option>
+											<option value='50'"; if ($_POST['numres']=='50'){echo 'selected';} echo ">50</option>
+											<option value='100'"; if ($_POST['numres']=='100'){echo 'selected';} echo ">100</option>
+											<option value='-1'"; if ($_POST['numres']=='-1'){echo 'selected';} echo ">Todos</option>
+										</select>
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td colspan='2'>Recaudos Encontrados: $ntr</td>
+                                    <td colspan='2'>Recaudos encontrados: $ntr</td>
                                 </tr>
                                 <tr>	
                                     <td width='150' class='titulos2' style='width:7%;text-align:center'>Codigo</td>
@@ -176,54 +290,73 @@
                                         <center>Ver
                                     </td>
                                 </tr>";	
-                                //echo "nr:".$nr;
-                        $iter='zebra1';
-                        $iter2='zebra2';
-                        $id=$_GET[id];
-                        while ($row =mysql_fetch_row($resp)) 
-                        {
-                            $estilo='';
-                            if($id==$row[0]){
-                                $estilo='background-color:#FF9';
-                            }
-                            $nter=buscatercero($row[7]);
-                            if($row[10]=='S')
-                                $estado='ACTIVO'; 	 				  
-                                if($row[10]=='N')
-                                $estado='ANULADO'; 	
-                        echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
-                                <td >$row[0]</td>
-                                <td >$row[6]</td>
-                                <td >$row[2]</td>
-                                <td >$nter</td>
-                                <td >".number_format($row[9],2)."</td>";
-                                if ($row[10]=='S'){echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";}
-                                if ($row[10]=='N'){echo "<td ><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";}
-                                if($row[10]=='S')
-                                {
-                                $sqlr2="select count(*) from tesorecaudotransferencia where idcomp=$row[0] and estado='S'";
-                                $resp2 = mysql_query($sqlr2,$linkbd);
-                                $row2 =mysql_fetch_row($resp2);
-                                //echo $sqlr2;
-                                if($row2[0]>=1)
-                                echo "<td ></td>";		 
-                                else
-                                echo "<td ><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
+                                    //echo "nr:".$nr;
+                            $iter='zebra1';
+                            $iter2='zebra2';
+                            $id=$_GET[id];
+                            while ($row =mysql_fetch_row($resp)) 
+                            {
+                                $estilo='';
+                                if($id==$row[0]){
+                                    $estilo='background-color:#FF9';
                                 }
-                                if($row[10]=='N')
-                                echo "<td ></td>";	 
-                        echo "<td><a href='teso-editarecaudotransferencialiquidar.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
-                        $con+=1;
-                        $aux=$iter;
-                        $iter=$iter2;
-                        $iter2=$aux;
-                        }
-                        echo"</table>";
+                                $nter=buscatercero($row[7]);
+                        
+                                if($row[10]=='S')
+                                    $estado='ACTIVO'; 	 				  
+                                    if($row[10]=='N')
+                                    $estado='ANULADO'; 	
+                            echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
+                                    <td >$row[0]</td>
+                                    <td >$row[6]</td>
+                                    <td >$row[2]</td>
+                                    <td >$nter</td>
+                                    <td >".number_format($row[9],2)."</td>";
+                                    if ($row[10]=='S'){echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";}
+                                    if ($row[10]=='N'){echo "<td ><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";}
+                                    if($row[10]=='S')
+                                    {
+                                    $sqlr2="select count(*) from tesorecaudotransferencia where idcomp=$row[0] and estado='S'";
+                                    $resp2 = mysql_query($sqlr2,$linkbd);
+                                    $row2 =mysql_fetch_row($resp2);
+                                    //echo $sqlr2;
+                                    if($row2[0]>=1)
+                                    echo "<td ></td>";		 
+                                    else
+                                    echo "<td ><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
+                                    }
+                                    if($row[10]=='N')
+                                    echo "<td ></td>";	 
+                            echo "<td><a href='teso-editarecaudotransferencialiquidar.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
+                            $con+=1;
+                            $aux=$iter;
+                            $iter=$iter2;
+                            $iter2=$aux;    
+                            }
+                            echo"</table>
+                            <table class='inicio'>
+                                <tr>
+                                    <td style='text-align:center;'>
+                                        <a href='#'>$imagensback</a>&nbsp;
+                                        <a href='#'>$imagenback</a>&nbsp;&nbsp;";
+                                        if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+                                        else{$numfin=9;}
+                                        for($xx = 1; $xx <= $numfin; $xx++)
+                                        {
+                                            if($numcontrol<=9){$numx=$xx;}
+                                            else{$numx=$xx+($numcontrol-9);}
+                                            if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
+                                            else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
+                                        }
+                                        echo"&nbsp;&nbsp;<a href='#'>$imagenforward</a>
+                                            &nbsp;<a href='#'>$imagensforward</a>
+                                    </td>
+                                </tr>
+                            </table>";
                         }
                     ?>
                 </div>
-            </td>
-        </tr>     
+            </tr>     
         </table>
     </body>
 </html>
