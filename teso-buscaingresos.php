@@ -137,11 +137,12 @@
 			}
 		}
 		?>
- 		<form name="form2" method="post" action="teso-buscaingresos.php?oculto2=1">
+ 		<form name="form2" method="post" action="teso-buscaingresos.php">
          	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
        		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
          	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
          	<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
+            <input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'];?>">
          	<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
 		    <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
 		    <input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
@@ -195,9 +196,6 @@
                     </td>
                	</tr>                       
             </table> 
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-            <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-            <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>   
             <div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
                 <?php
                     $vigusu=vigencia_usuarios($_SESSION['cedulausu']);
@@ -216,13 +214,13 @@
 						$_POST['ocules']="1";
 					}
                         
-						$crit1="";
-						if ($_POST['nombre']!="")
-							$crit1="AND concat_ws(' ', codigo, nombre) LIKE '%$_POST[nombre]%'";
-                        //sacar el consecutivo 
-                        $sqlr="SELECT * FROM tesoingresos WHERE tesoingresos.estado<>'' ".$crit1." order by tesoingresos.codigo ";
-                        $resp = mysqli_query($linkbd, $sqlr);
-                        $ntr = mysqli_num_rows($resp);
+                    $crit1="";
+                    if ($_POST['nombre']!="")
+                        $crit1="AND concat_ws(' ', codigo, nombre) LIKE '%$_POST[nombre]%'";
+                    //sacar el consecutivo 
+                    $sqlr="SELECT * FROM tesoingresos WHERE tesoingresos.estado<>'' ".$crit1." order by tesoingresos.codigo ";
+                    $resp = mysqli_query($linkbd, $sqlr);
+                    $ntr = mysqli_num_rows($resp);
 					$_POST['numtop']=$ntr;
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
@@ -257,12 +255,12 @@
                                     <td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 									<td class='submenu'>
 										<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-											<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-											<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-											<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-											<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-											<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-											<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+											<option value='10'"; if ($_POST['numres']=='10'){echo 'selected';} echo ">10</option>
+											<option value='20'"; if ($_POST['numres']=='20'){echo 'selected';} echo ">20</option>
+											<option value='30'"; if ($_POST['numres']=='30'){echo 'selected';} echo ">30</option>
+											<option value='50'"; if ($_POST['numres']=='50'){echo 'selected';} echo ">50</option>
+											<option value='100'"; if ($_POST['numres']=='100'){echo 'selected';} echo ">100</option>
+											<option value='-1'"; if ($_POST['numres']=='-1'){echo 'selected';} echo ">Todos</option>
 										</select>
 									</td>
                                 </tr>
