@@ -2058,8 +2058,8 @@
 																	$valorcuentabanco=$valorcuentabanco+(0-$valorcred);
 																}
 																//********** CAJA O BANCO
-																//$auxavisos=$avisosaux;
-																$auxavisos=$totalavisos01;
+																$auxavisos=$avisosaux;
+																//$auxavisos=$totalavisos01;
 																if($saldoafavor>0 && $auxavisos>0 && $auxsaldoafavor>0)//si hay saldo a favor
 																{
 																	$salfaavi=$auxsaldoafavor;
