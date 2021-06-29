@@ -203,7 +203,7 @@
 
 				if (@ $_POST['nombre']!=""){$crit1="AND concat_ws(' ',id,id_acuerdo) LIKE '%".$_POST['nombre']."%'";}
 
-                if(@ $_POST['nombre'] == "" || @ $_POST['fecha'] == "" || @ $_POST['fecha2'] == ""){
+                if(@ $_POST['nombre'] == "" || @ $_POST['fecha'] == "" || @ $_POST['fecha2'] == "" || (@ $_POST['nombre'] != "" || @ $_POST['fecha'] != "" || @ $_POST['fecha2'] != "")){
                 
                     $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 ORDER BY id ASC";                             
                     if(isset($_POST['fecha']) && isset($_POST['fecha2'])){

@@ -204,7 +204,7 @@
                         
                         if ($_POST['nombre'] != ""){$crit1="AND concat_ws(' ', id_recaudo, concepto) LIKE '%$_POST[nombre]%'";}
 
-                        if($_POST['nombre'] == "" || $_POST['fecha'] == "" || $_POST['fecha2'] == "")
+                        if($_POST['nombre'] == "" || $_POST['fecha'] == "" || $_POST['fecha2'] == "" || (@ $_POST['nombre'] != "" || @ $_POST['fecha'] != "" || @ $_POST['fecha2'] != ""))
 					    {
                             $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC";                                
                             if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
