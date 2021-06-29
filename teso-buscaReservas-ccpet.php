@@ -20,6 +20,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
+        <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
@@ -77,6 +78,18 @@
 		</script>
 		<?php 
 			titlepag();
+
+            if(isset($_GET['fini']) && isset($_GET['ffin'])){
+				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
+					$_POST['fecha']=$_GET['fini'];
+					$_POST['fecha2']=$_GET['ffin'];
+				}
+			}
+			@ $fech1=split("/", $_POST['fecha']);
+			@ $fech2=split("/", $_POST['fecha2']);
+			$f1=@ $fech1[2]."-".@ $fech1[1]."-".@ $fech1[0];
+			$f2=@ $fech2[2]."-".@ $fech2[1]."-".@ $fech2[0];
+            
 			$scrtop= @ $_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
 			echo"<script>
@@ -167,39 +180,59 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Reservas</td>
+					<td class="titulos" colspan="7">:: Buscar Reservas</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01" style='width:4cm;'>:: Acuerdo o ID:</td>
 					<td ><input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/></td>
+					<td class="saludo1" style="width:2cm;">Fecha inicial:</td>
+                    <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+                    <td class="saludo1" style="width:2cm;">Fecha final:</td>
+                    <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo @ $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
-					<td></td>
 				</tr> 
 			</table>
+            <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo  @ $_POST[fecham1]; ?>"/>
+    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo @ $_POST[fecham2]; ?>"/>
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-				if (@ $_POST['nombre']!="")
-                {
-                    $crit1="WHERE concat_ws(' ',id,id_acuerdo) LIKE '%".$_POST['nombre']."%'";
-                }
-				else 
-                {
-                    $crit1='';
+                @ $_POST[fecham1]=$f1;
+                @ $_POST[fecham2]=$f2;
+
+                $crit1='';
+
+				if (@ $_POST['nombre']!=""){$crit1="AND concat_ws(' ',id,id_acuerdo) LIKE '%".$_POST['nombre']."%'";}
+				
+                if(@ $_POST['nombre'] == "" || @ $_POST['fecha'] == "" || @ $_POST['fecha2'] == ""){
+                    
+                    $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 ORDER BY id ASC";                             
+                    if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                        if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                            $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
+                        }
+                    }
+
+                    $resp = mysqli_query($linkbd,$sqlr);
+                    @ $_POST['numtop']=mysqli_num_rows($resp);
+                    $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+
+                    $cond2="";
+
+                    if (@ $_POST['numres']!="-1")
+                    {
+                        $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+                    }
+
+                    $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 ORDER BY id ASC $cond2";
+                    if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                        if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                            $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id ASC $cond2";
+                        }
+                    }
+
                 }
 
-				$sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas $crit1";
-				$resp = mysqli_query($linkbd,$sqlr);
-				$_POST['numtop']=mysqli_num_rows($resp);
-				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-				$cond2="";
-
-				if (@ $_POST['numres']!="-1")
-                {
-                    $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
-                }
-
-				$sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas $crit1 ORDER BY id ASC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
 				$numcontrol=$_POST['nummul']+1;

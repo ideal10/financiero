@@ -124,6 +124,7 @@
 		if($_GET['numpag']!=""){
 			$oculto=$_POST['oculto'];
 			if($oculto!=2){
+
 				$_POST['numres']=$_GET['limreg'];
 				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
 				$_POST['nummul']=$_GET['numpag']-1;
