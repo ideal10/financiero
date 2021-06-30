@@ -32,6 +32,17 @@
  					document.form2.submit();
 				}
  			}
+            function buscarbotonfiltro()
+ 			{
+                if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != "")){
+                    alert("Falta digitar fecha");
+                }else{
+                    document.getElementById('numpos').value=0;
+                    document.getElementById('nummul').value=0;
+                    document.form2.submit();
+                }
+				
+ 			}
 			function agregardetalle()
 			{
 				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
@@ -151,10 +162,14 @@
                             <td style="width:5cm" class="saludo1">C&oacute;digo o nombre liquidacion: </td>
                             <td style="width:20%"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:95%;height:30px;"/></td>
                             <td class="saludo1" style="width:2cm;">Fecha inicial:</td>
-                            <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+                            <td style="width:10%;">
+                                <input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
+                            </td>
                             <td class="saludo1" style="width:2cm;">Fecha final:</td>
-                            <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
-                            <td style="padding-bottom:5px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>      
+                            <td style="width:10%;">
+                                <input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
+                            </td>
+                            <td style="padding-bottom:5px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>      
                         </tr>              
                     </table>
                 </form>
@@ -201,35 +216,34 @@
                         $linkbd=conectar_bd();
                         
                         $crit1="";
-                        
+
+                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC";    
+
                         if ($_POST['nombre'] != ""){$crit1="AND concat_ws(' ', id_recaudo, concepto) LIKE '%$_POST[nombre]%'";}
 
-                        if($_POST['nombre'] == "" || $_POST['fecha'] == "" || $_POST['fecha2'] == "" || (@ $_POST['nombre'] != "" || @ $_POST['fecha'] != "" || @ $_POST['fecha2'] != ""))
-					    {
-                            $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC";                                
-                            if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-                                if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-                                    $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id_recaudo DESC";
-                                }
-                            }
-                            
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $ntr = mysql_num_rows($resp);
-                            $_POST[numtop]=$ntr;
-                            $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-                            
-                            $cond2="";
-                            if ($_POST[numres]!="-1")
-                            {
-                                $cond2="LIMIT $_POST[numpos], $_POST[numres]";
-                            }
-                            $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC $cond2";
-                            if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-                                if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-                                    $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id_recaudo DESC $cond2";
-                                }
+                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC";                               
+                        if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                            if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                                $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id_recaudo DESC";
                             }
                         }
+                        
+                        $resp = mysql_query($sqlr,$linkbd);
+                        $ntr = mysql_num_rows($resp);
+                        $_POST[numtop]=$ntr;
+                        $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+                        
+                        $cond2="";
+                        if ($_POST[numres]!="-1")
+                        {
+                            $cond2="LIMIT $_POST[numpos], $_POST[numres]";
+                        }
+                        $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' $crit1 ORDER BY id_recaudo DESC $cond2";
+                        if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                            if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                                $sqlr="SELECT * FROM tesorecaudotransferencialiquidar WHERE estado<>'' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id_recaudo DESC $cond2";
+                            }
+                        }                     
                         
                         $resp = mysql_query($sqlr,$linkbd);
                         $numcontrol=$_POST[nummul]+1;

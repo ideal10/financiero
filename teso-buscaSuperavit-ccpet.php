@@ -48,6 +48,17 @@
 					}
 				}
 			}
+            function buscarbotonfiltro()
+ 			{
+                if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != "")){
+                    alert("Falta digitar fecha");
+                }else{
+                    document.getElementById('numpos').value=0;
+                    document.getElementById('nummul').value=0;
+                    document.form2.submit();
+                }
+				
+ 			}
 			function funcionmensaje(){}
 			function respuestaconsulta(estado,pregunta)
 			{
@@ -189,7 +200,7 @@
                     <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
                     <td class="saludo1" style="width:2cm;">Fecha final:</td>
                     <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo @ $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
-					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
+					<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr> 
 			</table>
             <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo  @ $_POST[fecham1]; ?>"/>
@@ -203,32 +214,28 @@
 
 				if (@ $_POST['nombre']!=""){$crit1="AND concat_ws(' ',id,id_acuerdo) LIKE '%".$_POST['nombre']."%'";}
 
-                if(@ $_POST['nombre'] == "" || @ $_POST['fecha'] == "" || @ $_POST['fecha2'] == "" || (@ $_POST['nombre'] != "" || @ $_POST['fecha'] != "" || @ $_POST['fecha2'] != "")){
-                
-                    $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 ORDER BY id ASC";                             
-                    if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-                        if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-                            $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
-                        }
+                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 ORDER BY id ASC";                             
+                if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                    if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                        $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
                     }
-                    $resp = mysqli_query($linkbd,$sqlr);
-                    @ $_POST['numtop']=mysqli_num_rows($resp);
-                    $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);        
-                            
-                    $cond2="";
-
-                    if (@ $_POST['numres']!="-1")
-                    {
-                        $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
-                    }
-                    $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 ORDER BY id ASC $cond2";
-                    if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-                        if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-                            $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id ASC $cond2";
-                        }
-                    }    
-
                 }
+                $resp = mysqli_query($linkbd,$sqlr);
+                @ $_POST['numtop']=mysqli_num_rows($resp);
+                $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);        
+                        
+                $cond2="";
+
+                if (@ $_POST['numres']!="-1")
+                {
+                    $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+                }
+                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' $crit1 ORDER BY id ASC $cond2";
+                if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
+                    if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+                        $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesosuperavit WHERE estado = 'S' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id ASC $cond2";
+                    }
+                } 
 
                 $resp = mysqli_query($linkbd,$sqlr);  
 				$con=1;
