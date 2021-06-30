@@ -186,7 +186,7 @@
 									onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$row2[1]</td>
 									<td>$row[12]</td>
-									<td>$row[16]</td>
+									<td>$row[18]</td>
 									<td>$row[3]</td>
 									<td>".buscatercero($row[3])."</td>
 									<td>$row[17]</td>
