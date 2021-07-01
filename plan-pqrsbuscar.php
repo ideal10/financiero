@@ -15,6 +15,16 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script>
+			function excell()
+			{
+				document.form2.action="plan-pqesbuscarexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -24,7 +34,7 @@
 			<tr><script>barra_imagenes("plan");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("plan");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add2.png" class="mgbt1"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('plan-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/excel.png" title="Excel" onClick="excell()" class="mgbt"></td>
 			</tr>
 		</table>
 		<form name="form2" method="post" action="">
@@ -150,6 +160,8 @@
 					{
 						$nproceso=$docres=$respuesta=$fechares='';
 						$fecha=date('d-m-Y',strtotime($row[0]));
+						$tipoclasificacion='';
+						$tiporecepcion='';
 						switch ($row[1])
 						{
 							case "P":	$calsifi="
@@ -159,6 +171,7 @@
 										<td title='Sugerencia' style='text-align:center'>-</td>
 										<td title='Denuncia' style='text-align:center'>-</td>
 										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+										$tipoclasificacion='Petición';
 										break;
 							case "Q":	$calsifi="
 										<td title='Petici&oacute;' style='text-align:center'>-</td>
@@ -167,6 +180,7 @@
 										<td title='Sugerencia' style='text-align:center'>-</td>
 										<td title='Denuncia' style='text-align:center'>-</td>
 										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+										$tipoclasificacion='Queja';
 										break;
 							case "R":	$calsifi="
 										<td title='Petici&oacute;' style='text-align:center'>-</td>
@@ -175,6 +189,7 @@
 										<td title='Sugerencia' style='text-align:center'>-</td>
 										<td title='Denuncia' style='text-align:center'>-</td>
 										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+										$tipoclasificacion='Reclamo';
 										break;
 							case "S":	$calsifi="
 										<td title='Petici&oacute;' style='text-align:center'>-</td>
@@ -183,6 +198,7 @@
 										<td title='Sugerencia' style='text-align:center'>X</td>
 										<td title='Denuncia' style='text-align:center'>-</td>
 										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+										$tipoclasificacion='Sugerencia';
 										break;
 							case "D":	$calsifi="
 										<td title='Petici&oacute;' style='text-align:center'>-</td>
@@ -191,6 +207,7 @@
 										<td title='Sugerencia' style='text-align:center'>-</td>
 										<td title='Denuncia' style='text-align:center'>X</td>
 										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+										$tipoclasificacion='Denuncia';
 										break;
 							case "F":	$calsifi="
 										<td title='Petici&oacute;' style='text-align:center'>-</td>
@@ -199,6 +216,7 @@
 										<td title='Sugerencia' style='text-align:center'>-</td>
 										<td title='Denuncia' style='text-align:center'>-</td>
 										<td title='Felicitaci&oacute;n' style='text-align:center'>X</td>";
+										$tipoclasificacion='Felicitación';
 						}
 						switch ($row[2])
 						{
@@ -207,24 +225,28 @@
 										<td title='Formato PQRS' style='text-align:center'>-</td>
 										<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
 										<td title='Pagina WEB' style='text-align:center'>-</td>";
+										$tiporecepcion='Oficio';
 										break;
 							case "F":	$mrecep="
 										<td title='Oficio' style='text-align:center'>-</td>
 										<td title='Formato PQRS' style='text-align:center'>X</td>
 										<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
 										<td title='Pagina WEB' style='text-align:center'>-</td>";
+										$tiporecepcion='Formato PQRS';
 										break;
 							case "E":	$mrecep="
 										<td title='Oficio' style='text-align:center'>-</td>
 										<td title='Formato PQRS' style='text-align:center'>-</td>
 										<td title='Correo Electr&oacute;nico' style='text-align:center'>X</td>
 										<td title='Pagina WEB' style='text-align:center'>-</td>";
+										$tiporecepcion='Correo';
 										break;
 							case "P":	$mrecep="
 										<td title='Oficio' style='text-align:center'>-</td>
 										<td title='Formato PQRS' style='text-align:center'>-</td>
 										<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
 										<td title='Pagina WEB' style='text-align:center'>X</td>";
+										$tiporecepcion='Pagina WEB';
 						}
 						$numradi=substr($row[3],4);
 						if($row[4]!='')
@@ -279,7 +301,19 @@
 						$sqlr1="SELECT T1.nombrecargo FROM planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T2.codcargo=T1.codcargo AND T2.cedulanit = '$docres'";
 						$resp1=mysql_query($sqlr1,$linkbd);
 						$row1 = mysql_fetch_row($resp1);
-						echo"<tr class='$iter'>
+						echo"
+						<input type='hidden' name='tpclasifica[]' value='$tipoclasificacion'/>
+						<input type='hidden' name='tprecep[]' value='$tiporecepcion'/>
+						<input type='hidden' name='numradicado[]' value='$numradi'/>
+						<input type='hidden' name='fecharadicado[]' value='$fecha'/>
+						<input type='hidden' name='numdocumento[]' value='$nundocu'/>
+						<input type='hidden' name='nomsolicitante[]' value='$nomsoli'/>
+						<input type='hidden' name='descradicado[]' value='$descrip'/>
+						<input type='hidden' name='nomcargo[]' value='$row1[0]'/>
+						<input type='hidden' name='desctratamiento[]' value='$nproceso'/>
+						<input type='hidden' name='descrespuesta[]' value='".str_replace("&lt;br/&gt;"," ",$respuesta)."'/>
+						<input type='hidden' name='fecharespuesta[]' value='$fechares'/>
+						<tr class='$iter'>
 							<td>$conta</td>
 							$calsifi
 							$mrecep
