@@ -4,7 +4,7 @@
 	require"comun.inc";
 	require"funciones.inc";
 	sesion();
-	$linkbd=conectar_bd();
+	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -78,6 +78,15 @@
 				document.getElementById('oculto').value="10";
 				document.form2.submit();
 			}
+			function callprogress(vValor)
+			{
+				var randomColor = "#"+((1<<24)*Math.random()|0).toString(16); 
+				document.getElementById("getprogress").innerHTML = vValor;
+				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="background-color:'+randomColor+'; width: '+vValor+'%;"></div>';
+				document.getElementById("titulog1").style.display='block';
+				document.getElementById("progreso").style.display='block';
+				document.getElementById("getProgressBarFill").style.display='block';
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -117,8 +126,8 @@
 							<option value="" <?php if($_POST[dependencias]=='') {echo "SELECTED";$_POST[nomdep]="";}?>>- Todas</option>
 							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
 									if("$row[0]"==$_POST[dependencias])
 									{
@@ -153,8 +162,8 @@
 							<option onChange="" value="" >Seleccione....</option>
 							<?php
 								$sqlr="SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC  ";
-								$resp=mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp=mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
 									if($_POST[tradicacion]=="$row[0]")
 									{
@@ -193,9 +202,9 @@
 					if ($_POST[oculto]=="3")
 					{
 						$sqlr="UPDATE planacradicacion SET estado2='3' WHERE numeror='$_POST[idanul]'";
-						if(!mysql_query($sqlr,$linkbd))
+						if(!mysqli_query($linkbd,$sqlr))
 						{
-							$e =mysql_error(mysql_query($sqlr,$linkbd));
+							$e =mysql_error(mysqli_query($linkbd,$sqlr));
 							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición: $e');</script>";
 						}
 						else {echo "<script>despliegamodalm('visible','3','Se Anulo la Radicación con Exito');</script>";}
@@ -215,39 +224,44 @@
 						else
 						{$cond3=" AND TB1.fechar BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
 					}
-					if($_POST[dependencias]!="")
-					{
-						//$cond2="AND EXISTS(SELECT TB2.estado FROM planacresponsables TB2, planaccargos TB3 WHERE TB1.numeror=TB2.codradicacion AND TB3.codcargo=TB2.codcargo AND TB3.dependencia='$_POST[dependencias]' AND TB2.codigo=(SELECT MAX(TB4.codigo) FROM planacresponsables TB4 WHERE TB2.codradicacion=TB4.codradicacion AND TB4.estado IN('AR','AC','AN')))";
-						$cond2="AND EXISTS(SELECT TB2.estado FROM planacresponsables TB2, planaccargos TB3 WHERE TB1.numeror=TB2.codradicacion AND TB3.codcargo=TB2.codcargo AND TB3.dependencia='$_POST[dependencias]' AND TB2.codigo=(SELECT MAX(TB4.codigo) FROM planacresponsables TB4 WHERE TB2.codradicacion=TB4.codradicacion))";
-					}
 					if($_POST[numero]!="") {$cond1="AND concat_ws(' ', TB1.codigobarras,TB1.idtercero) LIKE '%$_POST[numero]%'";}
 					if($_POST[ntercero]!=""){$cond4="AND EXISTS(SELECT TB4.estado FROM terceros TB4 WHERE TB1.idtercero=TB4.cedulanit AND concat_ws(' ', TB4.nombre1,TB4.nombre2,TB4.apellido1,TB4.apellido2,TB4.razonsocial,TB4.cedulanit) LIKE '%$_POST[ntercero]%')";}
 					if($_POST[tradicacion]!=""){$cond5="AND tipor='$_POST[tradicacion]'";}
 					switch ($_POST[proceso])
 					{
-						case '':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+						case '':
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'LN':
-						case 'LS':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+						case 'LS':
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND (TB1.estado='LS' OR TB1.estado='LN') $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 						case 'AC':
-						case 'AN':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado='$_POST[proceso]' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
-						case 'AV':	
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond2 $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
-						case 'DL': 
-							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado2='3' $cond2 $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+						case 'AN':
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado='$_POST[proceso]' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
+						case 'AV':
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1  WHERE TB1.tipot='RA' AND TB1.fechalimite <> '0000-00-00'  AND EXISTS (SELECT TB2.codigo FROM planacresponsables TB2 WHERE TB2.codradicacion=TB1.numeror AND ((TB2.fechares > TB1.fechalimite AND TB1.estado='AC') OR (TB1.estado='AN' AND TB1.fechalimite <= CURDATE()))) $cond1 $cond3 $cond4 $cond5  ORDER BY TB1.numeror DESC";break;
+						case 'DL':
+							$presqlr="SELECT TB1.* FROM planacradicacion TB1 WHERE TB1.tipot='RA' AND TB1.estado2='3' $cond1 $cond3 $cond4 $cond5 ORDER BY TB1.numeror DESC";break;
 					}
 					if ($_POST[oculto]=="3" || $_POST[oculto]=="10")
 					{
 					$sqlr="$presqlr";
-					$res=mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($res);
+					$res=mysqli_query($linkbd,$sqlr);
+					$totalcli=mysqli_affected_rows ($linkbd);
+					$_POST['numtop']=mysqli_num_rows($res);
 					$numcontrol=1;
 					echo"
 					<table class='inicio'>
 						<tr><td class='titulos' colspan='13'>:: Lista de Documentos Radicados $_POST[nomdep]</td></tr>
-						<tr><td colspan='13'>Encontrados: $_POST[numtop]</td></tr>
+						<tr>
+							<td colspan='4' id='idtd01'></td>
+							<td colspan='9'>
+								<div id='titulog1' style='display:none; float:left'></div>
+								<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+									<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+									<div id='getProgressBarFill'></div>
+								</div>
+							</td>
+						</tr>
 						<tr class='titulos2'>
 							<td class='titulos2'><img src='imagenes/plus.gif'></td>
 							<td>N&ordm;</td>
@@ -265,161 +279,184 @@
 						 </tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
-					$con=1;
-					while ($row = mysql_fetch_row($res))
+					$con=0;
+					$c=0;
+					while ($row = mysqli_fetch_row($res))
 					{
-						if($row[7]!=''){$tercero=buscatercero($row[7]);}
-						else
+						if($_POST['dependencias']!= '')
 						{
-							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[1]'";
-							$rester=mysql_query($sqlter,$linkbd);
-							$rowter = mysql_fetch_row($rester);
-							$tercero=$rowter[0];
+							$sqlt1="SELECT MAX(codigo) FROM planacresponsables WHERE codradicacion = '$row[1]'";
+							$rest1=mysqli_query($linkbd,$sqlt1);
+							$rowt1 = mysqli_fetch_row($rest1);
+							$sqlt2="SELECT TB1.estado FROM planacresponsables TB1, planaccargos TB2 WHERE TB1.codigo = '$rowt1[0]' AND TB2.codcargo = TB1.codcargo AND TB2.dependencia = '".$_POST['dependencias']."'";
+							$rest2=mysqli_query($linkbd,$sqlt2);
+							$rowt2 = mysqli_fetch_row($rest2);
+							if($rowt2[0] != ''){$bandera1 = 1;}
+							else {$bandera1=0;}
 						}
-						$fechar=date("d-m-Y",strtotime($row[2]));
-						$fechav=date("d-m-Y",strtotime($row[6]));
-						$fechactual=date("d-m-Y");
-						$tmp = explode('-',$fechav);
-						$fcpv=gregoriantojd($tmp[1],$tmp[0],$tmp[2]);
-						$tmp = explode('-',$fechactual);
-						$fcpa=gregoriantojd($tmp[1],$tmp[0],$tmp[2]); 
-						switch($row[20])
+						else {$bandera1=1;}
+						if($bandera1 == 1)
 						{
-							case "AC":
-								if($row[6]!="0000-00-00")
-								{
-									$sqlac="SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
-									$rowac=mysql_fetch_row(mysql_query($sqlac,$linkbd));
-									$fechares=explode("-",date('d-m-Y',strtotime($rowac[0])));
-									if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2]))
-									{$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";$estrad="RO";$vextra='Vencida';}
-									else {$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";$estrad="VE";$vextra='Contestada';}
-									$imgcon="src='imagenes/confirm3.png' title='Concluida'";
-									$vimgcon='Concluida';
-									$mfechares=date('d-m-Y',strtotime($rowac[0]));
-								}
-								else
-								{
-									$imgcon="src='imagenes/confirm3.png' title='Concluida'";
-									$vimgcon='Concluida';
-									$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";
-									$vextra='Contestada';
-									$estrad="VE";
-									$mfechares=date('d-m-Y',strtotime($rowac[0]));
-									$fechav="Sin Limite";
-								}
-								break;
-							case "LS":
-								$imgsem="src='imagenes/sema_verdeON.jpg' title='Revisados'";
-								$vextra='Revisados';
-								$estrad="VE";
-								$imgcon="src='imagenes/confirm3.png' title='Concluida'";
-								$vimgcon='Concluida';
-								$mfechares="Solo Lectura";
-								$fechav="Sin Limite";
-								break;
-							case "LN":
-								$imgsem="src='imagenes/sema_amarilloON.jpg' title='Pendientes'";
-								$vextra='Pendientes';
-								$estrad="AM";
-								$imgcon="src='imagenes/confirm3d.png' title='No Concluida'";
-								$vimgcon='No Concluida';
-								$mfechares="Solo Lectura";
-								$fechav="Sin Limite";
-								break;
-							case "AN": 
-								if($row[6]!="0000-00-00")
-								{
-									if ($fcpv <= $fcpa)
+							$con++;
+							if($row[7]!=''){$tercero=buscatercero($row[7]);}
+							else
+							{
+								$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[1]'";
+								$rester=mysqli_query($linkbd,$sqlter);
+								$rowter = mysqli_fetch_row($rester);
+								$tercero=$rowter[0];
+							}
+							$fechar=date("d-m-Y",strtotime($row[2]));
+							$fechav=date("d-m-Y",strtotime($row[6]));
+							$fechactual=date("d-m-Y");
+							$tmp = explode('-',$fechav);
+							$fcpv=gregoriantojd($tmp[1],$tmp[0],$tmp[2]);
+							$tmp = explode('-',$fechactual);
+							$fcpa=gregoriantojd($tmp[1],$tmp[0],$tmp[2]); 
+							switch($row[20])
+							{
+								case "AC":
+									if($row[6]!="0000-00-00")
 									{
-										$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";
-										$estrad="RO";
-										$vextra='Vencida';
+										$sqlac="SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
+										$rowac=mysqli_fetch_row(mysqli_query($linkbd,$sqlac));
+										$fechares=explode("-",date('d-m-Y',strtotime($rowac[0])));
+										if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2]))
+										{$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";$estrad="RO";$vextra='Vencida';}
+										else {$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";$estrad="VE";$vextra='Contestada';}
+										$imgcon="src='imagenes/confirm3.png' title='Concluida'";
+										$vimgcon='Concluida';
+										$mfechares=date('d-m-Y',strtotime($rowac[0]));
 									}
-									else 
+									else
+									{
+										$imgcon="src='imagenes/confirm3.png' title='Concluida'";
+										$vimgcon='Concluida';
+										$imgsem="src='imagenes/sema_verdeON.jpg' title='Contestada'";
+										$vextra='Contestada';
+										$estrad="VE";
+										$mfechares=date('d-m-Y',strtotime($rowac[0]));
+										$fechav="Sin Limite";
+									}
+									break;
+								case "LS":
+									$imgsem="src='imagenes/sema_verdeON.jpg' title='Revisados'";
+									$vextra='Revisados';
+									$estrad="VE";
+									$imgcon="src='imagenes/confirm3.png' title='Concluida'";
+									$vimgcon='Concluida';
+									$mfechares="Solo Lectura";
+									$fechav="Sin Limite";
+									break;
+								case "LN":
+									$imgsem="src='imagenes/sema_amarilloON.jpg' title='Pendientes'";
+									$vextra='Pendientes';
+									$estrad="AM";
+									$imgcon="src='imagenes/confirm3d.png' title='No Concluida'";
+									$vimgcon='No Concluida';
+									$mfechares="Solo Lectura";
+									$fechav="Sin Limite";
+									break;
+								case "AN": 
+									if($row[6]!="0000-00-00")
+									{
+										if ($fcpv <= $fcpa)
+										{
+											$imgsem="src='imagenes/sema_rojoON.jpg' title='Vencida'";
+											$estrad="RO";
+											$vextra='Vencida';
+										}
+										else 
+										{
+											$imgsem="src='imagenes/sema_amarilloON.jpg' title='Sin Responder'";
+											$estrad="AM";
+											$vextra='Sin Responder';
+										}
+
+									}
+									else
 									{
 										$imgsem="src='imagenes/sema_amarilloON.jpg' title='Sin Responder'";
-										$estrad="AM";
 										$vextra='Sin Responder';
+										$estrad="AM";
+										$fechav="Sin Limite";
 									}
-									
-								}
-								else
-								{
-									$imgsem="src='imagenes/sema_amarilloON.jpg' title='Sin Responder'";
-									$vextra='Sin Responder';
-									$estrad="AM";
-									$fechav="Sin Limite";
-								}
-								$imgcon="src='imagenes/confirm3d.png' title='No Concluida'";
-								$vimgcon='No Concluida';
-								$mfechares="00-00-000";
-								break;
-						}	
-						switch($row[22])
-						{
-							case 3:		$imgsem="src='imagenes/sema_amarilloOFF.jpg' title='Anulado'";
-										$vextra='Anulado';
-										$estrad="OF";
-										$imgedi="<img src='imagenes/b_editd.png' style='width:18px' title='Editar'>";
-										$imganu="<img src='imagenes/anulard.png' style='width:22px' title='Anular'>";
-										break;
-							case 2:		$imgedi="<img src='imagenes/b_editd.png' style='width:18px' title='Editar'>";
-										$imganu="<a onClick=\"anularrad('$row[0]','$row[1]');\" style='cursor:pointer;'><img src='imagenes/anular.png' style='width:22px' title='Anular'></a>";
-										break;
-							
-							default:	$imgedi="<a onClick=\"location.href='plan-acradicacionmodificar.php?id=$row[0]'\" style='cursor:pointer;'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a>";
-										$imganu="<a onClick=\"anularrad('$row[0]','$row[1]');\" style='cursor:pointer;'><img src='imagenes/anular.png' style='width:22px' title='Anular'></a>";
-										break;
+									$imgcon="src='imagenes/confirm3d.png' title='No Concluida'";
+									$vimgcon='No Concluida';
+									$mfechares="00-00-000";
+									break;
+							}
+							switch($row[22])
+							{
+								case 3:		$imgsem="src='imagenes/sema_amarilloOFF.jpg' title='Anulado'";
+											$vextra='Anulado';
+											$estrad="OF";
+											$imgedi="<img src='imagenes/b_editd.png' style='width:18px' title='Editar'>";
+											$imganu="<img src='imagenes/anulard.png' style='width:22px' title='Anular'>";
+											break;
+								case 2:		$imgedi="<img src='imagenes/b_editd.png' style='width:18px' title='Editar'>";
+											$imganu="<a onClick=\"anularrad('$row[0]','$row[1]');\" style='cursor:pointer;'><img src='imagenes/anular.png' style='width:22px' title='Anular'></a>";
+											break;
+
+								default:	$imgedi="<a onClick=\"location.href='plan-acradicacionmodificar.php?id=$row[0]'\" style='cursor:pointer;'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a>";
+											$imganu="<a onClick=\"anularrad('$row[0]','$row[1]');\" style='cursor:pointer;'><img src='imagenes/anular.png' style='width:22px' title='Anular'></a>";
+											break;
+							}
+							$imgver="<a onClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\" style='cursor:pointer;'><img src='imagenes/lupa02.png' style='width:22px' title='Mirar'></a>";
+							if($row[0] == $_GET[nradicado]  && $row[0] != null)
+							{
+								echo 
+								"<tr class='' style='background-color: yellow;' onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
+							}
+							else
+							{
+								echo 
+								"<tr class='$iter' onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
+							}
+							echo "
+							<input type='hidden' name='vradica[]' value='$row[1]'/>
+							<input type='hidden' name='vfecharad[]' value='$fechar'/>
+							<input type='hidden' name='vfechaven[]' value='$fechav'/>
+							<input type='hidden' name='vfechares[]' value='$mfechares'/>
+							<input type='hidden' name='vtercero[]' value='$tercero'/>
+							<input type='hidden' name='vdescrip[]' value='$row[8]'/>
+							<input type='hidden' name='vestado[]' value='$vextra'/>
+							<input type='hidden' name='vconclu[]' value='$vimgcon'/>
+								<td class='titulos2'>
+									<a onClick='detallesdocradi($con, $row[0])' style='cursor:pointer;'>
+										<img id='img$con' src='imagenes/plus.gif'>
+									</a>
+								</td>
+								<td>$con</td>
+								<td>$row[1]</td>
+								<td>$fechar</td>
+								<td>$fechav</td>
+								<td>$mfechares</td>
+								<td>$tercero</td>
+								<td>$row[8]</td>
+								<td style='text-align:center;'>$imgver</td>
+								<td style='text-align:center;'>$imgedi</td>
+								<td style='text-align:center;'>$imganu</td>
+								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
+								<td style='text-align:center;'><img $imgcon style='width:20px'/></td>
+							</tr>
+							<tr>
+								<td align='center'></td>
+								<td colspan='11'>
+									<div id='detalle$con' style='display:none'></div>
+								</td>
+							</tr>";
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
 						}
-						$imgver="<a onClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\" style='cursor:pointer;'><img src='imagenes/lupa02.png' style='width:22px' title='Mirar'></a>";
-						if($row[0] == $_GET[nradicado]  && $row[0] != null)
-						{
-							echo 
-							"<tr class='' style='background-color: yellow;' onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
-						}
-						else
-						{
-							echo 
-							"<tr class='$iter' onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
-						}
-						echo "
-						<input type='hidden' name='vradica[]' value='$row[1]'/>
-						<input type='hidden' name='vfecharad[]' value='$fechar'/>
-						<input type='hidden' name='vfechaven[]' value='$fechav'/>
-						<input type='hidden' name='vfechares[]' value='$mfechares'/>
-						<input type='hidden' name='vtercero[]' value='$tercero'/>
-						<input type='hidden' name='vdescrip[]' value='$row[8]'/>
-						<input type='hidden' name='vestado[]' value='$vextra'/>
-						<input type='hidden' name='vconclu[]' value='$vimgcon'/>
-							<td class='titulos2'>
-								<a onClick='detallesdocradi($con, $row[0])' style='cursor:pointer;'>
-									<img id='img$con' src='imagenes/plus.gif'>
-								</a>
-							</td>
-							<td>$con</td>
-							<td>$row[1]</td>
-							<td>$fechar</td>
-							<td>$fechav</td>
-							<td>$mfechares</td>
-							<td>$tercero</td>
-							<td>$row[8]</td>
-							<td style='text-align:center;'>$imgver</td>
-							<td style='text-align:center;'>$imgedi</td>
-							<td style='text-align:center;'>$imganu</td>
-							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-							<td style='text-align:center;'><img $imgcon style='width:20px'/></td>
-						</tr>
-						<tr>
-							<td align='center'></td>
-							<td colspan='11'>
-								<div id='detalle$con' style='display:none'></div>
-							</td>
-						</tr>";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$con++;
+						echo"<script>document.getElementById('idtd01').innerHTML='Encontrados: $con (".$_POST['numtop'].")'</script>";
+						$c+=1;
+						$porcentaje = $c * 100 / $totalcli;
+						echo"<script>progres='".round($porcentaje)."';callprogress(progres);</script>"; 
+						flush();
+						ob_flush();
+						usleep(5);
 					}
 					if ($_POST[numtop]==0)
 					{

@@ -35,7 +35,7 @@
 				document.getElementById("titulog1").style.display='block';
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
-			} 
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
