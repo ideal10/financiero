@@ -15,7 +15,7 @@
 		->setKeywords("PQRS")
 		->setCategory("Planeación estratégica");
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:M1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE PQRS');
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'REPORTE PQRS DEPENDENCIA: '.$_POST[nomdep]);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
 	$objFont->setSize(15);
@@ -65,16 +65,16 @@
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $ii+1, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$i", utf8_encode($_POST['tpclasifica'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$i", utf8_encode($_POST['tprecep'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$i", $_POST['tpclasifica'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['tprecep'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("D$i", $_POST['numradicado'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("E$i", $_POST['fecharadicado'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$i", $_POST['numdocumento'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", utf8_encode($_POST['nomsolicitante'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$i", utf8_encode($_POST['descradicado'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$i", utf8_encode($_POST['nomcargo'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("J$i", utf8_encode($_POST['desctratamiento'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("K$i", utf8_encode($_POST['descrespuesta'][$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST['nomsolicitante'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$i", $_POST['descradicado'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$i", $_POST['nomcargo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("J$i", $_POST['desctratamiento'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("K$i", $_POST['descrespuesta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("L$i", $_POST['fecharespuesta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("M$i", $_POST['fechalimite'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:M$i")->applyFromArray($borders);

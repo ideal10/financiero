@@ -1,9 +1,12 @@
-<?php 
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -48,16 +51,16 @@
 					<td class="tamano01" style="width:2.5cm">Dependencia:</td>
 					<td colspan="3">
 						<select name="dependencias" id="dependencias" onKeyUp="return tabular(event,this)" style="width:100%;text-transform:uppercase" class="tamano02">
-							<option value="" <?php if($_POST[dependencias]=='') {echo "SELECTED";$_POST[nomdep]="";}?>>- Todas</option>
+							<option value="" <?php if($_POST['dependencias']=='') {echo "SELECTED"; $_POST['nomdep']="TODAS";}?>>- Todas</option>
 							<?php
 								$sqlr="SELECT * FROM planacareas WHERE estado='S'";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp)) 
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp)) 
 								{
-									if("$row[0]"==$_POST[dependencias])
+									if("$row[0]"==$_POST['dependencias'])
 									{
 										echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
-										$_POST[nomdep]="Dependencia: $row[1]";
+										$_POST['nomdep']="Dependencia: $row[1]";
 									}
 									else {echo "<option value='$row[0]'>- $row[1]</option>";}
 								}
@@ -70,62 +73,58 @@
 					<td class="tamano02" style="width:12%">
 						<select name="tipopqr" id="tipopqr" class="tamano02" style="width:100%">
 							<option onChange="" value="" >Seleccione....</option>
-							<option value="P" <?php if($_POST[tipopqr]=="P"){echo "SELECTED ";}?>>P - Petici&oacute;n</option>
-							<option value="Q" <?php if($_POST[tipopqr]=="Q"){echo "SELECTED ";}?>>Q - Queja</option>
-							<option value="R" <?php if($_POST[tipopqr]=="R"){echo "SELECTED ";}?>>R - Reclamo</option>
-							<option value="S" <?php if($_POST[tipopqr]=="S"){echo "SELECTED ";}?>>S - Sugerencia</option>
-							<option value="D" <?php if($_POST[tipopqr]=="D"){echo "SELECTED ";}?>>D - Denuncia</option>
-							<option value="F" <?php if($_POST[tipopqr]=="F"){echo "SELECTED ";}?>>F - Felicitaci&oacute;n</option>
+							<option value="P" <?php if($_POST['tipopqr']=="P"){echo "SELECTED ";}?>>P - Petici&oacute;n</option>
+							<option value="Q" <?php if($_POST['tipopqr']=="Q"){echo "SELECTED ";}?>>Q - Queja</option>
+							<option value="R" <?php if($_POST['tipopqr']=="R"){echo "SELECTED ";}?>>R - Reclamo</option>
+							<option value="S" <?php if($_POST['tipopqr']=="S"){echo "SELECTED ";}?>>S - Sugerencia</option>
+							<option value="D" <?php if($_POST['tipopqr']=="D"){echo "SELECTED ";}?>>D - Denuncia</option>
+							<option value="F" <?php if($_POST['tipopqr']=="F"){echo "SELECTED ";}?>>F - Felicitaci&oacute;n</option>
 						</select>
 					</td>
-					<td class="tamano01" style="width:3.5cm">:&middot;Medio Recepción:</td>
+					<td class="tamano01" style="width:3.5cm">:&middot;Medio Recepci&oacute;n:</td>
 					<td style="width:14%">
 						<select name="mdrece" id="mdrece" class="tamano02">
 							<option onChange="" value="" >Seleccione....</option>
-							<option value="O" <?php if($_POST[mdrece]=="O"){echo "SELECTED ";}?>>O - Oficio</option>
-							<option value="F" <?php if($_POST[mdrece]=="F"){echo "SELECTED ";}?>>F - Formato PQRSDF</option>
-							<option value="E" <?php if($_POST[mdrece]=="E"){echo "SELECTED ";}?>>E - Correo Electrónico</option>
-							<option value="P" <?php if($_POST[mdrece]=="P"){echo "SELECTED ";}?>>P - Pagina WEB</option>
+							<option value="O" <?php if($_POST['mdrece']=="O"){echo "SELECTED ";}?>>O - Oficio</option>
+							<option value="F" <?php if($_POST['mdrece']=="F"){echo "SELECTED ";}?>>F - Formato PQRSDF</option>
+							<option value="E" <?php if($_POST['mdrece']=="E"){echo "SELECTED ";}?>>E - Correo Electrónico</option>
+							<option value="P" <?php if($_POST['mdrece']=="P"){echo "SELECTED ";}?>>P - Pagina WEB</option>
 						</select>
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
-					<td style="width:10%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
+					<td style="width:10%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
 					<td class="tamano01" style="width:2.5cm;">Fecha Final:</td>
-					<td style="width:10%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
+					<td style="width:10%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
 					<td style="padding-bottom:5px"><em class="botonflecha" onClick="document.form2.submit();">Buscar</em></td>
 				</tr>
 			</table>
+			<input type="hidden" name="nomdep" id="nomdep" value="<?php echo $_POST['nomdep'];?>"/>
 			
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<div class="subpantallap" style="height:65%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php 
 					$crit1="";
-					if ($_POST[tipopqr]!=''){$crit1="AND T2.clasificacion='$_POST[tipopqr]'";}
+					if ($_POST['tipopqr']!=''){$crit1="AND T2.clasificacion='".$_POST['tipopqr']."'";}
 					else{$crit1='';}
-					if ($_POST[mdrece]!=''){$crit2="WHERE T1.mrecepcion='$_POST[mdrece]'";}
+					if ($_POST['mdrece']!=''){$crit2="WHERE T1.mrecepcion='".$_POST['mdrece']."'";}
 					else{$crit2="";}
-					if ($_POST[fecha]!='')
+					if ($_POST['fecha']!='')
 					{
-						$fech1=split("/",$_POST[fecha]);
-						$fech2=split("/",$_POST[fecha2]);
+						$fech1=split("/",$_POST['fecha']);
+						$fech2=split("/",$_POST['fecha2']);
 						$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
 						$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
 						if($crit2!=''){$crit3="AND T1.fechar between '$f1' AND '$f2'";}
 						else {$crit3="WHERE T1.fechar between '$f1' AND '$f2'";}
 					}
-					if($_POST[dependencias]!="")
-					{
-						$cond2="AND EXISTS(SELECT TB3.estado FROM planacresponsables TB3, planaccargos TB4 WHERE T1.numeror=TB3.codradicacion AND TB4.codcargo=TB3.codcargo AND TB4.dependencia='$_POST[dependencias]' AND TB3.codigo=(SELECT MAX(TB5.codigo) FROM planacresponsables TB5 WHERE TB3.codradicacion=TB5.codradicacion))";
-					}
-					else {$cond2='';}
-					$sqlr="SELECT T1.fechar,T2.clasificacion,T1.mrecepcion,T1.numeror,T1.idtercero,T1.descripcionr,T1.fechalimite FROM planacradicacion AS T1 INNER JOIN plantiporadicacion AS T2 ON T2.codigo=T1.tipor AND T2.clasificacion <> 'N' $cond2 $crit1 $crit2 $crit3 ORDER BY T1.numeror";
-					$resp=mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-					$conta=1;
+					$sqlr="SELECT T1.fechar,T2.clasificacion,T1.mrecepcion,T1.numeror,T1.idtercero,T1.descripcionr,T1.fechalimite FROM planacradicacion AS T1 INNER JOIN plantiporadicacion AS T2 ON T2.codigo=T1.tipor AND T2.clasificacion <> 'N' $crit1 $crit2 $crit3 ORDER BY T1.numeror";
+					$resp=mysqli_query($linkbd,$sqlr);
+					$_POST['numtop']=mysqli_num_rows($resp);
+					$conta=0;
 					echo"
 						<table class='inicio'>
 						<tr><td class='titulos' colspan='20'>:: Lista de PQRS</td></tr>
-						<tr><td colspan='20'>Encontrados: $_POST[numtop]</td></tr>
+						<tr><td colspan='20' id='idtd01'></td></tr>
 						<tr style='text-align:center'>
 							<td class='titulos2' rowspan='2' style='width:2.5%'>No</td>
 							<td class='titulos2' colspan='6'>clasificaci&oacuten</td>
@@ -156,184 +155,201 @@
 						</tr>";
 					$iter='saludo1b';
 					$iter2='saludo2b';
-					while ($row = mysql_fetch_row($resp)) 
+					while ($row = mysqli_fetch_row($resp))
 					{
-						$nproceso=$docres=$respuesta=$fechares='';
-						$fecha=date('d-m-Y',strtotime($row[0]));
-						$tipoclasificacion='';
-						$tiporecepcion='';
-						switch ($row[1])
+						if($_POST['dependencias']!= '')
 						{
-							case "P":	$calsifi="
-										<td title='Petici&oacute;' style='text-align:center'>X</td>
-										<td title='Queja' style='text-align:center'>-</td>
-										<td title='Reclamo' style='text-align:center'>-</td>
-										<td title='Sugerencia' style='text-align:center'>-</td>
-										<td title='Denuncia' style='text-align:center'>-</td>
-										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
-										$tipoclasificacion='Petición';
-										break;
-							case "Q":	$calsifi="
-										<td title='Petici&oacute;' style='text-align:center'>-</td>
-										<td title='Queja' style='text-align:center'>X</td>
-										<td title='Reclamo' style='text-align:center'>-</td>
-										<td title='Sugerencia' style='text-align:center'>-</td>
-										<td title='Denuncia' style='text-align:center'>-</td>
-										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
-										$tipoclasificacion='Queja';
-										break;
-							case "R":	$calsifi="
-										<td title='Petici&oacute;' style='text-align:center'>-</td>
-										<td title='Queja' style='text-align:center'>-</td>
-										<td title='Reclamo' style='text-align:center'>X</td>
-										<td title='Sugerencia' style='text-align:center'>-</td>
-										<td title='Denuncia' style='text-align:center'>-</td>
-										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
-										$tipoclasificacion='Reclamo';
-										break;
-							case "S":	$calsifi="
-										<td title='Petici&oacute;' style='text-align:center'>-</td>
-										<td title='Queja' style='text-align:center'>-</td>
-										<td title='Reclamo' style='text-align:center'>-</td>
-										<td title='Sugerencia' style='text-align:center'>X</td>
-										<td title='Denuncia' style='text-align:center'>-</td>
-										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
-										$tipoclasificacion='Sugerencia';
-										break;
-							case "D":	$calsifi="
-										<td title='Petici&oacute;' style='text-align:center'>-</td>
-										<td title='Queja' style='text-align:center'>-</td>
-										<td title='Reclamo' style='text-align:center'>-</td>
-										<td title='Sugerencia' style='text-align:center'>-</td>
-										<td title='Denuncia' style='text-align:center'>X</td>
-										<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
-										$tipoclasificacion='Denuncia';
-										break;
-							case "F":	$calsifi="
-										<td title='Petici&oacute;' style='text-align:center'>-</td>
-										<td title='Queja' style='text-align:center'>-</td>
-										<td title='Reclamo' style='text-align:center'>-</td>
-										<td title='Sugerencia' style='text-align:center'>-</td>
-										<td title='Denuncia' style='text-align:center'>-</td>
-										<td title='Felicitaci&oacute;n' style='text-align:center'>X</td>";
-										$tipoclasificacion='Felicitación';
+							$sqlt1="SELECT MAX(codigo) FROM planacresponsables WHERE codradicacion = '$row[3]'";
+							$rest1=mysqli_query($linkbd,$sqlt1);
+							$rowt1 = mysqli_fetch_row($rest1);
+							$sqlt2="SELECT TB1.estado FROM planacresponsables TB1, planaccargos TB2 WHERE TB1.codigo = '$rowt1[0]' AND TB2.codcargo = TB1.codcargo AND TB2.dependencia = '".$_POST['dependencias']."'";
+							$rest2=mysqli_query($linkbd,$sqlt2);
+							$rowt2 = mysqli_fetch_row($rest2);
+							if($rowt2[0] != ''){$bandera1 = 1;}
+							else {$bandera1=0;}
 						}
-						switch ($row[2])
+						else {$bandera1=1;}
+						if($bandera1 == 1)
 						{
-							case "O":	$mrecep="
-										<td title='Oficio' style='text-align:center'>X</td>
-										<td title='Formato PQRS' style='text-align:center'>-</td>
-										<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
-										<td title='Pagina WEB' style='text-align:center'>-</td>";
-										$tiporecepcion='Oficio';
-										break;
-							case "F":	$mrecep="
-										<td title='Oficio' style='text-align:center'>-</td>
-										<td title='Formato PQRS' style='text-align:center'>X</td>
-										<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
-										<td title='Pagina WEB' style='text-align:center'>-</td>";
-										$tiporecepcion='Formato PQRS';
-										break;
-							case "E":	$mrecep="
-										<td title='Oficio' style='text-align:center'>-</td>
-										<td title='Formato PQRS' style='text-align:center'>-</td>
-										<td title='Correo Electr&oacute;nico' style='text-align:center'>X</td>
-										<td title='Pagina WEB' style='text-align:center'>-</td>";
-										$tiporecepcion='Correo';
-										break;
-							case "P":	$mrecep="
-										<td title='Oficio' style='text-align:center'>-</td>
-										<td title='Formato PQRS' style='text-align:center'>-</td>
-										<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
-										<td title='Pagina WEB' style='text-align:center'>X</td>";
-										$tiporecepcion='Pagina WEB';
-						}
-						$numradi=substr($row[3],4);
-						if($row[4]!='')
-						{
-							$nomsoli=buscatercero($row[4]);
-							$nundocu=number_format($row[4],0,'','.');
-						}
-						else
-						{
-							$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[3]'";
-							$rester=mysql_query($sqlter,$linkbd);
-							$rowter = mysql_fetch_row($rester);
-							$nomsoli=$rowter[0];
-							$nundocu="Sin Documento";
-						}
-						$descrip=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[5]);
-						$sql="SELECT estado,fechares,usuariocon,respuesta,proceso FROM planacresponsables WHERE codradicacion='$row[3]' AND fechares <> '' ORDER BY fechares DESC";
-						$res=mysql_query($sql,$linkbd);
-						$numres=mysql_num_rows($res);
-						$connumres=1;
-						if($numres==1)
-						{
-							$rows = mysql_fetch_row($res);
-							$docres=$rows[2];
-							$respuesta=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[3]);
-							$nproceso=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[4]);
-							if($respuesta!=''){$fechares=date('d-m-Y',strtotime($rows[1]));}
-							else {$fechares="00-00-0000";}
-						}
-						else
-						{
-							while ($rows = mysql_fetch_row($res))
+							$conta++;
+							$nproceso=$docres=$respuesta=$fechares='';
+							$fecha=date('d-m-Y',strtotime($row[0]));
+							$tipoclasificacion='';
+							$tiporecepcion='';
+							switch ($row[1])
 							{
-								if(($rows[0]=='AN') || ($rows[0]=='AC') || ($rows[0]=='AR') || ($rows[0]=='CS') || ($rows[0]=='CN'))
+								case "P":	$calsifi="
+											<td title='Petici&oacute;' style='text-align:center'>X</td>
+											<td title='Queja' style='text-align:center'>-</td>
+											<td title='Reclamo' style='text-align:center'>-</td>
+											<td title='Sugerencia' style='text-align:center'>-</td>
+											<td title='Denuncia' style='text-align:center'>-</td>
+											<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+											$tipoclasificacion=utf8_encode('Petición');
+											break;
+								case "Q":	$calsifi="
+											<td title='Petici&oacute;' style='text-align:center'>-</td>
+											<td title='Queja' style='text-align:center'>X</td>
+											<td title='Reclamo' style='text-align:center'>-</td>
+											<td title='Sugerencia' style='text-align:center'>-</td>
+											<td title='Denuncia' style='text-align:center'>-</td>
+											<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+											$tipoclasificacion='Queja';
+											break;
+								case "R":	$calsifi="
+											<td title='Petici&oacute;' style='text-align:center'>-</td>
+											<td title='Queja' style='text-align:center'>-</td>
+											<td title='Reclamo' style='text-align:center'>X</td>
+											<td title='Sugerencia' style='text-align:center'>-</td>
+											<td title='Denuncia' style='text-align:center'>-</td>
+											<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+											$tipoclasificacion='Reclamo';
+											break;
+								case "S":	$calsifi="
+											<td title='Petici&oacute;' style='text-align:center'>-</td>
+											<td title='Queja' style='text-align:center'>-</td>
+											<td title='Reclamo' style='text-align:center'>-</td>
+											<td title='Sugerencia' style='text-align:center'>X</td>
+											<td title='Denuncia' style='text-align:center'>-</td>
+											<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+											$tipoclasificacion='Sugerencia';
+											break;
+								case "D":	$calsifi="
+											<td title='Petici&oacute;' style='text-align:center'>-</td>
+											<td title='Queja' style='text-align:center'>-</td>
+											<td title='Reclamo' style='text-align:center'>-</td>
+											<td title='Sugerencia' style='text-align:center'>-</td>
+											<td title='Denuncia' style='text-align:center'>X</td>
+											<td title='Felicitaci&oacute;n' style='text-align:center'>-</td>";
+											$tipoclasificacion='Denuncia';
+											break;
+								case "F":	$calsifi="
+											<td title='Petici&oacute;' style='text-align:center'>-</td>
+											<td title='Queja' style='text-align:center'>-</td>
+											<td title='Reclamo' style='text-align:center'>-</td>
+											<td title='Sugerencia' style='text-align:center'>-</td>
+											<td title='Denuncia' style='text-align:center'>-</td>
+											<td title='Felicitaci&oacute;n' style='text-align:center'>X</td>";
+											$tipoclasificacion=utf8_encode('Felicitación');
+							}
+							switch ($row[2])
+							{
+								case "O":	$mrecep="
+											<td title='Oficio' style='text-align:center'>X</td>
+											<td title='Formato PQRS' style='text-align:center'>-</td>
+											<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
+											<td title='Pagina WEB' style='text-align:center'>-</td>";
+											$tiporecepcion='Oficio';
+											break;
+								case "F":	$mrecep="
+											<td title='Oficio' style='text-align:center'>-</td>
+											<td title='Formato PQRS' style='text-align:center'>X</td>
+											<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
+											<td title='Pagina WEB' style='text-align:center'>-</td>";
+											$tiporecepcion='Formato PQRS';
+											break;
+								case "E":	$mrecep="
+											<td title='Oficio' style='text-align:center'>-</td>
+											<td title='Formato PQRS' style='text-align:center'>-</td>
+											<td title='Correo Electr&oacute;nico' style='text-align:center'>X</td>
+											<td title='Pagina WEB' style='text-align:center'>-</td>";
+											$tiporecepcion='Correo';
+											break;
+								case "P":	$mrecep="
+											<td title='Oficio' style='text-align:center'>-</td>
+											<td title='Formato PQRS' style='text-align:center'>-</td>
+											<td title='Correo Electr&oacute;nico' style='text-align:center'>-</td>
+											<td title='Pagina WEB' style='text-align:center'>X</td>";
+											$tiporecepcion='Pagina WEB';
+							}
+							$numradi=substr($row[3],4);
+							if($row[4]!='')
+							{
+								$nomsoli=buscatercero($row[4]);
+								$nundocu=number_format($row[4],0,'','.');
+							}
+							else
+							{
+								$sqlter="SELECT nombre FROM planradicacionsindoc WHERE numeror='$row[3]'";
+								$rester=mysqli_query($linkbd,$sqlter);
+								$rowter = mysqli_fetch_row($rester);
+								$nomsoli=$rowter[0];
+								$nundocu="Sin Documento";
+							}
+							$descrip=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row[5]);
+							$sql="SELECT estado,fechares,usuariocon,respuesta,proceso FROM planacresponsables WHERE codradicacion='$row[3]' AND fechares <> '' ORDER BY fechares DESC";
+							$res=mysqli_query($linkbd,$sql);
+							$numres=mysqli_num_rows($res);
+							$connumres=1;
+							if($numres==1)
+							{
+								$rows = mysqli_fetch_row($res);
+								$docres=$rows[2];
+								$respuesta=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[3]);
+								$nproceso=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[4]);
+								if($respuesta!=''){$fechares=date('d-m-Y',strtotime($rows[1]));}
+								else {$fechares="00-00-0000";}
+							}
+							else
+							{
+								while ($rows = mysqli_fetch_row($res))
 								{
-									$rows = mysql_fetch_row($res);
-									$docres=$rows[2];
-									$respuesta=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[3]);
-									if($respuesta!=''){$fechares=date('d-m-Y',strtotime($rows[1]));}
-									else {$fechares="00-00-0000";}
-								}
-								$connumres++;
-								if(($docres=='') && ($connumres==$numres))
-								{
-									$docres=$rows[2];
-									$respuesta=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[3]);
-									if($respuesta!=''){$fechares=date('d-m-Y',strtotime($rows[1]));}
-									else {$fechares="00-00-0000";}
+									if(($rows[0]=='AN') || ($rows[0]=='AC') || ($rows[0]=='AR') || ($rows[0]=='CS') || ($rows[0]=='CN'))
+									{
+										$rows = mysqli_fetch_row($res);
+										$docres=$rows[2];
+										$respuesta=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[3]);
+										if($respuesta!=''){$fechares=date('d-m-Y',strtotime($rows[1]));}
+										else {$fechares="00-00-0000";}
+									}
+									$connumres++;
+									if(($docres=='') && ($connumres==$numres))
+									{
+										$docres=$rows[2];
+										$respuesta=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$rows[3]);
+										if($respuesta!=''){$fechares=date('d-m-Y',strtotime($rows[1]));}
+										else {$fechares="00-00-0000";}
+									}
 								}
 							}
+							if ($row[6]== null){$flimite="00-00-0000";}
+							else {$flimite=date('d-m-Y',strtotime($row[6]));}
+							$sqlr1="SELECT T1.nombrecargo FROM planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T2.codcargo=T1.codcargo AND T2.cedulanit = '$docres'";
+							$resp1=mysqli_query($linkbd,$sqlr1);
+							$row1 = mysqli_fetch_row($resp1);
+							echo"
+							<input type='hidden' name='tpclasifica[]' value='$tipoclasificacion'/>
+							<input type='hidden' name='tprecep[]' value='$tiporecepcion'/>
+							<input type='hidden' name='numradicado[]' value='$numradi'/>
+							<input type='hidden' name='fecharadicado[]' value='$fecha'/>
+							<input type='hidden' name='numdocumento[]' value='$nundocu'/>
+							<input type='hidden' name='nomsolicitante[]' value='$nomsoli'/>
+							<input type='hidden' name='descradicado[]' value='$descrip'/>
+							<input type='hidden' name='nomcargo[]' value='$row1[0]'/>
+							<input type='hidden' name='desctratamiento[]' value='$nproceso'/>
+							<input type='hidden' name='descrespuesta[]' value='".str_replace("&lt;br/&gt;"," ",$respuesta)."'/>
+							<input type='hidden' name='fecharespuesta[]' value='$fechares'/>
+							<input type='hidden' name='fechalimite[]' value='$flimite'/>
+							<tr class='$iter'>
+								<td>$conta</td>
+								$calsifi
+								$mrecep
+								<td style='text-align:right;'>$numradi&nbsp;</td>
+								<td style='text-align:center'>$fecha</td>
+								<td style='text-align:right;'>$nundocu</td>
+								<td>$nomsoli</td>
+								<td>$descrip</td>
+								<td>$row1[0]</td>
+								<td>$nproceso</td>
+								<td>".str_replace("&lt;br/&gt;"," ",$respuesta)."</td>
+								<td style='text-align:center'>$fechares</td>
+							</tr>";
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							
 						}
-						if ($row[6]== null){$flimite="00-00-0000";}
-						else {$flimite=date('d-m-Y',strtotime($row[6]));}
-						$sqlr1="SELECT T1.nombrecargo FROM planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T2.codcargo=T1.codcargo AND T2.cedulanit = '$docres'";
-						$resp1=mysql_query($sqlr1,$linkbd);
-						$row1 = mysql_fetch_row($resp1);
-						echo"
-						<input type='hidden' name='tpclasifica[]' value='$tipoclasificacion'/>
-						<input type='hidden' name='tprecep[]' value='$tiporecepcion'/>
-						<input type='hidden' name='numradicado[]' value='$numradi'/>
-						<input type='hidden' name='fecharadicado[]' value='$fecha'/>
-						<input type='hidden' name='numdocumento[]' value='$nundocu'/>
-						<input type='hidden' name='nomsolicitante[]' value='$nomsoli'/>
-						<input type='hidden' name='descradicado[]' value='$descrip'/>
-						<input type='hidden' name='nomcargo[]' value='$row1[0]'/>
-						<input type='hidden' name='desctratamiento[]' value='$nproceso'/>
-						<input type='hidden' name='descrespuesta[]' value='".str_replace("&lt;br/&gt;"," ",$respuesta)."'/>
-						<input type='hidden' name='fecharespuesta[]' value='$fechares'/>
-						<input type='hidden' name='fechalimite[]' value='$flimite'/>
-						<tr class='$iter'>
-							<td>$conta</td>
-							$calsifi
-							$mrecep
-							<td style='text-align:right;'>$numradi&nbsp;</td>
-							<td style='text-align:center'>$fecha</td>
-							<td style='text-align:right;'>$nundocu</td>
-							<td>$nomsoli</td>
-							<td>$descrip</td>
-							<td>$row1[0]</td>
-							<td>$nproceso</td>
-							<td>".str_replace("&lt;br/&gt;"," ",$respuesta)."</td>
-							<td style='text-align:center'>$fechares</td>
-						</tr>";
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$conta++;
+						echo"<script>document.getElementById('idtd01').innerHTML='Encontrados: $conta (".$_POST['numtop'].")'</script>";
 					}
 					echo"</table>";
 				?>
