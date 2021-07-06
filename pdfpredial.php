@@ -1,6 +1,7 @@
 <?php
 //V 1000 12/12/16
 require('comun.inc');
+$linkbd_V7=conectar_v7();
 require_once('barras/tcpdf_include.php');
 //session_start();
 //****2016-03-01 jair casta�eda cobro recibo
@@ -299,14 +300,25 @@ $pdf->SetY(132);
 $pdf->SetX(135);
 $pdf->SetFont('dejavusans','B',10);
 $pdf->SetTextColor(255,255,255);
-$pdf->Cell(15,4,utf8_encode('P�GUESE'),0,0,'C');
+$pdf->Cell(15,4,utf8_encode('PAGUESE'),0,0,'C');
 $pdf->SetY(137);
 $pdf->SetX(135);
 $pdf->Cell(15,4,utf8_encode('HASTA'),0,0,'C');
 $pdf->ln(8);
 $pdf->SetTextColor(0,0,0);
 $pdf->SetFont('dejavusans','',7);
-$pdf->multicell(190,4,'Contra la presente liquidaci'.utf8_encode(�).'n procede el recurso de reconsideraci'.utf8_encode(�).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_encode(�).'n',0);
+$pdf->multicell(190,4,'Contra la presente liquidacion procede el recurso de reconsideracion dentro de los dos (2) meses siguientes a su notificacion',0);
+
+$sqlr = "SELECT cuenta, nombre FROM bancopredial";
+$res = mysqli_query($linkbd_V7, $sqlr);
+$row = mysqli_fetch_row($res);
+if($row[0] != '')
+{
+	$pdf->SetTextColor(0,0,0);
+	$pdf->SetFont('dejavusans','',7);
+	$pdf->Cell(190,4,'CUENTA CORRIENTE: '.$row[0].' - '.$row[1].'',0,1,'C');
+}
+
 $pdf->ln(3);
 $pdf->Cell(190,4,utf8_encode('Copia Contribuyente'),0,1,'C');
 
