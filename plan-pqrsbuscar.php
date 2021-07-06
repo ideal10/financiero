@@ -27,6 +27,15 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+			function callprogress(vValor)
+			{
+				var randomColor = "#"+((1<<24)*Math.random()|0).toString(16); 
+				document.getElementById("getprogress").innerHTML = vValor;
+				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="background-color:'+randomColor+'; width: '+vValor+'%;"></div>';
+				document.getElementById("titulog1").style.display='block';
+				document.getElementById("progreso").style.display='block';
+				document.getElementById("getProgressBarFill").style.display='block';
+			} 
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -119,12 +128,22 @@
 					}
 					$sqlr="SELECT T1.fechar,T2.clasificacion,T1.mrecepcion,T1.numeror,T1.idtercero,T1.descripcionr,T1.fechalimite FROM planacradicacion AS T1 INNER JOIN plantiporadicacion AS T2 ON T2.codigo=T1.tipor AND T2.clasificacion <> 'N' $crit1 $crit2 $crit3 ORDER BY T1.numeror";
 					$resp=mysqli_query($linkbd,$sqlr);
+					$totalcli=mysqli_affected_rows ($linkbd);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$conta=0;
 					echo"
 						<table class='inicio'>
 						<tr><td class='titulos' colspan='20'>:: Lista de PQRS</td></tr>
-						<tr><td colspan='20' id='idtd01'></td></tr>
+						<tr>
+							<td colspan='11' id='idtd01'></td>
+							<td colspan='9'>
+								<div id='titulog1' style='display:none; float:left'></div>
+								<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+									<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+									<div id='getProgressBarFill'></div>
+								</div>
+							</td>
+						</tr>
 						<tr style='text-align:center'>
 							<td class='titulos2' rowspan='2' style='width:2.5%'>No</td>
 							<td class='titulos2' colspan='6'>clasificaci&oacuten</td>
@@ -153,6 +172,7 @@
 							<td class='titulos2' style='width:15%'>Respuesta</td>
 							<td class='titulos2' style='width:5%' title='Fecha Respuesta'>Fecha</td>
 						</tr>";
+					$c=0;
 					$iter='saludo1b';
 					$iter2='saludo2b';
 					while ($row = mysqli_fetch_row($resp))
@@ -347,9 +367,14 @@
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
-							
 						}
 						echo"<script>document.getElementById('idtd01').innerHTML='Encontrados: $conta (".$_POST['numtop'].")'</script>";
+						$c+=1;
+						$porcentaje = $c * 100 / $totalcli;
+						echo"<script>progres='".round($porcentaje)."';callprogress(progres);</script>"; 
+						flush();
+						ob_flush();
+						usleep(5);
 					}
 					echo"</table>";
 				?>
