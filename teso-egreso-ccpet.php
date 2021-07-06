@@ -888,6 +888,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							  	$_POST['productoServicio']=array();
 							  	$_POST['nombreProductoServicio']=array();
 							  	$_POST['indicador_producto']=array();
+							  	$_POST['bpim']=array();
 							  	$_POST['rubros']=array();	  	  	  
 							  	$_POST['dnrecursos']=array();
 								$_POST['sector'] = array();
@@ -901,7 +902,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 	  								$_POST['dcuentas'][]=$r[3];
 									if(isset($_POST['sumarauto']) && !empty($_POST['sumarauto']))
 									{
-										$totsaldo = generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST['vigencia'],$r[5], $r[4], $r[11]);
+										$totsaldo = generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST['vigencia'],$r[5], $r[4], $r[11], $r[16]);
 										$saldo = $_POST['sumarauto'];
 										if($saldo>0 )
 										{
@@ -924,7 +925,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									}
 									else
 									{
-										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST['vigencia'],$r[5], $r[4], $r[11]);
+										$_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2],$r[3],$_POST['vigencia'],$r[5], $r[4], $r[11], $r[16]);
 									}
 	  								
  									$_POST['dvaloresoc'][] = $r[6];  
@@ -949,6 +950,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									}
 									
 					  				$_POST['indicador_producto'][] = $r[11];
+					  				$_POST['bpim'][] = $r[16];
 									$indicadorProducto = substr($r[11], 0, 2);
 					  				$_POST['dnrecursos'][] = $nfuente;	
 									$_POST['sector'][]=$indicadorProducto;
@@ -1028,6 +1030,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<input type='hidden' name='productoServicio[]' value='".$_POST['productoServicio'][$x]."'/>
 									<input type='hidden' name='nombreProductoServicio[]' value='".$_POST['nombreProductoServicio'][$x]."'/>
 									<input type='hidden' name='indicador_producto[]' value='".$_POST['indicador_producto'][$x]."'/>
+									<input type='hidden' name='bpim[]' value='".$_POST['bpim'][$x]."'/>
 									<input type='hidden' name='sector[]' value='".$_POST['sector'][$x]."'/>
 									<input type='hidden' name='nombreSector[]' value='".$_POST['nombreSector'][$x]."'/>
 									<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
@@ -1757,6 +1760,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['productoServicio'] = array();	  	  
 						$_POST['nombreProductoServicio'] = array();	  	  
 						$_POST['indicador_producto'] = array();	 
+						$_POST['bpim'] = array();	 
 						$_POST['sector'] = array();
 						$_POST['nombreSector'] = array(); 	  
 						$sqlr = "select *from ccpetrp_detalle where ccpetrp_detalle.consvigencia=$_POST[rp] and ccpetrp_detalle.vigencia=$_POST[vigencia] where tipo_mov='201' ";
@@ -1766,8 +1770,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						{
 							$consec = $r[0];	  
 							$_POST['dcuentas'][] = $r[3];
-						    $_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11]);		
-							$_POST['dvaloresoc'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11]);	  
+						    $_POST['dvalores'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16]);		
+							$_POST['dvaloresoc'][] = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16]);	  
 							$_POST['dncuentas'][] = buscacuentaccpetgastos($r[3]);	   
 							$_POST['rubros'][] = $r[3];	   
 							$nfuente = buscafuenteccpet($r[5]);
@@ -1788,6 +1792,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								}
 							} 
 							$_POST['indicador_producto'][] = $r[11];	
+							$_POST['bpim'][] = $r[16];	
 							$indicadorProducto = substr($r[11], 0, 2);
 							$_POST['sector'][]=$indicadorProducto;
 							$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
@@ -1808,6 +1813,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['productoServicio'] = array();	  	  
 						$_POST['nombreProductoServicio'] = array();	  	  
 						$_POST['indicador_producto'] = array();
+						$_POST['bpim'] = array();
 						$_POST['sector'] = array();
 						$_POST['nombreSector'] = array();	  	  
 						$sqlr = "select * from tesoordenpago_det where id_orden=$_POST[cxp] and tipo_mov='201' ";
@@ -1839,6 +1845,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								}
 							}
 							$_POST['indicador_producto'][] = $r[10];
+							$_POST['bpim'][] = $r[14];
 							$indicadorProducto = substr($r[10], 0, 2);
 							$_POST['sector'][]=$indicadorProducto;
 							$_POST['nombreSector'][]=buscaNombreSector($indicadorProducto);
@@ -1902,6 +1909,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						<input type='hidden' name='productoServicio[]' value='".$_POST['productoServicio'][$x]."'/>
 						<input type='hidden' name='nombreProductoServicio[]' value='".$_POST['nombreProductoServicio'][$x]."'/>
 						<input type='hidden' name='indicador_producto[]' value='".$_POST['indicador_producto'][$x]."'/>
+						<input type='hidden' name='bpim[]' value='".$_POST['bpim'][$x]."'/>
 						<input type='hidden' name='sector[]' value='".$_POST['sector'][$x]."'/>
 						<input type='hidden' name='nombreSector[]' value='".$_POST['nombreSector'][$x]."'/>
 						<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
@@ -2599,7 +2607,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										$sqlrCuetas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ($idorden, '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '$_POST[tipomovimiento]', '".$_SESSION['nickusu']."', 'S')";
 										mysqli_query($linkbd_V7, $sqlrCuetas);
 
-										$sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto) values ($idorden,'".$_POST['dcuentas'][$x]."','".$_POST['cc']."',".$_POST['dvalores'][$x].",'S','201',".$vigusu.",'".$_POST['drecursos'][$x]."','".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."')";
+										$sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov,vigencia,fuente,productoservicio, indicador_producto, bpim) values ($idorden,'".$_POST['dcuentas'][$x]."','".$_POST['cc']."',".$_POST['dvalores'][$x].",'S','201',".$vigusu.",'".$_POST['drecursos'][$x]."','".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '".$_POST['bpim'][$x]."')";
 										if (!mysqli_query($linkbd_V7, $sqlr))
 										{
 											echo "
@@ -2754,7 +2762,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						for($x=0;$x<count($_POST['dcuentas']);$x++)
 						{
 							//$sqlr="insert into tesoordenpago_det_r (id_orden,vigencia,cuenta,fuente,valor) values ('$_POST[cxp]','$_POST[vigencia]','".$_POST[dcuentas][$x]."','".$_POST[drecursos][$x]."','".$_POST[dvalores][$x]."')";	
-							$sqlr="insert into tesoordenpago_det(id_orden,cuentap,valor,vigencia,fuente,tipo_mov,estado,productoservicio, indicador_producto) values('$_POST[cxp]','".$_POST['dcuentas'][$x]."','".$_POST['dvalores'][$x]."','$_POST[vigencia]','".$_POST['drecursos'][$x]."','401','R','".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."')";
+							$sqlr="insert into tesoordenpago_det(id_orden,cuentap,valor,vigencia,fuente,tipo_mov,estado,productoservicio, indicador_producto, bpim) values('$_POST[cxp]','".$_POST['dcuentas'][$x]."','".$_POST['dvalores'][$x]."','$_POST[vigencia]','".$_POST['drecursos'][$x]."','401','R','".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '$_POST[bpim]')";
 							mysqli_query($linkbd_V7, $sqlr);
 
 							$sqlrCuetas = "INSERT INTO tesoordenpago_cuenta (id_orden, cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, tipo_mov, usuario, estado) VALUES ('$_POST[cxp]', '".$_POST['cuentaDebito'][$x]."', '".$_POST['cuentaCredito'][$x]."', '".$_POST['dcuentas'][$x]."', '".$_POST['drecursos'][$x]."', '".$_POST['productoServicio'][$x]."', '".$_POST['indicador_producto'][$x]."', '$_POST[tipomovimiento]', '".$_SESSION['nickusu']."', 'S')";

@@ -562,7 +562,7 @@
 				if($_POST[tipomovimiento]=='201')
 				{
 			?>
-				<div class="subpantalla" style="height:47.5%; width:99.6%; overflow-x:hidden;">   
+				<div class="subpantalla" style="height:34.5%; width:99.6%; overflow-x:hidden;">   
 					<table class="inicio" width="99%">
 						<tr><td class="titulos" colspan="7">Detalle RP</td></tr>
 						<tr>
@@ -587,6 +587,7 @@
 								$_POST['dcindicador']=array();
 								$_POST['dproyectos']=array();
 								$_POST['medioPago']=array();
+								$_POST['bpim']=array();
 								$saldoscdpdet=array();
 								$valorcdpor=array();
 								if ($_POST['nomina']!='1')
@@ -599,8 +600,8 @@
 										 $_POST[dcuentas][]=$row[3];
 										$nresul=buscacuentaccpetgastos($row[3]);
 										$_POST[dncuentas][]=$nresul;
-										$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4], $row[11]),2);
-										$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4], $row[11]),2);
+										$_POST[dgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4], $row[11], $row[16]),2);
+										$_POST[dcdpgastos][] = round(generaSaldoCDPccpet($row[2],$_POST[vigenciaCDP],$fechaf1,$row[3],$row[5],$row[4], $row[11], $row[16]),2);
 										//$_POST[dgastos][] = $row[6];
 										//$_POST[dcdpgastos][] = $row[6];
 										$nfuente=buscafuenteccpet($row[5]);
@@ -610,6 +611,7 @@
 										$_POST[dfuentes][] = $row[5];
 										$_POST[dcindicador][] = $nindicador;
 										$_POST[dindicador][] = $row[11];
+										$_POST[bpim][] = $row[16];
 
 										$_POST[medioPago][] = $row[12];
 										
@@ -646,6 +648,7 @@
 										$_POST['dServProduct'][] ='';
 										$_POST['dnServProduct'][] ='';
 										$_POST['medioPago'][] = $row[12];
+										$_POST['bpim'][] = $row[16];
 									}
 								}
 							}
@@ -667,6 +670,7 @@
 								<input type='hidden' name='dnServProduct[]' value='".$_POST[dnServProduct][$x]."'/>
 								<input type='hidden' name='dcdpgastos[]' value='".$_POST[dcdpgastos][$x]."'/>
 								<input type='hidden' name='medioPago[]' value='".$_POST[medioPago][$x]."'/>
+								<input type='hidden' name='bpim[]' value='".$_POST[bpim][$x]."'/>
 								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>".$_POST[dcuentas][$x]."</td>
 									<td>".$_POST[dncuentas][$x]."</td>
@@ -863,7 +867,7 @@
 			 						{
 			 							//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 			 							//mysql_query($sqlr,$linkbd); 
-										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, proyecto) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."','".$_POST['dproyecto'][$x]."')";
+										$sqlr="insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, proyecto, bpim) values('$_POST[vigencia]','$_POST[numero]','".$_POST[dcuentas][$x]."','".$_POST[dServProduct][$x]."','".$_POST[dfuentes][$x]."',".$_POST['dgastos'][$x].",'S',".$_POST['dgastos'][$x].",0,'201','".$_POST['dindicador'][$x]."', '".$_POST['medioPago'][$x]."','".$_POST['dproyecto'][$x]."', '".$_POST['bpim'][$x]."')";
 										mysql_query($sqlr,$linkbd); 
 										 
 			 							$sqlr="update ccpetcdp_detalle set saldo=saldo-".$_POST[dgastos][$x]." where  cuenta='".$_POST[dcuentas][$x]."' and consvigencia=$_POST[numerocdp] and  vigencia=".$vigusu." and tipo_mov='201' ";

@@ -977,6 +977,7 @@
 						unset($_POST['dindicadorProducto'][$posi]);		 
                         unset($_POST['dmetas'][$posi]);	
                         unset($_POST['dnmetas'][$posi]);			 
+                        unset($_POST['bpim'][$posi]);			 
                         $_POST['dcuentas']= array_values($_POST['dcuentas']); 
                         $_POST['dncuentas']= array_values($_POST['dncuentas']); 
                         $_POST['dgastos']= array_values($_POST['dgastos']); 
@@ -988,6 +989,7 @@
                         $_POST['dnfuentes']= array_values($_POST['dnfuentes']); 	
                         $_POST['dmetas']= array_values($_POST['dmetas']); 	
                         $_POST['dnmetas']= array_values($_POST['dnmetas']); 			 		 	 	
+                        $_POST['bpim']= array_values($_POST['bpim']); 			 		 	 	
                         $_POST['elimina']='';	 		 		 		 
                     }	 
                     if ($_POST['agregadet']=='1')
@@ -1017,6 +1019,7 @@
                             $_POST['dgastos'][]=$_POST['valor'];
                             $_POST['dmetas'][]=$_POST['codmet'];		 
                             $_POST['dnmetas'][]=$_POST['nommet'];		 		 
+                            $_POST['bpim'][]=$_POST['codigoproy'];		 		 
                             $_POST['agregadet']=0;
                             echo"
                                 <script>
@@ -1056,6 +1059,7 @@
                         <input type='hidden' name='dmetas[]' value='".$_POST['dmetas'][$x]."'/>
                         <input type='hidden' name='dnmetas[]' value='".$_POST['dnmetas'][$x]."'/>
                         <input type='hidden' name='dgastos[]' value='".$_POST['dgastos'][$x]."'/>
+                        <input type='hidden' name='bpim[]' value='".$_POST['bpim'][$x]."'/>
                         <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>".$_POST['dcuentas'][$x]."</td>
                             <td>".$_POST['dncuentas'][$x]."</td>
@@ -1119,7 +1123,7 @@
                                     for ($x=0;$x<count($_POST['dcuentas']);$x++)
                                     {
 
-                                        $sqlr="INSERT INTO ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago) values('$_POST[vigencia]','$_POST[numero]','".$_POST['dcuentas'][$x]."','".$_POST['dServProduct'][$x]."','".$_POST['dfuentes'][$x]."','".$_POST['dgastos'][$x]."','S','".$_POST['dgastos'][$x]."',0,'201','".$_POST['dindicadorProducto'][$x]."','".$_POST['medioDePago'][$x]."')";
+                                        $sqlr="INSERT INTO ccpetcdp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, bpim) values('$_POST[vigencia]','$_POST[numero]','".$_POST['dcuentas'][$x]."','".$_POST['dServProduct'][$x]."','".$_POST['dfuentes'][$x]."','".$_POST['dgastos'][$x]."','S','".$_POST['dgastos'][$x]."',0,'201','".$_POST['dindicadorProducto'][$x]."','".$_POST['medioDePago'][$x]."', '".$_POST['bpim'][$x]."')";
                                         $res=mysqli_query($linkbd_v7, $sqlr);
                                         //****crea comprobante presupuesto  cdp
 										//echo $sqlr;
