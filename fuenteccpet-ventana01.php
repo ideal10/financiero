@@ -128,7 +128,11 @@
 
 						$sqlrA = 'SELECT * FROM ccpetadicion_inversion_detalles WHERE rubro="'.$_POST['cuenta'].'" AND id_fuente="'.$fuente.'"  AND medio_pago="'.$_POST['medioPago'].'"';
 						$resA = mysqli_query($linkbd1, $sqlrA);
-						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0 || mysqli_num_rows($resA) > 0)
+
+						$sqlrAF = 'SELECT * FROM ccpetadiciones WHERE cuenta="'.$_POST['cuenta'].'" AND fuente="'.$fuente.'"  AND mediopago="'.$_POST['medioPago'].'"';
+						$resAF = mysqli_query($linkbd1, $sqlrAF);
+
+						if(mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0 || mysqli_num_rows($resA) > 0 || mysqli_num_rows($resAF) > 0)
 						{
 							return true;
 						}
