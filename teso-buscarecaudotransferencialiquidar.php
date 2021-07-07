@@ -172,7 +172,7 @@
                             <td style="padding-bottom:5px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>      
                         </tr>              
                     </table>
-                </form>
+               
                 <input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST[oculto] ?>" >
                 <input type="hidden" name="var1" id="var1"  value="<?php echo $_POST[var1] ?>" />
                 <!-- <script>
@@ -189,23 +189,23 @@
                         $oculto=$_POST[oculto];
                         if($_POST[oculto]==2)
                         {
-                        $linkbd=conectar_bd();	
-                        $sqlr="select * from tesorecaudotransferencialiquidar where id_recaudo=$_POST[var1]  ";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $row=mysql_fetch_row($resp);
-                        //********Comprobante contable en 000000000000
-                        $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=28";
-                        // echo $sqlr;
-                        mysql_query($sqlr,$linkbd);
-                        $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='28 $row[0]'";
-                        mysql_query($sqlr,$linkbd);
-                        
-                        /* $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=19";
-                        mysql_query($sqlr,$linkbd);
-                        */
-                        //******** RECIBO DE CAJA ANULAR 'N'	 
-                        $sqlr="update tesorecaudotransferencialiquidar set estado='N' where id_recaudo=$row[0]";
-                        mysql_query($sqlr,$linkbd);
+                            $linkbd=conectar_bd();	
+                            $sqlr="select * from tesorecaudotransferencialiquidar where id_recaudo=$_POST[var1]  ";
+                            $resp = mysql_query($sqlr,$linkbd);
+                            $row=mysql_fetch_row($resp);
+                            //********Comprobante contable en 000000000000
+                            $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=28";
+                            // echo $sqlr;
+                            mysql_query($sqlr,$linkbd);
+                            $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='28 $row[0]'";
+                            mysql_query($sqlr,$linkbd);
+                            
+                            /* $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=19";
+                            mysql_query($sqlr,$linkbd);
+                            */
+                            //******** RECIBO DE CAJA ANULAR 'N'	 
+                            $sqlr="update tesorecaudotransferencialiquidar set estado='N' where id_recaudo=$row[0]";
+                            mysql_query($sqlr,$linkbd);
                         
                         }
                     ?>
@@ -369,6 +369,7 @@
                             </table>";
                         }
                     ?>
+                    </form>
                 </div>
             </tr>     
         </table>
