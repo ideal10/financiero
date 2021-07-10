@@ -187,7 +187,7 @@
 			<tr>
   				<td colspan="3" class="cinta">
 					<a onClick="location.href='teso-girarcheques.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 					<a class="mgbt" onClick="location.href='teso-buscagirarcheques.php'" ><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
