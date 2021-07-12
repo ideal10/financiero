@@ -5359,6 +5359,13 @@ function nombrefuncionario($codigo)
 
 		$adicion = $rowAdicion[0];
 
+
+		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' ";
+		//echo $sqlrAdicionInversion."<br>";
+		$resAdicionInversion = mysqli_query($linkbd_V7, $sqlrAdicionInversion);
+		$rowAdicionInversion = mysqli_fetch_row($resAdicionInversion);
+		$adicion += $rowAdicionInversion[0];
+
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA ADICION =========//
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
