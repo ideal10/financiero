@@ -36,14 +36,14 @@
         <form name="form2" method="post" action="">
 			<table class="inicio">
       			<tr>
-        			<td class="titulos" colspan="2">.: Men&uacute; Adici&oacute;n</td>
+        			<td class="titulos" colspan="2">.: Men&uacute; Adici&oacute;n Y Reducci&oacute;n</td>
         			<td class="cerrar" style="width:7%;" ><a href="serv-principal.php">&nbsp;Cerrar</a></td>
       			</tr>
       			
 				<tr>
                     <td>
                         <ol id="lista2">
-							<li onClick="location.href='ccp-adicioning.php'" style="cursor:pointer;">Adici&oacute;n Funcionamiento</li>
+							<li onClick="location.href='ccp-adicioning.php'" style="cursor:pointer;">Adici&oacute;n y Reducci&oacute;n</li>
 							<li onClick="location.href='ccp-adicionInversion.php'" style="cursor:pointer;">Adici&oacute;n Inversi&oacute;n</li>
                         </ol>
                     </td>
