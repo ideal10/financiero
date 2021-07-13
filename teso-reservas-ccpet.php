@@ -249,7 +249,7 @@
                         <td colspan="2">
                             <select v-model="acuerdo" style="height: 30px;width:100%;">
                                 <option disabled value="">Seleccione tipo de acuerdo</option>
-                                <option v-for="acuerdo in acuerdos" :value="acuerdo[0]">{{ acuerdo[0] }} - {{ acuerdo[1] }}</option>
+                                <option v-for="acuerdo in acuerdos" :value="acuerdo[0]">{{ acuerdo[0] }} - {{ acuerdo[2] }} -{{ acuerdo[1] }}</option>
                             </select> 
                         </td>
 

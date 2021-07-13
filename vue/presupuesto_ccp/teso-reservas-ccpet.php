@@ -16,7 +16,7 @@
         $acuerdos = array();   
         $consecutivo;
 
-        $sqlr = "SELECT id_acuerdo, numero_acuerdo FROM ccpetacuerdos WHERE estado = 'S' AND valoradicion > 0";  
+        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0";  
         $res = mysqli_query($linkbd,$sqlr);
         
         while($row=mysqli_fetch_row($res))
