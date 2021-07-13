@@ -471,6 +471,25 @@
 										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='PE'";
 										mysqli_query($linkbd,$sqlr);
 									}break;
+									case 'FS':	//**** Tipo PE: Pago Fondo de Solidaridad ****
+									{ 
+										$cuentap=buscapptovarnom_ppto($_POST[salmin], $_POST[tedet][$y],$_POST[deccs][$y],$_POST[vigencia]);
+										$concepto=buscapptovarnom($_POST[pension_empleado], $_POST[tedet][$y],$_POST[vigencia]);
+										$contable=concepto_cuentasn($concepto,'H',2,$_POST[deccs][$y],$fechacuantas);
+										$tam=count($contable);
+										for($z=0;$z<$tam;$z++)
+										{
+											if($contable[$z][3]=='S' and $contable[$z][1]=='N')
+											{
+												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','".$contable[$z][0]."','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Fondo de Solidaridad','', ".$_POST[devalores][$y].",0,'1' ,'".$_POST['vigencia']."')";
+												mysqli_query($linkbd,$sqlr);//**BANCO
+												$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('17 $ideg','$_POST[banco]','$_POST[tercero]' ,'".$_POST[deccs][$y]."','Pago Fondo de solidaridad Banco', '$_POST[cheque]  $_POST[ntransfe]',0,".$_POST[devalores][$y].",'1' ,'".$_POST['vigencia']."')";
+												mysqli_query($linkbd,$sqlr);
+											}
+										}
+										$sqlr="UPDATE humnomina_saludpension SET estado='P' WHERE tercero='".$_POST[decuentas][$y]."' AND id_nom='$_POST[orden]' AND cc='".$_POST[deccs][$y]."' AND tipo='FS'";
+										mysqli_query($linkbd,$sqlr);
+									}break;
 									case 'F':	//**** Tipo F: Pago Parafiscales ****
 									{
 										$concepto=buscapptovarnom($_POST[idedescuento][$y], $_POST[tedet][$y],$_POST['vigencia']); 
