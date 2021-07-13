@@ -1,0 +1,70 @@
+<?php
+
+$host= $_SERVER["HTTP_HOST"];
+$url= $_SERVER["REQUEST_URI"];
+$url2 =$_SERVER["PHP_SELF"];
+
+function buscaClasificadorPresupuestal($cuenta,$tipoCuenta)
+{
+    //Funcion que busca el numero clasificador
+    $clasificador = '';
+    $linkbd = conectar_v7();
+   
+    if($tipoCuenta == 1)
+    {
+        $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta' ";
+        $resp = mysqli_query($linkbd, $sqlr);
+        $row = mysqli_fetch_row($resp);
+
+        $clasificador = $row[0];
+    }
+
+    if($tipoCuenta == 2)
+    {
+        $sqlr2 = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta' ";
+        $resp2 = mysqli_query($linkbd, $sqlr2);
+        $row2 = mysqli_fetch_row($resp2);
+
+        $clasificador = $row2[0];
+    }
+
+    return $clasificador;
+}
+
+function buscaNombreCLasificador($codigo,$tipo)
+{
+    $linkbd = conectar_v7();
+
+    $nombreCuenta = '';
+
+    switch($tipo)
+    {
+        case 1:
+            $sqlCuin = "SELECT nombre FROM ccpet_cuin WHERE codigo_cuin = '$codigo' ";
+            $resCuin = mysqli_query($linkbd, $sqlCuin);
+            $rowCuin = mysqli_fetch_row($resCuin);	
+
+            $nombreCuenta = $rowCuin[0];
+        break;
+
+        case 2:
+            $sqlBienesTransportables = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$codigo' ";
+            $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
+            $rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
+
+            $nombreCuenta = $rowBienesTransportables[0];
+        break;
+
+        case 3:
+            $sqlServicios = "SELECT titulo FROM ccpetservicios WHERE grupo = '$codigo' ";
+            $resServicios = mysqli_query($linkbd, $sqlServicios);
+            $rowServicios = mysqli_fetch_row($resServicios);
+
+            $nombreCuenta = $rowServicios[0];
+        break;
+    }
+
+    return $nombreCuenta;
+}
+
+?>

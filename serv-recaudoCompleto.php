@@ -77,6 +77,16 @@
 					document.getElementById('ventana2').src="cuentasBancarias-ventana.php";
 				}
 			}
+            function respuestaconsulta(pregunta)
+			{
+				switch(pregunta)
+				{
+					case "1":	
+						document.form2.oculto.value = '2';
+						document.form2.submit();
+					break;
+				}
+			}
 			function buscarFactura(e)
 			{
 				if (document.form2.numeroFactura.value!="")

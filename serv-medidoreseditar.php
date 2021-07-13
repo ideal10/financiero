@@ -12,8 +12,6 @@
 	$idcta = $_GET['idcta'];
 	$altura = $_GET['altura'];
 	$filtro = "'".$_GET['filtro']."'";
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 
 <!DOCTYPE >
@@ -21,7 +19,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -97,7 +95,6 @@
 		</style>
 
 		<script>
-
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -124,9 +121,10 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	document.form2.oculto.value='2';
-								document.form2.submit();
-								break;
+					case "1":	
+						document.form2.oculto.value='2';
+						document.form2.submit();
+						break;
 				}
 			}
 
@@ -141,7 +139,7 @@
 				}
 				else 
 				{
-					despliegamodalm('visible','2','Falta informaci�n para Modificar el Medidor');
+					despliegamodalm('visible','2','Falta informaci&oacute;n para Modificar el Medidor');
 				}
 			}
 
@@ -195,7 +193,6 @@
 					location.href="serv-medidoreseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
-
 		</script>
 
 		<?php titlepag();?>
@@ -207,8 +204,8 @@
 		<span id="todastablas2"></span>
 
 		<?php
-			$numpag = @ $_GET['numpag'];
-			$limreg = @ $_GET['limreg'];
+			$numpag = @$_GET['numpag'];
+			$limreg = @$_GET['limreg'];
 			$scrtop = 26 * $totreg;
 		?>
 
@@ -216,20 +213,34 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-medidores.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-medidoresbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta">
+					<a href="serv-medidores.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-medidoresbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
 			</tr>
 		</table>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action="">
 
+		<form name="form2" method="post" action="">
 			<?php
-				if(@ $_POST['oculto'] == "")
+				if(@$_POST['oculto'] == "")
 				{
-					
 					$sqlr = "SELECT MIN(id), MAX(id) FROM srvmedidores";
 
 					$res = mysqli_query($linkbd,$sqlr);
@@ -245,46 +256,81 @@
 
 					$row = mysqli_fetch_row($resp); 
 					
-					$_POST['codban']     = $row[0];
-					$_POST['nomban']     = $row[1];
-					$_POST['vfabri']     = $row[2];
-					$_POST['vmarca']     = $row[3];
-					$_POST['vserial']    = $row[4];
-					$_POST['vrefe']      = $row[5];
-					$_POST['vdiam']      = $row[6];
-					$_POST['fecha']      = date('d/m/Y',strtotime($row[7]));
-					$_POST['novedad']    = $row[8];
-					$_POST['onoffswitch']=$row[10];
+					$_POST['codban']      = $row[0];
+					$_POST['nomban']      = $row[1];
+					$_POST['vfabri']      = $row[2];
+					$_POST['vmarca']      = $row[3];
+					$_POST['vserial']     = $row[4];
+					$_POST['vrefe']       = $row[5];
+					$_POST['vdiam']       = $row[6];
+					$_POST['fecha']       = date('d/m/Y',strtotime($row[7]));
+					$_POST['novedad']     = $row[8];
+					$_POST['onoffswitch'] = $row[10];
 				}
 			?>
 
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="8">.: Editar Medidores</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
+
+					<td style="width:15%;">
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Descripci&oacute;n:</td>
-					<td colspan="5"><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
+					
+					<td colspan="5">
+						<input type="text" name="nomban" id="nomban" value="<?php echo @$_POST['nomban'];?>" style="width:100%;height:30px"/>
+					</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style="width:3cm;">Fabricante:</td>
-					<td><input type="text" name="vfabri" id="vfabri" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vfabri'];?>" style="width:100%;height:30px;"/></td>
+
+					<td>
+						<input type="text" name="vfabri" id="vfabri" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vfabri'];?>" style="width:100%;height:30px;"/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Marca:</td>
-					<td style="width:15%;"><input type="text" name="vmarca" id="vmarca" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vmarca'];?>" style="width:100%;height:30px;"/></td>
+
+					<td style="width:15%;">
+						<input type="text" name="vmarca" id="vmarca" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vmarca'];?>" style="width:100%;height:30px;"/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Serial:</td>
-					<td colspan="3"><input type="text" name="vserial" id="vserial" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vserial'];?>" style="width:100%;height:30px;"/></td>
+
+					<td colspan="3">
+						<input type="text" name="vserial" id="vserial" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vserial'];?>" style="width:100%;height:30px;"/>
+					</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style="width:3cm;">Referencia:</td>
-					<td><input type="text" name="vrefe" id="vrefe" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vrefe'];?>" style="width:100%;height:30px;"/></td>
+
+					<td>
+						<input type="text" name="vrefe" id="vrefe" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vrefe'];?>" style="width:100%;height:30px;"/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">diametro:</td>
-					<td style="width:15%;"><input type="text" name="vdiam" id="vdiam" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vdiam'];?>" style="width:100%;height:30px;"/></td>
+
+					<td style="width:15%;">
+						<input type="text" name="vdiam" id="vdiam" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['vdiam'];?>" style="width:100%;height:30px;"/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Activaci&oacute;n:</td>
-					<td><input type="text" name="fecha" value="<?php echo @ $_POST['fecha'];?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;" readonly/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:25px;"></a></td>
+
+					<td>
+						<input type="text" name="fecha" value="<?php echo @ $_POST['fecha'];?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;" readonly/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:25px;"></a>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Estado:</td>
+
 					<td>
 						<div class="onoffswitch">
 							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
@@ -295,27 +341,31 @@
 						</div>
 					</td>
 				</tr>
+
 				<?php 
-					if ($_POST['onoffswitch']=='' || $_POST['onoffswitch']=='N') {
+					if($_POST['onoffswitch'] == '' || $_POST['onoffswitch'] == 'N') 
+					{
 				?>
-				<tr>
-					<td class="tamano01" style="width:3cm;">Novedad:</td>
-					<td>
-						<input type="text" name="novedad" id="novedad" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['novedad'];?>" style="width:100%;height:30px;"/>
-					</td>
-				</tr>
+						<tr>
+							<td class="tamano01" style="width:3cm;">Novedad:</td>
+
+							<td>
+								<input type="text" name="novedad" id="novedad" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['novedad'];?>" style="width:100%;height:30px;"/>
+							</td>
+						</tr>
 				<?php 
 					}
 				?>
 			</table>
+
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 
 			<?php
-				if(@ $_POST['oculto'] == "2")
+				if(@$_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch'] != 'S')
+					if (@$_POST['onoffswitch'] != 'S')
 					{
 						$valest = 'N';
 					}
@@ -327,19 +377,21 @@
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-					if ($_POST['onoffswitch'] == 'S') {
+					if ($_POST['onoffswitch'] == 'S') 
+					{
 						$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', novedad='".$_POST['novedad']."', fecha_activacion='$fechaf',estado='$valest' WHERE id='".$_POST['codban']."' ";
-					}else {
-						if ($_POST['novedad']!='') {
+					}
+					else
+					{
+						if ($_POST['novedad']!='') 
+						{
 							$sqlr = " UPDATE srvmedidores SET fabricante='".$_POST['vfabri']."',marca='".$_POST['vmarca']."', serial='".$_POST['vserial']."',referencia='".$_POST['vrefe']."',diametro='".$_POST['vdiam']."', fecha_activacion='$fechaf', novedad='".$_POST['novedad']."', asignacion='N', estado='$valest' WHERE id='".$_POST['codban']."' ";
 						}
 					}
 					
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
-
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 					}
 					else 
 					{
@@ -348,10 +400,12 @@
 				}
 			?>
 		</form>
+
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 			</div>
 		</div>
+
 	</body>
 </html>

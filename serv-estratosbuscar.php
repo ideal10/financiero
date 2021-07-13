@@ -5,10 +5,8 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 
 <!DOCTYPE >
@@ -99,13 +97,12 @@
 					despliegamodalm('visible','4','Desea Desactivar este Estrato','2');
 				}
 			}
-
 		</script>
 		
 		<?php 
 			titlepag();
 
-			$scrtop = @ $_GET['scrtop'];
+			$scrtop = @$_GET['scrtop'];
 
 			if($scrtop == "") $scrtop = 0;
 
@@ -117,7 +114,7 @@
 				}
 			</script>";
 
-			$gidcta = @ $_GET['idcta'];
+			$gidcta = @$_GET['idcta'];
 
 			if(isset($_GET['filtro']))
 
@@ -131,14 +128,28 @@
 		<span id="todastablas2"></span>
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
+
 			<tr><?php menu_desplegable("serv");?></tr>
+
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-estratos.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-estratosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<a href="serv-estratos.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+
+					<a href="serv-estratosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				</td>
 			</tr>
 		</table>
 
 		<?php
-			if(@ $_POST['oculto'] == "")
+			if(@$_POST['oculto'] == "")
 			{
 				$_POST['cambioestado'] = "";
 				$_POST['nocambioestado'] = "";
@@ -172,7 +183,8 @@
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action="">
+		<form name="form2" method="post" action="serv-estratosbuscar.php">
+
 			<input type="hidden" name="numres" id="numres" value="<?php echo @ $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @ $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @ $_POST['nummul'];?>"/>
@@ -182,30 +194,41 @@
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo @ $_POST['idestado'];?>">
 
 			<?php
-				if(@ $_POST['cambioestado'] != "")
+				if(@$_POST['cambioestado'] != "")
 				{
-					if(@ $_POST['cambioestado'] == "1")
-					{
-						$sqlr = " UPDATE srvestratos SET estado='S' WHERE id='".$_POST['idestado']."' ";
+					$sqlAsignacion = "SELECT id_estrato = FROM srvclientes WHERE id_estrato = '$_POST[idestado]' ";
+					$resAsignacion = mysqli_query($linkbd,$sqlAsignacion);
+					$rowAsignacion = mysqli_fetch_row($resAsignacion);
 
-						mysqli_query($linkbd,$sqlr);
+					if($rowAsignacion[0] == '')
+					{
+						if(@$_POST['cambioestado'] == "1")
+						{
+							$sqlr = " UPDATE srvestratos SET estado='S' WHERE id='".$_POST['idestado']."' ";
+
+							mysqli_query($linkbd,$sqlr);
+						}
+						else
+						{
+							$sqlr = " UPDATE srvestratos SET estado='N' WHERE id='".$_POST['idestado']."' ";
+
+							mysqli_query($linkbd,$sqlr);
+						}
+
+						echo"
+						<script>
+							document.form2.cambioestado.value=''
+						</script>";
 					}
 					else
 					{
-						$sqlr = " UPDATE srvestratos SET estado='N' WHERE id='".$_POST['idestado']."' ";
-
-						mysqli_query($linkbd,$sqlr);
+						echo "<script>despliegamodalm('visible','2','No se puede desactivar este estrato, clientes tienen asignado este estrato.');</script> ";
 					}
-
-					echo"
-					<script>
-						document.form2.cambioestado.value=''
-					</script>";
 				}
 
-				if(@ $_POST['nocambioestado'] != "")
+				if(@$_POST['nocambioestado'] != "")
 				{
-					if(@ $_POST['nocambioestado'] == "1")
+					if(@$_POST['nocambioestado'] == "1")
 					{
 						$_POST['lswitch1'][$_POST['idestado']] = 1;
 					}
@@ -213,6 +236,7 @@
 					{
 						$_POST['lswitch1'][$_POST['idestado']] = 0;
 					}
+
 					echo"
 					<script>
 						document.form2.nocambioestado.value=''
@@ -223,19 +247,25 @@
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="4">:: Buscar Estratos</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
-				<tr >
+
+				<tr>
 					<td class="tamano01" style='width:4cm;'>:: C&oacute;digo o Descripci&oacute;n:</td>
-					<td ><input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/></td>
+
+					<td>
+						<input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/>
+					</td>
+
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
-					<td></td>
 				</tr> 
 			</table>
+
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 
 			<?php
-				if (@ $_POST['nombre'] != "")
+				if (@$_POST['nombre'] != "")
 				{
 					$crit1 = " WHERE concat_ws(' ',id,descripcion) LIKE '%".$_POST['nombre']."%' ";
 				}
@@ -244,7 +274,7 @@
 					$crit1 = '';
 				}
 
-				$sqlr = " SELECT * FROM srvestratos $crit1 ";
+				$sqlr = "SELECT * FROM srvestratos $crit1 ";
 
 				$resp = mysqli_query($linkbd,$sqlr);
 
@@ -259,7 +289,7 @@
 					$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = " SELECT * FROM srvestratos $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) DESC $cond2 ";
+				$sqlr = "SELECT * FROM srvestratos $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2 ";
 
 				$resp = mysqli_query($linkbd,$sqlr);
 
@@ -292,26 +322,29 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+
 							<td class='submenu'>
-							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-							</select>
-						</td>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
 						</tr>
-						<tr><td colspan='7'>Estratos Encontrados: ".$_POST['numtop']."</td></tr>
+
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
+							<td colspan='5'>Estratos Encontrados: ".$_POST['numtop']."</td>
+						</tr>
+
+						<tr>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Descripci&oacute;n</td>
-							<td class='titulos2' style='width:5%;'>Tipo</td>
 							<td class='titulos2' style='width:10%;'>Uso</td>
-							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
+							<td class='titulos2' colspan='2' style='width:8%;'>Desactivar Estrato</td>
 						</tr>";
 
 						$iter = 'saludo1a';
@@ -351,20 +384,19 @@
 
 							$idcta = "'$row[0]'";
 							$numfil = "'$filas'";
-							$filtro = "'".@ $_POST['nombre']."'";
+							$filtro = "'".@$_POST['nombre']."'";
 
-							$sqlr1 = " SELECT id,nombre FROM srvusosdesuelo WHERE id = '$row[3]' AND estado = 'S' ORDER BY id; ";
+							$sqlr1 = "SELECT id,nombre FROM srvusosdesuelo WHERE id = '$row[3]' AND estado = 'S' ORDER BY id; ";
 
 							$resp1 = mysqli_query($linkbd,$sqlr1);
 
 							$row1 = mysqli_fetch_row($resp1);
 							
 
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$con2</td>
-								<td class='icoop'>$row[0]</td>
+							echo"
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+								<td class='icoop' style='text-align:center;'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
-								<td class='icoop'>$row[2]</td>
 								<td class='icoop'>$row1[1]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
@@ -431,14 +463,17 @@
 					</table>";	
 			?>
 
-			<input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>">
-			<input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>">
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo @ $_POST['numtop'];?>" />
+			<input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>"/>
+			<input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>"/>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo @ $_POST['numtop'];?>"/>
+
 		</form>
+
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 			</div>
 		</div>
+
 	</body>
 </html>

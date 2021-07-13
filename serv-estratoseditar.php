@@ -4,7 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll = $_GET['scrtop'];
@@ -12,15 +12,13 @@
 	$idcta = $_GET['idcta'];
 	$altura = $_GET['altura'];
 	$filtro = "'".$_GET['filtro']."'";
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -129,18 +127,22 @@
 
 			function guardar()
 			{
-				var validacion01 = document.getElementById('codban').value;
-				var validacion02 = document.getElementById('nomban').value;
+				var codigo = document.getElementById('codban').value;
+				var nombre = document.getElementById('nomban').value;
+				var claseUso = document.getElementById('vuso').value;
+				var tipoUso = document.getElementById('tipoUso').value;
 
-				if (validacion01.trim() != '' && validacion02.trim()) 
+				if (codigo.trim() != '' && nombre.trim() && claseUso != '-1' && tipoUso != '-1') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de Modificar','1');
 				}
 				else 
 				{
-					despliegamodalm('visible','2','Falta informaci�n para Modificar el Estrato');
+					despliegamodalm('visible','2','Falta informacion para Modificar el Estrato');
 				}
 			}
+
+			function funcionmensaje(){}
 
 			function cambiocheck()
 			{
@@ -192,7 +194,6 @@
 					location.href="serv-estratoseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
-
 		</script>
 
 		<?php titlepag();?>
@@ -204,29 +205,46 @@
 		<span id="todastablas2"></span>
 
 		<?php
-			$numpag = @ $_GET['numpag'];
-			$limreg = @ $_GET['limreg'];
+			$numpag = @$_GET['numpag'];
+			$limreg = @$_GET['limreg'];
 			$scrtop = 26 * $totreg;
 		?>
 
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
+
 			<tr><?php menu_desplegable("serv");?></tr>
+
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-estratos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-estratosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
+				<td colspan="3" class="cinta">
+					<a href="serv-estratos.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-estratosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+				</td>
 			</tr>
 		</table>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
+
 		<form name="form2" method="post" action="">
 			<?php
 				if(@ $_POST['oculto'] == "")
 				{
-					
-					$sqlr = " SELECT MIN(id), MAX(id) FROM srvestratos ";
+					$sqlr = "SELECT MIN(id), MAX(id) FROM srvestratos ";
 
 					$res = mysqli_query($linkbd,$sqlr);
 
@@ -235,7 +253,7 @@
 					$_POST['minimo'] = $r[0];
 					$_POST['maximo'] = $r[1];
 
-					$sqlr = " SELECT * FROM srvestratos WHERE id='".$_GET['idban']."' ";
+					$sqlr = "SELECT * FROM srvestratos WHERE id='".$_GET['idban']."' ";
 
 					$resp = mysqli_query($linkbd,$sqlr);
 
@@ -243,7 +261,7 @@
 
 					$_POST['codban'] = $row[0];
 					$_POST['nomban'] = $row[1];
-					$_POST['vtipo'] = $row[2];
+					$_POST['tipoUso'] = $row[2];
 					$_POST['vuso'] = $row[3];
 					$_POST['onoffswitch'] = $row[4];
 
@@ -253,22 +271,58 @@
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="6">.: Editar Estrato</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;" readonly/>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
-					<td class="tamano01" style="width:3cm;">Descripci&oacute;n:</td>
-					<td colspan="3"><input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/></td>
+
+					<td style="width:15%;">	
+						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
+
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:60%;height:30px;text-align:center;" readonly/>
+
+						<a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"><img src="imagenes/next.png"/></a>
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Estrato:</td>
+
+					<td colspan="3">
+						<input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px"/>
+					</td>
 				</tr>
+
 				<tr>
-					<td class="tamano01" style="width:3cm;">Tipo:</td>
-					<td><input type="text" name="vtipo" id="vtipo" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['vtipo'];?>" style="width:100%;height:30px;"/></td>
-					<td class="tamano01" style="width:3cm;">Uso:</td>
+					<td class="tamano01" width="3cm">Tipo de uso:</td>
+
+					<td>
+						<select name="tipoUso" id="tipoUso" style="width: 100%;">
+							<option value="-1">:: Seleccione tipo de uso ::</option>
+							<?php
+								$sqlTipoUso = "SELECT id,nombre FROM srvtipo_uso WHERE estado = 'S' ";
+								$resTipoUso = mysqli_query($linkbd,$sqlTipoUso);
+
+								while ($rowTipoUso = mysqli_fetch_row($resTipoUso))
+								{
+									if($_POST['tipoUso'] == $rowTipoUso[0])
+									{
+										echo "<option value='$rowTipoUso[0]' SELECTED>$rowTipoUso[1]</option>";
+									}
+									else 
+									{
+										echo "<option value='$rowTipoUso[0]'>$rowTipoUso[1]</option>no";
+									}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Clase de Uso:</td>
+
 					<td style="width:15%;">
 						<select name="vuso" id="vuso" style="width:100%">
-							<option value="-1">:: Seleccione Barrio ::</option>
-
+							<option value="-1">:: Seleccione Clase ::</option>
 							<?php
 								$sqlr = " SELECT id,nombre FROM srvusosdesuelo WHERE estado = 'S' ORDER BY id; ";
 
@@ -286,10 +340,11 @@
 									}
 								}
 							?>
-
 						</select>
 					</td>
+
 					<td class="tamano01" style="width:3cm;">Estado:</td>
+
 					<td>
 						<div class="onoffswitch">
 							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
@@ -301,14 +356,15 @@
 					</td>
 				</tr>
 			</table>
-			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
-			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
+
+			<input type="hidden" name="maximo" id="maximo" value="<?php echo @$_POST['maximo']?>"/>
+			<input type="hidden" name="minimo" id="minimo" value="<?php echo @$_POST['minimo']?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 
 			<?php
-				if(@ $_POST['oculto'] == "2")
+				if(@$_POST['oculto'] == "2")
 				{
-					if (@ $_POST['onoffswitch'] != 'S')
+					if (@$_POST['onoffswitch'] != 'S')
 					{
 						$valest = 'N';
 					}
@@ -317,14 +373,13 @@
 						$valest = 'S';
 					}
 
-					$sqlr = " UPDATE srvestratos SET descripcion='".$_POST['nomban']."',tipo='".$_POST['vtipo']."', uso='".$_POST['vuso']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
-
+					$sqlr = "UPDATE srvestratos SET descripcion='$_POST[nomban]', uso='$_POST[vuso]', tipo='$_POST[tipoUso]', estado='$valest' WHERE id='$_POST[codban]' ";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
-						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
+						
 						echo"
 						<script>
-							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n: $e');
+							despliegamodalm('visible','2','No se pudo ejecutar la peticion);
 						</script>";
 					}
 					else 
@@ -338,10 +393,12 @@
 			?>
 			
 		</form>
+
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 			</div>
 		</div>
+
 	</body>
 </html>

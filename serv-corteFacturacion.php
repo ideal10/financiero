@@ -112,7 +112,7 @@
 						<select name="numeroCorte" id="numeroCorte">
 							<option value="">Seleccionar corte...</option>
 							<?php
-								$sqlr = "SELECT numero_corte FROM srvcortes WHERE estado='S' ";
+								$sqlr = "SELECT numero_corte FROM srvcortes";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp)) 
 								{

@@ -7,15 +7,13 @@
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -106,8 +104,7 @@
 			}
 			function funcionmensaje()
 			{
-				var idban = document.getElementById('codban').value;
-				document.location.href = "serv-barrioseditar.php?idban="+idban;
+				document.location.href = "serv-barrios.php";
 			}
 			function respuestaconsulta(pregunta)
 			{
@@ -128,7 +125,7 @@
 				}
 				else 
 				{
-					despliegamodalm('visible','2','Falta informaci�n para crear el Barrio');
+					despliegamodalm('visible','2','Falta informaci&oacute;n para crear el Barrio');
 				}
 			}
 			function cambiocheck()
@@ -153,35 +150,61 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-barrios.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-barriosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<a href="serv-barrios.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-barriosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				</td>
 			</tr>
 		</table>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action="">
+
+		<form name="form2" method="post" action="serv-barrios.php">
 			<?php 
-				if(@ $_POST['oculto'] == "")
+				if(@$_POST['oculto'] == "")
 				{
 					$_POST['onoffswitch'] = "S";
 					$_POST['codban'] = selconsecutivo('srvbarrios','id');
 				}
 			?>
+
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="4">.: Ingresar Barrio</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:15%;"><input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/></td>
+
+					<td style="width:15%;">
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;" readonly/>
+					</td>
+
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
-					<td><input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px;text-transform:uppercase"/></td>
+
+					<td>
+						<input type="text" name="nomban" id="nomban" value="<?php echo @ $_POST['nomban'];?>" style="width:100%;height:30px"/>
+					</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01">Estado:</td>
+					
 					<td>
 						<div class="onoffswitch">
 							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
@@ -193,7 +216,9 @@
 					</td>
 				</tr>
 			</table>
+
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
+
 			<?php 
 				if(@ $_POST['oculto'] == "2")
 				{
@@ -205,8 +230,11 @@
 					{
 						$valest = 'S';
 					}
+
 					$_POST['codban'] = selconsecutivo('srvbarrios','id');
+
 					$sqlr = " INSERT INTO srvbarrios (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
+
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e = mysqli_error(mysqli_query($linkbd,$sqlr));
@@ -219,10 +247,12 @@
 				}
 			?>
 		</form>
+
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 			</div>
 		</div>
+
 	</body>
 </html>

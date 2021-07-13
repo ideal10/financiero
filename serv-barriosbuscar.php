@@ -7,8 +7,6 @@
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -125,9 +123,22 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-barrios.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-barriosbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<a href="serv-barrios.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+
+					<a href="serv-barriosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				</td>
 			</tr>
 		</table>
+
 		<?php
 			if(@ $_POST['oculto'] == "")
 			{
@@ -163,7 +174,9 @@
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
-		<form name="form2" method="post" action="">
+
+		<form name="form2" method="post" action="serv-barriosbuscar.php">
+
 			<input type="hidden" name="numres" id="numres" value="<?php echo @ $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @ $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @ $_POST['nummul'];?>"/>
@@ -171,8 +184,9 @@
 			<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo @ $_POST['cambioestado'];?>">
 			<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo @ $_POST['nocambioestado'];?>">
 			<input type="hidden" name="idestado" id="idestado" value="<?php echo @ $_POST['idestado'];?>">
+
 			<?php
-				if(@ $_POST['cambioestado'] != "")
+				if(@$_POST['cambioestado'] != "")
 				{
 					if(@ $_POST['cambioestado'] == "1")
 					{
@@ -190,7 +204,8 @@
 						document.form2.cambioestado.value = ''
 						</script>";
 				}
-				if(@ $_POST['nocambioestado'] != "")
+
+				if(@$_POST['nocambioestado'] != "")
 				{
 					if(@ $_POST['nocambioestado'] == "1")
 					{
@@ -206,19 +221,27 @@
 						</script>";
 				}
 			?>
+
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="4">:: Buscar Barrios</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style='width:4cm;'>:: C&oacute;digo o Nombre:</td>
-					<td ><input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/></td>
+
+					<td>
+						<input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/>
+					</td>
+
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
-					<td></td>
 				</tr> 
 			</table>
+
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
+
 			<?php
 				if (@ $_POST['nombre'] != "")
 				{
@@ -244,7 +267,7 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = " SELECT * FROM srvbarrios $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) DESC $cond2";
+				$sqlr = " SELECT * FROM srvbarrios $crit1 ORDER BY CONVERT(id, SIGNED INTEGER) ASC $cond2";
 
 				$resp = mysqli_query($linkbd,$sqlr);
 
@@ -262,7 +285,7 @@
 					$imagenforward = "<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if((@ $_POST['numpos'] == 0) || (@ $_POST['numres'] == "-1"))
+				if((@$_POST['numpos'] == 0) || (@ $_POST['numres'] == "-1"))
 				{
 					$imagenback = "<img src='imagenes/back02.png' style='width:17px;cursor:default;'>";
 					$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px;cursor:default;'>";
@@ -277,7 +300,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -290,10 +313,9 @@
 						</td>
 						</tr>
 						<tr>
-							<td colspan='5'>Barrios Encontrados: ".$_POST['numtop']."</td>
+							<td colspan='4'>Barrios Encontrados: ".$_POST['numtop']."</td>
 						</tr>
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
@@ -338,8 +360,7 @@
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
 							echo"
-								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$con2</td>
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
@@ -353,7 +374,7 @@
 							$filas++;
 						}
 
-						if (@ $_POST['numtop'] == 0)
+						if (@$_POST['numtop'] == 0)
 						{
 							echo "
 							<table class='inicio'>
@@ -364,6 +385,7 @@
 						}
 						echo"
 					</table>
+
 					<table class='inicio'>
 						<tr>
 							<td style='text-align:center;'>
@@ -404,14 +426,18 @@
 						</tr>
 					</table>";	
 			?>
-			<input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>">
-			<input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>">
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo @ $_POST['numtop'];?>" />
+
+			<input type="hidden" name="ocules" id="ocules" value="<?php echo @ $_POST['ocules'];?>"/>
+			<input type="hidden" name="actdes" id="actdes" value="<?php echo @ $_POST['actdes'];?>"/>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo @ $_POST['numtop'];?>"/>
+
 		</form>
+
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 			</div>
 		</div>
+
 	</body>
 </html>
