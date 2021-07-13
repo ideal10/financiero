@@ -1117,7 +1117,7 @@
 														if($_POST[tipo]=='1'){
 															$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);
 														}else{
-															$valorcred=$row[4]-$row[8];
+															$valorcred=$row[4];
 														}		 
 														$valordeb=$valorcred;	
 														if($valorcred>0)
@@ -1129,7 +1129,7 @@
 															if($_POST[tipo]=='1'){
 																$vi=$valordeb;
 															}else{
-																$vi=$row[4]-$tasadesc-$row[8];
+																$vi=$row[4]-$tasadesc;
 															}
 															$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 															mysql_query($sqlr,$linkbd);	
