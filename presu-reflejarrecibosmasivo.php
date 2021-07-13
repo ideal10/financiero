@@ -798,8 +798,8 @@
 															$valorcred=round($row[2]*$dat[0][porcentaje_valor],2);
 															$valordeb=round($row[2]*$dat[0][porcentaje_valor],2);
 														}else{
-															$valorcred=$row[4]-$row[8];
-															$valordeb=$row[4]-$row[8];
+															$valorcred=$row[4];
+															$valordeb=$row[4];
 														}				 
 														if($valorcred>0)
 														{
@@ -807,7 +807,7 @@
 															if($_POST[tipo]=='1'){
 																$vi=$valordeb-$descpredial;
 															}else{
-																$vi=$row[4]-$descpredial-$row[8];
+																$vi=$row[4]-$descpredial;
 															}	
 															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
