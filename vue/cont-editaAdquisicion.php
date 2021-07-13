@@ -348,7 +348,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[7].'\'';
+                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[8].'\'';
                     
                     $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }

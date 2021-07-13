@@ -385,7 +385,6 @@ var app = new Vue({
         },
 
         eliminarDetalle2: function(detalleEliminar){
-            
             this.removeItemFromArr2(detalleEliminar);
             this.removeItemFromArrEditar2(detalleEliminar);
             this.detalleEliminar2.push(detalleEliminar);

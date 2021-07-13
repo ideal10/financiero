@@ -142,8 +142,8 @@
         $out['cuentaAsociada'] = $cuentaAsociada;
 		
 
-        $sqlr = 'SELECT fechainicial, cuenta, cc, debito, asociado_a, id_det, destino_compra FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F2\' AND debito=\'S\' ';
-		
+        $sqlr = 'SELECT fechainicial, cuenta, cc, debito, asociado_a, id_det, destino_compra FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F3\' AND debito=\'S\' ';
+		//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
 
 		$datosFuncionamiento2 = array();
@@ -347,7 +347,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[7].'\'';
+                    $sql = 'DELETE FROM conceptoscontables_det WHERE id_det = \''.$detalleEliminar2[8].'\'';
                     
                     $out['insertaBien'] = mysqli_query($linkbd, $sql);
                 }
@@ -403,8 +403,7 @@
 
                     $fecha = $fec[2].'-'.$fec[1].'-'.$fec[0];
 
-                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'",,"'.$conceptos_det[6].'")';
-                    
+                    $sql = 'INSERT INTO conceptoscontables_det(codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra) VALUES ("'.$_POST['codigo'].'", "'.$_POST['tipo'].'", \'N\', "'.$conceptos_det[1].'", "'.$conceptos_det[3].'", "'.$deb.'", "'.$cred.'", \'S\', \'3\', "'.$fecha.'", "'.$conceptos_det[5].'","'.$conceptos_det[6].'")';
                     mysqli_query($linkbd, $sql);
 
                     

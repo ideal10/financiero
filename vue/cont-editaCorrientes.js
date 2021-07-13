@@ -71,7 +71,6 @@ var app = new Vue({
             await axios.post('vue/cont-editacorrientes.php?tipogf=' + this.tipogf + '&codigo=' + this.idcodigo)
             .then((response) => {
 
-
                 app.nombreMostrar           = response.data.nombreMostrar;
                 app.nombreInicial           = response.data.nombreMostrar;
                 app.numero                  = response.data.codigo;
@@ -283,7 +282,7 @@ var app = new Vue({
 
                 while(i < this.detallesFuncionamiento.length)
                 {
-                    console.log(this.detallesFuncionamiento);
+                    //console.log(this.detallesFuncionamiento);
                     if(this.cuentaAsociada == this.detallesFuncionamiento[i][1])
                     {
                         nombre = this.detallesFuncionamiento[i][2];
@@ -294,8 +293,6 @@ var app = new Vue({
 
                 this.detallesFuncionamiento2.push(detallesAgr);
                 this.detalles2.push(detallesAgr);
-                
-                
                 
                 this.nombreCuentaDebito = '';
                 this.cuentaDebito = '';
@@ -388,12 +385,10 @@ var app = new Vue({
         },
 
         eliminarDetalle2: function(detalleEliminar){
-            
             this.removeItemFromArr2(detalleEliminar);
             this.removeItemFromArrEditar2(detalleEliminar);
             this.detalleEliminar2.push(detalleEliminar);
-            
-            
+            console.log(this.detalleEliminar2);
         },
 
         removeItemFromArr2: function(item){
@@ -446,7 +441,7 @@ var app = new Vue({
                 for(var x = 0; x < this.detalles.length; x++){
                     formData.append("detallesAgr[]", this.detalles[x]);
                 }
-
+                //console.log(this.detalles2);
                 for(var x = 0; x < this.detalles2.length; x++){
                     formData.append("detallesAgr2[]", this.detalles2[x]);
                 }
@@ -472,7 +467,7 @@ var app = new Vue({
                 axios.post('vue/cont-editacorrientes.php?action=guardar',
                     formData)
                     .then(function(response){
-                        
+                        console.log(response.data);
                         if(response.data.insertaBien){
                             location.href = "cont-editacorrientes.php?is=" + app.codigoMostrar;
                         }
@@ -492,7 +487,7 @@ var app = new Vue({
 
                 axios.post('vue/cont-editacorrientes.php?action=guardar', formData)
                     .then(function(response){
-                        
+                        console.log(response.data);
                         if(response.data.insertaBien){
                             location.href = "cont-editacorrientes.php?is=" + app.codigoMostrar;
                         }
