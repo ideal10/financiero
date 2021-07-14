@@ -33,17 +33,17 @@ cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 		if (tipo == 1)
 		{
 			document.form2.bc.value='2';
-			document.form2.submit();
+			//document.form2.submit();
 		}
 		if(tipo == 2)
 		{
 			document.form2.bc.value='3';
-			document.form2.submit();
+			//document.form2.submit();
 		}
 		if(tipo == 3)
 		{
 			document.form2.bc.value='4';
-			document.form2.submit();
+			//document.form2.submit();
 		}
 	}
 	// function buscacta(e)
