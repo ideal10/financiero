@@ -567,7 +567,7 @@
 									$cr=0;
 									while($rowd=mysql_fetch_row($resd))
 									{
-								    $nresult=buscacuentaccpetgastos($rowd[1]);
+								    	$nresult=buscaNombreCuentaCCPET($rowd[1], 1);
 											echo "<tr class=$iter>
 												<td >
 													<input name='dcuenta[]' value='$rowd[1]' type='text' size='20' readonly>
@@ -578,11 +578,11 @@
 												<td >
 													<input name='rvalor[]' value='".number_format($rowd[3],2)."' type='text' size='10' readonly>
 												</td>
-											</tr>";
-									$var1=$rowd[3];
-									$var1=$var1;
-									$cuentavar1=$cuentavar1+$var1;
-									$_POST[varto]=number_format($cuentavar1,2,".",",");
+												</tr>";
+										$var1=$rowd[3];
+										$var1=$var1;
+										$cuentavar1=$cuentavar1+$var1;
+										$_POST[varto]=number_format($cuentavar1,2,".",",");
 									 }
 									 echo "<tr class=$iter><td> </td></tr>";
 									echo "<tr >
