@@ -343,7 +343,7 @@ $m=array("Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Sept
 		
 		 $pdf->SetY(229);
 		 $pdf->Cell(10);
-		 $pdf->Cell(185,5,'Autoriza DIAN 18764007966121, Fecha: 2020-11-24, Prefijo MC, Factura 1 al 500.',0,0,'J');
+		 $pdf->Cell(185,5,'Autoriza DIAN 18764015033052, Fecha: 2021-07-12, Prefijo MC, Factura 501 al 3000.',0,0,'J');
 		$pdf->SetY(232);
 		$pdf->Cell(10);
         $pdf->Cell(185,5,'Liquidacion de recaudo asociado: '.$_POST[idcomp],0,0,'J');
