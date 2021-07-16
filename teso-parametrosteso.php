@@ -416,7 +416,7 @@ date_default_timezone_set("America/Bogota");
                                         </select>
                                     </div>
                                 </div>
-                                <div class="form-inline">
+                                <div class="form-inline mb-2">
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
                                         <label class="etiqueta-gb py-1">Cobro Alumbrado Publico</label>
                                     </div>
@@ -437,6 +437,19 @@ date_default_timezone_set("America/Bogota");
                                     <div class="col-md-2 col-sm-2 col-2 px-1">
                                         <label>Valor por mil sobre el avaluo</label>
                                     </div>
+                                </div>
+                                <div class="form-inline">
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <label class="etiqueta-gb py-1">Cobro ambiental desde predial</label>
+                                    </div>
+                                    <div class="col-md-2 col-sm-2 col-2 px-1">
+                                        <select class="form-control w-100" id="cobro_ambiental" name="cobro_ambiental">
+                                            <option value="">Seleccione ...</option>
+                                            <option value="S">Aplicar (S)</option>
+                                            <option value="N">No Aplicar (N)</option>
+                                        </select>
+                                    </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -559,7 +572,8 @@ var arrayIdTeso = [
     'intbomberil',
     'cuentapuente',
     'cuentacajamenor',
-    'notabancariarp'
+    'notabancariarp',
+    'cobro_ambiental'
 ];
 var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL', 'COBRO_RECIBOS',
     'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'DESCUENTO_CON_DEUDA', 'COBRO_ALUMBRADO', 'TESOPARAMETROS'
@@ -633,6 +647,8 @@ var llenarParametros = function(datos) {
                         $('#valor_alumbrado').val(datos[parametro]['valor_final']);
                         $('#cobro_alumbrado').val(datos[parametro]['tipo']);
                         break;
+                    case 'COBRO_AMBIENTAL':
+                        $('#cobro_ambiental').val(datos[parametro]['valor_inicial']);
                 }
         }
         var cuentas_parametros = [];
