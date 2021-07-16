@@ -158,10 +158,12 @@
                     <td style="padding-bottom:5px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
         		</tr>                       
     		</table>    
+
     		<input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST['oculto'] ?>" >
         	<input type="hidden" name="var1" id="var1"  value="<?php echo $_POST['var1'] ?>" />
             <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
-    		    <input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
+    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
+            
 			<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
                     $_POST['fecham1']=$f1;
