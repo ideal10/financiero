@@ -130,7 +130,7 @@
 				while ($row =mysql_fetch_row($res))
 				{
 					$_POST['cuentacaja']=$row[0];
-					$_POST['cobro_predial'] = $row[1];
+					$_POST['cobro_ambiental'] = $row[1];
 				}
 
 				if(!$_POST[oculto])
