@@ -1,20 +1,20 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto]="2";
+	$_POST['oculto']="2";
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>	
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>	
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -34,13 +34,44 @@
 			function verUltimaPos(idcta){
 				location.href="teso-editasinidentificar.php?idrecaudo="+idcta+"#";
 			}
+			function buscarbotonfiltro()
+            {
+                if((document.form2.fechaini.value != "" && document.form2.fechafin.value == "") || (document.form2.fechaini.value == "" && document.form2.fechafin.value != "")){
+                    alert("Falta digitar fecha");
+                }else{
+                    document.getElementById('numpos').value=0;
+                    document.getElementById('nummul').value=0;
+                    document.form2.submit();
+                }
+                
+            }
 		</script>
 		
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<?php titlepag();
+			if(isset($_GET['fini']) && isset($_GET['ffin'])){
+				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
+					$_POST['fecha']=$_GET['fini'];
+					$_POST['fecha2']=$_GET['ffin'];
+				}
+			}
+			$fech1=split("/",$_POST['fechaini']);
+			$fech2=split("/",$_POST['fechafin']);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+
+			$scrtop=$_GET['scrtop'];
+			if($scrtop=="") $scrtop=0;
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
 			$gidcta=$_GET['idcta'];
+			if(isset($_GET['filtro']))
+				$_POST['nombre']=$_GET['filtro'];
 		?>
 	</head>
 	<body>
@@ -64,43 +95,148 @@
 	</table>
 	<form name="form2" method="post" action="teso-buscasinidentificar.php">
 		<div class="loading" id="divcarga"><span>Cargando...</span></div>
+
+		<?php
+			if($_GET['numpag']!="")
+			{
+				$oculto=$_POST['oculto'];
+				if($oculto!=2)
+				{
+				$_POST['numres']=$_GET['limreg'];
+				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummul']=$_GET['numpag']-1;
+				}
+			}
+			else
+			{
+				if($_POST['nummul']=="")
+				{
+					$_POST['numres']=10;
+					$_POST['numpos']=0;
+					$_POST['nummul']=0;
+				}
+			}
+		?>
+
 		<table  class="inicio" align="center" >
 			<tr>
 				<td class="titulos" colspan="6">:. Buscar Ingresos sin Identificar</td>
 				<td width="70" class="cerrar" ><a href="teso-principal.php"> Cerrar</a></td>
 			</tr>
 			<tr >
-				<td width="168" class="saludo1">Numero Ingreso:</td>
-				<td width="154" ><input name="numero" type="text" value="" ></td>
-				<td width="144" class="saludo1">Concepto Ingreso: </td>
-				<td width="498" ><input name="nombre" type="text" value="" size="80" ></td>
-				<input name="oculto" type="hidden" value="2">
-				<td style=" padding-bottom: 0em"><em class="botonflecha" onClick="buscar()">Buscar</em></td>
-			</tr>                       
-		</table>    
-		<div class="subpantallap">
+				<td width="168" class="tamano01">Numero ingreso:</td>
+				<td width="154" ><input id="numero" name="numero" type="text" value="<?php echo $_POST['numero'] ?>" size="80"></td>
+				<td width="144" class="tamano01">Nombre ingreso: </td>
+				<td width="498" ><input id="nombre" name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" ></td>
+				<input id="oculto" name="oculto" type="hidden" value="2">
+			</tr>     
+			<tr>
+				<td class="tamano01">Fecha inicial: </td>
+				<td>
+					<input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario">
+				</td>
+				<td  class="tamano01" >Fecha final: </td>
+				<td style="width:10%;">
+					<input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario">
+				</td>
+				<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
+			</tr>                  
+		</table>   
+		
+		<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
+		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+
+		<div class="subpantallap" style="height:68.5%; width:99.6%; " id="divdet">
 			<?php
 				$oculto=$_POST['oculto'];
-				if($_POST[oculto]==2)
+
+				if($_POST['oculto']==2)
 				{
 					$oculto=$_POST['oculto'];
+
 					$crit1=" ";
 					$crit2=" ";
-					if ($_POST[numero]!="")
-					$crit1=" and tesosinidentificar.id_recaudo  like '%".$_POST[numero]."%' ";
-					if ($_POST[nombre]!="")
-					$crit2=" and tesosinidentificar.concepto like '%".$_POST[nombre]."%'  ";
+					$crit3=" ";
 
-					$sqlr="select *from tesosinidentificar where tesosinidentificar.id_RECAUDO>-1 AND tipo_mov='201' ".$crit1.$crit2." order by tesosinidentificar.id_RECAUDO desc";
+					if ($_POST['numero']!="")
+					{
+						$crit1=" AND tesosinidentificar.id_recaudo LIKE '%".$_POST['numero']."%' ";
+					}
+					
+					if ($_POST['nombre']!="")
+					{
+						$crit2=" AND tesosinidentificar.concepto LIKE '%".$_POST['nombre']."%'  ";
+					}
+					
+					if($_POST['fechaini']!='')
+					{
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fechaini'],$fecha);
+						$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
+						if($_POST['fechafin']!='')
+						{
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fechafin'],$fecha);
+							$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
+							$crit3 = "AND fecha BETWEEN '$fechai' AND '$fechaf'";
+						}
+						else
+						{
+							$fechaf=date("Y-m-d");
+							$crit3 = "AND fecha BETWEEN '$fechai' AND '$fechaf'";
+						}
+					}
 
-					// echo "<div><div>sqlr:".$sqlr."</div></div>";
+					$sqlr="SELECT * FROM tesosinidentificar WHERE tesosinidentificar.id_recaudo>-1 AND tipo_mov='201' ".$crit1.$crit2.$crit3." ORDER BY tesosinidentificar.id_recaudo DESC";
 					$resp = mysql_query($sqlr,$linkbd);
 					$ntr = mysql_num_rows($resp);
+					
+					$_POST['numtop']=$ntr;
+
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+					
+					$cond2="";
+
+					if ($_POST['numres'] != "-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
+
+					$sqlr="SELECT * FROM tesosinidentificar WHERE tesosinidentificar.id_recaudo>-1 AND tipo_mov='201' ".$crit1.$crit2.$crit3." ORDER BY tesosinidentificar.id_recaudo DESC $cond2";
+					$resp = mysql_query($sqlr,$linkbd);
+
+					$numcontrol=$_POST['nummul']+1;
+                   
+					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
+						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
+					}
+					else{
+						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+					}
+					if(($_POST['numpos']==0)||($_POST['numres']=="-1")){
+						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
+					}
+					else{
+						$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+					}
+
 					$con=1;
 
 					echo "<table class='inicio' align='center' >
 							<tr>
-								<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+								<td class='submenu'>
+									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+										<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+										<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+										<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+										<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+										<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+										<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+									</select>
+                            	</td>
 							</tr>
 							<tr>
 								<td colspan='2'>Ingresos Encontrados: $ntr</td>
@@ -112,9 +248,11 @@
 								<td class='titulos2'>Valor</td><td class='titulos2'>Estado</td>
 								<td class='titulos2' width='5%'><center>Ver</td>
 							</tr>";	
-							//echo "nr:".$nr;
+					
 							$iter='saludo1a';
 							$iter2='saludo2';
+							$filas=1;
+
 							while ($row =mysql_fetch_row($resp)) 
 							{
 								$nter=buscatercero($row[7]);
@@ -137,6 +275,10 @@
 								else{
 									$estilo="";
 								}		 	
+								$idcta="'".$row[0]."'";
+								$numfil="'".$filas."'";
+								$filtro="'".$_POST['nombre']."'";
+
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"	onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
 										<td>$row[0]</td>
 										<td>$row[6]</td>
@@ -150,7 +292,29 @@
 								 	$aux=$iter;
 								 	$iter=$iter2;
 								 	$iter2=$aux;
+									$filas++;
 							}
+
+							echo"</table>
+							<table class='inicio'>
+								<tr>
+									<td style='text-align:center;'>
+										<a href='#'>$imagensback</a>&nbsp;
+										<a href='#'>$imagenback</a>&nbsp;&nbsp;";
+										if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+										else{$numfin=9;}
+										for($xx = 1; $xx <= $numfin; $xx++){
+											if($numcontrol<=9){$numx=$xx;}
+											else{$numx=$xx+($numcontrol-9);}
+											if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
+											else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
+										}
+										echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
+													&nbsp;<a href='#'>$imagensforward</a>
+									</td>
+								</tr>
+							</table>";
+
 						 	echo"</table><script>document.getElementById('divcarga').style.display='none';</script>";
 				}	
 			?>
