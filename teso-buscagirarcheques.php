@@ -1,10 +1,10 @@
 <?php //V 1000 12/12/16 ?> 
 	<?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6 1111111
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css" rel="stylesheet" type="text/css"/>
@@ -49,27 +49,29 @@
 				document.form2.target="";
 			}
 		</script>
-		<?php 
-			titlepag();
+		<?php titlepag();?>
+		<?php
+			if(isset($_GET['fini']) && isset($_GET['ffin'])){
+				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
+					$_POST['fecha']=$_GET['fini'];
+					$_POST['fecha2']=$_GET['ffin'];
+				}
+			}
+			$fech1=split("/",$_POST['fechaini']);
+			$fech2=split("/",$_POST['fechafin']);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+
 			$scrtop=$_GET['scrtop'];
 			if($scrtop=="") $scrtop=0;
-			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
-			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro1']))
-				$_POST[numero]=$_GET['filtro1'];
-			if(isset($_GET['filtro2']))
-				$_POST[nombre_1]=$_GET['filtro2'];
-			
-			if(isset($_GET[fini]) && isset($_GET[ffin])){
-					if(!empty($_GET[fini]) && !empty($_GET[ffin])){
-						$_POST[fecha_1]=$_GET[fini];
-						$_POST[fecha2]=$_GET[ffin];
-					}
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
 				}
-				$fech1=split("/",$_POST[fecha_1]);
-				$fech2=split("/",$_POST[fecha2]);
-				$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+			</script>";
+			$gidcta=$_GET['idcta'];
+			if(isset($_GET['filtro']))
+				$_POST['nombre']=$_GET['filtro'];
 		?>
 	</head>
 	<body>
@@ -95,8 +97,8 @@
 		</table>
  		<form name="form2" method="post" action="teso-buscagirarcheques.php">
  		<?php 
-				if ($_POST[oculto]==""){$_POST[iddeshff]=0;$_POST[tabgroup1]=1;}
-				 switch($_POST[tabgroup1])
+				if ($_POST['oculto']==""){$_POST['iddeshff']=0;$_POST['tabgroup1']=1;}
+				 switch($_POST['tabgroup1'])
                 {
                     case 1:	$check1='checked';break;
                     case 2:	$check2='checked';break;
@@ -104,17 +106,21 @@
                 }
 			?>
         	<?php
-				if($_GET[numpag]!="")
-				{
-					$oculto=$_POST[oculto];
-					if($oculto!=2)
-					{
-						$_POST[numres]=$_GET[limreg];
-						$_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-						$_POST[nummul]=$_GET[numpag]-1;
+				if($_GET['numpag']!=""){
+					$oculto=$_POST['oculto'];
+					if($oculto!=2){
+						$_POST['numres']=$_GET['limreg'];
+						$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+						$_POST['nummul']=$_GET['numpag']-1;
 					}
 				}
-				else{if($_POST[nummul]==""){$_POST[numres]=10;$_POST[numpos]=0;$_POST[nummul]=0;}}
+				else{
+					if($_POST['nummul']==""){
+						$_POST['numres']=10;
+						$_POST['numpos']=0;
+						$_POST['nummul']=0;
+					}
+				}
 			?>
 			<table  class="inicio" align="center" >
       			<tr>
@@ -123,33 +129,37 @@
       			</tr>
       			<tr>
 					<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
-       				<td style="width:9%;"><input name="fecha_1"  type="text" value="<?php echo $_POST[fecha_1]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha_1"  type="text" value="<?php echo $_POST['fecha_1']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
        				<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
-       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
         			<td class="saludo1" style="width:5cm;" >N&deg; Egreso, N&deg; Orden o Concepto:</td>
-        			<td style="width:20%;" ><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>" style="width:98%;" ></td>
+        			<td style="width:20%;" ><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:98%;" ></td>
          			<td class="saludo1" style="width:2cm;">Beneficiario: </td>
     				<td >
-                    	<input type="search" name="nombre_1" id="nombre_1" value="<?php echo $_POST[nombre_1];?>"  style="width:60%;">&nbsp;&nbsp; 
+                    	<input type="search" name="nombre_1" id="nombre_1" value="<?php echo $_POST['nombre_1'];?>"  style="width:60%;">&nbsp;&nbsp; 
                         <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
                     </td>
         		</tr>                       
     		</table> 
             <input type="hidden" name="oculto" id="oculto" value="1">
-         	<input type="hidden" name="var1" value=<?php echo $_POST[var1];?>>  
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/> 
+         	<input type="hidden" name="var1" value=<?php echo $_POST['var1'];?>>  
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/> 
        		<div class="tabsmeci" style="height:64.5%; width:99.6%;">
        		<div class="tab">
                     <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
                     <label for="tab-1">Pagos General</label>
            	<div class="content" style="overflow-x:hidden;" id="divdet">
       			<?php
+
 					$oculto=$_POST['oculto'];
-					$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-					$_POST[vigencia]=$vigusu;
-					if($_POST[oculto]==2)
+
+					$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+
+					$_POST['vigencia']=$vigusu;
+
+					if($_POST['oculto']==2)
 					{
 	 					$sqlr="select * from tesoegresos where id_egreso=$_POST[var1] and tipo_mov='201' ";
 	 					$resp = mysql_query($sqlr,$linkbd);
@@ -172,44 +182,55 @@
 	  					mysql_query($sqlr,$linkbd);	 
 	   					$sqlr="update tesoegresos set estado='N' where id_egreso=$_POST[var1] and tipo_mov='201' ";
 	  					mysql_query($sqlr,$linkbd);	 
-					}   					
+					}   	
+
 					$crit1="";
 					$crit2="";
-					if ($_POST[numero]!=""){$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";}
-					if ($_POST[nombre_1]!="")
+
+					if ($_POST['numero']!="")
+					{
+						$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";
+					}
+
+					if ($_POST['nombre_1']!="")
 					{
 						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre_1]%' AND terceros.cedulanit = tesoegresos.tercero)";
 					}
-					if($_POST[numero]!="" || $_POST[nombre_1]!="" || $_POST[fecha_1]!="" || $_POST[fecha2]!="")
+					
+					$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2  and tipo_mov='201'";
+					if(isset($_POST['fecha_1']) && isset($_POST['fecha2']))
 					{
-						$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2  and tipo_mov='201'";
-						if(isset($_POST[fecha_1]) && isset($_POST[fecha2]))
+						if(!empty($_POST['fecha_1']) && !empty($_POST['fecha2']))
 						{
-							if(!empty($_POST[fecha_1]) && !empty($_POST[fecha2]))
-							{
-								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201'"; 
-							}
+							$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201'"; 
 						}
-						$resp = mysql_query($sqlr,$linkbd);
-						$_POST[numtop]=mysql_num_rows($resp);
-						$nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
-						$cond2="";
-						if ($_POST[numres]!="-1"){ 
-							$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
-						}
-						$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and tipo_mov='201' ORDER BY id_egreso DESC $cond2";
-						if(isset($_POST[fecha_1]) && isset($_POST[fecha2]))
-						{
-							if(!empty($_POST[fecha_1]) && !empty($_POST[fecha2]))
-							{
-								$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201' ORDER BY id_egreso DESC $cond2"; 
-							}
-						}
-						$resp = mysql_query($sqlr,$linkbd);
 					}
+
+					$resp = mysql_query($sqlr,$linkbd);
+
+					$_POST['numtop']=mysql_num_rows($resp);
+					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+
+					$cond2="";
+
+					if ($_POST['numres']!="-1")
+					{ 
+						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+					}
+
+					$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and tipo_mov='201' ORDER BY id_egreso DESC $cond2";
+					if(isset($_POST['fecha_1']) && isset($_POST['fecha2']))
+					{
+						if(!empty($_POST['fecha_1']) && !empty($_POST['fecha2']))
+						{
+							$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and fecha between '$f1' AND '$f2' and tipo_mov='201' ORDER BY id_egreso DESC $cond2"; 
+						}
+					}
+					$resp = mysql_query($sqlr,$linkbd);
 					
 					$con=1;
-					$numcontrol=$_POST[nummul]+1;
+
+					$numcontrol=$_POST['nummul']+1;
                     if($nuncilumnas==$numcontrol)
                     {
                         $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -220,7 +241,7 @@
                         $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                         $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
                     }
-                    if($_POST[numpos]==0)
+                    if($_POST['numpos']==0)
                     {
                         $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
                         $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -238,12 +259,12 @@
 							<td colspan='$ntips1' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-									<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 								</select>
 							</td>
 						</tr>
@@ -257,21 +278,13 @@
 							<td class='titulos2' style='text-align:center'>Concepto</td>
 							<td class='titulos2' width='4%'><center>Estado</td>
 							<td class='titulos2' width='8%'><center>Medio de Pago</td>";
-					echo"</tr>";	
+					echo"</tr>";
+
 					$iter='zebra1';
 					$iter2='zebra2';
 					$filas=1;
 
-					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre_1'] == '' && $_POST['numero'] == '')
-					{
-						echo "
-						<table class='inicio'>
-							<tr>
-								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
-							</tr>
-						</table>";
-					}
-					elseif(@mysql_num_rows($resp) == 0 || @mysql_num_rows($resp) == '0')
+					if(@mysql_num_rows($resp) == 0 || @mysql_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
@@ -293,8 +306,8 @@
 							else{$estilo="";}	
 							$idcta="'".$row[0]."'";
 							$numfil="'".$filas."'";
-							$filtro1="'".$_POST[numero]."'";
-							$filtro2="'".$_POST[nombre_1]."'";
+							$filtro1="'".$_POST['numero']."'";
+							$filtro2="'".$_POST['nombre_1']."'";
 							if($_SESSION["preditar"]==1)
 							{
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -379,23 +392,35 @@
 					
 					$crit1="";
 					$crit2="";
-					if ($_POST[numero]!=""){$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";}
-					if ($_POST[nombre_1]!="")
+
+					if ($_POST['numero']!="")
+					{
+						$crit1=" AND concat_ws(' ', id_egreso, id_orden, concepto) LIKE '%$_POST[numero]%'";
+					}
+
+					if ($_POST['nombre_1']!="")
 					{
 						$crit2="AND EXISTS (SELECT cedulanit FROM terceros WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit) LIKE '%$_POST[nombre_1]%' AND terceros.cedulanit = tesoegresos.tercero)";
 					}
-					$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 and vigencia=$vigusu and tipo_mov='401' $crit1 $crit2";
+
+					$sqlr="SELECT * FROM tesoegresos WHERE vigencia='$vigusu' and tipo_mov='401' $crit1 $crit2";
 					$resp = mysql_query($sqlr,$linkbd);
-					$_POST[numtop]=mysql_num_rows($resp);
-                    $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+
+					$_POST['numtop']=mysql_num_rows($resp);
+
+                    $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+
 					$cond2="";
-					if ($_POST[numres]!="-1"){ 
+
+					if ($_POST['numres']!="-1")
+					{ 
 						$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
 					}
+
 					$sqlr="SELECT * FROM tesoegresos WHERE id_egreso>-1 $crit1 $crit2 and vigencia=$vigusu and tipo_mov='401'ORDER BY id_egreso DESC $cond2";
 					$resp = mysql_query($sqlr,$linkbd);
 					$con=1;
-					$numcontrol=$_POST[nummul]+1;
+					$numcontrol=$_POST['nummul']+1;
                     if($nuncilumnas==$numcontrol)
                     {
                         $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -406,7 +431,7 @@
                         $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                         $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
                     }
-                    if($_POST[numpos]==0)
+                    if($_POST['numpos']==0)
                     {
                         $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
                         $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -416,8 +441,10 @@
                         $imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
                         $imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
                     }
+
 					$ntips1=7;
 					$ntips2=9;
+
 					if($_SESSION["preditar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
 					if($_SESSION["preliminar"]!=1){$ntips1=$ntips1-1;$ntips2=$ntips2-1;}
 					echo "
@@ -426,12 +453,12 @@
 							<td colspan='$ntips1' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST[renumres]=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST[renumres]=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST[renumres]=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST[renumres]=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST[renumres]=='100'){echo 'selected';} echo ">100</option>
-									<option value='-1'"; if ($_POST[renumres]=='-1'){echo 'selected';} echo ">Todos</option>
+									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 								</select>
 							</td>
 						</tr>
@@ -462,8 +489,8 @@
 						else{$estilo="";}	
 						$idcta="'".$row[0]."'";
 						$numfil="'".$filas."'";
-						$filtro1="'".$_POST[numero]."'";
-						$filtro2="'".$_POST[nombre_1]."'";
+						$filtro1="'".$_POST['numero']."'";
+						$filtro2="'".$_POST['nombre_1']."'";
 						if($_SESSION["preditar"]==1)
 						{
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -503,7 +530,7 @@
 						$iter2=$aux;
 						$filas++;
 					}
-					if ($_POST[numtop]==0)
+					if ($_POST['numtop']==0)
 					{
 						echo "
 						<table class='inicio'>
