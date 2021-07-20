@@ -1,14 +1,13 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -20,21 +19,26 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
-            .orderby 
-            {
-                text-align-last: center;
-            }
-            
-            option
-            {
-                font-size:15px;
-            }
-            
+			.orderby {text-align-last: center;}
+			option {font-size:15px;}
 		</style>
-            
 		<script>
+			<?php
+				$sqlfactura = "SELECT nombre FROM srvarchivospdf WHERE id='1' ";
+				$resfactura = mysqli_query($linkbd,$sqlfactura);
+				$rowfactura = mysqli_fetch_row($resfactura);
+				echo "
+				function pdf()
+				{
+					document.form2.action='".$rowfactura[0]."';
+					document.form2.target='_BLANK';
+					document.form2.submit(); 
+					document.form2.action='';
+					document.form2.target='';
+				}";
+			?>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -46,42 +50,43 @@
 						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
 						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
 						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;
+									break;
 					}
 				}
 			}
-			
 			function funcionmensaje()
 			{
 				document.location.href = "serv-imprimirFacturacion.php";
 			}
-            function generarfacturas()
- 			{
-				var minimo = parseInt(document.getElementById('validacionInicial').value,10);
-				var maximo = parseInt(document.getElementById('validacionFinal').value,10);
+			function generarfacturas()
+			{
 				var facturaInicial = parseInt(document.getElementById('facturaInicial').value,10);
 				var facturaFinal = parseInt(document.getElementById('facturaFinal').value,10);
-
-				//Validación para que las facturas que se vayan a imprimir este entre la factura inicial y la final del corte
-
-				if((facturaInicial >= minimo && facturaFinal <= maximo) && (facturaInicial <= 0 && facturaFinal <= 0))
+				if((facturaInicial <= facturaFinal) && (facturaInicial != '') && (facturaFinal != ''))
 				{
-					document.form2.oculto.value='1';
+					document.form2.oculto.value='2';
 					document.form2.submit();
 				}
 				else
 				{
 					despliegamodalm('visible','2','Las facturas a imprimir no pertenecen a este corte.');
 				}
- 			}		
+			}
 			function actualizar()
 			{
 				document.form2.submit();
 			}
-		</script>
-		<?php 
-        titlepag();
-        ?>
+			function callprogress(vValor)
+			{
+				document.getElementById("getprogress").innerHTML = vValor;
+				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
+				document.getElementById("titulog1").style.display='block';
+				document.getElementById("progreso").style.display='block';
+				document.getElementById("getProgressBarFill").style.display='block';
+			} 
+		</script><?php echo $_SESSION['FACTURASP'];?>
+		<?php titlepag();?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -91,12 +96,12 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-imprimirFacturacion.php'" class="mgbt"/>
-                    <img src="imagenes/guardad.png" title="Guardar" class="mgbt"/>
-                    <img src="imagenes/buscad.png" title="Buscar" class="mgbt"/>
-                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
-                    <img src='imagenes/iratras.png' title="Men&uacute; Nomina" onClick="location.href='serv-menuFacturacion01.php'" class='mgbt'>
-                </td>
+					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-imprimirFacturacion.php'" class="mgbt"/>
+					<img src="imagenes/guardad.png" title="Guardar" class="mgbt"/>
+					<img src="imagenes/buscad.png" title="Buscar" class="mgbt"/>
+					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+					<img src='imagenes/iratras.png' title="Men&uacute; Nomina" onClick="location.href='serv-menuFacturacion01.php'" class='mgbt'>
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -105,96 +110,153 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
-			<?php 
-				if(@ $_POST['oculto']=="")
-				{
-					
-				}
-			?>
-
-            <table class="inicio" align="center">
-                <tr>
-                    <td class="titulos" colspan="11">.: Facturaci&oacute;n Servicios</td>
-                    <td  class="cerrar" style="width: 5%;"><a href="serv-principal.php">Cerrar</a></td>
-                </tr>
-            
-                <tr>
-                    <td class="tamano01">Generar Corte:</td>
-
-                    <td>
-                        <select name="idCorte" id="idCorte" class="orderby" style="width:80%;height:30px;align-content:center;" onchange="actualizar()">
-                            <option value="-1">Seleccione Corte</option>
-                            <?php
-                                $sqlCorte= "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE estado = 'S' ORDER BY numero_corte DESC";
-                                $respCorte = mysqli_query($linkbd,$sqlCorte);
-                                while ($rowCorte =mysqli_fetch_row($respCorte))
-                                {
-                                    $sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowCorte[5]' ";
-                                    $respServicio = mysqli_query($linkbd,$sqlServicio);
-                                    $rowServicio = mysqli_fetch_row($respServicio);
-
-                                    $sqlCorteDetalles = "SELECT MIN(numero_facturacion),MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '$rowCorte[0]' ";
-                                    $respCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
-                                    $rowCorteDetalles = mysqli_fetch_row($respCorteDetalles);
-                                    
-                                    if ($rowServicio[0] == 0) 
-                                    {
-                                        $rowServicio[0] = 'TODOS';
-                                    }
-
-                                    if($_POST['idCorte'] == $rowCorte[0])
-                                    {
-                                        echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]</option>";
-
-                                        $_POST['servicios'] 		= $rowServicio[0];
-                                        $_POST['facturaInicial'] 	= $rowCorteDetalles[0];
-                                        $_POST['facturaFinal'] 		= $rowCorteDetalles[1];
-										$_POST['validacionInicial'] = $rowCorteDetalles[0];
-										$_POST['validacionFinal'] 	= $rowCorteDetalles[1];
-                                    }
-                                    else {echo "<option value='$rowCorte[0]'>$rowCorte[0]</option>no";}
-                                }
-                            ?>
-                        </select>
-                    </td>
-
-                    <td class="tamano01">Servicios a Imprimir:</td>
-
-                    <td>
-                        <input type="text" name="servicios" style="text-align:center;height:30px;" value="<?php echo @$_POST['servicios']; ?>" readonly/>
-                    </td>
-
-                    <td class="tamano01">Factura Inicial:</td>
-
-                    <td>
-                        <input type="number" name="facturaInicial" id="facturaInicial" style="text-align:center;height:30px;" value="<?php echo @$_POST['facturaInicial']; ?>" />
-						<input type="hidden" name="validacionInicial" id="validacionInicial" value="<?php echo @$_POST['validacionInicial']; ?>" />
-                    </td>
-
-                    <td class="tamano01">Factura Final:</td>
-
-                    <td>
-                        <input type="number" name="facturaFinal" id="facturaFinal" style="text-align:center;height:30px;" value="<?php echo @$_POST['facturaFinal']; ?>"/>
-						<input type="hidden" name="validacionFinal" id="validacionFinal" value="<?php echo @$_POST['validacionFinal']; ?>" />
-                    </td>
-
-                    <td>
-                        <input type="button" name="generarLiquidacion" style="height:30px;" value="Generar" onclick="generarfacturas()"> 
-                    </td>
-
-                </tr>
-
-			</table>
-            
-
-			<input type="hidden" name="oculto" id="oculto" value="1"/>
-
-			<?php 
+			<table class="inicio" align="center">
+				<tr>
+					<td class="titulos" colspan="11">.: Facturaci&oacute;n Servicios</td>
+					<td  class="cerrar" style="width: 5%;"><a href="serv-principal.php">Cerrar</a></td>
+				</tr>
+				<tr>
+					<td class="tamano01" style='width:3cm;'>Generar Corte:</td>
+					<td style='width:10%;'>
+						<select name="idCorte" id="idCorte" class="orderby" style="width:98%;height:30px;align-content:center;" onchange="actualizar()">
+							<option value="-1">Seleccione Corte</option>
+							<?php
+								$sqlCorte= "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE estado = 'S' ORDER BY numero_corte DESC";
+								$respCorte = mysqli_query($linkbd,$sqlCorte);
+								while ($rowCorte =mysqli_fetch_row($respCorte))
+								{
+									$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowCorte[5]' ";
+									$respServicio = mysqli_query($linkbd,$sqlServicio);
+									$rowServicio = mysqli_fetch_row($respServicio);
+									$sqlCorteDetalles = "SELECT MIN(numero_facturacion),MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = '$rowCorte[0]' ";
+									$respCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
+									$rowCorteDetalles = mysqli_fetch_row($respCorteDetalles);
+									if ($rowServicio[0] == 0) 
+									{
+										$rowServicio[0] = 'TODOS';
+									}
+									if($_POST['idCorte'] == $rowCorte[0])
+									{
+										echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]</option>";
+										$_POST['servicios']		= $rowServicio[0];
+										$_POST['facturaInicial']	= $rowCorteDetalles[0];
+										$_POST['facturaFinal']		= $rowCorteDetalles[1];
+									}
+									else {echo "<option value='$rowCorte[0]'>$rowCorte[0]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+					<td class="tamano01">Servicios a Imprimir:</td>
+					<td>
+						<input type="text" name="servicios" style="text-align:center;height:30px;" value="<?php echo @$_POST['servicios']; ?>" readonly/>
+					</td>
+					<td class="tamano01">Factura Inicial:</td>
+					<td>
+						<input type="text" name="facturaInicial" id="facturaInicial" style="text-align:center;height:30px;" value="<?php echo @$_POST['facturaInicial']; ?>" />
+					</td>
+					<td class="tamano01">Factura Final:</td>
+					<td>
+						<input type="text" name="facturaFinal" id="facturaFinal" style="text-align:center;height:30px;" value="<?php echo @$_POST['facturaFinal']; ?>"/>
+					</td>
+					<td style="padding-bottom:0px"><em class="botonflecha" onClick="generarfacturas();">Buscar</em></td>
+				</tr>
+				<?php 
 				if(@ $_POST['oculto']=="2")
 				{
-					
+					echo"
+					<tr>
+						<td class='tamano01'>Total Facturas:</td>
+						<td  >
+							<input type='text' name='totalfacturas' id='totalfacturas' style='text-align:center;height:30px;width:98%;' value='".$_POST['totalfacturas']."' readonly/>
+						</td>
+						<td>
+							<div id='titulog1' style='display:none; float:left'></div>
+							<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+								<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+								<div id='getProgressBarFill'></div>
+							</div>
+						</td>
+						<td ><em class='botonflecha' onClick='pdf();' >Imprimir</em></td>
+					</tr>";
+					$sqlcorte = "SELECT fecha_impresion,fecha_inicial,fecha_final FROM srvcortes WHERE numero_corte = '".$_POST['idCorte']."'";
+					$rescorte = mysqli_query($linkbd,$sqlcorte);
+					$rowcorte = mysqli_fetch_row($rescorte);
+					echo "
+					<input type='hidden' name='fechaimpresion' id='fechaimpresion' value='$rowcorte[0]'/>
+					<input type='hidden' name='fechainicial' id='fechainicial' value='$rowcorte[1]'/>
+					<input type='hidden' name='fechafinal' id='fechafinal' value='$rowcorte[2]'/>
+					";
+					$c=$totalfact=$bancliente=0;
+					$totalcli=$_POST['facturaFinal']-$_POST['facturaInicial']+1;
+					for($x = $_POST['facturaInicial']; $x <= $_POST['facturaFinal'];$x++)
+					{
+						
+						$totalfact++;
+						$c+=1;
+						$sqlser = "SELECT id FROM srvservicios ORDER BY id";
+						$respser = mysqli_query($linkbd,$sqlser);
+						while ($rowser = mysqli_fetch_row($respser))
+						{
+							$sqldet = "SELECT id_tipo_cobro,credito,debito,id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion='$x' AND id_servicio='$rowser[0]'";
+							$resdet = mysqli_query($linkbd,$sqldet);
+							while ($rowdet = mysqli_fetch_row($resdet))
+							{
+								$dettotal=$rowdet[1]-$rowdet[2];
+								echo"
+								<input type='hidden' name='servicio".$x."[".$rowser[0]."][".$rowdet[0]."]' value='$dettotal'/>";
+								if($bancliente != $rowdet[3])
+								{
+									$bancliente = $rowdet[3];
+									$sqlcliente = "SELECT cod_usuario,id_estrato,id_tercero,id_barrio FROM srvclientes WHERE id='$rowdet[3]'";
+									$rescliente = mysqli_query($linkbd,$sqlcliente);
+									$rowcliente = mysqli_fetch_row($rescliente);
+									echo "<input type='hidden' name='codigocliente[$x]' id='codigocliente[$x]' value='$rowcliente[0]'/>";
+									
+									$sqlestrato = "SELECT descripcion,uso FROM srvestratos WHERE id='$rowcliente[1]'";
+									$resestrato = mysqli_query($linkbd,$sqlestrato);
+									$rowestrato = mysqli_fetch_row($resestrato);
+									echo "<input type='hidden' name='estratocliente[$x]' id='estratocliente[$x]' value='$rowestrato[0]'/>";
+									
+									$sqlusosuelo = "SELECT nombre FROM srvusosdesuelo WHERE id='$rowestrato[1]'";
+									$resusosuelo = mysqli_query($linkbd,$sqlusosuelo);
+									$rowusosuelo = mysqli_fetch_row($resusosuelo);
+									echo "<input type='hidden' name='usosuelocliente[$x]' id='usosuelocliente[$x]' value='$rowusosuelo[0]'/>";
+									
+									$sqltercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial FROM terceros WHERE id_tercero='$rowcliente[2]'";
+									$restercero = mysqli_query($linkbd,$sqltercero);
+									$rowtercero = mysqli_fetch_row($restercero);
+									if($rowtercero[4] != '') {echo "<input type='hidden' name='tercerocliente[$x]' id='tercerocliente[$x]' value='$rowtercero[4]'/>";}
+									else {echo "<input type='hidden' name='tercerocliente[$x]' id='tercerocliente' value='".$rowtercero[0]." ".$rowtercero[1]." ".$rowtercero[2]." ".$rowtercero[3]."'/>";}
+									
+									$sqldireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id='$rowdet[3]'";
+									$resdireccion = mysqli_query($linkbd,$sqldireccion);
+									$rowdireccion = mysqli_fetch_row($resdireccion);
+									echo "<input type='hidden' name='direccioncliente[$x]' id='direccioncliente[$x]' value='$rowdireccion[0]'/>";
+									
+									$sqlbarrio = "SELECT nombre FROM srvbarrios WHERE id='$rowcliente[3]'";
+									$resbarrio = mysqli_query($linkbd,$sqlbarrio);
+									$rowbarrio = mysqli_fetch_row($resbarrio);
+									echo "<input type='hidden' name='barriocliente[$x]' id='barriocliente[$x]' value='$rowbarrio[0]'/>";
+								}
+							}
+						}
+						$porcentaje = $c * 100 / $totalcli; 
+						echo"
+						<script>
+							progres='".round($porcentaje)."';callprogress(progres);
+							document.getElementById('totalfacturas').value=$totalfact;
+						</script>";
+						flush();
+						ob_flush();
+						usleep(5);
+					}
 				}
 			?>
+			</table>
+			
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			
 		</form>
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">

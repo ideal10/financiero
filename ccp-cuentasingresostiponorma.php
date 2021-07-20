@@ -117,7 +117,7 @@
 			<tr><?php menu_desplegable("ccpet");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" onClick="mypop=window.open('ccp-normasagregar.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/guarda.png" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="mypop=window.open('ccp-normasbuscar.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="mypop=window.open(ccp-'cont-principal.php','',''); mypop.focus();" class="mgbt">
+					<img src="imagenes/add.png" title="Nuevo" onClick="mypop=window.open('ccp-normasagregar.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/guarda.png" onClick="guardar();" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="mypop=window.open('ccp-normasbuscar.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt">
 				</td>
 			</tr>
 			</table>
