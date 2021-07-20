@@ -102,6 +102,8 @@ if(!$_POST[oculto])
 	 <td>
 		<ol id="lista2">
 			<li onclick="location.href='serv-buscaconceservicios.php'" style="cursor:pointer;">Conceptos Contables de Servicios</li>
+			<li onclick="location.href='serv-conceConsumoBasicoBuscar.php'" style="cursor:pointer;">Conceptos Contables de Consumo Basico</li>	
+			<li onclick="location.href='serv-conceConsumoConLecturaBuscar.php'" style="cursor:pointer;">Conceptos Contables de Consumo con Lectura</li>	
 			<li onclick="location.href='serv-buscaconcecontribuciones.php'" style="cursor:pointer;">Conceptos Contables de Contribuciones</li>	
 			<li onclick="location.href='serv-buscaconcesubsidios.php'" style="cursor:pointer;">Conceptos Contables de Subsidios</li>
 			<li onclick="location.href='serv-buscaconcedescuentos.php'" style="cursor:pointer;">Conceptos Contables de Descuentos</li>

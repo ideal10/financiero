@@ -67,4 +67,28 @@ function buscaNombreCLasificador($codigo,$tipo)
     return $nombreCuenta;
 }
 
+function buscaNombreTercero($idDocumento)
+{
+    $linkbd = conectar_v7();
+    $nombreCuenta = '';
+    $datosTerceros = array();
+
+    $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial, id_tercero FROM terceros WHERE cedulanit = $idDocumento ";
+    $resTercero = mysqli_query($linkbd,$sqlTercero);
+    $rowTercero = mysqli_fetch_assoc($resTercero);
+
+    if($rowTercero['razonsocial'] == '')
+    {
+        $nombreTercero = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+    }
+    else
+    {
+        $nombreTercero = $rowTercero['razonsocial'];
+    }
+    
+    $datosTerceros = [$nombreTercero,$rowTercero['id_tercero']];
+
+    return $datosTerceros;
+}
+
 ?>

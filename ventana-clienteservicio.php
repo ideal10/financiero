@@ -66,7 +66,7 @@
                 }
 
 				if (isset($_POST['codigo'])) { // Buscar por id
-                    $searchId = 'AND id LIKE \'%'.$_POST['codigo'].'%\'';
+                    $searchId = 'AND cod_usuario LIKE \'%'.$_POST['codigo'].'%\'';
                 }
 
                 // Codigo para paginación
@@ -124,8 +124,8 @@
                 </table>
                 <table class='inicio' style=\"width: 99%;\">
 				    <tr>
-					    <td class='titulos2' width='11%'>Matr&iacute;cula</td>
-                        <td class='titulos2' width='10%'>Codigo Usuario</td>
+                        <td class='titulos2' width='5%'>ID</td>
+					    <td class='titulos2' width='11%'>Codigo Usuario</td>
 						<td class='titulos2' width='11%'>Cedula / Nit</td>
                         <td class='titulos2' width='20%'>Nombre</td>
                         <td class='titulos2' width='24%'>Direcci&oacute;n</td>
@@ -151,8 +151,8 @@
                                 $nombreCompleto = $row1['razonsocial'];
                             }
                             echo'
-                            <tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$_GET['table'].'\', \''.str_pad($row['id'], 10, "0", STR_PAD_LEFT).'\', \''.$nombreCompleto.'\' );">
-                                <td>'.str_pad($row['id'], 10, "0", STR_PAD_LEFT).'</td>
+                            <tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$_GET['table'].'\', \''.$row['id'].'\', \''.$nombreCompleto.'\' );">
+                                <td style="text-align:center">'.$row['id'].'</td>
                                 <td>'.$row['cod_usuario'].'</td>
                                 <td>'.$row1['cedulanit'].'</td>';
                             

@@ -221,11 +221,19 @@ $filtro="'".$_GET['filtro']."'";
     <tr><?php menu_desplegable("serv");?></tr>
     <tr>
         <td colspan="3" class="cinta">
-            <a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
-            <a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-            <a href="serv-buscaTipoMovimiento.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a>
-            <a href="#" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
-            <a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+            <a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+            <a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+            <a href="serv-buscaTipoMovimiento.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+            <a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+            <a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+            <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+            <a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
         </td>
     </tr>
 </table>
@@ -238,7 +246,7 @@ $filtro="'".$_GET['filtro']."'";
 <?php
     if($_POST['oculto'] == 0)
     {
-	    $linkbd=conectar_v7();
+	    $linkbd = conectar_v7();
 
         if($_GET['tm']>2)
             $vartm=$_GET['tm']-2;
@@ -271,7 +279,7 @@ $filtro="'".$_GET['filtro']."'";
     }
     else
     {
-        $linkbd=conectar_v7();
+        $linkbd = conectar_v7();
 
         $sqlr="SELECT * FROM srvtipo_Movimiento WHERE srvtipo_Movimiento.codigo='$_POST[numero]' AND tipo_movimiento='$_POST[tmov]' ";
         

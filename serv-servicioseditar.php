@@ -192,14 +192,16 @@
 				</td>
 			</tr>
 		</table>
+		
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
+
 		<form name="form2" method="post" action="">
 			<?php
-				if(@ $_POST['oculto']=="")
+				if(@$_POST['oculto']=="")
 				{
 					$sqlr="SELECT MIN(id), MAX(id) FROM srvservicios";
 					$res=mysqli_query($linkbd,$sqlr);

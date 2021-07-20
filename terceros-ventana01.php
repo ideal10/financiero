@@ -131,13 +131,13 @@
                 </table>
                 <table class='inicio' style=\"width: 99%;\">
 				    <tr>
-					    <td class='titulos2' width='10%'>Codigo</td>
+					    <td class='titulos2' width='5%'>Codigo</td>
                         <td class='titulos2' width='20%'>Razon Social</td>
 					    <td class='titulos2' width='15%'>Primer Nombre</td>
                         <td class='titulos2' width='15%'>Segundo Nombre</td>
                         <td class='titulos2' width='15%'>Primer Apellido</td>
                         <td class='titulos2' width='15%'>Segundo Apellido</td>
-					
+						<td class='titulos2'>Cedula/Nit</td>
 				    </tr>";	
 				$iter = 'saludo1a';
                 $iter2 = 'saludo2';
@@ -152,6 +152,7 @@
                         <td>'.$row['nombre2'].'</td>
                         <td>'.$row['apellido1'].'</td>
                         <td>'.$row['apellido2'].'</td>
+						<td>'.$row['cedulanit'].'</td>
                     </tr>';
                     
 	 				$aux = $iter;

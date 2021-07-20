@@ -5,10 +5,8 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 
 <!DOCTYPE >
@@ -131,7 +129,19 @@
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-anomalias.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-anomaliasbuscar.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<a href="serv-anomalias.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-anomaliasbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				</td>
 			</tr>
 		</table>
 
@@ -292,20 +302,20 @@
 							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+								<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+								<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+								<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+								<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+								<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 						</tr>
 						<tr><td colspan='5'>Anomalias Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
-							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
-							<td class='titulos2' >Nombre</td>
+							<td class='titulos2' style='width:5%;text-align:center'>C&oacute;digo</td>
+							<td class='titulos2' style='width:60%'>Nombre</td>
+							<td class='titulos2' style='text-align:center'>Servicio</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 						</tr>";
 
@@ -345,15 +355,20 @@
 								$estilo = "";
 							}
 
+							$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = $row[3]";
+							$resServicio = mysqli_query($linkbd,$sqlServicio);
+							$rowServicio = mysqli_fetch_row($resServicio);
+
 							$idcta = "'$row[0]'";
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
 
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$con2</td>
-								<td class='icoop'>$row[0]</td>
-								<td class='icoop'>$row[1]</td>
-								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
+							echo"
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+								<td style='text-align:center'>$row[0]</td>
+								<td>$row[1]</td>
+								<td style='text-align:center'>$rowServicio[0]</td>
+								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";
 

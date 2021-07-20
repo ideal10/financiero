@@ -73,7 +73,7 @@
 						<tr><td colspan='2' class='titulos'>.: Resultados Busqueda:</td></tr>
 						<tr><td colspan='2'>Servicios Encontrados: $con</td></tr>
 						<tr class='titulos2' >
-							<td width='2%'>ID</td>
+							<td width='5%' style='text-align:center'>ID</td>
 							<td '>SERVICIO</td>
 						</tr>";	
 					$iter='saludo1a';
@@ -83,7 +83,7 @@
 					{
 						echo "
 						<tr class='$iter' onClick=\"javascript:fagregar('$row[0]','$row[1]')\">
-							<td>$row[0]</td>
+							<td style='text-align:center'>$row[0]</td>
 							<td>$row[1]</td>
 						</tr>
 						";

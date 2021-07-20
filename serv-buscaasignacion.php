@@ -1,21 +1,19 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
 		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Ideal.10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -49,6 +47,7 @@
 				}
 			}
 			function funcionmensaje(){}
+			
 			function respuestaconsulta(estado,pregunta)
 			{
 				if(estado=="S")
@@ -93,21 +92,29 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacion.php'" class="mgbt"/>
-					<img src="imagenes/guardad.png" class="mgbt1"/>
-					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaasignacion.php'" class="mgbt"/>
-					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+					<a href="serv-servicios.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-serviciosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				</td>
 			</tr>
 		</table>
+
 		<?php
-			if(@ $_POST['oculto']=="")
+			if(@$_POST['oculto']=="")
 			{
 				$_POST['numres']=10;$_POST['numpos']=0;$_POST['nummul']=0;
 			}
-			if(@ $_GET['numpag']!="")
+			if(@$_GET['numpag']!="")
 			{
-				if(@ $_POST['oculto']!=2)
+				if(@$_POST['oculto']!=2)
 				{
 					$_POST['numres']=$_GET['limreg'];
 					$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
@@ -116,7 +123,7 @@
 			}
 			else
 			{
-				if(@ $_POST['nummul']=="")
+				if(@$_POST['nummul']=="")
 				{
 					$_POST['numres']=10;
 					$_POST['numpos']=0;
@@ -124,36 +131,48 @@
 				}
 			}
 		?>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
+
 		<form name="form2" method="post" action="">
-			<input type="hidden" name="numres" id="numres" value="<?php echo @ $_POST['numres'];?>"/>
-			<input type="hidden" name="numpos" id="numpos" value="<?php echo @ $_POST['numpos'];?>"/>
-			<input type="hidden" name="nummul" id="nummul" value="<?php echo @ $_POST['nummul'];?>"/>
+
+			<input type="hidden" name="numres" id="numres" value="<?php echo @$_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo @$_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo @$_POST['nummul'];?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1">
+
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="6">:: Buscar Asignaciones</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
+
 				<tr>
-					<td class="tamano01">:: Matricula:</td>
+					<td class="tamano01">:: Codigo:</td>
+
 					<td>
 						<input type="search" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style='width:100%;height:30px;'/>
 					</td>
+
 					<td class="tamano01">:: Nombre:</td>
+
 					<td>
 						<input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/>
 					</td>
+
 					<td style="padding-bottom:0px;"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
-					<td></td>
 				</tr> 
 			</table>
+
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
+
 			<?php
+			
 				$crit1='';
 				$crit2='';
 
@@ -200,7 +219,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -212,16 +231,12 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='10'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='6'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr style='text-align:center;'>
 							<td class='titulos2' >C&oacute;digo</td>
-							<td class='titulos2' >Matr&iacute;cula</td>
 							<td class='titulos2' >C&eacute;dula/Nit</td>
-							<td class='titulos2' >Nombre</td>
-							<td class='titulos2' >Serial Medidor</td>
-							<td class='titulos2' >Referencia Medidor</td>
+							<td class='titulos2' >Nombre</td>							
 							<td class='titulos2' >Servicio</td>
-							<td class='titulos2' >Frecuencia de Cobro</td>
 							<td class='titulos2' >Fecha Activaci&oacute;n</td>
 							<td class='titulos2' >Estado</td>
  						</tr>";
@@ -280,16 +295,12 @@
                             }
 
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" >
-								<td class=''>".$row['id']."</td>
-								<td class=''>".str_pad($row[1], 10, "0", STR_PAD_LEFT)."</td>
+								<td class='' style='text-align:center'>".$row['id']."</td>
 								<td class=''>".$row['cedulanit']."</td>
 								<td class='' style=''>".$nombreCompleto."</td>
-								<td class=''>".$row1['serial']."</td>
-								<td class=''>".$row1['referencia']."</td>
 								<td class=''>".$row4['nombre']."</td>
-								<td class=''>".$row0['nombre']."</td>
 								<td class=''>".$row['fecha_activacion']."</td>
-								<td class='' >
+								<td style='text-align:center' >
 									<img $imgsem style='width:20px'/>
 								</td>
 							</tr>";

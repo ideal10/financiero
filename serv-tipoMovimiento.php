@@ -1,4 +1,3 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
 	require "comun.inc";
 	require "funciones.inc";
@@ -16,7 +15,7 @@
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>IDEAL 10 - Servicios P&uacute;blicos</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -107,10 +106,17 @@
 		<tr><?php menu_desplegable("serv");?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
-				<a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" border="0" /></a>
-				<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-				<a href="serv-buscaTipoMovimiento.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" border="0" /></a>
-				<a href="#" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
+				<a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+				<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+				<a href="serv-buscaTipoMovimiento.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+				<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+				<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+				<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 			</td>
 		</tr>
 	</table>

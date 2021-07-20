@@ -12,7 +12,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Presupuesto</title>
+		<title>:: IDEAL 10 - Presupuesto</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
@@ -54,11 +54,8 @@
 					<input type="submit" name="Submit" value="Buscar">
 				</td>
 			</tr>
-			<tr >
-				<td colspan="4" align="center">&nbsp;</td>
-			</tr>
 		</table>
-		<div class="subpantalla" style="height:73.5%; width:99.6%; overflow-x:hidden;">
+		<div class="subpantalla" style="height:78%; width:99.6%; overflow-x:hidden;">
 			<table class="inicio">
 				<tr >
 					<td height="25" colspan="4" class="titulos" >Resultados Busqueda </td>
