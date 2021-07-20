@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -166,10 +166,11 @@ function cambioswitch(id,valor)
           		<td colspan="3" class="cinta">
 					<a href="teso-cuentasbancos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-					<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a>
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 				</td>
 			</tr>	
         </table>
@@ -233,7 +234,7 @@ function cambioswitch(id,valor)
        <tr> <td class="saludo1">Nit Tercero:</td>
           <td width="139" ><input id="tercero" type="text" name="tercero" size="12" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>" onClick="document.getElementById('tercero').focus();document.getElementById('tercero').select();"><input type="hidden" value="0" name="bt"> <input type="hidden" name="chacuerdo" value="1"><input type="hidden" value="1" name="oculto">	
             </td>
-          <td class="saludo1">Raz�n Social:</td>
+          <td class="saludo1">Raz&oacute;n Social:</td>
 		  <td width="298" colspan="2"><input name="ntercero" type="text" value="<?php echo $_POST[ntercero]?>" size="45" ></td>
           <input name="oculto" id="oculto" type="hidden" value="1">
         </tr>                       
@@ -319,7 +320,7 @@ echo "<table class='inicio' align='center' >
 	</tr>
 	<tr>
 		<td colspan='9'>Cuentas Bancarias Encontrados: $ntr</td>
-	</tr><tr><td class='titulos2'>Nit Tercero</td><td class='titulos2'>Raz�n Social</td><td  class='titulos2'>Cuenta</td><td class='titulos2'>Cuenta Contable</td><td class='titulos2'>Cuenta Bancaria</td><td class='titulos2'>Tipo Cuenta</td><td class='titulos2' colspan='2' width='5%'><center>Estado</td><td class='titulos2' width='5%'><center>Editar</td></tr>";	
+	</tr><tr><td class='titulos2'>Nit Tercero</td><td class='titulos2'>Raz&oacute;n Social</td><td  class='titulos2'>Cuenta</td><td class='titulos2'>Cuenta Contable</td><td class='titulos2'>Cuenta Bancaria</td><td class='titulos2'>Tipo Cuenta</td><td class='titulos2' colspan='2' width='5%'><center>Estado</td><td class='titulos2' width='5%'><center>Editar</td></tr>";	
 //echo "nr:".$nr;
 $iter='saludo1a';
 $iter2='saludo2';

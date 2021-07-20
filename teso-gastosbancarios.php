@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -10,7 +10,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 <script>
 //************* ver reporte ************
 //***************************************
@@ -113,11 +113,12 @@ if (document.form2.codigo.value!='' && document.form2.nombre.value!='' && docume
     <tr><?php menu_desplegable("teso");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="teso-gastosbancarios.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a> 
-			<a href="#"  onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
-			<a href="teso-buscagastosbancarios.php" class="mgbt"><img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a>
+			<a href="teso-gastosbancarios.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+			<a href="teso-buscagastosbancarios.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
+			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 		</td>
 	</tr>		  
 </table>
@@ -273,7 +274,7 @@ if ($_POST[nombre]!="")
 	{
 	 echo "
 									<script>
-										despliegamodalm('visible','2','Manejador de Errores de la Clase BD No se pudo ejecutar la petición');
+										despliegamodalm('visible','2','Manejador de Errores de la Clase BD No se pudo ejecutar la peticiï¿½n');
 										document.getElementById('valfocus').value='2';
 									</script>";
 	}
@@ -287,7 +288,7 @@ if ($_POST[nombre]!="")
   		{
 		echo "
 									<script>
-										despliegamodalm('visible','2','Manejador de Errores de la Clase BD No se pudo ejecutar la petición');
+										despliegamodalm('visible','2','Manejador de Errores de la Clase BD No se pudo ejecutar la peticiï¿½n');
 										document.getElementById('valfocus').value='2';
 									</script>";
 		}

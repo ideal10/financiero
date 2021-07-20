@@ -1,8 +1,8 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
 	error_reporting(0);
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
  	$linkbd=conectar_bd();
@@ -16,7 +16,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 <script>
 	function buscacta(e){
 		if (document.form2.cuenta.value!=""){
@@ -139,12 +139,13 @@
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="teso-cuentasbancos.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo" border="0" /></a>
-			<a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar" /></a>
-			<a href="teso-buscacuentasbancos.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar" /></a>
+			<a href="teso-cuentasbancos.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+			<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+			<a href="teso-buscacuentasbancos.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar" /></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a>
-			<a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+			<a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+			<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>		  
 </table>
@@ -388,9 +389,9 @@ if($_POST[oculto]=='2')
 	$sqlr="insert into tesobancosctas (cuenta,tercero,ncuentaban,tipo,estado) values('".$_POST[dcuentas][$x]."','$_POST[tercero]','".$_POST[dcbs][$x]."','".$_POST[dtcuentas][$x]."','S')";	  
 	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);
