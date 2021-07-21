@@ -276,7 +276,7 @@
 					<td class="tamano01">Documento Tercero:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="terceros" id="terceros"  onBlur="buscaTerceros()" value="<?php echo @$_POST['terceros']?>" style="width:90%;height:30px;" />
+						<input type="text" name="terceros" id="terceros"  onBlur="buscaTerceros()" value="<?php echo @$_POST['terceros']?>" style="width:88%;height:30px;" />
 
 						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible', 'terceros');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 

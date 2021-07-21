@@ -322,7 +322,7 @@
 								<td class='titulos2' style='width:5%;text-align:center'>C&oacute;digo</td>
 								<td class='titulos2' >Servicio</td>
 								<td class='titulos2' style='width:15%;text-align:center'>Estrato</td>
-								<td class='titulos2' style='width:8%;text-align:center'>Costo Und.</td>
+								<td class='titulos2' style='width:8%;text-align:center'>Valor</td>
 								<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 							</tr>";
 

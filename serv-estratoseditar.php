@@ -289,7 +289,7 @@
 					<td class="tamano01" style="width:3cm;">Estrato:</td>
 
 					<td colspan="3">
-						<input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px"/>
+						<input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;text-transform:uppercase"/>
 					</td>
 				</tr>
 

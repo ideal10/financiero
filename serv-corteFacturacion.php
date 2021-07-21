@@ -55,7 +55,10 @@
 					}
 				}
 			}
-			function funcionmensaje(){}
+			function funcionmensaje()
+			{
+				document.location.href = "serv-corteFacturacion.php";
+			}
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
@@ -112,7 +115,8 @@
 						<select name="numeroCorte" id="numeroCorte">
 							<option value="">Seleccionar corte...</option>
 							<?php
-								$sqlr = "SELECT numero_corte FROM srvcortes";
+								$sqlr = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+								echo $sqlr;
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp)) 
 								{
@@ -242,9 +246,18 @@
 					$sqlCorte = "UPDATE srvcortes SET estado = 'C' WHERE numero_corte = '".$_POST['numeroCorte']."' AND estado = 'S' ";
 					mysqli_query($linkbd, $sqlCorte);
 
-					$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE id_corte = '".$_POST['numeroCorte']."' AND estado = 'S' ";
-					mysqli_query($linkbd, $sqlCorteDetalles);
-			
+					$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE id_corte = '".$_POST['numeroCorte']."' AND estado_pago = 'S' ";
+					if (!mysqli_query($linkbd,$sqlCorteDetalles))
+					{
+						echo"
+						<script>
+							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n');
+						</script>";
+					}
+					else 
+					{
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					}
 				}
 			  ?>
 		</form>

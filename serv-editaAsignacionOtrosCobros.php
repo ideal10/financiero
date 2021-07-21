@@ -1,19 +1,17 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll=$_GET['scrtop'];
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -24,77 +22,10 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px;
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0;
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
-		</style>
+		<style></style>
 		<script>
 			function despliegamodal2(_valor, _table)
 			{
@@ -109,6 +40,7 @@
                     document.getElementById('ventana2').src = 'otros-cobros-ventana.php';
                 }
             }
+
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
@@ -124,6 +56,7 @@
 					}
 				}
 			}
+
 			function respuestaModalBusqueda2(tabla, id, nombre, serial, referencia)
 			{
 				switch(tabla)
@@ -135,27 +68,31 @@
 					break;	
                 }
             }
+
 			function funcionmensaje()
 			{
 				var idban=document.getElementById('codban').value;
 				document.location.href = "serv-asignacionOtrosCobros.php";
 			}
+
 			function respuestaconsulta(pregunta)
 			{
 				switch(pregunta)
 				{
-					case "1":	document.form2.oculto.value='2';
-								document.form2.submit();
-								break;
+					case "1":	
+						document.form2.oculto.value='2';
+						document.form2.submit();
+					break;
 				}
 			}
+
 			function guardar()
 			{
-				var v1 = document.getElementById('codban').value;
-                var v2 = document.getElementById('cliente').value;
-                var v3 = document.getElementById('otroCobro').value;
+				var codigo = document.getElementById('codban').value;
+                var cliente = document.getElementById('cliente').value;
+                var otroCobro = document.getElementById('otroCobro').value;
 
-				if (v1 != "" && v2 != "" && v3 != "") 
+				if (codigo != "" && cliente != "" && otroCobro != "") 
                 {
                     despliegamodalm('visible','4','Esta Seguro de Guardar','1');
                 }
@@ -163,91 +100,117 @@
                     despliegamodalm('visible','2','Falta información para crear la Asignación');
                 }
 			}
+
 			function actualizar()
 			{
 				document.form2.submit();
 			}
+
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
-				else{document.getElementById('myonoffswitch').value='S';}
+				if(document.getElementById('myonoffswitch').value=='S')
+				{
+					document.getElementById('myonoffswitch').value='N';
+				}
+				else
+				{
+					document.getElementById('myonoffswitch').value='S';
+				}
+
 				document.form2.submit();
 			}
-			function cambiocheck2()
-			{
-				if(document.getElementById('tarifaMedidor').value=='S'){document.getElementById('tarifaMedidor').value='N';}
-				else{document.getElementById('tarifaMedidor').value='S';}
-				document.form2.submit();
-			}
+
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta=document.getElementById('codban').value;
+
 				location.href="serv-buscaAsignacionOtrosCobros.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
+
 			function adelante(scrtop, numpag, limreg, filtro)
 			{
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('codban').value;
 				actual=parseFloat(actual)+1;
+
 				if(actual<=parseFloat(maximo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-editarAsignacionOtrosCobros.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-editaAsignacionOtrosCobros.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
+
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('codban').value;
 				actual=parseFloat(actual)-1;
+
 				if(actual>=parseFloat(minimo))
 				{
 					if(actual<10){actual="0"+actual;}
-					location.href="serv-editarAsignacionOtrosCobros.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="serv-editaAsignacionOtrosCobros.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 		</script>
+
 		<?php titlepag();?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-			$numpag=@ $_GET['numpag'];
-			$limreg=@ $_GET['limreg'];
-			$scrtop=26*$totreg;
+			$numpag = @$_GET['numpag'];
+			$limreg = @$_GET['limreg'];
+			$scrtop = 26 * $totreg;
 		?>
 		<table>
 			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
+
 			<tr><?php menu_desplegable("serv");?></tr>
+
 			<tr>
 				<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacionOtrosCobros.php'" class="mgbt"/>
-                    <img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
-                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaAsignacionOtrosCobros.php'" class="mgbt"/>
-                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
-                    <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/>
+					<a href="serv-asignacionOtrosCobros.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-buscaAsignacionOtrosCobros.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
 			</div>
 		</div>
+
 		<form name="form2" method="post" action="">
 			<?php
-				if(@ $_POST['oculto']=="")
+				if(@$_POST['oculto'] == "")
 				{
-					$sqlr="SELECT MIN(id), MAX(id) FROM srvasignacion_otroscobros";
-					$res=mysqli_query($linkbd,$sqlr);
-					$r=mysqli_fetch_row($res);
+					$sqlr = "SELECT MIN(id), MAX(id) FROM srvasignacion_otroscobros";
+					$res = mysqli_query($linkbd,$sqlr);
+					$r = mysqli_fetch_row($res);
+
 					$_POST['minimo']=$r[0];
 					$_POST['maximo']=$r[1];
 					
 					$sqlr="SELECT * FROM srvasignacion_otroscobros WHERE id='".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row = mysqli_fetch_row($resp); 
+
 					$_POST['codban']	  = $row[0];
 					$_POST['cliente']	  = $row[1];
 					$_POST['otroCobro']   = $row[2];
@@ -280,40 +243,55 @@
 			<table class="inicio ancho">
 				<tr>
 					<td class="titulos" colspan="8">.: Editar Asignaci&oacute;n Otro Cobro</td>
+
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
+
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
+
 					<td style="width:15%;">
-                        <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
+
+                        <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:75%;height:30px;text-align:center;" readonly/>
+
+						<a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"><img src="imagenes/next.png"/></a>
                     </td>
+
                     <td class="saludo1">Cliente:</td>
+
 					<td>
 						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
                     </td>
+
                     <td colspan="4">
 						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:100%;height:30px;" readonly>
 					</td>
 				</tr>
+
 				<tr>
                     <td class="saludo1">Otro Cobro:</td>
+
 					<td>
 						<input type="text" name='otroCobro' id='otroCobro'  value="<?php echo @$_POST['otroCobro']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvotroscobros');"  class="colordobleclik" readonly>
                     </td>
+
                     <td colspan="2">
 						<input type="text" name="nOtroCobro" id="nOtroCobro" value="<?php echo @$_POST['nOtroCobro']?>" style="width:100%;height:30px;" readonly>
 					</td>
                     
 					<td class="tamano01" style="width:3cm;">Fecha:</td>
+
 					<td style="width:15%;">
                         <input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;">&nbsp;
                         <img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
                     </td>
 
                     <td class="tamano01">Estado:</td>
+
 					<td>
 						<div class="onoffswitch">
-							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@$_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
 							<label class="onoffswitch-label" for="myonoffswitch">
 								<span class="onoffswitch-inner"></span>
 								<span class="onoffswitch-switch"></span>
@@ -322,13 +300,14 @@
 					</td>
 				</tr>
 			</table>
+
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 			<?php
-				if(@ $_POST['oculto']=="2")
+				if(@$_POST['oculto']=="2")
 				{
-					if (@ $_POST['onoffswitch']!='S')
+					if (@$_POST['onoffswitch']!='S')
 					{
 						$valest='N';
 					}
@@ -350,10 +329,12 @@
 				}
 			?>
 		</form>
+
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 			</div>
 		</div>
+
 	</body>
 </html>

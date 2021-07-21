@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+    require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -85,9 +86,11 @@
                     $resDireccion = mysqli_query($linkbd,$sqlDireccion);
                     $rowDireccion = mysqli_fetch_row($resDireccion);
 
-                    $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                    $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                     $resTercero = mysqli_query($linkbd,$sqlTercero);
                     $rowTercero = mysqli_fetch_row($resTercero);
+
+                    $nombreCompleto = encuentraNombreTerceroConIdCliente($rowCorteDetalles[0]);
 
                     $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = '$rowCliente[3]' ";
                     $resBarrio = mysqli_query($linkbd,$sqlBarrio);
@@ -101,12 +104,7 @@
                     $resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
                     $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
 
-                    $nombreCompleto = $rowTercero[0].' '.$rowTercero[1].' '.$rowTercero[2].' '.$rowTercero[3];
-
-                    if ($row['razonsocial'] != '') 
-                    {
-                        $nombreCompleto = $row['razonsocial'];
-                    }
+                    
 
 
 
@@ -307,7 +305,7 @@
 
                     //Llenado informacion General Usuario
 
-                    $_POST['documentoUsuario'] = $rowTercero[5];
+                    $_POST['documentoUsuario'] = $rowTercero[0];
                     $_POST['nombre'] = $nombreCompleto;
                     $_POST['codigoCatastral'] = $rowCliente[2];
                     $_POST['barrio'] = $rowBarrio[0];

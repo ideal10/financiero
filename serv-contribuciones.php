@@ -392,34 +392,10 @@
 				?>
 
 				<tr>
-					<td class="tamano01">Estrato:</td>
-
-					<td>
-						<select name="idestrato" id="idestrato" style="width:100%">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									$sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id='$row[2]' AND estado='S' ";
-									$resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
-									$rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
-
-									if($_POST['idestrato']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoDeSuelo[0]</option>";
-									}
-									else {echo "<option value='$row[0]'>$row[1] - $rowUsoDeSuelo[0]</option>no";}
-								}
-							?>
-						</select>
-					</td>
-
 					<td class="tamano01">Pocentaje:</td>
 
 					<td>
-						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['porcentaje'];?>" style="width:95%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@$_POST['valor']=='' or $_POST['valor']=='0'){} else{echo 'readonly';}?>/> %
+						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['porcentaje'];?>" style="width:90%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@$_POST['valor']=='' or $_POST['valor']=='0'){} else{echo 'readonly';}?>/> %
 					</td>
 
 					<td class="tamano01">Valor:</td>
@@ -560,7 +536,7 @@
 
 					$_POST['codban']=selconsecutivo('srvcontribuciones','id');
 					
-					$sqlr="INSERT INTO srvcontribuciones (id,nombre,id_estrato,cuenta_presupuestal,clasificacion,clasificador,porcentaje,valor,concepto,estado,id_servicio,aplicacion) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['cuenta']."','$clasificacion','$cuentaClasificadora','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['aplicacion']."','".$_POST['servicio']."') ";
+					$sqlr="INSERT INTO srvcontribuciones (id,nombre,cuenta_presupuestal,clasificacion,clasificador,porcentaje,valor,concepto,estado,id_servicio,aplicacion) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['cuenta']."','$clasificacion','$cuentaClasificadora','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['aplicacion']."','".$_POST['servicio']."') ";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";

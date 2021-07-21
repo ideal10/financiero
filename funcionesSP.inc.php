@@ -91,4 +91,49 @@ function buscaNombreTercero($idDocumento)
     return $datosTerceros;
 }
 
+function encuentraNombreTerceroConIdCliente($id)
+{
+    $linkbd = conectar_v7();
+    $nombreCompleto = '';
+
+    $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
+    $resCliente = mysqli_query($linkbd,$sqlCliente);
+    $rowCliente = mysqli_fetch_assoc($resCliente);
+
+    $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
+    $resTercero = mysqli_query($linkbd,$sqlTercero);
+    $rowTercero = mysqli_fetch_assoc($resTercero);
+
+    if($rowTercero['razonsocial'] == '')
+    {
+        $nombreCompleto = $rowTercero['nombre1']. ' ' .$rowTercero['nombre2']. ' ' .$rowTercero['apellido1']. ' ' .$rowTercero['apellido2'];
+    }
+    else
+    {
+        $nombreCompleto = $rowTercero['razonsocial'];
+    }
+
+    return $nombreCompleto;
+}
+
+function consultaCortesActivos()
+{
+    $linkbd = conectar_v7();
+    $bandera = false;
+
+    $sqlCortes = "SELECT COUNT(numero_corte) FROM srvcortes WHERE estado = 'S' ";
+    $resCortes = mysqli_query($linkbd,$sqlCortes);
+    $rowCortes = mysqli_fetch_row($resCortes);
+
+    if($rowCortes[0] == 0)
+    {
+        $bandera = false;
+    }
+    else
+    {
+        $bandera = true;
+    }
+
+    return $bandera;
+}
 ?>

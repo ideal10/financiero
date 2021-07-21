@@ -7,8 +7,6 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -93,10 +91,19 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-asignacionOtrosCobros.php'" class="mgbt"/>
-					<img src="imagenes/guardad.png" class="mgbt1"/>
-					<img src="imagenes/busca.png" title="Buscar" onClick="location.href='serv-buscaAsignacionOtrosCobros.php'" class="mgbt"/>
-					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
+					<a href="serv-asignacionOtrosCobros.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-buscaAsignacionOtrosCobros.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a href="serv-menuAsignaciones.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a
 				</td>
 			</tr>
 		</table>
