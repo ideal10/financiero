@@ -182,6 +182,7 @@
 		$pdf->SetY(102+$yy);
 		$pdf->Cell(56+$mxcor);
 		$pdf->MultiCell(47,0,"SI SE ENCUENTRA A PAZ Y SALCO. HAGA CASO OMISO A ESTA FACTURA",0,'L',false,1,'','',true,0,false,true,19, 'T', false);
+		//
 	}
 
 	$pdf->Output('Listadofacturas.pdf', 'I');
