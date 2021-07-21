@@ -127,7 +127,7 @@
 		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 16);
-		$pdf->SetY(105+$yy);
+		$pdf->SetY(107+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
 		
@@ -149,7 +149,7 @@
 		$pdf->Cell(153+$mxcor);
 		$pdf->MultiCell(40,0,$_POST['tercerocliente'][$numfac],0,'L',false,1,'','',true,0,false,true,19,'T',false);
 		
-		$pdf->SetY(48+$yy);
+		$pdf->SetY(50+$yy);
 		$pdf->Cell(153+$mxcor);
 		$pdf->MultiCell(40,0,$_POST['direccioncliente'][$numfac],0,'L',false,1,'','',true,0,false,true,19,'T',false);
 		
@@ -176,6 +176,12 @@
 		$pdf->SetY(115+$yy);
 		$pdf->Cell(153+$mxcor);
 		$pdf->Cell(30,0,$nuevafecha,0,0,'R',FALSE);
+		
+		////////////////////////////////////////////////////////////
+		$pdf->SetFont('helvetica', '', 10);
+		$pdf->SetY(102+$yy);
+		$pdf->Cell(56+$mxcor);
+		$pdf->MultiCell(47,0,"SI SE ENCUENTRA A PAZ Y SALCO. HAGA CASO OMISO A ESTA FACTURA",0,'L',false,1,'','',true,0,false,true,19, 'T', false);
 	}
 
 	$pdf->Output('Listadofacturas.pdf', 'I');
