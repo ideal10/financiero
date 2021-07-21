@@ -16,7 +16,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
-		<title>:: IDEAL.10 - Contabilidad</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -117,11 +117,14 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-				  <a href="teso-actividades.php" class="mgbt"><img src="imagenes/add.png"  alt="Nuevo" title="Nuevo"/></a> 
-				  <a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" alt="Guardar" title="Guardar"/></a>
-				  <a href="teso-buscaactividades.php" class="mgbt"> <img src="imagenes/busca.png" alt="Buscar" title="Buscar"/></a>
-				  <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana" class="mgbt" title="Nueva Ventana"></a>
-				  <a href="#" onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt"></a></td>
+					<a href="teso-actividades.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+					<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a href="teso-buscaactividades.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>}
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt"></a>
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -205,8 +208,8 @@
 						$sqlr="UPDATE codigosciiu SET nombre='".$_POST['nombre']."',porcentaje='".$_POST['porcentaje']."', codigo='".$_POST['codigo']."' WHERE codigo='".$_POST['codigo']."'";
 						if (!mysqli_query($linkbd,$sqlr))
 						{
-							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-							echo "Ocurrió el siguiente problema:<br>";
+							echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
+							echo "Ocurriï¿½ el siguiente problema:<br>";
 							echo "<pre>";
 							echo "</pre></center></td></tr></table>";
 						}

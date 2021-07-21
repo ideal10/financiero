@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -9,7 +9,7 @@ session_start();
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
 
 <script>
@@ -195,11 +195,12 @@ function buscar()
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="teso-tarifaspredial.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a> 
-			<a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
-			<a href="#" onClick="buscar()" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a>
+			<a href="teso-tarifaspredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+			<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+			<a onClick="buscar();" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 		</td>
 	</tr>		  
 </table>
@@ -560,9 +561,9 @@ if($_POST[oculto]=='2')
 		
 		
 		
-	 echo "<table class='inicio'><tr class='saludo1'><td><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table class='inicio'><tr class='saludo1'><td><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

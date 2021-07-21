@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -74,7 +74,7 @@
 				var validacion04=document.form2.codigo.value;
 				if (validacion01.trim()!='' && validacion02.trim()!='' && validacion03.trim()!='' && validacion04.trim()!='')
   				{despliegamodalm('visible','4','Esta Seguro de Guardar','1');}
-  				else {despliegamodalm('visible','2','Falta información para guardar');}
+  				else {despliegamodalm('visible','2','Falta informaciï¿½n para guardar');}
 			}
 		</script>
 		<?php titlepag();?>
@@ -86,7 +86,14 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-descincentivos.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscadescincentivos.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"></td>
+  				<td colspan="3" class="cinta">
+					<a onClick="location.href='teso-descincentivos.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+					<a onClick="location.href='teso-buscadescincentivos.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				</td>
 			</tr>		  
 		</table>
 		<?php
@@ -252,15 +259,15 @@
  							$sqlr="INSERT INTO tesodescuentoincentivo (ingreso,valordesc1,valordesc2,valordesc3,estado,vigencia,fechaini1,fechaini2, fechaini3,fechafin1,fechafin2,fechafin3,cuenta,codigo,nombre,valordesc4,valordesc5,valordesc6,fechaini4,fechafin4,fechaini5,fechafin5,fechaini6, fechafin6)VALUES ('$_POST[ingreso]','$_POST[porcentaje1]','$_POST[porcentaje2]','$_POST[porcentaje3]','S','$vigusu','$fecini','$fechaf1','$fechai2', '$fechaf2','$fechai3','$fechaf3','$_POST[cuenta]','$_POST[codigo]','$_POST[nombre]','$_POST[porcentaje4]','$_POST[porcentaje5]', '$_POST[porcentaje6]','$fechai4','$fechaf4','$fechai5','$fechaf5','$fechai6','$fechaf6')";
   							if (!mysql_query($sqlr,$linkbd))
 							{
-	 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-	 							echo "Ocurrió el siguiente problema:<br>";
+	 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
+	 							echo "Ocurriï¿½ el siguiente problema:<br>";
   	 							echo "<pre>";
      							echo "</pre></center></td></tr></table>";
 							}
   							else
   							{echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito</center></td></tr></table>";}
  						}
-						else {echo "<script>despliegamodalm('visible','2','Error Información Incompleta');</script>";}
+						else {echo "<script>despliegamodalm('visible','2','Error Informaciï¿½n Incompleta');</script>";}
 					}
 				}
 			?> 

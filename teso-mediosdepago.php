@@ -1,6 +1,6 @@
 <?php
-require"comun.inc";
-require"funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 session_start();
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
@@ -9,8 +9,8 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
-
+<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+<?php titlepag(); ?>
 <script>
 	//************* ver reporte ************
 	//***************************************
@@ -96,10 +96,12 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 		<tr><?php menu_desplegable("teso");?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
-				<a href="teso-mediosdepago.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0"  title="Nuevo"/></a> 
-				<a href="#"  onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
-				<a href="teso-buscamediosdepago.php" class="mgbt" > <img src="imagenes/busca.png"  alt="Buscar"  title="Buscar"/></a> 
-				<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt" ><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a> 
+				<a href="teso-mediosdepago.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+				<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+				<a href="teso-buscamediosdepago.php" class="mgbt" > <img src="imagenes/busca.png" title="Buscar"/></a> 
+				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+				<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt" ><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 			</td>
 		</tr>		  
 	</table>
