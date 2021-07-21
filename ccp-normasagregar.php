@@ -213,7 +213,7 @@
 					$consec=selconsecutivo('ccpenormas','id');
 					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 					$fechap="$fecha[3]-$fecha[2]-$fecha[1]";
-					$sqlr="INSERT INTO ccpenormas (id,codigo,tipo,fecha,estado) VALUES ('$consec','".$_POST['codnorma']."', '".$_POST['nomnorma']."','$fechap','".$_POST['onoffswitch']."')";echo $sqlr;
+					$sqlr="INSERT INTO ccpenormas (id,codigo,tipo,fecha,estado) VALUES ('$consec','".$_POST['codnorma']."', '".$_POST['nomnorma']."','$fechap','".$_POST['onoffswitch']."')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						$e =mysqli_error(mysqli_query($linkbd,$sqlr));
