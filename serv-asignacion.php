@@ -173,7 +173,7 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
+					<td class="tamano01" style="width: 2px;">C&oacute;digo:</td>
 					<td style="width:15%;">
                         <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
                     </td>
@@ -192,8 +192,6 @@
 							<option value="-1">:: Seleccione Servicio ::</option>
 							<option value="0">TODOS LOS SERVICIOS</option>
 							<?php
-
-
 								$sqlr="SELECT id,nombre FROM srvservicios";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp))
