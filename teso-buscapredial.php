@@ -49,7 +49,6 @@
 				document.form2.submit();
 				document.form2.action="";
 				document.form2.target="";
-				//refrescar();
 			}
 			function funordenar(var01)
 			{
@@ -280,6 +279,31 @@
                         $numfil="'$filas'";
                         $filtro="'$_POST[nombre]'";
                         echo"
+                            <input type='hidden' name='nliqui[]' value='".$row[0]."'>
+                            <input type='hidden' name='codCatastral[]' value='".$row[1]."'>
+                            <input type='hidden' name='fechat[]' value='".$row[2]."'>
+                            <input type='hidden' name='numContribuyente[]' value='".$row[4]."'>
+                            <input type='hidden' name='nomContribuyente[]' value='".$nter."'>
+                            <input type='hidden' name='valor[]' value='".number_format($r2[0],2,",",".")."'>
+                        ";
+
+                        if ($row[18]=='S')
+                        {
+                            echo"
+                            <input type='hidden' name='estado[]' value='ACTIVO'>";
+                        }
+                        if ($row[18]=='N')
+                        {
+                            echo"
+                            <input type='hidden' name='estado[]' value='ANULADO'>";
+                        }
+                        if ($row[18]=='P')
+                        {
+                            echo"
+                            <input type='hidden' name='estado[]' value='PAGO'>";
+                        }
+                        
+                        echo"               
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
                 onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
                                 <td >$row[0]</td>

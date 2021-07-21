@@ -1,14 +1,14 @@
 <?php
 	require_once 'PHPExcel/Classes/PHPExcel.php';
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_bd();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
-	->setCreator("SPID")
-	->setLastModifiedBy("SPID")
+	->setCreator("IDEAL 10")
+	->setLastModifiedBy("IDEAL 10")
 	->setTitle("Exportar Excel con PHP")
 	->setSubject("Documento de prueba")
 	->setDescription("Documento generado con PHPExcel")
@@ -16,8 +16,8 @@
 	->setCategory("reportes");
 	//----Cuerpo de Documento----
 	$objPHPExcel->setActiveSheetIndex(0)
-	->mergeCells('A1:I1')
-	->mergeCells('A2:I2')
+	->mergeCells('A1:G1')
+	->mergeCells('A2:G2')
 	->setCellValue('A1', 'LIQUIDACION PREDIAL')
 	->setCellValue('A2', 'INFORMACION GENERAL');
 	$objPHPExcel-> getActiveSheet ()
@@ -39,7 +39,7 @@
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ('A3:I3')
+	-> getStyle ('A3:G3')
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
@@ -49,7 +49,7 @@
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ("A3:I3")
+	-> getStyle ("A3:G3")
 	-> getFill ()
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
@@ -62,42 +62,36 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
+
 	$objPHPExcel->setActiveSheetIndex(0)
-	->setCellValue('A3', 'Vigencia')
+	->setCellValue('A3', 'N Liquidacion')
 	->setCellValue('B3', 'Codigo Catastral')
-	->setCellValue('C3', 'Predial')
-	->setCellValue('D3', 'Documento')
-	->setCellValue('E3', 'Nombre Propietario')
+	->setCellValue('C3', 'Fecha')
+	->setCellValue('D3', 'Numero Contribuyente')
+	->setCellValue('E3', 'Nombre Contribuyente')
 	->setCellValue('F3', 'Valor total')
-	->setCellValue('G3', 'Dias mora')
-	->setCellValue('H3', 'Direccion')
-	->setCellValue('I3', 'Num. Resolucion');
-	if (@ $_POST['nombre']!=""){$crit1="and codcatastral LIKE '%".$_POST['nombre']."%'";}
-	if(@ $_POST['liquidacionn']!=""){$crit2="and idconsulta='".$_POST['liquidacionn']."'";}
-	$sql="SELECT MIN(vigencia),MAX(vigencia),codcatastral,predial,SUM(REPLACE(valortotal,',','')),diasmora,numresolucion FROM  tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 GROUP BY codcatastral";
-	$result = mysql_query($sql,$linkbd);
-	$i=4;
-	while($row=mysql_fetch_array($result))
+	->setCellValue('G3', 'Estado');
+
+	$i = 4;
+
+	for($x = 0; $x < count($_POST['nliqui']); $x++ )
 	{
-		$sqlr="SELECT documento,nombrepropietario,direccion FROM tesopredios WHERE cedulacatastral='$row[2]'";
-		$res=mysql_query($sqlr,$linkbd);
-		$row1=mysql_fetch_row($res);
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValue("A".$i, $row[0]."-".$row[1])
-		->setCellValue("B".$i, $row[2].' ')
-		->setCellValue("C".$i, $row[3])
-		->setCellValue("D".$i, $row1[0])
-		->setCellValue("E".$i, $row1[1])
-		->setCellValue("F".$i, $row[4])
-		->setCellValue("G".$i, $row[5])
-		->setCellValue("H".$i, $row1[2])
-		->setCellValue("I".$i, $row[6]);
+		->setCellValueExplicit ("A$i", $_POST['nliqui'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['codCatastral'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['fechat'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['numContribuyente'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['nomContribuyente'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['valor'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("G$i", $_POST['estado'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$i++;
 	}
+
+	
 //----Propiedades de la hoja
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
@@ -106,8 +100,6 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('Teso-Predial');
 	$objPHPExcel->setActiveSheetIndex(0);
 //----Guardar documento----

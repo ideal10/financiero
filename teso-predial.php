@@ -16,7 +16,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -187,7 +187,16 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" class="mgbt" onClick="location.href='teso-predial.php'"/><img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="guardar();"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapredial.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/print.png" title="Imprimir"  style="width:29px;height:25px;" class="mgbt" <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?>/></td>
+  				<td colspan="3" class="cinta">
+					<a onClick="location.href='teso-predial.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a onClick="location.href='teso-buscapredial.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a class="mgbt" style="width:29px;height:25px;" <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?>><img src="imagenes/print.png" title="Imprimir" /> </a>
+					
+				</td>
 			</tr>		  
 		</table>
         <div id="bgventanamodalm" class="bgventanamodalm">
