@@ -80,18 +80,32 @@
 		$pdf->Cell(30,0,$_POST['barriocliente'][$numfac],0,0,'L',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 8);
-		$sqlser = "SELECT id FROM srvservicios ORDER BY id";
-		$respser = mysqli_query($linkbd,$sqlser);
-		while ($rowser = mysqli_fetch_row($respser))
-		{
-			$pdf->SetY(60+$yy);
-			$pdf->Cell(130+$mxcor);
-			//$pdf->Cell(30,0,$_POST["servicio$numfac"][$rowser[0]][],0,0,'R',FALSE);
-		}
+		$pdf->SetY(60+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,$_POST["servicio$numfac"][1][1],0,0,'R',FALSE);
+		$pdf->SetY(63+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,$_POST["servicio$numfac"][1][2],0,0,'R',FALSE);
+		$pdf->SetY(66+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,'0',0,0,'R',FALSE);
+		$pdf->SetY(69+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,$_POST["servicio$numfac"][1][6],0,0,'R',FALSE);
 		$pdf->SetY(80+$yy);
-		$pdf->Cell(130+$mxcor);
-		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][]),0,0,'R',FALSE);
-		
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
+		$pdf->SetY(80+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
+		$pdf->SetFont('helvetica', '', 10);
+		$pdf->SetY(90+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
+		$pdf->SetFont('helvetica', '', 9);
+		$pdf->SetY(95+$yy);
+		$pdf->Cell(98+$mxcor);
+		$pdf->Cell(30,0,$_POST['fechalimite'],0,0,'R',FALSE);
 	}
 
 	$pdf->Output('Listadofacturas.pdf', 'I');

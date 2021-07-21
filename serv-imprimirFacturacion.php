@@ -141,6 +141,7 @@
 										$_POST['servicios']		= $rowServicio[0];
 										$_POST['facturaInicial']	= $rowCorteDetalles[0];
 										$_POST['facturaFinal']		= $rowCorteDetalles[1];
+										$_POST['fechalimite'] = $rowCorte[3];
 									}
 									else {echo "<option value='$rowCorte[0]'>$rowCorte[0]</option>no";}
 								}
@@ -161,6 +162,7 @@
 					</td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="generarfacturas();">Buscar</em></td>
 				</tr>
+				<input type="hidden" name="fechalimite" id="fechalimite" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechalimite']; ?>"/>
 				<?php 
 				if(@ $_POST['oculto']=="2")
 				{
