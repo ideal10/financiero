@@ -118,7 +118,7 @@
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$saldoafavor,0,0,'R',FALSE);
 		
-		$pdf->SetY(98+$yy);
+		$pdf->SetY(91+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$otros,0,0,'R',FALSE);
 		
