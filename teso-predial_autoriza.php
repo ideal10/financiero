@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -192,12 +192,13 @@ document.form2.totdesc.value=sumardes;
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="teso-predial_autoriza.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a> 
-			<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
-			<a href="teso-buscapredial.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a> 
+			<a href="teso-predial_autoriza.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+			<a href="teso-buscapredial.php" class="mgbt"> <img src="imagenes/busca.png" title="Buscar"/></a> 
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva Ventana"></a> 
-			<a href="#" <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?> class="mgbt"> <img src="imagenes/print.png"  alt="Buscar" title="Imprimir" /></a>
+			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a> 
+			<a <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?> class="mgbt"> <img src="imagenes/print.png" title="Imprimir" /></a>
 		</td>
 	</tr>		  
 </table>

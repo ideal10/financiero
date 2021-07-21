@@ -18,7 +18,7 @@
 	<head>
         <meta http-equiv="Content-Type" content="text/html" />
         <meta http-equiv="X-UA-Compatible" content="IE=9" />
-        <title>:: SPID - Tesoreria</title>
+        <title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -98,9 +98,10 @@
 					<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
 					<a onClick="location.href='teso-buscarecaudos.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  style="width:29px;height:25px;" title="Imprimir"/></a>
-					<a onClick="factura()" class="mgbt"><img src="imagenes/factura2.png"  style="width:29px;height:25px;" title="Imprimir"/></a>
+					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  style="width:29px;height:25px;" title="Imprimir pdf"/></a>
+					<a onClick="factura()" class="mgbt"><img src="imagenes/factura2.png"  style="width:29px;height:25px;" title="Imprimir factura"/></a>
 					<a href="#" class="mgbt"  onClick= "iratras()"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>		  

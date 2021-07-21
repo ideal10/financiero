@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -119,7 +119,15 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-industria.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscaindustria.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/><img src="imagenes/print.png" title="Imprimir" class="mgbt" onClick="pdf()"/></td>
+  				<td colspan="3" class="cinta">
+                    <a onClick="location.href='teso-industria.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+                    <a class="mgbt1"><img src="imagenes/guardad.png"/></a>
+                    <a class="mgbt" onClick="location.href='teso-buscaindustria.php'"><img src="imagenes/busca.png" title="Buscar"/></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                    <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
+                </td>
 			</tr>		  
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -283,7 +291,7 @@
                                         ?>
                                     </select>
                                 </td>
-                                <td class="saludo1" style="width:3cm;">.: Año Liquidar:</td>
+                                <td class="saludo1" style="width:3cm;">.: Aï¿½o Liquidar:</td>
                                 <td style="width:12%" >
                                     <input type="text" id="ageliquida" name="ageliquida" value="<?php echo $_POST[ageliquida]?>" style="width:100%" readonly/>      
                                     <input type="hidden" id="vigencia" name="vigencia" value="<?php echo $_POST[vigencia]?>" >
@@ -487,7 +495,7 @@
                         </table>
                         <table class="inicio">
                 			<tr>
-                            	<td class="saludo1" style="width:20%;">.: GENERACIÓN DE ENERGIA:</td>
+                            	<td class="saludo1" style="width:20%;">.: GENERACIï¿½N DE ENERGIA:</td>
                                 <td class="saludo1" style="width:20%;">Capacidad Instalada (kw):</td>
                                 <td style="width:12%;"><input type="text" name="id18" id="id18" style="width:100%;" value="<?php echo $_POST[id18]?>" onKeyUp="return tabular(event,this)"/></td>
                                 <td class="saludo1" style="width:20%;">.: IMP LEY 56 DE 1981:</td>
@@ -556,7 +564,7 @@
                                 <td></td>
                          	</tr>
                             <tr>
-                   				<td class="saludo1" style="width:50%;">.: ANTICIPO DEL AÑO SIGUIENTE  (Si existe, liquide porcentaje según Acuerdo Municipal o distrital):</td>
+                   				<td class="saludo1" style="width:50%;">.: ANTICIPO DEL Aï¿½O SIGUIENTE  (Si existe, liquide porcentaje segï¿½n Acuerdo Municipal o distrital):</td>
                                 <td style="width:12%;"><input type="text" name="id30" id="id30" style="width:100%;" value="<?php echo $_POST[id30]?>" readonly/></td>
                          	</tr>
                             <tr>
@@ -600,7 +608,7 @@
                                  <td></td>
                          	</tr>
                           	<tr>
-                   				<td class="saludo1" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquídelo según el Acuerdo Municipal o distrital):</td>
+                   				<td class="saludo1" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquï¿½delo segï¿½n el Acuerdo Municipal o distrital):</td>
                                 <td style="width:12%;"><input type="text" name="id36" id="id36" style="width:100%;" value="<?php echo $_POST[id36]?>" readonly/></td>
                                 <td><input type="text" name="id36p" id="id36p" value="<?php echo $_POST[id36p]?>" style="width:1.5cm;" readonly/>%</td>
                          	</tr>

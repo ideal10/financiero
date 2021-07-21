@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -173,12 +173,13 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-					<a><img src="imagenes/add.png" title="Nuevo" class="mgbt" onClick="location.href='teso-industria.php'"/></a>
-					<a><img src="imagenes/guarda.png" title="Guardar" class="mgbt" onClick="guardar()"/></a>
-					<a><img src="imagenes/busca.png" title="Buscar" class="mgbt" onClick="location.href='teso-buscaindustria.php'"/></a>
+					<a onClick="location.href='teso-industria.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a onClick="location.href='teso-buscaindustria.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"/></a>
-					<a><img src="imagenes/print.png" title="Imprimir" class="mgbt" onClick="pdf()"/></a>
+					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
 				</td>
 			</tr>		  
 		</table>
@@ -319,7 +320,7 @@
                                         <option value="2" <?php if($_POST[ncuotas]=='2') echo "SELECTED"; ?>>2</option> 
                                     </select>
                                 </td>
-                                <td class="saludo1" style="width:3cm;">.: Año Liquidar:</td>
+                                <td class="saludo1" style="width:3cm;">.: Aï¿½o Liquidar:</td>
                                 <td style="width:12%" >
                                     <input type="text" id="ageliquida" name="ageliquida" value="<?php echo $_POST[ageliquida]?>" maxlength="4" style="width:100%">      
                                     <input type="hidden" id="vigencia" name="vigencia" value="<?php echo $_POST[vigencia]?>" >
@@ -608,7 +609,7 @@
                         </table>
                         <table class="inicio">
                 			<tr>
-                            	<td class="saludo1" style="width:20%;">.: GENERACIÓN DE ENERGIA:</td>
+                            	<td class="saludo1" style="width:20%;">.: GENERACIï¿½N DE ENERGIA:</td>
                                 <td class="saludo1" style="width:20%;">Capacidad Instalada (kw):</td>
                                 <td style="width:12%;"><input type="text" name="id18" id="id18" style="width:100%;" value="<?php echo $_POST[id18]?>" onKeyUp="return tabular(event,this)"/></td>
                                 <td class="saludo1" style="width:20%;">.: IMP LEY 56 DE 1981:</td>
@@ -737,7 +738,7 @@
 								else{$_POST[antivigact]=$_POST[id30]=0;}
 							?>
                              <tr>
-                   				<td class="saludo1" style="width:50%;">.: ANTICIPO DEL AÑO SIGUIENTE  (Si existe, liquide porcentaje según Acuerdo Municipal o distrital):</td>
+                   				<td class="saludo1" style="width:50%;">.: ANTICIPO DEL Aï¿½O SIGUIENTE  (Si existe, liquide porcentaje segï¿½n Acuerdo Municipal o distrital):</td>
                                 <td style="width:12%;"><input type="text" name="id30" id="id30" style="width:100%;" value="<?php echo $_POST[id30]?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
                          	</tr>
                             <?php 
@@ -829,7 +830,7 @@
                          	</tr>
                             <?php $_POST[id36]=$_POST[id36a]+$_POST[id36b]+$_POST[id36c];?>
                              <tr>
-                   				<td class="saludo1" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquídelo según el Acuerdo Municipal o distrital):</td>
+                   				<td class="saludo1" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquï¿½delo segï¿½n el Acuerdo Municipal o distrital):</td>
                                 <td style="width:12%;"><input type="text" name="id36" id="id36" style="width:100%;" value="<?php echo $_POST[id36]?>" onKeyUp="return tabular(event,this)" readonly/></td>
                                 <td><input type="number" name="id36p" id="id36p" min="0" max="100" step="any" value="<?php echo $_POST[id36p]?>" onChange="validar();" style="width:1.5cm;" <?php echo $vareditar2;?>/>%</td>
                          	</tr>
@@ -1184,17 +1185,17 @@
                     //*********************CREACION DE LA LIQUIDACION ***************************
                     $sqlr="INSERT INTO tesoindustria (id_industria,fecha,vigencia,ageliquidado,tipo,tercero,valortotal,estado,ncuotas,pagos, numcorreccion,consorciounion,actividadespat,nestablecimientos,tipo_mov,tipcalculo) VALUES ('$_POST[idcomp]','$fechaf','$vigusu', '$_POST[ageliquida]', '$_POST[tipomov]','$_POST[tercero]','$_POST[id40]','S','$_POST[ncuotas]','0','$_POST[ncorreccion]','$n1check','$n2check', '$_POST[nestable]','101', '$_POST[tpcalculo]')";
                     if (!mysql_query($sqlr,$linkbd))
-                    {echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición Error al cargar T1');</script>";}
+                    {echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n Error al cargar T1');</script>";}
                     else
                     {
 						$consecgra=selconsecutivo("tesoindustria_gra","idgravable");
 						$sqlr="INSERT INTO tesoindustria_gra (idgravable,id_industria,formulario_id08,formulario_id09,formulario_id10, formulario_id11,formulario_id12,formulario_id13,formulario_id14,formulario_id15,formulario_id16,formulario_id17,formulario_id18,formulario_id19, 	estado) VALUES ('$consecgra','$_POST[idcomp]','$_POST[id08]','$_POST[id09]','$_POST[id10]','$_POST[id11]','$_POST[id12]','$_POST[id13]', '$_POST[id14]','$_POST[id15]','$_POST[id16]','$_POST[id17]','$_POST[id18]','$_POST[id19]','S')";
 						if (!mysql_query($sqlr,$linkbd))
-						 {echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición Error al cargar T2');</script>";}
+						 {echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n Error al cargar T2');</script>";}
                         //*******************CREACION DEL DETALLE ***************
                         $sqlr="INSERT INTO tesoindustria_det (id_industria,industria,avisos,formulario_id22,bomberil,formulario_id24, formulario_id25,formulario_id26,retenciones,formulario_id28,antivigant,antivigact,sanciones,formulario_id32,valortotal,saldofavor,formulario_id36, formulario_id36a,formulario_id36b,formulario_id36c,vadescuento,formulario_id37,formulario_id37a,formulario_id37b,formulario_id37c,formulario_id37p, formulario_id38,formulario_id39,totalpagar) values ('$_POST[idcomp]','$_POST[id20]','$_POST[id21]','$_POST[id22]','$_POST[id23]','$_POST[id24]', '$_POST[id25]','$_POST[id26]','$_POST[id27]', '$_POST[id28]', '$_POST[id29]','$_POST[id30]','$_POST[id31]','$_POST[id32]','$_POST[id33]', '$_POST[id34]','$_POST[id36]','$_POST[id36a]','$_POST[id36b]','$_POST[id36c]','$_POST[id36p]','$_POST[id37]','$_POST[id37a]','$_POST[id37b]', '$_POST[id37c]','$_POST[id37p]','$_POST[id38]','$_POST[id39]','$_POST[id40]')";
                       	if (!mysql_query($sqlr,$linkbd))
-						{echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición Error al cargar T3');</script>";}
+						{echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticiï¿½n Error al cargar T3');</script>";}
                         //***********ALMACENAMIENTO DE LOS CIIU ************************
                         for ($x=0;$x<count($_POST[dciiu]);$x++)
                         {		
@@ -1633,7 +1634,7 @@
 								}break;
 							}
 						}
-						echo "<script>despliegamodalm('visible','1','La liquidación de industria y comercio se creo correctamente');</script>";
+						echo "<script>despliegamodalm('visible','1','La liquidaciï¿½n de industria y comercio se creo correctamente');</script>";
                     }//**** FIN DEL ELSE DE PRIMERA SQL GUARDA LIQUIDACION ***********************   
                 }
             ?>	

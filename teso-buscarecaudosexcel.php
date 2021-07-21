@@ -46,15 +46,20 @@ $estado="";
 $sqlr="select *from tesorecaudos where tesorecaudos.id_recaudo>-1 order by tesorecaudos.id_recaudo DESC";
 $resp = mysql_query($sqlr,$linkbd);
 while ($row =mysql_fetch_row($resp)) 
- {
-    if($row[7]=="P"){
-        $estado="PAGO";
-    }else if($row[7]=="S"){
-        $estado="ACTIVO";
-    }else if($row[7]=="N"){
-        $estado="ANULADO";
+{
+    if ($row[7]=='S')
+    {
+        $estado = "ACTIVO";
     }
-
+    if ($row[7]=='N')
+    {
+        $estado = "ANULADO";
+    }
+    if ($row[7]=='P')
+    {
+        $estado="PAGO";
+    }
+    
     $sqlrf = "select factura_electronica from tesorecaudo_factura_elec where tesorecaudo_factura_elec.id_tesorecaudo = $row[0]";
     $respf = mysql_query($sqlrf, $linkbd);
     $rowf = mysql_fetch_row($respf);
@@ -65,9 +70,9 @@ while ($row =mysql_fetch_row($resp))
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[4]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[5]);
 	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$estado);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$rowf[0]);
-    $i+=1;
- }
+	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$rowf[0]);
+    $i++;
+}
 
 //----Propiedades de la hoja
 $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
