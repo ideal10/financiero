@@ -1,8 +1,8 @@
 <?php 
 	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -16,8 +16,8 @@
 	$objPHPExcel->setActiveSheetIndex(0)
 		->mergeCells('A1:F1')
 		->mergeCells('A2:F2')
-  		->setCellValue('A1', 'Spid Software')
-     	->setCellValue('A2', 'Recaudos');
+  		->setCellValue('A1', 'IDEAL 10')
+     	->setCellValue('A2', 'Recaudos - Liquidacion ingresos internos');
 	$objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -61,6 +61,7 @@
       ),
     );
 	$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(8); 
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(100);
@@ -75,7 +76,6 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Codigo'),utf8_encode('Nombre'),utf8_encode('Fecha'),utf8_encode('Nombre Tercero'),utf8_encode('Contribuyente'),utf8_encode('Estado')),NULL,'A3');
 
-
 	if (count($_POST[codigo])>0) {
 		for ($i=0; $i < count($_POST[codigo]); $i++) 
 		{ 
@@ -83,19 +83,17 @@
 			
 			$objWorksheet->fromArray(array($_POST[codigo][$i],$_POST[nom][$i],$_POST[fecha][$i],iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[nombreterce][$i]),$_POST[contri][$i],$_POST[est][$i]),NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:F$x")->applyFromArray($borders);			
-			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 			$objPHPExcel->getActiveSheet()->getStyle('B')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_JUSTIFY,));
 		}
-
 	}	
-	$objPHPExcel-> getActiveSheet()-> getStyle ("A2:F3")-> getFont ()-> setBold ( true );
 
+	$objPHPExcel-> getActiveSheet()-> getStyle ("A3:F3")-> getFont ()-> setBold ( true );
 
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja
 	$objPHPExcel->setActiveSheetIndex(0);// Establecer la hoja activa, para que cuando se abra el documento se muestre primero.
 	// --------Cerrar--------
 	header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-	header('Content-Disposition: attachment;filename="Recaudos.xlsx"');
+	header('Content-Disposition: attachment;filename="Recaudos-Liquidacion-Ingresos-Internos.xlsx"');
 	header('Cache-Control: max-age=0');
 	header ('Expires: Mon, 15 Dic 2015 09:31:00 GMT'); // Date in the past
 	header ('Last-Modified: '.gmdate('D, d M Y H:i:s').' GMT'); // always modified
