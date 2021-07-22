@@ -1,11 +1,13 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
+	$linkbd -> set_charset("utf8");	
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -53,6 +55,13 @@
                 }
                 
             }
+			function crearexcel(){
+				document.form2.action="teso-ingresosinternosexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php titlepag();?>
         <?php
@@ -92,8 +101,9 @@
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 				</td>
           	</tr>	
         </table>
@@ -155,39 +165,36 @@
 					
 					if($_POST['oculto']==2)
 					{
-						$linkbd=conectar_bd();	
 						$sqlr="select * from tesosinreciboscaja where id_recibos=$_POST[var1]";
-						$resp = mysql_query($sqlr,$linkbd);
-						$row=mysql_fetch_row($resp);
+						$resp = mysqli_query($linkbd,$sqlr);
+						$row=mysqli_fetch_row($resp);
 						//********Comprobante contable en 000000000000
 						$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='25' and numerotipo=$row[0]";
-						mysql_query($sqlr,$linkbd);
-						$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='25 $row[0]'";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
+						$sqlr="update comprobante_det set vald0,valcr,ebitoedito=0 where id_comp='25 $row[0]'";
+						mysqli_query($linkbd,$sqlr);
 						if($row[10]=='3'){
 							$sqlr="update tesosinrecaudos set estado='S' where id_recaudo=$row[4]";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd,$sqlr);
 						} 
 						//******** RECIBO DE CAJA ANULAR 'N'	 
 						$sqlr="update tesosinreciboscaja set estado='N' where id_recibos=$row[0]";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="update pptocomprobante_cab set estado='0' where  tipo_comp='18' and numerotipo=$row[0]";
-						mysql_query($sqlr,$linkbd);
+						mysqli_query($linkbd,$sqlr);
 						$sqlr="select * from pptosinrecibocajappto where idrecibo=$row[0]";
-						$resp=mysql_query($sqlr,$linkbd);
-						while($r=mysql_fetch_row($resp)){
+						$resp=mysqli_query($linkbd,$sqlr);
+						while($r=mysqli_fetch_row($resp)){
 							$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-							mysql_query($sqlr,$linkbd);
+							mysqli_query($linkbd,$sqlr);
 						}	
 						$sqlr="delete from pptosinrecibocajappto where idrecibo=$row[0]";
-						$resp=mysql_query($sqlr,$linkbd); 
+						$resp=mysqli_query($linkbd,$sqlr); 
 					}
 				?>
 				
 				<?php
 					$oculto=$_POST['oculto'];
-
-					$linkbd=conectar_bd();
 					
 					$crit1=" ";
 					$crit2=" ";
@@ -209,8 +216,8 @@
 						}
 					}
 									
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					
 					$_POST['numtop']=$ntr;
 
@@ -227,7 +234,7 @@
 						}
 					}
 			
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 					
 					$con=1;
 
@@ -283,10 +290,10 @@
 						$iter2='saludo2';
 						$filas=1;
 						$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-						while ($row =mysql_fetch_row($resp)){
+						while ($row =mysqli_fetch_row($resp)){
 							$sqlr1="select * from tesosinrecaudos where id_recaudo='".$row[4]."'";
-							$resp1 = mysql_query($sqlr1,$linkbd);
-							$rowt = mysql_fetch_row($resp1);
+							$resp1 = mysqli_query($linkbd,$sqlr1);
+							$rowt = mysqli_fetch_row($resp1);
 							//echo $sqlr1."<br>";
 							//echo $rowt[4];
 							
@@ -308,6 +315,33 @@
 							$idcta="'".$row[0]."'";
 							$numfil="'".$filas."'";
 							$filtro="'".$_POST[nombre]."'";
+
+							echo"
+							<input type='hidden' name='nreciboE[]' value='".$row[0]."'>
+							<input type='hidden' name='conceptoE[]' value='".$rowt[6]."'>
+							<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+							<input type='hidden' name='nomContribuyenteE[]' value='".$row[15]," - ", $ntercero."'>
+							<input type='hidden' name='valorE[]' value='".number_format($row[8],2)."'>
+							<input type='hidden' name='nliquiE[]' value='".$row[4]."'>
+							<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."'>
+							";
+
+							if ($row[9]=='S')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+							}
+							if ($row[9]=='N')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ANULADO'>";
+							}
+							if ($row[9]=='P')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='PAGO'>";
+							}
+
 							echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 						onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[0]</td>
