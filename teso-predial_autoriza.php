@@ -751,7 +751,7 @@ if($_POST[buscav]=='1')
 
 			  		</td>
 
-			  		<td colspan="3" style="width:20%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>  
+			  		<td colspan="2" style="width:20%; background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:right; background-size: 70% 100%;" ></td>  
 
 			  	</tr>
 

@@ -19,7 +19,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID- Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -103,7 +103,16 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-  				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-recibocaja.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscarecibocaja.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt" style="width:29px;height:25px;"/><img src="imagenes/iratras.png" title="Atr&aacute;s" class="mgbt" onClick="iratras()"/><img src="imagenes/excel.png" onClick="crearexcel()" class="mgbt" style="width:29px;height:25px;" title="csv"></td>
+  				<td colspan="3" class="cinta">
+					<a onClick="location.href='teso-recibocaja.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
+					<a onClick="location.href='teso-buscarecibocaja.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+					<a onClick="pdf()" class="mgbt" style="width:29px;height:25px;"><img src="imagenes/print.png" title="Imprimir"/></a>
+					<a onClick="crearexcel();" class="mgbt" style="width:29px;height:25px;"><img src="imagenes/excel.png" title="csv"/></a>
+					<a class="mgbt" onClick="iratras()"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
+				</td>
 			</tr>		  
 		</table>
 		<?php
@@ -398,7 +407,7 @@
 								</td>
 								<td class="saludo1" style="width:2.5cm;">Vigencia:</td>
 								<td style="width:12%;"><input type="text" id="vigencia" name="vigencia" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[vigencia]?>" readonly></td>
-								<td rowspan="6" colspan="2" style="background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td>     
+								<td rowspan="6" colspan="1" style="background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:right; background-size: 70% 100%;" ></td>     
 							</tr>
 							<tr>
 						<td class="saludo1"> Recaudo:</td>
