@@ -545,7 +545,7 @@
 								if($totalavisos>0)
 								{
 									//$restem2=$totalavisos+$totalica-$_POST['retenciones'];
-									$restem2=$totalavisos+$restem1;
+									$restem2=$totalavisos+$restem1; 
 									if($restem2>=0)
 									{
 										$totalavisos=$restem2;
@@ -554,7 +554,8 @@
 									else
 									{
 										//$totalavisos=0;
-										$totalretencionavisos=$totalica+$totalavisos;
+										//$totalretencionavisos=$totalica+$totalavisos;
+										$totalretencionavisos=$totalavisos;
 										if($totalbombe>0)
 										{
 											//$restem3=$totalbombe+$totalavisos+$totalica-$_POST['retenciones'];
@@ -634,6 +635,7 @@
 														$valorcred=0;
 													}
 													else
+													
 													{
 														$valorcred=$_POST['sanciones'];
 														$valordeb=0;
