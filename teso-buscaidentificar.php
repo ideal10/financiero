@@ -53,6 +53,13 @@
 				document.getElementById('oculto').value=2;
 				document.form2.submit(); 
 			}
+			function crearexcel(){
+				document.form2.action="teso-ingresosidentificarexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -90,12 +97,13 @@
 		<tr><?php menu_desplegable("teso");?></tr>
 		<tr>
 	  		<td colspan="3" class="cinta">
-	  			<a href="teso-identificar.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" border="0"/></a>
-				<a href="#" class="mgbt1"><img src="imagenes/guardad.png"/></a>
+	  			<a href="teso-identificar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+				<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
 	  			<a class="mgbt"><img src="imagenes/buscad.png"/></a> 
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 	  			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>  
 	  		</td>
 	  	</tr>	
 	</table>
@@ -279,6 +287,32 @@
 								$idcta="'".$row[0]."'";
 								$numfil="'".$filas."'";
 								$filtro="'".$_POST['nombre']."'";	 	
+
+								echo"
+
+								<input type='hidden' name='codigoE[]' value='".$row[0]."'>
+								<input type='hidden' name='nombreE[]' value='".$row[6]."'>
+								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+								<input type='hidden' name='nomContribuyenteE[]' value='".$nter."'>
+								<input type='hidden' name='valorE[]' value='".number_format($row[9],2)."'>
+								";
+
+								if ($row[10]=='S')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+								}
+								if ($row[10]=='N')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+								if ($row[10]=='R')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"	onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
 										<td>$row[0]</td>
 										<td>$row[6]</td>

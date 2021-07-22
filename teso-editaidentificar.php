@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
 		<script>
 			//************* ver reporte ************
@@ -179,13 +179,14 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
 		  		<td colspan="3" class="cinta">
-		  			<a href="teso-identificar.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" title="Nuevo"/></a> 
-		  			<a class="mgbt" onClick="guardar();"><img src="imagenes/guarda.png"  alt="Guardar" title="Guardar"/></a>
-		  			<a href="teso-buscaidentificar.php" class="mgbt"><img src="imagenes/busca.png"  alt="Buscar" title="Buscar"/></a> 
+		  			<a href="teso-identificar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+		  			<a class="mgbt" onClick="guardar();"><img src="imagenes/guarda.png" title="Guardar"/></a>
+		  			<a href="teso-buscaidentificar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a> 
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-		  			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title="Nueva ventana"></a> 
-		  			<a href="#" onClick="pdf()" class="mgbt" ><img src="imagenes/print.png"  alt="Buscar" title="Imprimir"/></a>
-		  			<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+		  			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a> 
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+		  			<a onClick="pdf()" class="mgbt" ><img src="imagenes/print.png" title="Imprimir"/></a>
+		  			<a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		  		</td>
 			</tr>		  
 		</table>
@@ -489,7 +490,7 @@
 								        </tr>
 					      			</table>
 					      		</td>
-					      		<td  colspan="2" style="width:20%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td> 
+					      		<td  colspan="2" style="width:20%; background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:left; background-size: 70% 100%;" ></td> 
 					      	</tr>
 					</table>
 					     <?php
