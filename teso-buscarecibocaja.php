@@ -13,7 +13,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: iDEAL 10 - Tesorer&iacute;a</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
    	 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css"/>
@@ -41,6 +41,14 @@
 					document.form2.submit();
             	}
        		}
+			function crearexcel()
+			{
+				document.form2.action="teso-recibodecajaexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 			function archivocsv()
 			{
 				document.form2.action= "archivos/<?php echo $_SESSION['usuario'];?>-reporterecibos.csv";
@@ -94,6 +102,7 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
 					<a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"/></a>
 					<a class="mgbt"><img src="imagenes/csv.png" style="width:29px;height:25px;" title="csv" onClick="archivocsv();"/></a>
 				</td>
 			</tr>	
@@ -329,6 +338,36 @@
 						$numfil="'$filas'";
 						$filtro="'$_POST[nombre]'";
 						echo"
+
+						<input type='hidden' name='nreciboE[]' value='".$row[0]."'/>
+						<input type='hidden' name='conceptoE[]' value='".$row[11]."' />
+						<input type='hidden' name='fechaE[]' value='".$row[2]."' />
+						<input type='hidden' name='numContribuyenteE[]' value='".$rowt[0]."' />
+						<input type='hidden' name='nomContribuyenteE[]' value='$ntercero' />
+						<input type='hidden' name='valorE[]' value='".number_format($row[8],2)."' />
+						<input type='hidden' name='nliquiE[]' value='".$row[4]."' />
+						<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."' /> 
+						
+						";
+						
+						if ($row[9]=='S')
+                        {
+                            echo"
+                            <input type='hidden' name='estadoE[]' value='ACTIVO'>";
+                        }
+                        if ($row[9]=='N')
+                        {
+                            echo"
+                            <input type='hidden' name='estadoE[]' value='ANULADO'>";
+                        }
+                        if ($row[9]=='P')
+                        {
+                            echo"
+                            <input type='hidden' name='estadoE[]' value='PAGO'>";
+                        }
+						 
+						echo"
+
 						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 							<td style='text-align:center;'	>$row[0]</td>
