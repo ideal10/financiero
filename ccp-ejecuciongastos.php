@@ -224,7 +224,7 @@
 
                                 $arregloGastos = reporteGastosCcpet($rubro, $_POST['unidadEjecutora'], $_POST['medioDePago'], $vigencia, $fechaIni, $fechaFin);
 
-                                if($arregloGastos[0] > 0 || $arregloGastos[1] > 0)
+                                if($arregloGastos[0] > 0 || $arregloGastos[1] > 0 || $arregloGastos[3] > 0)
                                 {
                                     $nombreCuenta = buscaNombreCuentaCCPET($row[0]);
                                     $cuentas[$row[0]]["numCuenta"]=$row[0];
