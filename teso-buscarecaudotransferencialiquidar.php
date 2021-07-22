@@ -1,11 +1,13 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
+	$linkbd=conectar_v7();	
+	$linkbd -> set_charset("utf8");		
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -91,6 +93,14 @@
 				location.href="teso-editarecaudotransferencialiquidar.php?idrecaudo="+idcta;
 			}
 
+            function crearexcel(){
+				document.form2.action="teso-liquidarrecaudotransferenciaexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
+
 			</script>
 			<?php titlepag();?>
             <?php
@@ -122,8 +132,11 @@
   					<td colspan="3" class="cinta">
                         <a href="teso-recaudotransferencialiquidar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
                         <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                        <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                        <a class="mgbt" href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                        <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+                        <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                        <a class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                        <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+                        <a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 					</td>
              	</tr>	
 			</table>
@@ -175,12 +188,9 @@
                
                 <input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST[oculto] ?>" >
                 <input type="hidden" name="var1" id="var1"  value="<?php echo $_POST[var1] ?>" />
-                <!-- <script>
-                    document.form2.nombre.focus();
-                    document.form2.nombre.select();
-                </script> -->
                 <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST[fecham1]; ?>"/>
     		    <input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST[fecham2]; ?>"/>
+
                 <div class="subpantallap" style="overflow-x:hidden" id="divdet">
                     <?php
                         $_POST[fecham1]=$f1;
@@ -189,31 +199,28 @@
                         $oculto=$_POST[oculto];
                         if($_POST[oculto]==2)
                         {
-                            $linkbd=conectar_bd();	
                             $sqlr="select * from tesorecaudotransferencialiquidar where id_recaudo=$_POST[var1]  ";
-                            $resp = mysql_query($sqlr,$linkbd);
-                            $row=mysql_fetch_row($resp);
+                            $resp = mysqli_query($linkbd,$sqlr);
+                            $row=mysqli_fetch_row($resp);
                             //********Comprobante contable en 000000000000
                             $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=28";
                             // echo $sqlr;
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                             $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='28 $row[0]'";
-                            mysql_query($sqlr,$linkbd);
+                            mysqli_query($linkbd,$sqlr);
                             
                             /* $sqlr="update pptocomprobante_cab set estado='0' where numerotipo=$row[0] AND tipo_comp=19";
                             mysql_query($sqlr,$linkbd);
                             */
                             //******** RECIBO DE CAJA ANULAR 'N'	 
                             $sqlr="update tesorecaudotransferencialiquidar set estado='N' where id_recaudo=$row[0]";
-                            mysql_query($sqlr,$linkbd);
-                        
+                            mysqli_query($linkbd,$sqlr);
                         }
                     ?>
 
                     <?php
                         $oculto=$_POST[oculto];
                         {
-                        $linkbd=conectar_bd();
                         
                         $crit1="";
 
@@ -228,8 +235,8 @@
                             }
                         }
                         
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $ntr = mysql_num_rows($resp);
+                        $resp = mysqli_query($linkbd,$sqlr);
+                        $ntr = mysqli_num_rows($resp);
                         $_POST[numtop]=$ntr;
                         $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
                         
@@ -245,7 +252,7 @@
                             }
                         }                     
                         
-                        $resp = mysql_query($sqlr,$linkbd);
+                        $resp = mysqli_query($linkbd,$sqlr);
                         $numcontrol=$_POST[nummul]+1;
             
                         if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
@@ -308,9 +315,10 @@
                             $iter='zebra1';
                             $iter2='zebra2';
                             $id=$_GET[id];
-                            while ($row =mysql_fetch_row($resp)) 
+                            while ($row =mysqli_fetch_row($resp)) 
                             {
                                 $estilo='';
+
                                 if($id==$row[0]){
                                     $estilo='background-color:#FF9';
                                 }
@@ -318,8 +326,33 @@
                         
                                 if($row[10]=='S')
                                     $estado='ACTIVO'; 	 				  
-                                    if($row[10]=='N')
-                                    $estado='ANULADO'; 	
+                                if($row[10]=='N')
+                                $estado='ANULADO'; 	
+
+                                echo"
+
+								<input type='hidden' name='codigoE[]' value='".$row[0]."'>
+								<input type='hidden' name='nombreE[]' value='".$row[6]."'>
+								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+								<input type='hidden' name='nomContribuyenteE[]' value='".$nter."'>
+								<input type='hidden' name='valorE[]' value='".number_format($row[9],2)."'>
+								";
+
+								if ($row[10]=='S')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+								}
+								if ($row[10]=='N')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+								if ($row[10]=='R')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
                             echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
                                     <td >$row[0]</td>
                                     <td >$row[6]</td>
@@ -331,8 +364,8 @@
                                     if($row[10]=='S')
                                     {
                                     $sqlr2="select count(*) from tesorecaudotransferencia where idcomp=$row[0] and estado='S'";
-                                    $resp2 = mysql_query($sqlr2,$linkbd);
-                                    $row2 =mysql_fetch_row($resp2);
+                                    $resp2 = mysqli_query($linkbd,$sqlr2);
+                                    $row2 =mysqli_fetch_row($resp2);
                                     //echo $sqlr2;
                                     if($row2[0]>=1)
                                     echo "<td ></td>";		 
