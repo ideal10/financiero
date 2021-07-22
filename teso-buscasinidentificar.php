@@ -1,11 +1,13 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
+	$linkbd -> set_charset("utf8");		
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 	$_POST['oculto']="2";
 ?>
@@ -45,6 +47,13 @@
                 }
                 
             }
+			function crearexcel(){
+				document.form2.action="teso-ingresossinidentificarexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		
 		<script type="text/javascript" src="css/calendario.js"></script>
@@ -82,14 +91,13 @@
 		<tr><?php menu_desplegable("teso");?></tr>
 		<tr>
 	  		<td colspan="3" class="cinta">
-	  			<a href="teso-sinidentificar.php" class="mgbt">
-					<img src="imagenes/add.png" alt="Nuevo" border="0"/>
-				</a>
-				<a href="#" class="mgbt1">
-					<img src="imagenes/guardad.png"  alt="Guardar" />
-				</a>
-	  			<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" /></a> 
-	  			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana"></a>
+	  			<a href="teso-sinidentificar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+				<a class="mgbt1"><img src="imagenes/guardad.png"  title="Guardar"/></a>
+	  			<a class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a> 
+				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>  
+	  			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>  
+				<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 	  		</td>
 	  	</tr>	
 	</table>
@@ -189,8 +197,8 @@
 					}
 
 					$sqlr="SELECT * FROM tesosinidentificar WHERE tesosinidentificar.id_recaudo>-1 AND tipo_mov='201' ".$crit1.$crit2.$crit3." ORDER BY tesosinidentificar.id_recaudo DESC";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					
 					$_POST['numtop']=$ntr;
 
@@ -201,7 +209,7 @@
 					if ($_POST['numres'] != "-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 
 					$sqlr="SELECT * FROM tesosinidentificar WHERE tesosinidentificar.id_recaudo>-1 AND tipo_mov='201' ".$crit1.$crit2.$crit3." ORDER BY tesosinidentificar.id_recaudo DESC $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 
 					$numcontrol=$_POST['nummul']+1;
                    
@@ -253,7 +261,7 @@
 							$iter2='saludo2';
 							$filas=1;
 
-							while ($row =mysql_fetch_row($resp)) 
+							while ($row =mysqli_fetch_row($resp)) 
 							{
 								$nter=buscatercero($row[7]);
 								if($row[10]=='S')
@@ -278,6 +286,31 @@
 								$idcta="'".$row[0]."'";
 								$numfil="'".$filas."'";
 								$filtro="'".$_POST['nombre']."'";
+
+								echo"
+
+								<input type='hidden' name='codigoE[]' value='".$row[0]."'>
+								<input type='hidden' name='nombreE[]' value='".$row[6]."'>
+								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+								<input type='hidden' name='nomContribuyenteE[]' value='".$nter."'>
+								<input type='hidden' name='valorE[]' value='".number_format($row[9],2)."'>
+								";
+
+								if ($row[10]=='S')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+								}
+								if ($row[10]=='N')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+								if ($row[10]=='R')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
 
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"	onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo' >
 										<td>$row[0]</td>

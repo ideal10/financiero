@@ -305,7 +305,7 @@ else{
 					<input type='hidden' name='nreciboE[]' value='".$row[0]."'>
 					<input type='hidden' name='conceptoE[]' value='".$rowt[6]."'>
 					<input type='hidden' name='fechaE[]' value='".$row[2]."'>
-					<input type='hidden' name='nomContribuyenteE[]' value='".$row[15],"-", $ntercero."'>
+					<input type='hidden' name='nomContribuyenteE[]' value='".$row[15]," - ", $ntercero."'>
 					<input type='hidden' name='valorE[]' value='".number_format($row[8],2)."'>
 					<input type='hidden' name='nliquiE[]' value='".$row[4]."'>
 					<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."'>
