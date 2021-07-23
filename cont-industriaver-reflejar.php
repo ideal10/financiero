@@ -791,7 +791,7 @@
 											}
 										}
 									}break;
-									/*case 'P10'://descuentos sobretasa bomberil
+									case 'P10'://descuentos sobretasa bomberil
 									{
 										if(@ $_POST['descuenbombe']>0)
 										{
@@ -815,7 +815,7 @@
 												}
 											}
 										}
-									}break; */
+									}break;
 									case 'P11'://RETENCIONES INDUSTRIA Y COMERCIO 
 									{ 
 										if(@$_POST['retenciones']>0)
@@ -937,7 +937,7 @@
 											}
 										}
 									}break;
-									/*case 'P14'://descuento industria y comercio
+									case 'P14'://descuento industria y comercio
 									{
 										if($_POST['descuenindus']>0)
 										{
@@ -961,7 +961,7 @@
 												}
 											}
 										}
-									}break;*/
+									}break;
 									case 'P15'://descuento avisos y tableros
 									{
 										if(@ $_POST['descuenaviso']>0)
@@ -1049,9 +1049,9 @@
 									}break;
 								}
 							}	
-			  				echo "<script>despliegamodalm('visible','1','Se ha almacenado la liquidacion con Exito');</script>";
+							echo "<script>despliegamodalm('visible','1','Se ha almacenado la liquidacion con Exito');</script>";
 							//**********************
-			 			}//**** FIN DEL ELSE DE PRIMERA SQL GUARDA LIQUIDACION ***********************
+						}//**** FIN DEL ELSE DE PRIMERA SQL GUARDA LIQUIDACION ***********************
 					}
 					else {echo"<script>despliegamodalm('visible','2','No se puede reflejar por Cierre de A�o');</script>";}
 				}
