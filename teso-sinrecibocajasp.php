@@ -10,7 +10,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID- Tesoreria</title>
+<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
 <script>
 //************* ver reporte ************
@@ -130,12 +130,13 @@ document.form2.target="";
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="teso-sinrecibocajasp.php" ><img src="imagenes/add.png" alt="Nuevo"  border="0" /></a>
-			<a href="#" onClick="guardar()"><img src="imagenes/guarda.png"  alt="Guardar" /></a>
-			<a href="teso-buscasinrecibocajasp.php"> <img src="imagenes/busca.png"  alt="Buscar" /></a>
+			<a href="teso-sinrecibocajasp.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
+			<a href="teso-buscasinrecibocajasp.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="Nueva Ventana"></a>
-			<a href="#" <?php if($_POST[oculto]==2) { ?>onClick="pdf()" <?php } ?>> <img src="imagenes/print.png"  alt="Buscar" /></a>
+			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+			<a <?php if($_POST[oculto]==2) { ?>onClick="pdf()" <?php } ?>> <img src="imagenes/print.png"  title="Imprimir" /></a>
 		</td>
 	</tr>		  
 </table>
@@ -533,9 +534,9 @@ if($_POST[oculto]=='2')
 	   $sqlr="insert into tesosinreciboscajasp (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo) values(0,'$fechaf',".$vigusu.",$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]','S','$_POST[tiporec]')";	  
 		if (!mysql_query($sqlr,$linkbd))
 		{
-	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 	echo "Ocurrió el siguiente problema:<br>";
+	 	echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 	echo "<pre>";
      ///echo htmlentities($e['sqltext']);
@@ -1550,9 +1551,9 @@ if($_POST[oculto]=='2')
 		 $sqlr="insert into tesosinreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo) values(0,'$fechaf',".$_SESSION["vigencia"].",$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]','S','$_POST[tiporec]')";	  
 		if (!mysql_query($sqlr,$linkbd))
 		{
-	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 	echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 	echo "Ocurrió el siguiente problema:<br>";
+	 	echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 	echo "<pre>";
      ///echo htmlentities($e['sqltext']);
@@ -1946,9 +1947,9 @@ if($_POST[oculto]=='2')
 	$sqlr="insert into tesosinreciboscajasp (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo) values($idcomp,'$fechaf',".$vigusu.",$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]','S','$_POST[tiporec]')";	  
 	if (!mysql_query($sqlr,$linkbd))
 	{
-	 echo "<table><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+	 echo "<table><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
 //	 $e =mysql_error($respquery);
-	 echo "Ocurrió el siguiente problema:<br>";
+	 echo "Ocurriï¿½ el siguiente problema:<br>";
   	 //echo htmlentities($e['message']);
   	 echo "<pre>";
      ///echo htmlentities($e['sqltext']);

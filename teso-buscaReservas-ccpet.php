@@ -15,7 +15,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -86,6 +86,13 @@
 				if(valor==1){despliegamodalm('visible','4','Desea anular este Superavit','1');}
 				else{despliegamodalm('visible','4','Desea desanular este Superavit','2');}
 			}
+			function crearexcel(){
+				document.form2.action="teso-buscareservasexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php 
 			titlepag();
@@ -123,8 +130,11 @@
 				<td colspan="3" class="cinta">
                     <a href="teso-reservas-ccpet.php" class="mgbt" ><img src="imagenes/add.png" title="Nuevo" /></a>
                     <a class="mgbt"><img src="imagenes/guardad.png"/>
-                    <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="Nueva Ventana"></a> 
+                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a> 
                 </td>
 			</tr>
 		</table>
@@ -313,6 +323,32 @@
 							else {$estilo="";}
 							$idcta="'$row[0]'";
 							$numfil="'$filas'";
+
+							echo"
+
+								<input type='hidden' name='idE[]' value='".$row[0]."'>
+								<input type='hidden' name='acuerdoE[]' value='".$row[1]."'>
+								<input type='hidden' name='conceptoE[]' value='".$row[2]."'>
+								<input type='hidden' name='fechaE[]' value='".$row[3]."'>
+								<input type='hidden' name='valorE[]' value='".$row[4]."'>
+								";
+
+								if ($row[5]=='S')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+								}
+								if ($row[5]=='N')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+								if ($row[5]=='R')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+
 							$filtro="'".@ $_POST['nombre']."'";
 							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
                                 <td style='text-align:center;'>$row[0]</td>

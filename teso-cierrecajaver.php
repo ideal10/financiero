@@ -14,7 +14,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: SPID - Tesoreria</title>
+        <title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -132,14 +132,17 @@ function recalculando()
 <table>
 	<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 	<tr><?php menu_desplegable("teso");?></tr>
-<tr>
-  <td colspan="3" class="cinta">
-  <a href="teso-cierrecaja.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-  <a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guardad.png" /></a>
-  <a href="teso-cierrecajaver.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-  <a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-  <a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  title="Imprimir" /></a></td>
-</tr>		  
+	<tr>
+		<td colspan="3" class="cinta">
+			<a href="teso-cierrecaja.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"/></a>
+			<a href="teso-cierrecajaver.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+			<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  title="Imprimir" /></a>
+		</td>
+	</tr>		  
 </table>
 <?php
 $vigencia=date(Y);
@@ -257,7 +260,7 @@ $_POST[tototros]=$row2[17];
 				    </tr>
       			</table>
       		</td>
-      		<td  colspan="2" style="width:20%; background:url(imagenes/siglas.png); background-repeat:no-repeat; background-position:right; background-size: 100% 100%;" ></td> 
+      		<td  colspan="2" style="width:20%; background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:left; background-size: 30% 100%;" ></td> 
       	</tr>
     </table>
 <div class="subpantallac" style="height:37%; width:99.6%; overflow-x:hidden;">
@@ -266,9 +269,9 @@ $_POST[tototros]=$row2[17];
    	      	<td colspan="7" class="titulos">Detalle Cierre de Caja</td>
    	    </tr>                  
 		<tr>
-			<td class="titulos2">N°Recibo</td>
+			<td class="titulos2">No Recibo</td>
 			<td class='titulos2'>Fecha</td>
-			<td class='titulos2'>N°Liqui.</td>
+			<td class='titulos2'>No Liqui.</td>
 			<td class='titulos2'>Detalle</td>
 			<td class='titulos2'>Valor</td>
 			<td class='titulos2'>Tipo</td>

@@ -15,7 +15,7 @@
 	<head>
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -195,7 +195,6 @@ for(x=0;x<vvigencias.length;x++)
  
 }
 </script>
-<
 <?php titlepag();?>
 </head>
 <body>
@@ -206,12 +205,13 @@ for(x=0;x<vvigencias.length;x++)
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr>
 		<td colspan="3" class="cinta">
-			<a href="teso-predial_manual.php" ><img src="imagenes/add.png" alt="Nuevo"  border="0" /></a>
-			<a href="#" onClick="guardar()" ><img src="imagenes/guarda.png"  alt="Guardar" /></a>
-			<a href="#"> <img src="imagenes/buscad.png"  alt="Buscar" /></a>
+			<a href="teso-predial_manual.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+			<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a>
-			<a href="#" <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?>> <img src="imagenes/print.png"  alt="Buscar" /></a>
+			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+			<a <?php if($_POST[oculto]==2) { ?> onClick="pdf()" <?php } ?>> <img src="imagenes/print.png"  title="Imprimir" /></a>
 		</td>
 	</tr>		  
 </table>
@@ -636,7 +636,7 @@ if($_POST[buscav]=='1')
 			  $co2="zebra2";
 				$sqlr="SELECT * FROM tesoprediosavaluos T1,tesopredios T2  WHERE T1.codigocatastral='$_POST[catastral]' AND T1.estado='S' AND T1.pago='N' AND T1.codigocatastral=T2.cedulacatastral AND T2.ord='$_POST[ord]' AND T2.tot='$_POST[tot]' ORDER BY T1.vigencia ASC";		
 			$res=mysql_query($sqlr,$linkbd);
-			echo $sqlr;
+			//echo $sqlr;
 			$cuentavigencias = mysql_num_rows($res);
 			$cv=0;
 			$cont=0;
@@ -671,7 +671,7 @@ if($_POST[buscav]=='1')
 		 ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	  $linkbd=conectar_bd();
-	  $sqlr="insert into tesoliquidapredial ( `codigocatastral`, `fecha`, `vigencia`, tercero,`tasamora`, `descuento`, `tasapredial`, `totaliquida`, `totalpredial`, `totalbomb`, `totalmedio`, `totalinteres`, `intpredial`, `intbomb`, `intmedio`, `totaldescuentos`, concepto,`estado`,ord,tot) values ('$_POST[catastral]','$fechaf','".$vigusu."','$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'".utf8_decode("Años Liquidados:".$ageliqui)."','S','$_POST[ord]','$_POST[tot]')";
+	  $sqlr="insert into tesoliquidapredial ( `codigocatastral`, `fecha`, `vigencia`, tercero,`tasamora`, `descuento`, `tasapredial`, `totaliquida`, `totalpredial`, `totalbomb`, `totalmedio`, `totalinteres`, `intpredial`, `intbomb`, `intmedio`, `totaldescuentos`, concepto,`estado`,ord,tot) values ('$_POST[catastral]','$fechaf','".$vigusu."','$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'".utf8_decode("Aï¿½os Liquidados:".$ageliqui)."','S','$_POST[ord]','$_POST[tot]')";
 
 	if(!mysql_query($sqlr,$linkbd))
 	 {
@@ -695,7 +695,7 @@ if($_POST[buscav]=='1')
 			  }
 		  }		 
 		  }
-		   echo "<table class='inicio'><tr><td class='saludo1'><center>".utf8_decode("Años Liquidados:")." $ageliqui <img src='imagenes\confirm.png'> </center></td></tr></table>";  		   
+		   echo "<table class='inicio'><tr><td class='saludo1'><center>".utf8_decode("Aï¿½os Liquidados:")." $ageliqui <img src='imagenes\confirm.png'> </center></td></tr></table>";  		   
 		}  
 	 }
     ?>
