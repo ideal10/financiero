@@ -1393,7 +1393,7 @@
 								<td style='text-align:right;'>$ ".number_format(($ipredial-$descipred),2)."</td>
 								<td style='text-align:right;'>$ ".number_format(($valoringreso[0]+0),2)."</td>
 								<td style='text-align:right;'>$ ".number_format(($intereses[0]+0),2)."</td>";
-								if($_POST['cobro_alumbrado'] != 'S')
+								if($_POST['cobro_ambiental'] != 'S')
 								{
 									echo "<td style='text-align:right;'>$ ".number_format(($valoringreso[1]+0),2)."</td>
 											<td style='text-align:right;'>$ ".number_format(($intereses[1]+0),2)."</td>";
