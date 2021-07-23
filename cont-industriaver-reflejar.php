@@ -1048,7 +1048,7 @@
 										}
 									}break;
 								}
-							}	
+							}
 							echo "<script>despliegamodalm('visible','1','Se ha almacenado la liquidacion con Exito');</script>";
 							//**********************
 						}//**** FIN DEL ELSE DE PRIMERA SQL GUARDA LIQUIDACION ***********************

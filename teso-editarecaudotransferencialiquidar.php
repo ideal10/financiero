@@ -9,7 +9,7 @@ session_start();
 <head>
 <meta http-equiv="Content-Type" content="text/html" />
 <meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Tesoreria</title>
+<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
 <script>
 //************* ver reporte ************
@@ -200,14 +200,14 @@ document.form2.submit();
 	<tr><?php menu_desplegable("teso");?></tr>
 	<tr>
   		<td colspan="3" class="cinta">
-  			<a href="teso-recaudotransferencialiquidar.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo"  border="0" /></a>
-  			<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  alt="Guardar" /></a>
-  			<a href="teso-buscarecaudotransferencialiquidar.php" class="mgbt"> <img src="imagenes/busca.png"  alt="Buscar" /></a>
-  			<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">
-  				<img src="imagenes/nv.png" alt="nueva ventana">
-  			</a>
-  			<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  alt="Buscar" /></a>
-  			<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+  			<a href="teso-recaudotransferencialiquidar.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+  			<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png"  title="Guardar" /></a>
+  			<a href="teso-buscarecaudotransferencialiquidar.php" class="mgbt"> <img src="imagenes/busca.png"  title="Buscar" /></a>
+			<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>  
+  			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+  			<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir" /></a>
+  			<a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
   		</td>
 </tr>		  
 </table>
