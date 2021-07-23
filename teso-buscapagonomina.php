@@ -58,6 +58,13 @@
                     document.form2.submit();
                 }
             }
+			function crearexcel(){
+				document.form2.action="teso-pagonominaexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php 
 			titlepag();
@@ -91,7 +98,15 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt"/><img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit();" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana"  onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"></td>
+				<td colspan="3" class="cinta">
+					<a onClick="location.href='teso-pagonomina.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+				</td>
   			</tr>	
 		</table>
         <?php
@@ -303,6 +318,36 @@
 						$iconanu="<img src='imagenes/anular.png' onClick=\"eliminar($row[0])\" class='icoop' title='Anular'/>";
 					}
 					else {$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";$coloracti="#C00";$_POST[lswitch1][$row[0]]=1;}
+
+					echo"
+
+						<input type='hidden' name='egresoE[]' value='".$row[0]."'>
+						<input type='hidden' name='nominaE[]' value='".$row[2]."'>
+						<input type='hidden' name='numeroE[]' value='".$row[11]."'>
+						<input type='hidden' name='nombreE[]' value='".$ntr."'>
+						<input type='hidden' name='fechaE[]' value='".$row[3]."'>
+						<input type='hidden' name='bancoE[]' value='".$banco."'>
+						<input type='hidden' name='cuentaE[]' value='".$row[12]."'>
+						<input type='hidden' name='valorE[]' value='".number_format($row[7],2)."'>
+						<input type='hidden' name='conceptoE[]' value='".strtoupper($row[8])."'>
+						";
+
+						if ($row[13]=='S')
+						{
+							echo"
+							<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+						}
+						if ($row[13]=='N')
+						{
+							echo"
+							<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+						}
+						if ($row[13]=='R')
+						{
+							echo"
+							<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+						}
+
 					echo"
 					<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 						<td>$row[0]</td>

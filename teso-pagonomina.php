@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
 	require 'funcionesnomima.inc';
@@ -17,7 +17,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -207,14 +207,7 @@
 			function funcionmensaje()
 			{
 			}
-			function excell()
-			{
-				document.form2.action="hum-pagonominaexcel.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
+			
 		</script>
 		<?php 
 			titlepag();
@@ -239,7 +232,15 @@
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapagonomina.php'" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt"/><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"/></td>
+				<td colspan="3" class="cinta">
+					<a onClick="location.href='teso-pagonomina.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
+					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a onClick="location.href='teso-buscapagonomina.php'" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
+				</td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -358,8 +359,8 @@
 						}
 						if (!mysqli_query($linkbd,$sqlr))
 						{
-							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-							echo "Ocurrió el siguiente problema:<br>";
+							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
+							echo "Ocurriï¿½ el siguiente problema:<br>";
 							echo "<pre>";
 							echo "</pre></center></td></tr></table>";
 						}
@@ -685,7 +686,7 @@
 						$resp = mysql_query($sqlr,$linkbd);
 						$row =mysql_fetch_row($resp);
 						if($_POST[tipo01]=='S'){$_POST[concepto]="Nomina $_POST[orden] Mes $row[3] Vigencia $row[7]";}
-						elseif($_POST[tipo02]=='S'){$_POST[concepto]="Pago Prima de Navidad $row[7] Liquidación $_POST[orden]";}
+						elseif($_POST[tipo02]=='S'){$_POST[concepto]="Pago Prima de Navidad $row[7] Liquidaciï¿½n $_POST[orden]";}
 						$_POST[valororden]=$row[10];
 						$_POST[retenciones]=$row[12];
 						$_POST[totaldes]=number_format($_POST[retenciones],2);
@@ -1358,7 +1359,7 @@
 							else {$vatipa="Descuento";}
 							switch ($row2[1])
 							{
-								case $tcajacomp:	//Caja de Compensación
+								case $tcajacomp:	//Caja de Compensaciï¿½n
 								{
 									if($row2[5]=='P')
 									{
