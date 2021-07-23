@@ -1,11 +1,13 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
+	$linkbd -> set_charset("utf8");		
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -70,6 +72,13 @@
 				document.getElementById('oculto').value=1;
 				document.form2.submit();
 			}
+			function crearexcel(){
+				document.form2.action="teso-recaudoterceroexcel.php";
+				document.form2.target="_BLANK";
+				document.form2.submit();
+				document.form2.action="";
+				document.form2.target="";
+			}
 		</script>
 		<?php titlepag();?>
 		<?php 
@@ -93,10 +102,14 @@
 			<tr><?php menu_desplegable("teso");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-				<a onClick="location.href='teso-pagoterceros.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
-				<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
-				<a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-				<a class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+					<a onClick="location.href='teso-pagoterceros.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+					<a class="mgbt1"><img src="imagenes/guardad.png"/></a>
+					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
+					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+					<a class="mgbt" onClick="<?php echo paginasnuevas("teso");?>"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+				</td>
        		</tr>	
 		</table>
  		<form name="form2" method="post" action="teso-buscapagoterceros.php">
@@ -153,19 +166,20 @@
     		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 				<?php
                     $oculto=$_POST['oculto'];
+
                     if($_POST['oculto']==2)
                     {
                         $sqlr="select * from tesopagoterceros where id_pago=$_POST[var1]";
-                        $resp = mysql_query($sqlr,$linkbd);
-                        $row=mysql_fetch_row($resp);
+                        $resp = mysqli_query($linkbd,$sqlr);
+                        $row=mysqli_fetch_row($resp);
                         //********Comprobante contable en 000000000000
                         $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] and tipo_comp=12";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                         //$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='12 $row[0]'";
                         // mysql_query($sqlr,$linkbd);	
                         //******** RECIBO DE CAJA ANULAR 'N'	 
                         $sqlr="update tesopagoterceros set estado='N' where id_pago=$row[0]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                         //echo $sqlr;
                         /*$sqlr="select * from pptoingtranppto where idrecibo=$row[0]";
                         $resp=mysql_query($sqlr,$linkbd);
@@ -213,8 +227,8 @@
 					//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 
 					$sqlr="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_pago>-1 $crit1 $crit2 $crit3 ORDER BY tesopagoterceros.id_pago DESC";
-					$resp = mysql_query($sqlr,$linkbd);
-					$ntr = mysql_num_rows($resp);
+					$resp = mysqli_query($linkbd,$sqlr);
+					$ntr = mysqli_num_rows($resp);
 					
 					$_POST['numtop']=$ntr;
 
@@ -225,7 +239,7 @@
 					if ($_POST['numres'] != "-1"){ $cond2="LIMIT $_POST[numpos], $_POST[numres]";}
 
 					$sqlr="SELECT * FROM tesopagoterceros WHERE tesopagoterceros.id_pago>-1 $crit1 $crit2 $crit3 ORDER BY tesopagoterceros.id_pago DESC $cond2";
-					$resp = mysql_query($sqlr,$linkbd);
+					$resp = mysqli_query($linkbd,$sqlr);
 					
 					$numcontrol=$_POST['nummul']+1;
                    
@@ -276,11 +290,11 @@
 					</tr>";	
 					$iter='zebra1';
 					$iter2='zebra2';
-					while ($row =mysql_fetch_row($resp)) 
+					while ($row =mysqli_fetch_row($resp)) 
 					{
 						$sqlr1="select sum(valor) from tesopagoterceros_det where id_pago='$row[0]'";
-						$res1 = mysql_query($sqlr1,$linkbd);
-						$r1 = mysql_fetch_row($res1);
+						$res1 = mysqli_query($linkbd,$sqlr1);
+						$r1 = mysqli_fetch_row($res1);
 						if($_GET['idt']==$row[0]){
 							$estilo='background-color:#FF9';
 						}
@@ -292,6 +306,32 @@
 							$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 				  
 						if($row[9]=='N')
 							$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'"; 	
+
+						echo"
+
+						<input type='hidden' name='codigoE[]' value='".$row[0]."'>
+						<input type='hidden' name='conceptoE[]' value='".$row[7]."'>
+						<input type='hidden' name='fechaE[]' value='".$row[10]."'>
+						<input type='hidden' name='nContribuyenteE[]' value='".$nter."'>
+						<input type='hidden' name='valorE[]' value='".number_format($r1[0],2)."'>
+						";
+
+						if ($row[9]=='S')
+						{
+							echo"
+							<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+						}
+						if ($row[9]=='N')
+						{
+							echo"
+							<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+						}
+						if ($row[9]=='R')
+						{
+							echo"
+							<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+						}
+
 						echo "
 						<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='text-transform:uppercase; $estilo'>
 							<td>$row[0]</td>

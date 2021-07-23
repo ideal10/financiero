@@ -1,8 +1,8 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=UTF-8");
-	require"comun.inc";
-	require"funciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
 	require "conversor.php";
 	sesion();
 	$linkbd=conectar_v7();
@@ -21,7 +21,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" charset="UTF-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: SPID - Tesoreria</title>
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -160,12 +160,13 @@
 			<tr>
   				<td colspan="3" class="cinta">
 					<a href="teso-girarcheques.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-					<a href="#"  class="mgbt1"><img src="imagenes/guardad.png" title="Guardar" /></a>
+					<a class="mgbt1"><img src="imagenes/guardad.png" title="Guardar" /></a>
 					<a href="teso-buscagirarcheques.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-					<a href="#" onClick="<?php echo paginasnuevas("teso");?>"  class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-					<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Buscar" style="width:29px;height:25px;"/></a>
-					<a href="#" onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a onClick="<?php echo paginasnuevas("teso");?>"  class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Buscar" style="width:29px;height:25px;"/></a>
+					<a onClick="iratras()" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>
 		</table>
