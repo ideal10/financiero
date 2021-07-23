@@ -1373,9 +1373,10 @@
 												$re=mysql_query($sq,$linkbd);
 												while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
 				 								$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
-	 			 								$resc=mysql_query($sqlrc,$linkbd);	  
+	 			 								$resc=mysql_query($sqlrc,$linkbd);
 						 						while($rowc=mysql_fetch_row($resc))
 				 								{
+													
 													if($rowc[6]=='S')
 			 	  									{	
 														if($_POST[tipo]=='1')
@@ -1399,9 +1400,9 @@
 																while($ro=mysql_fetch_assoc($re)){$_POST[fechacausa]=$ro["fechainicial"];}
 																$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = 'P01' and tipo='C' and fechainicial='$_POST[fechacausa]'";
 																$resc=mysql_query($sqlrc,$linkbd);	  
-																while($rowc=mysql_fetch_row($resc))
+																while($rowc_1=mysql_fetch_row($resc))
 																{
-																	$sqlrdes="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$rowc[5]','Descuento Pago Predial $vig','', '".round($desc,0)."','0','1','$_POST[vigencia]')";
+																	$sqlrdes="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc_1[4]','$_POST[tercero]','$rowc_1[5]','Descuento Pago Predial $vig','', '".round($desc,0)."','0','1','$_POST[vigencia]')";
 																	mysql_query($sqlrdes,$linkbd);
 																}
 						  										//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
@@ -1417,6 +1418,7 @@
 													else
 													{
 														$cuentaAmb = $rowc[4];
+														
 													}
 				 								}
 											}break;  
