@@ -2031,7 +2031,8 @@
 													{
 														if($numcc==''){$numcc=$row2[5];}
 														//$valorcred=$totalica01;
-														$valorcred=$restem1;
+														//$valorcred=$restem1;
+														$valorcred=$totalica;
 														$cuentaica=$row2[4];
 														$cuentaindustria=$row2[4];
 														$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
@@ -2104,7 +2105,8 @@
 															if($row2[6]=='S')
 															{
 																$valordeb=0;
-																$valorcred=$avisosaux;
+																//$valorcred=$avisosaux;
+																$valorcred=$avisosaux-$descuenaviso;
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','".$_POST['tercero']."','$row2[5]','Avisos y Tableros ".$_POST['ageliquida']."','','0', '$valorcred','1', '".$_POST['vigencia']."')";
 																mysql_query($sqlr,$linkbd);
 																if($_POST['cuentabanco']==$row2[4])
@@ -2119,7 +2121,11 @@
 																	$salfaavi=$auxsaldoafavor;
 																	$cuentacbr=buscanumcuenta('P13',$fechaf);
 																	$auxavisos=$auxavisos-$salfaavi;
-																	if($auxavisos>=0){$valordeb=$salfaavi;$auxsaldoafavor=0;}
+																	if($auxavisos>=0)
+																	{
+																		$valordeb=$salfaavi;
+																		$auxsaldoafavor=0;
+																	}
 																	else
 																	{
 																		$valordeb=$salfaavi+$auxavisos;
@@ -2148,7 +2154,8 @@
 																}
 																if($auxavisos>0)//si queda saldo avisos lo toma del banco
 																{
-																	$valordeb=$auxavisos;
+																	//$valordeb=$auxavisos;
+																	$valordeb=$avisosaux-$descuenaviso;
 																	$cuentacbr=$cuentacb;
 																	$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$row2[5]','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$_POST[vigencia]')";
 																	mysql_query($sqlr,$linkbd);
@@ -2176,7 +2183,8 @@
 															if($row2[6]=='S')
 															{
 																$valordeb=0;
-																$valorcred=$totalbombe;
+																//$valorcred=$totalbombe;
+																$valorcred=$totalbombe - $descuenbombe;
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Bomberil $_POST[ageliquida]', '','$valordeb', '$valorcred','1', '$_POST[vigencia]')";
 																mysql_query($sqlr,$linkbd);
 																if($_POST['cuentabanco']==$row2[4])
@@ -2242,7 +2250,7 @@
 													}
 												}
 											}break;
-											case 'P10'://descuentos sobretasa bomberil
+											/*case 'P10'://descuentos sobretasa bomberil
 											{
 												if($descuenbombe>0)
 												{
@@ -2262,7 +2270,7 @@
 														}
 													}
 												}
-											}break;
+											}break;*/
 											case 'P12'://Anticipo vigencia Actual
 											{
 												if($antivigact>0)
@@ -2342,7 +2350,7 @@
 													}
 												}
 											}break;
-											case 'P14'://descuento industria y comercio
+											/*case 'P14'://descuento industria y comercio
 											{
 												if($descuenindus>0)
 												{
@@ -2380,8 +2388,8 @@
 														}
 													}
 												}
-											}break;
-											case 'P15'://descuento avisos y tableros
+											}break;*/
+											/*case 'P15'://descuento avisos y tableros
 											{
 												if($descuenaviso>0)
 												{
@@ -2401,7 +2409,7 @@
 														}
 													}
 												}
-											}break;
+											}break;*/
 											case 'P16'://*****INTERESES INDUSTRIA
 											{
 												if($indinteres>0)
