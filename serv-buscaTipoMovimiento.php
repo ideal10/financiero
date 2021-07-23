@@ -132,12 +132,7 @@
             <tr><?php menu_desplegable("serv");?></tr>
 			<tr>
   				<td colspan="3" class="cinta">
-                    <a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
-                    <a class="mgbt"><img src="imagenes/guardad.png"/></a>
-                    <a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-                    <a href="#" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="nueva ventana"></a>
-
-					<a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png"/></a>
+                    <a href="serv-tipoMovimiento.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
 					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 

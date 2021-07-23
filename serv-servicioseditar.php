@@ -443,7 +443,8 @@
 						$cuentaClasificadora = '';
 					}
 
-					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',clasificacion ? '$clasificacion',clasificador = '$cuentaClasificadora',concepto='".$_POST['concecont']."',cc='".$_POST['cc']."' WHERE id='".$_POST['codban']."'";
+					$sqlr ="UPDATE srvservicios SET nombre='".$_POST['nomban']."',cuenta_presupuestal='".$_POST['cuenta']."',clasificacion = '$clasificacion',clasificador = '$cuentaClasificadora',concepto='".$_POST['concecont']."',cc='".$_POST['cc']."' WHERE id='".$_POST['codban']."'";
+					//echo $sqlr;
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";

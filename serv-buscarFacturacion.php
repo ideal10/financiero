@@ -7,8 +7,6 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -91,11 +89,19 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href=''" class="mgbt"/>
-                    <img src="imagenes/guardad.png" class="mgbt1"/>
-                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href=''" class="mgbt"/>
-                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
-                    <a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a class="mgbt"><img src="imagenes/add2.png"/></a>
+
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+
+					<a href="serv-buscarFacturacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -194,8 +200,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr="SELECT * FROM srvcortes_detalle $crit1 ORDER BY id_corte DESC $cond2";
-
+				$sqlr = "SELECT * FROM srvcortes_detalle $crit1 ORDER BY numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
@@ -224,7 +229,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -236,7 +241,7 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='9'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='8'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
                             <td class='titulos2' style='width:5%;height: 30px;'>N&deg; Corte</td>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo Factura</td>
@@ -244,8 +249,7 @@
                             <td class='titulos2'>Nombre Usuario</td>
                             <td class='titulos2' style='width:10%;'>N&deg; Documento</td>
                             <td class='titulos2' style='width:15%;'>Dirrecci&oacute;n</td>
-                            <td class='titulos2' style='width:5%;'>Credito</td>
-                            <td class='titulos2' style='width:5%;'>Debito</td>
+                            <td class='titulos2' style='width:5%;'>Total Pago</td>
 							<td class='titulos2' style='width:7%;'>Estado</td>
 						</tr>";
 						$iter='saludo1a';
@@ -274,7 +278,7 @@
                             $respDireccion = mysqli_query($linkbd,$sqlDireccion);
                             $rowDireccion = mysqli_fetch_row($respDireccion);
 
-                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' ";
+                            $sqlDetallesFacturacion = "SELECT saldo FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND id_tipo_cobro = 8 ";
                             $respDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
                             
@@ -324,7 +328,6 @@
                                 <td class='icoop' style='text-align:center;'>$rowTerceros[5]</td>
                                 <td class='icoop' style='text-align:center;'>$rowDireccion[0]</td>
                                 <td class='icoop' style='text-align:center;'>$rowDetallesFacturacion[0]</td>
-                                <td class='icoop' style='text-align:center;'>$rowDetallesFacturacion[1]</td>
 								<td style='text-align:center;'>$imgsem</td>
 							</tr>";
 							$aux=$iter;
