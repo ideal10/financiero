@@ -646,8 +646,8 @@ switch($_POST[tabgroup1]){
 	  	//*****hacer la afectacion presupuestal
 		$ideg=$_POST[egreso];
 
-		if($opcion=="2")
-		{
+		//if($opcion=="2")
+		//{
 			$elimina="delete from pptoretencionpago where idrecibo=$ideg";
 			mysql_query($elimina,$linkbd);
 			$reten=str_replace(".00","",$_POST[totaldes]);
@@ -685,7 +685,7 @@ switch($_POST[tabgroup1]){
 				}
 			}
 			
-		}
+		//}
 		
 		echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";		
 	}//************ FIN DE IF OCULTO************
