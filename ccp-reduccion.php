@@ -98,11 +98,10 @@
 				<tr><?php menu_desplegable("ccpet");?></tr>
 				<tr>
 					<td colspan="3" class="cinta">
-                        <img src="imagenes/add.png" onClick="location.href='ccp-bancoproyctos.php'" class="mgbt" title="Nuevo" />
+                        <img src="imagenes/add.png" onClick="location.href='ccp-reduccion.php'" class="mgbt" title="Nuevo" />
                         <img src="imagenes/guarda.png" title="Guardar" v-on:click="preguntaguardar('1')" class="mgbt"/>
-                        <img src="imagenes/busca.png" onClick="location.href='ccp-buscabancoproyectos.php'" class="mgbt" title="Buscar"/>
+                        <img src="imagenes/busca.png" onClick="location.href='ccp-buscaReduccion.php'" class="mgbt" title="Buscar"/>
                         <img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                        <a href="menuAdicion.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 					</td>
 				</tr>
 			</table>
@@ -174,11 +173,16 @@
                                     <td class="tamano01">Actos Administrativos:</td>
 
                                     <td style="width:60%">
-                                        <select v-model="actoAdministrativo" style="width:100%">
+                                        <select v-model="actoAdministrativo" v-on:change="buscarValorActoAdmin()" style="width:100%">
                                             <option disabled value="">Seleccione un acto</option>
                                             <option v-for="actos in actosAdministrativos" :value="actos[0]">{{actos[0]}} - {{actos[1]}}</option>
                                         </select>
                                     </td>
+
+									<td class="tamano01">Valor Acto administrativo:</td>
+									<td>
+										<input type="text" v-model="valorActoAdmin" style="width:100%;height:30px;"  readonly>
+									</td>
                                 </tr>
                             </table>
 
@@ -1046,7 +1050,11 @@
                                                     <td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[6] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[7] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[8] }}</td>
-                                                </tr>									
+                                                </tr>			
+												<tr style="background-color: #76FDA6">
+													<td colspan='8' style="font:150% sans-serif; padding-left:30px; font-weight: bold">Total Ingresos</td>
+													<td style="font: 120% sans-serif; padding-left:10px;">{{ valorTotalGastos }}</td>
+												</tr>						
                                             </tbody>
                                         </table>
                                     </div>	
@@ -1074,7 +1082,11 @@
 													<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[3] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[4] }}</td>
                                                     <td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[5] }}</td>
-                                                </tr>									
+                                                </tr>		
+												<tr style="background-color: #76FDA6">
+													<td colspan='5' style="font:150% sans-serif; padding-left:30px; font-weight: bold">Total Ingresos</td>
+													<td style="font: 120% sans-serif; padding-left:10px;">{{ valorTotalIngresos }}</td>
+												</tr>							
                                             </tbody>
                                         </table>
                                     </div>

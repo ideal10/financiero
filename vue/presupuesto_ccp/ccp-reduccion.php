@@ -14,14 +14,17 @@
 		{			
 			case 'actos':
 			{
-				$sqlActos = "SELECT consecutivo,numero_acuerdo FROM ccpetacuerdos WHERE estado = 'S' AND valorreduccion > 0 ";
+				$sqlActos = "SELECT id_acuerdo,numero_acuerdo,valorreduccion FROM ccpetacuerdos WHERE estado = 'S' AND valorreduccion > 0 ";
 				$resActos = mysqli_query($linkbd,$sqlActos);
 				$codigos = array();
+                $valorAdicion = array();
 				while($row = mysqli_fetch_row($resActos))
 				{
+                    $valorAdicion[$row[0]] = $row[2];
 					array_push($codigos, $row);
 				}
 				$out['codigos'] = $codigos;
+                $out['valorAdicion'] = $valorAdicion;
 			}break;
 
             case 'proyectosProductos':

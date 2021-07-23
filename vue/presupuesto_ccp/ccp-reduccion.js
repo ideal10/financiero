@@ -309,6 +309,11 @@ var app = new Vue({
 		guardarCodigosIngresos: [],
 		medioPagoIngresos: '',
 		medioPagoFuncionamiento: '',
+		valorActoAdmin: '',
+		valorActoadministrativo: [],
+		valorTotalGastos: 0,
+		valorTotalIngresos: 0,
+
 	},
 	mounted: 
 	function()
@@ -1368,7 +1373,13 @@ var app = new Vue({
 			.then(function(response)
 			{
 				app.actosAdministrativos = response.data.codigos;
+				app.valorActoadministrativo = response.data.valorAdicion;
 			});
+		},
+		buscarValorActoAdmin:function()
+		{
+			var actoAdmin = this.actoAdministrativo;
+			this.valorActoAdmin = this.valorActoadministrativo[actoAdmin];
 		},
 		buscarmetas: function()
 		{
@@ -3362,7 +3373,15 @@ var app = new Vue({
 					}
 				}
 
-				console.log(this.guardarCodigosGastos);
+				for (let i = 0; i < this.guardarCodigosIngresos.length; i++) 
+				{
+					this.valorTotalIngresos += parseInt(this.guardarCodigosIngresos[i][13]);	
+				}
+				for (let i = 0; i < this.guardarCodigosGastos.length; i++) 
+				{
+					this.valorTotalGastos += parseInt(this.guardarCodigosGastos[i][13]);
+				}
+				//console.log(this.guardarCodigosGastos);
 
 				this.sector=this.csector=this.programa=this.cprograma=this.subprograma=this.csubprograma=this.indicadorpro=this.cindicadorpro=this.producto=this.cproducto=this.identproducto=this.fuentef=this.cfuentef=this.metaf=this.cmetaf=this.mediopago=this.nrubro=this.codrubro=this.clasificador=this.nPoliticaPublica=this.vigenciaGasto=this.fuenteIngreso=this.rubroIngreso=this.clasificadorIngresos=this.nPoliticaPublicaIngresos=this.vigenciaGastoIngresos='';
 				//this.proyecto=this.cProyecto=this.codigo=this.nombre=this.valorproyecto=this.descripcion
