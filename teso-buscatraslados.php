@@ -1,14 +1,18 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
-	require"comun.inc";
-	require"funciones.inc";
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
+	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");	
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Tesoreria</title>
+	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
 	<script>
 		//************* ver reporte ************
@@ -37,6 +41,14 @@
 		}
 	</script>
 	<script language="JavaScript1.2">
+		function crearexcel(){
+			document.form2.action="teso-trasladosbancosexcel.php";
+			document.form2.target="_BLANK";
+			document.form2.submit();
+			document.form2.action="";
+			document.form2.target="";
+		}
+
 		function validar()
 		{
 			document.form2.submit();
@@ -123,18 +135,20 @@
 		<tr><?php menu_desplegable("teso");?></tr>
 		<tr>
 		  	<td colspan="3" class="cinta">
-		  		<a href="teso-traslados.php" class="mgbt"><img src="imagenes/add.png" alt="Nuevo" title="Nuevo"/></a> 
-		  		<a href="#" class="mgbt"><img src="imagenes/guardad.png" alt="Guardar" title="Guardar" /> </a>
-		  		<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" alt="Buscar" title="Buscar"/></a>
+		  		<a href="teso-traslados.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a> 
+		  		<a class="mgbt"><img src="imagenes/guardad.png"/> </a>
+		  		<a class="mgbt"><img src="imagenes/buscad.png"/></a>
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-		  		<a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" alt="nueva ventana" title=" Nueva Ventana"></a>
+		  		<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title=" Nueva ventana"></a>
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 		 	</td>
 		</tr>	
 	</table>
 	
 		<tr><td colspan="3" class="tablaprin"> 
 
- 	<form name="form2" method="post" action="teso-buscatraslados.php">
+ 	<form name="form2" method="post" action="">
 		<table  class="inicio" align="center" >
 		    <tr >
 		        <td class="titulos" colspan="6">:. Buscar Traslados de Bancos </td>
@@ -163,29 +177,28 @@
 	    <?php	
 			if($_POST[oculto]==2)
 			{
-				$linkbd=conectar_bd();	
+					
 				$sqlr="select * from tesotraslados_cab where id_consignacion=$_POST[var1]";
-				$resp = mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($resp);
+				$resp = mysqli_query($linkbd,$sqlr);
+				$row=mysqli_fetch_row($resp);
 				//********Comprobante contable en 000000000000
 				$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp=10 and numerotipo=$row[0]";
-				mysql_query($sqlr,$linkbd);	
+				mysqli_query($linkbd,$sqlr);	
 				//  echo $sqlr;
 				$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='10 $row[0]'";
-				mysql_query($sqlr,$linkbd);		
+				mysqli_query($linkbd,$sqlr);		
 				// echo $sqlr;	  
 				$sqlr="update tesotraslados_cab set estado='N' where id_consignacion=$row[0]";
-				mysql_query($sqlr,$linkbd);
+				mysqli_query($linkbd,$sqlr);
 				//echo $sqlr;	  
 			}
 	   ?>   
-      	</form> 
+      	
       		<div class="subpantallap">
       			<?php
 					$oculto=$_POST['oculto'];
 					//if($_POST[oculto])
 					{
-						$linkbd=conectar_bd();
 						$crit1=" ";
 						$crit2=" ";
 						if ($_POST[numero]!="")
@@ -200,8 +213,8 @@
 						//sacar el consecutivo 
 						//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 						$sqlr="select *from  tesotraslados_cab where estado<>'' ".$crit1.$crit2." order by tesotraslados_cab.id_consignacion DESC";
-						$resp = mysql_query($sqlr,$linkbd);
-						$ntr = mysql_num_rows($resp);
+						$resp = mysqli_query($linkbd,$sqlr);
+						$ntr = mysqli_num_rows($resp);
 						$con=1;
 						echo "<table class='inicio' align='center' >
 								<tr>
@@ -222,18 +235,44 @@
 						//echo "nr:".$nr;
 						$iter='zebra1';
 						$iter2='zebra2';
-						 while ($row =mysql_fetch_row($resp)) 
-						 {
+						while ($row = mysqli_fetch_row($resp)) 
+						{
 						 	$sqlr="select SUM(VALOR) FROM  tesotraslados WHERE id_trasladocab=$row[0]";
-							$resp2=mysql_query($sqlr,$linkbd);
-							$row2 =mysql_fetch_row($resp2);
+							$resp2=mysqli_query($linkbd,$sqlr);
+							$row2 =mysqli_fetch_row($resp2);
 							$valor=$row2[0];
 							$estilo='';
+
+							echo"
+
+								<input type='hidden' name='nTrasladE[]' value='".$row[0]."'>
+								<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+								<input type='hidden' name='conceptoTrasladoE[]' value='".$row[5]."'>
+								<input type='hidden' name='valorE[]' value='".number_format($row2[0],2)."'>
+								";
+
+								if ($row[4]=='S')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+								}
+								if ($row[4]=='N')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+								if ($row[4]=='R')
+								{
+									echo"
+									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+								}
+
 							if($_GET[idr]==$row[0]){
 								$estilo='background-color:#FF9';
 							}
 							$idr="'$row[0]'";
 							$dc="'$row[0]'";
+
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idr, $dc)\" style='text-transform:uppercase; $estilo' >
 									<td style='text-align:center'>$row[0]</td>
@@ -265,6 +304,10 @@
 									</a>
 								</td>
 								</tr>";
+
+								
+
+
 							$con+=1;
 							$aux=$iter;
 							$iter=$iter2;
@@ -275,7 +318,8 @@
 					?>
 				</div>
 			</td>
-		</tr>     
+		</tr>   
 	</table>
+</form>
 </body>
 </html>
