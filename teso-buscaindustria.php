@@ -143,7 +143,7 @@ function validar(){
 				<td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 			</tr>
 			<tr>
-				<td style="width:6cm" class="saludo1">Numero liquidaci&oacute;n:</td>
+				<td style="width:4cm" class="saludo1">No liquidaci&oacute;n:</td>
 				<td style="width:30%"><input type="serch" name="nombre" id="nombre" style="width:95%" value="<?php echo $_POST['nombre']?>"/></td>
 				<td class="saludo1" style="width:2cm;">Fecha inicial:</td>
 				<td style="width:10%;">
@@ -153,7 +153,7 @@ function validar(){
 				<td style="width:10%;">
 					<input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
 				</td>
-				<td style="padding-bottom:5px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
+				<td ><input type="button" name="bboton" onClick="buscarbotonfiltro();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 			</tr>                       
 		</table>
 
@@ -191,7 +191,7 @@ function validar(){
 
 				if ($_POST['nombre'] != "")
 				{
-					$crit2="AND concat_ws(' ', id_industria) LIKE '%$_POST[nombre]%'";
+					$crit2="AND id_industria LIKE '$_POST[nombre]'";
 				}
 					
 				//sacar el consecutivo 
@@ -260,7 +260,7 @@ function validar(){
 						</td>
 					</tr>
 					<tr>
-						<td colspan='8'>Recaudos Encontrados: $ntr</td>
+						<td colspan='8' id='RecEnc'>Recaudos Encontrados: $ntr2</td>
 					</tr>
 					<tr>
 						<td width='150' class='titulos2'>Codigo</td>
@@ -275,57 +275,87 @@ function validar(){
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$filas=1;
-					while($row =mysql_fetch_row($resp)){
-						$tr=buscatercero($row[5]);
-						if($gidcta!=""){
-							if($gidcta==$row[0]){
-								$estilo='background-color:#FF9';
+
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre'] == '')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+							</tr>
+						</table>";
+                        $nuncilumnas = 0;
+					}
+					elseif(mysql_num_rows($resp) == 0 || mysql_num_rows($resp) == '0')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+							</tr>
+						</table>";
+					}
+					else
+					{
+						while($row =mysql_fetch_row($resp))
+						{
+							
+							$ntr2 = $ntr;
+
+                            echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr2'</script>";
+							$tr=buscatercero($row[5]);
+							if($gidcta!=""){
+								if($gidcta==$row[0]){
+									$estilo='background-color:#FF9';
+								}
+								else{
+									$estilo="";
+								}
 							}
 							else{
 								$estilo="";
-							}
-						}
-						else{
-							$estilo="";
-						}	
-						$idcta="'".$row[0]."'";
-						$numfil="'".$filas."'";
-						$filtro="'".$_POST['nombre']."'";
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-					onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
-							<td>$row[0]</td>
-							<td>$row[3]</td>
-							<td>$row[1]</td>
-							<td>$row[6]</td>
-							<td>$tr</td>";
-							if ($row[7]=='S')
-								echo "<td >
-									<center><img src='imagenes/confirm.png'></center>
-								</td>";
-							if ($row[7]=='N')
-								echo "<td >
-									<center><img src='imagenes/cross.png'></center>
-								</td>";
-							if ($row[7]=='P')
-								echo "<td >
-									<center><img src='imagenes/dinero3.png'></center>
-								</td>";
-							if($row[7]=='S')
-								echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
-							if ($row[7]!='S')
-								echo "<td ></td>";	 
-								echo"<td style='text-align:center;'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
-										<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-									</a>
-								</td>
-							</tr>";
+							}	
+							$idcta="'".$row[0]."'";
+							$numfil="'".$filas."'";
+							$filtro="'".$_POST['nombre']."'";
+							echo
+							"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+								<td>$row[0]</td>
+								<td>$row[3]</td>
+								<td>$row[1]</td>
+								<td>$row[6]</td>
+								<td>$tr</td>";
+								if ($row[7]=='S')
+									echo "<td >
+										<center><img src='imagenes/confirm.png'></center>
+									</td>";
+								if ($row[7]=='N')
+									echo "<td >
+										<center><img src='imagenes/cross.png'></center>
+									</td>";
+								if ($row[7]=='P')
+									echo "<td >
+										<center><img src='imagenes/dinero3.png'></center>
+									</td>";
+								if($row[7]=='S')
+									echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
+								if ($row[7]!='S')
+									echo "<td ></td>";	 
+									echo"
+									<td style='text-align:center;'>
+										<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
+											<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
+										</a>
+									</td>
+								</tr>";
 							$con+=1;
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
 							$filas++;
 						}
+					}
 						echo"</table>
 						<table class='inicio'>
 							<tr>

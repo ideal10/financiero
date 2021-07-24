@@ -164,21 +164,23 @@
 			?>
 			<table  class="inicio" style="width:99.7%">
 				<tr >
-					<td class="titulos" colspan="6">:. Buscar Recaudos </td>
+					<td class="titulos" colspan="9">:. Buscar Recaudos </td>
 					<td style="width:7%"><label class="boton02" onClick="location.href='teso-principal.php'">Cerrar</label></td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3.6cm;">Numero Liquidaci&oacute;n:</td>
-					<td style="width:10%;"><input type="search" name="numero" id="numero" value="<?php echo @$_POST['numero'];?>" style="width:100%;"/></td>
-					<td class="tamano01" style="width:3.6cm;">Concepto Liquidaci&oacute;n:</td>
-					<td colspan="2"><input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style="width:60%;"/></td>
-				</tr>
-				<tr>
-					<td class="tamano01">Fecha Inicial: </td>
-					<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo @$_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
-                    <td  class="tamano01" >Fecha Final: </td>
-                    <td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo @$_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
-					<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
+					<td class="saludo1" style="width:4cm;" >No Liquidaci&oacute;n: </td>
+        			<td style="width:20%;" ><input type="serch" name="nLiquid" id="nLiquid" value="<?php echo $_POST['nLiquid'];?>" style="width:98%;" ></td>
+
+                    <td class="saludo1" style="width:4cm;">Concepto Liquidaci&oacute;n: </td>
+                    <td><input type="serch" name="conLiquid" id="conLiquid" value="<?php echo $_POST['conLiquid']?>"  style="width:98%;"></td>
+
+                    <td class="saludo1" style="width:2.2cm;">Fecha inicial:</td>
+       				<td style="width:9%;"><input name="fechaini"  type="text" value="<?php echo $_POST['fechaini']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				
+                    <td class="saludo1" style="width:2.2cm;">Fecha final:</td>        			
+                    <td style="width:9%;"><input name="fechafin" type="text" value="<?php echo $_POST['fechafin']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+
+    				<td ><input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto"  value="1"/>
@@ -204,10 +206,24 @@
 						echo "<script>";
 					}
 					
-					if (@$_POST['numero']!=""){$crit1="AND id_recaudo like '%".$_POST['numero']."%'";}
-					else {$crit1="";}
-					if (@$_POST['nombre']!=""){$crit2="AND concepto like '%".$_POST['nombre']."%'";}
-					else {$crit2="";}
+					if (@$_POST['nLiquid']!="")
+					{
+						$crit1="AND id_recaudo LIKE '".$_POST['nLiquid']."' ";
+					}
+					else 
+					{
+						$crit1="";
+					}
+
+					if (@$_POST['conLiquid']!="")
+					{
+						$crit2="AND concepto LIKE '".$_POST['conLiquid']."' ";
+					}
+					else
+					{
+						$crit2="";
+					}
+
 					if(@$_POST['fechaini']!='')
 					{
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fechaini'],$fecha);
@@ -224,11 +240,18 @@
 							$crit3 = "AND fecha BETWEEN '$fechai' AND '$fechaf'";
 						}
 					}
-					else{$crit3='';}
+					else
+					{
+						$crit3='';
+					}
+
 					//sacar el consecutivo 
 					$sqlr="SELECT *FROM tesorecaudos WHERE id_recaudo>-1 $crit1 $crit2 $crit3 ORDER BY id_recaudo DESC";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
+
+					$ntr = mysqli_num_rows($resp);
+
+					$_POST['numtop'] = $ntr;
 
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					
@@ -283,7 +306,7 @@
                                 </select>
                             </td>
 						</tr>
-						<tr><td colspan='2'>Recaudos Encontrados: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='2' id='RecEnc' >Recaudos Encontrados: $ntr2 </td></tr>
 						<tr>
 							<td class='titulos2' style='width:7%;'>Codigo</td>
 							<td class='titulos2'>Nombre</td>
@@ -297,32 +320,60 @@
 					$iter='zebra1';
 					$iter2='zebra2';
 					$filas=1;
-					while ($row =mysqli_fetch_row($resp)) 
+
+					if($_POST['fechaini'] == '' && $_POST['fechafin'] == '' && $_POST['nLiquid'] == '' && $_POST['conLiquid'] == '')
 					{
-						$ntercero=buscatercero($row[4]);
-						unset($lista);
-						$lista = array ($row[0],$row[6],$row[2],$row[4],$ntercero,number_format($row[5],2,",",""),$row[7]);
-						fputcsv($Descriptor1, $lista,";");
-						$numfil= $filas ;
 						echo "
-						<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\">
-							<td >$row[0]</td>
-							<td >$row[6]</td>
-							<td >$row[2]</td>
-							<td >$row[4]</td>
-							<td style='text-align:right'>$ ".number_format($row[5],2,".",",")."</td>";
-						if ($row[7]=='S')
-						echo "<td style='text-align:center;'><img src='imagenes/confirm.png'></center></td><td ><a href='#' onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></a></td>";
-						if ($row[7]=='N')
-						echo "<td style='text-align:center;'><img src='imagenes/del3.png'></td><td ></td>";	
-						if ($row[7]=='P')
-						echo "<td style='text-align:center;'><img src='imagenes/dinero3.png'></td><td ></td>";	
-						echo "<td style='text-align:center;'><a href='teso-editarecaudos.php?idrecaudo=$row[0]'><img src='imagenes/lupa02.png'  style='width:19px;'></a></td></tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$filas++;
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+							</tr>
+						</table>";
+                        $nuncilumnas = 0;
+					}
+					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+							</tr>
+						</table>";
+					}
+					else
+					{
+						while ($row =mysqli_fetch_row($resp)) 
+						{
+							$ntr2 = $ntr;
+
+							echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr2'</script>";
+
+							$ntercero=buscatercero($row[4]);
+							unset($lista);
+							$lista = array ($row[0],$row[6],$row[2],$row[4],$ntercero,number_format($row[5],2,",",""),$row[7]);
+							fputcsv($Descriptor1, $lista,";");
+							$numfil= $filas ;
+							echo "
+							<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\">
+								<td >$row[0]</td>
+								<td >$row[6]</td>
+								<td >$row[2]</td>
+								<td >$row[4]</td>
+								<td style='text-align:right'>$ ".number_format($row[5],2,".",",")."</td>";
+							if ($row[7]=='S')
+							echo "<td style='text-align:center;'><img src='imagenes/confirm.png'></center></td><td ><a href='#' onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></a></td>";
+							if ($row[7]=='N')
+							echo "<td style='text-align:center;'><img src='imagenes/del3.png'></td><td ></td>";	
+							if ($row[7]=='P')
+							echo "<td style='text-align:center;'><img src='imagenes/dinero3.png'></td><td ></td>";	
+							echo "<td style='text-align:center;'><a href='teso-editarecaudos.php?idrecaudo=$row[0]'><img src='imagenes/lupa02.png'  style='width:19px;'></a></td></tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$filas++;
+						}
+					
 					}
 					
 					fclose($Descriptor1);
