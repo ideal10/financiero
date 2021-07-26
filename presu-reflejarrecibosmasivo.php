@@ -1615,6 +1615,7 @@
 													case '00': //*****SANCIONES
 													{					
 														$valordeb=$industria+$sanciones-$retenciones;
+														
 														$valorcred=0;
 														$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$industria WHERE cuenta='$row[6]' and vigencia= '$vigusu'";
 														mysql_query($sqlr,$linkbd);
@@ -1628,12 +1629,13 @@
 													}break;
 													case '04': //*****INDUSTRIA
 													{					
-														$valordeb=$industria+$sanciones+$intereses-$retenciones;
+														//$valordeb=$industria+$sanciones+$intereses-$retenciones-$antivigant;
+														$saldoindustria=$industria+$recargosgeneral-$descuentogeneral-$antivigant;
 														$valorcred=0;
-														$totalindustria=$industria;
+														//$totalindustria=$industria;
 														$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$industria WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 														mysql_query($sqlr,$linkbd);
-														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc, $totalindustria,'$vigusu')";
+														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc, $saldoindustria,'$vigusu')";
 														mysql_query($sqlr,$linkbd);	
 														if($row[6]!="")
 														{
