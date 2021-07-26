@@ -2028,7 +2028,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 												}break;
 												case '04': //*****INDUSTRIA
 												{
-													$saldoindustria=$industria+$recargosgeneral-$descuentogeneral;
+													$saldoindustria=$industria+$recargosgeneral-$descuentogeneral-$antivigant;
 													if($saldoindustria>=0)
 													{
 														$totalindustria=$saldoindustria;
