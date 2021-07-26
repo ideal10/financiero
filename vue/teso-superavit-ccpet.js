@@ -148,7 +148,7 @@ var app = new Vue({
             valorOriginal = parseInt(this.validacionValores[this.posicion]);
             valorNuevo = parseInt(this.valorSolo);
 
-            if(valorNuevo > 0)
+            if(valorNuevo >= 0)
             {
                 if(valorOriginal >= valorNuevo)
                 {
