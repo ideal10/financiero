@@ -128,25 +128,18 @@
 
 		<table  class="inicio" align="center" >
 			<tr>
-				<td class="titulos" colspan="6">:. Buscar Ingresos sin Identificar</td>
+				<td class="titulos" colspan="16">:. Buscar Ingresos sin Identificar</td>
 				<td width="70" class="cerrar" ><a href="teso-principal.php"> Cerrar</a></td>
 			</tr>
 			<tr >
-				<td width="168" class="tamano01">Numero ingreso:</td>
-				<td width="154" ><input id="numero" name="numero" type="text" value="<?php echo $_POST['numero'] ?>" size="80"></td>
-				<td width="144" class="tamano01">Nombre ingreso: </td>
-				<td width="498" ><input id="nombre" name="nombre" type="text" value="<?php echo $_POST['nombre'] ?>" size="80" ></td>
-				<input id="oculto" name="oculto" type="hidden" value="2">
-			</tr>     
-			<tr>
+				<td class="tamano01" style="width:3.6cm;">Numero recibo:</td>
+				<td colspan="4"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"/></td>
+				<td class="tamano01" style="width:3.6cm;">Concepto:</td>
+				<td colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
 				<td class="tamano01">Fecha inicial: </td>
-				<td>
-					<input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo $_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario">
-				</td>
-				<td  class="tamano01" >Fecha final: </td>
-				<td style="width:10%;">
-					<input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo $_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario">
-				</td>
+				<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+				<td class="tamano01" >Fecha final: </td>
+				<td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
 				<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 			</tr>                  
 		</table>   
@@ -171,12 +164,12 @@
 
 					if ($_POST['numero']!="")
 					{
-						$crit1=" AND tesosinidentificar.id_recaudo LIKE '%".$_POST['numero']."%' ";
+						$crit1=" AND tesosinidentificar.id_recaudo LIKE '".$_POST['numero']."' ";
 					}
 					
 					if ($_POST['nombre']!="")
 					{
-						$crit2=" AND tesosinidentificar.concepto LIKE '%".$_POST['nombre']."%'  ";
+						$crit2=" AND tesosinidentificar.concepto LIKE '".$_POST['nombre']."'  ";
 					}
 					
 					if($_POST['fechaini']!='')
@@ -247,7 +240,7 @@
                             	</td>
 							</tr>
 							<tr>
-								<td colspan='2'>Ingresos Encontrados: $ntr</td>
+								<td colspan='2'>Ingresos encontrados: $ntr2</td>
 							</tr>
 							<tr>
 								<td width='5%' class='titulos2'>Codigo</td>
@@ -261,8 +254,34 @@
 							$iter2='saludo2';
 							$filas=1;
 
+						if($_POST['fechaini'] == '' && $_POST['fechafin'] == '' && $_POST['numero'] == '' && $_POST['nombre'] == '')
+						{
+							echo "
+							<table class='inicio'>
+								<tr>
+									<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+								</tr>
+							</table>";
+							$nuncilumnas = 0;
+						}
+						elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
+						{
+							echo "
+							<table class='inicio'>
+								<tr>
+									<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+								</tr>
+							</table>";
+						}
+						else
+						{
+
 							while ($row =mysqli_fetch_row($resp)) 
 							{
+								$ntr2 = $ntr;
+
+								echo "<script>document.getElementById('RecEnc').innerHTML = 'Ingresos encontrados: $ntr2'</script>";
+
 								$nter=buscatercero($row[7]);
 								if($row[10]=='S')
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	 				  
@@ -321,34 +340,35 @@
 										<td style='text-align:center;'><img $imgsem style='width:18px' ></td>";
 										echo "<td><a href='teso-editasinidentificar.php?idrecaudo=$row[0]'><center><img src='imagenes/lupa02.png' style='width:18px;'></center></a></td>
 									</tr>";
-								 	$con+=1;
-								 	$aux=$iter;
-								 	$iter=$iter2;
-								 	$iter2=$aux;
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
 									$filas++;
 							}
+						}
 
-							echo"</table>
-							<table class='inicio'>
-								<tr>
-									<td style='text-align:center;'>
-										<a href='#'>$imagensback</a>&nbsp;
-										<a href='#'>$imagenback</a>&nbsp;&nbsp;";
-										if($nuncilumnas<=9){$numfin=$nuncilumnas;}
-										else{$numfin=9;}
-										for($xx = 1; $xx <= $numfin; $xx++){
-											if($numcontrol<=9){$numx=$xx;}
-											else{$numx=$xx+($numcontrol-9);}
-											if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
-											else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
-										}
-										echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
-													&nbsp;<a href='#'>$imagensforward</a>
-									</td>
-								</tr>
-							</table>";
+						echo"</table>
+						<table class='inicio'>
+							<tr>
+								<td style='text-align:center;'>
+									<a href='#'>$imagensback</a>&nbsp;
+									<a href='#'>$imagenback</a>&nbsp;&nbsp;";
+									if($nuncilumnas<=9){$numfin=$nuncilumnas;}
+									else{$numfin=9;}
+									for($xx = 1; $xx <= $numfin; $xx++){
+										if($numcontrol<=9){$numx=$xx;}
+										else{$numx=$xx+($numcontrol-9);}
+										if($numcontrol==$numx){echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";}
+										else {echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";}
+									}
+									echo "		&nbsp;&nbsp;<a href='#'>$imagenforward</a>
+												&nbsp;<a href='#'>$imagensforward</a>
+								</td>
+							</tr>
+						</table>";
 
-						 	echo"</table><script>document.getElementById('divcarga').style.display='none';</script>";
+						echo"</table><script>document.getElementById('divcarga').style.display='none';</script>";
 				}	
 			?>
 	    	

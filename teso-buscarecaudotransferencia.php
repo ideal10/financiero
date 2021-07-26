@@ -163,21 +163,19 @@
 		<form name="form2" method="post" action="teso-buscarecaudotransferencia.php">
 			<table  class="inicio" align="center" >
 				<tr>
-					<td class="titulos" colspan="8">:. Buscar Recaudos Transferencia</td>
+					<td class="titulos" colspan="16">:. Buscar Recaudos Transferencia</td>
 					<td width="70" class="cerrar" ><a href="teso-principal.php"> Cerrar</a></td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:2.2cm;">Fecha Inicial:</td>
-					<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST[fecha]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-					<td class="saludo1" style="width:2.2cm;">Fecha Final:</td>
-					<td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST[fecha2]?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-					<td class="saludo1" style="width:10%;" >Concepto Recaudo:</td>
-					<td style="width:20%;" ><input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre];?>" style="width:98%;" ></td>
-					<td class="saludo1"style="width:10%;">Numero Recaudo: </td>
-					<td >
-						<input type="search" name="numero" id="numero" value="<?php echo $_POST[numero];?>"  style="width:60%;">&nbsp;&nbsp; 
-						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-					</td>
+					<td class="tamano01" style="width:3.6cm;">Numero recaudo:</td>
+					<td colspan="4"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"/></td>
+					<td class="tamano01" style="width:3.6cm;">Concepto recaudo:</td>
+					<td colspan="4"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
+					<td class="tamano01">Fecha inicial: </td>
+					<td style="width:10%;"><input type="search" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fecha'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+					<td class="tamano01" >Fecha final: </td>
+					<td style="width:10%;"><input type="search" name="fecha2"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo $_POST['fecha2'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
+					<td style="padding-bottom:1px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
 				</tr>                     
 			</table>    
 
@@ -237,12 +235,12 @@
 
 					if ($_POST[numero]!="")
 					{
-						$crit1=" and tesorecaudotransferencia.id_recaudo  like '%".$_POST[numero]."%' ";
+						$crit1=" and tesorecaudotransferencia.id_recaudo  like '".$_POST[numero]."' ";
 					}
 
 					if ($_POST[nombre]!="")
 					{		
-						$crit2=" and tesorecaudotransferencia.concepto like '%".$_POST[nombre]."%'  ";
+						$crit2=" and tesorecaudotransferencia.concepto like '".$_POST[nombre]."'  ";
 					}
 
 					if($_POST[fecha]!="" && $_POST[fecha2]!="")
@@ -301,7 +299,7 @@
 							</td>
 						</tr>
 						<tr>
-							<td colspan='2'>Recaudos Encontrados: $ntr</td>
+							<td colspan='2' id='RecEnc'>Recaudos encontrados: $ntr2</td>
 						</tr>
 						<tr>
 							<td class='titulos2' style='width:8%'>Codigo</td>
@@ -319,72 +317,99 @@
 					$iter2='zebra2';
 					$id=$_GET[id];
 					//echo $id;
-					while ($row =mysqli_fetch_row($resp)) 
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['numero'] == '' && $_POST['nombre'] == '')
 					{
-						$estilo='';
-						if($id==$row[0]){
-							$estilo='background-color:#FF9';
-						}
-						$nter=buscatercero($row[7]);
-						if($row[10]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	}			  
-						if($row[10]=='N'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulado'";}	
-
-						echo"
-
-						<input type='hidden' name='codigoE[]' value='".$row[0]."'>
-						<input type='hidden' name='nliquidE[]' value='".$row[1]."'>
-						<input type='hidden' name='nombreE[]' value='".$row[6]."'>
-						<input type='hidden' name='fechaE[]' value='".$row[2]."'>
-						<input type='hidden' name='nomContribuyenteE[]' value='".$nter."'>
-						<input type='hidden' name='valorE[]' value='".number_format($row[9],2)."'>
-						";
-
-						if ($row[10]=='S')
-						{
-							echo"
-							<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-						}
-						if ($row[10]=='N')
-						{
-							echo"
-							<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-						}
-						if ($row[10]=='R')
-						{
-							echo"
-							<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-						}
-
-						echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
-							<td>$row[0]</td>
-							<td>$row[1]</td>
-							<td>$row[6]</td>
-							<td>$row[2]</td>
-							<td>$nter</td>
-							<td style='text-align:right;'>".number_format($row[9],2)."</td>
-							<td style='text-align:center;'>
-								<img $imgsem style='width:18px'/>
-							</td>";
-							if($row[10]=='S')
-							echo "<td><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
-							if($row[10]=='N')
-							echo "<td></td>";	 
-							$sqlrMedioPago = "SELECT medio_pago FROM tesorecaudotransferencialiquidar WHERE id_recaudo=$row[1]";
-							$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
-							$rowMedioPago = mysql_fetch_row($respMedioPago);
-							if($rowMedioPago[0]==2)
-								$medioPago = "SSF";
-							else
-								$medioPago = "CSF";
-							
-							echo"<td style='text-align:center;'>".$medioPago."</td>";
-							echo"<input type='hidden' name='medioPagoE[]' value='".$medioPago."'>";
-						//echo "<td><a href='teso-editarecaudotransferencia.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+							</tr>
+						</table>";
+						$nuncilumnas = 0;
 					}
+					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+							</tr>
+						</table>";
+					}
+					else
+					{
+						while ($row =mysqli_fetch_row($resp)) 
+						{
+							$ntr2 = $ntr;
+
+							echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos encontrados: $ntr2'</script>";
+
+							$estilo='';
+							if($id==$row[0]){
+								$estilo='background-color:#FF9';
+							}
+							$nter=buscatercero($row[7]);
+							if($row[10]=='S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'"; 	}			  
+							if($row[10]=='N'){$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulado'";}	
+
+							echo"
+
+							<input type='hidden' name='codigoE[]' value='".$row[0]."'>
+							<input type='hidden' name='nliquidE[]' value='".$row[1]."'>
+							<input type='hidden' name='nombreE[]' value='".$row[6]."'>
+							<input type='hidden' name='fechaE[]' value='".$row[2]."'>
+							<input type='hidden' name='nomContribuyenteE[]' value='".$nter."'>
+							<input type='hidden' name='valorE[]' value='".number_format($row[9],2)."'>
+							";
+
+							if ($row[10]=='S')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+							}
+							if ($row[10]=='N')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+							}
+							if ($row[10]=='R')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+							}
+
+							echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
+								<td>$row[0]</td>
+								<td>$row[1]</td>
+								<td>$row[6]</td>
+								<td>$row[2]</td>
+								<td>$nter</td>
+								<td style='text-align:right;'>".number_format($row[9],2)."</td>
+								<td style='text-align:center;'>
+									<img $imgsem style='width:18px'/>
+								</td>";
+								if($row[10]=='S')
+								echo "<td><a href='#'  onClick=eliminar($row[0])><center><img src='imagenes/anular.png'></center></a></td>";		 
+								if($row[10]=='N')
+								echo "<td></td>";	 
+								$sqlrMedioPago = "SELECT medio_pago FROM tesorecaudotransferencialiquidar WHERE id_recaudo=$row[1]";
+								$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
+								$rowMedioPago = mysql_fetch_row($respMedioPago);
+								if($rowMedioPago[0]==2)
+									$medioPago = "SSF";
+								else
+									$medioPago = "CSF";
+								
+								echo"<td style='text-align:center;'>".$medioPago."</td>";
+								echo"<input type='hidden' name='medioPagoE[]' value='".$medioPago."'>";
+							//echo "<td><a href='teso-editarecaudotransferencia.php?idrecaudo=$row[0]'><center><img src='imagenes/buscarep.png'></center></a></td></tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+						}
+					}
+					
 					echo"</table>
 					<table class='inicio'>
 						<tr>

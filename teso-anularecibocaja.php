@@ -238,20 +238,18 @@
  		<form name="form2" method="post" action="teso-anularecibocaja.php">
 			<table  class="inicio" align="center" >
 				<tr >
-					<td class="titulos" colspan="9">:. Anular Recibos de Caja</td>
+					<td class="titulos" colspan="12">:. Anular Recibos de Caja</td>
 					<td width="70" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3.6cm;">Numero Liquidaci&oacute;n:</td>
 					<td style="width:10%;"><input type="search" name="numero" id="numero" value="<?php echo @$_POST['numero'];?>" style="width:100%;"/></td>
 					<td class="tamano01" style="width:3.6cm;">Concepto Liquidaci&oacute;n:</td>
-					<td colspan="2"><input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style="width:60%;"/></td>
-				</tr>
-				<tr>
-					<td class="tamano01">Fecha Inicial: </td>
-					<td><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY"  value="<?php echo @$_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
-                    <td  class="tamano01" >Fecha Final: </td>
-                    <td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY"  value="<?php echo @$_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
+					<td style="width:20%;"><input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style="width:100%;"/></td>
+					<td class="tamano01">Fecha inicial: </td>
+					<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo @$_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
+                    <td  class="tamano01" >Fecha final: </td>
+                    <td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo @$_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
 					<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>                  
 			</table>
@@ -367,12 +365,12 @@
 
 					if ($_POST['numero']!="")
 					{
-						$crit1=" AND tesoreciboscaja.id_recibos LIKE '%".$_POST['numero']."%' ";
+						$crit1=" AND tesoreciboscaja.id_recibos LIKE '".$_POST['numero']."' ";
 					}
 					
 					if ($_POST['nombre']!="")
 					{
-						$crit2=" AND tesoreciboscaja.descripcion LIKE '%".$_POST['nombre']."%'  ";
+						$crit2=" AND tesoreciboscaja.descripcion LIKE '".$_POST['nombre']."'  ";
 					}
 					
 					$sqlr="SELECT * FROM tesoreciboscaja WHERE tesoreciboscaja.estado <> '' ".$crit1.$crit2." ORDER BY tesoreciboscaja.id_recibos DESC";
@@ -441,7 +439,7 @@
                             </td>
 						</tr>
 						<tr>
-							<td colspan='2'>Recibos de Caja Encontrados: $ntr</td>
+							<td colspan='2'>Recibos de caja encontrados: $ntr2</td>
 						</tr>
 						<tr>
 							<td style='width:5%;' class='titulos2'>No Recibo</td>
@@ -459,88 +457,114 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-					while ($row =mysql_fetch_row($resp)) 
-					{
 
-						if($row[10]==1){$sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";}
-						if($row[10]==2){$sqlrt="select tercero from tesoindustria where $row[4]=tesoindustria.id_industria";}
-						if($row[10]==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";}
-						$rest=mysql_query($sqlrt,$linkbd);
-						$rowt=mysql_fetch_row($rest);	 	
-						$ntercero=buscatercero($rowt[0]);
-						if ($row[9]=="S"){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";}
-						else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";}
-						if($gidcta!=""){
-							if($gidcta==$row[0]){
-								$estilo='background-color:yellow';
+					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre'] == '')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+							</tr>
+						</table>";
+                        $nuncilumnas = 0;
+					}
+					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
+					{
+						echo "
+						<table class='inicio'>
+							<tr>
+								<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+							</tr>
+						</table>";
+					}
+					else
+					{
+						while ($row =mysql_fetch_row($resp)) 
+						{
+							$ntr2 = $ntr;
+
+							echo "<script>document.getElementById('RecEnc').innerHTML = 'Recibos de caja encontrados: $ntr2'</script>";
+
+							if($row[10]==1){$sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$row[4]";}
+							if($row[10]==2){$sqlrt="select tercero from tesoindustria where $row[4]=tesoindustria.id_industria";}
+							if($row[10]==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$row[4]";}
+							$rest=mysql_query($sqlrt,$linkbd);
+							$rowt=mysql_fetch_row($rest);	 	
+							$ntercero=buscatercero($rowt[0]);
+							if ($row[9]=="S"){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";}
+							else{$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";}
+							if($gidcta!=""){
+								if($gidcta==$row[0]){
+									$estilo='background-color:yellow';
+								}
+								else{
+									$estilo="";
+								}
 							}
 							else{
 								$estilo="";
+							}	
+							$idcta="'$row[0]'";
+							$tiporeca="'$row[10]'";
+							$numfil="'$filas'";
+							$filtro="'$_POST[nombre]'";
+
+							echo"
+
+							<input type='hidden' name='nreciboE[]' value='".$row[0]."'/>
+							<input type='hidden' name='conceptoE[]' value='".$row[11]."' />
+							<input type='hidden' name='fechaE[]' value='".$row[2]."' />
+							<input type='hidden' name='nomContribuyenteE[]' value='$ntercero' />
+							<input type='hidden' name='valorE[]' value='".number_format($row[8],2)."' />
+							<input type='hidden' name='nliquiE[]' value='".$row[4]."' />
+							<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."' /> 
+							
+							";
+							
+							if ($row[9]=='S')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ACTIVO'>";
 							}
-						}
-						else{
-							$estilo="";
+							if ($row[9]=='N')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ANULADO'>";
+							}
+							if ($row[9]=='P')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='PAGO'>";
+							}
+							
+							echo"
+
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+									onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $tiporeca, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+									<td>$row[0]</td>
+									<td>$row[11]</td>
+									<td>$row[2]</td>
+									<td>$ntercero</td>
+									<td>".number_format($row[8],2)."</td>
+									<td>$row[4]</td>
+									<td>".$tipos[$row[10]-1]."</td>
+									<td style='text-align:center;'><img $imgsem style='width:18px' ></td>";
+							if ($row[9]=='S')
+							echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
+							if ($row[9]=='N')
+							echo "<td></td>";
+							echo"<td style='text-align:center;'>
+								<a onClick=\"verUltimaPos($idcta, $tiporeca, $numfil, $filtro)\" style='cursor:pointer;'>
+									<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
+								</a>
+							</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+							$filas++;
 						}	
-						$idcta="'$row[0]'";
-						$tiporeca="'$row[10]'";
-						$numfil="'$filas'";
-						$filtro="'$_POST[nombre]'";
-
-						echo"
-
-						<input type='hidden' name='nreciboE[]' value='".$row[0]."'/>
-						<input type='hidden' name='conceptoE[]' value='".$row[11]."' />
-						<input type='hidden' name='fechaE[]' value='".$row[2]."' />
-						<input type='hidden' name='nomContribuyenteE[]' value='$ntercero' />
-						<input type='hidden' name='valorE[]' value='".number_format($row[8],2)."' />
-						<input type='hidden' name='nliquiE[]' value='".$row[4]."' />
-						<input type='hidden' name='tipoE[]' value='".$tipos[$row[10]-1]."' /> 
-						
-						";
-						
-						if ($row[9]=='S')
-                        {
-                            echo"
-                            <input type='hidden' name='estadoE[]' value='ACTIVO'>";
-                        }
-                        if ($row[9]=='N')
-                        {
-                            echo"
-                            <input type='hidden' name='estadoE[]' value='ANULADO'>";
-                        }
-                        if ($row[9]=='P')
-                        {
-                            echo"
-                            <input type='hidden' name='estadoE[]' value='PAGO'>";
-                        }
-						 
-						echo"
-
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-								onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $tiporeca, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td>$row[0]</td>
-								<td>$row[11]</td>
-								<td>$row[2]</td>
-								<td>$ntercero</td>
-								<td>".number_format($row[8],2)."</td>
-								<td>$row[4]</td>
-								<td>".$tipos[$row[10]-1]."</td>
-								<td style='text-align:center;'><img $imgsem style='width:18px' ></td>";
-						if ($row[9]=='S')
-						echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
-						if ($row[9]=='N')
-						echo "<td></td>";
-						echo"<td style='text-align:center;'>
-							<a onClick=\"verUltimaPos($idcta, $tiporeca, $numfil, $filtro)\" style='cursor:pointer;'>
-								<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-							</a>
-						</td>
-						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						$filas++;	
 					}
 
 					echo"</table>

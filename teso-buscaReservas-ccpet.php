@@ -7,8 +7,8 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
+	// error_reporting(E_ALL);
+	// ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -201,13 +201,15 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="7">:: Buscar Reservas</td>
+					<td class="titulos" colspan="9">:: Buscar Reservas</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style='width:4cm;'>:: Acuerdo o ID:</td>
-					<td ><input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/></td>
-					<td class="saludo1" style="width:2cm;">Fecha inicial:</td>
+					<td class="tamano01" style='width:4cm;'>:: ID acuerdo:</td>
+					<td ><input type="search" name="id" id="id" value="<?php echo @ $_POST['id'];?>" style='width:100%;height:30px;'/></td>
+					<td class="tamano01" style='width:4cm;'>:: Numero acuerdo:</td>
+					<td ><input type="search" name="numero" id="numero" value="<?php echo @ $_POST['numero'];?>" style='width:100%;height:30px;'/></td>
+                    <td class="saludo1" style="width:2cm;">Fecha inicial:</td>
                     <td style="width:10%;"><input name="fecha"  type="text" value="<?php echo @ $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/></td>
                     <td class="saludo1" style="width:2cm;">Fecha final:</td>
                     <td style="width:10%;"><input name="fecha2" type="text" value="<?php echo @ $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/></td>
@@ -221,19 +223,22 @@
                 @ $_POST[fecham1]=$f1;
                 @ $_POST[fecham2]=$f2;
 
-                $crit1='';
+                $crit2='';
 
-				if (@ $_POST['nombre']!=""){$crit1="AND concat_ws(' ',id,id_acuerdo) LIKE '%".$_POST['nombre']."%'";}
+				if (@ $_POST['id']!=""){$crit1="AND id LIKE '".$_POST['id']."'";}
+
+				if (@ $_POST['numero']!=""){$crit2="AND id_acuerdo LIKE '".$_POST['numero']."'";}
                     
-                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 ORDER BY id ASC";                             
+                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 $crit2 ORDER BY id ASC";                             
                 if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
                     if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-                        $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
+                        $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 $crit2 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY id ASC";
                     }
                 }
 
                 $resp = mysqli_query($linkbd,$sqlr);
-                @ $_POST['numtop']=mysqli_num_rows($resp);
+				$ntr = mysqli_num_rows($resp);
+                @ $_POST['numtop']= $ntr;
                 $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 
                 $cond2="";
@@ -243,10 +248,10 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 ORDER BY id ASC $cond2";
+                $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' $crit1 $crit2 ORDER BY id ASC $cond2";
                 if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
                     if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-                        $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' AND fecha BETWEEN '$f1' AND '$f2' $crit1 ORDER BY id ASC $cond2";
+                        $sqlr="SELECT id,id_acuerdo,concepto,fecha,valor,estado FROM tesoreservas WHERE estado = 'S' AND fecha BETWEEN '$f1' AND '$f2' $crit1 $crit2 ORDER BY id ASC $cond2";
                     }
                 }
 
@@ -289,7 +294,9 @@
                                 </select>
 						    </td>
 						</tr>
-						
+						<tr>
+							<td colspan='2' id='RecEnc'>Acuerdos encontrados: $ntr2</td>
+						</tr>
 						<tr>
                             <td width='5%' style='text-align:center;' class='titulos2'>ID</td>
                             <td width='5%' style='text-align:center;' class='titulos2'>Acuerdo</td>
@@ -301,68 +308,95 @@
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$filas=1;
-						while ($row =mysqli_fetch_row($resp))
+
+						if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['numero'] == '' && $_POST['id'] == '')
 						{
-							if($row[5]=='S')
+							echo "
+							<table class='inicio'>
+								<tr>
+									<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>Utilice el filtro de busqueda</td>
+								</tr>
+							</table>";
+							$nuncilumnas = 0;
+						}
+						elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
+						{
+							echo "
+							<table class='inicio'>
+								<tr>
+									<td class='saludo1' style='text-align:center;width:100%;font-size:25px'>No hay resultados de su busqueda.</td>
+								</tr>
+							</table>";
+						}
+						else
+						{
+							while ($row =mysqli_fetch_row($resp))
 							{
-								$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
-								$coloracti="#0F0";
-								$_POST['lswitch1'][$row[0]]=0;
-							}
-							else
-							{
-								$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-								$coloracti="#C00";
-								$_POST['lswitch1'][$row[0]]=1;
-							}
-							if($gidcta!="")
-							{
-								if($gidcta==$row[0]){$estilo='background-color:yellow';}
+								$ntr2 = $ntr;
+
+								echo "<script>document.getElementById('RecEnc').innerHTML = 'Acuerdos encontrados: $ntr2'</script>";
+
+								if($row[5]=='S')
+								{
+									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
+									$coloracti="#0F0";
+									$_POST['lswitch1'][$row[0]]=0;
+								}
+								else
+								{
+									$imgsem="src='imagenes/sema_rojoON.jpg' title='Inactivo'";
+									$coloracti="#C00";
+									$_POST['lswitch1'][$row[0]]=1;
+								}
+								if($gidcta!="")
+								{
+									if($gidcta==$row[0]){$estilo='background-color:yellow';}
+									else {$estilo="";}
+								}
 								else {$estilo="";}
+								$idcta="'$row[0]'";
+								$numfil="'$filas'";
+
+								echo"
+
+									<input type='hidden' name='idE[]' value='".$row[0]."'>
+									<input type='hidden' name='acuerdoE[]' value='".$row[1]."'>
+									<input type='hidden' name='conceptoE[]' value='".$row[2]."'>
+									<input type='hidden' name='fechaE[]' value='".$row[3]."'>
+									<input type='hidden' name='valorE[]' value='".$row[4]."'>
+									";
+
+									if ($row[5]=='S')
+									{
+										echo"
+										<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+									}
+									if ($row[5]=='N')
+									{
+										echo"
+										<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									}
+									if ($row[5]=='R')
+									{
+										echo"
+										<input type='hidden' name='estadoE[]' value='INACTIVO'>";
+									}
+
+								$filtro="'".@ $_POST['nombre']."'";
+								echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+									<td style='text-align:center;'>$row[0]</td>
+									<td style='text-align:center;'>$row[1]</td>
+									<td>$row[2]</td>
+									<td style='text-align:center;'>$row[3]</td>
+									<td style='text-align:center;'>$row[4]</td
+									<td class='icoop' style='text-align:center;'><img  style='width:20px'/></td>
+									<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
+								</tr>";
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+								$filas++;
 							}
-							else {$estilo="";}
-							$idcta="'$row[0]'";
-							$numfil="'$filas'";
-
-							echo"
-
-								<input type='hidden' name='idE[]' value='".$row[0]."'>
-								<input type='hidden' name='acuerdoE[]' value='".$row[1]."'>
-								<input type='hidden' name='conceptoE[]' value='".$row[2]."'>
-								<input type='hidden' name='fechaE[]' value='".$row[3]."'>
-								<input type='hidden' name='valorE[]' value='".$row[4]."'>
-								";
-
-								if ($row[5]=='S')
-								{
-									echo"
-									<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-								}
-								if ($row[5]=='N')
-								{
-									echo"
-									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-								}
-								if ($row[5]=='R')
-								{
-									echo"
-									<input type='hidden' name='estadoE[]' value='INACTIVO'>";
-								}
-
-							$filtro="'".@ $_POST['nombre']."'";
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-                                <td style='text-align:center;'>$row[0]</td>
-                                <td style='text-align:center;'>$row[1]</td>
-                                <td>$row[2]</td>
-                                <td style='text-align:center;'>$row[3]</td>
-                                <td style='text-align:center;'>$row[4]</td
-								<td class='icoop' style='text-align:center;'><img  style='width:20px'/></td>
-								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
-							</tr>";
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
-							$filas++;
 						}
 						if (@ $_POST['numtop']==0)
 						{
