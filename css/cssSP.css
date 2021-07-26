@@ -76,3 +76,15 @@ html,body {overflow:hidden;}
 {
 	to{ transform: rotate(-360deg);}
 }
+
+.centrarSelect
+{
+    width: 400px; 
+    text-align-last:center !important;
+}
+
+.aumentarTamaño
+{
+    font-size:15px;
+    text-align: right;
+}

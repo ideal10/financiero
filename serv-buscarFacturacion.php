@@ -166,21 +166,21 @@
 
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-				if (@ $_POST['codigoFactura'] != '' && @ $_POST['codigoUsuario'] != '')
+				if (@$_POST['codigoFactura'] != '' && @ $_POST['codigoUsuario'] != '')
                 {
-                    $crit1 = "WHERE id_cliente = '".$_POST['codigoUsuario']."' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
+                    $crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
                 }
 				else 
                 {
-                    if(@ $_POST['codigoUsuario'] != '')
+                    if(@$_POST['codigoUsuario'] != '')
                     {
-                        $crit1 = "WHERE id_cliente = '".$_POST['codigoUsuario']."' ";
+						$crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
                     }
                     else
                     {
-                        if(@ $_POST['codigoFactura'] != '')
+                        if(@$_POST['codigoFactura'] != '')
                         {
-                            $crit1 = "WHERE numero_facturacion = '".$_POST['codigoFactura']."' ";   
+                            $crit1 = "WHERE D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
                         }
                         else
                         {
@@ -189,7 +189,7 @@
                     }
                 }
 
-				$sqlr="SELECT * FROM srvcortes_detalle $crit1";
+				$sqlr="SELECT D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id $crit1 ORDER BY numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -200,7 +200,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT * FROM srvcortes_detalle $crit1 ORDER BY numero_facturacion DESC $cond2";
+				$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id $crit1 ORDER BY numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
@@ -229,23 +229,24 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+								<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+								<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+								<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+								<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+								<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='8'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='9'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
                             <td class='titulos2' style='width:5%;height: 30px;'>N&deg; Corte</td>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo Factura</td>
 							<td class='titulos2' style='width:5%;'>ID Cliente</td>
+							<td class='titulos2' style='width:10%;'>Cod usuario</td>
                             <td class='titulos2'>Nombre Usuario</td>
                             <td class='titulos2' style='width:10%;'>N&deg; Documento</td>
                             <td class='titulos2' style='width:15%;'>Dirrecci&oacute;n</td>
@@ -257,11 +258,7 @@
 						$filas=1;
 						while ($row = mysqli_fetch_row($resp))
 						{
-                            $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$row[1]' ";
-                            $respCliente = mysqli_query($linkbd,$sqlCliente);
-                            $rowCliente = mysqli_fetch_row($respCliente);
-
-                            $sqlTerceros = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                            $sqlTerceros = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$row[5]' ";
                             $respTerceros = mysqli_query($linkbd,$sqlTerceros);
                             $rowTerceros = mysqli_fetch_row($respTerceros);
 
@@ -278,10 +275,11 @@
                             $respDireccion = mysqli_query($linkbd,$sqlDireccion);
                             $rowDireccion = mysqli_fetch_row($respDireccion);
 
-                            $sqlDetallesFacturacion = "SELECT saldo FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND id_tipo_cobro = 8 ";
+                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]'";
                             $respDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
                             
+							$totalFactura = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
 
 							switch ($row[4]) 
 						    {
@@ -319,20 +317,22 @@
 							$numfil = "'$filas'";
 							$filtro = "'".@ $_POST['nombre']."'";
 
-
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $corte, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+							echo"
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $corte, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td class='icoop' style='height: 35px;text-align:center;'>$row[2]</td>
 								<td class='icoop' style='text-align:center;'>$row[3]</td>
 								<td class='icoop' style='text-align:center;'>$row[1]</td>
+								<td class='icoop' style='text-align:center;'>$row[6]</td>
                                 <td class='icoop'>$nombre</td>
                                 <td class='icoop' style='text-align:center;'>$rowTerceros[5]</td>
                                 <td class='icoop' style='text-align:center;'>$rowDireccion[0]</td>
-                                <td class='icoop' style='text-align:center;'>$rowDetallesFacturacion[0]</td>
+                                <td class='icoop' style='text-align:center;'>$totalFactura</td>
 								<td style='text-align:center;'>$imgsem</td>
 							</tr>";
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
+
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
 							$filas++;
 						}
 						if (@ $_POST['numtop']==0)

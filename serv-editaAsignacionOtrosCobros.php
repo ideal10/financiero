@@ -88,11 +88,10 @@
 
 			function guardar()
 			{
-				var codigo = document.getElementById('codban').value;
-                var cliente = document.getElementById('cliente').value;
                 var otroCobro = document.getElementById('otroCobro').value;
+				var estado = document.getElementById('myonoffswitch').value;
 
-				if (codigo != "" && cliente != "" && otroCobro != "") 
+				if (otroCobro != "" && estado != '') 
                 {
                     despliegamodalm('visible','4','Esta Seguro de Guardar','1');
                 }
@@ -215,7 +214,19 @@
 					$_POST['cliente']	  = $row[1];
 					$_POST['otroCobro']   = $row[2];
 					$_POST['fecha']       = date('d/m/Y',strtotime($row[3]));
-					$_POST['onoffswitch'] = $row[4];
+
+					if($row[4] == 'S')
+					{
+						$_POST['financiado'] = "FINANCIADO";
+					}
+					else
+					{
+						$_POST['financiado'] = "NO FINANCIADO";
+					}
+
+					$_POST['valor']		  = $row[5];
+					$_POST['cuotas'] 	  = $row[6];
+					$_POST['onoffswitch'] = $row[7];
 
                     $sqlOtroCobro = "SELECT nombre FROM srvotroscobros WHERE id = '$row[2]' ";
                     $respOtroCobro = mysqli_query($linkbd,$sqlOtroCobro);
@@ -261,10 +272,10 @@
                     <td class="saludo1">Cliente:</td>
 
 					<td>
-						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
+						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px; text-align:center;" readonly>
                     </td>
 
-                    <td colspan="4">
+                    <td>
 						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:100%;height:30px;" readonly>
 					</td>
 				</tr>
@@ -273,11 +284,11 @@
                     <td class="saludo1">Otro Cobro:</td>
 
 					<td>
-						<input type="text" name='otroCobro' id='otroCobro'  value="<?php echo @$_POST['otroCobro']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvotroscobros');"  class="colordobleclik" readonly>
+						<input type="text" name='otroCobro' id='otroCobro'  value="<?php echo @$_POST['otroCobro']?>" style="width: 100%; height: 30px; text-align:center;" onclick = "despliegamodal2('visible', 'srvotroscobros');"  class="colordobleclik" readonly>
                     </td>
 
                     <td colspan="2">
-						<input type="text" name="nOtroCobro" id="nOtroCobro" value="<?php echo @$_POST['nOtroCobro']?>" style="width:100%;height:30px;" readonly>
+						<input type="text" name="nOtroCobro" id="nOtroCobro" value="<?php echo @$_POST['nOtroCobro']?>" style="width:100%;height:30px; text-align:center;" readonly>
 					</td>
                     
 					<td class="tamano01" style="width:3cm;">Fecha:</td>
@@ -287,7 +298,38 @@
                         <img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"/>
                     </td>
 
-                    <td class="tamano01">Estado:</td>
+                    
+				</tr>
+				
+				<tr>
+					<td class="saludo1">Valor a pagar:</td>
+
+					<td>
+						<input type="text" name="valor" id="valor" value="<?php echo @$_POST['valor']?>" style="height:30px; width: 197px; text-align:center;" readonly>
+					</td>
+
+					<td class="saludo1">Cobro Financiado:</td>
+
+					<td>
+						<input type="text" name="financiado" id="financiado" value="<?php echo @$_POST['financiado']?>" style="height:30px; width: 197px; text-align:center;" readonly>
+					</td>
+
+					<?php
+						if($_POST['financiado'] == 'FINANCIADO')
+						{
+					?>
+							<td class="saludo1" style="width: 68px; height: 30px">Numero de Cuotas</td>
+
+							<td>
+								<input type="number" name="cuotas" id="cuotas" value="<?php echo @$_POST['cuotas']?>" maxlength="2" style="text-align:center; height: 30px;" readonly>
+							</td>
+					<?php
+						}
+					?>
+				</tr>
+
+				<tr>
+					<td class="tamano01">Estado:</td>
 
 					<td>
 						<div class="onoffswitch">
@@ -319,11 +361,15 @@
                     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
 						$fecha="$f[3]-$f[2]-$f[1]";
 					
-					$sqlr ="UPDATE srvasignacion_otroscobros SET id_cliente = '".$_POST['cliente']."', id_otro_cobro = '".$_POST['otroCobro']."', fecha = '$fecha', estado = '$valest' WHERE id='".$_POST['codban']."'";
-					if ($sqlr!='') {
-						mysqli_query($linkbd,$sqlr);
+					$sqlr ="UPDATE srvasignacion_otroscobros SET estado = '$valest', fecha = '$fecha' WHERE id = '$_POST[codban]' ";
+					
+					if(!mysqli_query($linkbd,$sqlr)) 
+					{
+						
 						echo "<script>despliegamodalm('visible','3','Se ha Editado con Exito');</script>";
-					}else {
+					}
+					else 
+					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 					}
 				}

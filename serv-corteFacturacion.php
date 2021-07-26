@@ -18,6 +18,7 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script>
@@ -32,7 +33,7 @@
 							}
 							else
                             {
-                                despliegamodalm('visible','2','Faltan seleccionar un periodo de facturaci&oacute;n para cerrar');
+                                despliegamodalm('visible','2','Faltan seleccionar un periodo de facturacion para consultar');
                             }
 							break;
 
@@ -63,73 +64,91 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	document.form2.oculto.value=3;	
-  								document.form2.submit();break;
+					case "1":	
+						document.form2.oculto.value=3;	
+						document.form2.submit();
+					break;
 				}
 			}
-			function callprogress(vValor)
-			{
-				document.getElementById("getprogress").innerHTML = vValor;
-				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
-				document.getElementById("botcerrar").style.display='none';
-				document.getElementById("titulog1").style.display='block';
-				document.getElementById("progreso").style.display='block';
-				document.getElementById("getProgressBarFill").style.display='block';
-				if (vValor==100){document.getElementById("titulog2").style.display='block';}
-			} 
 		</script>
+
         <?php titlepag();?>
+
 	</head>
+
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
 			<tr><script>barra_imagenes('serv');</script><?php cuadro_titulos();?></tr>	 
+
 			<tr><?php menu_desplegable('serv');?></tr>
+
 			<tr>
 				<td colspan="3" class="cinta">
-                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
-                    <a class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" /></a>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                    <a class="mgbt"><img src="imagenes/print.png" title="Imprimir" onClick="pdf()" /><?php echo $boatras;?></a>
-                    <a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                    <a href="#" class="mgbt" onClick="mypop=window.open('serv-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva Ventana"></a>              
+					<a class="mgbt"><img src="imagenes/add2.png"/></a>
+
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+
+					<a class="mgbt"><img src="imagenes/buscad.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
+
 		<div id="bgventanamodalm" class="bgventanamodalm">
 			<div id="ventanamodalm" class="ventanamodalm">
 				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
 				</IFRAME>
 			</div>
 		</div>
+
 		<form name="form2" method="post" action="">
 			<table class="inicio">
 				<tr>
 					<td class="titulos" colspan="13">Corte Facturaci&oacute;n Servicios</td>
+
 					<td  class="cerrar" ><a href="serv-principal.php">Cerrar</a></td>
 				</tr>
+
 				<tr>
-					<td class="saludo1" style="width:4cm;">Facturaci&oacute;n vigente:</td>
-					<td style="width:8%;">
-						<select name="numeroCorte" id="numeroCorte">
-							<option value="">Seleccionar corte...</option>
+					<td class="saludo1" style="width: 100px;">Facturaci&oacute;n vigente:</td>
+					<td>
+						<select class="centrarSelect" name="numeroCorte" id="numeroCorte" style="width: 100%; height: 40px;">
+							<option class="aumentarTamaño" value="">:: SELECCIONAR CORTE VIGENTE ::</option>
 							<?php
-								$sqlr = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-								echo $sqlr;
+								$sqlr = "SELECT numero_corte, fecha_impresion, servicio FROM srvcortes WHERE estado = 'S'";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp)) 
 								{
+									if($row[2] == 0)
+									{
+										$servicios = "TODOS";
+									}
+
 									if($row[0]==$_POST['numeroCorte'])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[0]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>CORTE $row[0] - $row[1] - $servicios</option>";
 									}
-									else{echo "<option value='$row[0]'>$row[0]</option>";}
+									else
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]'>CORTE $row[0] - $row[1] - $servicios</option>";
+									}
 								}
 							?>
 						</select>
 					</td>
-					<td><input type="button" name="buscapredios"  value=" Consultar " onClick="procesos(1)"/>  </td>
+
+					<td>
+						<input type="button" name="buscapredios" style="height: 40px; width: 100px;" value="Consultar" onClick="procesos(1)"/>  
+					</td>
 				</tr>
 			</table>
 			<input type="hidden" name="oculto" id="oculto" value="<?php echo @$_POST['oculto'];?>"/>
@@ -145,6 +164,8 @@
 						$sqlCorte="SELECT fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio FROM srvcortes WHERE numero_corte = '".$_POST['numeroCorte']."'";
 
 						$respCorte=mysqli_query($linkbd,$sqlCorte);
+
+						$contador = 0;
 
 						while ($rowCorte = mysqli_fetch_row($respCorte))
 						{	
@@ -177,6 +198,7 @@
 
 								$_POST['nomservicio']="$rowNombreServicio[0]";
 							}
+							$contador++;
 						}	
 
 						$_POST['facturatot'] = (float)$_POST['facturafin'] - (float)$_POST['facturaini'] + 1;
@@ -201,7 +223,7 @@
 					";
 					if(@$_POST['servicios']=="")
 					{
-						$nombreser="Todos";
+						$nombreser="TODOS";
 					}
 					else 
 					{
@@ -211,32 +233,27 @@
 					<table class='inicio'>
 						<tr><td class='titulos' colspan='9'>Facturaci&oacute;n sin Corte</td></tr>
 						<tr>
-							<td class='titulos2' style='width:8%'>N&deg; Corte</td>
-							<td class='titulos2' style='width:8%'>Fecha Inicial</td>
-							<td class='titulos2' style='width:8%'>Fecha Final</td>
-							<td class='titulos2' style='width:8%'>Fecha limite de Pago</td>
-							<td class='titulos2' style='width:8%'>Fecha de Impresion</td>
-							<td class='titulos2' style='width:14%'>N&deg; Facturaci&oacute;n</td>
-							<td class='titulos2' style='width:8%'>Total Facturas</td>
-							<td class='titulos2' style='width:15%'>Sevicios</td>
-							<td class='titulos2'>Proceso</td>
+							<td class='titulos2' style='width:8%; text-align:center;'>N&deg; Corte</td>
+							<td class='titulos2' style='width:8%; text-align:center;'>Fecha Inicial</td>
+							<td class='titulos2' style='width:8%; text-align:center;'>Fecha Final</td>
+							<td class='titulos2' style='width:8%; text-align:center;'>Fecha limite de Pago</td>
+							<td class='titulos2' style='width:8%; text-align:center;'>Fecha de Impresion</td>
+							<td class='titulos2' style='width:14%; text-align:center;'>N&deg; Facturaci&oacute;n</td>
+							<td class='titulos2' style='width:8% text-align:center;'>Total Facturas</td>
+							<td class='titulos2' style='width:15%; text-align:center;'>Sevicios</td>
+							<td class='titulos2' style='width:15%; text-align:center;'>Proceso</td>
 						</tr> 
 						<tr class='saludo2'>
-							<td>".$_POST['numeroCorte']."</td>
-							<td>".$_POST['fechaInicial']."</td>
-							<td>".$_POST['fechaFinal']."</td>
-							<td>".$_POST['fechaLimite']."</td>
-							<td>".$_POST['fechaImpresion']."</td>
-							<td>".$_POST['facturaini']." - ".$_POST['facturafin']."</td>
-							<td>".$_POST['facturatot']."</td>
-							<td>$nombreser</td>
+							<td style='height: 40px; text-align:center;'>".$_POST['numeroCorte']."</td>
+							<td style='text-align:center;'>".$_POST['fechaInicial']."</td>
+							<td style='text-align:center;'>".$_POST['fechaFinal']."</td>
+							<td style='text-align:center;'>".$_POST['fechaLimite']."</td>
+							<td style='text-align:center;'>".$_POST['fechaImpresion']."</td>
+							<td style='text-align:center;'>".$_POST['facturaini']." - ".$_POST['facturafin']."</td>
+							<td style='text-align:center;'>".$_POST['facturatot']."</td>
+							<td style='text-align:center;'>$nombreser</td>
 							<td>
-								<input type='button' name='botcerrar' id='botcerrar' value=' Corte Facturaci&oacute;n ' onClick='procesos(2)' style='display:block;'/>
-								<div id='titulog1' style='display:none; float:left'></div>
-								<div id='progreso' class='ProgressBar' style='display:none; float:left'>
-									<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
-									<div id='getProgressBarFill'></div>
-								</div>
+								<input type='button' name='botcerrar' id='botcerrar' value='Corte Facturaci&oacute;n' onClick='procesos(2)' style='width: 190px;'/>
 							</td>
 						</tr>
 					</table>";
@@ -247,16 +264,16 @@
 					mysqli_query($linkbd, $sqlCorte);
 
 					$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE id_corte = '".$_POST['numeroCorte']."' AND estado_pago = 'S' ";
-					if (!mysqli_query($linkbd,$sqlCorteDetalles))
+					if(!mysqli_query($linkbd,$sqlCorteDetalles))
 					{
 						echo"
 						<script>
-							despliegamodalm('visible','2','No se pudo ejecutar la petici&oacute;n');
+							despliegamodalm('visible','2','No se pudo ejecutar la peticion');
 						</script>";
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						echo "<script>despliegamodalm('visible','1','SE HA FINALIZADO EL CORTE');</script>";
 					}
 				}
 			  ?>

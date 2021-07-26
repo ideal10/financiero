@@ -51,11 +51,19 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-                    <img src="imagenes/add2.png" title="Nuevo" class="mgbt"/>
-                    <img src="imagenes/guardad.png" title="Guardar" class="mgbt"/>
-                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href=''" class="mgbt"/>
-                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt">
-                    <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/>
+                    <a class="mgbt"><img src="imagenes/add2.png"/></a>
+
+					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
+
+					<a href="serv-serviciosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -115,7 +123,7 @@
                                     break;
                         case 'R':	$estado="Factura Sin Realizar";
                                     break;
-                        case 'A':	$estado="Abono"
+                        case 'A':	$estado="Acuero de Pago"
                                     ;break;
                         default:	$estado="";
                     }
@@ -242,42 +250,29 @@
                         $corteAnterior = $rowCorte[0] - 1;
 
                         $sqlConsultaFacturaAnterior = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCorteDetalles[0] AND id_corte = $corteAnterior";
-                        //echo $sqlConsultaFacturaAnterior;
                         $resConsultaFacturaAnterior = mysqli_query($linkbd,$sqlConsultaFacturaAnterior);
                         $rowConsultaFacturaAnterior = mysqli_fetch_row($resConsultaFacturaAnterior);
 
-                        $saldoAnterior = 0;
-
-                        switch ($rowConsultaFacturaAnterior[0]) 
+                        if($rowConsultaFacturaAnterior[0] == 'V')
                         {
-                            case 'V':
-                                $sql = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = $corteAnterior AND id_cliente = $rowCliente[0] AND tipo_movimiento = '101' AND id_servicio = $rowAsignacionServicios[0] AND id_tipo_cobro = 8";
-                                $res = mysqli_query($linkbd,$sql);
-                                $row = mysqli_fetch_row($res);
+                            $sql = "SELECT credito FROM srvdetalles_facturacion WHERE corte = $rowCorte[0] AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = $rowAsignacionServicios[0] AND id_tipo_cobro = 8 ";
+                            $res = mysqli_query($linkbd,$sql);
+                            $row = mysqli_fetch_row($res);
 
-                                $saldoAnterior = $row[0];
-                            break;
-
-                            case 'A': 
-                                $sql = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = $corteAnterior AND id_cliente = $rowCliente[0] AND tipo_movimiento = '202' AND id_servicio = $rowAsignacionServicios[0]";
-                                $res = mysqli_query($linkbd,$sql);
-                                $row = mysqli_fetch_row($res);
-
-                                $saldoAnterior = $row[0];
-                            break;
-
-                            default:
-                                $saldoAnterior = 0;
-                            break;
+                            $saldo = $row[0];
+                        }
+                        else
+                        {
+                            $saldo = 0;
                         }
 
-                        $sqlDetallesFacturacion = "SELECT saldo FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8 ";
+                        $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
 
                         if(isset($rowDetallesFacturacion))
                         {
-                            $total = $rowDetallesFacturacion[0]; 
+                            $total = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
                         } 
                         else
                         {
@@ -305,7 +300,7 @@
                         $_POST['subsidios'][]      = $subsidios;
                         $_POST['exoneraciones'][]  = $exoneraciones;
                         $_POST['contribuciones'][] = $contribuciones;
-                        $_POST['saldo'][]          = $saldoAnterior;
+                        $_POST['saldo'][]          = $saldo;
                         $_POST['valorReal'][]      = $total;
                         $_POST['abonos'][]         = $abonos;
 
@@ -317,7 +312,7 @@
                         $_POST['totalContribuciones']  = $_POST['totalContribuciones'] + $contribuciones;
                         $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
                         $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
-                        $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldoAnterior;
+                        $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldo;
                         $_POST['totalValorReal']       = $_POST['totalValorReal'] + $total;
                         $_POST['totalAbonos']          = $_POST['totalAbonos'] + $abonos;  
                     }

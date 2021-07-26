@@ -4,11 +4,10 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	
+	//error_reporting(E_ALL);
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -19,15 +18,9 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <style>
-            option
-            {
-                font-size:15px
-            }
-        </style>
-        </style>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -108,11 +101,19 @@
 
 			<tr>
 				<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='serv-recaudoCompleto.php'" class="mgbt"/>
-                    <img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/>
-                    <img src="imagenes/busca.png" title="Buscar" onClick="location.href=''" class="mgbt"/>
-                    <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"/>
-                    <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='serv-menuRecaudo.php'" class="mgbt"/>
+                    <a href="serv-recaudoCompleto.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+					<a href="serv-menuRecaudo.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -284,7 +285,7 @@
                             $contribuciones = 0;
                         }
 
-                        $sqlDetallesFacturacion = "SELECT SUM(saldo) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' ";
+                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
 
@@ -297,18 +298,6 @@
                             $saldo = 0;
                         }
 
-                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '202' AND id_servicio = '$rowAsignacionServicios[0]' ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        $abonos = $rowDetallesFacturacion[0];
-
-                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '201' AND id_servicio = '$rowAsignacionServicios[0]' ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        $abonos = $abonos + $rowDetallesFacturacion[0];
-
                         $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $contribuciones + $saldo - $subsidios - $exoneraciones;
 
                         $_POST['cargoFijo'][]      = $cargoFijo;
@@ -320,7 +309,6 @@
                         $_POST['contribuciones'][] = $contribuciones;
                         $_POST['saldo'][]          = $saldo;
                         $_POST['valorReal'][]      = $valorReal;
-                        $_POST['abonos'][]         = $abonos;
 
 
                         $_POST['totalCargoFijo']       = $_POST['totalCargoFijo'] + $cargoFijo;
@@ -332,7 +320,6 @@
                         $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
                         $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldo;
                         $_POST['totalValorReal']       = $_POST['totalValorReal'] + $valorReal;
-                        $_POST['totalAbonos']          = $_POST['totalAbonos'] + $abonos;  
                     }
 					$_POST['valor'] = $_POST['totalValorReal'];
 				}	
@@ -375,9 +362,9 @@
 
                     <td>
                         <select  name="modoRecaudo" id="modoRecaudo" style="width:100%;height:30px;" onChange='actualizar()'>
-							<option value="-1">Seleccione...</option>
-                            <option value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
-							<option value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
+							<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
+                            <option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
+							<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
 						</select>
 					</td>
 
@@ -385,7 +372,7 @@
 
                     <td>
                         <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;">
-							<option value="-1">Seleccione ...</option>
+							<option class='aumentarTamaño' value="-1">:: SELECCIONE MOVIMIENTO ::</option>
 							<?php
 								$sqlr = "SELECT * FROM srvtipo_movimiento WHERE codigo = '01' AND tipo_movimiento = '2' ";
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -393,9 +380,9 @@
 								{
 									if(@ $_POST['tipoMovimiento'] == $row[0])
 									{
-										echo "<option value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
+										echo "<option class='aumentarTamaño' value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 									}
-									else{echo "<option value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>";}
 								}
 							?>
 						</select>
@@ -474,7 +461,6 @@
                     <td style="text-align:center;">Exoneraciones</td>
                     <td style="text-align:center;">Saldos</td>
                     <td style="text-align:center;">Valor real</td>
-                    <td style="text-align:center;">Abonos</td>
                 </tr>
 
                 <?php
@@ -503,8 +489,6 @@
                             <td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
 						
                             <td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
-					
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['abonos'][$x],2,',','.')."</td>	
 						</tr>";
 				}
                 
@@ -530,8 +514,6 @@
                     <td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
 
                     <td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
-
-                    <td style='text-align:center;'>".number_format($_POST['totalAbonos'],2,',','.')."</td>
                 </tr>";    
 			?>
             </table>

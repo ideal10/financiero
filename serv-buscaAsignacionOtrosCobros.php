@@ -168,7 +168,7 @@
 				$cond2="";
 				if (@ $_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
 
-				$sqlr="SELECT id, id_cliente, id_otro_cobro, estado FROM srvasignacion_otroscobros $crit1 ORDER BY id DESC $cond2";
+				$sqlr="SELECT id, id_cliente, id_otro_cobro, financiado_a_cuotas, valor_pago, numero_cuotas, fecha, estado FROM srvasignacion_otroscobros $crit1 ORDER BY id DESC $cond2";
 				
 				$resp1 = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop']=mysqli_num_rows($resp1);
@@ -202,41 +202,58 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@ $_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@ $_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@ $_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@ $_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@ $_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@ $_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+								<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+								<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+								<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+								<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+								<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='2'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='8'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr style='text-align:center;'>
 							<td class='titulos2' style='width:10%;'>C&oacute;digo</td>
-							<td class='titulos2' >Cliente</td>
-							<td class='titulos2' >Otro Cobro</td>
-							<td class='titulos2' style='width:10%;' >Estado</td>
+							<td class='titulos2'>Cliente</td>
+							<td class='titulos2'>Otro Cobro</td>
+							<td class='titulos2'>Financiado</td>
+							<td class='titulos2'>Valor Actual</td>
+							<td class='titulos2'>Cuotas</td>
+							<td class='titulos2'>Fecha</td>
+							<td class='titulos2' style='width:10%;'>Estado</td>
  						</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$filas=1;
 						while ($row =mysqli_fetch_row($resp1))
 						{
+							switch ($row[7]) 
+						    {
+                                case 'S': 	
+									$imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Pago Pendiente' style='width:20px;'/>";
+									break;
+
+                                case 'F':	
+									$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Pago Realizado' style='width:20px;'/>";
+									break;
+
+                                case 'N':	
+									$imgsem="<img src='imagenes/sema_rojoON.jpg' title='Cobro Cancelado' style='width:20px;'/>";
+									break;
+
+                                default:	$imgsem="";
+						    }
+							
 							if($row[3] == 'S')
 							{
-								$imgsem = "src = 'imagenes/sema_verdeON.jpg' title = 'Activo'";
-								$coloracti = "#0F0";  
-								$_POST['lswitch1'][$row[0]] = 0;
+								$financiamiento = "FINANCIADO";
 							}
 							else
 							{
-								$imgsem = "src = 'imagenes/sema_rojoON.jpg' title = 'Inactivo'";
-								$coloracti = "#C00";
-								$_POST['lswitch1'][$row[0]] = 1;
+								$financiamiento = "NO FINANCIADO";
 							}
 							
 							$con2=$con+ $_POST['numpos'];
@@ -273,12 +290,17 @@
                             $respOtroCobro = mysqli_query($linkbd,$sqlOtroCobro);
                             $rowOtroCobro = mysqli_fetch_row($respOtroCobro);
 
-							echo"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop' align='center'>".$row[0]."</td>
-								<td class='icoop' style='width:auto;'>".$nombreCompleto."</td>
-                                <td class=''>".$rowOtroCobro[0]."</td>
-								<td class='icoop' style='text-align:center; width:auto;'>
-									<img $imgsem style='width:20px'/>
+							echo"
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+								<td align='center'>".$row[0]."</td>
+								<td style='width:auto;'>".$nombreCompleto."</td>
+                                <td style='text-align:center;'>".$rowOtroCobro[0]."</td>
+								<td style='text-align:center;'>".$financiamiento."</td>
+								<td style='text-align:center;'>".$row[4]."</td>
+								<td style='text-align:center;'>".$row[5]."</td>
+								<td style='text-align:center;'>".$row[6]."</td>
+								<td style='text-align:center; width:auto;'>
+									$imgsem
 								</td>
 							</tr>";
 							$con+=1;

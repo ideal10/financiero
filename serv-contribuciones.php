@@ -392,6 +392,30 @@
 				?>
 
 				<tr>
+					<td class="tamano01">Estrato:</td>
+
+					<td>
+						<select name="idestrato" id="idestrato" style="width:100%">
+							<option value="-1">:: Seleccione Estrato ::</option>
+							<?php
+								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									$sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id='$row[2]'AND estado='S' ";
+									$resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
+									$rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
+
+									if($_POST['idestrato']==$row[0])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoDeSuelo[0]</option>";
+									}
+									else {echo "<option value='$row[0]'>$row[1] - $rowUsoDeSuelo[0]</option>no";}
+								}
+							?>
+						</select>
+					</td>
+
 					<td class="tamano01">Pocentaje:</td>
 
 					<td>
@@ -536,7 +560,7 @@
 
 					$_POST['codban']=selconsecutivo('srvcontribuciones','id');
 					
-					$sqlr="INSERT INTO srvcontribuciones (id,nombre,cuenta_presupuestal,clasificacion,clasificador,porcentaje,valor,concepto,estado,id_servicio,aplicacion) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['cuenta']."','$clasificacion','$cuentaClasificadora','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['aplicacion']."','".$_POST['servicio']."') ";
+					$sqlr="INSERT INTO srvcontribuciones (id,nombre,cuenta_presupuestal,clasificacion,clasificador,porcentaje,valor,concepto,estado,id_servicio,aplicacion,id_estrato) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['cuenta']."','$clasificacion','$cuentaClasificadora','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['aplicacion']."','".$_POST['servicio']."','$_POST[idestrato]') ";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
