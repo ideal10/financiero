@@ -48,8 +48,11 @@
 			function guardar()
 			{	
                 var validacionRecaudo = document.getElementById('modoRecaudo').value;
-                
-				if (validacionRecaudo != '-1') 
+                var numeroFactura = document.getElementById('numeroFactura').value;
+                var valor = document.getElementById('valor').value;
+                var tipoMovimiento = document.getElementById('tipoMovimiento').value;
+
+				if (validacionRecaudo != '-1' && numeroFactura != '' && valor != '' && tipoMovimiento != '-1') 
                 {
                     despliegamodalm('visible','4','Esta Seguro de Guardar','1');
                 }
@@ -80,7 +83,7 @@
 					break;
 				}
 			}
-			function buscarFactura(e)
+			function buscarFactura()
 			{
 				if (document.form2.numeroFactura.value!="")
 				{
@@ -88,6 +91,7 @@
 					document.form2.submit();
 				}
 			}
+            function validar(){document.form2.submit();}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -130,198 +134,199 @@
 
 				if(@ $_POST['oculto']=="")
 				{
-                    $_POST['vigencia']=$vigusu;
                     $_POST['fecha_pago'] = date("d/m/Y");
-					$_POST['numeroRecibo'] = selconsecutivo('srvrecibos_caja','id');
 				}
                 
 				if(@ $_POST['bc'] == '1')
 				{
-					$sqlDetallesFacturacion = "SELECT id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion = '".$_POST['numeroFactura']."' ";
-					$resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-					$rowDetallesFacturacion2 = mysqli_fetch_row($resDetallesFacturacion);
+                    $sqlConsultaFactura = "SELECT estado_pago FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]' ";
+                    $resConsultaFactura = mysqli_query($linkbd,$sqlConsultaFactura);
+                    $rowConsultaFactura = mysqli_fetch_row($resConsultaFactura);
 
-					$sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago,id_corte FROM srvcortes_detalle WHERE numero_facturacion = '".$_POST['numeroFactura']."' ";
-                    $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
-                    $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
-
-					$sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '$rowCorteDetalles[3]' ";
-                    $resCorte = mysqli_query($linkbd,$sqlCorte);
-                    $rowCorte = mysqli_fetch_row($resCorte);
-
-					$sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowDetallesFacturacion2[0]' ";
-                    $resCliente = mysqli_query($linkbd,$sqlCliente);
-                    $rowCliente = mysqli_fetch_row($resCliente);
-
-                    $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
-                    $resDireccion = mysqli_query($linkbd,$sqlDireccion);
-                    $rowDireccion = mysqli_fetch_row($resDireccion);
-
-                    $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
-                    $resTercero = mysqli_query($linkbd,$sqlTercero);
-                    $rowTercero = mysqli_fetch_row($resTercero);
-
-					$nombreCompleto = $rowTercero[0].' '.$rowTercero[1].' '.$rowTercero[2].' '.$rowTercero[3];
-
-                    if ($row['razonsocial'] != '') 
+                    if($rowConsultaFactura[0] == 'S')
                     {
-                        $nombreCompleto = $row['razonsocial'];
+                        $sqlDetallesFacturacion = "SELECT id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion = '".$_POST['numeroFactura']."' ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion2 = mysqli_fetch_row($resDetallesFacturacion);
+
+                        $sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago,id_corte FROM srvcortes_detalle WHERE numero_facturacion = '".$_POST['numeroFactura']."' ";
+                        $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
+                        $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
+
+                        if($rowCorteDetalles[2] == 'S')
+                        {
+                            $_POST['estadoPago'] = "PAGO PENDIENTE";
+                        }
+                        else
+                        {
+                            $_POST['estadoPago'] = "FACTURA NO DISPONIBLE";
+                        }
+
+                        $_POST['corte'] = $rowCorteDetalles[3];
+
+                        $sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '$rowCorteDetalles[3]' ";
+                        $resCorte = mysqli_query($linkbd,$sqlCorte);
+                        $rowCorte = mysqli_fetch_row($resCorte);
+
+                        $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowDetallesFacturacion2[0]' ";
+                        $resCliente = mysqli_query($linkbd,$sqlCliente);
+                        $rowCliente = mysqli_fetch_row($resCliente);
+
+                        $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
+                        $resDireccion = mysqli_query($linkbd,$sqlDireccion);
+                        $rowDireccion = mysqli_fetch_row($resDireccion);
+
+                        $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                        $resTercero = mysqli_query($linkbd,$sqlTercero);
+                        $rowTercero = mysqli_fetch_row($resTercero);
+
+                        $nombreCompleto = $rowTercero[0].' '.$rowTercero[1].' '.$rowTercero[2].' '.$rowTercero[3];
+
+                        if ($rowTercero[4] != '') 
+                        {
+                            $nombreCompleto = $rowTercero[4];
+                        }
+
+                        $_POST['nombreCliente'] = $nombreCompleto;
+                        $_POST['documento'] = $rowTercero[5];
+                        $_POST['concepto'] = "PAGO TOTAL DE FACTURA DEL USUARIO ".$nombreCompleto;
+
+                        $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ORDER BY id_servicio ";
+                        $resAsignacionServicios = mysqli_query($linkbd,$sqlAsignacionServicios);
+                        while($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios))
+                        {
+                            /*
+                            Tipo de cobro
+                            1. CARGO FIJO
+                            2. TARIFA SIN MEDIDOR
+                            3. TARIFA CON MEDIDOR
+                            4. OTROS COBROS
+                            5. SUBSIDIOS
+                            6. EXONERACIONES
+                            */
+
+                            $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
+                            $resServicios = mysqli_query($linkbd,$sqlServicios);
+                            $rowServicios = mysqli_fetch_row($resServicios);
+
+                            //Codigo y nombre de servicio
+                            $_POST['codigoServicio'][] = $rowAsignacionServicios[0];
+                            $_POST['nombreServicio'][] = $rowServicios[0];
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 1 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Cargo Fijo del servicio
+                            $cargoFijo = $rowDetallesFacturacion[0]; 
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 3 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe cobro por medio de medidor
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $cobroConMedidor = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $cobroConMedidor = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 2 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe cobro sin medidor
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $cobroSinMedidor = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $cobroSinMedidor = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 4 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe otros cobros
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $otrosCobros = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $otrosCobros = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 5 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe subsidios
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $subsidios = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $subsidios = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 6 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe exoneraciones
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $exoneraciones = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $exoneraciones = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 7 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe contribuciones
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $contribuciones = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $contribuciones = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $saldo = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $saldo = 0;
+                            }
+
+                            $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $contribuciones + $saldo - $subsidios - $exoneraciones;
+
+                        }
+                        $_POST['valor'] = $_POST['totalValorReal'];
                     }
-
-					$_POST['nombreCliente'] = $nombreCompleto;
-					$_POST['documento'] = $rowTercero[5];
-					$_POST['concepto'] = "PAGO TOTAL DE FACTURA DEL USUARIO ".$nombreCompleto;
-
-					$sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ORDER BY id_servicio ";
-                    $resAsignacionServicios = mysqli_query($linkbd,$sqlAsignacionServicios);
-                    while($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios))
+                    else
                     {
-                        /*
-						Tipo de cobro
-						1. CARGO FIJO
-						2. TARIFA SIN MEDIDOR
-						3. TARIFA CON MEDIDOR
-						4. OTROS COBROS
-						5. SUBSIDIOS
-						6. EXONERACIONES
-						*/
-
-                        $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
-                        $resServicios = mysqli_query($linkbd,$sqlServicios);
-                        $rowServicios = mysqli_fetch_row($resServicios);
-
-                        //Codigo y nombre de servicio
-                        $_POST['codigoServicio'][] = $rowAsignacionServicios[0];
-                        $_POST['nombreServicio'][] = $rowServicios[0];
-
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 1 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Cargo Fijo del servicio
-                        $cargoFijo = $rowDetallesFacturacion[0]; 
-
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 3 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe cobro por medio de medidor
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $cobroConMedidor = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $cobroConMedidor = 0;
-                        }
-
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 2 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe cobro sin medidor
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $cobroSinMedidor = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $cobroSinMedidor = 0;
-                        }
-
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 4 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe otros cobros
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $otrosCobros = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $otrosCobros = 0;
-                        }
-
-                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 5 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe subsidios
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $subsidios = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $subsidios = 0;
-                        }
-
-                        $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 6 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe exoneraciones
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $exoneraciones = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $exoneraciones = 0;
-                        }
-
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 7 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe contribuciones
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $contribuciones = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $contribuciones = 0;
-                        }
-
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $saldo = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $saldo = 0;
-                        }
-
-                        $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $contribuciones + $saldo - $subsidios - $exoneraciones;
-
-                        $_POST['cargoFijo'][]      = $cargoFijo;
-                        $_POST['conMedidor'][]     = $cobroConMedidor;
-                        $_POST['sinMedidor'][]     = $cobroSinMedidor;
-                        $_POST['otrosCobros'][]    = $otrosCobros;
-                        $_POST['subsidios'][]      = $subsidios;
-                        $_POST['exoneraciones'][]  = $exoneraciones;
-                        $_POST['contribuciones'][] = $contribuciones;
-                        $_POST['saldo'][]          = $saldo;
-                        $_POST['valorReal'][]      = $valorReal;
-
-
-                        $_POST['totalCargoFijo']       = $_POST['totalCargoFijo'] + $cargoFijo;
-                        $_POST['totalCobroConMedidor'] = $_POST['totalCobroConMedidor'] + $cobroConMedidor;
-                        $_POST['totalCobroSinMedidor'] = $_POST['totalCobroSinMedidor'] + $cobroSinMedidor;
-                        $_POST['totalOtrosCobros']     = $_POST['totalOtrosCobros'] + $otrosCobros;
-                        $_POST['totalContribuciones']  = $_POST['totalContribuciones'] + $contribuciones;
-                        $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
-                        $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
-                        $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldo;
-                        $_POST['totalValorReal']       = $_POST['totalValorReal'] + $valorReal;
+                        echo"<script>despliegamodalm('visible','2','Esta factura no esta disponible.');</script>";
+                        $_POST['numeroFactura'] = '';
                     }
-					$_POST['valor'] = $_POST['totalValorReal'];
 				}	
 				
 			?>
@@ -333,10 +338,10 @@
 				</tr>
 
 				<tr>
-                    <td class="tamano01" style="width:10%;">N&deg; de Recibo:</td>
+                    <td class="tamano01" style="width:10%;">Corte:</td>
 
-					<td style="width:15%;">
-						<input  type="text" name="numeroRecibo" id="numeroRecibo" value="<?php echo @ $_POST['numeroRecibo'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+                    <td style="width:15%;">
+						<input  type="text" name="corte" id="corte" value="<?php echo @ $_POST['corte'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
 					</td>
 
                     <td class="tamano01" style="width:10%;">Fecha de Pago</td>
@@ -349,11 +354,11 @@
                         </a>
                     </td>
 
-                    <td class="tamano01" style="width:10%;">Vigencia:</td>
+                    <td class="tamano01" style="width: 10%;">Estado de Pago:</td>
 
-                    <td style="width:15%;">
-						<input  type="text" name="vigencia" id="vigencia" value="<?php echo @ $_POST['vigencia'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
-					</td>
+                    <td>
+                        <input type="text" name="estadoPago" id="estadoPago" style="width: 100%;" value="<?php echo @$_POST['estadoPago']; ?>" readonly>
+                    </td>
                     
                 </tr>
                 
@@ -361,7 +366,7 @@
 					<td class="tamano01">Recaudo en: </td>
 
                     <td>
-                        <select  name="modoRecaudo" id="modoRecaudo" style="width:100%;height:30px;" onChange='actualizar()'>
+                        <select  name="modoRecaudo" id="modoRecaudo" style="width:100%;height:30px;" onChange="validar()">
 							<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
                             <option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
 							<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
@@ -371,7 +376,7 @@
                     <td class="tamano01">Tipo de Movimiento:</td>
 
                     <td>
-                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;">
+                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;" >
 							<option class='aumentarTamaño' value="-1">:: SELECCIONE MOVIMIENTO ::</option>
 							<?php
 								$sqlr = "SELECT * FROM srvtipo_movimiento WHERE codigo = '01' AND tipo_movimiento = '2' ";
@@ -427,7 +432,7 @@
 					<td class="tamano01" style="width:2cm;">Valor:</td>
 
 					<td style="width:15%;">
-						<input  type="text" name="valor" id="valor" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" />
+						<input  type="text" name="valor" id="valor" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" readonly/>
 					</td>
 				</tr>
 
@@ -435,18 +440,199 @@
 					<td class="tamano01" style="width:2cm;">Documento:</td>
 
 					<td style="width:15%;">
-						<input  type="text" name="documento" id="documento" value="<?php echo @ $_POST['documento'];?>" style="width:100%;height:30px;" />
+						<input  type="text" name="documento" id="documento" value="<?php echo @ $_POST['documento'];?>" style="width:100%;height:30px;" readonly/>
 					</td>
 
 					<td class="tamano01" style="width:2cm;">Contribuyente:</td>
 
 					<td style="width:15%;" colspan="3">
-						<input type="text" name="nombreCliente" id="nombreCliente" value="<?php echo @ $_POST['nombreCliente'];?>" style="width:100%;height:30px;" />
-					</td>					
+						<input type="text" name="nombreCliente" id="nombreCliente" value="<?php echo @ $_POST['nombreCliente'];?>" style="width:100%;height:30px;" readonly/>
+					</td>
 				</tr>
 			</table>
 
 			<table class="inicio">
+
+                <?php
+                    if(@$_POST['oculto'])
+                    {
+                        $sqlDetallesFacturacion = "SELECT id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion = '".$_POST['numeroFactura']."' ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        $rowDetallesFacturacion2 = mysqli_fetch_row($resDetallesFacturacion);
+
+                        $sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago,id_corte FROM srvcortes_detalle WHERE numero_facturacion = '".$_POST['numeroFactura']."' ";
+                        $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
+                        $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
+
+                        $sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '$rowCorteDetalles[3]' ";
+                        $resCorte = mysqli_query($linkbd,$sqlCorte);
+                        $rowCorte = mysqli_fetch_row($resCorte);
+
+                        $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowDetallesFacturacion2[0]' ";
+                        $resCliente = mysqli_query($linkbd,$sqlCliente);
+                        $rowCliente = mysqli_fetch_row($resCliente);
+
+                        $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
+                        $resDireccion = mysqli_query($linkbd,$sqlDireccion);
+                        $rowDireccion = mysqli_fetch_row($resDireccion);
+
+                        $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                        $resTercero = mysqli_query($linkbd,$sqlTercero);
+                        $rowTercero = mysqli_fetch_row($resTercero);
+
+                        $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ORDER BY id_servicio ";
+                        $resAsignacionServicios = mysqli_query($linkbd,$sqlAsignacionServicios);
+                        while($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios))
+                        {
+                            /*
+                            Tipo de cobro
+                            1. CARGO FIJO
+                            2. TARIFA SIN MEDIDOR
+                            3. TARIFA CON MEDIDOR
+                            4. OTROS COBROS
+                            5. SUBSIDIOS
+                            6. EXONERACIONES
+                            */
+
+                            $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
+                            $resServicios = mysqli_query($linkbd,$sqlServicios);
+                            $rowServicios = mysqli_fetch_row($resServicios);
+
+                            //Codigo y nombre de servicio
+                            $_POST['codigoServicio'][] = $rowAsignacionServicios[0];
+                            $_POST['nombreServicio'][] = $rowServicios[0];
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 1 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Cargo Fijo del servicio
+                            $cargoFijo = $rowDetallesFacturacion[0]; 
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 3 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe cobro por medio de medidor
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $cobroConMedidor = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $cobroConMedidor = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 2 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe cobro sin medidor
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $cobroSinMedidor = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $cobroSinMedidor = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 4 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe otros cobros
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $otrosCobros = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $otrosCobros = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 5 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe subsidios
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $subsidios = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $subsidios = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 6 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe exoneraciones
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $exoneraciones = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $exoneraciones = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 7 ";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            //Valida si existe contribuciones
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $contribuciones = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $contribuciones = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $saldo = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $saldo = 0;
+                            }
+
+                            $valorReal = $cargoFijo + $cobroConMedidor + $cobroSinMedidor + $otrosCobros + $contribuciones + $saldo - $subsidios - $exoneraciones;
+
+                            $_POST['cargoFijo'][]      = $cargoFijo;
+                            $_POST['conMedidor'][]     = $cobroConMedidor;
+                            $_POST['sinMedidor'][]     = $cobroSinMedidor;
+                            $_POST['otrosCobros'][]    = $otrosCobros;
+                            $_POST['subsidios'][]      = $subsidios;
+                            $_POST['exoneraciones'][]  = $exoneraciones;
+                            $_POST['contribuciones'][] = $contribuciones;
+                            $_POST['saldo'][]          = $saldo;
+                            $_POST['valorReal'][]      = $valorReal;
+
+
+                            $_POST['totalCargoFijo']       = $_POST['totalCargoFijo'] + $cargoFijo;
+                            $_POST['totalCobroConMedidor'] = $_POST['totalCobroConMedidor'] + $cobroConMedidor;
+                            $_POST['totalCobroSinMedidor'] = $_POST['totalCobroSinMedidor'] + $cobroSinMedidor;
+                            $_POST['totalOtrosCobros']     = $_POST['totalOtrosCobros'] + $otrosCobros;
+                            $_POST['totalContribuciones']  = $_POST['totalContribuciones'] + $contribuciones;
+                            $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
+                            $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
+                            $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldo;
+                            $_POST['totalValorReal']       = $_POST['totalValorReal'] + $valorReal;
+                        }
+                        $_POST['valor'] = $_POST['totalValorReal'];
+                    }
+                ?>
+
                 <tr><td class="titulos" colspan="12">.: Informaci&oacute;n Servicios</td></tr>
 
                 <tr class="titulos2">
@@ -521,9 +707,17 @@
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
 
 			<?php 
-				if(@ $_POST['oculto']=="2")
+				if(@$_POST['oculto']=="2")
 				{
-					
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_pago'],$fecha);
+                    $fechaPago = "$fecha[3]-$fecha[2]-$fecha[1]";
+
+                    $sqlConsultaTipoCobro = "SELECT id_tipo_cobro FROM srvdetalles_facturacion WHERE corte = $_POST[corte] AND numero_facturacion = $_POST[numeroFactura]";
+
+                    //echo $sqlConsultaTipoCobro;
+                    var_dump($_POST['codigoServicio']);
+                    
+                    // $sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, debito, saldo, estado) VALUES ()";
 				}
 			?>
 		</form>
