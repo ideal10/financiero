@@ -75,6 +75,13 @@
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
 
+            if($row_fuente[0] == '')
+            {
+                $sqlr_fuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[0]'";
+                $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
+                $row_fuente = mysqli_fetch_array($result_fuente);
+            }
+
             $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[2]'";
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
@@ -207,7 +214,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
@@ -494,7 +501,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
@@ -780,7 +787,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
@@ -1094,7 +1101,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
