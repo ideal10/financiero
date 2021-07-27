@@ -1059,7 +1059,7 @@
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 				
 				$sqlrReduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND fuente = '".$row[0]."' AND (cuenta_clasificadora = '".$row[2]."' OR cuenta_clasificadora = '".$row[6]."') AND indicadorproducto = '".$row[8]."'";
-				$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);echo $sqlrReduccion."<br>";
+				$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
 				$rowReduccion = mysqli_fetch_row($resReduccion);
 	
 				$reduccion = $rowReduccion[0];
