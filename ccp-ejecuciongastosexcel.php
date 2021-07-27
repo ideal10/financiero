@@ -474,7 +474,7 @@
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
 				
-				$sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+				$sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='".$row[3]."' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
 				$resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
 				$rowCredito = mysqli_fetch_row($resCredito);
 	
@@ -484,7 +484,7 @@
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
 	
-				$sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+				$sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='".$row[3]."' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
 				$resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
 				$rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
 	
