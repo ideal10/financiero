@@ -579,7 +579,8 @@
 					if($row[9]!=0)//Otras Deducciones
 					{
 						$ctaconcepto=$ctacont='';
-						$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='".$row[19]."' AND T2.idfuncionario='".$row[21]."'";
+						//$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='".$row[19]."' AND T2.idfuncionario='".$row[21]."'";
+						$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='".$row[19]."' AND T2.empleado='$row[0]'";
 						$respd1=mysqli_query($linkbd,$sqlrd1);
 						while ($rowd1=mysqli_fetch_row($respd1))
 						{
