@@ -21,7 +21,7 @@
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script>
-			function verUltimaPos(idcta, filas, filtro)
+			function verUltimaPos(idcta, filas, filtro1, filtro2, filtro3, filtro4)
 			{
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
@@ -30,7 +30,7 @@
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
-				location.href="teso-predialver.php?idpredial="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="teso-predialver.php?idpredial="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 			}
 			
 			function eliminar(idr)
@@ -70,29 +70,7 @@
             }
 		</script>
 		<?php 
-			titlepag();
-
-            if(isset($_GET['fini']) && isset($_GET['ffin'])){
-				if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
-					$_POST['fecha']=$_GET['fini'];
-					$_POST['fecha2']=$_GET['ffin'];
-				}
-			}
-			$fech1=split("/",$_POST['fecha']);
-			$fech2=split("/",$_POST['fecha2']);
-			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-
-			$scrtop=$_GET['scrtop'];
-			if($scrtop=="") $scrtop=0;
-			echo"<script>
-				window.onload=function(){
-					$('#divdet').scrollTop(".$scrtop.")
-				}
-			</script>";
-			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro']))
-				$_POST['nombre']=$_GET['filtro'];
+			titlepag();  
 		?>
 	</head>
 	<body>
@@ -117,6 +95,7 @@
 			if($_GET['numpag']!="")
 			{
 				$oculto=$_POST['oculto'];
+
 				if($oculto!=2)
 				{
 				$_POST['numres']=$_GET['limreg'];
@@ -135,7 +114,53 @@
 			}
 		?>
 		<form name="form2" method="post" action="">
-    		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+            <?php 
+
+                if($_POST['bandera'] == "")
+                {
+                    if(isset($_GET['filtro1']))
+                    {
+                        $_POST['nLiquid'] = $_GET['filtro1'];
+                    }
+                        
+                    if(isset($_GET['filtro2']))
+                    {
+                        $_POST['codCatas'] = $_GET['filtro2'];
+                    }
+                        
+                    if(isset($_GET['filtro3']))
+                    {  
+                        $_POST['fecha'] = $_GET['filtro3'];
+                    }
+
+                    if(isset($_GET['filtro4']))
+                    {
+                        $_POST['fecha2']=$_GET['filtro4'];
+                    }
+
+                    $_POST['bandera'] = 1;
+                    echo "<script>document.form2.bandera.value = 1; 
+                    document.form2.submit();</script>";
+                }
+
+                $fech1=split("/",$_POST['fecha']);
+                $fech2=split("/",$_POST['fecha2']);
+                $f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+                $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+
+                $scrtop=$_GET['scrtop'];
+                if($scrtop=="") $scrtop=0;
+                echo"<script>
+                    window.onload=function(){
+                        $('#divdet').scrollTop(".$scrtop.")
+                    }
+                </script>";
+                $gidcta=$_GET['idcta'];
+            ?>   
+
+            
+            <input type="hidden" name="bandera" id="bandera" value="1"/>
+     		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 			<table  class="inicio" align="center" >
@@ -151,28 +176,21 @@
                     <td><input type="serch" name="codCatas" id="codCatas" value="<?php echo $_POST['codCatas']?>"  style="width:98%;"></td>
 
                     <td class="saludo1" style="width:2.2cm;">Fecha inicial:</td>
-       				<td style="width:9%;"><input name="fecha_1"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
        				
                     <td class="saludo1" style="width:2.2cm;">Fecha final:</td>        			
                     <td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 
-    				<td ><input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
-                    
+    				<td ><input type="button" name="bboton" onClick="buscarbotonfiltro();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
         		</tr>                       
     		</table>    
 
-    		<input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST['oculto'] ?>" >
+    		<input type="hidden" name="oculto" id="oculto"  value = '1'  >
         	<input type="hidden" name="var1" id="var1"  value="<?php echo $_POST['var1'] ?>" />
-            <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
-    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
             
 			<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
-                    $_POST['fecham1']=$f1;
-                    $_POST['fecham2']=$f2;
-
-                    $oculto=$_POST['oculto'];
-
+                                  
                     if($_POST['oculto']==2)
                     {
                         $sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
@@ -199,6 +217,7 @@
                     if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
 						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
 							$sqlr="SELECT * FROM tesoliquidapredial WHERE tesoliquidapredial.idpredial>-1 $crit1 $crit2 AND fecha BETWEEN '$f1' AND '$f2' ORDER BY idpredial DESC";
+                            
 						}
 					}
 
@@ -316,7 +335,10 @@
                             else{$estilo="";}	
                             $idcta="'$row[0]'";
                             $numfil="'$filas'";
-                            $filtro="'$_POST[nombre]'";
+                            $filtro1 = "'$_POST[nLiquid]'";
+                            $filtro2 = "'$_POST[codCatas]'";
+                            $filtro3 = "'$_POST[fecha]'";
+                            $filtro4 = "'$_POST[fecha2]'";
                             echo"
                                 <input type='hidden' name='nliqui[]' value='".$row[0]."'>
                                 <input type='hidden' name='codCatastral[]' value='".$row[1]."'>
@@ -344,7 +366,7 @@
                             
                             echo"               
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-                    onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+                    onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='text-transform:uppercase; $estilo' >
                                     <td >$row[0]</td>
                                     <td >$row[1]</td>
                                     <td>$row[2]</td>
@@ -363,7 +385,7 @@
                                     <td><center><img src='imagenes/dinero3.png'></center></td>
                                     <td></td>";
                             echo"
-                                    <td style='text-align:center;'><a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'><img src='imagenes/lupa02.png' style='width:18px' title='Ver'></a></td>
+                                    <td style='text-align:center;'><a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='cursor:pointer;'><img src='imagenes/lupa02.png' style='width:18px' title='Ver'></a></td>
                                 </tr>";
                             $con+=1;
                             $aux=$iter;

@@ -10,7 +10,10 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+	$filtro1="'".$_GET['filtro1']."'";
+	$filtro2="'".$_GET['filtro2']."'";
+	$filtro3="'".$_GET['filtro3']."'";
+	$filtro4="'".$_GET['filtro4']."'";
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
    <head>
@@ -127,9 +130,9 @@ document.form2.totdesc.value=sumardes;
 				}
 			}
 		
-			function iratras(scrtop, numpag, limreg, filtro){
+			function iratras(scrtop, numpag, limreg, filtro1, filtro2, filtro3, filtro4){
 				var idcta=document.getElementById('numpredial').value;
-				location.href="teso-buscapredial.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="teso-buscapredial.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 			}
 		</script>
 
@@ -155,10 +158,10 @@ document.form2.totdesc.value=sumardes;
 			<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 			<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 			<a onClick="pdf()" class="mgbt"> <img src="imagenes/print.png" title="PDF"/></a>
-			<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+			<a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro1; ?>, <?php echo $filtro2; ?>, <?php echo $filtro3; ?>, <?php echo $filtro4; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 		</td>
 	</tr>		  
-</table>
+</table>	
 	<tr>
 		<td colspan="3" class="tablaprin" align="center"> 
 		<?php

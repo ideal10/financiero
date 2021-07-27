@@ -3,8 +3,8 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();
 	$objPHPExcel = new PHPExcel();
+
 	//----Propiedades----
 	$objPHPExcel->getProperties()
 	->setCreator("IDEAL 10")
@@ -14,12 +14,13 @@
 	->setDescription("Documento generado con PHPExcel")
 	->setKeywords("usuarios phpexcel")
 	->setCategory("reportes");
+
 	//----Cuerpo de Documento----
 	$objPHPExcel->setActiveSheetIndex(0)
 	->mergeCells('A1:G1')
 	->mergeCells('A2:G2')
-	->setCellValue('A1', 'LIQUIDACION PREDIAL')
-	->setCellValue('A2', 'INFORMACION GENERAL');
+	->setCellValue('A1', 'TESORERÍA - RECAUDO')
+	->setCellValue('A2', 'LIQUIDACIÓN PREDIAL');
 	$objPHPExcel-> getActiveSheet ()
 	-> getStyle ("A1")
 	-> getFill ()
@@ -68,11 +69,11 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 
 	$objPHPExcel->setActiveSheetIndex(0)
-	->setCellValue('A3', 'N Liquidacion')
-	->setCellValue('B3', 'Codigo Catastral')
+	->setCellValue('A3', 'No Liquidación')
+	->setCellValue('B3', 'Código Catastral')
 	->setCellValue('C3', 'Fecha')
-	->setCellValue('D3', 'Numero Contribuyente')
-	->setCellValue('E3', 'Nombre Contribuyente')
+	->setCellValue('D3', 'Numero del contribuyente')
+	->setCellValue('E3', 'Nombre del contribuyente')
 	->setCellValue('F3', 'Valor total')
 	->setCellValue('G3', 'Estado');
 
@@ -81,6 +82,7 @@
 	for($x = 0; $x < count($_POST['nliqui']); $x++ )
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
+		
 		->setCellValueExplicit ("A$i", $_POST['nliqui'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("B$i", $_POST['codCatastral'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", $_POST['fechat'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -88,11 +90,14 @@
 		->setCellValueExplicit ("E$i", $_POST['nomContribuyente'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("F$i", $_POST['valor'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("G$i", $_POST['estado'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
+		
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:G$i")->applyFromArray($borders);
+		
 		$i++;
-	}
 
+	}
 	
-//----Propiedades de la hoja
+	//----Propiedades de la hoja
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
@@ -102,9 +107,10 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->setTitle('Teso-Predial');
 	$objPHPExcel->setActiveSheetIndex(0);
+
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Teso-Predial.xlsx"');
+header('Content-Disposition: attachment;filename="Teso-Liquida-Predial.xlsx"');
 header('Cache-Control: max-age=0');
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
 $objWriter->save('php://output');
