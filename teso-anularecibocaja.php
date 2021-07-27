@@ -242,13 +242,13 @@
 					<td width="70" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3.6cm;">Numero Liquidaci&oacute;n:</td>
-					<td style="width:10%;"><input type="search" name="numero" id="numero" value="<?php echo @$_POST['numero'];?>" style="width:100%;"/></td>
-					<td class="tamano01" style="width:3.6cm;">Concepto Liquidaci&oacute;n:</td>
-					<td style="width:20%;"><input type="search" name="nombre" id="nombre" value="<?php echo @$_POST['nombre'];?>" style="width:100%;"/></td>
-					<td class="tamano01">Fecha inicial: </td>
+					<td class="tamano01" style="width:3.6cm;">N&uacute;mero recibo:</td>
+					<td style="width:10%;"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero'];?>" style="width:100%;"/></td>
+					<td class="tamano01" style="width:3.6cm;">Concepto recibo:</td>
+					<td style="width:20%;"><input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:100%;"/></td>
+					<td class="tamano01" >Fecha inicial: </td>
 					<td style="width:10%;"><input type="search" name="fechaini" id="fc_1198971545" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo @$_POST['fechaini'];?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" class="icobut" title="Calendario"></td>
-                    <td  class="tamano01" >Fecha final: </td>
+                    <td class="tamano01" >Fecha final: </td>
                     <td style="width:10%;"><input type="search" name="fechafin"  id="fc_1198971546" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" value="<?php echo @$_POST['fechafin'];?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:75%"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');"  class="icobut" title="Calendario"></td>  
 					<td style="padding-bottom:1px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>                  
@@ -259,8 +259,6 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
-    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 
     		<div class="subpantallap" style="height:68.5%; width:99.6%;" id="divdet">
 				<?php
@@ -352,9 +350,6 @@
 				?>
 
 				<?php
-
-					$_POST['fecham1']=$f1;
-					$_POST['fecham2']=$f2;
 					
 					$oculto=$_POST['oculto'];
 					
@@ -439,7 +434,7 @@
                             </td>
 						</tr>
 						<tr>
-							<td colspan='2'>Recibos de caja encontrados: $ntr2</td>
+							<td colspan='2' id='RecEnc'>Recibos de caja encontrados: $ntr2</td>
 						</tr>
 						<tr>
 							<td style='width:5%;' class='titulos2'>No Recibo</td>
@@ -458,7 +453,7 @@
 					$iter2='saludo2';
 					$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
 
-					if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['nombre'] == '')
+					if($_POST['fechaini'] == '' && $_POST['fechafin'] == '' && $_POST['nombre'] == '' && $_POST['numero'] == '')
 					{
 						echo "
 						<table class='inicio'>
@@ -468,7 +463,7 @@
 						</table>";
                         $nuncilumnas = 0;
 					}
-					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
+					elseif(mysql_num_rows($resp) == 0 || mysql_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
