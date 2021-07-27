@@ -75,6 +75,13 @@
             $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
             $row_fuente = mysqli_fetch_array($result_fuente);
 
+            if($row_fuente[0] == '')
+            {
+                $sqlr_fuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[0]'";
+                $result_fuente = mysqli_query($linkbd, $sqlr_fuente);
+                $row_fuente = mysqli_fetch_array($result_fuente);
+            }
+
             $sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[2]'";
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
@@ -207,7 +214,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
@@ -317,7 +324,7 @@
         }
     }
 
-    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialigastosbienestransportables AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.clasificador='2' AND CA.cuenta_clasificadora!='' AND NOT EXISTS(SELECT 1 FROM ccpetinicialigastosbienestransportables AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) UNION SELECT CT.fuente, CT.mediopago, CT.productoservicio, CT.tipo, CT.valor FROM ccpettraslados AS CT WHERE CT.cuenta = '$cuenta' AND CT.vigencia='$vigencia' AND CT.productoservicio!='' AND LENGTH(CT.productoservicio)=7 AND LEFT(CT.cuenta, 3)!='2.3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialigastosbienestransportables AS CTT WHERE CTT.cuenta = '$cuenta' AND CT.productoservicio = CTT.subclase AND CTT.vigencia='$vigencia' AND CT.fuente = CTT.fuente) AND NOT EXISTS(SELECT 1 FROM ccpetadiciones AS CAT WHERE CAT.cuenta = '$cuenta' AND CT.productoservicio = CAT.cuenta_clasificadora AND CAT.vigencia='$vigencia' AND CT.fuente = CAT.fuente)";
+    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialigastosbienestransportables AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.clasificador='2' AND CA.cuenta_clasificadora!='' AND NOT EXISTS(SELECT 1 FROM ccpetinicialigastosbienestransportables AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) UNION SELECT CT.fuente, CT.mediopago, CT.productoservicio, CT.tipo, CT.valor FROM ccpettraslados AS CT WHERE CT.cuenta = '$cuenta' AND CT.vigencia='$vigencia' AND CT.productoservicio!='' AND LENGTH(CT.productoservicio)=7 AND LEFT(CT.cuenta, 3)!='2.3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialigastosbienestransportables AS CTT WHERE CTT.cuenta = '$cuenta' AND CT.productoservicio = CTT.subclase AND CTT.vigencia='$vigencia' AND CT.fuente = CTT.fuente) AND NOT EXISTS(SELECT 1 FROM ccpetadiciones AS CAT WHERE CAT.cuenta = '$cuenta' AND CT.productoservicio = CAT.cuenta_clasificadora AND CAT.vigencia='$vigencia' AND CT.fuente = CAT.fuente) GROUP BY CT.fuente, CT.mediopago, CT.productoservicio";
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
         $tabla.='<tr>
@@ -494,7 +501,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."%' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
@@ -604,7 +611,7 @@
         }
     }
 
-    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialservicios AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.cuenta_clasificadora!='' AND CA.clasificador='3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) UNION SELECT CT.fuente, CT.mediopago, CT.productoservicio, CT.tipo, CT.valor FROM ccpettraslados AS CT WHERE CT.cuenta = '$cuenta' AND CT.vigencia='$vigencia' AND LENGTH(CT.productoservicio)=5 AND CT.productoservicio!='' AND LEFT(CT.cuenta, 3)!='2.3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CTT WHERE CTT.cuenta = '$cuenta' AND CT.productoservicio = CTT.subclase AND CTT.vigencia='$vigencia' AND CT.fuente = CTT.fuente) AND NOT EXISTS(SELECT 1 FROM ccpetadiciones AS CAT WHERE CAT.cuenta = '$cuenta' AND CT.productoservicio = CAT.cuenta_clasificadora AND CAT.vigencia='$vigencia' AND CT.fuente = CAT.fuente)";
+    $sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialservicios AS CB WHERE CB.cuenta = '$cuenta' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '$cuenta' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.cuenta_clasificadora!='' AND CA.clasificador='3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) UNION SELECT CT.fuente, CT.mediopago, CT.productoservicio, CT.tipo, CT.valor FROM ccpettraslados AS CT WHERE CT.cuenta = '$cuenta' AND CT.vigencia='$vigencia' AND LENGTH(CT.productoservicio)=5 AND CT.productoservicio!='' AND LEFT(CT.cuenta, 3)!='2.3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CTT WHERE CTT.cuenta = '$cuenta' AND CT.productoservicio = CTT.subclase AND CTT.vigencia='$vigencia' AND CT.fuente = CTT.fuente) AND NOT EXISTS(SELECT 1 FROM ccpetadiciones AS CAT WHERE CAT.cuenta = '$cuenta' AND CT.productoservicio = CAT.cuenta_clasificadora AND CAT.vigencia='$vigencia' AND CT.fuente = CAT.fuente) GROUP BY CT.fuente, CT.mediopago, CT.productoservicio";
 
     $result = mysqli_query($linkbd, $sqlr);
     if(mysqli_num_rows($result) > 0){
@@ -780,7 +787,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
@@ -1094,7 +1101,7 @@
                 {
                     while($rowCxpNomina = mysqli_fetch_row($resCxpNomina))
                     {
-                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap = '$cuenta' AND TEND.fuente = '".$row[0]."' ";
+                        $sqlrEgresoNomina = "SELECT TEND.valordevengado FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=".$rowCxpNomina[0]." AND TEN.vigencia='$vigencia' AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TEN.id_egreso=TEND.id_egreso AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE' OR TEND.tipo='FS') AND TEND.cuentap LIKE '$cuenta%' AND TEND.fuente = '".$row[0]."' ";
                         
                         $resEgresoNomina = mysqli_query($linkbd_V7, $sqlrEgresoNomina);
                         if(mysqli_num_rows($resEgresoNomina)!=0)
