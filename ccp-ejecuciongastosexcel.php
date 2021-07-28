@@ -409,7 +409,7 @@
 				->setCellValueExplicit ("P$i", $totalCDPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("Q$i", $totalRPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("R$i", $totalCxPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("S$i", $compromisoEnEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("S$i", round($compromisoEnEjecucion,2), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("T$i", $totalEgresoEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("U$i", $cuentasPorPagar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("V$i", $saldo, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
@@ -689,7 +689,7 @@
 				->setCellValueExplicit ("P$i", $totalCDPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("Q$i", $totalRPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("R$i", $totalCxPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("S$i", $compromisoEnEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("S$i", round($compromisoEnEjecucion,2), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("T$i", $totalEgresoEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("U$i", $cuentasPorPagar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("V$i", $saldo, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
@@ -968,7 +968,7 @@
 				->setCellValueExplicit ("P$i", $totalCDPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("Q$i", $totalRPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("R$i", $totalCxPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("S$i", $compromisoEnEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("S$i", round($compromisoEnEjecucion,2), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("T$i", $totalEgresoEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("U$i", $cuentasPorPagar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("V$i", $saldo, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
@@ -1290,7 +1290,7 @@
 				->setCellValueExplicit ("P$i", $totalCDPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("Q$i", $totalRPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("R$i", $totalCxPEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("S$i", $compromisoEnEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("S$i", round($compromisoEnEjecucion,2), PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("T$i", $totalEgresoEnt, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("U$i", $cuentasPorPagar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("V$i", $saldo, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
