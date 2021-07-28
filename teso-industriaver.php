@@ -5,10 +5,13 @@
 	require "conversor.php";
 	session_start();
 	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
+    $filtro1 = $_GET['filtro1'];
+    $filtro2 = $_GET['filtro2'];
+    $filtro3 = $_GET['filtro3'];
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
@@ -27,22 +30,23 @@
 			function cambioid()
 			{
 				var numdocar=document.getElementById('idcomp').value;
-				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro=#";
+				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro1="+filto1+"&filtro2="+filtro2+"&filtro3="+filtro3;
 			} 
-			function cambiopg(tipmov,v2,v3,v4,v5,v6)
+			function cambiopg(tipmov,v2,v3,v4,v5,v6,v7,v8)
 			{
 				var numdocar=document.getElementById('idcomp').value;
 				var nummenor=document.getElementById('minimo').value;
 				var nummayor=document.getElementById('maximo').value;
-				if(tipmov=="atras" && nummenor<numdocar)
+
+				if(tipmov == "atras" && nummenor<numdocar)
 				{
 					numdocar=parseInt(numdocar)-parseInt(1);
-					document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro=#";
+					location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop="+v2+"&totreg=1&altura=432&numpag="+v3+"&limreg="+v4+"&filtro1="+v5+"&filtro2="+v6+"&filtro3="+v7;
 				}
-				else if(tipmov=="adelante" && nummayor>numdocar)
+				else if(tipmov == "adelante" && nummayor>numdocar)
 				{
 					numdocar=parseInt(numdocar)+parseInt(1);
-					document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro=#";
+					location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop="+v2+"&totreg=1&altura=432&numpag="+v3+"&limreg="+v4+"&filtro1="+v5+"&filtro2="+v6+"&filtro3="+v7;
 				}
 			}
 			function validar(){document.form2.submit();}
@@ -83,7 +87,7 @@
 			function funcionmensaje()
 			{
 				var numdocar=document.getElementById('idcomp').value;
-				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro=#";
+				document.location.href = "teso-industriaver.php?idrecaudo="+numdocar+"&scrtop=0&totreg=1&altura=432&numpag=1&limreg=10&filtro1="+$filtro1+"&filtro2="+$filtro2+"&filtro3="+$filtro3;
 			}
 			function pdf()
 			{
@@ -108,6 +112,10 @@
 				}
 			}
 			
+            function iratras(scrtop, numpag, limreg, filtro1, filtro2, filtro3){
+				var numdocar=document.getElementById('idcomp').value;
+				location.href = "teso-buscaindustria.php?idrecaudo="+numdocar+"&scrtop="+scrtop+"&totreg=1&altura=432&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3;
+			}
 			
 		</script>
 		<?php titlepag();?>
@@ -127,6 +135,8 @@
                     <a onClick="<?php echo paginasnuevas("teso");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"/></a>
+                    <a onClick="iratras(<?php echo "'$scrtop'"; ?>, <?php echo "'$numpag'"; ?>, <?php echo "'$limreg'"; ?>, <?php echo "'$filtro1'"; ?>, <?php echo "'$filtro2'"; ?>, <?php echo "'$filtro3'"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+
                 </td>
 			</tr>		  
 		</table>
@@ -275,7 +285,7 @@
                             <tr>
                                 <td class="saludo1" style="width:3cm;">.: N&uacute;mero:</td>
                                 <td style="width:12%;">
-                                    <img src="imagenes/back.png"  onClick="cambiopg(<?php echo "'atras','$scrtop','$numpag','$limreg','$filtro','$prev'";?>)" title="Anterior" class="icobut"/>&nbsp;<input type="text" name="idcomp" id="idcomp" style="width:30%;" value="<?php echo $_POST[idcomp]?>" onKeyPress="javascript:return solonumeros(event)" onChange="cambioid(this)" />&nbsp;<img src="imagenes/next.png" title="Siguiente" class="icobut" onClick="cambiopg(<?php echo "'adelante','$scrtop','$numpag','$limreg','$filtro','$next'";?>)" />
+                                    <img src="imagenes/back.png"  onClick="cambiopg(<?php echo "'atras','$scrtop','$numpag','$limreg','$filtro1','$filtro2','$filtro3','$prev'";?>)" title="Anterior" class="icobut"/>&nbsp;<input type="text" name="idcomp" id="idcomp" style="width:30%;" value="<?php echo $_POST[idcomp]?>" onKeyPress="javascript:return solonumeros(event)" onChange="cambioid(this)" />&nbsp;<img src="imagenes/next.png" title="Siguiente" class="icobut" onClick="cambiopg(<?php echo "'adelante','$scrtop','$numpag','$limreg','$filtro1','$filtro2','$filtro3','$next'";?>)" />
                                 </td>
                                 <td class="saludo1" style="width:3cm;">.: Fecha:</td>
                                 <td style="width:12%;"><input type="date" name="fecha" style="width:100%;" value="<?php echo $_POST[fecha]?>" id="fecha"  readonly/></td>
@@ -291,7 +301,7 @@
                                         ?>
                                     </select>
                                 </td>
-                                <td class="saludo1" style="width:3cm;">.: A�o Liquidar:</td>
+                                <td class="saludo1" style="width:3cm;">.: A&ntilde;o Liquidar:</td>
                                 <td style="width:12%" >
                                     <input type="text" id="ageliquida" name="ageliquida" value="<?php echo $_POST[ageliquida]?>" style="width:100%" readonly/>      
                                     <input type="hidden" id="vigencia" name="vigencia" value="<?php echo $_POST[vigencia]?>" >

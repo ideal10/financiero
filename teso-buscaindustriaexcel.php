@@ -1,80 +1,115 @@
-<?php  
-require_once 'PHPExcel/Classes/PHPExcel.php';
-require"comun.inc";
-require"funciones.inc";
-session_start();
-$linkbd=conectar_bd();  
-$objPHPExcel = new PHPExcel();
+<?php
+	require_once 'PHPExcel/Classes/PHPExcel.php';
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
+	$objPHPExcel = new PHPExcel();
 
-//----Propiedades----
-$objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
-        ->setTitle("Exportar Excel con PHP")
-        ->setSubject("Documento de prueba")
-        ->setDescription("Documento generado con PHPExcel")
-        ->setKeywords("usuarios phpexcel")
-        ->setCategory("reportes");
+	//----Propiedades----
+	$objPHPExcel->getProperties()
+	->setCreator("IDEAL 10")
+	->setLastModifiedBy("IDEAL 10")
+	->setTitle("Exportar Excel con PHP")
+	->setSubject("Documento de prueba")
+	->setDescription("Documento generado con PHPExcel")
+	->setKeywords("usuarios phpexcel")
+	->setCategory("reportes");
 
-//----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:F1');
-$objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A1', 'Recaudo - Liquidar Industria y Comercio');
+	//----Cuerpo de Documento----
+	$objPHPExcel->setActiveSheetIndex(0)
+	->mergeCells('A1:F1')
+	->mergeCells('A2:F2')
+	->setCellValue('A1', 'TESORERÍA - RECAUDO')
+	->setCellValue('A2', 'LIQUIDACIÓN INDUSTRIA Y COMERCIO');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A1")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('C8C8C8');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A1:A2")
+	-> getFont ()
+	-> setBold ( true ) 
+	-> setName ( 'Verdana' ) 
+	-> setSize ( 10 ) 
+	-> getColor ()
+	-> setRGB ('000000');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A1:A2')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A3:F3')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A2")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('A6E5F3');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A3:F3")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('22C6CB');
+	$borders = array(
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
+	$objWorksheet = $objPHPExcel->getActiveSheet();
 
-$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-$objFont->setName('Courier New'); 
-$objFont->setSize(15); 
-$objFont->setBold(true); 
-$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objPHPExcel->setActiveSheetIndex(0)
+	->setCellValue('A3', 'Código')
+	->setCellValue('B3', 'Periodo liquidado')
+	->setCellValue('C3', 'Fecha')
+	->setCellValue('D3', 'Valor')
+	->setCellValue('E3', 'Contribuyente')
+	->setCellValue('F3', 'Estado');
 
-$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$i = 4;
 
-$objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A2', 'Codigo')
-            ->setCellValue('B2', 'Periodo Liquidado')
-            ->setCellValue('C2', 'Fecha')
-			->setCellValue('D2', 'Valor')
-			->setCellValue('E2', 'Contribuyente')
-			->setCellValue('F2', 'Estado');
-			
+	for($x = 0; $x < count($_POST['CodigoE']); $x++ )
+	{
+		$objPHPExcel->setActiveSheetIndex(0)
+		
+		->setCellValueExplicit ("A$i", $_POST['CodigoE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['periodoLiquidE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['fechaE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['nomContribuyenteE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
+		
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+		
+		$i++;
 
-$i=3;
-$estado="";
-$sqlr="select *from tesoindustria where tesoindustria.id_industria>-1 order by tesoindustria.id_industria";
-$resp = mysql_query($sqlr,$linkbd);
-while ($row =mysql_fetch_row($resp)) 
- {
-	$tr=buscatercero($row[5]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$row[3]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[1]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[6]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,utf8_encode($tr));
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$row[7]);
-	$i+=1;
- }
-
-//----Propiedades de la hoja
-$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);  
-$objPHPExcel->getActiveSheet()->setTitle('Liquidar Industria y Comercio');
-$objPHPExcel->setActiveSheetIndex(0);
+	}
+	
+	//----Propiedades de la hoja
+	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->setTitle('Teso-Indus-Comer');
+	$objPHPExcel->setActiveSheetIndex(0);
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Recaudo-Liq-Ind-y-Com.xls"');
+header('Content-Disposition: attachment;filename="Teso-Liquida-Industria-y-Comerc.xlsx"');
 header('Cache-Control: max-age=0');
- 
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
 $objWriter->save('php://output');
 exit;
-
 ?>

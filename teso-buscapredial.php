@@ -163,25 +163,26 @@
      		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+
 			<table  class="inicio" align="center" >
     			<tr>
-        			<td class="titulos" colspan="10">:. Buscar Liquidacion Predial</td>
-                    <td class="cerrar" style='width:7%'><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
+        			<td class="titulos" colspan="13">:. Buscar Liquidacion Predial</td>
+                    <td class="cerrar" style="width:2cm;"><a onClick="location.href='teso-principal.php'">&nbsp;Cerrar</a></td>
       			</tr>
       			<tr >
-                    <td class="saludo1" style="width:4cm;" >No Liquidaci&oacute;n: </td>
+                    <td class="saludo1" style="width:3.5cm;" >No Liquidaci&oacute;n: </td>
         			<td style="width:20%;" ><input type="serch" name="nLiquid" id="nLiquid" value="<?php echo $_POST['nLiquid'];?>" style="width:98%;" ></td>
 
-                    <td class="saludo1" style="width:4cm;">C&oacute;digo Catastral: </td>
+                    <td class="saludo1" style="width:3.5cm;">C&oacute;digo Catastral: </td>
                     <td><input type="serch" name="codCatas" id="codCatas" value="<?php echo $_POST['codCatas']?>"  style="width:98%;"></td>
 
                     <td class="saludo1" style="width:2.2cm;">Fecha inicial:</td>
-       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+       				<td style="width:9%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" title="Calendario" class="icobut"/></a></td>
        				
                     <td class="saludo1" style="width:2.2cm;">Fecha final:</td>        			
-                    <td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
+                    <td style="width:9%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" title="Calendario" class="icobut"/></a></td>
 
-    				<td ><input type="button" name="bboton" onClick="buscarbotonfiltro();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+    				<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
         		</tr>                       
     		</table>    
 
@@ -345,7 +346,7 @@
                                 <input type='hidden' name='fechat[]' value='".$row[2]."'>
                                 <input type='hidden' name='numContribuyente[]' value='".$row[4]."'>
                                 <input type='hidden' name='nomContribuyente[]' value='".$nter."'>
-                                <input type='hidden' name='valor[]' value='".number_format($r2[0],2,",",".")."'>
+                                <input type='hidden' name='valor[]' value='".$r2[0]."'>
                             ";
 
                             if ($row[18]=='S')

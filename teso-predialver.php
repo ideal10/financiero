@@ -106,26 +106,26 @@ document.form2.totdesc.value=sumardes;
 <link href="css/css3.css" rel="stylesheet" type="text/css" />
 <link href="css/tabs.css" rel="stylesheet" type="text/css" />
 		<script>
-			function adelante(scrtop, numpag, limreg, filtro, next){
+			function adelante(scrtop, numpag, limreg, filtro1, filtro2, filtro3, filtro4, next){
 				var maximo=document.getElementById('maximo').value;
 				var actual=document.getElementById('numpredial').value;
 				if(parseFloat(maximo)>parseFloat(actual)){
 					document.getElementById('oculto').value='1';
 					document.getElementById('numpredial').value=next;
 					var idcta=document.getElementById('numpredial').value;
-					document.form2.action="teso-predialver.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+					document.form2.action="teso-predialver.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 					document.form2.submit();
 				}
 			}
 		
-			function atrasc(scrtop, numpag, limreg, filtro, prev){
+			function atrasc(scrtop, numpag, limreg, filtro1, filtro2, filtro3, filtro4, prev){
 				var minimo=document.getElementById('minimo').value;
 				var actual=document.getElementById('numpredial').value;
 				if(parseFloat(minimo)<parseFloat(actual)){
 					document.getElementById('oculto').value='1';
 					document.getElementById('numpredial').value=prev;
 					var idcta=document.getElementById('numpredial').value;
-					document.form2.action="teso-predialver.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+					document.form2.action="teso-predialver.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 					document.form2.submit();
 				}
 			}
@@ -393,9 +393,9 @@ $check3='checked';
      				<tr>
      					<td style="width:10%;" class="saludo1">No Liquidaci&oacute;n:</td>
                         <td style="width:10%;">
-		        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+		        	    	<a href="#" onClick="atrasc(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro1; ?>, <?php echo $filtro2; ?>, <?php echo $filtro3; ?>, <?php echo $filtro4; ?>, <?php echo $prev; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
                         	<input id="numpredial" name="numpredial" type="text" value="<?php echo $_POST[numpredial]?>"  style="width:50%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
-                            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
+                            <a href="#" onClick="adelante(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro1; ?>, <?php echo $filtro2; ?>, <?php echo $filtro3; ?>, <?php echo $filtro4; ?>, <?php echo $next; ?>)"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 
                             <input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo" id="maximo">
                             <input type="hidden" value="<?php echo $_POST[minimo]?>" name="minimo" id="minimo">
                             <input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
