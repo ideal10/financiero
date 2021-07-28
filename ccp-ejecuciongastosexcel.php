@@ -422,7 +422,7 @@
 
 		//$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialservicios WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 
-		$sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialservicios AS CB WHERE CB.cuenta = '".$_POST['codigo'][$xx]."' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '".$_POST['codigo'][$xx]."' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.clasificador='3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CBT WHERE CBT.cuenta = '".$_POST['codigo'][$xx]."' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) UNION SELECT CT.fuente, CT.mediopago, CT.productoservicio, CT.tipo, CT.valor FROM ccpettraslados AS CT WHERE CT.cuenta = '".$_POST['codigo'][$xx]."' AND CT.vigencia='$vigencia' AND CT.productoservicio!='' AND LENGTH(CT.productoservicio)=5 AND LEFT(CT.cuenta, 3)!='2.3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CTT WHERE CTT.cuenta = '".$_POST['codigo'][$xx]."' AND CT.productoservicio = CTT.subclase AND CTT.vigencia='$vigencia' AND CT.fuente = CTT.fuente) AND NOT EXISTS(SELECT 1 FROM ccpetadiciones AS CAT WHERE CAT.cuenta = '".$_POST['codigo'][$xx]."' AND CT.productoservicio = CAT.cuenta_clasificadora AND CAT.vigencia='$vigencia' AND CT.fuente = CAT.fuente) GROUP BY CT.fuente, CT.mediopago, CT.productoservicio";//echo $sqlr."<br>";
+		$sqlr = "SELECT CB.fuente, CB.medioPago, CB.subclase, CB.unidad, CB.valor FROM ccpetinicialservicios AS CB WHERE CB.cuenta = '".$_POST['codigo'][$xx]."' AND CB.vigencia='$vigencia' $critBienesTransportables $crit1BienesTransportables UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.tipo, CA.valor FROM ccpetadiciones AS CA WHERE CA.cuenta = '".$_POST['codigo'][$xx]."' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)!='2.3' AND CA.clasificador='3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CBT WHERE CBT.cuenta = '".$_POST['codigo'][$xx]."' AND CBT.vigencia='$vigencia' AND CA.cuenta_clasificadora = CBT.subclase AND CA.fuente = CBT.fuente) UNION SELECT CT.fuente, CT.mediopago, CT.productoservicio, CT.tipo, CT.valor FROM ccpettraslados AS CT WHERE CT.cuenta = '".$_POST['codigo'][$xx]."' AND CT.vigencia='$vigencia' AND CT.productoservicio!='' AND LENGTH(CT.productoservicio)=5 AND LEFT(CT.cuenta, 3)!='2.3' AND NOT EXISTS(SELECT 1 FROM ccpetinicialservicios AS CTT WHERE CTT.cuenta = '".$_POST['codigo'][$xx]."' AND CT.productoservicio = CTT.subclase AND CTT.vigencia='$vigencia' AND CT.fuente = CTT.fuente) AND NOT EXISTS(SELECT 1 FROM ccpetadiciones AS CAT WHERE CAT.cuenta = '".$_POST['codigo'][$xx]."' AND CT.productoservicio = CAT.cuenta_clasificadora AND CAT.vigencia='$vigencia' AND CT.fuente = CAT.fuente) GROUP BY CT.fuente, CT.mediopago, CT.productoservicio";
 		
 
 		$result = mysqli_query($linkbd, $sqlr);
@@ -473,28 +473,26 @@
 	
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
-				if ($row[3] == 'C')
-				{
-					$sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
-					$resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
-					$rowCredito = mysqli_fetch_row($resCredito);
-		
-					$credito = $rowCredito[0];
-				}
+				
+				$sqlrCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='C' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+				$resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
+				$rowCredito = mysqli_fetch_row($resCredito);
+	
+				$credito = $rowCredito[0];
+				
 				
 	
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CREDITO =========//
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
 	
-				if ($row[3] == 'R')
-				{
-					$sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
-					$resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
-					$rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
-		
-					$contracredito = $rowContracreditoCredito[0];
-				}
+				
+				$sqlrContracreditoCredito = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '".$_POST['codigo'][$xx]."' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND mediopago = '".$row[1]."' AND tipo='R' AND productoservicio = '".$row[2]."' AND fuente='".$row[0]."'";
+				$resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
+				$rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito);
+	
+				$contracredito = $rowContracreditoCredito[0];
+				
 				//============= AQUI FINALIZA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
 	
 				//============= AQUI INICIA EL PROCESO PARA CALCULAR EL VALOR DE LOS CDPS =========//
