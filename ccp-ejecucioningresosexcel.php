@@ -104,8 +104,8 @@
 
 		$totalRecaudoCuenta = $recaudoPorCuenta;
 
-		$saldoPorRecaudar = $valor - $totalRecaudoCuenta;
-		$enEjecucion = round((($totalRecaudoCuenta/$valor)*100),0);
+		$saldoPorRecaudar = $_POST['presupuestoDefinitivo'][$xx] - $totalRecaudoCuenta;
+		$enEjecucion = round((($totalRecaudoCuenta/$_POST['presupuestoDefinitivo'][$xx])*100),0);
 
 		
 
@@ -128,7 +128,7 @@
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i");
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialingresosbienestransportables  WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -139,8 +139,8 @@
 
 				$totalRecaudoCuenta = $recaudoPorCuenta;
 
-				$saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
-				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+				$saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
@@ -192,8 +192,8 @@
 
 				$totalRecaudoCuenta = $recaudoPorCuenta;
 
-				$saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
-				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+				$saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
@@ -232,7 +232,7 @@
 			}
 		}
 
-		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1 UNION SELECT CA.id_fuente, CA.medio_pago, CA.vigencia_gasto, CA.valorcsf FROM ccpetadicion_inversion_detalles AS CA WHERE CA.rubro = '".$_POST['codigo'][$xx]."' AND NOT EXISTS (SELECT 1 FROM ccpetinicialvaloringresos AS CBT WHERE CBT.cuenta = '".$_POST['codigo'][$xx]."' AND CBT.vigencia='$vigencia' AND CA.id_fuente = CBT.fuente)";//echo $sqlr."<br> <br>";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
@@ -243,8 +243,8 @@
 
 				$totalRecaudoCuenta = $recaudoPorCuenta;
 
-				$saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
-				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+				$saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);

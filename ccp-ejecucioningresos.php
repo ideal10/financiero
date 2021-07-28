@@ -1,4 +1,5 @@
 <?php
+    ini_set('max_execution_time',3600);
 	require "comun.inc";
     require "funciones.inc"; 
     $linkbd = conectar_v7();
@@ -6,6 +7,8 @@
 	cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
 	header("Cache-control: private"); // Arregla IE 6 
     date_default_timezone_set("America/Bogota");
+
+    $maxVersion = ultimaVersionGastosCCPET();
 ?>
 
 <!DOCTYPE >
@@ -16,9 +19,11 @@
 		<title>:: Ideal - Presupuesto</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/funciones.js"></script>
         <script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
+        <script type="text/javascript" src="JQuery/jquery-1.12.0.min.js"></script> 
         <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
         <link rel="stylesheet" href="bootstrap/css/estilos.css">
@@ -27,7 +32,11 @@
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
         <?php titlepag();?> 
+
         <script>
+
+            $(window).load(function () { $('#cargando').hide();});
+
             function excell()
             {
                 document.form2.action="ccp-ejecucioningresosexcel.php";
@@ -36,7 +45,14 @@
                 document.form2.action="";
                 document.form2.target="";
             }
-
+            function excell1()
+            {
+                document.form2.action="ccp-ejecuciongastosexcel1.php";
+                document.form2.target="_BLANK";
+                document.form2.submit(); 
+                document.form2.action="";
+                document.form2.target="";
+            }
             function validar()
             {
                 document.form2.submit();
@@ -69,8 +85,8 @@
         <div class="row" style="margin: 5px 4px 0px">
             <div class="col-12">
                 <form name="form2" method="post">
-
-                <input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
+                    <div class="loading" id="divcarga"><span>Cargando...</span></div>
+                    <input type="hidden" name="oculto" value="<?php echo $_POST['oculto'] ?>">
 
                 <div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
 
@@ -143,7 +159,6 @@
             </div>
         </div>
         <div class="subpantalla" style="height:450px; width:99.6%; padding:10px !important; background-color: white;">
-            
             <table v-if="show_table_search" class="table table-hover">
                 <thead >
                     <tr style="font-size: 90%; background-color: #2ECCFA; ">
@@ -163,12 +178,15 @@
                     </tr>
                 </thead>
                 <tbody>
-                    
                     <?php
+
+                        if($_POST['oculto']==""){echo"<script>document.getElementById('divcarga').style.display='none';</script>";}
+
                         if($_POST['oculto'] == '3')
                         {
                             $crit2 = '';
                             $vigencia = '';
+                            $critinv2 = '';
 
                             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 					        $fechaIni=''.$fecha[3].'-'.$fecha[2].'-'.$fecha[1].'';
@@ -177,80 +195,141 @@
 					        $fechaFin=''.$fechaf[3].'-'.$fechaf[2].'-'.$fechaf[1].'';
 
                             $vigencia = $fecha[3];
-                            $crit2 = "AND vigencia = '$vigencia'";
 
-                            $crit = '';
-                            if($_POST['unidadEjecutora'] != ''){
-                                $crit = "AND unidad = '$_POST[unidadEjecutora]'";
-                            }
-
-                            $crit1 = '';
-                            if($_POST['medioDePago'] != ''){
-                                $crit1 = "AND medioPago = '$_POST[medioDePago]'";
-                            }
-
-
-                            $maxVersion = ultimaVersionIngresosCCPET();
-
-                            $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
+                            $sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' ORDER BY id ASC";
                             $res = mysqli_query($linkbd, $sql);
                             $i = 0;
+                
                             while($row = mysqli_fetch_row($res))
                             {
+                                $recaudoPorCuenta = 0;
+                                $totalRecaudoCuenta = 0;
+                                $saldoPorRecaudar = 0;
+                                $rubro = '';
                                 $negrilla = 'font-weight: normal;';
+                                $rubro = $row[0];
+
                                 if($row[2] == 'A')
+                                {
+                                    $rubro = $row[0].'%';
+                                    $negrilla = 'font-weight: bold;';
+                                }
+
+                                if($_POST['unidadEjecutora'] == '')
+                                {
+                                    $_POST['unidadEjecutora'] = '%';
+                                }
+
+                                $arregloGastos = reporteIngresosCcpet($rubro, $_POST['unidadEjecutora'], $_POST['medioDePago'], $vigencia, $fechaIni, $fechaFin);
+
+                                $recaudoPorCuenta = generaRecaudoCcpet($row[0],$vigencia,$vigencia,$fechaIni,$fechaFin);
+
+                                $totalRecaudoCuenta = $recaudoPorCuenta;
+
+                                $saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+
+                                $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),2);
+
+                                if($arregloGastos[0] > 0 || $arregloGastos[1] > 0)
+                                {
+                                    $nombreCuenta = buscaNombreCuentaCCPET($row[0], 1);
+                                    $cuentas[$row[0]]["numCuenta"]=$row[0];
+                                    $cuentas[$row[0]]["nomCuenta"]="$nombreCuenta";
+                                    $cuentas[$row[0]]["tipo"]=$row[2];
+                                    $cuentas[$row[0]]["presuInicial"]=$arregloGastos[0];
+                                    $cuentas[$row[0]]["adicion"]=$arregloGastos[1];
+                                    $cuentas[$row[0]]["reduccion"]=$arregloGastos[2];
+                                    $cuentas[$row[0]]["presuDefinitivo"]=$arregloGastos[3];
+                                    $cuentas[$row[0]]["superavit"]=0;
+                                    $cuentas[$row[0]]["recaudosAnteriores"]=0;
+                                    $cuentas[$row[0]]["RecaudoPorCuenta"]=$recaudoPorCuenta;
+                                    $cuentas[$row[0]]["TotalRecaudo"]=$totalRecaudoCuenta;
+                                    $cuentas[$row[0]]["saldo"]=$saldoPorRecaudar;
+                                    $cuentas[$row[0]]["enEjecucion"]=$enEjecucion;
+                                }
+                                
+                            }
+
+                            $i = 0;
+
+                            foreach ($cuentas as $key => $value) 
+					        {
+                                $numeroCuenta=$cuentas[$key]['numCuenta'];
+                                $nombreCuenta=$cuentas[$key]['nomCuenta'];
+                                $tipo=$cuentas[$key]['tipo'];
+                                $presupuestoInicial=$cuentas[$key]['presuInicial'];
+                                $adicion=$cuentas[$key]['adicion'];
+                                $reduccion=$cuentas[$key]['reduccion'];
+                                $presupuestoDefinitivo=$cuentas[$key]['presuDefinitivo'];
+                                $superavit=$cuentas[$key]['superavit'];
+                                $recaudosAnteriores=$cuentas[$key]['recaudosAnteriores'];
+                                $recaudoPorCuenta=$cuentas[$key]['RecaudoPorCuenta'];
+                                $totalRecaudo=$cuentas[$key]['TotalRecaudo'];
+                                $saldo=$cuentas[$key]['saldo']; 
+                                $enEjecucion=$cuentas[$key]['enEjecucion']; 
+                                $style='';
+                                $negrilla = 'font-weight: normal;';
+                                if($tipo == 'A')
                                 {
                                     $negrilla = 'font-weight: bold;';
                                 }
-                                $sql_cuenta = "SELECT sum(valor_total) FROM ccpetinicialingresos WHERE cuenta like '$row[0]%' $crit $crit1 $crit2";
-                                $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
-                                $row_cuneta = mysqli_fetch_row($res_cuenta);
-                                if($row_cuneta[0] > 0){
-
-                                    $recaudoPorCuenta = generaRecaudoCcpet($row[0],$vigencia,$vigencia,$fechaIni,$fechaFin);
-
-                                    $totalRecaudoCuenta = $recaudoPorCuenta;
-
-                                    $saldoPorRecaudar = $row_cuneta[0] - $totalRecaudoCuenta;
-                                    $enEjecucion = round((($totalRecaudoCuenta/$row_cuneta[0])*100),2);
-                                    echo "
-                                        <tr style='$negrilla font-size: 90%'>
-                                            <td style='padding-left: 40px; padding-top: 15px'>";
-                                                if($row[2] == 'C'){
-                                                    echo "<a onClick='verDetalleIngresos($i, \"$row[0]\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$vigencia\",\"$fechaIni\",\"$fechaFin\")' style='cursor:pointer;'>
-                                                    <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
-                                                    </a> 
-                                                    ";
-                                                }
-                                            echo "
-                                            </td>
-                                            <td>$row[0]</td>
-                                            <td>$row[1]</td>
-                                            <td style='width: 300px'>$ ".number_format($row_cuneta[0], 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format(0, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format(0, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format($row_cuneta[0], 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format(0, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format(0, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format($recaudoPorCuenta, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format($totalRecaudoCuenta, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>$ ".number_format($saldoPorRecaudar, 2, ',', '.')."</td>
-                                            <td style='width: 300px'>".$enEjecucion."%</td>
-                                        </tr>
-                                        <input type='hidden' name='codigo[]' value='$row[0]'>
-                                        <input type='hidden' name='nombre[]' value='$row[1]'>
-                                        <input type='hidden' name='valor[]' value='$row_cuneta[0]'>
-                                        <input type='hidden' name='tipo[]' value='$row[2]'>
-                                        <tr cellspacing='0' cellpadding='0' style = ''>
-                                            <td align='center' style='padding: 0px !important; border: 0px'></td>
-                                            <td colspan='12' align='right' style='padding: 0px !important; border: 0px'>
-                                                <div id='detalle".$i."' style='display:none;'></div>
-                                            </td>
-                                        </tr>";
-
-                                        $i++;
+                                if($_POST['unidadEjecutora'] == '%')
+                                {
+                                    $_POST['unidadEjecutora'] = '';
                                 }
+
+
+                                echo "
+                                <tr style='$negrilla font-size: 90%; $style'>
+                                    <td style='padding-left: 40px; padding-top: 15px'>";
+                                        if($tipo == 'C'){
+                                            echo "<a onClick='verDetalleIngresos($i, \"$numeroCuenta\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$vigencia\",\"$fechaIni\",\"$fechaFin\")' style='cursor:pointer;'>
+                                            <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                            </a> 
+                                            ";
+                                        }
+                                    echo "
+                                    </td>
+                                    <td>$numeroCuenta</td>
+                                    <td>$nombreCuenta</td>
+                                    <td style='width:300px% !important;'>".number_format($presupuestoInicial, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($adicion, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($reduccion, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($presupuestoDefinitivo, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($superavit, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($recaudosAnteriores, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($recaudoPorCuenta, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($totalRecaudo, 2, ',', '.')."</td>
+                                    <td style='width:300px% !important;'>".number_format($saldo, 2, ',', '.')."</td>
+                                    <td style='width: 300px'>".$enEjecucion."%</td>
+                                    
+                                </tr>
+                                <input type='hidden' name='codigo[]' value='$numeroCuenta'>
+                                <input type='hidden' name='nombre[]' value='$nombreCuenta'>
+                                <input type='hidden' name='tipo[]' value='$tipo'>
+                                <input type='hidden' name='presupuestoInicial[]' value='$presupuestoInicial'>
+                                <input type='hidden' name='adicion[]' value='$adicion'>
+                                <input type='hidden' name='reduccion[]' value='$reduccion'>
+                                <input type='hidden' name='presupuestoDefinitivo[]' value='$presupuestoDefinitivo'>
+                                <input type='hidden' name='superavit[]' value='$superavit'>
+                                <input type='hidden' name='recaudosAnteriores[]' value='$recaudosAnteriores'>
+                                <input type='hidden' name='recaudoPorCuenta[]' value='$recaudoPorCuenta'>
+                                <input type='hidden' name='totalRecaudo[]' value='$totalRecaudo'>
+                                <input type='hidden' name='saldo[]' value='$saldo'>
+                                <input type='hidden' name='enEjecucion[]' value='$enEjecucion'>
+                                
+                                <tr cellspacing='0' cellpadding='0' style = ''>
+                                    <td align='center' style='padding: 0px !important; border: 0px'></td>
+                                    <td colspan='13' align='right' style='padding: 0px !important; border: 0px'>
+                                        <div id='detalle".$i."' style='display:none;'></div>
+                                    </td>
+                                </tr>";
+
+                                $i++;
                             }
+
+                            echo"<script>document.getElementById('divcarga').style.display='none';</script>";
+                            
                         }
                     ?>
                     </form>

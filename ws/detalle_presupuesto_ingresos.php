@@ -24,7 +24,7 @@
 
     $tabla='<table class="titulos" width="70%">';
 
-    $sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1";
+    $sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta = '$cuenta' AND vigencia='$vigencia' $crit $crit1  UNION SELECT CA.id_fuente, CA.medio_pago, CA.vigencia_gasto, CA.valorcsf FROM ccpetadicion_inversion_detalles AS CA WHERE CA.rubro = '$cuenta' AND NOT EXISTS (SELECT 1 FROM ccpetinicialvaloringresos AS CBT WHERE CBT.cuenta = '$cuenta' AND CBT.vigencia='$vigencia' AND CA.id_fuente = CBT.fuente)";
     $result = mysqli_query($linkbd, $sqlr);
 
     if(mysqli_num_rows($result) > 0){
@@ -66,8 +66,8 @@
 
             $totalRecaudoCuenta = $recaudoPorCuenta;
 
-            $saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
-            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),2);
+            $saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),2);
 
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
@@ -127,14 +127,14 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+            $arregloGastos = reporteIngresosCcpet($cuenta, $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
 
-			$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
+			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
 
             $totalRecaudoCuenta = $recaudoPorCuenta;
 
-            $saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
-            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+            $saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
@@ -195,14 +195,14 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
-            $arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+            $arregloGastos = reporteIngresosCcpet($cuenta, $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
 
-			$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
+			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
 
             $totalRecaudoCuenta = $recaudoPorCuenta;
 
-            $saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
-            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+            $saldoPorRecaudar = $arregloGastos[3] - $totalRecaudoCuenta;
+            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[3])*100),0);
 
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
