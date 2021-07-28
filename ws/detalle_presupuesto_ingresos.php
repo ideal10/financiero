@@ -37,8 +37,8 @@
                     <td>Reduccion</td>
                     <td>Definitivo</td>
                     <td>Superavit</td>
-                    <td>Recautos anteriores</td>
-                    <td>Recautos de consulta</td>
+                    <td>Recaudos anteriores</td>
+                    <td>Recaudos de consulta</td>
                     <td>Total recaudos</td>
                     <td>Saldo por recaudar</td>
                     <td>En ejecucion</td>
@@ -58,21 +58,25 @@
             }else{
                 $medioPago = 'Sin situacion de fondos';
             }
-            $recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin);
+
+            $arregloGastos = reporteIngresosCcpet($cuenta, $row[2], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0]);
+
+			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0]);
+
 
             $totalRecaudoCuenta = $recaudoPorCuenta;
 
-            $saldoPorRecaudar = $row[3] - $totalRecaudoCuenta;
-            $enEjecucion = round((($totalRecaudoCuenta/$row[3])*100),2);
+            $saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
+            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),2);
 
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
                         <td class="cssdeta" >'.$row[2].' - '.$row_unidad[0].'</td>
-                        <td class="cssdeta" >'.number_format($row[3], 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
-                        <td class="cssdeta" >'.number_format($row[3], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[1], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[2], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[3], 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
                         <td class="cssdeta" >'.number_format($recaudoPorCuenta, 2, ',', '.').'</td>
@@ -90,9 +94,18 @@
         $tabla.='<tr>
                     <td>Fuente</td>
                     <td>MedioPago</td>
-                    <td>subClase</td>
                     <td>Unidad</td>
-                    <td>Valor</td>
+                    <td>Bienes</td>
+                    <td>Inicial</td>
+                    <td>Adicion</td>
+                    <td>Reduccion</td>
+                    <td>Definitivo</td>
+                    <td>Superavit</td>
+                    <td>Recaudos anteriores</td>
+                    <td>Recaudos de consulta</td>
+                    <td>Total recaudos</td>
+                    <td>Saldo por recaudar</td>
+                    <td>En ejecucion</td>
                 </tr>';
 
         while($row = mysqli_fetch_array($result)){
@@ -114,12 +127,30 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
+            $arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+
+			$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
+
+            $totalRecaudoCuenta = $recaudoPorCuenta;
+
+            $saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
+            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
-                        <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
-                        <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[1], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[2], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[3], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($recaudoPorCuenta, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalRecaudoCuenta, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($saldoPorRecaudar, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.$enEjecucion.'%</td>
                     </tr>
                     ';
         }
@@ -131,9 +162,18 @@
         $tabla.='<tr>
                     <td>Fuente</td>
                     <td>MedioPago</td>
-                    <td>subClase</td>
                     <td>Unidad</td>
-                    <td>Valor</td>
+                    <td>Servicios</td>
+                    <td>Inicial</td>
+                    <td>Adicion</td>
+                    <td>Reduccion</td>
+                    <td>Definitivo</td>
+                    <td>Superavit</td>
+                    <td>Recaudos anteriores</td>
+                    <td>Recaudos de consulta</td>
+                    <td>Total recaudos</td>
+                    <td>Saldo por recaudar</td>
+                    <td>En ejecucion</td>
                 </tr>';
 
         while($row = mysqli_fetch_array($result)){
@@ -155,14 +195,34 @@
                 $medioPago = 'Sin situacion de fondos';
             }
 
+            $arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+
+			$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
+
+            $totalRecaudoCuenta = $recaudoPorCuenta;
+
+            $saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
+            $enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+
             $tabla.='<tr>
                         <td class="cssdeta">'.$row[0].' - '.$row_fuente[0].'</td>
                         <td class="cssdeta" >'.$medioPago.'</td>
-                        <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
                         <td class="cssdeta" >'.$row[3].' - '.$row_unidad[0].'</td>
-                        <td class="cssdeta" >'.number_format($row[4], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.$row[2].' - '.$row_bienes[0].'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[0], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[1], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[2], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($arregloGastos[3], 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format(0, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($recaudoPorCuenta, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($totalRecaudoCuenta, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.number_format($saldoPorRecaudar, 2, ',', '.').'</td>
+                        <td class="cssdeta" >'.$enEjecucion.'%</td>
                     </tr>
                     ';
+
+            
         }
     }
 

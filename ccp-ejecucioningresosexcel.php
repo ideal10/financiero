@@ -96,9 +96,9 @@
 
 	$vigencia = $fecha[3];
 
-    for($xx=0; $xx<count($_POST[codigo]); $xx++)
+    for($xx=0; $xx<count($_POST['codigo']); $xx++)
     {
-		$valor = $_POST[valor][$xx];
+		$valor = $_POST['presupuestoInicial'][$xx];
 
 		$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin);
 
@@ -110,28 +110,38 @@
 		
 
         $objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$i", $_POST[nombre][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$i", $_POST['nombre'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("H$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("I$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("K$i", $valor, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("I$i", $_POST['adicion'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("J$i", $_POST['reduccion'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("K$i", $_POST['presupuestoDefinitivo'][$xx], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("Q$i", $enEjecucion, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-		if($_POST[tipo][$xx] == 'A'){
+		if($_POST['tipo'][$xx] == 'A'){
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->getFont()->setBold(true);
 		}else{
 			$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i");
 		}
 
-		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST[codigo][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, subclase, unidad, valor FROM ccpetinicialingresosbienestransportables WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
+
+				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+
+				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
+
+				$totalRecaudoCuenta = $recaudoPorCuenta;
+
+				$saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
+				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
 				$row_fuente = mysqli_fetch_array($result_fuente);
@@ -143,17 +153,28 @@
 				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
 				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
 				$row_unidad = mysqli_fetch_array($result_unidad);
+
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("B$i", $row[3] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("G$i", $row_bienes[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("H$i", $row[4], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-				$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
+				->setCellValueExplicit ("H$i", $arregloGastos[0], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("I$i", $arregloGastos[1], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("J$i", $arregloGastos[2], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("K$i", $arregloGastos[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("Q$i", $enEjecucion.'%', PHPExcel_Cell_DataType :: TYPE_STRING);
+				$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->applyFromArray($styleArray);
+
 
 				//$objPHPExcel-> getActiveSheet()->getStyle ("A$i:H$i")-> getStartColor ()-> setRGB ('A6E5F3');
 			}
@@ -164,6 +185,16 @@
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
+
+				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[2]);
+
+				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], $row[2]);
+
+				$totalRecaudoCuenta = $recaudoPorCuenta;
+
+				$saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
+				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
+
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
 				$row_fuente = mysqli_fetch_array($result_fuente);
@@ -175,33 +206,45 @@
 				$sqlr_unidad = "SELECT nombre FROM pptouniejecu WHERE id_cc = '$row[3]'";
 				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
 				$row_unidad = mysqli_fetch_array($result_unidad);
+
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)
 				->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("B$i", $row[3] .' - '. $row_unidad[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("C$i", $row[0] .' - '. $row_fuente[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("D$i", $_POST[codigo][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
+				->setCellValueExplicit ("D$i", $_POST['codigo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", $row[2], PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("G$i", $row_bienes[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("H$i", $row[4], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-				$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($styleArray);
+				->setCellValueExplicit ("H$i", $arregloGastos[0], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("I$i", $arregloGastos[1], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("J$i", $arregloGastos[2], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("K$i", $arregloGastos[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("Q$i", $enEjecucion.'%', PHPExcel_Cell_DataType :: TYPE_STRING);
+				$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->applyFromArray($styleArray);
 
 				//$objPHPExcel-> getActiveSheet()->getStyle ("A$i:H$i")-> getStartColor ()-> setRGB ('A6E5F3');
 			}
 		}
 
-		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST[codigo][$xx]."' AND vigencia='$vigencia' $crit $crit1";
+		$sqlr = "SELECT fuente, medioPago, unidad, valor FROM ccpetinicialvaloringresos WHERE cuenta like '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
 
-				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin);
+				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[2], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0]);
+
+				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0]);
 
 				$totalRecaudoCuenta = $recaudoPorCuenta;
 
-				$saldoPorRecaudar = $row[3] - $totalRecaudoCuenta;
-				$enEjecucion = round((($totalRecaudoCuenta/$row[3])*100),0);
+				$saldoPorRecaudar = $arregloGastos[0] - $totalRecaudoCuenta;
+				$enEjecucion = round((($totalRecaudoCuenta/$arregloGastos[0])*100),0);
 
 				$sqlr_fuente = "SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
@@ -219,16 +262,16 @@
 				->setCellValueExplicit ("E$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("F$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
 				->setCellValueExplicit ("G$i", '', PHPExcel_Cell_DataType :: TYPE_STRING)
-				->setCellValueExplicit ("H$i", $row[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("I$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("J$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("K$i", $row[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("H$i", $arregloGastos[0], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("I$i", $arregloGastos[1], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("J$i", $arregloGastos[2], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+				->setCellValueExplicit ("K$i", $arregloGastos[3], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("L$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("M$i", 0, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("N$i", $recaudoPorCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("O$i", $totalRecaudoCuenta, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 				->setCellValueExplicit ("P$i", $saldoPorRecaudar, PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-				->setCellValueExplicit ("Q$i", $enEjecucion.'%', PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+				->setCellValueExplicit ("Q$i", $enEjecucion.'%', PHPExcel_Cell_DataType :: TYPE_STRING);
 				$objPHPExcel->getActiveSheet()->getStyle("A$i:Q$i")->applyFromArray($styleArray);
 
 				//$objPHPExcel-> getActiveSheet()->getStyle ("A$i:H$i")-> getStartColor ()-> setRGB ('A6E5F3');

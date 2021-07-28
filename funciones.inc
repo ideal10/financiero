@@ -242,12 +242,20 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$totrsp=$row[0];
 	/////////////////////////// YA!
 
-	$queryavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.fuente = 'S'";
+	$queryavit = "SELECT SUM(tsad.valor) FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+	$result=mysqli_query($linkbd, $queryavit);
+	$row=mysqli_fetch_row($result);
+	$totavit=$row[0];
+	///////////////////////////yaaaa!
+	$queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+	$result=mysqli_query($linkbd, $queryReservas);
+	$row=mysqli_fetch_row($result);
+	$totReser=$row[0];
 
 	$arreglo=generaReporteExternoIngreso($cuenta,$vigencia,$fechaf,$fechaf2);
 	$valorRecaudadoEntidadExterna = $arreglo[3]; 
 
-	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransgr+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
+	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransgr+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna + $totavit + $totReser;
 	return $total;
 }
 function generaReporteExterno($cuenta,$vigencia,$f1,$f2){
@@ -5561,7 +5569,7 @@ function nombrefuncionario($codigo)
 		return $arregloPorCuentaGastos;
 	}
 
-	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin, $fuente = '%')
+	function reporteIngresosCcpet($rubro, $unidad = '%', $medioPago, $vigencia, $fechaIni, $fechaFin, $fuente = '%', $productoservicio = '%')
 	{
 		$inicial = 0;
 		$adicion = 0;
@@ -5582,13 +5590,13 @@ function nombrefuncionario($codigo)
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
 
 
-		$sqlrBienesTransportablesIng = "SELECT SUM(valor) FROM ccpetinicialingresosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
+		$sqlrBienesTransportablesIng = "SELECT SUM(valor) FROM ccpetinicialingresosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' AND fuente LIKE '$fuente' AND subclase LIKE '$productoservicio' ";
 		$resBienesTransportablesIng = mysqli_query($linkbd_V7, $sqlrBienesTransportablesIng);
 		$rowBienesTransportablesIng = mysqli_fetch_row($resBienesTransportablesIng);
 
 		$inicial = $rowBienesTransportablesIng[0];
 
-		$sqlrServiciosIng = "SELECT SUM(valor) FROM ccpetinicialserviciosingresos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' AND fuente LIKE '$fuente'";
+		$sqlrServiciosIng = "SELECT SUM(valor) FROM ccpetinicialserviciosingresos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' AND fuente LIKE '$fuente' AND subclase LIKE '$productoservicio'";
 		$resServiciosIng = mysqli_query($linkbd_V7, $sqlrServiciosIng);
 		$rowServiciosIng = mysqli_fetch_row($resServiciosIng);
 
@@ -5614,14 +5622,14 @@ function nombrefuncionario($codigo)
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
 
 
-		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND tipo='I' AND fuente LIKE '$fuente' $critMedioPago1";
+		$sqlrAdicionIng = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND tipo='I' AND fuente LIKE '$fuente' AND cuenta_clasificadora LIKE '$productoservicio' $critMedioPago1";
 		$resAdicionIng = mysqli_query($linkbd_V7, $sqlrAdicionIng);
 		$rowAdicionIng = mysqli_fetch_row($resAdicionIng);
 
 		$adicion = $rowAdicionIng[0];
 
 
-		$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.consecutivo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente'";
+		$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.consecutivo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente' AND pd.subclase LIKE '$productoservicio'";
 		//echo $sqlrAdicionInversion."<br>";
 		$resAdicionInversionIng = mysqli_query($linkbd_V7, $sqlrAdicionInversionIng);
 		$rowAdicionInversionIng = mysqli_fetch_row($resAdicionInversionIng);
@@ -5631,7 +5639,7 @@ function nombrefuncionario($codigo)
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
-		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND fuente LIKE '$fuente' $critMedioPago1";
+		$sqlrReduccionIng = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' AND fuente LIKE '$fuente' AND cuenta_clasificadora LIKE '$productoservicio' $critMedioPago1";
 		$resReduccionIng = mysqli_query($linkbd_V7, $sqlrReduccionIng);
 		$rowReduccionIng = mysqli_fetch_row($resReduccionIng);
 
