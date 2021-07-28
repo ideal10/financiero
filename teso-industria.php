@@ -320,7 +320,7 @@
                                         <option value="2" <?php if($_POST[ncuotas]=='2') echo "SELECTED"; ?>>2</option> 
                                     </select>
                                 </td>
-                                <td class="saludo1" style="width:3cm;">.: A�o Liquidar:</td>
+                                <td class="saludo1" style="width:3cm;">.: A&ntilde;o Liquidar:</td>
                                 <td style="width:12%" >
                                     <input type="text" id="ageliquida" name="ageliquida" value="<?php echo $_POST[ageliquida]?>" maxlength="4" style="width:100%">      
                                     <input type="hidden" id="vigencia" name="vigencia" value="<?php echo $_POST[vigencia]?>" >

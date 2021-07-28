@@ -1,97 +1,116 @@
-<?php  
-require_once 'PHPExcel/Classes/PHPExcel.php';
-require"comun.inc";
-require"funciones.inc";
-session_start();
-$linkbd=conectar_bd();  
-$objPHPExcel = new PHPExcel();
+<?php
+	require_once 'PHPExcel/Classes/PHPExcel.php';
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
+	$objPHPExcel = new PHPExcel();
 
-//----Propiedades----
-$objPHPExcel->getProperties()
-        ->setCreator("SPID")
-        ->setLastModifiedBy("SPID")
-        ->setTitle("Exportar Excel con PHP")
-        ->setSubject("Documento de prueba")
-        ->setDescription("Documento generado con PHPExcel")
-        ->setKeywords("usuarios phpexcel")
-        ->setCategory("reportes");
+	//----Propiedades----
+	$objPHPExcel->getProperties()
+	->setCreator("IDEAL 10")
+	->setLastModifiedBy("IDEAL 10")
+	->setTitle("Exportar Excel con PHP")
+	->setSubject("Documento de prueba")
+	->setDescription("Documento generado con PHPExcel")
+	->setKeywords("usuarios phpexcel")
+	->setCategory("reportes");
 
-//----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:G1');
-$objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A1', 'Recaudo - Otros Recaudos');
+	//----Cuerpo de Documento----
+	$objPHPExcel->setActiveSheetIndex(0)
+	->mergeCells('A1:F1')
+	->mergeCells('A2:F2')
+	->setCellValue('A1', 'TESORERÍA - RECAUDO')
+	->setCellValue('A2', 'OTROS RECAUDOS');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A1")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('C8C8C8');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A1:A2")
+	-> getFont ()
+	-> setBold ( true ) 
+	-> setName ( 'Verdana' ) 
+	-> setSize ( 10 ) 
+	-> getColor ()
+	-> setRGB ('000000');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A1:A2')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A3:G3')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A2")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('A6E5F3');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A3:F3")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('22C6CB');
+	$borders = array(
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:F1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:F2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:F3')->applyFromArray($borders);
+	$objWorksheet = $objPHPExcel->getActiveSheet();
 
-$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-$objFont->setName('Courier New'); 
-$objFont->setSize(15); 
-$objFont->setBold(true); 
-$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
+	$objPHPExcel->setActiveSheetIndex(0)
+	->setCellValue('A3', 'Código')
+	->setCellValue('B3', 'Nombre')
+	->setCellValue('C3', 'Fecha')
+	->setCellValue('D3', 'Contribuyente')
+	->setCellValue('E3', 'Valor')
+	->setCellValue('F3', 'Estado');
 
-$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
+	$i = 4;
 
-$objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A2', 'Codigo')
-            ->setCellValue('B2', 'Nombre')
-            ->setCellValue('C2', 'Fecha')
-			->setCellValue('D2', 'Contribuyente')
-			->setCellValue('E2', 'Valor')
-			->setCellValue('F2', 'Estado')
-			->setCellValue('G2', 'Factura');
+	for($x = 0; $x < count($_POST['codigoE']); $x++ )
+	{
+		$objPHPExcel->setActiveSheetIndex(0)
+		
+		->setCellValueExplicit ("A$i", $_POST['codigoE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("B$i", $_POST['nombreE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$i", $_POST['fechaE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$i", $_POST['nomContribuyente'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+		;
+		
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:F$i")->applyFromArray($borders);
+		
+		$i++;
 
-$i=3;
-$estado="";
-$sqlr="select *from tesorecaudos where tesorecaudos.id_recaudo>-1 order by tesorecaudos.id_recaudo DESC";
-$resp = mysql_query($sqlr,$linkbd);
-while ($row =mysql_fetch_row($resp)) 
-{
-    if ($row[7]=='S')
-    {
-        $estado = "ACTIVO";
-    }
-    if ($row[7]=='N')
-    {
-        $estado = "ANULADO";
-    }
-    if ($row[7]=='P')
-    {
-        $estado="PAGO";
-    }
-    
-    $sqlrf = "select factura_electronica from tesorecaudo_factura_elec where tesorecaudo_factura_elec.id_tesorecaudo = $row[0]";
-    $respf = mysql_query($sqlrf, $linkbd);
-    $rowf = mysql_fetch_row($respf);
-
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$row[0]);
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,utf8_encode($row[6]));
-    $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$row[2]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3,$i,$row[4]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$row[5]);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5,$i,$estado);
-	$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6,$i,$rowf[0]);
-    $i++;
-}
-
-//----Propiedades de la hoja
-$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
-$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);   
-$objPHPExcel->getActiveSheet()->setTitle('Otros Recaudos');
-$objPHPExcel->setActiveSheetIndex(0);
+	}
+	
+	//----Propiedades de la hoja
+	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->setTitle('Teso-Otros-Recaudos');
+	$objPHPExcel->setActiveSheetIndex(0);
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Teso-Recaudo-Otros-Recaudos.xls"');
+header('Content-Disposition: attachment;filename="Teso-Otros-Recaudos.xlsx"');
 header('Cache-Control: max-age=0');
- 
-$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
+$objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
 $objWriter->save('php://output');
 exit;
-
 ?>
