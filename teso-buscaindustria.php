@@ -20,7 +20,7 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
         <script type="text/javascript" src="css/programas.js"></script>
 		<script>
-			function verUltimaPos(idcta, filas, filtro)
+			function verUltimaPos(idcta, filas, filtro1, filtro2, filtro3)
 			{
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
@@ -31,7 +31,7 @@
 				if((limreg==0)||(limreg==""))
 					limreg=10;
 				numpag++;
-				location.href="teso-industriaver.php?idrecaudo="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="teso-industriaver.php?idrecaudo="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3;
 			}
 			function buscarbotonfiltro()
             {
@@ -49,63 +49,40 @@
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 
-<script>
-function eliminar(idr)
-{
-	if (confirm("Esta Seguro de Anular la Liquidacion de Industria y Comercio No "+idr))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.var1.value=idr;
-	document.form2.submit();
-  	}
-}
-function crearexcel(){
-	document.form2.action="teso-buscaindustriaexcel.php";
-	document.form2.target="_BLANK";
-	document.form2.submit();
-	document.form2.action="";
-	document.form2.target="";
-}
-function validar(){
-	document.form2.submit();
-  	
-}
-</script>
-
-<?php 
-	titlepag();
-
-	if(isset($_GET['fini']) && isset($_GET['ffin'])){
-		if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
-			$_POST['fecha']=$_GET['fini'];
-			$_POST['fecha2']=$_GET['ffin'];
+		<script>
+		function eliminar(idr)
+		{
+			if (confirm("Esta Seguro de Anular la Liquidacion de Industria y Comercio No "+idr))
+			{
+			document.form2.oculto.value=2;
+			document.form2.var1.value=idr;
+			document.form2.submit();
+			}
 		}
-	}
-	$fech1=split("/",$_POST['fecha']);
-	$fech2=split("/",$_POST['fecha2']);
-	$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-	$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-
-	$scrtop=$_GET['scrtop'];
-	if($scrtop=="") $scrtop=0;
-	echo"<script>
-		window.onload=function(){
-			$('#divdet').scrollTop(".$scrtop.")
+		function crearexcel(){
+			document.form2.action="teso-buscaindustriaexcel.php";
+			document.form2.target="_BLANK";
+			document.form2.submit();
+			document.form2.action="";
+			document.form2.target="";
 		}
-	</script>";
-	$gidcta=$_GET['idcta'];
-	if(isset($_GET['filtro']))
-		$_POST['nombre']=$_GET['filtro'];
-?>
-</head>
-<body>
-	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-	<span id="todastablas2"></span>
-	<table>
-		<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-		<tr><?php menu_desplegable("teso");?></tr>
-		<tr>
-			<td colspan="3" class="cinta">
+		function validar(){
+			document.form2.submit();
+			
+		}
+		</script>
+
+		<?php titlepag(); ?>
+	</head>
+
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("teso");?></tr>
+			<tr>
+				<td colspan="3" class="cinta">
 					<a href="teso-industria.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a class="mgbt"><img src="imagenes/buscad.png"/></a>
@@ -113,34 +90,75 @@ function validar(){
 					<a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
-			</td>
-		</tr>	
-	</table>
-        <?php
-		if($_GET['numpag']!=""){
-			$oculto=$_POST['oculto'];
-			if($oculto!=2){
-				$_POST['numres']=$_GET['limreg'];
-				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-				$_POST['nummul']=$_GET['numpag']-1;
+				</td>
+			</tr>	
+		</table>
+		<?php
+			if($_GET['numpag']!=""){
+				$oculto=$_POST['oculto'];
+				if($oculto!=2){
+					$_POST['numres']=$_GET['limreg'];
+					$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+					$_POST['nummul']=$_GET['numpag']-1;
+				}
 			}
-		}
-		else{
-			if($_POST['nummul']==""){
-				$_POST['numres']=10;
-				$_POST['numpos']=0;
-				$_POST['nummul']=0;
+			else{
+				if($_POST['nummul']==""){
+					$_POST['numres']=10;
+					$_POST['numpos']=0;
+					$_POST['nummul']=0;
+				}
 			}
-		}
 		?>
 	<form name="form2" method="post" action="teso-buscaindustria.php">
+		<?php
+
+			if($_POST['bandera'] == "")
+			{
+				if(isset($_GET['filtro1']))
+				{
+					$_POST['nombre'] = $_GET['filtro1'];
+				}
+					
+				if(isset($_GET['filtro2']))
+				{  
+					$_POST['fecha'] = $_GET['filtro2'];
+				}
+
+				if(isset($_GET['filtro3']))
+				{
+					$_POST['fecha2']=$_GET['filtro3'];
+				}
+
+				$_POST['bandera'] = 1;
+				echo "<script>document.form2.bandera.value = 1; 
+				document.form2.submit();</script>";
+			}
+
+			$fech1=split("/",$_POST['fecha']);
+			$fech2=split("/",$_POST['fecha2']);
+			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+
+			$scrtop=$_GET['scrtop'];
+			if($scrtop=="") $scrtop=0;
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
+			$gidcta=$_GET['idrecaudo'];
+			
+		?>
+		
+		<input type="hidden" name="bandera" id="bandera" value="1"/>
 		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 		<table  class="inicio" align="center" >
 			<tr>
 				<td class="titulos" colspan="9">:. Buscar Liquidaci&oacute;n Industria y Comercio</td>
-				<td style="width:7%" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
+				<td style="width:2cm;" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
 			</tr>
 			<tr>
 				<td style="width:4cm" class="saludo1">No liquidaci&oacute;n:</td>
@@ -153,20 +171,15 @@ function validar(){
 				<td style="width:10%;">
 					<input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
 				</td>
-				<td ><input type="button" name="bboton" onClick="buscarbotonfiltro();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+				<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 			</tr>                       
 		</table>
 
 		<input name="var1" id="var1" type="hidden" value=<?php echo $_POST['var1'];?>>
 		<input name="oculto" id="oculto" type="hidden" value="1">   
-		<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
-		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>	 
 		
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php
-
-				$_POST['fecham1']=$f1;
-				$_POST['fecham2']=$f2;
 
 				$oculto=$_POST['oculto'];
 
@@ -304,9 +317,10 @@ function validar(){
 
                             echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr2'</script>";
 							$tr=buscatercero($row[5]);
+							
 							if($gidcta!=""){
 								if($gidcta==$row[0]){
-									$estilo='background-color:#FF9';
+									$estilo='background-color:yellow';
 								}
 								else{
 									$estilo="";
@@ -314,13 +328,42 @@ function validar(){
 							}
 							else{
 								$estilo="";
-							}	
+							}
+
 							$idcta="'".$row[0]."'";
 							$numfil="'".$filas."'";
-							$filtro="'".$_POST['nombre']."'";
+							$filtro1="'".$_POST['nombre']."'";
+							$filtro2="'".$_POST['fecha']."'";
+							$filtro3="'".$_POST['fecha2']."'";	
+
+							echo"
+
+							<input type='hidden' name='CodigoE[]' value='".$row[0]."'/>
+							<input type='hidden' name='periodoLiquidE[]' value='".$row[3]."' />
+							<input type='hidden' name='fechaE[]' value='".$row[1]."' />
+							<input type='hidden' name='valorE[]' value='".$row[6]."' />
+							<input type='hidden' name='nomContribuyenteE[]' value='$tr' />							
+							";
+							
+							if ($row[7]=='S')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ACTIVO'>";
+							}
+							if ($row[7]=='N')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='ANULADO'>";
+							}
+							if ($row[7]=='P')
+							{
+								echo"
+								<input type='hidden' name='estadoE[]' value='PAGO'>";
+							}
+
 							echo
 							"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-						onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+						onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[0]</td>
 								<td>$row[3]</td>
 								<td>$row[1]</td>
@@ -344,7 +387,7 @@ function validar(){
 									echo "<td ></td>";	 
 									echo"
 									<td style='text-align:center;'>
-										<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
+										<a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3)\" style='cursor:pointer;'>
 											<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
 										</a>
 									</td>
