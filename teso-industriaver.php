@@ -113,7 +113,7 @@
 			}
 			
             function iratras(scrtop, numpag, limreg, filtro1, filtro2, filtro3){
-				var numdocar=document.getElementById('idcomp').value;
+				var numdocar = document.getElementById('idcomp').value;
 				location.href = "teso-buscaindustria.php?idrecaudo="+numdocar+"&scrtop="+scrtop+"&totreg=1&altura=432&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3;
 			}
 			
@@ -123,6 +123,10 @@
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
+        <?php 
+            $numpag=$_GET['numpag'];
+            $limreg=$_GET['limreg'];
+        ?>
 		<table>
 			<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("teso");?></tr>
@@ -505,7 +509,7 @@
                         </table>
                         <table class="inicio">
                 			<tr>
-                            	<td class="saludo1" style="width:20%;">.: GENERACI�N DE ENERGIA:</td>
+                            	<td class="saludo1" style="width:20%;">.: GENERACI&Oacute;N DE ENERGIA:</td>
                                 <td class="saludo1" style="width:20%;">Capacidad Instalada (kw):</td>
                                 <td style="width:12%;"><input type="text" name="id18" id="id18" style="width:100%;" value="<?php echo $_POST[id18]?>" onKeyUp="return tabular(event,this)"/></td>
                                 <td class="saludo1" style="width:20%;">.: IMP LEY 56 DE 1981:</td>
@@ -574,7 +578,7 @@
                                 <td></td>
                          	</tr>
                             <tr>
-                   				<td class="saludo1" style="width:50%;">.: ANTICIPO DEL A�O SIGUIENTE  (Si existe, liquide porcentaje seg�n Acuerdo Municipal o distrital):</td>
+                   				<td class="saludo1" style="width:50%;">.: ANTICIPO DEL A&Ntilde;O SIGUIENTE  (Si existe, liquide porcentaje seg�n Acuerdo Municipal o distrital):</td>
                                 <td style="width:12%;"><input type="text" name="id30" id="id30" style="width:100%;" value="<?php echo $_POST[id30]?>" readonly/></td>
                          	</tr>
                             <tr>

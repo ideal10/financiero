@@ -19,6 +19,7 @@
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<style>
 			input[type='text']{height:30px;}
 			input[type='search']{height:30px;}
@@ -50,15 +51,16 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
-			function verUltimaPos(idcta,fila)
+			function verUltimaPos(idcta, fila, filtro1, filtro2, filtro3, filtro4)
 			{
+				var scrtop=$('#divdet').scrollTop();
+				var altura=$('#divdet').height();
 				var numpag=$('#nummul').val();
 				var limreg=$('#numres').val();
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
-
-				location.href="teso-editarecaudos.php?idrecaudo="+idcta+"&totreg="+filas+"&numpag="+numpag+"&limreg="+limreg;
+				location.href="teso-editarecaudos.php?idrecaudo="+idcta+"&scrtop="+scrtop+"&totreg="+fila+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 			}
 			function generabusqueda()
 			{
@@ -132,6 +134,44 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="teso-buscarecaudos.php">
+			<?php 
+				if($_POST['bandera'] == "")
+                {
+                    if(isset($_GET['filtro1']))
+                    {
+                        $_POST['nLiquid'] = $_GET['filtro1'];
+                    }
+                        
+                    if(isset($_GET['filtro2']))
+                    {
+                        $_POST['conLiquid'] = $_GET['filtro2'];
+                    }
+                        
+                    if(isset($_GET['filtro3']))
+                    {  
+                        $_POST['fechaini'] = $_GET['filtro3'];
+                    }
+
+                    if(isset($_GET['filtro4']))
+                    {
+                        $_POST['fechafin']=$_GET['filtro4'];
+                    }
+
+                    $_POST['bandera'] = 1;
+                    echo "<script>document.form2.bandera.value = 1; 
+                    document.form2.submit();</script>";
+
+					$scrtop=$_GET['scrtop'];
+
+					if($scrtop=="") $scrtop=0;
+					echo"<script>
+						window.onload=function(){
+							$('#divdet').scrollTop(".$scrtop.")
+						}
+					</script>";
+					$gidcta=$_GET['idcta'];
+                }
+			?>
 			<div class="loading" id="divcarga"><span>Cargando...</span></div>
 			<?php
 				if($_GET['numpag']!="")
@@ -154,24 +194,17 @@
 						echo"<script>document.getElementById('divcarga').style.display='none';</script>";
 					}
 				}
-				// if(@$_POST['oculto']=="")
-				// {
-				// 	$_POST['numres']=10;
-				// 	$_POST['numpos']=0;
-				// 	$_POST['nummul']=0;
-				// 	echo"<script>document.getElementById('divcarga').style.display='none';</script>";
-				// }
 			?>
 			<table  class="inicio" style="width:99.7%">
 				<tr >
-					<td class="titulos" colspan="9">:. Buscar Recaudos </td>
-					<td style="width:7%"><label class="boton02" onClick="location.href='teso-principal.php'">Cerrar</label></td>
+					<td class="titulos" colspan="13">:. Buscar Recaudos </td>
+					<td style="width:2cm;" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
 				</tr>
 				<tr>
-					<td class="saludo1" style="width:4cm;" >No Liquidaci&oacute;n: </td>
+					<td class="saludo1" style="width:2.5cm;" >No Liquidaci&oacute;n: </td>
         			<td style="width:20%;" ><input type="serch" name="nLiquid" id="nLiquid" value="<?php echo $_POST['nLiquid'];?>" style="width:98%;" ></td>
 
-                    <td class="saludo1" style="width:4cm;">Concepto Liquidaci&oacute;n: </td>
+                    <td class="saludo1" style="width:3.5cm;">Concepto Liquidaci&oacute;n: </td>
                     <td><input type="serch" name="conLiquid" id="conLiquid" value="<?php echo $_POST['conLiquid']?>"  style="width:98%;"></td>
 
                     <td class="saludo1" style="width:2.2cm;">Fecha inicial:</td>
@@ -180,11 +213,12 @@
                     <td class="saludo1" style="width:2.2cm;">Fecha final:</td>        			
                     <td style="width:9%;"><input name="fechafin" type="text" value="<?php echo $_POST['fechafin']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
 
-    				<td ><input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+    				<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 				</tr>
 			</table> 
 			<input type="hidden" name="oculto" id="oculto"  value="1"/>
 			<input type="hidden" name="var1" value="<?php echo $_POST['var1'];?>"/>  
+			<input type="hidden" name="bandera" id="bandera" value="1"/>
 			<input type="hidden" name="numres" id="numres" value="<?php echo @$_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo @$_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo @$_POST['nummul'];?>"/>
@@ -352,9 +386,58 @@
 							unset($lista);
 							$lista = array ($row[0],$row[6],$row[2],$row[4],$ntercero,number_format($row[5],2,",",""),$row[7]);
 							fputcsv($Descriptor1, $lista,";");
-							$numfil= $filas ;
+
+							if($gidcta!="")
+                            {
+                                if($gidcta==$row[0])
+								{
+									$estilo='background-color:yellow';
+								}
+                                else
+								{
+									$estilo="";
+								}
+                            }
+                            else
+							{
+								$estilo="";
+							}
+
+							$idcta="'$row[0]'";
+							$numfil= "'$filas'" ;
+							
+
+							$filtro1 = "'$_POST[nLiquid]'";
+                            $filtro2 = "'$_POST[conLiquid]'";
+                            $filtro3 = "'$_POST[fechaini]'";
+                            $filtro4 = "'$_POST[fechafin]'";
+
+							echo"
+                                <input type='hidden' name='codigoE[]' value='".$row[0]."'>
+                                <input type='hidden' name='nombreE[]' value='".$row[6]."'>
+                                <input type='hidden' name='fechaE[]' value='".$row[2]."'>
+                                <input type='hidden' name='nomContribuyente[]' value='".$row[4]."'>
+                                <input type='hidden' name='valorE[]' value='".$row[5]."'>
+                            ";
+
+                            if ($row[7]=='S')
+                            {
+                                echo"
+                                <input type='hidden' name='estadoE[]' value='ACTIVO'>";
+                            }
+                            if ($row[7]=='N')
+                            {
+                                echo"
+                                <input type='hidden' name='estadoE[]' value='ANULADO'>";
+                            }
+                            if ($row[7]=='P')
+                            {
+                                echo"
+                                <input type='hidden' name='estadoE[]' value='PAGO'>";
+                            }
+
 							echo "
-							<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\">
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='text-transform:uppercase; $estilo' >
 								<td >$row[0]</td>
 								<td >$row[6]</td>
 								<td >$row[2]</td>
@@ -366,7 +449,7 @@
 							echo "<td style='text-align:center;'><img src='imagenes/del3.png'></td><td ></td>";	
 							if ($row[7]=='P')
 							echo "<td style='text-align:center;'><img src='imagenes/dinero3.png'></td><td ></td>";	
-							echo "<td style='text-align:center;'><a href='teso-editarecaudos.php?idrecaudo=$row[0]'><img src='imagenes/lupa02.png'  style='width:19px;'></a></td></tr>";
+							echo "<td style='text-align:center;'><a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3, $filtro4)\" style='cursor:pointer;' ><img src='imagenes/lupa02.png'  style='width:19px;'></a></td></tr>";
 							$con+=1;
 							$aux=$iter;
 							$iter=$iter2;

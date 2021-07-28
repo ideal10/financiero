@@ -68,7 +68,6 @@
 		}
 		function validar(){
 			document.form2.submit();
-			
 		}
 		</script>
 

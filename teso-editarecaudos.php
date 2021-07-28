@@ -12,7 +12,10 @@
 	$totreg=$_GET['totreg'];
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+	$filtro1="'".$_GET['filtro1']."'";
+	$filtro2="'".$_GET['filtro2']."'";
+	$filtro3="'".$_GET['filtro3']."'";
+	$filtro4="'".$_GET['filtro4']."'";
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
@@ -46,37 +49,28 @@
 			
 			function adelante()
 			{
-				//alert("Balance Descuadrado");
-				//document.form2.oculto.value=2;
 				if(parseFloat(document.form2.idcomp.value)<parseFloat(document.form2.maximo.value))
 				{
-					//document.form2.oculto.value=1;
-					//document.form2.agregadet.value='';
-					//document.form2.elimina.value='';
-					//document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
 					var idcta=document.form2.idcomp.value;
 					document.form2.action="";
-					location.href="teso-editarecaudos.php?idrecaudo="+idcta+"#";
+					location.href="teso-editarecaudos.php?idrecaudo="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+$filtro1+"&filtro2="+$filtro2+"&filtro3="+$filtro3+"&filtro4="+$filtro4;
 				}
 			}
 			function atrasc()
 			{
-				//document.form2.oculto.value=2;
 				if(document.form2.idcomp.value>1)
 				{
-					//document.form2.oculto.value=1;
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
 					var idcta=document.form2.idcomp.value;
-					location.href="teso-editarecaudos.php?idrecaudo="+idcta+"#";
+					location.href="teso-editarecaudos.php?idrecaudo="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 				}
 			}
 
-			
-			function iratras()
+			function iratras(scrtop, numpag, limreg, filtro1, filtro2, filtro3, filtro4)
 			{
 				var idcta=document.getElementById('idcomp').value;
-				location.href="teso-buscarecaudos.php?idcta="+idcta;
+				location.href="teso-buscarecaudos.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro1="+filtro1+"&filtro2="+filtro2+"&filtro3="+filtro3+"&filtro4="+filtro4;
 			}
 		</script>
 		<?php titlepag();?>
@@ -85,8 +79,8 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
         <?php
-			$numpag=$_GET[numpag];
-			$limreg=$_GET[limreg];
+			$numpag=$_GET['numpag'];
+			$limreg=$_GET['limreg'];
 			$scrtop=26*$totreg;
 		?>
 		<table>
@@ -102,7 +96,7 @@
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png"  style="width:29px;height:25px;" title="Imprimir pdf"/></a>
 					<a onClick="factura()" class="mgbt"><img src="imagenes/factura2.png"  style="width:29px;height:25px;" title="Imprimir factura"/></a>
-					<a href="#" class="mgbt"  onClick= "iratras()"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a onClick= "iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>, <?php echo $filtro1; ?>, <?php echo $filtro2; ?>, <?php echo $filtro3; ?>, <?php echo $filtro4; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
 			</tr>		  
 		</table>
