@@ -247,7 +247,7 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$row=mysqli_fetch_row($result);
 	$totavit=$row[0];
 	///////////////////////////yaaaa!
-	$queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+	$queryReservas = "SELECT SUM(tsad.valor) FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
 	$result=mysqli_query($linkbd, $queryReservas);
 	$row=mysqli_fetch_row($result);
 	$totReser=$row[0];
