@@ -758,7 +758,7 @@
 								FROM tesosuperavit AS tsa
 								INNER JOIN tesosuperavit_det AS tsad
 								ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
-								WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";
+								WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
 								$resavit=mysqli_query($linkbd, $sqlavit);
 								while ($rowavit=mysqli_fetch_row($resavit))
 								{
@@ -781,13 +781,32 @@
 									$valtotalcuenta[]=$resavit[0];
 								}
 								$sqlReservas = "
-								SELECT SUM(tsad.valor) 
+								SELECT tsad.valor,tsad.fuente
 								FROM tesoreservas AS tsa
 								INNER JOIN tesoreservas_det AS tsad
-								ON 
-								WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+								ON tsa.id = tsad.id_reserva AND tsad.rubro = '$rowcta[0]'
+								WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//15
 								$resReservas=mysqli_query($linkbd, $sqlReservas);
-								$rowReservas=mysqli_fetch_row($resReservas);
+								while ($rowReservas=mysqli_fetch_row($resReservas))
+								{
+									$numerocuenta[]=$rowcta[0];
+									$nombrecuenta[]=$rowcta[1];
+									$varcpc[]='NO APLICA';
+									$varnorma1[]=$rownormas[0];
+									$varnorma2[]=$rownormas[1];
+									$varnorma3[]=$rownormas[2];
+									$varnorma4[]=$rownormas[3];
+									$valdestiesp[]='';
+									if($rowReservas[1]!=''){$varfuentes[]=$rowReservas[1];}
+									else {$varfuentes[]='NO APLICA';}
+									$vartercerochip[]='';
+									$varpolpublicas[]='';
+									$valrecactualscf[]=0;
+									$valrecactualccf[]=$rowReservas[0];
+									$valrecanteriorscf[]=0;
+									$valrecanteriorccf[]=0;
+									$valtotalcuenta[]=$rowReservas[0];
+								}
 								
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
