@@ -983,7 +983,7 @@
 
             $adicion = $rowAdicion[0];
 
-            $sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD WHERE P.id = PD.codproyecto AND PD.rubro='$cuenta' AND P.vigencia='$vigencia' AND medio_pago = '".$row[1]."' AND id_fuente = '".$row[0]."'  AND (subclase = '".$row[2]."' OR subclase = '".$row[6]."') AND indicador_producto = '".$row[8]."'";
+            $sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro='$cuenta' AND P.vigencia='$vigencia' AND medio_pago = '".$row[1]."' AND id_fuente = '".$row[0]."'  AND (subclase = '".$row[2]."' OR subclase = '".$row[6]."') AND indicador_producto = '".$row[8]."'";
             
             $resAdicionInversion = mysqli_query($linkbd_V7, $sqlrAdicionInversion);
             $rowAdicionInversion = mysqli_fetch_row($resAdicionInversion);

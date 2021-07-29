@@ -983,7 +983,7 @@
 		//$sqlr = "SELECT id_fuente, medio_pago, subproducto, codigocuin, valorcsf, valorssf, subclase, codproyecto, indicador_producto, metas FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '".$_POST['codigo'][$xx]."' $critinv1";
 
 		$sqlr = "SELECT CP.id_fuente, CP.medio_pago, CP.subproducto, CP.codigocuin, SUM(CP.valorcsf), SUM(CP.valorssf), CP.subclase, CP.codproyecto, CP.indicador_producto, CP.metas FROM ccpproyectospresupuesto_presupuesto AS CP WHERE CP.rubro = '".$_POST['codigo'][$xx]."' $critinv1 GROUP BY CP.id_fuente, CP.medio_pago, CP.subproducto, CP.codigocuin, CP.subclase, CP.indicador_producto UNION SELECT CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.clasificador, CA.valor, CA.valor, CA.cuenta_clasificadora, CA.tipo, CA.indicadorproducto, CA.tipo FROM ccpetadiciones AS CA WHERE CA.cuenta = '".$_POST['codigo'][$xx]."' AND CA.vigencia='$vigencia' AND LEFT(CA.cuenta, 3)='2.3' AND NOT EXISTS(SELECT 1 FROM ccpproyectospresupuesto_presupuesto AS CBT WHERE CBT.rubro = '".$_POST['codigo'][$xx]."' AND (CA.cuenta_clasificadora = CBT.subproducto OR CA.cuenta_clasificadora = CBT.subclase) AND CA.fuente = CBT.id_fuente AND CA.indicadorproducto = CBT.indicador_producto) GROUP BY CA.fuente, CA.mediopago, CA.cuenta_clasificadora, CA.indicadorproducto UNION SELECT CPA.id_fuente, CPA.medio_pago, CPA.subproducto, CPA.codigo_cuin, SUM(CPA.valorssf), SUM(CPA.valorssf), CPA.subclase, CPA.codproyecto, CPA.indicador_producto, CPA.metas FROM ccpetadicion_inversion_detalles AS CPA WHERE CPA.rubro = '".$_POST['codigo'][$xx]."' AND NOT EXISTS(SELECT 1 FROM ccpproyectospresupuesto_presupuesto AS CBTA WHERE CBTA.rubro = '".$_POST['codigo'][$xx]."' AND (CPA.subclase = CBTA.subproducto OR CPA.subclase = CBTA.subclase) AND CPA.id_fuente = CBTA.id_fuente AND CPA.indicador_producto = CBTA.indicador_producto) GROUP BY CPA.id_fuente, CPA.medio_pago, CPA.subproducto, CPA.codigo_cuin, CPA.subclase, CPA.indicador_producto";
-		
+		//echo $sqlr."<br> <br>";
 
 		$result = mysqli_query($linkbd, $sqlr);
 		if(mysqli_num_rows($result) > 0){
@@ -1046,7 +1046,7 @@
 	
 				$adicion = $rowAdicion[0];
 
-				$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD WHERE P.id = PD.codproyecto AND PD.rubro='".$_POST['codigo'][$xx]."' AND P.vigencia='$vigencia' AND medio_pago = '".$row[1]."' AND id_fuente = '".$row[0]."'  AND (subclase = '".$row[2]."' OR subclase = '".$row[6]."') AND indicador_producto = '".$row[8]."'";
+				$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro='".$_POST['codigo'][$xx]."' AND P.vigencia='$vigencia' AND medio_pago = '".$row[1]."' AND id_fuente = '".$row[0]."'  AND (subclase = '".$row[2]."' OR subclase = '".$row[6]."') AND indicador_producto = '".$row[8]."'";
             
 				$resAdicionInversion = mysqli_query($linkbd_V7, $sqlrAdicionInversion);
 				$rowAdicionInversion = mysqli_fetch_row($resAdicionInversion);
