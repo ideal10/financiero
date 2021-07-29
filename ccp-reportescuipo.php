@@ -277,7 +277,7 @@
 								INNER JOIN ccpetadicion_inversion AS T2 
 								ON T1.codproyecto = T2.id 
 								INNER JOIN ccpetacuerdos AS T3
-								ON T2.id_acuerdo = T3.consecutivo
+								ON T2.id_acuerdo = T3.id_acuerdo
 								WHERE T1.rubro= '$rowcta[0]' AND T3.vigencia = '$vigusu' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
 								GROUP BY T1.rubro";
 								$resadicion = mysqli_query($linkbd,$sqladicion);
@@ -755,10 +755,10 @@
 								}
 								$sqlavit = "
 								SELECT tsad.valor, tsad.fuente
-								FROM tesosuperavit AS tsa, 
+								FROM tesosuperavit AS tsa
 								INNER JOIN tesosuperavit_det AS tsad
 								ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
-								WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN  '$fechai' AND  '$fechaf'";
+								WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";
 								$resavit=mysqli_query($linkbd, $sqlavit);
 								while ($rowavit=mysqli_fetch_row($resavit))
 								{
@@ -780,7 +780,14 @@
 									$valrecanteriorccf[]=0;
 									$valtotalcuenta[]=$resavit[0];
 								}
-								
+								$sqlReservas = "
+								SELECT SUM(tsad.valor) 
+								FROM tesoreservas AS tsa
+								INNER JOIN tesoreservas_det AS tsad
+								ON 
+								WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = $vigencia AND tsa.fecha BETWEEN  '$fechaf' AND  '$fechaf2' AND tsad.rubro LIKE '$cuenta%' AND tsad.fuente LIKE '$fuente'";
+								$resReservas=mysqli_query($linkbd, $sqlReservas);
+								$rowReservas=mysqli_fetch_row($resReservas);
 								
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
