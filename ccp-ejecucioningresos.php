@@ -8,7 +8,7 @@
 	header("Cache-control: private"); // Arregla IE 6 
     date_default_timezone_set("America/Bogota");
 
-    $maxVersion = ultimaVersionGastosCCPET();
+    $maxVersion = ultimaVersionIngresosCCPET();
 ?>
 
 <!DOCTYPE >
