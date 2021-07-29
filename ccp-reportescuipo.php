@@ -311,7 +311,7 @@
 							while ($rowver = mysqli_fetch_row($resver))
 							{
 								$sumaini = $rowver[3] + $rowver[4] + $rowver[5] + $rowver[6];
-								$sumatotal = $sumaini + $rowver[7] + $rowver[8];
+								$sumatotal = $sumaini + $rowver[7] - $rowver[8];
 								if(($sumaini > 0)||($sumatotal > 0))
 								{
 									echo "
@@ -753,6 +753,35 @@
 									$valrecanteriorccf[]=0;
 									$valtotalcuenta[]=$rowrsp[0];
 								}
+								$sqlavit = "
+								SELECT tsad.valor, tsad.fuente
+								FROM tesosuperavit AS tsa, 
+								INNER JOIN tesosuperavit_det AS tsad
+								ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
+								WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN  '$fechai' AND  '$fechaf'";
+								$resavit=mysqli_query($linkbd, $sqlavit);
+								while ($rowavit=mysqli_fetch_row($resavit))
+								{
+									$numerocuenta[]=$rowcta[0];
+									$nombrecuenta[]=$rowcta[1];
+									$varcpc[]='NO APLICA';
+									$varnorma1[]=$rownormas[0];
+									$varnorma2[]=$rownormas[1];
+									$varnorma3[]=$rownormas[2];
+									$varnorma4[]=$rownormas[3];
+									$valdestiesp[]='';
+									if($resavit[1]!=''){$varfuentes[]=$resavit[1];}
+									else {$varfuentes[]='NO APLICA';}
+									$vartercerochip[]='';
+									$varpolpublicas[]='';
+									$valrecactualscf[]=0;
+									$valrecactualccf[]=$resavit[0];
+									$valrecanteriorscf[]=0;
+									$valrecanteriorccf[]=0;
+									$valtotalcuenta[]=$resavit[0];
+								}
+								
+								
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
 								<script>
