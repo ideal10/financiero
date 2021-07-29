@@ -5366,7 +5366,7 @@ function nombrefuncionario($codigo)
 		$adicion = $rowAdicion[0];
 
 
-		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' ";
+		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' ";
 		//echo $sqlrAdicionInversion."<br>";
 		$resAdicionInversion = mysqli_query($linkbd_V7, $sqlrAdicionInversion);
 		$rowAdicionInversion = mysqli_fetch_row($resAdicionInversion);
