@@ -5585,7 +5585,10 @@ function nombrefuncionario($codigo)
 		{
 			$critMedioPago = " AND medioPago='$medioPago' ";
 			$critMedioPago1 = " AND mediopago='$medioPago' ";
+			$critMed = " AND PD.medio_pago = '$medioPago'"
 		}
+
+
 		
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
 
@@ -5629,7 +5632,7 @@ function nombrefuncionario($codigo)
 		$adicion = $rowAdicionIng[0];
 
 
-		$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente' AND pd.subclase LIKE '$productoservicio'";
+		$sqlrAdicionInversionIng = "SELECT SUM(PD.valorcsf) FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' AND PD.id_fuente LIKE '$fuente' AND pd.subclase LIKE '$productoservicio' $critMed";
 		//echo $sqlrAdicionInversionIng."<br>";
 		$resAdicionInversionIng = mysqli_query($linkbd_V7, $sqlrAdicionInversionIng);
 		$rowAdicionInversionIng = mysqli_fetch_row($resAdicionInversionIng);
