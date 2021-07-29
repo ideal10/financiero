@@ -237,6 +237,11 @@
 		if(mysqli_num_rows($result) > 0){
 			while($row = mysqli_fetch_array($result)){
 
+				if(strlen($row[2]) == 1)
+				{
+					$row[2] = '0'.$row[2];
+				}
+
 				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[2], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0]);
 
 				$recaudoPorCuenta = generaRecaudoCcpet($_POST['codigo'][$xx],$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0]);

@@ -58,6 +58,10 @@
             }else{
                 $medioPago = 'Sin situacion de fondos';
             }
+            if(strlen($row[2]) == 1)
+            {
+                $row[2] = '0'.$row[2];
+            }
 
             $arregloGastos = reporteIngresosCcpet($cuenta, $row[2], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0]);
 
