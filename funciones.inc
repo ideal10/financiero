@@ -5585,7 +5585,7 @@ function nombrefuncionario($codigo)
 		{
 			$critMedioPago = " AND medioPago='$medioPago' ";
 			$critMedioPago1 = " AND mediopago='$medioPago' ";
-			$critMed = " AND PD.medio_pago = '$medioPago'"
+			$critMed = " AND PD.medio_pago = '$medioPago'";
 		}
 
 
