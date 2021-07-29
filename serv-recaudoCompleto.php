@@ -58,7 +58,7 @@
                 }
 				else 
                 {
-                    despliegamodalm('visible','2','Falta información para crear el interes');
+                    despliegamodalm('visible','2','Falta información para crear el recibo de caja');
                 }
 			}
 			function despliegamodal2(_valor)
@@ -712,10 +712,8 @@
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_pago'],$fecha);
                     $fechaPago = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-                    $sqlConsultaTipoCobro = "SELECT id_tipo_cobro FROM srvdetalles_facturacion WHERE corte = $_POST[corte] AND numero_facturacion = $_POST[numeroFactura]";
-
-                    //echo $sqlConsultaTipoCobro;
-                    var_dump($_POST['codigoServicio']);
+                    $sqlConsultaTipoCobro = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE corte = $_POST[corte] AND numero_facturacion = $_POST[numeroFactura]";
+                    echo $sqlConsultaTipoCobro;
                     
                     // $sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, debito, saldo, estado) VALUES ()";
 				}
