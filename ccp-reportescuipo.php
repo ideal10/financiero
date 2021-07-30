@@ -838,7 +838,7 @@
 								if($rowver[3]=='NO APLICA'){$valorcpc=0;}
 								else {$valorcpc=$rowver[3];}
 								if($rowver[9]=='NO APLICA'){$valorfuente=0;}
-								else{$valorfuente='NO APLICA';}
+								else{$valorfuente=$rowver[9];}
 								if($rowver[4]=='SI'){$valordesesp='true';}
 								else {$valordesesp='false';}
 								if($rowver[6]==''){$valornumnorma=0;}
