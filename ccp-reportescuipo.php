@@ -61,12 +61,11 @@
 			<tr>
 				<?php
 					$informes = [];
-					$informes[1] = "538";
-					$informes[2] = "539";
-					$informes[3] = "540";
-					$informes[4] = "541";
-					$informes[5] = "543";
-					$informes[6] = "544";
+					$informes[1] = "A_PROGRAMACION_DE_INGRESOS";
+					$informes[2] = "B_EJECUCION_DE_INGRESOS";
+					$informes[3] = "C_PROGRAMACION_DE_GASTOS";
+					$informes[4] = "D_EJECUCION_DE_GASTOS";
+					$informes[5] = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";
 				?>
 				<td colspan="3" class="cinta">
 					<img src="imagenes/add.png" title="Nuevo"  onClick="mypop=window.open('ccp-reportescuipo.php','','');mypop.focus()" class="mgbt"/>
@@ -83,21 +82,6 @@
 		<form name="form2" method="post" action="ccp-reportescuipo.php">
 			<?php
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				if ($_POST['bc'] != '')
-				{
-					$nresul = buscacuentapres($_POST['cuenta'], 2);
-					if ($nresul != '')
-					{
-						$_POST['ncuenta'] = $nresul;
-						$sqlr = "SELECT * FROM pptocuentaspptoinicial WHERE cuenta='".$_POST['cuenta']."' AND vigencia='$vigusu'";
-						$res = mysqli_query($linkbd,$sqlr);
-						$row = mysqli_fetch_row($res);
-						$_POST['valor'] = $_POST['valor2'] = $row[5];
-					} else
-					{
-						$_POST['ncuenta'] = "";
-					}
-				}
 				$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 				$res = mysqli_query($linkbd,$sqlr);
 				while ($row = mysqli_fetch_row($res))
@@ -117,24 +101,12 @@
 					<td>
 						<select name="reporte" id="reporte" style="width:98%;height:30px;">
 							<option value="-1">Seleccione ....</option>
-							<option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE
-								INGRESOS
-							</option>
-							<option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE
-								INGRESOS
-							</option>
-							<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE
-								GASTOS - VIGENCIA ACTUAL
-							</option>
-							<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE
-								GASTOS - RESERVAS
-							</option>
-							<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE
-								GASTOS - VIGENCIA ACTUAL
-							</option>
-							<option value="6" <?php if ($_POST['reporte'] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE
-								GASTOS - RESERVAS
-							</option>
+							<option value="1" <?php if ($_POST['reporte'] == '1') echo "selected" ?>>A. PROGRAMACI&Oacute;N DE INGRESOS </option>
+							<option value="2" <?php if ($_POST['reporte'] == '2') echo "selected" ?>>B. EJECUCI&Oacute;N DE INGRESOS </option>
+							<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>C. PROGRAMACI&Oacute;N DE GASTOS </option>
+							<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>D. EJECUCI&Oacute;N DE GASTOS </option>
+							<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>E. ID SECCIONES PRESUPUESTALES ADICIONALES </option>
+							
 						</select>
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Periodos:</td>
@@ -142,7 +114,7 @@
 						<select name="periodos" id="periodos" onChange="validar()" style="width:98%;height:30px;">
 							<option value="">Sel..</option>
 							<?php
-								$sqlr = "SELECT * FROM chip_periodos WHERE estado='S' ORDER BY id";
+								$sqlr = "SELECT * FROM periodos_cuipo WHERE estado='S' ORDER BY id";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row = mysqli_fetch_row($resp))
 								{
@@ -168,26 +140,6 @@
 				</tr>
 			</table>
 			<?php
-				if ($_POST['bc'] != '')//**** busca cuenta
-				{
-					$nresul = buscacuentapres($_POST['cuenta'], 2);
-					if ($nresul != '')
-					{
-						$_POST['ncuenta'] = $nresul;
-						$sqlr = "SELECT * FROM pptocuentaspptoinicial WHERE cuenta='".$_POST['cuenta']."' AND vigencia='$vigusu' AND vigenciaf='$vigusu'";
-						$res = mysqli_query($linkbd,$sqlr);
-						$row = mysqli_fetch_row($res);
-						$_POST['valor'] = $_POST['valor2'] = $row[5];
-						echo"<script>document.form2.fecha.focus();document.form2.fecha.select();</script>";
-					}
-					else
-					{
-						$_POST['ncuenta'] = "";
-						echo"<script>alert('Cuenta Incorrecta');document.form2.cuenta.focus();</script>";
-					}
-				}
-				//**** para sacar la consulta del balance se necesitan estos datos ********
-				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 				$oculto = $_POST['oculto'];
 				if ($_POST['oculto'])
 				{
@@ -206,7 +158,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='4' class='titulos'>.: F50.1  PROGRAMACI&Oacute;N DE INGRESOS:</td>
+										<td colspan='4' class='titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</td>
 									</tr>
 									<tr>
 										<td style='width:20%;' id='totalcuentas'>Resultados Encontrados:</td>
@@ -337,6 +289,7 @@
 						}break;
 						case 2: //	EJECUCION INGRESOS
 						{
+							$maxVersion = ultimaVersionIngresosCCPET();
 							unset ($numerocuenta,$nombrecuenta,$varcpc,$varnorma1,$varnorma2,$varnorma3,$varnorma4,$valdestiesp, $varfuentes,$vartercerochip,$varpolpublicas,$valrecactualscf,$valrecactualccf,$valrecanteriorscf, $valrecanteriorccf,$valtotalcuenta);
 							$numid=$c=$idtemporal=0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
@@ -347,10 +300,10 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center' '>
 									<tr>
-										<td colspan='16' class='titulos'>.: F50.2  EJECUCI&Oacute;N DE INGRESOS:</td>
+										<td colspan='16' class='titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</td>
 									</tr>
 									<tr>
-										<td style='width:20%;' id='totalcuentas'>Resultados Encontrados:</td>
+										<td style='width:20%;' id='totalcuentas'></td>
 										<td colspan='3'>
 											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
 												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
@@ -361,18 +314,18 @@
 									<tr>
 										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
 										<td class='titulos2'>CPC</td>
-										<td class='titulos2'>APLICA DESTINACIÓN ESPECIFICA</td>
-										<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACION</td>
+										<td class='titulos2'>APLICA DESTINACI&Oacute;N ESPECIFICA</td>
+										<td class='titulos2'>TIPO DE NORMA QUE DEFINE LA DESTINACI&Oacute;N</td>
 										<td class='titulos2'>NUMERO DE LA NORMA</td>
 										<td class='titulos2'>FECHA DE LA NORMA</td>
-										<td class='titulos2'>VALOR DESTINACION ESPECIFICA</td>
+										<td class='titulos2'>VALOR DESTINACI&Oacute;N ESPECIFICA</td>
 										<td class='titulos2'>FUENTES DE FINANCIACION</td>
-										<td class='titulos2'>TERCEROS (CODIGO CHIP)</td>
+										<td class='titulos2'>TERCEROS (C&Oacute;DIGO CHIP)</td>
 										<td class='titulos2'>POLITICA PUBLICA</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS</td>
-										<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS</td>
+										<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL SIN SITUACI&Oacute;N DE FONDOS</td>
+										<td class='titulos2'>RECAUDO DE VIGENCIA ACTUAL CON SITUACI&Oacute;N DE FONDOS</td>
+										<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR SIN SITUACI&Oacute;N DE FONDOS</td>
+										<td class='titulos2'>RECAUDO DE VIGENCIA ANTERIOR CON SITUACI&Oacute;N DE FONDOS</td>
 										<td class='titulos2'>TOTAL RECAUDO</td>
 									</tr>";
 							$mes1 = substr($_POST['periodo'], 1, 2);
@@ -896,53 +849,58 @@
 						}break;
 						case 3:  //PROGRAMACION DE GASTOS
 						{
-							$namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
+							$numid=$c=0;
+							$maxVersion = ultimaVersionIngresosCCPET();
+							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
-							$namearch2 = "archivos/" . $informes[$_POST[reporte]] . ".txt";
+							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
 							echo "
-							<table class='inicio' align='center' '>
-								<tr>
-									<td colspan='16' class='titulos'>.: F50.1  PROGRAMACI&Oacute;N DE INGRESOS:</td>
-								</tr>
-								<tr>
-									<td colspan='5'>Resultados Encontrados: $ntr</td>
-								</tr>
-								<tr>
-									<td class='titulos2' >Codigo</td>
-									<td class='titulos2' >Recurso</td>
-									<td class='titulos2'>Origen</td>
-									<td class='titulos2' >Destino</td>
-									<td class='titulos2'>Finalidad</td>
-									<td class='titulos2'>Inicial</td>
-									<td class='titulos2'>Adicion</td>
-									<td class='titulos2'>Reduccion</td>
-									<td class='titulos2'>Cancelaciones</td>
-									<td class='titulos2'>Creditos</td>
-									<td class='titulos2'>Contracreditos</td>
-									<td class='titulos2'>Aplazamiento</td>
-									<td class='titulos2'>Desplazamiento</td>
-									<td class='titulos2'>Definitivo</td>
-									<td class='titulos2'>Disponibilidades</td>
-								</tr>";
-							$mes1 = substr($_POST[periodo], 1, 2);
-							$mes2 = substr($_POST[periodo], 3, 2);
-							$_POST[fecha] = '01/01/' . $vigusu;
-							$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
+							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
+								<table class='inicio' align='center' '>
+									<tr>
+										<td colspan='16' class='titulos'>.: C. PROGRAMACI&Oacute;N DE GASTOS:</td>
+									</tr>
+									<tr>
+										<td colspan='5' ></td>
+										<td colspan='3'>
+											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+												<div id='getProgressBarFill'></div>
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
+										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
+										<td class='titulos2'>VIGENCIA DEL GASTO</td>
+										<td class='titulos2'>SECTOR</td>
+										<td class='titulos2'>PROGRAMATICO MGA </td>
+										<td class='titulos2'>BPIN</td>
+										<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
+										<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
+									</tr>";
+							$mes1 = substr($_POST['periodo'], 1, 2);
+							$mes2 = substr($_POST['periodo'], 3, 2);
+							$_POST['fecha'] = "01/01/$vigusu";
+							$_POST['fecha2'] = intval(date("t", $mes2))."/$mes2/$vigusu";
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
+							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+							
+							
+							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
+							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;SECCION PRESUPUESTAL;VIGENCIA DEL GASTO;SECTOR;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
+							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
+							
+							$sqlr = "DROP TABLE usr_session";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double)";
+							mysqli_query($linkbd,$sqlr);
 
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
-							$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
-							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
-							$linkbd = conectar_bd();
-							$sqlr1 = "select codcontaduria from configbasica";
-							$res1 = mysql_query($sqlr1, $linkbd);
-							$rowr = mysql_fetch_row($res1);
-							$res1 = $rowr[0];
-
-							$sqlr = "create  temporary table usr_session (id int(11),codigo varchar(100),recurso varchar(10),origen varchar(10),destino varchar(10),finalidad varchar(10),acto varchar(10),inicial double,adicion double,reduccion double,creditos double,contracreditos double,definitivo double,cdps double)";
-							mysql_query($sqlr, $linkbd);
+							
 
 							$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas 
 							where clasificacion NOT LIKE '%ingresos%' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') and (tipo='Auxiliar' OR tipo='auxiliar') order by cuenta";
@@ -968,9 +926,7 @@
 							mysql_free_result($rescta);
 
 							$i = 0;
-							fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";PROGRAMACIONDEGASTOS\r\n");
-							fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Finalidad; Inicial;Adicion; Reduccion; Cancelaciones;Creditos; Contracreditos;Aplazamiento; Desplazamiento;Definitivo;Disponibilidades)\r\n");
-							fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
+							
 							for ($x = 0; $x < count($pctas); $x++)
 							{
 								$crit1 = " ";
