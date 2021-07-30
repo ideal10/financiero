@@ -279,17 +279,21 @@
                             $total = 0;
                         }
 
+                        $abonos = 0;
+
                         $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '202' AND id_servicio = '$rowAsignacionServicios[0]' ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        $abonos = $rowDetallesFacturacion[0];
+                        while($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion))
+                        {
+                            $abonos = $abonos + $rowDetallesFacturacion[0];
+                        }
 
                         $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '201' AND id_servicio = '$rowAsignacionServicios[0]' ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        $abonos = $abonos + $rowDetallesFacturacion[0];
+                        while($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion))
+                        {
+                            $abonos = $abonos + $rowDetallesFacturacion[0];
+                        }
 
                         $subsidios - $exoneraciones;
 
