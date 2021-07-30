@@ -338,7 +338,7 @@
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;APLICA DESTINACIÓN ESPECIFICA;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO DE LA NORMA;FECHA DE LA NORMA;VALOR DESTINACION ESPECIFICA;FUENTES DE FINANCIACION;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
+							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;FUENTES DE FINANCIACION;APLICA DESTINACIÓN ESPECIFICA;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO DE LA NORMA;FECHA DE LA NORMA;VALOR DESTINACION ESPECIFICA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							
 							$sqlr = "DROP TABLE usr_session";
@@ -835,8 +835,20 @@
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
-								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[5].";".$rowver[6].";". $fechainforme.";".$rowver[8].";".$rowver[9].";".$rowver[10].";".$rowver[11].";".$rowver[12].";".$rowver[13]. ";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t". $fechainforme."\t".$rowver[8]."\t".$rowver[9]."\t".$rowver[10]."\t".$rowver[11]."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								if($rowver[3]=='NO APLICA'){$valorcpc=0;}
+								else {$valorcpc=$rowver[3];}
+								if($rowver[9]=='NO APLICA'){$valorfuente=0;}
+								else{$valorfuente='NO APLICA';}
+								if($rowver[4]=='SI'){$valordesesp='true';}
+								else {$valordesesp='false';}
+								if($rowver[6]==''){$valornumnorma=0;}
+								else{$valornumnorma=$rowver[6];}
+								if($rowver[10]==''){$valortercerochip=0;}
+								else {$valortercerochip=$rowver[10];}
+								if($rowver[11]==''){$valorpolitica=0;}
+								else {$valorpolitica=$rowver[11];}
+								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";". $valornumnorma.";". $fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12]. ";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
 							}
 							echo "
 								</table>
