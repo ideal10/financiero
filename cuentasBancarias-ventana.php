@@ -18,10 +18,11 @@
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			var anterior;
-			function ponprefijo(pref,opc)
+			function ponprefijo(pref,opc,cuenta)
 			{
 				parent.document.form2.banco.value =pref;
 				parent.document.form2.nbanco.value =opc;
+				parent.document.form2.cuentaBancaria.value = cuenta;
 				parent.document.form2.banco.focus();
 				
 				parent.despliegamodal2("hidden");
@@ -90,7 +91,7 @@
                         echo 
                         "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
                         
-                        echo" onClick=\"javascript:ponprefijo('$r[2]','$r[4]')\"";
+                        echo" onClick=\"javascript:ponprefijo('$r[2]','$r[4]','$r[0]')\"";
                          
                         echo"
                             <td></td>
