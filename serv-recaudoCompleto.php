@@ -745,6 +745,28 @@
                     $resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
                     $rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
 
+                    $sql = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$_POST[numeroFactura]' AND id_tipo_cobro = 8";
+                    $res = mysqli_query($linkbd,$sql);
+                    $row = mysqli_fetch_row($res);
+
+                    if($row[0] > 0)//validar cuando la factura tenga saldo
+                    {
+                        $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = '$_POST[id_cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
+                        $res = mysqli_query($linkbd,$sql);
+                        $row = mysqli_fetch_row($res);
+
+                        $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]' AND id > $row[0] ";//buscamos los cortes vencidos luego del que se pago
+                        $res = mysqli_query($linkbd,$sql);
+                        while($row = mysqli_fetch_row($res))
+                        {
+                            $saldoCargoFijo = 0;
+                            $saldoConsumoBasico = 0;
+                            $saldoConsumoConLectura = 0;
+                            $saldoOtroCobro = 0;
+                            $saldoContribucion = 0;
+                        }
+                    }
+
                     $sqlConsultaTipoCobro = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE corte = $_POST[corte] AND numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
                     $resConsultaTipoCobro = mysqli_query($linkbd,$sqlConsultaTipoCobro);
 
@@ -761,7 +783,7 @@
                             //mysqli_query($linkbd,$sql);
                         }
 
-                        switch ($rowConsultaTipoCobro[1]) 
+                        switch ($rowConsultaTipoCobro[1]) //Casos de tipo de cobro 
                         {
                             case 1: //comprobante det cargo fijo
                                 $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
@@ -984,10 +1006,6 @@
                                 }
 
                             break;	
-
-                            case 8:
-                                
-                            break;
 
                             default:
                                 
