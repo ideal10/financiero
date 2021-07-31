@@ -298,7 +298,7 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
-								<table class='inicio' align='center' '>
+								<table class='inicio' align='center'>
 									<tr>
 										<td colspan='16' class='titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</td>
 									</tr>
@@ -861,7 +861,8 @@
 						}break;
 						case 3:  //PROGRAMACION DE GASTOS
 						{
-							$numid=$c=0;
+							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$sector,$programatico,$bpin,$apropiaini, $apropiadef);
+							$numid=$c=$idtemporal=0;
 							$maxVersion = ultimaVersionIngresosCCPET();
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -869,12 +870,12 @@
 							$Descriptor2 = fopen($namearch2, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
-								<table class='inicio' align='center' '>
+								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='16' class='titulos'>.: C. PROGRAMACI&Oacute;N DE GASTOS:</td>
+										<td class='titulos' colspan='16' id='titulogen'></td>
 									</tr>
 									<tr>
-										<td colspan='5' ></td>
+										<td colspan='3' id='totalcuentas'></td>
 										<td colspan='3'>
 											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
 												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
@@ -900,168 +901,235 @@
 							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-							
-							
+
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;SECCION PRESUPUESTAL;VIGENCIA DEL GASTO;SECTOR;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							
 							$sqlr = "DROP TABLE usr_session";
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double)";
+							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(10),apropiacionini double, apropiaciondef double)";
 							mysqli_query($linkbd,$sqlr);
-
-
 							
-
-							$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas 
-							where clasificacion NOT LIKE '%ingresos%' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') and (tipo='Auxiliar' OR tipo='auxiliar') order by cuenta";
-
-							$pctas = [];
-							$tpctas = [];
-							$pctasvig1 = [];
-							$pctasvig2 = [];
-							$cuentanp = [];
-							$acum = 0;
-							$i = 0;
-							$rescta = mysql_query($sqlr2, $linkbd);
-							while ($row = mysql_fetch_row($rescta))
+							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
+							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
+							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
-								if ($row[0] != "")
+								echo"
+								<script>document.getElementById('titulogen').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredgloba[2]';</script>";
+								$linkmulti=conectar_Multi($rowredglobal[1]);
+								$linkmulti -> set_charset("utf8");
+								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+								$rescta = mysqli_query($linkmulti,$sqlcta);
+								$totalcli=mysqli_num_rows($rescta);
+								while ($rowcta = mysqli_fetch_row($rescta))
 								{
-									$pctas[] = $row[0];
-									$tpctas[$row[0]] = $row[1];
-									$pctasvig1[$row[0]] = $row[2];
-									$pctasvig2[$row[0]] = $row[3];
+									$numid++;
+									$c++;
+									$sqlBienesTrans = "SELECT valor FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+									$resBienesTrans = mysqli_query($linkmulti, $sqlBienesTrans);
+									while ($rowBienesTrans = mysqli_fetch_row($resBienesTrans))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = $rowBienesTrans[0];
+										$apropiadef[] = $rowBienesTrans[0];
+									}
+									$sqlServicios = "SELECT valor FROM ccpetinicialservicios WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+									$resServicios = mysqli_query($linkmulti, $sqlServicios);
+									while ($rowServicios = mysqli_fetch_row($resServicios))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = $rowServicios[0];
+										$apropiadef[] = $rowServicios[0];
+									}
+									$sqlValorGastos = "SELECT valor FROM ccpetinicialvalorgastos WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
+									$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
+									while ($rowValorGastos = mysqli_fetch_row($resValorGastos))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = $rowValorGastos[0];
+										$apropiadef[] = $rowValorGastos[0];
+									}
+									$sqlrProyectos = "
+									SELECT PD.valorcsf,PD.valorssf,PD.indicador_producto,P.codigo
+									FROM ccpproyectospresupuesto AS P
+									INNER JOIN ccpproyectospresupuesto_presupuesto AS PD
+									ON P.id = PD.codproyecto AND PD.rubro = '$rowcta[0]'
+									WHERE P.vigencia = '$vigusu'";
+									$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
+									while ($rowProyectos = mysqli_fetch_row($resProyectos))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = substr($rowProyectos[2],0, 2);
+										$programatico[] = $rowProyectos[3];
+										$bpin[] = '0';
+										$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
+										$apropiadef[] = $rowProyectos[0]+$rowProyectos[1];
+									}
+									$sqlAdicion = "SELECT valor FROM ccpetadiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
+									while ($rowAdicion = mysqli_fetch_row($resAdicion))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = 0;
+										$apropiadef[] = $rowAdicion[0];
+									}
+									$sqlAdicionInversion = "SELECT PD.valorcsf FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
+									$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
+									while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = 0;
+										$apropiadef[] = $rowAdicionInversion[0];
+									}
+									$sqlReduccion = "SELECT valor FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
+									$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
+									while ($rowReduccion = mysqli_fetch_row($resReduccion))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = 0;
+										$apropiadef[] = -1 * $rowReduccion[0];
+									}
+									$sqlCredito = "SELECT valor FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+									$resCredito = mysqli_query($linkmulti, $sqlCredito);
+									while ($rowCredito = mysqli_fetch_row($resCredito))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = 0;
+										$apropiadef[] = $rowCredito[0];
+									}
+									$sqlContracreditoCredito = "SELECT valor FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+									$resContracreditoCredito = mysqli_query($linkmulti, $sqlContracreditoCredito);
+									while ($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito))
+									{
+										$numerocuenta[] = $rowcta[0];
+										$nombrecuenta[] = $rowcta[1];
+										$secpresupuestal[] = $rowredgloba[0];
+										$vigenciagasto[] = '1';
+										$sector[] = '0';
+										$programatico[] = '0';
+										$bpin[] = '0';
+										$apropiaini[] = 0;
+										$apropiadef[] = -1 * $rowContracreditoCredito[0];
+									}
+									$porcentaje = $c * 100 / $totalcli;
+									echo"
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+										document.getElementById('totalcuentas').innerHTML='Recolectando Información: $numid / $totalcli';
+									</script>";
+									flush();
+									ob_flush();
+									usleep(5);
 								}
 							}
-							mysql_free_result($rescta);
-
-							$i = 0;
-							
-							for ($x = 0; $x < count($pctas); $x++)
+							$iter = "zebra1";
+							$iter2 = "zebra2";
+							$c=0;
+							$totalcli=count($numerocuenta);
+							for($xx=0;$xx<$totalcli;$xx++)
 							{
-								$crit1 = " ";
-								$crit2 = " ";
-								$crit3 = " ";
-								$crit4 = " ";
-								$crit5 = " ";
-								$adicion = 0;
-								$pi = 0;
-								$reduccion = 0;
-								$cuentas = $row[0];
-
-								//**** codigo
-								$sqlr = "Select distinct cuenta,nombre, sidefclas, sidefrecur, sideforigen, sidefdest, sideftercero, sidefgasto, sidefgastofin, sidefdep, sideffondos  from pptocuentas where cuenta='" . $pctas[$x] . "' and (vigenciaf=$vigusu or vigencia=$vigusu)";
-								//echo $sqlr;
-								$resi = mysql_query($sqlr, $linkbd);
-								$rowi = mysql_fetch_row($resi);
-								$cuenta = $rowi[0];
-								$nomcuenta = $rowi[1];
-								$codigo = $rowi[2];
-								$recurso = $rowi[3];
-								$origen = $rowi[4];
-								$destino = $rowi[5];
-								$situacion = $rowi[10];
-								$finalidad = $rowi[8];
-								$acto = 1;
-								if ($codigo == '' || $codigo == '-1')
-								{
-									$cuentanp[] = $cuenta;
-									//echo $sqlr;
-								}
-								//*****ppto inicial ****************************************************************************************************************************************************
-								$pi = 0;
-								$cdps = 0;
-								$adicion = 0;
-								$reduccion = 0;
-								$definitivo = 0;
-
-								$arregloCuenta = generaReporteGastos($pctas[$x], $pctasvig1[$pctas[$x]], $fechai, $fechaf, "N", $pctasvig1[$pctas[$x]], $pctasvig1[$pctas[$x]], "S");
-								//****ppto inicial
-								$pi += $arregloCuenta[0];
-								//*** adiciones ***
-								$adicion += $arregloCuenta[1];
-								//*** reducciones ***
-								$reduccion += $arregloCuenta[2];
-								//*** CREDITOS ***
-								$tipo = 0;
-								$tipo1 = 0;
-								$tipo += $arregloCuenta[3];
-								//*** Contracredito ***
-								$tipo1 += $arregloCuenta[4];
-								//*** DISPONIBILIDADES ***
-								$cdps += $arregloCuenta[6];
-								//DEFINITIVOO*****************
-								$definitivo = $arregloCuenta[5];
-								if (empty($pi) || is_null($pi))
-								{
-									$pi = 0;
-								}
-								if (empty($adicion) || is_null($adicion))
-								{
-									$adicion = 0;
-								}
-								if (empty($reduccion) || is_null($reduccion))
-								{
-									$reduccion = 0;
-								}
-								if (empty($tipo) || is_null($tipo))
-								{
-									$tipo = 0;
-								}
-								if (empty($tipo1) || is_null($tipo1))
-								{
-									$tipo1 = 0;
-								}
-								if (empty($cdps) || is_null($cdps))
-								{
-									$cdps = 0;
-								}
-								if (empty($definitivo) || is_null($definitivo))
-								{
-									$definitivo = 0;
-								}
-								$sqlr = "insert into usr_session (id,codigo,recurso,origen,destino,finalidad,acto,inicial,adicion,reduccion,creditos,contracreditos,definitivo,cdps) values($i,'" . $codigo . "','" . $recurso . "','" . $origen . "','" . $destino . "','" . $finalidad . "',''," . $pi . ",$adicion,$reduccion,$tipo,$tipo1,$definitivo,$cdps)";
-								mysql_query($sqlr, $linkbd);
+								$c++;
+								$idtemporal++;
+								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector, programatico,bpin,apropiacionini,apropiaciondef) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$secpresupuestal[$xx]','$vigenciagast[$xx]', '$sector[$xx]','$programatico[$xx]','$bpin[$xx]','$apropiaini[$xx]','$apropiadef[$xx]')";
+								mysqli_query($linkbd,$sqltabla2);
+								$porcentaje = $c * 100 / $totalcli;
+								echo"
+								<script>
+									progres='".round($porcentaje)."';callprogress(progres);
+									document.getElementById('totalcuentas').innerHTML='Procesando Información $c / $totalcli';
+								</script>";
+								flush();
+								ob_flush();
+								usleep(1);
 							}
-							$sqlr = "select DISTINCT codigo,recurso,origen,destino,finalidad,acto,sum(inicial),sum(adicion),sum(reduccion),sum(creditos),sum(contracreditos),sum(definitivo),sum(cdps) from usr_session group by codigo,recurso,origen,destino order by codigo ";
-							$rest = mysql_query($sqlr, $linkbd);
-							$disp = 0;
-							while ($rowt = mysql_fetch_row($rest))
+							$c=0;
+							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,sector,programatico ORDER BY id ASC";
+							$resver = mysqli_query($linkbd,$sqlver);
+							$totalcli=mysqli_num_rows($resver);
+							while ($rowver = mysqli_fetch_row($resver))
 							{
-								$codigo = $rowt[0];
-								$recurso = $rowt[1];
-								$origen = $rowt[2];
-								$destino = $rowt[3];
-								$finalidad = $rowt[4];
-								$acto = $rowt[5];
-								$pi = $rowt[6];
-								$adicion = $rowt[7];
-								$reduccion = $rowt[8];
-								$credito = $rowt[9];
-								$contracredito = $rowt[10];
-								$definitivo = $rowt[11];
-								$disp = $rowt[12];
-								//$codigo=$rowt[1];
-								if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1')
-								{
-									echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format($pi, "2", ",", ".") . "</td><td >" . number_format($adicion, "2", ",", ".") . "</td><td>" . number_format($reduccion, "2", ",", ".") . "</td><td >0</td><td >" . number_format($credito, "2", ",", ".") . "</td><td>" . number_format($contracredito, "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format($definitivo, "2", ",", ".") . "</td><td >" . number_format($disp, "2", ",", ".") . "</td></tr>";
-
-									$aux = $iter;
-									$iter = $iter2;
-									$iter2 = $aux;
-									fputs($Descriptor1, "D;" . $codigo . ";" . $recurso . ";" . $origen . ";" . $destino . ";" . $finalidad . ";" . round($pi) . ";" . round($adicion) . ";" . round($reduccion) . ";0;" . round($credito) . ";" . round($contracredito) . ";0;0;" . round($definitivo) . ";" . round($disp) . ";0\r\n");
-									fputs($Descriptor2, "D\t" . $codigo . "\t1\t" . $recurso . "\t" . $origen . "\t" . $destino . "\t" . $finalidad . "\t" . round($pi) . "\t" . round($adicion) . "\t" . round($reduccion) . "\t0\t" . round($credito) . "\t" . round($contracredito) . "\t0\t0\t" . round($definitivo) . "\t" . round($disp) . "\t0\r\n");
-								}
+								$c++;
+								$porcentaje = $c * 100 / $totalcli;
+								echo "
+								<tr class=$iter>
+									<td style='width:10%;'>$rowver[1]</td>
+									<td>$rowver[2]</td>
+									<td>$rowver[3]</td>
+									<td>$rowver[4]</td>
+									<td>$rowver[5]</td>
+									<td>$rowver[6]</td>
+									<td>$rowver[7]</td>
+									<td style='text-align:right;'>$".number_format($rowver[8],2,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[9],2,',','.')."</td>
+								</tr>
+								<script>
+									progres='".round($porcentaje)."';callprogress(progres);
+									document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+								</script>";
+								flush();
+								ob_flush();
+								usleep(1);
+								$aux=$iter;
+								$iter=$iter2;
+								$iter2=$aux;
+								
+								/*fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";". $valornumnorma.";". $fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12]. ";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");*/
 							}
-							echo "</table>";
-							for ($d = 0; $d < count($cuentanp); $d++)
-							{
-								echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
-							}
+							echo "
+								</table>
+							</div>";
 							fclose($Descriptor1);
 							fclose($Descriptor2);
+							echo "
+							<script>document.getElementById('progreso').style.display='none';</script>";
+							
 						}break;
 						case 4:  //PROGRAMACION DE GASTOS - RESERVAS
 						{
