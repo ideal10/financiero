@@ -1,12 +1,14 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	setlocale(LC_ALL,"es_ES");
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd=conectar_v7();	
+    $linkbd -> set_charset("utf8");		
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -195,9 +197,9 @@
                     if($_POST['oculto']==2)
                     {
                         $sqlr="UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                         $sqlr="UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
-                        mysql_query($sqlr,$linkbd);
+                        mysqli_query($linkbd,$sqlr);
                     }
 
                     $crit1 = "";
@@ -222,8 +224,8 @@
 						}
 					}
 
-                    $resp = mysql_query($sqlr,$linkbd);
-                    $ntr = mysql_num_rows($resp);
+                    $resp = mysqli_query($linkbd,$sqlr);
+                    $ntr = mysqli_num_rows($resp);
 
                     $_POST['numtop']= $ntr;
 
@@ -240,7 +242,7 @@
 						}
 					}        
 
-                    $resp = mysql_query($sqlr,$linkbd);
+                    $resp = mysqli_query($linkbd,$sqlr);
 
                     $numcontrol=$_POST['nummul']+1;
 
@@ -307,7 +309,7 @@
 						</table>";
                         $nuncilumnas = 0;
 					}
-					elseif(mysql_num_rows($resp) == 0 || mysql_num_rows($resp) == '0')
+					elseif(mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0')
 					{
 						echo "
 						<table class='inicio'>
@@ -318,15 +320,15 @@
 					}
 					else
 					{
-                        while ($row = mysql_fetch_row($resp))
+                        while ($row = mysqli_fetch_row($resp))
                         {
                             $ntr2 = $ntr;
 
                             echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr2'</script>";
 
                             $sqlr="select sum(totaliquidavig) from  tesoliquidapredial_det where idpredial=$row[0]";
-                            $resp2=mysql_query($sqlr,$linkbd);
-                            $r2=mysql_fetch_row($resp2);
+                            $resp2=mysqli_query($linkbd,$sqlr);
+                            $r2=mysqli_fetch_row($resp2);
                             $nter=buscatercero($row[4]);
                             if($gidcta!="")
                             {
