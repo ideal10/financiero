@@ -977,7 +977,7 @@
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
-									break;
+								break;
 
 								case 5:
 									$sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$id_cliente[$x]' ";
@@ -1053,7 +1053,7 @@
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
-									break;								
+								break;								
 
 								case 7:
 									$sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$id_cliente[$x]' ";
