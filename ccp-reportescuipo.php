@@ -872,7 +872,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td class='titulos' colspan='16' id='titulogen'></td>
+										<td class='titulos' colspan='16' id='titulogento'></td>
 									</tr>
 									<tr>
 										<td colspan='3' id='totalcuentas'></td>
@@ -914,9 +914,10 @@
 							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
-							{
+							{ 
+								$c=0;
 								echo"
-								<script>document.getElementById('titulogen').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredgloba[2]';</script>";
+								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti=conectar_Multi($rowredglobal[1]);
 								$linkmulti -> set_charset("utf8");
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
@@ -932,7 +933,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -946,7 +947,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -960,7 +961,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -979,7 +980,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = substr($rowProyectos[2],0, 2);
 										$programatico[] = $rowProyectos[3];
@@ -993,7 +994,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -1007,7 +1008,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -1021,7 +1022,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -1035,7 +1036,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -1049,7 +1050,7 @@
 									{
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
-										$secpresupuestal[] = $rowredgloba[0];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
 										$programatico[] = '0';
@@ -1076,7 +1077,7 @@
 							{
 								$c++;
 								$idtemporal++;
-								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector, programatico,bpin,apropiacionini,apropiaciondef) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$secpresupuestal[$xx]','$vigenciagast[$xx]', '$sector[$xx]','$programatico[$xx]','$bpin[$xx]','$apropiaini[$xx]','$apropiadef[$xx]')";
+								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector, programatico,bpin,apropiacionini,apropiaciondef) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$secpresupuestal[$xx]','$vigenciagasto[$xx]', '$sector[$xx]','$programatico[$xx]','$bpin[$xx]','$apropiaini[$xx]','$apropiadef[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1089,7 +1090,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,sector,programatico ORDER BY id ASC";
+							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,seccpresupuestal,sector, programatico ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
@@ -1119,8 +1120,8 @@
 								$iter=$iter2;
 								$iter2=$aux;
 								
-								/*fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";". $valornumnorma.";". $fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12]. ";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");*/
+								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[5].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
 							}
 							echo "
 								</table>
