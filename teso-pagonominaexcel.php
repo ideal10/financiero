@@ -16,59 +16,71 @@ $objPHPExcel->getProperties()
         ->setCategory("reportes");
 
 //----Cuerpo de Documento----
-$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
 $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue('A1', 'Pago - Pago nomina');
-
-$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-$objFont->setName('Courier New'); 
-$objFont->setSize(15); 
-$objFont->setBold(true); 
-$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-
-$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER); 
-
-$objPHPExcel-> getActiveSheet ()
--> getStyle ("A1")
--> getFill ()
--> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
--> getStartColor ()
--> setRGB ('C8C8C8');
-
-$objPHPExcel-> getActiveSheet ()
--> getStyle ("A2:I2")
--> getFill ()
--> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
--> getStartColor ()
--> setRGB ('99CCFF');
-
-$borders = array(
-    'borders' => array(
-        'allborders' => array(
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-        'color' => array('argb' => 'FF000000'),
-        )
-    ),
-);
-$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
-$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
+	->mergeCells('A1:I1')
+	->mergeCells('A2:I2')
+	->setCellValue('A1', 'TESORERÍA - PAGO')
+	->setCellValue('A2', 'PAGO NOMINA');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A1")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('C8C8C8');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A1:A2")
+	-> getFont ()
+	-> setBold ( true ) 
+	-> setName ( 'Verdana' ) 
+	-> setSize ( 10 ) 
+	-> getColor ()
+	-> setRGB ('000000');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A1:A2')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A3:I3')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A2")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('A6E5F3');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A3:I3")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('22C6CB');
+	$borders = array(
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
+	$objWorksheet = $objPHPExcel->getActiveSheet();
 
 $objPHPExcel->setActiveSheetIndex(0)
-->setCellValue('A2', 'Egreso')
-->setCellValue('B2', 'Nomina')
-->setCellValue('C2', 'Nombre')
-->setCellValue('D2', 'Fecha')
-->setCellValue('E2', 'Banco')
-->setCellValue('F2', 'Cuenta')
-->setCellValue('G2', 'Valor')
-->setCellValue('H2', 'Concepto')
-->setCellValue('I2', 'Estado')
+->setCellValue('A3', 'Egreso')
+->setCellValue('B3', 'Nomina')
+->setCellValue('C3', 'Nombre')
+->setCellValue('D3', 'Fecha')
+->setCellValue('E3', 'Banco')
+->setCellValue('F3', 'Cuenta')
+->setCellValue('G3', 'Valor')
+->setCellValue('H3', 'Concepto')
+->setCellValue('I3', 'Estado')
 ;
 
-$i = 3;
+$i = 4;
 
 for($x = 0; $x < count($_POST['egresoE']); $x++ )
 {
@@ -82,7 +94,8 @@ for($x = 0; $x < count($_POST['egresoE']); $x++ )
     ->setCellValueExplicit ("G$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
 	->setCellValueExplicit ("H$i", $_POST['conceptoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
     ->setCellValueExplicit ("I$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING);
-	$i++;
+	$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
+    $i++;
 }
 
 //----Propiedades de la hoja

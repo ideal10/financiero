@@ -19,57 +19,70 @@
         ->setCategory("Tesoreria");
 
 	//----Cuerpo de Documento----
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:I1');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'Pagos');
-
-	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
-	$objFont->setName('Courier New'); 
-	$objFont->setSize(15); 
-	$objFont->setBold(true); 
-	$objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
-	$objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-
-	$objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
-	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); 
-    $objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
-    
+	$objPHPExcel->setActiveSheetIndex(0)
+	->mergeCells('A1:I1')
+	->mergeCells('A2:I2')
+	->setCellValue('A1', 'TESORERÍA - PAGO')
+	->setCellValue('A2', 'EGRESO');
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:I2")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
-
+	-> getStyle ("A1")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('C8C8C8');
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A1")	
-        -> getFill ()
-        -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
-        -> getStartColor ()
-        -> setRGB ('A6E5F3');
-
+	-> getStyle ("A1:A2")
+	-> getFont ()
+	-> setBold ( true ) 
+	-> setName ( 'Verdana' ) 
+	-> setSize ( 10 ) 
+	-> getColor ()
+	-> setRGB ('000000');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A1:A2')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ('A3:I3')
+	-> getAlignment ()
+	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A2")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('A6E5F3');
+	$objPHPExcel-> getActiveSheet ()
+	-> getStyle ("A3:I3")
+	-> getFill ()
+	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
+	-> getStartColor ()
+	-> setRGB ('22C6CB');
 	$borders = array(
-      'borders' => array(
-        'allborders' => array(
-          'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
-
-    $objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
+		'borders' => array(
+			'allborders' => array(
+				'style' => PHPExcel_Style_Border::BORDER_THIN,
+			'color' => array('argb' => 'FF000000'),
+			)
+		),
+	);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
+	$objWorksheet = $objPHPExcel->getActiveSheet();
     
 	$objPHPExcel->setActiveSheetIndex(0)
-	->setCellValue('A2', 'Egreso')
-    ->setCellValue('B2', 'Orden de Pago')
-    ->setCellValue('C2', 'Tercero')
-	->setCellValue('D2', 'Nombre')
-	->setCellValue('E2', 'Fecha')
-	->setCellValue('F2', 'Valor')
-	->setCellValue('G2', 'Concepto')
-	->setCellValue('H2', 'Estado')
-	->setCellValue('I2', 'Medio de Pago');
+	->setCellValue('A3', 'Egreso')
+    ->setCellValue('B3', 'Orden de Pago')
+    ->setCellValue('C3', 'Tercero')
+	->setCellValue('D3', 'Nombre')
+	->setCellValue('E3', 'Fecha')
+	->setCellValue('F3', 'Valor')
+	->setCellValue('G3', 'Concepto')
+	->setCellValue('H3', 'Estado')
+	->setCellValue('I3', 'Medio de Pago');
 	
-    $i=3;
+    $i=4;
     for($xx=0; $xx<count($_POST[egreso]); $xx++)
     {
 		$estadoContrato='';
@@ -109,7 +122,7 @@
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="Reporte Pagos.xls"');
+header('Content-Disposition: attachment;filename="Teso - Pagos.xls"');
 header('Cache-Control: max-age=0');
  
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel5');
