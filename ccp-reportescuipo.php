@@ -890,7 +890,6 @@
 										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
 										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
 										<td class='titulos2'>VIGENCIA DEL GASTO</td>
-										<td class='titulos2'>SECTOR</td>
 										<td class='titulos2'>PROGRAMATICO MGA </td>
 										<td class='titulos2'>BPIN</td>
 										<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
@@ -1021,11 +1020,13 @@
 											$numerocuenta[] = '2.99';
 											$nombrecuenta[] = 'CONSOLIDADO';
 										}
+										if($rowProyectos[3]==''){$bpin[] = 0;}
+										else {$bpin[] = $rowProyectos[3];}
 										$sector[] = substr($rowProyectos[2],0, 2);
 										$programatico[] = $rowProyectos[2];
-										$secpresupuestal[] = $rowredglobal[3];
+										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
-										$bpin[] = $rowProyectos[4];
+										
 										$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
 										$apropiadef[] = $rowProyectos[0]+$rowProyectos[1];
 									}
@@ -1183,7 +1184,6 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td>$rowver[3]</td>
-									<td>$rowver[4]</td>
 									<td>$rowver[5]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
@@ -1201,8 +1201,8 @@
 								$iter=$iter2;
 								$iter2=$aux;
 								
-								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[5].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
+								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[3].";".$rowver[5].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
 							}
 							echo "
 								</table>
