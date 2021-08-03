@@ -1023,8 +1023,6 @@
 											$programatico[] = '0';
 										}
 										$secpresupuestal[] = $rowredglobal[0];
-										$sector[] = substr($rowProyectos[2],0, 2);
-										$programatico[] = $rowProyectos[3];
 										$vigenciagasto[] = '1';
 										$bpin[] = '0';
 										$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
