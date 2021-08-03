@@ -194,7 +194,7 @@
 							mysqli_query($linkbd,$sqlr);
 							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11),codigocuenta varchar(100),nombrecuenta varchar(200), initransp double,inicuin double,iniservicios double,iniingresos double,adicion double,reduccion double)";
 							mysqli_query($linkbd,$sqlr);
-							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
+							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
 							$totalcli=mysqli_num_rows($rescta);
 							while ($rowcta = mysqli_fetch_row($rescta))
