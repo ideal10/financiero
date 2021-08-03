@@ -1068,11 +1068,7 @@
 									$resServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($resServicio);
 
-									$sqlAsignacionContribuciones = "SELECT id_contribucion FROM srvasignacion_contribuciones WHERE id_estrato = '$rowCliente[1]' ";
-									$resAsignacionContribuciones = mysqli_query($linkbd,$sqlAsignacionContribuciones);
-									$rowAsignacionContribuciones = mysqli_fetch_row($resAsignacionContribuciones);
-
-									$sqlContribuciones = "SELECT concepto FROM srvcontribuciones WHERE id = '$rowAsignacionContribuciones[0]' ";
+									$sqlContribuciones = "SELECT concepto FROM srvcontribuciones WHERE id_estrato = '$rowCliente[1]' ";
 									$resContribuciones = mysqli_query($linkbd,$sqlContribuciones);
 									$rowContribuciones = mysqli_fetch_row($resContribuciones);
 

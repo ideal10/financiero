@@ -37,7 +37,7 @@
                             }
 							break;
 
-					case 2:	despliegamodalm('visible','4','Se generar cierre de facturaci&oacute;n de este periodo, Esta Seguro?','1');
+					case 2:	despliegamodalm('visible','4','Se generar cierre de facturacion de este periodo, Esta Seguro?','1');
 							break;
 				}
  			}

@@ -5,7 +5,7 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
@@ -279,7 +279,7 @@
                             $respDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
                             
-							$totalFactura = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
+							$totalFactura = $rowDetallesFacturacion[0];
 
 							switch ($row[4]) 
 						    {
@@ -289,9 +289,9 @@
                                             break;
                                 case 'V':	$imgsem="<img src='imagenes/sema_rojoON.jpg' title='Pago Vencido' style='width:20px;'/>";
                                             break;
-                                case 'R':	$imgsem="<img src='imagenes/sema_amarilloOFF.jpg' title='Factura Sin Realizar' style='width:20px;'/>";
+                                case 'R':	$imgsem="<img src='imagenes/sema_amarilloOFF.jpg' title='Factura reversada' style='width:20px;'/>";
                                             break;
-                                case 'A':	$imgsem="<img src='imagenes/sema_azulON.jpg' title='Abono' style='width:20px;'/>"
+                                case 'A':	$imgsem="<img src='imagenes/sema_azulON.jpg' title='Acuerdo de Pago' style='width:20px;'/>"
                                             ;break;
                                 default:	$imgsem="";
 						    }

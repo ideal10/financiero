@@ -220,7 +220,7 @@
                     </td>
 
                     <td>
-						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:228%;height:30px;" readonly>
+						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:200%;height:30px;" readonly>
 					</td>
 				</tr>
 				<tr>

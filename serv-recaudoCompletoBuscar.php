@@ -28,7 +28,7 @@
 				if((numpag<=0)||(numpag=="")){numpag=0;}
 				if((limreg==0)||(limreg=="")){limreg=10;}
 				numpag++;
-				location.href="serv-verFacturacion.php?idban="+idcta+"&corte="+corte+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="serv-recaudoCompletoVisualizar.php?idban="+idcta+"&corte="+corte+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
@@ -89,7 +89,7 @@
 			<tr><?php menu_desplegable("serv");?></tr>
 			<tr>
 				<td colspan="3" class="cinta">
-					<a class="mgbt"><img src="imagenes/add2.png"/></a>
+					<a href="serv-recaudoCompleto.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 
@@ -101,7 +101,7 @@
 
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 
-					<a href="serv-menuFacturacion01.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+					<a href="serv-menuRecaudo.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
 			</tr>
 		</table>
@@ -168,19 +168,19 @@
 			<?php
 				if (@$_POST['codigoFactura'] != '' && @ $_POST['codigoUsuario'] != '')
                 {
-                    $crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
+                    $crit1 = "AND concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
                 }
 				else 
                 {
                     if(@$_POST['codigoUsuario'] != '')
                     {
-						$crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
+						$crit1 = "AND concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
                     }
                     else
                     {
                         if(@$_POST['codigoFactura'] != '')
                         {
-                            $crit1 = "WHERE D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
+                            $crit1 = "AND D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
                         }
                         else
                         {
@@ -189,7 +189,7 @@
                     }
                 }
 
-				$sqlr="SELECT D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id $crit1 ORDER BY numero_facturacion DESC $cond2";
+				$sqlr="SELECT D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id WHERE D.estado_pago = 'P' $crit1 ORDER BY numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -200,7 +200,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id $crit1 WHERE D.estado_pago = 'P' ORDER BY numero_facturacion DESC $cond2";
+				$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id WHERE D.estado_pago = 'P' $crit1 ORDER BY numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
@@ -275,11 +275,11 @@
                             $respDireccion = mysqli_query($linkbd,$sqlDireccion);
                             $rowDireccion = mysqli_fetch_row($respDireccion);
 
-                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]'";
+                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND tipo_movimiento = '201'";
                             $respDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
                             
-							$totalFactura = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
+							$totalFactura = $rowDetallesFacturacion[0] + $rowDetallesFacturacion[1];
 
 							switch ($row[4]) 
 						    {
