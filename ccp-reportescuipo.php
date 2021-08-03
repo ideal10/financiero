@@ -935,8 +935,16 @@
 									$resBienesTrans = mysqli_query($linkmulti, $sqlBienesTrans);
 									while ($rowBienesTrans = mysqli_fetch_row($resBienesTrans))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -949,8 +957,16 @@
 									$resServicios = mysqli_query($linkmulti, $sqlServicios);
 									while ($rowServicios = mysqli_fetch_row($resServicios))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -958,13 +974,23 @@
 										$bpin[] = '0';
 										$apropiaini[] = $rowServicios[0];
 										$apropiadef[] = $rowServicios[0];
+										
+										
 									}
 									$sqlValorGastos = "SELECT valor FROM ccpetinicialvalorgastos WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 									$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
 									while ($rowValorGastos = mysqli_fetch_row($resValorGastos))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -982,12 +1008,24 @@
 									$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
 									while ($rowProyectos = mysqli_fetch_row($resProyectos))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+											$sector[] = substr($rowProyectos[2],0, 2);
+											$programatico[] = $rowProyectos[3];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+											$sector[] = '0';
+											$programatico[] = '0';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
-										$vigenciagasto[] = '1';
 										$sector[] = substr($rowProyectos[2],0, 2);
 										$programatico[] = $rowProyectos[3];
+										$vigenciagasto[] = '1';
 										$bpin[] = '0';
 										$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
 										$apropiadef[] = $rowProyectos[0]+$rowProyectos[1];
@@ -996,8 +1034,16 @@
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 									while ($rowAdicion = mysqli_fetch_row($resAdicion))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -1010,8 +1056,16 @@
 									$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 									while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -1024,8 +1078,16 @@
 									$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 									while ($rowReduccion = mysqli_fetch_row($resReduccion))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -1038,8 +1100,16 @@
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
 									while ($rowCredito = mysqli_fetch_row($resCredito))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
@@ -1052,8 +1122,16 @@
 									$resContracreditoCredito = mysqli_query($linkmulti, $sqlContracreditoCredito);
 									while ($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito))
 									{
-										$numerocuenta[] = $rowcta[0];
-										$nombrecuenta[] = $rowcta[1];
+										if(substr($rowcta[0],0,4)!='2.3.')
+										{
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+										}
+										else
+										{
+											$numerocuenta[] = '2.99';
+											$nombrecuenta[] = 'CONSOLIDADO';
+										}
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$sector[] = '0';
