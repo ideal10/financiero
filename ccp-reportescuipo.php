@@ -888,8 +888,8 @@
 									</tr>
 									<tr>
 										<td class='titulos2' colspan='2'>&Aacute;RBOL DE CONCEPTOS</td>
-										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
 										<td class='titulos2'>VIGENCIA DEL GASTO</td>
+										<td class='titulos2'>SECCIÓN PRESUPUESTAL</td>
 										<td class='titulos2'>PROGRAMATICO MGA </td>
 										<td class='titulos2'>BPIN</td>
 										<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
@@ -905,7 +905,7 @@
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";C_PROGRAMACION_DE_GASTOS\r\n");
-							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;SECCION PRESUPUESTAL;VIGENCIA DEL GASTO;SECTOR;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
+							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							
 							$sqlr = "DROP TABLE usr_session";
@@ -1184,8 +1184,8 @@
 								<tr class=$iter>
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
-									<td>$rowver[3]</td>
 									<td>$rowver[4]</td>
+									<td>$rowver[3]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
 									<td style='text-align:right;'>$".number_format($rowver[8],2,',','.')."</td>
@@ -1201,9 +1201,8 @@
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
-								
-								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[3].";".$rowver[4].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
+								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
 							}
 							echo "
 								</table>
