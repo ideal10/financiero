@@ -1019,14 +1019,14 @@
 											$numerocuenta[] = '2.99';
 											$nombrecuenta[] = 'CONSOLIDADO';
 										}
-										if($rowProyectos[3]==''){$bpin[] = 0;}
-										else {$bpin[] = $rowProyectos[3];}
+										//if($rowProyectos[3]==''){$bpin[] = 0;}
+										//else {$bpin[] = $rowProyectos[3];}
 										$sector[] = substr($rowProyectos[2],0, 2);
 										$programatico[] = substr($rowProyectos[2],0, 2).".".substr($rowProyectos[2],2, 2);
 										//$programatico[] = $rowProyectos[2];
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
-										
+										$bpin[] = 0;
 										$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
 										$apropiadef[] = $rowProyectos[0]+$rowProyectos[1];
 									}
