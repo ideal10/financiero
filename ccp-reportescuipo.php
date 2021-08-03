@@ -96,7 +96,6 @@
 				<tr>
 					<td class="titulos" colspan="7">.: Reportes CUIPIO</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
-					
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Reporte:</td>
@@ -910,7 +909,7 @@
 							
 							$sqlr = "DROP TABLE usr_session";
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(10),apropiacionini double, apropiaciondef double)";
+							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double)";
 							mysqli_query($linkbd,$sqlr);
 							
 							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
