@@ -1023,7 +1023,8 @@
 										if($rowProyectos[3]==''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
 										$sector[] = substr($rowProyectos[2],0, 2);
-										$programatico[] = $rowProyectos[2];
+										$programatico[] = substr($rowProyectos[2],0, 2).".".substr($rowProyectos[2],2, 4);
+										//$programatico[] = $rowProyectos[2];
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										
