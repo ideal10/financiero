@@ -68,7 +68,8 @@
 					$informes[5] = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";
 				?>
 				<td colspan="3" class="cinta">
-					<img src="imagenes/add.png" title="Nuevo"  onClick="mypop=window.open('ccp-reportescuipo.php','','');mypop.focus()" class="mgbt"/>
+					
+					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"/>
 					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/>
 					<img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/>
 					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/>
@@ -95,6 +96,7 @@
 				<tr>
 					<td class="titulos" colspan="7">.: Reportes CUIPIO</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
+					
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Reporte:</td>
@@ -776,7 +778,9 @@
 							{
 								$c++;
 								$idtemporal++;
-								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,cpc,aplicadestinacion,tiponorma, numeronorma,fechanorma,valordestinacionesp,fuente,tercerochip,politicapublica,recaudoactualscf, recaudoactualccf, recaudoanteriorscf,recaudoanteriorccf,totalrecaudo) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$varcpc[$xx]','$varnorma1[$xx]', '$varnorma2[$xx]','$varnorma3[$xx]','$varnorma4[$xx]','$valdestiesp[$xx]','$varfuentes[$xx]','$vartercerochip[$xx]','$varpolpublicas[$xx]','$valrecactualscf[$xx]','$valrecactualccf[$xx]','$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]','$valtotalcuenta[$xx]')";
+								if($varnorma4[$xx]==0 || $varnorma4[$xx]=="0000-00-00"){$fechacott="1900-01-01";}
+								else {$fechacott = $varnorma4[$xx];}
+								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,cpc,aplicadestinacion,tiponorma, numeronorma,fechanorma,valordestinacionesp,fuente,tercerochip,politicapublica,recaudoactualscf, recaudoactualccf, recaudoanteriorscf,recaudoanteriorccf,totalrecaudo) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$varcpc[$xx]','$varnorma1[$xx]', '$varnorma2[$xx]','$varnorma3[$xx]','$fechacott','$valdestiesp[$xx]','$varfuentes[$xx]','$vartercerochip[$xx]','$varpolpublicas[$xx]','$valrecactualscf[$xx]','$valrecactualccf[$xx]','$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]','$valtotalcuenta[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
