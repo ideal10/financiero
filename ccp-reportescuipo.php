@@ -1015,19 +1015,17 @@
 										{
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
-											$sector[] = substr($rowProyectos[2],0, 2);
-											$programatico[] = $rowProyectos[3];
 										}
 										else
 										{
 											$numerocuenta[] = '2.99';
 											$nombrecuenta[] = 'CONSOLIDADO';
-											$sector[] = '0';
-											$programatico[] = '0';
-										}
-										$secpresupuestal[] = $rowredglobal[0];
+										
+										$sector[] = substr($rowProyectos[2],0, 2);
+										$programatico[] = $rowProyectos[2];
+										$secpresupuestal[] = $rowredglobal[3];
 										$vigenciagasto[] = '1';
-										$bpin[] = '0';
+										$bpin[] = $rowProyectos[4];
 										$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
 										$apropiadef[] = $rowProyectos[0]+$rowProyectos[1];
 									}
@@ -1173,7 +1171,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,seccpresupuestal,sector, programatico ORDER BY id ASC";
+							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,seccpresupuestal,sector, programatico,bpin ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
