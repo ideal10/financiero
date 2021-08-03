@@ -867,7 +867,6 @@
 						{
 							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$sector,$programatico,$bpin,$apropiaini, $apropiadef);
 							$numid=$c=$idtemporal=0;
-							$maxVersion = ultimaVersionIngresosCCPET();
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
@@ -920,6 +919,7 @@
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{ 
 								$c=0;
+								$maxVersion = ultimaVersionIngresosCCPET();
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti=conectar_Multi($rowredglobal[1]);
