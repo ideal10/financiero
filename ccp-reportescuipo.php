@@ -1023,7 +1023,7 @@
 										if($rowProyectos[3]==''){$bpin[] = 0;}
 										else {$bpin[] = $rowProyectos[3];}
 										$sector[] = substr($rowProyectos[2],0, 2);
-										$programatico[] = substr($rowProyectos[2],0, 2).".".substr($rowProyectos[2],2, 4);
+										$programatico[] = substr($rowProyectos[2],0, 2).".".substr($rowProyectos[2],2, 2)." - ".$rowProyectos[2];
 										//$programatico[] = $rowProyectos[2];
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
@@ -1185,7 +1185,7 @@
 									<td style='width:10%;'>$rowver[1]</td>
 									<td>$rowver[2]</td>
 									<td>$rowver[3]</td>
-									<td>$rowver[5]</td>
+									<td>$rowver[4] - $rowver[5]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
 									<td style='text-align:right;'>$".number_format($rowver[8],2,',','.')."</td>
