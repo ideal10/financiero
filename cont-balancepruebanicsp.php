@@ -32,6 +32,7 @@
 		<title>:: Spid - Contabilidad</title>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
@@ -328,14 +329,105 @@
 
 			function validaConsolidado(e)
 			{
-				//console.log(e);
 				document.form2.oculto.value = '';
 				document.form2.consolidado.value = '1';
 				document.form2.cc.value = '';
 				document.form2.externo.checked=false;
 				document.form2.submit();
 			}
+			var expanded = false;
+			function showCheckboxes()
+			{
+				var checkboxes = document.getElementById("checkboxes");
+				if (!expanded) 
+				{
+					checkboxes.style.display = "block";
+					expanded = true;
+				}
+				else
+				{
+					checkboxes.style.display = "none";
+					expanded = false;
+				}
+			}
+			
+			/* document.addEventListener("click", function(e)
+			{
+				var div = document.getElementById("checkboxes");
+				console.log(div);
+				//obtiendo informacion del DOM para  
+				var clic = e.target;
+				
+				if(div.style.display == "block" && clic != div)
+				{
+					div.style.display = "none";
+				}
+			}, true); */
 		</script>
+		<style type="text/css">
+			.multiselect 
+			{
+				width: 200px;
+				float:left;
+				padding-left:10px;
+				padding-top:5px;
+			}
+			.generar-report 
+			{
+				float:right;
+				padding-right:30px;
+			}
+			.selectBox {position: relative;}
+			.selectBox select
+			{
+				width: 100%;
+				font-weight: bold;
+			}
+			.overSelect
+			{
+				position: absolute;
+				left: 0;
+				right: 0;
+				top: 0;
+				bottom: 0;
+			}
+			#checkboxes
+			{
+				display: none;
+				border: 1px #dadada solid;
+				position: absolute;
+				width: 18%;
+				overflow-y: scroll;
+				z-index: 999999999;
+			}
+			#checkboxes1
+			{
+				display: none;
+				border: 1px #dadada solid;
+				position: absolute;
+				width: 20%;
+				overflow-y: scroll;
+				z-index: 9999;	
+			}
+			#checkboxes label,#checkboxes1 label
+			{
+				display: block;
+				background: #ECEFF1;
+				border-bottom: 1px solid #CFD8DC;
+				font-size: 10px;
+			}
+			#checkboxes label:last-child, #checkboxes1 label:last-child
+			{
+				display: block;
+				background: #ECEFF1;
+				border-bottom: none;
+			}
+			#checkboxes label:hover,#checkboxes1 label:hover
+			{
+				background-color: #1e90ff;
+				cursor:pointer;
+			}
+		</style>
 		<?php titlepag();?>
 	</head>
 	<body>
@@ -436,11 +528,18 @@
 				<td><input name="cuenta2" type="text" id="cuenta2" style="width:80%;" value="<?php echo $_POST['cuenta2']; ?>"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9" onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
          		<td class="saludo1">Centro Costo:</td>
 	  			<td colspan="2" style="width:25%;">
-					<select id='cc' name="cc" onKeyUp="return tabular(event,this)" style="width:70%;" tabindex="10">
-    					<option value="" >Seleccione...</option>
-						<?php
-							if($_POST['externo'] == '1')
-							{
+					<?php
+						$deabilidato = '';
+						if ($_POST['consolidado'] == '1')
+						{
+							$deabilidato = 'disabled';
+						}
+				  		if($_POST['externo'] == '1')
+						{
+							?>
+							<select id='cc' name="cc" onKeyUp="return tabular(event,this)" style="width:70%;" tabindex="10">
+								<option value="" >Seleccione...</option>
+								<?php
 								$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
 								$res = mysqli_query($linkbd_v7, $sqlr);
 								while ($row = mysqli_fetch_row($res)) 
@@ -452,32 +551,64 @@
 									}
 									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
 								}
-
-							}
-							else
-							{
-								$sqlr="select *from centrocosto where estado='S' AND  entidad='S'";
-								$res = mysqli_query($linkbd_v7, $sqlr);
-								while ($row = mysqli_fetch_row($res)) 
-								{
-									if($row[0]==$_POST['cc'])
-									{
-										echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
-										$_POST['tipocc']=$row[3];
-									}
-									else{echo "<option value=$row[0]>$row[0] - $row[1]</option>";}
-								}	 
-							}	
+							?>
+							</select>
+							<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
+							<?php
+						}
+						else
+						{
+							?>
+							<input type="hidden" name='cc'>
+							<div class="multiselect">
+								<div class="selectBox" <?php if($_POST['consolidado'] != '1'){?> onclick='showCheckboxes()'; <?php } ?> >
+									<select>
+										<option id="texto" >Selecciona...</option>
+									</select>
+									<div class="overSelect"></div>
+								</div>
+								<div id="checkboxes">
+									<?php
+										$sql="Select * from centrocosto where estado='S' AND  entidad='S'";
+										$query=mysqli_query($linkbd_v7, $sql);
+										while ($row = mysqli_fetch_array($query))
+										{
+											echo "<label for='".$row[0]."'><input type='checkbox' class='".$row[0]."' id='$row[0]' name='tipocc'/>$row[0] - ".utf8_encode($row[1])." </label>";
+										}
+									?>
+								</div>
+							</div>
+							<div class='generar-report'>
+								<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
+							</div>
+							<input type="hidden" name="filtros" id="filtros" value="">
+							
+						<?php
+						}
 						?>
-   					</select>
-	 				<input type="button" name="generar" value="Generar" onClick="validar()" tabindex="13">
+								
+					
 	 			</td>
     		</tr>  
 		</table>
- 		<input type="hidden" name="tipocc" value='<?php echo $_POST['tipocc']?>'>
+ 		<input type="hidden" name="tipocc1" value='<?php echo $_POST['tipocc1']?>'>
 		<input type="hidden" name="oculto" value="1"></td>
 		<div class="subpantallap" style="height:62%; width:99.6%; overflow-x:hidden;">
   		<?php
+		  	function generarCentroCosto($conector,$tabla,$arreglo)
+			{
+				$resultado=" ";
+				$tiene=false;
+				$unidades="";
+				for($i=0;$i<count($arreglo); $i++ )
+				{
+					$unidades.=($arreglo[$i]).",";
+					$resultado.=" and $tabla.centrocosto like '$arreglo[$i]'";
+				}
+				$unidades=substr($unidades,0,-1);
+				//$resultado.="$tabla.centrocosto IN ($unidades)";
+				return $resultado;
+			}
 			//echo "tipo :  ".$_POST[tipocc];
   			//**** para sacar la consulta del balance se necesitan estos datos ********
   			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
@@ -491,7 +622,10 @@
 				while($rowcc = mysqli_fetch_row($rescc))
 				{ $critcons2.=" and comprobante_det.centrocosto <> '$rowcc[0]' ";}
 				
-
+				$vectorBusqueda=explode("-",$_POST['filtros']);
+				if($vectorBusqueda[0]==''){unset($vectorBusqueda);}
+				$busqueda.=generarCentroCosto("LIKE","comprobante_det",$vectorBusqueda);
+				
 				$ccExterno = '';
 				if($_POST['tipocc']=='N' )
 				{
@@ -569,7 +703,7 @@
 				AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2'
 				AND comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp<>104 ".$critcons." ".$critconscierre."
 				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
-				AND comprobante_det.centrocosto like '%$_POST[cc]%'
+				$busqueda
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 				//compara si no es una entidad externa
@@ -683,7 +817,7 @@
 				OR comprobante_det.valcredito > 0)         
 				AND comprobante_det.tipo_comp = $tipo_comp 
 				AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'   
-				AND comprobante_det.centrocosto like '%$_POST[cc]%' ".$critcons." ".$critcons2."
+				$busqueda ".$critcons." ".$critcons2."
 				GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 				ORDER BY comprobante_det.cuenta";
 
@@ -789,7 +923,7 @@
 					AND comprobante_det.tipo_comp <> 7 $critcons $critcons2
 					AND comprobante_cab.fecha BETWEEN '$fecini' AND '$fechafa2'
 					AND SUBSTR(comprobante_det.cuenta,1,$tam) >= '$_POST[cuenta1]' AND SUBSTR(comprobante_det.cuenta,1,$tam) <='$_POST[cuenta2]'
-					AND comprobante_det.centrocosto like '%$_POST[cc]%'
+					$busqueda
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
 
@@ -982,5 +1116,28 @@
                 </div>
        	 	</div>
 </form>
+<script type="text/javascript">
+			jQuery(function($)
+			{
+				if(jQuery)
+				{
+					var countChecked = function() 
+					{
+						var texto="";
+						$( "input[name=tipocc]:checked" ).each(
+							function(){texto+=($(this).attr('class'))+"-";}
+						);
+						if(texto==''){$( "#texto" ).text("Selecciona...");}
+						else
+						{
+							$( "#texto" ).text(texto.substring(0,texto.length-1));
+							$('input[name=filtros]').val(texto.substring(0,texto.length-1));
+						}
+					};
+					countChecked();
+					$( "input[name=tipocc][type=checkbox]" ).on( "click", countChecked );
+				}
+			});	
+		</script>
 	</body>
 </html>
