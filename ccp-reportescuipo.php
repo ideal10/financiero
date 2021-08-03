@@ -1020,7 +1020,7 @@
 										{
 											$numerocuenta[] = '2.99';
 											$nombrecuenta[] = 'CONSOLIDADO';
-										
+										}
 										$sector[] = substr($rowProyectos[2],0, 2);
 										$programatico[] = $rowProyectos[2];
 										$secpresupuestal[] = $rowredglobal[3];
