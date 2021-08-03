@@ -867,6 +867,7 @@
 						{
 							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$sector,$programatico,$bpin,$apropiaini, $apropiadef);
 							$numid=$c=$idtemporal=0;
+							$maxVersion = ultimaVersionIngresosCCPET();
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
@@ -917,14 +918,13 @@
 							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
-							{ 
+							{
 								$c=0;
-								$maxVersion = ultimaVersionIngresosCCPET();
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti=conectar_Multi($rowredglobal[1]);
 								$linkmulti -> set_charset("utf8");
-								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";echo $sqlcta."<br>";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta))
