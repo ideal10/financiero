@@ -1172,7 +1172,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,seccpresupuestal,sector, programatico,bpin ORDER BY id ASC";
+							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,seccpresupuestal, programatico,bpin ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
