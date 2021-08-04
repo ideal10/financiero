@@ -3349,6 +3349,7 @@ function cuadro_titulos()
 {
 	$hora=time();
 	$conexion = conectar_v7();
+	$conexion -> set_charset("utf8");
 	$sqlr="SELECT razonsocial FROM configbasica";
 	$row =mysqli_fetch_row(mysqli_query($conexion,$sqlr));
 	$ttentidad=$row[0];
