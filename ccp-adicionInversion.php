@@ -853,7 +853,7 @@
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[9] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[10] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px;">{{ vccuenta[11] }}</td>
-												
+												<td  v-on:click="eliminaGasto(index)"><img src='imagenes/del.png'></td>
 											</tr>
 											<tr style="background-color: #76FDA6">
 												<td colspan='11' style="font:150% sans-serif; padding-left:30px; font-weight: bold">Total Gastos</td>
@@ -1603,6 +1603,7 @@
 											</tr>
 										</thead>
 									</table>
+									
 									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>

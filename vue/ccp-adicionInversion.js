@@ -1824,9 +1824,9 @@ var app = new Vue({
 			this.descripcion = descripcion;
 			this.showModal15 = false;
 		},
-		buscarProyectosProductos: function(id,unidadejecutora)
+		buscarProyectosProductos: async function(id,unidadejecutora)
 		{	
-			axios.post('vue/presupuesto_ccp/ccp-adicionInversion.php?buscar=proyectosProductos&id=' + id + '&ejecutora=' + unidadejecutora)
+			await axios.post('vue/presupuesto_ccp/ccp-adicionInversion.php?buscar=proyectosProductos&id=' + id + '&ejecutora=' + unidadejecutora)
 			.then(function(response)
 			{
 				//console.log(response.data);
@@ -1834,13 +1834,12 @@ var app = new Vue({
 				app.nombresProyectosProductos = response.data.nombres;
 				//console.log(response.data.presupuesto);
 				app.presupuestoGastos = response.data.presupuesto;
-				//console.log(app.presupuestoGastos);
 			});	
 			this.sector = this.codigosProyectosProductos[0][0] + " - " + this.nombresProyectosProductos[0][0];
 			this.programa = this.codigosProyectosProductos[0][1] + " - " + this.nombresProyectosProductos[0][1];
 			this.subprograma = this.codigosProyectosProductos[0][2] + " - " + this.nombresProyectosProductos[0][2];
 			this.unidadejecutora = unidadejecutora + " - " + this.nombresProyectosProductos[0][3];
-
+			
 			for (let i = 0; i < this.codigosProyectosProductos.length; i++) 
 			{
 				this.selectProductosExistentes = [];

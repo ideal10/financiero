@@ -465,7 +465,8 @@
 
 				$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T4.nombre,T5.indicador_producto FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador WHERE T1.codproyecto = $id ";
 
-				//$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T3.meta_pdm,T4.nombre,T5.indicador_producto,T6.nombre,T7.nombre FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN ccpet_metapdm AS T3 ON T1.metas = T3.id INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador INNER JOIN ccpet_politicapublica AS T6 ON T1.politicas_publicas = T6.codigo INNER JOIN ccpet_vigenciadelgasto AS T7 ON T1.vigencia_gasto = T7.codigo WHERE T1.codproyecto = $id ";//echo $sqlPresupuesto;
+				//$sqlPresupuesto = "SELECT T1.id_fuente,T1.metas,T1.rubro,T1.indicador_producto,T1.politicas_publicas,T1.vigencia_gasto,T1.medio_pago,T1.clasificacion,T1.valorcsf,T1.valorssf,T3.meta_pdm,T4.nombre,T5.indicador_producto,T6.nombre,T7.nombre FROM ccpproyectospresupuesto_presupuesto AS T1 INNER JOIN ccpet_metapdm AS T3 ON T1.metas = T3.id INNER JOIN cuentasccpet AS T4 ON T1.rubro = T4.codigo INNER JOIN ccpetproductos AS T5 ON T1.indicador_producto = T5.codigo_indicador INNER JOIN ccpet_politicapublica AS T6 ON T1.politicas_publicas = T6.codigo INNER JOIN ccpet_vigenciadelgasto AS T7 ON T1.vigencia_gasto = T7.codigo WHERE T1.codproyecto = $id ";
+				
 				$presupuestoGasto = array();
 				$resPresupuesto = mysqli_query($linkbd,$sqlPresupuesto);
 				while($rowPresupuesto = mysqli_fetch_row($resPresupuesto))
