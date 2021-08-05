@@ -116,6 +116,24 @@ function encuentraNombreTerceroConIdCliente($id)
     return $nombreCompleto;
 }
 
+function encuentraDocumentoTerceroConIdCliente($id)
+{
+    $linkbd = conectar_v7();
+    $cedulanit = '';
+
+    $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = $id";
+    $resCliente = mysqli_query($linkbd,$sqlCliente);
+    $rowCliente = mysqli_fetch_assoc($resCliente);
+
+    $sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[id_tercero]' ";
+    $resTercero = mysqli_query($linkbd,$sqlTercero);
+    $rowTercero = mysqli_fetch_assoc($resTercero);
+
+    $cedulanit = $rowTercero['cedulanit'];
+
+    return $cedulanit;
+}
+
 function consultaCortesActivos()
 {
     $linkbd = conectar_v7();

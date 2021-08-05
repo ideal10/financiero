@@ -1,0 +1,316 @@
+<?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=iso-8859-1");
+	require "comun.inc";
+	require "funciones.inc";
+	session_start();
+	$linkbd = conectar_v7();
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	date_default_timezone_set("America/Bogota");
+?>
+<!DOCTYPE >
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+	<head>
+		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<style>
+		</style>
+
+		<script>
+            function despliegamodal2(_valor, _table, cliente)
+			{
+                document.getElementById('bgventanamodal2').style.visibility = _valor;
+                var cliente = document.getElementById('cliente').value;
+                
+                if (_table == 'srvclientes')
+                {
+                    document.getElementById('ventana2').src = 'ventana-clienteservicio.php?table=' + _table;
+                }
+                else if(_table == 'srvfacturas')
+                {
+                    if(cliente != '')
+                    {
+                        document.getElementById('ventana2').src = 'serv-facturasDisponiblesCliente-ventana.php?cliente=' + cliente;
+                    }
+                    else
+                    {
+                        despliegamodalm('visible','2','Falta seleccionar el cliente');
+                        parent.despliegamodal2("hidden");
+                    }
+                }
+            }
+
+			function despliegamodalm(_valor,_tip,mensa,pregunta)
+			{
+				document.getElementById("bgventanamodalm").style.visibility=_valor;
+
+				if(_valor=="hidden")
+				{
+					document.getElementById('ventanam').src="";
+				}
+				else
+				{
+					switch(_tip)
+					{
+						case "1":	
+							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;
+						break;
+
+						case "2":	
+							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;
+						break;
+
+						case "3":	
+							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;
+						break;
+
+						case "4":	
+							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;
+						break;	
+					}
+				}
+			}
+
+			function respuestaModalBusqueda2(tabla, id, nombre, serial, referencia)
+			{
+				switch(tabla)
+				{
+					case 'srvclientes': 
+						document.getElementById('cliente').value = id;
+						document.getElementById('nCliente').value = nombre;
+						document.form2.submit();
+					break;	
+                }
+            }
+
+			function funcionmensaje()
+			{
+				var idban=document.getElementById('codban').value;
+
+				document.location.href = "serv-acuerdosDePago.php";
+			}
+
+			function respuestaconsulta(pregunta)
+			{
+				switch(pregunta)
+				{
+					case "1":	
+						document.form2.oculto.value='2';
+						document.form2.submit();
+					break;
+				}
+			}
+
+			function guardar()
+			{
+				var codigo = document.getElementById('codban').value;
+                var cliente = document.getElementById('cliente').value;
+                var factura = document.getElementById('numeroFactura').value;
+				var valor = document.getElementById('valor').value;
+                var tipoMovimiento = document.getElementById('tipoMovimiento').value;
+
+				if (codigo != "" && cliente != "" && factura != "" && valor != '' && tipoMovimiento != '-1') 
+                {
+                    var cuotas = parseInt(document.getElementById('cuotas').value);
+
+                    if(cuotas > 1)
+                    {
+                        despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
+                    }
+                    else
+                    {
+                        despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 1');
+                    }
+                }
+				else 
+				{
+
+                    despliegamodalm('visible','2','Falta información para crear el acuerdo.');
+                }
+			}
+
+			function actualizar()
+			{
+				document.form2.submit();
+			}
+
+            function calcularValorTotal()
+            {
+                var cuotas = parseInt(document.getElementById('meses_abonados').value);
+    
+                if(parseInt(meses_abonados) > 0)
+                {
+                    document.form2.oculto.value = '1';
+                    document.form2.submit();
+                }
+                else
+                {
+                    document.getElementById('cuotas').value = '';
+                    despliegamodalm('visible','2','No puede colocar meses menores o iguales a cero');
+                }
+            }
+		</script>
+
+		<?php titlepag();?>
+
+	</head>
+
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
+
+			<tr><?php menu_desplegable("serv");?></tr>
+
+			<tr>
+				<td colspan="3" class="cinta">
+					<a href="serv-acuerdosDePago.php" class="mgbt"><img src="imagenes/add.png"/></a>
+
+					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+
+					<a href="serv-acuerdosDePagoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+
+					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+                    <a href="serv-menuRecaudo.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+                </td>
+			</tr>
+		</table>
+
+		<div id="bgventanamodalm" class="bgventanamodalm">
+			<div id="ventanamodalm" class="ventanamodalm">
+				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
+			</div>
+		</div>
+
+		<form name="form2" method="post" action="">
+			<?php 
+				if(@$_POST['oculto']=="")
+				{
+					$_POST['onoffswitch'] = "S";
+					
+					$_POST['codban'] = selconsecutivo('srvacuerdos_pago','id');
+				}
+
+                if(@$_POST['oculto'] == '1')
+                {
+                    
+                }
+			?>
+
+			<table class="inicio ancho">
+				<tr>
+					<td class="titulos" colspan="6">.: Pago adelantado de facturas</td>
+
+					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
+
+					<td style="width:15%;">
+                        <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+                    </td>
+
+                    <td class="saludo1">Cliente:</td>
+
+					<td>
+						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="text-align:center; width:100%;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
+                    </td>
+
+                    <td>
+						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:100%;height:30px;" readonly>
+					</td>
+				</tr>
+
+				<tr>
+                    <td class="tamano01">Valor Factura</td>
+
+                    <td>
+                        <input type="text" name="valorUnitario" id="valorUnitario" value="<?php echo $_POST['valorUnitario'] ?>" style="height: 30px;" readonly>
+                    </td>
+
+                    <td class="tamano01">Meses a pagar</td>
+
+                    <td>
+                        <input type="text" name="meses_abonados" id="meses_abonados" value="<?php echo $_POST['meses_abonados'] ?>" style="height: 30px;" onblur="">
+                    </td>
+				</tr>
+			</table>
+
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+            <input type="hidden" name="corte" id="corte" value="<?php echo $_POST['corte']?>"/>
+
+			<?php 
+				if(@$_POST['oculto'] == "2")
+				{
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$fechaAcuerdo="$fecha[3]-$fecha[2]-$fecha[1]";
+
+					//validar si ya tiene un acuerdo vigente este cliente
+					$sqlvalidar = "SELECT id FROM srvacuerdos_pago WHERE id_cliente = '$_POST[cliente]' AND estado = 'S' ";
+					$resvalidar = mysqli_query($linkbd,$sqlvalidar);
+					$rowvalidar = mysqli_fetch_row($resvalidar);
+
+					if(!isset($rowvalidar[0]))
+					{
+						$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE id_corte = '$_POST[corte]' AND numero_facturacion = '$_POST[numeroFactura]' ";
+						mysqli_query($linkbd,$sqlCorteDetalles);
+
+						$sqlConsultaTipoCobro = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
+						$resConsultaTipoCobro = mysqli_query($linkbd,$sqlConsultaTipoCobro);
+
+						while($rowConsultaTipoCobro = mysqli_fetch_row($resConsultaTipoCobro))
+						{
+							if($rowConsultaTipoCobro[2] > 0)
+							{
+								$sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$_POST[cliente]', '$_POST[numeroFactura]', '$_POST[tipoMovimiento]', '$fechaAcuerdo', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], 0, $rowConsultaTipoCobro[2], 0, 'S')";
+								echo $sql;
+								mysqli_query($linkbd,$sql);
+							}
+							elseif($rowConsultaTipoCobro[3] > 0)
+							{
+								$sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$_POST[cliente]', '$_POST[numeroFactura]', '$_POST[tipoMovimiento]', '$fechaAcuerdo', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], $rowConsultaTipoCobro[3], 0, 0, 'S')";
+								echo $sql;
+								mysqli_query($linkbd,$sql);
+							}
+						}
+						
+						$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_actual, valor_actual, estado) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', '$_POST[cuotas]', '$_POST[valor]', 'S')";
+
+						if(!mysqli_query($linkbd,$sqlAcuerdo))
+						{
+							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+						}
+						else 
+						{
+							echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						}
+					}
+					else
+					{
+						echo "<script>despliegamodalm('visible','1','El Cliente ya tiene un acuerdo de pago en vigencia.');</script>";
+					}
+						
+				}
+			?>
+		</form>
+		<div id="bgventanamodal2">
+			<div id="ventanamodal2">
+				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
+			</div>
+		</div>
+	</body>
+</html>
