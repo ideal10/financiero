@@ -998,7 +998,7 @@
 										$apropiadef[] = $rowValorGastos[0];
 									}
 									$sqlrProyectos = "
-									SELECT PD.valorcsf,PD.valorssf,PD.consecuipo,P.codigo
+									SELECT PD.valorcsf,PD.valorssf,PD.indicador_producto,P.codigo
 									FROM ccpproyectospresupuesto AS P
 									INNER JOIN ccpproyectospresupuesto_presupuesto AS PD
 									ON P.id = PD.codproyecto AND PD.rubro = '$rowcta[0]'
@@ -1016,11 +1016,11 @@
 											$numerocuenta[] = '2.99';
 											$nombrecuenta[] = 'CONSOLIDADO';
 										}
-										//if($rowProyectos[3]==''){$bpin[] = 0;}
-										//else {$bpin[] = $rowProyectos[3];}
+										$sqlproducto = "SELECT consecuipo FROM ccpetproductos WHERE codigo_indicador ='$rowProyectos[2]'";
+										$resproducto = mysqli_query($linkbd, $sqlproducto);
+										$rowproducto = mysqli_fetch_row($resproducto);
 										$sector[] = substr($rowProyectos[2],0, 2);
-										//$programatico[] = substr($rowProyectos[2],0, 2).".".substr($rowProyectos[2],2, 2);
-										$programatico[] = $rowProyectos[2];
+										$programatico[] = $rowproducto[0];
 										$secpresupuestal[] = $rowredglobal[0];
 										$vigenciagasto[] = '1';
 										$bpin[] = 0;
