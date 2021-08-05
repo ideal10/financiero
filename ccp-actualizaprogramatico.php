@@ -84,7 +84,7 @@
 				{
 					unlink("files/".$_FILES['plantillaad']['name']);
 					copy($_FILES['plantillaad']['tmp_name'],"files/".$_FILES['plantillaad']['name']);
-					if (file_exists("/files".$_FILES['plantillaad']['name']))
+					if (file_exists("files/".$_FILES['plantillaad']['name']))
 					{
 						echo"<script>document.getElementById('nomarch').value='".$_FILES['plantillaad']['name']."';</script>";
 					}
