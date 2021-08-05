@@ -1212,8 +1212,13 @@
 								$aux=$iter;
 								$iter=$iter2;
 								$iter2=$aux;
-								fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
-								fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
+								if(($rowver[8] == 0) && ($rowver[9] == 0)){}
+								else
+								{
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[6].";". $rowver[7].";".$rowver[8].";".$rowver[9]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[6]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[9]."\r\n");
+								}
+								
 							}
 							echo "
 								</table>
