@@ -1,14 +1,13 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
-	require 'comun.inc';
-	require 'funciones.inc';
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	sesion();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	software(); 
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
 	if (!isset($_SESSION["usuario"]))//*** verificar el username y el pass
 	{
 		$users=$_POST['user'];
@@ -45,7 +44,14 @@
 			}
 			$_SESSION["fotousuario"]="fotos/".$dirfoto;
 			//******************* menuss ************************
-			$sqlr="SELECT DISTINCT (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando FROM rol_priv AS T1, opciones AS T2 WHERE T1.id_rol=$niv AND T2.id_opcion=T1.id_opcion GROUP BY (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion ORDER BY T2.orden";
+			$sqlr="
+			SELECT DISTINCT (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando 
+			FROM rol_priv AS T1
+			INNER JOIN opciones AS T2
+			ON T2.id_opcion = T1.id_opcion
+			WHERE T1.id_rol=$niv
+			GROUP BY (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion
+			ORDER BY T2.orden";
 			$linksetccp[$x]="";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($roww=mysqli_fetch_row($res))
@@ -58,7 +64,14 @@
 	{
 		$_SESSION["linksetccp"]=array();
 		$niv=$_SESSION["nivel"];
-		$sqlr="SELECT DISTINCT (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando FROM rol_priv AS T1, opciones AS T2 WHERE T1.id_rol=$niv AND T2.id_opcion=T1.id_opcion AND T2.modulo=11 GROUP BY (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion ORDER BY T2.orden";
+		$sqlr="
+		SELECT DISTINCT (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion, T2.comando
+		FROM rol_priv AS T1
+		INNER JOIN opciones AS T2
+		ON T2.id_opcion = T1.id_opcion
+		WHERE T1.id_rol=$niv AND T2.modulo=11 
+		GROUP BY (T2.nom_opcion), T2.ruta_opcion, T2.niv_opcion 
+		ORDER BY T2.orden";
 		$linksetccp[$x]="";
 		$res=mysqli_query($linkbd,$sqlr);
 		while($roww=mysqli_fetch_row($res))
@@ -70,9 +83,9 @@
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: Spid - Presupuesto</title>
+		<title>:: Ideal - Presupuesto</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>

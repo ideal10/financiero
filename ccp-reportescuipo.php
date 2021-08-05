@@ -65,13 +65,7 @@
 					$informes[4] = "D_EJECUCION_DE_GASTOS";
 					$informes[5] = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";
 				?>
-				<td colspan="3" class="cinta">
-					
-					<img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"/>
-					<img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/>
-					<img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/>
-					<img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/>
-					<img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
+				<td colspan="3" class="cinta"><img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
 					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
 							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
 					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a>
@@ -80,7 +74,7 @@
 		</table>
 		<form name="form2" method="post" action="">
 			<?php
-				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+				
 				$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 				$res = mysqli_query($linkbd,$sqlr);
 				while ($row = mysqli_fetch_row($res))
@@ -89,10 +83,16 @@
 					$_POST['entidad'] = $row[1];
 					$_POST['codent'] = $row[8];
 				}
+				if($_POST['oculto']=='')
+				{
+					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
+				}
+				$vigusu = $_POST['vigeactual'];
+				
 			?>
 			<table align="center" class="inicio">
 				<tr>
-					<td class="titulos" colspan="7">.: Reportes CUIPIO</td>
+					<td class="titulos" colspan="9">.: Reportes CUIPIO</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -105,6 +105,20 @@
 							<option value="3" <?php if ($_POST['reporte'] == '3') echo "selected" ?>>C. PROGRAMACI&Oacute;N DE GASTOS </option>
 							<option value="4" <?php if ($_POST['reporte'] == '4') echo "selected" ?>>D. EJECUCI&Oacute;N DE GASTOS </option>
 							<option value="5" <?php if ($_POST['reporte'] == '5') echo "selected" ?>>E. ID SECCIONES PRESUPUESTALES ADICIONALES </option>
+						</select>
+					</td>
+					<td class="tamano01" style="width:2.5cm;">Vigencia:</td>
+					<td>
+						<select name="vigeactual" style="width:98%;height:30px;">
+							<option value="0">Año</option>
+							<?php
+								for($i=2050;$i>=1950;$i--)
+								{
+									echo "<option value='$i'";
+									if ($_POST['vigeactual'] == $i) echo "selected";
+									echo">$i</option>";
+								}
+							?>
 						</select>
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Periodos:</td>
@@ -1016,7 +1030,8 @@
 											$numerocuenta[] = '2.99';
 											$nombrecuenta[] = 'CONSOLIDADO';
 										}
-										$sqlproducto = "SELECT consecuipo FROM ccpetproductos WHERE codigo_indicador ='$rowProyectos[2]'";
+										$codm1=substr($rowProyectos[2],0,4);
+										$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
 										$resproducto = mysqli_query($linkbd, $sqlproducto);
 										$rowproducto = mysqli_fetch_row($resproducto);
 										$sector[] = substr($rowProyectos[2],0, 2);

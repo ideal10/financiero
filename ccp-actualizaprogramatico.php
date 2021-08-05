@@ -54,10 +54,18 @@
 			?>
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="5">.: Actualizar Programatico de Inversi&oacute;n (CUIPO_PROGRAMAT_MGA2.txt)</td>
+					<td class="titulos" colspan="7">.: Actualizar Programatico de Inversi&oacute;n </td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
+					<td class="tamano01" style="width:2.5cm;">Tipo Doc.:</td>
+					<td style="width:15%;">
+						<select name="tipodoc" id="tipodoc" style="width:98%;height:30px;">
+							<option value="-1">Seleccione ....</option>
+							<option value="1" <?php if ($_POST['tipodoc'] == '1') echo "selected" ?>>CUIPO_PROGRAMAT_MGA1.txt </option>
+							<option value="2" <?php if ($_POST['tipodoc'] == '2') echo "selected" ?>>CUIPO_PROGRAMAT_MGA2.txt </option>
+						</select>
+					</td>
 					<td class="tamano01" style="width:10%;height:31px;">:&middot;Documentos:</td>
 					<td><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo @$_POST['nomarch'];?>" readonly class="tamano02"/></td>
 					<td >
@@ -67,15 +75,16 @@
 						</div>
 					</td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="actualizartabla();">Cargar</em></td>
+					<td style="width:10%;">
 					<?php
 						echo"
-						<td >
-							<div id='progreso' class='ProgressBar' style='display:none; float:left'>
-								<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
-								<div id='getProgressBarFill'></div>
-							</div>
-						</td>";
+						<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+							<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+							<div id='getProgressBarFill'></div>
+						</div>
+						";
 					?>
+					</td>
 				</tr>
 			</table>
 			<input type='hidden' name='oculto' id='oculto' value='1'/>
@@ -104,35 +113,81 @@
 						{
 							$traer = fgets($archivo);
 							$linead = explode('	',$traer);
-							$lineasola=explode('.', $linead[0]);
-							$codigo2 = explode(' - ', $linead[1]);
-							$codigo3 = explode('.', $codigo2[0]);
-							$primeroscuatro=$codigo3[0].$codigo3[1].$codigo3[2];
-							$contenido[$primeroscuatro] = $lineasola[0];
-							echo"<script>document.getElementById('nomarch').value='';</script>";
+							switch ($_POST['tipodoc'])
+							{
+								case "1":
+								{
+									$lineasola=explode('.', $linead[0]);
+									$codigo2 = explode(' - ', $linead[1]);
+									$codigo3 = explode('.', $codigo2[0]);
+									$primeroscuatro=$codigo3[0].$codigo3[1];
+									$contenido[$primeroscuatro] = $lineasola[0];
+									echo"<script>document.getElementById('nomarch').value='';</script>";
+								}break;
+								case "2":
+								{
+									$lineasola=explode('.', $linead[0]);
+									$codigo2 = explode(' - ', $linead[1]);
+									$codigo3 = explode('.', $codigo2[0]);
+									$primeroscuatro=$codigo3[0].$codigo3[1].$codigo3[2];
+									$contenido[$primeroscuatro] = $lineasola[0];
+									echo"<script>document.getElementById('nomarch').value='';</script>";
+								}break;
+							}
 						}
 						fclose($archivo);
 						unlink("files/".$_POST['nomarch']);
-						$sqlmax = "SELECT MAX(version) FROM ccpetproductos";
-						$resmax = mysqli_query($linkbd, $sqlmax);
-						$rowmax = mysqli_fetch_row($resmax);
-						$maxVersion = $rowmax[0];
-						$sql = "SELECT cod_producto,id FROM ccpetproductos WHERE version = '$maxVersion' ORDER BY id";
-						$res = mysqli_query($linkbd,$sql);
-						$totalcli=mysqli_num_rows($res);
-						while ($row = mysqli_fetch_row($res))
+						switch ($_POST['tipodoc'])
 						{
-							$c++;
-							$sqlup = "UPDATE ccpetproductos SET consecuipo = '".$contenido[$row[0]]."' WHERE id = '$row[1]'";
-							$resup = mysqli_query($linkbd,$sqlup);
-							$porcentaje = $c * 100 / $totalcli;
-							echo"
-							<script>
-								progres='".round($porcentaje)."';callprogress(progres);
-							</script>";
-							flush();
-							ob_flush();
-							usleep(5);
+							case "1":
+							{
+								$sqlmax = "SELECT MAX(version) FROM ccpetproductos";
+								$resmax = mysqli_query($linkbd, $sqlmax);
+								$rowmax = mysqli_fetch_row($resmax);
+								$maxVersion = $rowmax[0];
+								$sql = "SELECT cod_producto,id FROM ccpetproductos WHERE version = '$maxVersion' ORDER BY id";
+								$res = mysqli_query($linkbd,$sql);
+								$totalcli=mysqli_num_rows($res);
+								while ($row = mysqli_fetch_row($res))
+								{
+									$c++;
+									$numcod = substr($row[0],0,4);
+									$sqlup = "UPDATE ccpetproductos SET concuipom1 = '".$contenido[$numcod]."' WHERE id = '$row[1]'";
+									$resup = mysqli_query($linkbd,$sqlup);
+									$porcentaje = $c * 100 / $totalcli;
+									echo"
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+									</script>";
+									flush();
+									ob_flush();
+									usleep(5);
+								}
+							}break;
+							case "2":
+							{
+								$sqlmax = "SELECT MAX(version) FROM ccpetproductos";
+								$resmax = mysqli_query($linkbd, $sqlmax);
+								$rowmax = mysqli_fetch_row($resmax);
+								$maxVersion = $rowmax[0];
+								$sql = "SELECT cod_producto,id FROM ccpetproductos WHERE version = '$maxVersion' ORDER BY id";
+								$res = mysqli_query($linkbd,$sql);
+								$totalcli=mysqli_num_rows($res);
+								while ($row = mysqli_fetch_row($res))
+								{
+									$c++;
+									$sqlup = "UPDATE ccpetproductos SET concuipom2 = '".$contenido[$row[0]]."' WHERE id = '$row[1]'";
+									$resup = mysqli_query($linkbd,$sqlup);
+									$porcentaje = $c * 100 / $totalcli;
+									echo"
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+									</script>";
+									flush();
+									ob_flush();
+									usleep(5);
+								}
+							}break;
 						}
 					}
 				}
