@@ -600,7 +600,7 @@
 				$tamArreglo = count($arreglo);
 				if($tamArreglo > 0)
 				{
-					$resultado=" (";
+					$resultado=" and (";
 				}
 				else
 				{
@@ -614,7 +614,7 @@
 					$unidades.=($arreglo[$i]).",";
 					if($i == 0)
 					{
-						$resultado.=" and $tabla.centrocosto like '$arreglo[$i]'";
+						$resultado.=" $tabla.centrocosto like '$arreglo[$i]'";
 					}
 					else
 					{
