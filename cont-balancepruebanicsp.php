@@ -597,15 +597,40 @@
   		<?php
 		  	function generarCentroCosto($conector,$tabla,$arreglo)
 			{
-				$resultado=" ";
+				$tamArreglo = count($arreglo);
+				if($tamArreglo > 0)
+				{
+					$resultado=" (";
+				}
+				else
+				{
+					$resultado=" ";
+				}
+				
 				$tiene=false;
 				$unidades="";
-				for($i=0;$i<count($arreglo); $i++ )
+				for($i=0;$i<$tamArreglo; $i++ )
 				{
 					$unidades.=($arreglo[$i]).",";
-					$resultado.=" and $tabla.centrocosto like '$arreglo[$i]'";
+					if($i == 0)
+					{
+						$resultado.=" and $tabla.centrocosto like '$arreglo[$i]'";
+					}
+					else
+					{
+						$resultado.=" or $tabla.centrocosto like '$arreglo[$i]'";
+					}
+						
 				}
 				$unidades=substr($unidades,0,-1);
+				if($tamArreglo > 0)
+				{
+					$resultado.=" )";
+				}
+				else
+				{
+					$resultado=" ";
+				}
 				//$resultado.="$tabla.centrocosto IN ($unidades)";
 				return $resultado;
 			}
