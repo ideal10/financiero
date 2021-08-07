@@ -85,6 +85,7 @@
 					case 'srvclientes': 
 						document.getElementById('cliente').value = id;
 						document.getElementById('nCliente').value = nombre;
+						document.form2.buscaValorFactura.value = '1';
 						document.form2.submit();
 					break;	
                 }
@@ -112,21 +113,20 @@
 			{
 				var codigo = document.getElementById('codban').value;
                 var cliente = document.getElementById('cliente').value;
-                var factura = document.getElementById('numeroFactura').value;
-				var valor = document.getElementById('valor').value;
-                var tipoMovimiento = document.getElementById('tipoMovimiento').value;
+                var valorUnitario = document.getElementById('valorUnitario').value;
+				var valorTotal = document.getElementById('valorTotal').value;
 
-				if (codigo != "" && cliente != "" && factura != "" && valor != '' && tipoMovimiento != '-1') 
+				if (codigo != "" && cliente != "" && valorUnitario != "" && valorTotal != '') 
                 {
-                    var cuotas = parseInt(document.getElementById('cuotas').value);
+                    var mesesAbonados = parseInt(document.getElementById('meses_abonados').value);
 
-                    if(cuotas > 1)
+                    if(mesesAbonados > 1)
                     {
                         despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
                     }
                     else
                     {
-                        despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 1');
+                        despliegamodalm('visible','2','Si se va realizar un abono adelantado el numero de meses debe ser mayor a mayor a 0');
                     }
                 }
 				else 
@@ -145,14 +145,15 @@
             {
                 var cuotas = parseInt(document.getElementById('meses_abonados').value);
     
-                if(parseInt(meses_abonados) > 0)
+                if(parseInt(cuotas) > 0)
                 {
-                    document.form2.oculto.value = '1';
+                    document.form2.calcularValorMeses.value = '1';
+					document.form2.buscaValorFactura.value = '1';
                     document.form2.submit();
                 }
                 else
                 {
-                    document.getElementById('cuotas').value = '';
+                    document.getElementById('meses_abonados').value = '';
                     despliegamodalm('visible','2','No puede colocar meses menores o iguales a cero');
                 }
             }
@@ -197,61 +198,223 @@
 
 		<form name="form2" method="post" action="">
 			<?php 
-				if(@$_POST['oculto']=="")
-				{
-					$_POST['onoffswitch'] = "S";
-					
-					$_POST['codban'] = selconsecutivo('srvacuerdos_pago','id');
+				if(@$_POST['oculto'] == "")
+				{				
+					$_POST['codban'] = selconsecutivo('srvrecaudo_adelanto','id');
 				}
 
-                if(@$_POST['oculto'] == '1')
+                if(@$_POST['buscaValorFactura'] == '1')
                 {
-                    
+					//inicio de variables
+					$cargoFijo = 0;
+					$consumoBasico = 0;
+					$contribuciones = 0;
+					$subsidios = 0;
+					$porcentaje = 0;
+					$total = 0;
+
+					//consulto estrato
+					$sqlCliente = "SELECT id_estrato FROM srvclientes WHERE id = '$_POST[cliente]'";
+					$resCliente = mysqli_query($linkbd,$sqlCliente);
+					$rowCliente = mysqli_fetch_row($resCliente);
+
+					//consulta servicios asignados
+					$sqlServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[cliente]'";
+					$resServicios = mysqli_query($linkbd,$sqlServicios);
+					while($rowServicios = mysqli_fetch_row($resServicios))
+					{
+						//consulto cargo fijo
+						$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S'";
+						$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
+						$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
+
+						$cargoFijo = $rowCargoFijo[0];
+
+						//consulta consumo basico
+						$sqlConsumoBasico = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S'";	
+						$resConsumoBasico = mysqli_query($linkbd,$sqlConsumoBasico);
+						$rowConsumoBasico = mysqli_fetch_row($resConsumoBasico);
+
+						$consumoBasico = $rowConsumoBasico[0];
+
+						$cargoFijoAndConsumoBasico = $cargoFijo + $consumoBasico;
+
+						//consulta contribuciones
+						$sqlContribuciones = "SELECT porcentaje, valor FROM srvcontribuciones WHERE id_estrato = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]'";
+						$resContribuciones = mysqli_query($linkbd,$sqlContribuciones);
+						$rowContribuciones = mysqli_fetch_row($resContribuciones);
+
+						if(isset($rowContribuciones[0]))
+						{
+							$porcentaje = $rowContribuciones[0] / 100;
+
+							if($rowContribuciones[0] != 0)
+							{
+								$contribuciones = $cargoFijoAndConsumoBasico * $porcentaje;
+							}
+							else
+							{
+								$contribuciones = $cargoFijoAndConsumoBasico - $rowContribuciones[1];
+							}
+						}
+
+						//subsidios
+						$sqlSubsidio = "SELECT porcentaje, valor FROM srvsubsidios WHERE id_estrato = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]'";
+						$resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
+						$rowSubsidio = mysqli_fetch_row($resSubsidio);
+
+						if(isset($rowSubsidio[0]))
+						{
+							$porcentaje = $rowSubsidio[0] / 100;
+							
+							if($rowSubsidio[0] != 0)
+							{
+								
+								$subsidios = $cargoFijoAndConsumoBasico * $porcentaje;
+							}
+							else
+							{
+								$subsidios = $cargoFijoAndConsumoBasico - $rowSubsidio[1];
+							}
+						}
+
+						//nombre servicios
+						$sqlNombreServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowServicios[0]'";
+						$resNombreServicios = mysqli_query($linkbd,$sqlNombreServicios);
+						$rowNombreServicios = mysqli_fetch_row($resNombreServicios);
+
+						$total = $cargoFijo + $consumoBasico + $contribuciones - $subsidios;
+
+						$_POST['codigoServicio'][] = $rowServicios[0];
+						$_POST['nombreServicio'][] = $rowNombreServicios[0];
+						$_POST['cargoFijo'][]      = $cargoFijo;
+						$_POST['consumoBasico'][]  = $consumoBasico;
+						$_POST['subsidios'][]      = $subsidios;
+						$_POST['contribuciones'][] = $contribuciones;
+						$_POST['valorReal'][]      = $total;
+
+						$_POST['totalCargoFijo']       = $_POST['totalCargoFijo'] + $cargoFijo;
+                        $_POST['totalConsumoBasico']   = $_POST['totalConsumoBasico'] + $consumoBasico;
+                        $_POST['totalContribuciones']  = $_POST['totalContribuciones'] + $contribuciones;
+                        $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
+                        $_POST['totalValorReal']       = $_POST['totalValorReal'] + $total;
+                        
+					}
+
+					$_POST['valorUnitario'] = $total;
+
+					
                 }
+
+				if(@$_POST['calcularValorMeses'] == '1')
+				{
+					$_POST['valorTotal'] = $_POST['valorUnitario'] * $_POST['meses_abonados'];
+				}
 			?>
+			<div>
+				<table class="inicio ancho">
+					<tr>
+						<td class="titulos" colspan="6">.: Pago adelantado de facturas</td>
 
-			<table class="inicio ancho">
-				<tr>
-					<td class="titulos" colspan="6">.: Pago adelantado de facturas</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+					</tr>
 
-					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
-				</tr>
+					<tr>
+						<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
-				<tr>
-					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
+						<td style="width:15%;">
+							<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
+						</td>
 
-					<td style="width:15%;">
-                        <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
-                    </td>
+						<td class="saludo1">Cliente:</td>
 
-                    <td class="saludo1">Cliente:</td>
+						<td>
+							<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="text-align:center; width:100%;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
+						</td>
 
-					<td>
-						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="text-align:center; width:100%;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
-                    </td>
+						<td colspan="2">
+							<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:100%;height:30px;" readonly>
+						</td>
+					</tr>
 
-                    <td>
-						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:100%;height:30px;" readonly>
-					</td>
-				</tr>
+					<tr>
+						<td class="tamano01">Valor Mensual</td>
 
-				<tr>
-                    <td class="tamano01">Valor Factura</td>
+						<td>
+							<input type="text" name="valorUnitario" id="valorUnitario" value="<?php echo $_POST['valorUnitario'] ?>" style="height: 30px; text-align:center;" readonly>
+						</td>
 
-                    <td>
-                        <input type="text" name="valorUnitario" id="valorUnitario" value="<?php echo $_POST['valorUnitario'] ?>" style="height: 30px;" readonly>
-                    </td>
+						<td class="tamano01" style="width: 150px;">Meses a abonar</td>
 
-                    <td class="tamano01">Meses a pagar</td>
+						<td>
+							<input type="text" name="meses_abonados" id="meses_abonados" value="<?php echo $_POST['meses_abonados'] ?>" style="height: 30px; text-align:center;" onblur="calcularValorTotal()">
+						</td>
 
-                    <td>
-                        <input type="text" name="meses_abonados" id="meses_abonados" value="<?php echo $_POST['meses_abonados'] ?>" style="height: 30px;" onblur="">
-                    </td>
-				</tr>
-			</table>
+						<td class="tamano01" style="width: 150px;">Valor Total:</td>
+
+						<td>
+							<input type="text" name="valorTotal" id="valorTotal" value="<?php echo $_POST['valorTotal'] ?>" style="height: 30px; text-align:center;" readonly>
+						</td>
+					</tr>
+				</table>
+			</div>
+			<br>
+			<div>
+				<table class="inicio">
+					<tr><td class="titulos" colspan="12">.: Informaci&oacute;n Factura Mensual</td></tr>
+
+					<tr class="titulos2">
+						<td style="text-align:center;">C&oacute;digo</td>
+						<td style="text-align:center;">Servicio</td>
+						<td style="text-align:center;">Cargo Fijo</td>
+						<td style="text-align:center;">Consumo Basico</td>
+						<td style="text-align:center;">Contribuciones</td>
+						<td style="text-align:center;">Subsidios</td>
+						<td style="text-align:center;">Valor real</td>
+					</tr>
+
+					<?php
+					for ($x=0;$x< count($_POST['codigoServicio']);$x++)
+					{
+						echo "
+							<tr class='saludo1a'>
+								<td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
+
+								<td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
+
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
+							
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['consumoBasico'][$x],2,',','.')."</td>
+
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
+									
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
+							
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
+							</tr>";
+					}
+					
+					echo "
+					<tr class='titulos2'>
+						<td style='text-align:center;' colspan='2'>Total:</td>
+
+						<td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
+						
+						<td style='text-align:center;'>".number_format($_POST['totalConsumoBasico'],2,',','.')."</td>
+
+						<td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
+							
+						<td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
+
+						<td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
+					</tr>";    
+				?>
+				</table>
+			</div>
 
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="corte" id="corte" value="<?php echo $_POST['corte']?>"/>
+			<input type="hidden" name="buscaValorFactura" id="buscaValorFactura" value=""/>
+			<input type="hidden" name="calcularValorMeses" id="calcularValorMeses" value=""/>
 
 			<?php 
 				if(@$_POST['oculto'] == "2")
@@ -260,44 +423,13 @@
 					$fechaAcuerdo="$fecha[3]-$fecha[2]-$fecha[1]";
 
 					//validar si ya tiene un acuerdo vigente este cliente
-					$sqlvalidar = "SELECT id FROM srvacuerdos_pago WHERE id_cliente = '$_POST[cliente]' AND estado = 'S' ";
+					$sqlvalidar = "SELECT id FROM srvcortes_detalle WHERE id_cliente = '$_POST[cliente]' AND estado = 'S' ";
 					$resvalidar = mysqli_query($linkbd,$sqlvalidar);
 					$rowvalidar = mysqli_fetch_row($resvalidar);
 
 					if(!isset($rowvalidar[0]))
 					{
-						$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE id_corte = '$_POST[corte]' AND numero_facturacion = '$_POST[numeroFactura]' ";
-						mysqli_query($linkbd,$sqlCorteDetalles);
-
-						$sqlConsultaTipoCobro = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
-						$resConsultaTipoCobro = mysqli_query($linkbd,$sqlConsultaTipoCobro);
-
-						while($rowConsultaTipoCobro = mysqli_fetch_row($resConsultaTipoCobro))
-						{
-							if($rowConsultaTipoCobro[2] > 0)
-							{
-								$sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$_POST[cliente]', '$_POST[numeroFactura]', '$_POST[tipoMovimiento]', '$fechaAcuerdo', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], 0, $rowConsultaTipoCobro[2], 0, 'S')";
-								echo $sql;
-								mysqli_query($linkbd,$sql);
-							}
-							elseif($rowConsultaTipoCobro[3] > 0)
-							{
-								$sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$_POST[cliente]', '$_POST[numeroFactura]', '$_POST[tipoMovimiento]', '$fechaAcuerdo', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], $rowConsultaTipoCobro[3], 0, 0, 'S')";
-								echo $sql;
-								mysqli_query($linkbd,$sql);
-							}
-						}
-						
-						$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_actual, valor_actual, estado) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', '$_POST[cuotas]', '$_POST[valor]', 'S')";
-
-						if(!mysqli_query($linkbd,$sqlAcuerdo))
-						{
-							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
-						}
-						else 
-						{
-							echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-						}
+						echo "hola";
 					}
 					else
 					{

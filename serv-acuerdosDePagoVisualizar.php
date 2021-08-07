@@ -79,34 +79,6 @@
 				}
 			}
 
-			function guardar()
-			{
-				var codigo = document.getElementById('codban').value;
-                var cliente = document.getElementById('cliente').value;
-                var factura = document.getElementById('numeroFactura').value;
-				var valor = document.getElementById('valor').value;
-                var tipoMovimiento = document.getElementById('tipoMovimiento').value;
-
-				if (codigo != "" && cliente != "" && factura != "" && valor != '' && tipoMovimiento != '-1') 
-                {
-                    var cuotas = parseInt(document.getElementById('cuotas').value);
-
-                    if(cuotas > 1)
-                    {
-                        despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
-                    }
-                    else
-                    {
-                        despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 1');
-                    }
-                }
-				else 
-				{
-
-                    despliegamodalm('visible','2','Falta información para crear el acuerdo.');
-                }
-			}
-
 			function actualizar()
 			{
 				document.form2.submit();
@@ -155,12 +127,11 @@
                 {
                     if(cuotaInicial == cuotaActual)
                     {
-                        document.form2.oculto.value = '2';
-                        document.form2.submit();
+						despliegamodalm('visible','4','¿Estas seguro de Anular?','1');	
                     }
                     else
                     {
-                        despliegamodalm('visible','2','No se puede Anular ya que se ha cobrado una cuota');
+                        despliegamodalm('visible','2','No se puede Anular, este acuerdo ya tiene cobros realizados');
                     }
                 }
                 else
@@ -238,7 +209,7 @@
 
                     $_POST['codban'] = $_GET['idban'];
 
-                    $sqlr = "SELECT id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_actual, valor_actual, estado, tipo_movimiento FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
+                    $sqlr = "SELECT id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado, tipo_movimiento FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
                     $resp = mysqli_query($linkbd,$sqlr);
                     $row  = mysqli_fetch_row($resp);
 

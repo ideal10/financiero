@@ -154,4 +154,18 @@ function consultaCortesActivos()
 
     return $bandera;
 }
+
+function buscaCuentaEnCuentasnicsp($cuenta)
+{
+    $linkbd = conectar_v7();
+    $nombreCuenta = '';
+
+    $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta'";
+    $res = mysqli_query($linkbd,$sql);
+    $row = mysqli_fetch_row($res);
+
+    $nombreCuenta = $row[0];
+
+    return $nombreCuenta;
+}
 ?>

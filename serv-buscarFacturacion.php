@@ -275,11 +275,11 @@
                             $respDireccion = mysqli_query($linkbd,$sqlDireccion);
                             $rowDireccion = mysqli_fetch_row($respDireccion);
 
-                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]'";
+                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND tipo_movimiento = '101'";
                             $respDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
                             
-							$totalFactura = $rowDetallesFacturacion[0];
+							$totalFactura = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
 
 							switch ($row[4]) 
 						    {

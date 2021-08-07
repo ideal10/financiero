@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -93,7 +94,7 @@
 
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 
-					<a href="serv-buscarFacturacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-recaudoCompletoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
@@ -168,19 +169,19 @@
 			<?php
 				if (@$_POST['codigoFactura'] != '' && @ $_POST['codigoUsuario'] != '')
                 {
-                    $crit1 = "AND concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
+                    $crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario, D.numero_facturacion) LIKE '%".$_POST['codigoUsuario']."%' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
                 }
 				else 
                 {
                     if(@$_POST['codigoUsuario'] != '')
                     {
-						$crit1 = "AND concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
+						$crit1 = "WHERE concat_ws('', C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
                     }
                     else
                     {
                         if(@$_POST['codigoFactura'] != '')
                         {
-                            $crit1 = "AND D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
+                            $crit1 = "WHERE D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
                         }
                         else
                         {
@@ -189,7 +190,7 @@
                     }
                 }
 
-				$sqlr="SELECT D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id WHERE D.estado_pago = 'P' $crit1 ORDER BY numero_facturacion DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY D.numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -200,7 +201,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id WHERE D.estado_pago = 'P' $crit1 ORDER BY numero_facturacion DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY D.numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
@@ -243,58 +244,27 @@
 						</tr>
 						<tr><td colspan='9'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
-                            <td class='titulos2' style='width:5%;height: 30px;'>N&deg; Corte</td>
-							<td class='titulos2' style='width:5%;'>C&oacute;digo Factura</td>
-							<td class='titulos2' style='width:5%;'>ID Cliente</td>
-							<td class='titulos2' style='width:10%;'>Cod usuario</td>
+							<td class='titulos2' height: 30px;'>Consecutivo</td>
+                            <td class='titulos2' height: 30px;'>N&deg; Corte</td>
+							<td class='titulos2'>C&oacute;digo Factura</td>
+							<td class='titulos2'>ID Cliente</td>
+							<td class='titulos2'>Cod usuario</td>
                             <td class='titulos2'>Nombre Usuario</td>
-                            <td class='titulos2' style='width:10%;'>N&deg; Documento</td>
-                            <td class='titulos2' style='width:15%;'>Dirrecci&oacute;n</td>
-                            <td class='titulos2' style='width:5%;'>Total Pago</td>
-							<td class='titulos2' style='width:7%;'>Estado</td>
+                            <td class='titulos2' style='text-align:center'>N&deg; Documento</td>
+                            <td class='titulos2' style='text-align:center'>Direcci&oacute;n</td>
+                            <td class='titulos2' style='text-align:center'>Total Pago</td>
 						</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
 						$filas=1;
 						while ($row = mysqli_fetch_row($resp))
 						{
-                            $sqlTerceros = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$row[5]' ";
-                            $respTerceros = mysqli_query($linkbd,$sqlTerceros);
-                            $rowTerceros = mysqli_fetch_row($respTerceros);
+							$nombreCliente = encuentraNombreTerceroConIdCliente($row[5]);
+							$documentoCliente = encuentraDocumentoTerceroConIdCliente($row[5]);
 
-                            if($rowTerceros[4] != '')
-                            {
-                                $nombre = $rowTerceros[4];
-                            }
-                            else
-                            {
-                                $nombre = $rowTerceros[0].' '.$rowTerceros[1].' '.$rowTerceros[2].' '.$rowTerceros[3];
-                            }
-
-                            $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$row[1]' ";
+                            $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$row[5]' ";
                             $respDireccion = mysqli_query($linkbd,$sqlDireccion);
                             $rowDireccion = mysqli_fetch_row($respDireccion);
-
-                            $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND tipo_movimiento = '201'";
-                            $respDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                            $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
-                            
-							$totalFactura = $rowDetallesFacturacion[0] + $rowDetallesFacturacion[1];
-
-							switch ($row[4]) 
-						    {
-                                case 'S': 	$imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Pago Pendiente' style='width:20px;'/>";
-                                            break;
-                                case 'P':	$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Pago Realizado' style='width:20px;'/>";
-                                            break;
-                                case 'V':	$imgsem="<img src='imagenes/sema_rojoON.jpg' title='Pago Vencido' style='width:20px;'/>";
-                                            break;
-                                case 'R':	$imgsem="<img src='imagenes/sema_amarilloOFF.jpg' title='Factura Sin Realizar' style='width:20px;'/>";
-                                            break;
-                                case 'A':	$imgsem="<img src='imagenes/sema_azulON.jpg' title='Abono' style='width:20px;'/>"
-                                            ;break;
-                                default:	$imgsem="";
-						    }
 
 							if($gidcta!="")
 							{
@@ -319,15 +289,15 @@
 
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $corte, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop' style='height: 35px;text-align:center;'>$row[2]</td>
-								<td class='icoop' style='text-align:center;'>$row[3]</td>
-								<td class='icoop' style='text-align:center;'>$row[1]</td>
-								<td class='icoop' style='text-align:center;'>$row[6]</td>
-                                <td class='icoop'>$nombre</td>
-                                <td class='icoop' style='text-align:center;'>$rowTerceros[5]</td>
-                                <td class='icoop' style='text-align:center;'>$rowDireccion[0]</td>
-                                <td class='icoop' style='text-align:center;'>$totalFactura</td>
-								<td style='text-align:center;'>$imgsem</td>
+								<td class='' style='height: 35px;text-align:center;'>$row[0]</td>
+								<td class='' style='text-align:center;'>$row[1]</td>
+								<td class='' style='text-align:center;'>$row[2]</td>
+								<td class='' style='text-align:center;'>$row[5]</td>
+								<td class='' style='text-align:center;'>$row[3]</td>
+                                <td class=''>$nombreCliente</td>
+                                <td class='' style='text-align:center;'>$documentoCliente</td>
+                                <td class='' style='text-align:center;'>$rowDireccion[0]</td>
+                                <td class='' style='text-align:center;'>$row[4]</td>
 							</tr>";
 
 							$aux = $iter;

@@ -270,7 +270,7 @@
 
             <table class="inicio" align="center">
                 <tr>
-                    <td class="titulos" colspan="7">.: Concepto Contable de Concumo Basico </td>
+                    <td class="titulos" colspan="7">.: Concepto Contable de Consumo Basico </td>
 
                     <td width="61" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
                 </tr>

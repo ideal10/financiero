@@ -172,7 +172,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr="SELECT id, id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_actual, valor_actual, estado FROM srvacuerdos_pago $crit1 ORDER BY id DESC $cond2";
+				$sqlr="SELECT id, id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado FROM srvacuerdos_pago $crit1 ORDER BY id DESC $cond2";
 				$resp1 = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp1);
 
@@ -225,8 +225,8 @@
 							<td class='titulos2'>Numero Factura</td>
 							<td class='titulos2'>Cuota inicial</td>
 							<td class='titulos2'>Valor Inicial</td>
-							<td class='titulos2'>Cuota Actual</td>
-							<td class='titulos2'>Valor Actual</td>
+							<td class='titulos2'>Cuotas Cobradas</td>
+							<td class='titulos2'>Valor Cobrado</td>
                             <td class='titulos2'>Fecha de Acuerdo</td>
 							<td class='titulos2' style='width:5%;'>Estado</td>
  						</tr>";

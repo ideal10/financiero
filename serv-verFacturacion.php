@@ -266,13 +266,26 @@
                             $saldo = 0;
                         }
 
+                        $sql = "SELECT credito FROM srvdetalles_facturacion WHERE corte = $rowCorte[0] AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = $rowAsignacionServicios[0] AND id_tipo_cobro = 9";
+                        $res = mysqli_query($linkbd,$sql);
+                        $row = mysqli_fetch_row($res);
+
+                        if(isset($row[0]))
+                        {
+                            $acuerdoPago = $row[0];
+                        } 
+                        else
+                        {
+                            $acuerdoPago = 0;
+                        }
+
                         $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND tipo_movimiento = '101'";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
 
                         if(isset($rowDetallesFacturacion))
                         {
-                            $total = $rowDetallesFacturacion[0] + $rowDetallesFacturacion[1];
+                            $total = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
                         } 
                         else
                         {
@@ -285,14 +298,14 @@
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         while($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion))
                         {
-                            $abonos = $abonos + $rowDetallesFacturacion[0] + $rowDetallesFacturacion[1];
+                            $abonos = $abonos + $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
                         }
 
                         $sqlDetallesFacturacion = "SELECT debito, credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '201' AND id_servicio = '$rowAsignacionServicios[0]' ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         while($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion))
                         {
-                            $abonos = $abonos + $rowDetallesFacturacion[0] + $rowDetallesFacturacion[1];
+                            $abonos = $abonos + $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
                         }
 
                         $subsidios - $exoneraciones;
@@ -305,6 +318,7 @@
                         $_POST['exoneraciones'][]  = $exoneraciones;
                         $_POST['contribuciones'][] = $contribuciones;
                         $_POST['saldo'][]          = $saldo;
+                        $_POST['acuerdo'][]        = $acuerdoPago;
                         $_POST['valorReal'][]      = $total;
                         $_POST['abonos'][]         = $abonos;
 
@@ -317,6 +331,7 @@
                         $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
                         $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
                         $_POST['totalSaldo']           = $_POST['totalSaldo'] + $saldo;
+                        $_POST['totalAcuerdo']         = $_POST['totalAcuerdo'] + $acuerdoPago;
                         $_POST['totalValorReal']       = $_POST['totalValorReal'] + $total;
                         $_POST['totalAbonos']          = $_POST['totalAbonos'] + $abonos;  
                     }
@@ -343,189 +358,202 @@
                     $_POST['direccion'] = $rowDireccion[0];
 				}
 			?>
-			<table class="inicio ancho">
-				<tr>
-					<td class="titulos" colspan="9">.: Informaci&oacute;n General de Factura</td>
+            <div>
+                <table class="inicio ancho">
+                    <tr>
+                        <td class="titulos" colspan="9">.: Informaci&oacute;n General de Factura</td>
 
-					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
-				</tr>
-				
-                <tr>
-                    <td class="tamano01" style="width:3.5cm;">C&oacute;digo de Factura</td>
-
-                    <td>
-                        <input type="text" name="codigoFactura" id="codigoFactura" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoFactura'];?>"  readonly/>
-                    </td>
-
-                    <td class="tamano01" style="width:3.5cm;">Fecha de Impresi&oacute;n</td>
-
-                    <td>
-                        <input type="date" name="fechaImpresion" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaImpresion']; ?>" readonly/>
-                    </td>
-
-                    <td class="tamano01" style="text-align:center;width:3.5cm;">N&deg; Corte</td>
-
-                    <td>
-                        <input type="text" name="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
-                    </td>
-
-                    <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
-
-                    <td>
-                        <input type="text" name="estado" style="text-align:center;height:30px;" value="<?php echo @ $_POST['estado'];?>"  readonly/>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td class="tamano01" style="width:3.5cm;">C&oacute;digo Usuario</td>
-
-                    <td>
-                        <input type="text" name="codigoUsuario" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoUsuario'];?>" readonly/>
-                    </td>
-
-                    <td class="tamano01" style="width:3.5cm;">Fecha Inicial de Corte</td>
-
-                    <td>
-                        <input type="date" name="fechaInicial" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaInicial']; ?>" readonly/> 
-                    </td>
-
-                    <td class="tamano01" style="width:3.5cm;">Fecha Final de Corte</td>
-
-                    <td>
-                        <input type="date" name="fechaFinal" style="text-align:center;width:91%;height:30px;" value="<?php echo @$_POST['fechaFinal']; ?>" readonly/> 
-                    </td>
-                </tr>
-			</table>
-
-            <table class="inicio ancho">
-				<tr>
-					<td class="titulos" colspan="6">.: Informaci&oacute;n General Usuario</td>
-				</tr>
-                
-				<tr>
-					<td class="tamano01" style="width:3.5cm;">Documento Usuario</td>
-
-					<td style="width:13%;">
-						<input type="text" name="documentoUsuario" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['documentoUsuario'];?>"  readonly/>
-					</td>
-
-					<td class="tamano01" style="text-align:center;width:3.5cm;">Nombre</td>
-
-					<td colspan="3">
-						<input type="text" name="nombre" style="width:90%;height:30px;" value="<?php echo @ $_POST['nombre'];?>" readonly/>
-					</td>
-				</tr>
-
-                <tr>
-                    <td class="tamano01">C&oacute;odigo Catastral</td>
-
-                    <td>
-                        <input type="text" name="codigoCatastral" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCatastral'];?>" readonly/>
-                    </td>
-
-                    <td class="tamano01" style="text-align:center;width:3.5cm;">Uso</td>
-
-                    <td style="width:11.5%;">
-                        <input type="text" name="usoDeSuelo" style="text-align:center;width:90%;height:30px;" value="<?php echo @ $_POST['usoDeSuelo'];?>" readonly/>
-                    </td>
-
-                    <td class="tamano01" style="text-align:center;width:3.5cm;">Barrio</td>
-
-                    <td >
-                        <input type="text" name="barrio" style="text-align:center;width:85%;height:30px;" value="<?php echo @ $_POST['barrio'];?>" readonly/>
-                    </td>
-                </tr>
-                
-                <tr>
-                    <td class="tamano01" style="text-align:center;width:3.5cm;">Estrato</td>
-
-					<td style="width:13%;">
-						<input type="text" name="estrato" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['estrato'];?>"  readonly/>
-					</td>
-
-					<td class="tamano01" style="text-align:center;width:3.5cm;">Direcci&oacute;n</td>
-
-					<td colspan="3">
-						<input type="text" name="direccion" style="width:51.3%;height:30px;" value="<?php echo @ $_POST['direccion'];?>" readonly/>
-					</td>
-                </tr>
-			</table>
-
-            <table class="inicio">
-                <tr><td class="titulos" colspan="12">.: Informaci&oacute;n Servicios</td></tr>
-
-                <tr class="titulos2">
-                    <td style="text-align:center;">C&oacute;digo</td>
-                    <td style="text-align:center;">Servicio</td>
-                    <td style="text-align:center;">Cargo Fijo</td>
-                    <td style="text-align:center;">Consumo Basico</td>
-                    <td style="text-align:center;">Consumo con Lectura</td>
-                    <td style="text-align:center;">Otros cobros</td>
-                    <td style="text-align:center;">Contribuciones</td>
-                    <td style="text-align:center;">Subsidios</td>
-                    <td style="text-align:center;">Exoneraciones</td>
-                    <td style="text-align:center;">Saldos</td>
-                    <td style="text-align:center;">Valor real</td>
-                    <td style="text-align:center;">Abonos</td>
-                </tr>
-
-                <?php
-				for ($x=0;$x< count($_POST['codigoServicio']);$x++)
-				{
-					echo "
-						<tr class='saludo1a'>
-                            <td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
-
-                            <td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
-
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
-						
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
-
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
-					
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
-
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
-								
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
-				
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
-						
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
-						
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
-					
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['abonos'][$x],2,',','.')."</td>	
-						</tr>";
-				}
-                
-                echo "
-                <tr class='titulos2'>
-                    <td style='text-align:center;' colspan='2'>Total:</td>
-
-                    <td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
+                        <td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+                    </tr>
                     
-                    <td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
+                    <tr>
+                        <td class="tamano01" style="width:3.5cm;">C&oacute;digo de Factura</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
+                        <td>
+                            <input type="text" name="codigoFactura" id="codigoFactura" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoFactura'];?>"  readonly/>
+                        </td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
+                        <td class="tamano01" style="width:3.5cm;">Fecha de Impresi&oacute;n</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
+                        <td>
+                            <input type="date" name="fechaImpresion" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaImpresion']; ?>" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">N&deg; Corte</td>
+
+                        <td>
+                            <input type="text" name="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
+                        </td>
+
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
+
+                        <td>
+                            <input type="text" name="estado" style="text-align:center;height:30px;" value="<?php echo @ $_POST['estado'];?>"  readonly/>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="tamano01" style="width:3.5cm;">C&oacute;digo Usuario</td>
+
+                        <td>
+                            <input type="text" name="codigoUsuario" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoUsuario'];?>" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="width:3.5cm;">Fecha Inicial de Corte</td>
+
+                        <td>
+                            <input type="date" name="fechaInicial" style="text-align:center;height:30px;" value="<?php echo @$_POST['fechaInicial']; ?>" readonly/> 
+                        </td>
+
+                        <td class="tamano01" style="width:3.5cm;">Fecha Final de Corte</td>
+
+                        <td>
+                            <input type="date" name="fechaFinal" style="text-align:center;width:91%;height:30px;" value="<?php echo @$_POST['fechaFinal']; ?>" readonly/> 
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div>
+                <table class="inicio ancho">
+                    <tr>
+                        <td class="titulos" colspan="6">.: Informaci&oacute;n General Usuario</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="tamano01" style="width:3.5cm;">Documento Usuario</td>
+
+                        <td style="width:13%;">
+                            <input type="text" name="documentoUsuario" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['documentoUsuario'];?>"  readonly/>
+                        </td>
+
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Nombre</td>
+
+                        <td colspan="3">
+                            <input type="text" name="nombre" style="width:90%;height:30px;" value="<?php echo @ $_POST['nombre'];?>" readonly/>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td class="tamano01">C&oacute;odigo Catastral</td>
+
+                        <td>
+                            <input type="text" name="codigoCatastral" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCatastral'];?>" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Uso</td>
+
+                        <td style="width:11.5%;">
+                            <input type="text" name="usoDeSuelo" style="text-align:center;width:90%;height:30px;" value="<?php echo @ $_POST['usoDeSuelo'];?>" readonly/>
+                        </td>
+
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Barrio</td>
+
+                        <td >
+                            <input type="text" name="barrio" style="text-align:center;width:85%;height:30px;" value="<?php echo @ $_POST['barrio'];?>" readonly/>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Estrato</td>
+
+                        <td style="width:13%;">
+                            <input type="text" name="estrato" style="text-align:center;width:93%;height:30px;" value="<?php echo @ $_POST['estrato'];?>"  readonly/>
+                        </td>
+
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Direcci&oacute;n</td>
+
+                        <td colspan="3">
+                            <input type="text" name="direccion" style="width:51.3%;height:30px;" value="<?php echo @ $_POST['direccion'];?>" readonly/>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <br>
+
+            <div>
+                <table class="inicio">
+                    <tr><td class="titulos" colspan="13">.: Informaci&oacute;n Servicios</td></tr>
+
+                    <tr class="titulos2">
+                        <td style="text-align:center;">C&oacute;digo</td>
+                        <td style="text-align:center;">Servicio</td>
+                        <td style="text-align:center;">Cargo Fijo</td>
+                        <td style="text-align:center;">Consumo Basico</td>
+                        <td style="text-align:center;">Consumo con Lectura</td>
+                        <td style="text-align:center;">Otros cobros</td>
+                        <td style="text-align:center;">Contribuciones</td>
+                        <td style="text-align:center;">Subsidios</td>
+                        <td style="text-align:center;">Exoneraciones</td>
+                        <td style="text-align:center;">Saldos</td>
+                        <td style="text-align:center;">Acuerdos</td>
+                        <td style="text-align:center;">Valor real</td>
+                        <td style="text-align:center;">Abonos</td>
+                    </tr>
+
+                    <?php
+                    for ($x=0;$x< count($_POST['codigoServicio']);$x++)
+                    {
+                        echo "
+                            <tr class='saludo1a'>
+                                <td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
+
+                                <td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
+
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
+                            
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
+
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
                         
-                    <td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
+
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
+                                    
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
+                    
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
+                            
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
+
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['acuerdo'][$x],2,',','.')."</td>
+                            
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
                         
-                    <td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
+                                <td class='' style='text-align:center;width:9%;'>".number_format($_POST['abonos'][$x],2,',','.')."</td>	
+                            </tr>";
+                    }
+                    
+                    echo "
+                    <tr class='titulos2'>
+                        <td style='text-align:center;' colspan='2'>Total:</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
+                        <td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
+                        
+                        <td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
+                        <td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalAbonos'],2,',','.')."</td>
-                </tr>";    
-			?>
-            </table>
+                        <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
+
+                        <td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
+                            
+                        <td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
+                            
+                        <td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
+
+                        <td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
+
+                        <td style='text-align:center;'>".number_format($_POST['totalAcuerdo'],2,',','.')."</td>
+
+                        <td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
+
+                        <td style='text-align:center;'>".number_format($_POST['totalAbonos'],2,',','.')."</td>
+                    </tr>";    
+                ?>
+                </table>
+            </div>
 
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
