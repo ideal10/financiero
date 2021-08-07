@@ -64,6 +64,8 @@
 							<option value="-1">Seleccione ....</option>
 							<option value="1" <?php if ($_POST['tipodoc'] == '1') echo "selected" ?>>CUIPO_PROGRAMAT_MGA1.txt </option>
 							<option value="2" <?php if ($_POST['tipodoc'] == '2') echo "selected" ?>>CUIPO_PROGRAMAT_MGA2.txt </option>
+							<option value="3" <?php if ($_POST['tipodoc'] == '3') echo "selected" ?>>CUIPO_CPC.txt </option>
+							<option value="4" <?php if ($_POST['tipodoc'] == '4') echo "selected" ?>>CUIPO_FUENTES_FINANC.txt </option>
 						</select>
 					</td>
 					<td class="tamano01" style="width:10%;height:31px;">:&middot;Documentos:</td>
@@ -122,7 +124,6 @@
 									$codigo3 = explode('.', $codigo2[0]);
 									$primeroscuatro=$codigo3[0].$codigo3[1];
 									$contenido[$primeroscuatro] = $lineasola[0];
-									echo"<script>document.getElementById('nomarch').value='';</script>";
 								}break;
 								case "2":
 								{
@@ -131,7 +132,13 @@
 									$codigo3 = explode('.', $codigo2[0]);
 									$primeroscuatro=$codigo3[0].$codigo3[1].$codigo3[2];
 									$contenido[$primeroscuatro] = $lineasola[0];
-									echo"<script>document.getElementById('nomarch').value='';</script>";
+								}break;
+								case "3":
+								case "4":
+								{
+									$lineasola=explode('.', $linead[0]);
+									$codigo2 = explode(' - ', $linead[1]);
+									$contenido[$codigo2[0]] = $lineasola[0];
 								}break;
 							}
 						}
@@ -188,7 +195,78 @@
 									usleep(5);
 								}
 							}break;
+							case "3":
+							{
+								$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
+								$resmax = mysqli_query($linkbd, $sqlmax);
+								$rowmax = mysqli_fetch_row($resmax);
+								$maxVersion = $rowmax[0];
+								$sql = "SELECT cpc,id FROM ccpetbienestransportables WHERE version = '$maxVersion' AND cpc <> '' ORDER BY id";
+								$res = mysqli_query($linkbd,$sql);
+								$totalcli=mysqli_num_rows($res);
+								while ($row = mysqli_fetch_row($res))
+								{
+									$c++;
+									$sqlup = "UPDATE ccpetbienestransportables SET concuipocpc = '".$contenido[$row[0]]."' WHERE id = '$row[1]'";
+									$resup = mysqli_query($linkbd,$sqlup);
+									$porcentaje = $c * 100 / $totalcli;
+									echo"
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+									</script>";
+									flush();
+									ob_flush();
+									usleep(5);
+								}
+								$c=0;
+								$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
+								$resmax = mysqli_query($linkbd, $sqlmax);
+								$rowmax = mysqli_fetch_row($resmax);
+								$maxVersion = $rowmax[0];
+								$sql = "SELECT cpc,id FROM ccpetservicios WHERE version = '$maxVersion' AND cpc <> '' ORDER BY id";
+								$res = mysqli_query($linkbd,$sql);
+								$totalcli=mysqli_num_rows($res);
+								while ($row = mysqli_fetch_row($res))
+								{
+									$c++;
+									$sqlup = "UPDATE ccpetservicios SET concuipocpc = '".$contenido[$row[0]]."' WHERE id = '$row[1]'";
+									$resup = mysqli_query($linkbd,$sqlup);
+									$porcentaje = $c * 100 / $totalcli;
+									echo"
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+									</script>";
+									flush();
+									ob_flush();
+									usleep(5);
+								}
+							}break;
+							case "4":
+							{
+								$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
+								$resmax = mysqli_query($linkbd, $sqlmax);
+								$rowmax = mysqli_fetch_row($resmax);
+								$maxVersion = $rowmax[0];
+								$sql = "SELECT codigo_fuente,id FROM ccpet_fuentes_cuipo WHERE version = '$maxVersion' ORDER BY id";
+								$res = mysqli_query($linkbd,$sql);
+								$totalcli=mysqli_num_rows($res);
+								while ($row = mysqli_fetch_row($res))
+								{
+									$c++;
+									$sqlup = "UPDATE ccpet_fuentes_cuipo SET concuipocpc = '".$contenido[$row[0]]."' WHERE id = '$row[1]'";
+									$resup = mysqli_query($linkbd,$sqlup);
+									$porcentaje = $c * 100 / $totalcli;
+									echo"
+									<script>
+										progres='".round($porcentaje)."';callprogress(progres);
+									</script>";
+									flush();
+									ob_flush();
+									usleep(5);
+								}
+							}
 						}
+						echo"<script>document.getElementById('nomarch').value='';</script>";
 					}
 				}
 			?>
