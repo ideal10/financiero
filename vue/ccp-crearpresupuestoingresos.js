@@ -823,7 +823,7 @@ var app = new Vue({
 
         verificarCuinAgr: async function(){
             //console.log(this.resultsCuin);
-            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaAgrCuin&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
+            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaAgrCuin&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 
                 app.verResultsCuin = response.data.codigos;
@@ -849,7 +849,7 @@ var app = new Vue({
 
         verificarClasificadorAgr: async function(){
             this.cuentasClasificadorAgr = [];
-            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaAgrClasificador&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
+            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaAgrClasificador&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 
                 app.verResultsClasificador = response.data.codigos;
@@ -870,7 +870,7 @@ var app = new Vue({
 
         verificarBienesAgr: async function(){
             //console.log(this.cuentasSelectFuentes);
-            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
+            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 
                 app.verResultsbienes = response.data.codigos;
@@ -892,7 +892,7 @@ var app = new Vue({
         },
 
         verificarServiciosAgr: async function(){
-            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaServiciosAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
+            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchCuentaServiciosAgr&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 
                 app.verResultsServicios = response.data.codigos;
@@ -913,7 +913,7 @@ var app = new Vue({
         },
 
         verificarValorSolo: async function(){
-            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchValorSolo&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[0] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
+            await axios.post('vue/ccp-crearpresupuestoingresos.php?action=searchValorSolo&cuentaAgr=' + this.cuentaActual + '&fuente=' + this.cuentasSelectFuentes[1] + '&unidadEjecutora=' + this.selected + '&medioPago='+this.selectMedioPago + '&vigencia='+this.vigencia)
             .then((response) => {
                 app.valorSolo = response.data.valor;
                 //console.log(response.data);
@@ -1043,6 +1043,7 @@ var app = new Vue({
         },
 
         eliminarServicios: function(cuenta){
+            
             this.valorTotalServicios = parseFloat(this.valorTotalServicios) - parseFloat(cuenta[4]);
             var i = cuenta.indexOf( cuenta[4] );
          
@@ -1054,6 +1055,14 @@ var app = new Vue({
             //this.resultsCuin.unshift(cuenta);
             this.removeItemFromArrServicios(cuenta);
 
+        },
+
+        removeItemFromArrServicios: function(item){
+            var i = this.cuentasSubClaseServiciosAgr.indexOf( item );
+         
+            if ( i !== -1 ) {
+                this.cuentasSubClaseServiciosAgr.splice( i, 1 );
+            }
         },
 
         agregaCuin: function(){
@@ -1161,6 +1170,8 @@ var app = new Vue({
             }
         },
 
+        
+
         guardarCuin: function(){
 
             var formData = new FormData();
@@ -1170,7 +1181,7 @@ var app = new Vue({
             }
 
             formData.append("cuentaPresupuestal", this.cuentaActual);
-            formData.append("fuente", this.cuentasSelectFuentes[0]);
+            formData.append("fuente", this.cuentasSelectFuentes[1]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
             formData.append("valorTotal", this.valorTotal);
@@ -1203,7 +1214,7 @@ var app = new Vue({
             }
 
             formData.append("cuentaPresupuestal", this.cuentaActual);
-            formData.append("fuente", this.cuentasSelectFuentes[0]);
+            formData.append("fuente", this.cuentasSelectFuentes[1]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
             formData.append("valorTotalClasificador", this.valorTotalClasificador);
@@ -1244,7 +1255,7 @@ var app = new Vue({
             
             formData.append("cuentaPresupuestal", this.cuentaActual);
             formData.append("valorTotal", this.valorTotalBienes);
-            formData.append("fuente", this.cuentasSelectFuentes[0]);
+            formData.append("fuente", this.cuentasSelectFuentes[1]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
             formData.append("vigencia", this.vigencia);
@@ -1278,7 +1289,7 @@ var app = new Vue({
             
             formData.append("cuentaPresupuestal", this.cuentaActual);
             formData.append("valorTotalServicios", this.valorTotalServicios);
-            formData.append("fuente", this.cuentasSelectFuentes[0]);
+            formData.append("fuente", this.cuentasSelectFuentes[1]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("medioPago", this.selectMedioPago);
             formData.append("vigencia", this.vigencia);
@@ -1299,7 +1310,7 @@ var app = new Vue({
 
             var formData = new FormData();
             formData.append("cuentaPresupuestal", this.cuentaActual);
-            formData.append("fuente", this.cuentasSelectFuentes[0]);
+            formData.append("fuente", this.cuentasSelectFuentes[1]);
             formData.append("unidadEjecutora", this.selected);
             formData.append("valorSolo", this.valorSolo);
             formData.append("medioPago", this.selectMedioPago);

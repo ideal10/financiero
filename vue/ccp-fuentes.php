@@ -18,7 +18,7 @@ if(isset($_GET['codigo'])){
 
 
 if($action=='show'){ 
-    $sql="SELECT * FROM ccpet_fuentes WHERE version=(SELECT MAX(version) FROM ccpet_fuentes )";
+    $sql="SELECT * FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 
@@ -33,7 +33,7 @@ if($action=='show'){
 if($action=='search'){ 
     $keyword=$_POST['keyword'];
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
-	$sql="SELECT * FROM ccpet_fuentes WHERE concat_ws(' ', fuente_financiacion, entidad_financiadora) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_fuentes )";
+	$sql="SELECT * FROM ccpet_fuentes_cuipo WHERE concat_ws(' ', codigo_fuente, nombre) LIKE '%$keyword%' AND version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
     $res=mysqli_query($linkbd,$sql);
     $codigos = array();
 

@@ -79,7 +79,7 @@
 			vertical-align: middle;
 			}
 			.modal-body{
-				max-height: 250px;
+				max-height: 280px;
 				overflow-y: scroll;
 			}
 			.modal-intermetio{
@@ -908,10 +908,10 @@
                                                             $co2='zebra2';
                                                         ?>
                                                         <tr v-for="fuente in fuentes" v-on:click="seleccionarFuente(fuente)"  v-on:dblclick= "continuar" v-bind:class="fuente[0] === fuente_p ? 'background_active_color' : ''" class='<?php echo $co; ?>' style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[0] }}</td>
-                                                            <td width="40%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[3] }}</td>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorGastoCSF[fuente[0]] }}</td>
-                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorGastoSSF[fuente[0]] }}</td>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[1] }}</td>
+                                                            <td width="40%" style="font: 120% sans-serif; padding-left:10px">{{ fuente[2] }}</td>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorGastoCSF[fuente[1]] }}</td>
+                                                            <td width="20%" style="font: 120% sans-serif; padding-left:10px">{{ valorGastoSSF[fuente[1]] }}</td>
                                                             
                                                             <?php
                                                             $aux=$co;
