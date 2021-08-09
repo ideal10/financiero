@@ -162,8 +162,8 @@
 
 		if(restric!=1)
 		{
-			if(diferencia == 0)
-			{
+			/* if(diferencia == 0)
+			{ */
 				if((Date.parse(fechabloqueo)) > (Date.parse(fechaCompara)))
 				{
 					despliegamodalm('visible','2','Fecha de documento menor que fecha de bloqueo');
@@ -192,11 +192,11 @@
 						despliegamodalm('visible','2','La fecha del documento debe coincidir con su vigencia');
 					}
 				}
-			}
+			/* }
 			else
 			{
 				despliegamodalm('visible','2','La diferencia Tiene que ser igual a 0');
-			}	
+			} */	
 		}
 		else
 		{
