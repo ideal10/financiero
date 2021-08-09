@@ -153,7 +153,7 @@ $pdf->SetAutoPageBreak(true,20);
 	$pdf->SetY(43.7);
 	$pdf->ln(18);
     $pdf->Cell(20);
-	$pdf->Cell(150,4,'EL TESORERO DEL '.strtoupper($rs),'',1,'C'); 
+	$pdf->Cell(150,4,'EL TESORERO(A) DEL '.strtoupper($rs),'',1,'C'); 
 		$pdf->ln(14);
 	$pdf->SetFont('times','',12);	
 	$otros="";
