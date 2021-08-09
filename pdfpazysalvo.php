@@ -226,8 +226,8 @@ for($x=0;$x<count($_POST[ppto]);$x++)
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
 	$pdf->Line(50,$v,160,$v);
-	$pdf->Cell(190,6,''.utf8_encode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
-	$pdf->Cell(190,6,''.utf8_encode($_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''.utf8_decode($_POST[ppto][$x]),0,1,'C',false,0,0,false,'T','C');
+	$pdf->Cell(190,6,''.utf8_decode($_POST[nomcargo][$x]),0,0,'C',false,0,0,false,'T','C');
 	$pdf->SetFont('helvetica','',7);
 }
 
