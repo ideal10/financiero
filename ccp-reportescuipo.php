@@ -211,15 +211,15 @@
 										echo "<option value=$row[0] SELECTED>$row[2]</option>";
 										$_POST['periodo'] = $row[1];
 										$_POST['cperiodo'] = $row[2];
-									} else
-									{
-										echo "<option value=$row[0]>$row[2]</option>";
+										$_POST['periodo2'] = $row[4];
 									}
+									else {echo "<option value=$row[0]>$row[2]</option>";}
 								}
 							?>
 						</select>
-						<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
-						<input type="hidden" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
+						<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>"/>
+						<input type="hidden" name="periodo2" value="<?php echo $_POST['periodo2'] ?>"/>
+						<input type="hidden" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>"/>
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Codigo Entidad:</td>
 					<td><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
@@ -263,9 +263,9 @@
 										<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
 									</tr>";
 							
-							$mes1 = substr($_POST['periodo'], 1, 2);
-							$mes2 = substr($_POST['periodo'], 3, 2);
-							$_POST['fecha'] = "01/$mes1/'$vigusu";
+							$mes1 = substr($_POST['periodo2'], 1, 2);
+							$mes2 = substr($_POST['periodo2'], 3, 2);
+							$_POST['fecha'] = "01/$mes1/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
@@ -375,7 +375,7 @@
 							echo "<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						case 2: //	EJECUCION INGRESOS
+						case 2: //EJECUCION INGRESOS
 						{
 							$maxVersion = ultimaVersionIngresosCCPET();
 							unset ($numerocuenta,$nombrecuenta,$varcpc,$varnorma1,$varnorma2,$varnorma3,$varnorma4,$valdestiesp, $varfuentes,$vartercerochip,$varpolpublicas,$valrecactualscf,$valrecactualccf,$valrecanteriorscf, $valrecanteriorccf,$valtotalcuenta,$tablasinfo);
@@ -1081,7 +1081,7 @@
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						case 3:  //PROGRAMACION DE GASTOS
+						case 3: //PROGRAMACION DE GASTOS
 						{
 							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$sector,$programatico,$bpin,$apropiaini, $apropiadef);
 							$numid=$c=$idtemporal=0;
@@ -1113,9 +1113,9 @@
 										<td class='titulos2'>APROPIACI&Oacute;N INICIAL</td>
 										<td class='titulos2'>APROPIACI&Oacute;N DEFINITIVA</td>
 									</tr>";
-							$mes1 = substr($_POST['periodo'], 1, 2);
-							$mes2 = substr($_POST['periodo'], 3, 2);
-							$_POST['fecha'] = "01/01/$vigusu";
+							$mes1 = substr($_POST['periodo2'], 1, 2);
+							$mes2 = substr($_POST['periodo2'], 3, 2);
+							$_POST['fecha'] = "01/$mes1/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2))."/$mes2/$vigusu";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -1463,7 +1463,7 @@
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						case 4:  //PROGRAMACION DE GASTOS - RESERVAS
+						case 4: //PROGRAMACION DE GASTOS - RESERVAS
 						{
 							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$programatico,$varbpin,$varcpc,$varfuentes, $situaciondondos,$politicapublica,$terceroschip,$compromisos,$obligaciones,$pagos,$tablasinfo);
 							$numid=$c=$idtemporal=0;
@@ -1502,9 +1502,9 @@
 										<td class='titulos2'>OBLIGACIONES</td>
 										<td class='titulos2'>PAGOS</td>
 									</tr>";
-							$mes1 = substr($_POST['periodo'], 1, 2);
-							$mes2 = substr($_POST['periodo'], 3, 2);
-							$_POST['fecha'] = "01/01/$vigusu";
+							$mes1 = substr($_POST['periodo2'], 1, 2);
+							$mes2 = substr($_POST['periodo2'], 3, 2);
+							$_POST['fecha'] = "01/$mes1/$vigusu";
 							$_POST['fecha2'] = intval(date("t", $mes2))."/$mes2/$vigusu";
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 							$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -1621,7 +1621,7 @@
 											else {$varcpc[] = 'NO APLICA';}
 											if($rowcxp[4] != '' && $rowcxp[4] != null)
 											{
-												$auxfuente = buscarfuentecuipo($rowcxp[2]);
+												$auxfuente = buscarfuentecuipo($rowcxp[4]);
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
@@ -1672,7 +1672,7 @@
 											else {$varcpc[] = 'NO APLICA';}
 											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null)
 											{
-												$auxfuente = buscarfuentecuipo($rowcxpnom[2]);
+												$auxfuente = buscarfuentecuipo($rowcxpnom[5]);
 												if($auxfuente != '' && $auxfuente != null){$varfuentes[] = $auxfuente;}
 												else {$varfuentes[] = 'NO APLICA';}
 											}
