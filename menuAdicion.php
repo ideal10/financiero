@@ -45,7 +45,7 @@
                         <ol id="lista2">
 							<li onClick="location.href='ccp-adicioning.php'" style="cursor:pointer;">Adici&oacute;n y Reducci&oacute;n</li>
 							<li onClick="location.href='ccp-adicionInversion.php'" style="cursor:pointer;">Adici&oacute;n Inversi&oacute;n</li>
-							<li onClick="location.href='ccp-reduccion.php'" style="cursor:pointer;">Reducci&acute;n</li>
+							<li onClick="location.href='ccp-reduccion.php'" style="cursor:pointer;">Reducci&oacute;n</li>
                         </ol>
                     </td>
 				</tr>							
