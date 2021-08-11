@@ -1793,10 +1793,11 @@ function buscaNombreCuentaCCPET($codigo, $tipo)
 {
 	$conexion = conectar_v7();
 
-	$maxVersion = ultimaVersionIngresosCCPET();
-
+	
 	if($tipo == '1')
 	{
+		$maxVersion = ultimaVersionIngresosCCPET();
+
 		$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
 	
 		$res = mysqli_query($conexion,$sqlr);
@@ -1808,6 +1809,8 @@ function buscaNombreCuentaCCPET($codigo, $tipo)
 	}
 	else
 	{
+		$maxVersion = ultimaVersionGastosCCPET();
+
 		$sqlr = "SELECT nombre FROM cuentasccpet WHERE codigo='$codigo' AND version = '$maxVersion'";
 	
 		$res = mysqli_query($conexion,$sqlr);
