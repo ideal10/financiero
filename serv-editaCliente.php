@@ -398,181 +398,219 @@
 					
 				}
 			?>
-			<table class="inicio">
-				<tr>
-					<td class="titulos" colspan="6">.: Editar Cliente</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
-				</tr>
-				<tr>                             
-					<td class="tamano01" style="width:3cm;">ID: </td>
-                    <td style="width:15%; text-align: center;">
-						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut"><img src="imagenes/back.png" title="Anterior"/></a>
-                        
-                        <input type="text" name="codban" id="codban"  value="<?php echo $_POST['codban']?>" style="width:60%;height:30px; text-align: center;" readonly/>
+			<div>
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="6">.: Editar Cliente</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+					</tr>
+					<tr>                             
+						<td class="tamano01" style="width:3cm;">ID: </td>
+						<td style="width:15%; text-align: center;">
+							<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut"><img src="imagenes/back.png" title="Anterior"/></a>
+							
+							<input type="text" name="codban" id="codban"  value="<?php echo $_POST['codban']?>" style="width:60%;height:30px; text-align: center;" readonly/>
 
-                        <a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut"><img src="imagenes/next.png"  title="Sigiente"/></a>
-                    </td>
+							<a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut"><img src="imagenes/next.png"  title="Sigiente"/></a>
+						</td>
 
-					<td class="tamano01" style="width: 10%;">C&eacute;digo Usuario:</td> 
+						<td class="tamano01" style="width: 10%;">C&eacute;digo Usuario:</td> 
 
-					<td>
-						<input type="text" name='cod_usuario' id='cod_usuario' value="<?php echo @$_POST['cod_usuario'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align:center;"/>
-					</td>
+						<td>
+							<input type="text" name='cod_usuario' id='cod_usuario' value="<?php echo @$_POST['cod_usuario'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align:center;"/>
+						</td>
 
-                    <td class="tamano01" style="width: 10%;">Codigo Catastral:</td>
+						<td class="tamano01" style="width: 10%;">Codigo Catastral:</td>
 
-					<td style="width: 25%;">
-						<input type="text" name="catastral" id="catastral" value="<?php echo @ $_POST['catastral'];?>" style="width:100%;height:30px;text-transform:uppercase; text-align: center;" readonly/>
-					</td>
+						<td style="width: 25%;">
+							<input type="text" name="catastral" id="catastral" value="<?php echo @ $_POST['catastral'];?>" style="width:100%;height:30px;text-transform:uppercase; text-align: center;" readonly/>
+						</td>
 
-                </tr>
+					</tr>
 
-                <tr>
-                    <td class="tamano01" style="width:5%;">Fecha:</td>
+					<tr>
+						<td class="tamano01" style="width:5%;">Fecha:</td>
 
-					<td style="width:15%;">
-						<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;text-align:center"readonly>&nbsp;<img src="imagenes/calendario04.png" title="Calendario" class="icobut"/>
-					</td>
+						<td style="width:15%;">
+							<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;text-align:center"readonly>&nbsp;<img src="imagenes/calendario04.png" title="Calendario" class="icobut"/>
+						</td>
 
-                    <td class="tamano01">Documento Tercero:</td>
+						<td class="tamano01">Documento Tercero:</td>
 
-					<td style="width:15%;">
-						<input type="text" name="terceros" id="terceros"  onBlur="buscaTerceros()" value="<?php echo @$_POST['terceros']?>" style="width:88%;height:30px;text-align:center" />
+						<td style="width:15%;">
+							<input type="text" name="terceros" id="terceros"  onBlur="buscaTerceros()" value="<?php echo @$_POST['terceros']?>" style="width:88%;height:30px;text-align:center" />
 
-						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible', 'terceros');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+							<a title="Cuentas presupuestales" onClick="despliegamodal2('visible', 'terceros');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 
-                        <input type="hidden" name='id_tercero' id='id_tercero' value="<?php echo $_POST['id_tercero']?>">
-						<input type="hidden" name='razonsocial' id='razonsocial' value="<?php echo $_POST['razonsocial']?>">
-						<input type="hidden" name='nombre1' id='nombre1' value="<?php echo $_POST['nombre1']?>">
-						<input type="hidden" name='nombre2' id='nombre2' value="<?php echo $_POST['nombre2']?>">
-						<input type="hidden" name='apellido1' id='apellido1' value="<?php echo $_POST['apellido1']?>">
-						<input type="hidden" name='apellido2' id='apellido2' value="<?php echo $_POST['apellido2']?>">
-						<input type="hidden" name='tercero_actual' id='tercero_actual' value="<?php echo $_POST['tercero_actual']?>">
-                    </td>
+							<input type="hidden" name='id_tercero' id='id_tercero' value="<?php echo $_POST['id_tercero']?>">
+							<input type="hidden" name='razonsocial' id='razonsocial' value="<?php echo $_POST['razonsocial']?>">
+							<input type="hidden" name='nombre1' id='nombre1' value="<?php echo $_POST['nombre1']?>">
+							<input type="hidden" name='nombre2' id='nombre2' value="<?php echo $_POST['nombre2']?>">
+							<input type="hidden" name='apellido1' id='apellido1' value="<?php echo $_POST['apellido1']?>">
+							<input type="hidden" name='apellido2' id='apellido2' value="<?php echo $_POST['apellido2']?>">
+							<input type="hidden" name='tercero_actual' id='tercero_actual' value="<?php echo $_POST['tercero_actual']?>">
+						</td>
 
-                    <td colspan="2">
-						<input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%;height:30px;" readonly>
-					</td>
-                </tr>
+						<td colspan="2">
+							<input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%;height:30px;" readonly>
+						</td>
+					</tr>
 
-				<?php
-					if ($_POST['id_tercero'] != $_POST['tercero_actual']) 
-					{
-				?>
-						<tr>
-							<td class="tamano01" style="width:10%;">Fecha Cambio:</td>
-							<td style="width:15%;">
-								<input type="text" name="fecha_cambio" value="<?php echo @ $_POST['fecha_cambio']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
-							</td>
-							<td class="tamano01">Novedad:</td>
-							<td>
-								<input type="text" name="novedad_cambio" id="novedad_cambio" value="<?php echo @$_POST['novedad_cambio']?>" style="width:100%;height:30px;" />	
-							</td>
-						</tr>
-				<?php
-					}
-				?>
-                <tr>
-					<td class="tamano01">Direcci&oacute;n:</td>
-					
-                    <td colspan="4">
-						<input type="text" name="direccion" id="direccion" value="<?php echo @$_POST['direccion']?>" style="width:100%;height:30px;"/>	
-					</td>
-                </tr>
-                <tr>
-                    <td class="tamano01">Prefijo:</td>
-					<td>
-                        <?php 
-							$sqlr 		= "SELECT depto,mnpio FROM terceros WHERE id_tercero='$_POST[id_tercero]'";
-							$resp 		= mysqli_query($linkbd, $sqlr);
-							$row 		= mysqli_fetch_row($resp);
-							$prefijo 	= $row[0].$row[1];
-						?>
-						<input type="text" name="codprefijo" id="codprefijo" value="<?php echo $prefijo;?>" style="width:100%;height:30px;" readonly/>	
-                    </td>
-
-					<td class="tamano01">Estrato:</td>
-					
-					<td>
-						<input type="text" name='nombreEstrato' id='nombreEstrato' value="<?php echo $_POST['nombreEstrato']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'estratos');" class="colordobleclik" readonly>
-
-						<input type="hidden" name='id_estrato' id='id_estrato' value="<?php echo $_POST['id_estrato']?>">
-					</td>
-					
-                    
-                    
-                </tr>
-
-				<tr>
-					<td class="tamano01" style="width:3cm;">Barrio:</td>
-
-                    <td>
-                        <input type="text" name="barrio" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['barrio']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvbarrios');"  class="colordobleclik" readonly>
-
-                        <input type="hidden" name="id_barrio" id="id_barrio" value="<?php echo @ $_POST['id_barrio']?>">
-                        
-                    </td>
-                    
-                    <td class="tamano01" style="width:3cm;">Vereda:</td>
-
-                    <td>
-                        <input type="text" name="vereda" id="vereda" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vereda']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvveredas');"  class="colordobleclik" readonly>
-
-                        <input type="hidden" name="id_vereda" id="id_vereda" value="<?php echo @ $_POST['id_vereda']?>">
-                        
-                    </td>
-
-					<td class="tamano01" style="width:3cm;">Zona:</td>
-					
-					<td>
-						<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" readonly>
-
-                        <input type="hidden" name="id_zona" id="id_zona" value="<?php echo $_POST['id_zona']?>">
+					<?php
+						if ($_POST['id_tercero'] != $_POST['tercero_actual']) 
+						{
+					?>
+							<tr>
+								<td class="tamano01" style="width:10%;">Fecha Cambio:</td>
+								<td style="width:15%;">
+									<input type="text" name="fecha_cambio" value="<?php echo @ $_POST['fecha_cambio']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
+								</td>
+								<td class="tamano01">Novedad:</td>
+								<td>
+									<input type="text" name="novedad_cambio" id="novedad_cambio" value="<?php echo @$_POST['novedad_cambio']?>" style="width:100%;height:30px;" />	
+								</td>
+							</tr>
+					<?php
+						}
+					?>
+					<tr>
+						<td class="tamano01">Direcci&oacute;n:</td>
 						
-					</td>
-				</tr>
+						<td colspan="4">
+							<input type="text" name="direccion" id="direccion" value="<?php echo @$_POST['direccion']?>" style="width:100%;height:30px;"/>	
+						</td>
+					</tr>
+					<tr>
+						<td class="tamano01">Prefijo:</td>
+						<td>
+							<?php 
+								$sqlr 		= "SELECT depto,mnpio FROM terceros WHERE id_tercero='$_POST[id_tercero]'";
+								$resp 		= mysqli_query($linkbd, $sqlr);
+								$row 		= mysqli_fetch_row($resp);
+								$prefijo 	= $row[0].$row[1];
+							?>
+							<input type="text" name="codprefijo" id="codprefijo" value="<?php echo $prefijo;?>" style="width:100%;height:30px;" readonly/>	
+						</td>
 
-				<tr>
-                    
+						<td class="tamano01">Estrato:</td>
+						
+						<td>
+							<input type="text" name='nombreEstrato' id='nombreEstrato' value="<?php echo $_POST['nombreEstrato']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'estratos');" class="colordobleclik" readonly>
 
-                    <td class="tamano01" style="width:3cm;">Lado:</td>
+							<input type="hidden" name='id_estrato' id='id_estrato' value="<?php echo $_POST['id_estrato']?>">
+						</td>
+						
+						
+						
+					</tr>
 
-                    <td>
-                        <input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" readonly>
+					<tr>
+						<td class="tamano01" style="width:3cm;">Barrio:</td>
 
-                        <input type="hidden" name="id_lado" id="id_lado" value="<?php echo $_POST['id_lado']?>">
-                    
-                    </td>
+						<td>
+							<input type="text" name="barrio" id="barrio" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['barrio']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvbarrios');"  class="colordobleclik" readonly>
 
-                    <td class="tamano01" style="width:3cm;">Ruta:</td>
+							<input type="hidden" name="id_barrio" id="id_barrio" value="<?php echo @ $_POST['id_barrio']?>">
+							
+						</td>
+						
+						<td class="tamano01" style="width:3cm;">Vereda:</td>
 
-                    <td>
-                        <input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
+						<td>
+							<input type="text" name="vereda" id="vereda" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['vereda']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvveredas');"  class="colordobleclik" readonly>
 
-                        <input type="hidden" name="id_ruta" id="id_ruta" value="<?php echo $_POST['id_ruta']?>">
+							<input type="hidden" name="id_vereda" id="id_vereda" value="<?php echo @ $_POST['id_vereda']?>">
+							
+						</td>
 
-                    </td>
-                    
-                </tr>
-				
-                <tr>
-                    <td class="tamano01" style="width:3cm;">Estado:</td>
-                    <td>
-                        <div class="onoffswitch">
-                            <input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
-                            <label class="onoffswitch-label" for="myonoffswitch">
-                                <span class="onoffswitch-inner"></span>
-                                <span class="onoffswitch-switch"></span>
-                            </label>
-                        </div>
-                    </td>
-                </tr>
-            </table>
+						<td class="tamano01" style="width:3cm;">Zona:</td>
+						
+						<td>
+							<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" readonly>
 
-                <input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
-                <input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
-                <input type="hidden" name="oculto" id="oculto" value="1"/>
-				<input type="hidden" name="buscaTercero" id="buscaTercero" value=""/>
+							<input type="hidden" name="id_zona" id="id_zona" value="<?php echo $_POST['id_zona']?>">
+							
+						</td>
+					</tr>
+
+					<tr>
+						
+
+						<td class="tamano01" style="width:3cm;">Lado:</td>
+
+						<td>
+							<input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" readonly>
+
+							<input type="hidden" name="id_lado" id="id_lado" value="<?php echo $_POST['id_lado']?>">
+						
+						</td>
+
+						<td class="tamano01" style="width:3cm;">Ruta:</td>
+
+						<td>
+							<input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
+
+							<input type="hidden" name="id_ruta" id="id_ruta" value="<?php echo $_POST['id_ruta']?>">
+
+						</td>
+						
+					</tr>
+					
+					<tr>
+						<td class="tamano01" style="width:3cm;">Estado:</td>
+						<td>
+							<div class="onoffswitch">
+								<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+								<label class="onoffswitch-label" for="myonoffswitch">
+									<span class="onoffswitch-inner"></span>
+									<span class="onoffswitch-switch"></span>
+								</label>
+							</div>
+						</td>
+					</tr>
+				</table>
+			</div>
+
+			<div class="subpantalla" style="height:55%; width:99.6%;">
+				<table class="inicio">
+					<tr>
+						<td class="titulos" colspan="12">.: Historial de Clientes</td>
+					</tr>
+
+					<tr class="titulos2">
+						<td style="text-align:center;" class="titulos2">C&oacute;digo</td>
+						<td style="text-align:center;" class="titulos2">Nombre de Tercero</td>
+						<td style="text-align:center;" class="titulos2">Documento</td>
+						<td style="text-align:center;" class="titulos2">Fecha de Retiro</td>
+					</tr>
+
+					<?php
+						//buscar en base de terceros antiguos
+						$iter = 'saludo1a';
+						$iter2 = 'saludo2';
+
+						
+							echo"
+							<td>
+								<p style='text-align:center;'>
+									<img src='imagenes/enconstuccion.gif' alt='' style='middle:center;'>
+								</p>
+							</td>
+							";
+
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux; 
+						
+						
+					?>
+				</table>
+			</div>
+
+			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
+			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="buscaTercero" id="buscaTercero" value=""/>
 
 			    <?php
                     if(@ $_POST['oculto'] == "2")
