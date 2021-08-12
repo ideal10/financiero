@@ -466,6 +466,13 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 		{
 			$result += $row[0];
 		}
+
+		$sqlr = "SELECT SUM(valorssf) FROM ccpetadicion_inversion_detalles WHERE rubro = '$cuenta' and id_fuente = '$fuente' AND medio_pago = '$medioPago' AND indicador_producto = '$codigoProgramatico'  $condProctoInv $condServicio ";
+		$res = mysqli_query($linkbd, $sqlr);
+		while($row = mysqli_fetch_row($res))
+		{
+			$result += $row[0];
+		}
 	}
 
 
