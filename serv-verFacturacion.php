@@ -294,6 +294,13 @@
 
                         $abonos = 0;
 
+                        $sqlDetallesFacturacion = "SELECT debito, credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '204' AND id_servicio = '$rowAsignacionServicios[0]' ";
+                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                        while($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion))
+                        {
+                            $abonos = $abonos + $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
+                        }
+
                         $sqlDetallesFacturacion = "SELECT debito, credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '202' AND id_servicio = '$rowAsignacionServicios[0]' ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         while($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion))

@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -45,6 +46,10 @@
                         parent.despliegamodal2("hidden");
                     }
                 }
+				else if(_table == 'srvcuentasbancarias')
+				{
+					document.getElementById('ventana2').src = 'cuentasBancarias-ventana.php';
+				}
             }
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -95,7 +100,7 @@
 			{
 				var idban=document.getElementById('codban').value;
 
-				document.location.href = "serv-acuerdosDePago.php";
+				document.location.href = "serv-recaudoAnticipado.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -113,21 +118,15 @@
 			{
 				var codigo = document.getElementById('codban').value;
                 var cliente = document.getElementById('cliente').value;
-                var valorUnitario = document.getElementById('valorUnitario').value;
-				var valorTotal = document.getElementById('valorTotal').value;
+                var mesesAbonados = document.getElementById('meses_abonados').value;
+				var recaudo = document.getElementById('modoRecaudo').value;
+				var fecha = document.getElementById('fecha_pago').value;
 
-				if (codigo != "" && cliente != "" && valorUnitario != "" && valorTotal != '') 
+				if (codigo != '' && cliente != '' && mesesAbonados != '' && recaudo != '-1' && fecha != '') 
                 {
-                    var mesesAbonados = parseInt(document.getElementById('meses_abonados').value);
-
-                    if(mesesAbonados > 1)
-                    {
-                        despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
-                    }
-                    else
-                    {
-                        despliegamodalm('visible','2','Si se va realizar un abono adelantado el numero de meses debe ser mayor a mayor a 0');
-                    }
+					document.form2.calcularValorMeses.value = '1';
+					document.form2.buscaValorFactura.value = '1';
+					despliegamodalm('visible','4','Esta Seguro de Guardar','1');   
                 }
 				else 
 				{
@@ -138,24 +137,35 @@
 
 			function actualizar()
 			{
+				document.form2.calcularValorMeses.value = '1';
+				document.form2.buscaValorFactura.value = '1';
 				document.form2.submit();
 			}
 
             function calcularValorTotal()
             {
                 var cuotas = parseInt(document.getElementById('meses_abonados').value);
-    
-                if(parseInt(cuotas) > 0)
-                {
-                    document.form2.calcularValorMeses.value = '1';
-					document.form2.buscaValorFactura.value = '1';
-                    document.form2.submit();
-                }
-                else
-                {
-                    document.getElementById('meses_abonados').value = '';
-                    despliegamodalm('visible','2','No puede colocar meses menores o iguales a cero');
-                }
+				var cliente = document.getElementById('cliente').value;
+
+				if(cliente != '')
+				{
+					if(parseInt(cuotas) > 0)
+					{
+						document.form2.calcularValorMeses.value = '1';
+						document.form2.buscaValorFactura.value = '1';
+						document.form2.submit();
+					}
+					else
+					{
+						document.getElementById('meses_abonados').value = '';
+						despliegamodalm('visible','2','No puede colocar meses menores o iguales a cero');
+					}
+				}
+				else
+				{
+					document.getElementById('meses_abonados').value = '';
+					despliegamodalm('visible','2','Seleccione primero el cliente');
+				}
             }
 		</script>
 
@@ -173,11 +183,11 @@
 
 			<tr>
 				<td colspan="3" class="cinta">
-					<a href="serv-acuerdosDePago.php" class="mgbt"><img src="imagenes/add.png"/></a>
+					<a href="serv-recaudoAnticipado.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
 					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 
-					<a href="serv-acuerdosDePagoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-recaudoAnticipadoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
@@ -200,7 +210,7 @@
 			<?php 
 				if(@$_POST['oculto'] == "")
 				{				
-					$_POST['codban'] = selconsecutivo('srvrecaudo_adelanto','id');
+					$_POST['codban'] = selconsecutivo('srvrecaudo_anticipo','id');
 				}
 
                 if(@$_POST['buscaValorFactura'] == '1')
@@ -314,7 +324,7 @@
 			<div>
 				<table class="inicio ancho">
 					<tr>
-						<td class="titulos" colspan="6">.: Pago adelantado de facturas</td>
+						<td class="titulos" colspan="6">.: Recaudo por Anticipo</td>
 
 						<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 					</tr>
@@ -328,7 +338,7 @@
 
 						<td class="saludo1">Cliente:</td>
 
-						<td>
+						<td style="width: 250px;">
 							<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="text-align:center; width:100%;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
 						</td>
 
@@ -341,19 +351,64 @@
 						<td class="tamano01">Valor Mensual</td>
 
 						<td>
-							<input type="text" name="valorUnitario" id="valorUnitario" value="<?php echo $_POST['valorUnitario'] ?>" style="height: 30px; text-align:center;" readonly>
+							<input type="text" name="valorUnitario" id="valorUnitario" value="<?php echo $_POST['valorUnitario'] ?>" style="height: 30px; text-align:center; width:100%;" readonly>
 						</td>
 
 						<td class="tamano01" style="width: 150px;">Meses a abonar</td>
 
 						<td>
-							<input type="text" name="meses_abonados" id="meses_abonados" value="<?php echo $_POST['meses_abonados'] ?>" style="height: 30px; text-align:center;" onblur="calcularValorTotal()">
+							<input type="text" name="meses_abonados" id="meses_abonados" value="<?php echo $_POST['meses_abonados'] ?>" style="height: 30px; text-align:center; width:100%;" onblur="calcularValorTotal()">
 						</td>
 
 						<td class="tamano01" style="width: 150px;">Valor Total:</td>
 
 						<td>
-							<input type="text" name="valorTotal" id="valorTotal" value="<?php echo $_POST['valorTotal'] ?>" style="height: 30px; text-align:center;" readonly>
+							<input type="text" name="valorTotal" id="valorTotal" value="<?php echo $_POST['valorTotal'] ?>" style="height: 30px; text-align:center; width:20%;" readonly>
+						</td>
+					</tr>
+
+					<tr>
+						<td class="tamano01">Recaudo en: </td>
+
+						<td>
+							<select  name="modoRecaudo" id="modoRecaudo" style="width:100%;height:30px;" onChange="actualizar()" class="centrarSelect">
+								<option class="aumentarTamaño" value="-1">:: SELECCIONE TIPO DE RECAUDO ::</option>
+								<option class="aumentarTamaño" value="caja" <?php if(@$_POST['modoRecaudo']=='caja') echo "SELECTED"; ?>>Caja</option>
+								<option class="aumentarTamaño" value="banco" <?php if(@$_POST['modoRecaudo']=='banco') echo "SELECTED"; ?>>Banco</option>
+							</select>
+						</td>
+
+						<?php
+							if (@$_POST['modoRecaudo'] == 'banco')
+							{
+						?>
+								<td class="saludo1">Cuenta Banco: </td> 
+
+								<td>
+									<input type="text" id="banco" name="banco" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="" value="<?php echo $_POST['banco']?>" onClick="document.getElementById('banco').focus();document.getElementById('banco').select();" readonly>
+
+									<input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="">
+
+									<a title="Bancos" onClick="despliegamodal2('visible','srvcuentasbancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+								</td>
+
+								<td colspan="2">
+									<input type="text" name="nbanco" id="nbanco" style="width:100%;" value="<?php echo $_POST['nbanco']?>"  readonly>
+								</td>	
+						<?php
+							}
+						?>
+					</tr>
+
+					<tr>
+						<td class="tamano01" style="width:10%;">Fecha de Pago</td>
+
+						<td style="width:15%;">
+							<input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:89%;" readonly/>
+							
+							<a href="#" onClick="displayCalendarFor('fecha_pago');" title="Calendario">
+								<img src="imagenes/calendario04.png" style="width:25px;">
+							</a>
 						</td>
 					</tr>
 				</table>
@@ -378,19 +433,19 @@
 					{
 						echo "
 							<tr class='saludo1a'>
-								<td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
+								<td style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
 
-								<td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
+								<td style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
 
-								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
+								<td style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
 							
-								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['consumoBasico'][$x],2,',','.')."</td>
+								<td style='text-align:center;width:9%;'>".number_format($_POST['consumoBasico'][$x],2,',','.')."</td>
 
-								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
+								<td style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
 									
-								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
+								<td style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
 							
-								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
+								<td style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
 							</tr>";
 					}
 					
@@ -419,23 +474,60 @@
 			<?php 
 				if(@$_POST['oculto'] == "2")
 				{
-                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-					$fechaAcuerdo="$fecha[3]-$fecha[2]-$fecha[1]";
+                    preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_pago'],$fecha);
+					$fechaAnticipo="$fecha[3]-$fecha[2]-$fecha[1]";
+					
+					$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
+					$resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
+					$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
 
-					//validar si ya tiene un acuerdo vigente este cliente
-					$sqlvalidar = "SELECT id FROM srvcortes_detalle WHERE id_cliente = '$_POST[cliente]' AND estado = 'S' ";
-					$resvalidar = mysqli_query($linkbd,$sqlvalidar);
-					$rowvalidar = mysqli_fetch_row($resvalidar);
+					//contabilización de anticipo
 
-					if(!isset($rowvalidar[0]))
+					//cuenta de la parametrización de concepto contable
+					$sqlConceptoContable = "SELECT cuenta, cc FROM conceptoscontables_det WHERE tipo = 'SA' AND modulo = '10'";
+					$resConceptoContable = mysqli_query($linkbd,$sqlConceptoContable);
+					$rowConceptoContable = mysqli_fetch_assoc($resConceptoContable);
+	
+					$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[codban]', '47', '$fechaAnticipo', 'Pago por Anticipo', '$_POST[valorTotal]', '$_POST[valorTotal]', '1') ";
+                    mysqli_query($linkbd,$sqlComprobanteCabecera);
+					
+					$documentoTercero = encuentraDocumentoTerceroConIdCliente($_POST['cliente']);
+	
+					if($_POST['modoRecaudo'] == 'caja')
 					{
-						echo "hola";
+						$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('47 $_POST[codban]', '$rowCuentaCaja[0]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', '$_POST[valorTotal]', 0, '1', $fecha[3])";
+						mysqli_query($linkbd,$sqlr);
+					}
+					elseif($_POST['modoRecaudo'] == 'banco')
+					{
+						$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('47 $_POST[codban]', '$_POST[cuentaBancaria]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', '$_POST[valorTotal]', 0, '1', $fecha[3])";
+						mysqli_query($linkbd,$sqlr);
+					}
+				
+					//debito va con la cuenta que trae de la parametrización
+					$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('47 $_POST[codban]','$rowConceptoContable[cuenta]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', 0, '$_POST[valorTotal]', '1' ,'$fecha[3]')";
+					mysqli_query($linkbd,$sqlr);
+					
+					$usuario = $_SESSION['usuario'];
+		
+					//guardado tabla de anticipo
+					if($_POST['modoRecaudo'] == 'caja')
+					{
+						$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$rowCuentaCaja[0]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S')";	
+					}
+					elseif($_POST['modoRecaudo'] == 'banco')
+					{
+						$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$_POST[cuentaBancaria]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S')";	
+					}
+
+					if(mysqli_query($linkbd,$sqlRecaudoAnticipo))
+					{
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado el pago con exito');</script>";
 					}
 					else
 					{
-						echo "<script>despliegamodalm('visible','1','El Cliente ya tiene un acuerdo de pago en vigencia.');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar el recibo de pago, contacte con soporte');</script>";
 					}
-						
 				}
 			?>
 		</form>

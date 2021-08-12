@@ -43,9 +43,8 @@
 				<tr>
                     <td>
                         <ol id="lista2">
-							<li onClick="location.href='serv-recaudoCompletoBuscar.php'" style="cursor:pointer;">Recaudo por ventanilla</li>
-							<li onClick="location.href='serv-acuerdosDePagoBuscar.php'" style="cursor:pointer;">Recaudo por acuerdo de pago</li>
-							<li onClick="location.href='serv-recaudoAdelantado.php'" style="cursor:pointer;">Recaudo pago adelantado</li>
+							<li onClick="location.href='serv-recaudoCompletoBuscar.php'" style="cursor:pointer;">Recaudo por Ventanilla</li>
+							<li onClick="location.href='serv-recaudoAnticipado.php'" style="cursor:pointer;">Recaudo por Anticipo</li>
                         </ol>
                     </td>
 				</tr>							

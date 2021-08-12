@@ -111,6 +111,7 @@ if(!$_POST[oculto])
 			<li onclick="location.href='serv-buscaconceexoneracion.php'" style="cursor:pointer;">Conceptos Contables de Exoneracion</li>
 			<li onclick="location.href='serv-buscaconceotroscobros.php'" style="cursor:pointer;">Conceptos Contables de Otros Cobros</li>	
 			<li onclick="location.href='serv-conceAcuerdoPagoBuscar.php'" style="cursor:pointer;">Conceptos Contables de Acuerdos de Pago</li>	
+			<li onclick="location.href='serv-conceAnticipoBuscar.php'" style="cursor:pointer;">Conceptos Contables de Anticipo de Pago</li>	
 		</ol>
 	</td>
 	

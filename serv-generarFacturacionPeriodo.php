@@ -883,9 +883,27 @@
 							$x++;
 						}
 						
-					
-						for($x=0; $x < count($id_cliente); $x++)
+						for($x=0; $x < count($id_cliente); $x++) //la cantidad de tipos de cobro que llego con todos los clientes para clasificar y mandar a comprobantes
 						{
+							//trae cuenta de Anticipos
+							$sqlConceptoContable = "SELECT cuenta, cc FROM conceptoscontables_det WHERE tipo = 'SA' AND modulo = '10'";
+							$resConceptoContable = mysqli_query($linkbd,$sqlConceptoContable);
+							$rowConceptoContable = mysqli_fetch_assoc($resConceptoContable);
+
+							//validar si el cliente tiene anticipos
+							$sqlAnticipos = "SELECT * FROM srvrecaudo_anticipo WHERE id_cliente = '$id_cliente[$x]'";
+							$resAnticipos = mysqli_query($linkbd,$sqlAnticipos);
+							$rowAnticipos = mysqli_fetch_row($resAnticipos);
+
+							if($rowAnticipos[0] != '')
+							{
+								$boleano = true;
+							}
+							else
+							{
+								$boleano = false;
+							}
+
 							switch ($id_tipo_cobro[$x]) 
 							{
 								case 1:
@@ -910,11 +928,41 @@
 											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Cargo Fijo','',0,".$credito[$x].",'1' ,'$vigencia')";
 											mysqli_query($linkbd,$sqlr);
 										}
-										if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
+										if($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
 										{
 											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Cargo Fijo','',$credito[$x],0,'1' ,'$vigencia')";
 											mysqli_query($linkbd,$sqlr);
 										}
+									}
+
+									if($boleano == true)
+									{
+										//comprueba si tiene subsidio la persona en esta factura
+										$sqlSubsidio = "SELECT debito FROM srvdetalles_facturacion WHERE id_cliente = '$id_cliente[$x]' AND numero_facturacion = '$numero_facturacion[$x]' AND id_servicio = '$id_servicio[$x]' AND id_tipo_cobro = '5'";
+										$resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
+										$rowSubsidio = mysqli_fetch_row($resSubsidio);
+
+										if($rowSubsidio[0] != '')
+										{
+											$valorSubsidio = $rowSubsidio[0] / 2;
+										}
+										else
+										{
+											$valorSubsidio = 0;
+										}
+
+										$valorAnticipo = $credito[$x] - $valorSubsidio;
+
+										//comprobantes contabilidad
+										$query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('44 $numero_facturacion[$x]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[1]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Cargo Fijo','',0,".$valorAnticipo.",'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										$query="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','$rowConceptoContable[cuenta]','$rowTerceros[0]','$rowServicio[1]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Cargo Fijo','',$valorAnticipo,0,'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										//kardex
+										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+										mysqli_query($linkbd,$sqlPagoAnticipo);
 									}
 								break;
 
@@ -946,6 +994,35 @@
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
+
+									if($boleano == true)
+									{
+										$sqlSubsidio = "SELECT debito FROM srvdetalles_facturacion WHERE id_cliente = '$id_cliente[$x]' AND numero_facturacion = '$numero_facturacion[$x]' AND id_servicio = '$id_servicio[$x]' AND id_tipo_cobro = '5'";
+										$resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
+										$rowSubsidio = mysqli_fetch_row($resSubsidio);
+
+										if($rowSubsidio[0] != '')
+										{
+											$valorSubsidio = $rowSubsidio[0] / 2;
+										}
+										else
+										{
+											$valorSubsidio = 0;
+										}
+
+										$valorAnticipo = $credito[$x] - $valorSubsidio;
+
+										//comprobantes contabilidad
+										$query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('44 $numero_facturacion[$x]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[1]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Consumo Basico','',0,".$valorAnticipo.",'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										$query="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','$rowConceptoContable[cuenta]','$rowTerceros[0]','$rowServicio[1]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Consumo Basico','',$valorAnticipo,0,'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										//kardex
+										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+										mysqli_query($linkbd,$sqlPagoAnticipo);
+									}
 								break;
 
 								case 3:
@@ -976,6 +1053,20 @@
 											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Consumo con Lectura','',$credito[$x],0,'1' ,'$vigencia')";
 											mysqli_query($linkbd,$sqlr);
 										}
+									}
+
+									if($boleano == true)
+									{
+										//comprobantes contabilidad
+										$query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('44 $numero_facturacion[$x]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[1]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Consumo con Lectura','',0,".$credito[$x].",'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										$query="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','$rowConceptoContable[cuenta]','$rowTerceros[0]','$rowServicio[1]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Consumo con Lectura','',$credito[$x],0,'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										//kardex
+										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+										mysqli_query($linkbd,$sqlPagoAnticipo);	
 									}
 								break;
 
@@ -1015,6 +1106,23 @@
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
+
+									if($boleano == true)
+									{
+										if($rowAnticipos[8] <= $valorAnticipo)
+										{
+											//comprobantes contabilidad
+											$query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('44 $numero_facturacion[$x]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[0]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Otros Cobros','',0,".$credito[$x].",'1' ,'$vigencia')";
+											mysqli_query($linkbd,$query);
+
+											$query="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','$rowConceptoContable[cuenta]','$rowTerceros[0]','$rowServicio[0]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Otros Cobros','',$credito[$x],0,'1' ,'$vigencia')";
+											mysqli_query($linkbd,$query);
+
+											//kardex
+											$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+											mysqli_query($linkbd,$sqlPagoAnticipo);
+										}
+									}
 								break;
 
 								case 5:
@@ -1048,6 +1156,13 @@
 											$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $corte de la factura $numero_facturacion[$x] Subsidio','',$debito[$x],0,'1' ,'$vigencia')";
 											mysqli_query($linkbd,$sqlr);
 										}
+									}
+
+									if($boleano == true)
+									{
+										//kardex
+										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+										mysqli_query($linkbd,$sqlPagoAnticipo);
 									}
 								break;
 
@@ -1087,6 +1202,20 @@
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
+
+									if($boleano == true)
+									{
+										//comprobantes contabilidad
+										$query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('44 $numero_facturacion[$x]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[0]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Exoneracion','',0,".$debito[$x].",'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										$query="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','$rowConceptoContable[cuenta]','$rowTerceros[0]','$rowServicio[0]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Exoneracion','',$debito[$x],0,'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										//kardex
+										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+										mysqli_query($linkbd,$sqlPagoAnticipo);
+									}
 								break;								
 
 								case 7:
@@ -1122,18 +1251,72 @@
 										}
 									}
 
+									if($boleano == true)
+									{
+										//comprobantes contabilidad
+										$query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('44 $numero_facturacion[$x]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[0]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Contribucion','',0,".$credito[$x].",'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										$query="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $numero_facturacion[$x]','$rowConceptoContable[cuenta]','$rowTerceros[0]','$rowServicio[0]','Pago Anticipado $corte de la factura $numero_facturacion[$x] Contribucion','',$credito[$x],0,'1' ,'$vigencia')";
+										mysqli_query($linkbd,$query);
+
+										//kardex
+										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
+										mysqli_query($linkbd,$sqlPagoAnticipo);
+									}
 								break;								
 							}
+						}
+						
+						for ($i=0; $i < count($id_cliente2); $i++)
+						{ 
+							$sqlAnticipos = "SELECT * FROM srvrecaudo_anticipo WHERE id_cliente = '$id_cliente2[$i]' AND estado = 'S'";
+							$resAnticipos = mysqli_query($linkbd,$sqlAnticipos);
+							$rowAnticipos = mysqli_fetch_row($resAnticipos);
+							
+							if($rowAnticipos[0] != '')
+							{
+								$boleano = true;
+							}
+							else
+							{
+								$boleano = false;
+							}
 
-						}	
+							if($boleano == true)
+							{
+								$sql = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_facturacion2[$i]' AND tipo_movimiento = '204'";
+								$res = mysqli_query($linkbd,$sql);
+								$row = mysqli_fetch_row($res);
+
+								$valorAnticipoFactura = $row[1] - $row[0];
+
+								$sql = "INSERT INTO srvrecaudo_anticipo_det(id_anticipo, fecha, tipo_movimiento, valor_anticipo) VALUES ('$rowAnticipos[0]', '$fechaImpresion', '101', '$valorAnticipoFactura')";
+								mysqli_query($linkbd,$sql);
+
+								$anticipoFacturado = $rowAnticipos[9] + $valorAnticipoFactura;
+
+								if($rowAnticipos[8] == $anticipoFacturado)
+								{
+									$sql = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = '$anticipoFacturado', estado = 'F' WHERE id_cliente = '$id_cliente2[$i]' AND estado = 'S'";
+									mysqli_query($linkbd,$sql);
+								}
+								else
+								{
+									$sql = "UPDATE srvrecaudo_anticipo SET anticipo_facturado = '$anticipoFacturado' WHERE id_cliente = '$id_cliente2[$i]' AND estado = 'S'";
+									mysqli_query($linkbd,$sql);
+								}
+
+								$sql = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = '$numero_facturacion2[$i]'";
+								mysqli_query($linkbd,$sql);
+							}
+						}
 					}
 					else
 					{
 						echo"<script>despliegamodalm('visible','2','Hay un corte ACTIVO, no puede generar más cortes.');</script>";
 					}
 				}
-
-                
 
 				$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
 

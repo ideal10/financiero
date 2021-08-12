@@ -4,6 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     require "funcionesSP.inc.php";
+	require "conversor.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -165,6 +166,8 @@
                     $_POST['nombreCliente'] = encuentraNombreTerceroConIdCliente($rowReciboCaja['id_cliente']);
 					$_POST['banco'] = $rowReciboCaja['numero_cuenta'];
 					$_POST['nbanco'] = buscaCuentaEnCuentasnicsp($rowReciboCaja['numero_cuenta']);
+					$totalg = number_format($_POST['valor'],2,'.','');
+                    $_POST['letras'] = convertirdecimal($totalg,'.');
 				
                     //base srvcortes_detalles
                     $sqlCorteDetalles = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
@@ -258,7 +261,6 @@
 						$_POST['valorReal'][]	   = $valorReal[$i];	
 					}
 				}
-	
 			?>
 
 			<table class="inicio ancho">
@@ -387,66 +389,76 @@
                 </tr>
 
                 <?php
-				for ($x=0;$x< count($_POST['codigoServicio']);$x++)
-				{
 					echo "
-						<tr class='saludo1a'>
-                            <td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
-
-                            <td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
-
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
-							
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
 						
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
-					
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
+					";
 
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
+
+					for ($x=0;$x< count($_POST['codigoServicio']);$x++)
+					{
+						echo "
+							<input type='hidden' name='codigoServicio[]' value='".$_POST['codigoServicio'][$x]."'/>
+							<input type='hidden' name='nombreServicio[]' value='".$_POST['nombreServicio'][$x]."'/>
+							<input type='hidden' name='valorReal[]' value='".$_POST['valorReal'][$x]."'/>
+
+							<tr class='saludo1a'>
+								<td class='' style='text-align:center;width:5%;'>".$_POST['codigoServicio'][$x]."</td>
+
+								<td class='' style='text-align:center;width:10%;'>".$_POST['nombreServicio'][$x]."</td>
+
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['cargoFijo'][$x],2,',','.')."</td>
 								
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
-				
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
-						
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
 							
-							<td class='' style='text-align:center;width:9%;'>".number_format($_POST['acuerdo'][$x],2,',','.')."</td>
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
 						
-                            <td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
-						</tr>";
-				}
-                
-                echo "
-                <tr class='titulos2'>
-                    <td style='text-align:center;' colspan='2'>Total:</td>
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
-                    
-                    <td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
-                    
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
+									
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['subsidios'][$x],2,',','.')."</td>
+					
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
+							
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
+								
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['acuerdo'][$x],2,',','.')."</td>
+							
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['valorReal'][$x],2,',','.')."</td>
+							</tr>";
+					}
+					
+					echo "
+					<tr class='titulos2'>
+						<td style='text-align:center;' colspan='2'>Total:</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
+						<td style='text-align:center;'>".number_format($_POST['totalCargoFijo'],2,',','.')."</td>
+						
+						<td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
+						
 
-                    <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
+						<td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
-                        
-                    <td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
-                        
-                    <td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
+						<td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
+						<td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
+							
+						<td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
+							
+						<td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
 
-					<td style='text-align:center;'>".number_format($_POST['totalAcuerdo'],2,',','.')."</td>
+						<td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
 
-                    <td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
-                </tr>";    
+						<td style='text-align:center;'>".number_format($_POST['totalAcuerdo'],2,',','.')."</td>
+
+						<td style='text-align:center;'>".number_format($_POST['totalValorReal'],2,',','.')."</td>
+					</tr>";    
 			?>
             </table>
 			
 			<input type="hidden" name="oculto" id="oculto" value="1"/>
             <input type="hidden" name="id_cliente" id="id_cliente" value="<?php echo $_POST['id_cliente'] ?>"/>
+			<input type="hidden" name="letras" id="letras" value="<?php echo @$_POST['letras']?>"/>
 
 			<?php 
 				if(@$_POST['oculto']=="2")

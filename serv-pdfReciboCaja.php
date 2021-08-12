@@ -64,7 +64,7 @@
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
-			if($_POST[estado]!='ACTIVO')
+			if($_POST['estadoPago']!='PAGO REALIZADO')
 			{
 				$this->StartTransform();
 				$this->SetY(18);
@@ -93,20 +93,20 @@
 			$this->SetFont('helvetica','I',9);
 			$this->SetY(22);
 			$this->SetX(62);
-			$this->MultiCell(107,14,"CONCEPTO: ".utf8_encode($_POST[concepto]),'T','L',false,0,'','',true,1,false,true,14,'T',false);
+			$this->MultiCell(107,14,"CONCEPTO: ".utf8_encode($_POST['concepto']),'T','L',false,0,'','',true,1,false,true,14,'T',false);
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
-			$this->Cell(107,5," Liquidación: ".$tipos[$_POST[trec]-1].' No '.substr($_POST[idrecaudo],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
+			$this->Cell(107,5," Liquidación:  No ".substr($_POST['consecutivo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
 			$this->SetY(10);
 			$this->SetX(169);
 			$this->Cell(37.8,30.7,'','L',0,'L');
 			$this->SetY(29);
 			$this->SetX(169.5);
-			$this->Cell(35,5," NUMERO: $_POST[idcomp] ",0,0,'L');
+			$this->Cell(35,5," NUMERO: $_POST[consecutivo] ",0,0,'L');
 			$this->SetY(34);
 			$this->SetX(169.5);
-			$this->Cell(35,5," FECHA: ".$_POST[fecha],0,0,'L');
+			$this->Cell(35,5," FECHA: ".$_POST['fecha_pago'],0,0,'L');
 			
 			//-----------------------------------------------------
 		}
@@ -159,7 +159,7 @@ EOD;
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->SetX(138);
 	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
-	$pdf->Cell(48,8,'$'.$_POST[totalcf],0,1,'R',false,'',0,false,'T','C');
+	$pdf->Cell(48,8,'$'.$_POST['valor'],0,1,'R',false,'',0,false,'T','C');
 	$pdf->RoundedRect(157, 42 ,48 , 8, 2,'1111');
 
 	$pdf->ln(1.5);	
@@ -167,29 +167,29 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(35,6,'RECIBIMOS DE: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,utf8_encode($_POST[ntercero]),0,1,'L',true,'',1,false,'T','C');
+	$pdf->Cell(160,6,utf8_encode($_POST['nombreCliente']),0,1,'L',true,'',1,false,'T','C');
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'C.C. o NIT: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
-	$pdf->Cell(160,6,$_POST[tercero],0,1,'L',true,'',0,false,'T','C');
+	$pdf->Cell(160,6,$_POST['documento'],0,1,'L',true,'',0,false,'T','C');
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'LA SUMA DE: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',8);
-	$pdf->Cell(160,6,$_POST[letras],0,1,'L',true,'',1,false,'T','C');
+	$pdf->Cell(160,6,$_POST['letras'],0,1,'L',true,'',1,false,'T','C');
 	$pdf->SetFillColor(245,245,245);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->Cell(35,6,'FORMA DE PAGO: ',0,0,'L',true,'',0,false,'T','C');
 	$pdf->SetFont('helvetica','',10);
 	$pdf->Cell(22,6,'EFECTIVO ',0,0,'L',true,'',0,false,'T','C');
-	if($_POST[modorec]=='caja'){$pdf->Cell(4,5,'X',1,0,'C',true,'',0,false,'T','C');}
+	if($_POST['modoRecaudo']=='caja'){$pdf->Cell(4,5,'X',1,0,'C',true,'',0,false,'T','C');}
 	else{$pdf->Cell(4,5,' ',1,0,'C',true,'',0,false,'T','C');}
 	$pdf->Cell(19,6,'  BANCO ',0,0,'L',true,'',0,false,'T','C');
-	if($_POST[modorec]=='banco')
+	if($_POST['modoRecaudo']=='banco')
 	{
 		$pdf->Cell(4,5,'X',1,0,'C',true,'',0,false,'T','C');
-		$pdf->Cell(114,5,' Cuenta:'.$_POST[cb]." ".$_POST[nbanco],0,1,'L',true,'',1,false,'T','C');
+		$pdf->Cell(114,5,' Cuenta:'.$_POST[cb]." ".$_POST['nbanco'],0,1,'L',true,'',1,false,'T','C');
 	}
 	else {$pdf->Cell(4,5,' ',1,1,'C',true,'',0,false,'T','C');}
 	$pdf->RoundedRect(10, 52.5 ,195 , 25, 2,'1111');
@@ -201,18 +201,21 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST[dcoding]))
+	while ($con<count($_POST['codigoServicio']))
 	{	
-		if ($con%2==0){
+		if ($con%2==0)
+		{
 			$pdf->SetFillColor(245,245,245);
 		}
-   	 	else{
+   	 	else
+		{
    	 		$pdf->SetFillColor(255,255,255);
    	 	}
-		if ($_POST[dcoding][$con]!='')
+
+		if ($_POST['codigoServicio'][$con]!='')
 	 	{
-			$pdf->Cell(156,6,$_POST[dcoding][$con]." - ".utf8_encode($_POST[dncoding][$con]),0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,''.number_format($_POST[dvalores][$con],2),'L',1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(156,6,$_POST['codigoServicio'][$con]." - ".utf8_encode($_POST['nombreServicio'][$con]),0,0,'L',true,'',1,false,'T','C');
+			$pdf->Cell(39,6,''.number_format($_POST['valorReal'][$con],2),'L',1,'R',true,'',1,false,'T','C');
 	 	}
 		else
 	 	{
@@ -221,7 +224,7 @@ EOD;
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST[dcoding]))
+	while ($con<8-count($_POST['codigoServicio']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
     	else{$pdf->SetFillColor(255,255,255);}

@@ -230,7 +230,7 @@
                     switch($row[7])
                     {
                         case 'S': 
-                            $_POST['estado'] = "Acuerdo Pendiente"; 
+                            $_POST['estado'] = "Acuerdo en Curso"; 
                             $color = "background: yellow;";
                         break;
 
@@ -326,13 +326,13 @@
                 </tr>
 
                 <tr>
-                    <td class="tamano01">Valor Faltante:</td>
+                    <td class="tamano01">Valor Facturado:</td>
 
                     <td>
                         <input type="text" name="valorActual" id="valorActual" value="<?php echo $_POST['valorActual'] ?>" style="text-align: center; width: 197px;" readonly>
                     </td>
 
-                    <td class="tamano01">Cuotas Faltantes</td>
+                    <td class="tamano01">Cuotas Facturadas:</td>
 
                     <td>
                         <input type="text" name="cuotaActual" id="cuotaActual" value="<?php echo $_POST['cuotaActual'] ?>" style="text-align: center;" readonly>

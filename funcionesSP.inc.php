@@ -168,4 +168,19 @@ function buscaCuentaEnCuentasnicsp($cuenta)
 
     return $nombreCuenta;
 }
+
+function buscaNombreTipoMovimiento($movimiento)
+{
+    $linkbd = conectar_v7();
+
+    $codigo = substr($movimiento,1);
+    $tipoMovimiento = substr($movimiento,0,-2);
+
+    $query = "SELECT nombre FROM srvtipo_movimiento WHERE codigo = '$codigo' AND tipo_movimiento = '$tipoMovimiento'";
+    $resp = mysqli_query($linkbd,$query);
+    $row = mysqli_fetch_row($resp);
+
+    $nombre = $row[0];
+    return $nombre;
+}
 ?>

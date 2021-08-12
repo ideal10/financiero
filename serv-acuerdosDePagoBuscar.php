@@ -8,6 +8,12 @@
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
+
+	$scroll=$_GET['scrtop'];
+	$totreg=$_GET['totreg'];
+	$idcta=$_GET['idcta'];
+	$altura=$_GET['altura'];
+	$filtro="'".$_GET['filtro']."'";
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -22,7 +28,6 @@
 		<script>
 			function verUltimaPos(idcta, filas, filtro)
 			{
-				console.log("si entro");
 				var scrtop=$('#divdet').scrollTop();
 				var altura=$('#divdet').height();
 				var numpag=$('#nummul').val();
@@ -103,8 +108,6 @@
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-					<a href="serv-menuRecaudo.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a
 				</td>
 			</tr>
 		</table>
