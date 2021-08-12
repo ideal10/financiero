@@ -86,6 +86,19 @@
 			$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 			$_SESSION['VERCARPDFINI']=$row[0];
 			$_SESSION['VERCARPDFFIN']=$row[1];
+			//crear y borrar tabla """temporal"""
+			$datin=datosiniciales();
+			$hoy = getdate();
+			$auxtablatemporal1 = "usr_session_".$hoy['year'].$hoy['mon'];
+			$auxtablatemporal2 = "usr_session_".$hoy['year'].$hoy['mon'].$hoy['mday'];
+			$_SESSION['tablatemporal'] = $auxtablatemporal2."_".$hoy['hours'].$hoy['minutes'].$hoy['seconds'];
+			if($auxtablatemporal1 !='' && $auxtablatemporal2 !='')
+			{
+				$sqlr = "SELECT CONCAT('DROP TABLE' , GROUP_CONCAT(table_name),';') FROM information_schema.tables WHERE table_schema = '$datin[0]' AND table_name LIKE '$auxtablatemporal1%' AND NOT table_name LIKE '$auxtablatemporal2%'";
+				$row = mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+				$sqlrdel = $row[0];
+				mysqli_query($linkbd,$sqlr);
+			}
 			//registro log
 			$accion="USUARIO INICIA SESION EN EL SISTEMA";
 			$origen=getUserIpAddr();

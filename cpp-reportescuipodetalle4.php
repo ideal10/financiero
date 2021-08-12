@@ -35,7 +35,7 @@
 	</tr>";
 	$sqlver="
 	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2
-	FROM usr_session
+	FROM ".$_SESSION['tablatemporal']."
 	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);

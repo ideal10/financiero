@@ -131,7 +131,7 @@
 				$resproducto = mysqli_query($linkbd,$sqlproducto);
 				$rowproducto = mysqli_fetch_row($resproducto);
 				return($rowproducto[0]);
-			}
+			}echo $datin[0];
 		titlepag();
 		?>
 	</head>
@@ -283,9 +283,9 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							
-							$sqlr = "DROP TABLE usr_session";
+							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TEMPORARY TABLE usr_session (id int(11),codigocuenta varchar(100),nombrecuenta varchar(200), initransp double,inicuin double,iniservicios double,iniingresos double,adicion double,reduccion double)";
+							$sqlr = "CREATE TEMPORARY TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100),nombrecuenta varchar(200), initransp double,inicuin double,iniservicios double,iniingresos double,adicion double,reduccion double)";
 							mysqli_query($linkbd,$sqlr);
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
@@ -337,9 +337,8 @@
 								if($rowreduccion[0] != ''){$valreduccion = $rowreduccion[0];}
 								else {$valreduccion = 0;}
 								
-								$sqltabla = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,initransp,inicuin,iniservicios, iniingresos,adicion,reduccion) VALUES ('$numid','$rowcta[0]','$rowcta[1]','$valinitransp','$valinicuin', '$valiniserv','$valiniingre','$valadicion','$valreduccion')";
+								$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id,codigocuenta,nombrecuenta,initransp,inicuin, iniservicios,iniingresos,adicion,reduccion) VALUES ('$numid','$rowcta[0]','$rowcta[1]','$valinitransp', '$valinicuin','$valiniserv','$valiniingre','$valadicion','$valreduccion')";
 								mysqli_query($linkbd,$sqltabla);
-								
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
 								<script>
@@ -352,7 +351,7 @@
 							}
 							$iter = "filas01";
 							$iter2 = "filas02";
-							$sqlver="SELECT * FROM usr_session ORDER BY id ASC";
+							$sqlver="SELECT * FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							while ($rowver = mysqli_fetch_row($resver))
 							{
@@ -436,9 +435,9 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;FUENTES DE FINANCIACION;APLICA DESTINACIÓN ESPECIFICA;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO DE LA NORMA;FECHA DE LA NORMA;VALOR DESTINACION ESPECIFICA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							
-							$sqlr = "DROP TABLE usr_session";
+							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double,tipotabla varchar(100))";
+							$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double,tipotabla varchar(100)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 							mysqli_query($linkbd,$sqlr);
 							
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
@@ -993,7 +992,7 @@
 								$idtemporal++;
 								if($varnorma4[$xx]==0 || $varnorma4[$xx]=="0000-00-00"){$fechacott="1900-01-01";}
 								else {$fechacott = $varnorma4[$xx];}
-								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,cpc,aplicadestinacion,tiponorma, numeronorma,fechanorma,valordestinacionesp,fuente,tercerochip,politicapublica,recaudoactualscf, recaudoactualccf, recaudoanteriorscf,recaudoanteriorccf,totalrecaudo,tipotabla) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$varcpc[$xx]','$varnorma1[$xx]', '$varnorma2[$xx]','$varnorma3[$xx]','$fechacott','$valdestiesp[$xx]','$varfuentes[$xx]','$vartercerochip[$xx]','$varpolpublicas[$xx]','$valrecactualscf[$xx]','$valrecactualccf[$xx]','$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]','$valtotalcuenta[$xx]','$tablasinfo[$xx]')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1006,7 +1005,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id,codigocuenta,nombrecuenta,cpc,aplicadestinacion,tiponorma,numeronorma,fechanorma, SUM(valordestinacionesp),fuente,tercerochip,politicapublica,SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf),SUM(recaudoanteriorccf),SUM(totalrecaudo) FROM usr_session GROUP BY codigocuenta,cpc,fuente ORDER BY id ASC";
+							$sqlver="SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
@@ -1131,9 +1130,9 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							
-							$sqlr = "DROP TABLE usr_session";
+							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double)";
+							$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double)";
 							mysqli_query($linkbd,$sqlr);
 							
 							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
@@ -1411,7 +1410,7 @@
 							{
 								$c++;
 								$idtemporal++;
-								$sqltabla2 = "INSERT INTO usr_session (id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector, programatico,bpin,apropiacionini,apropiaciondef) VALUES ('$idtemporal','$numerocuenta[$xx]','$nombrecuenta[$xx]','$secpresupuestal[$xx]','$vigenciagasto[$xx]', '$sector[$xx]','$programatico[$xx]','$bpin[$xx]','$apropiaini[$xx]','$apropiadef[$xx]')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$sector[$xx]', '$programatico[$xx]', '$bpin[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1424,7 +1423,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id,codigocuenta,nombrecuenta,seccpresupuestal,vigenciagastos,sector,programatico,bpin, SUM(apropiacionini),SUM(apropiaciondef) FROM usr_session GROUP BY codigocuenta,seccpresupuestal, programatico,bpin ORDER BY id ASC";
+							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
@@ -1519,12 +1518,12 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA;CPC;FUENTES DE FINANCIACIÓN;BPIN;SITUACION DE FONDOS;POLITICA PUBLICA;TERCEROS CHIP;COMPROMISOS; OBLIGACIONES;PAGOS\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS\r\n");
 							
-							$sqlr = "DROP TABLE usr_session";
+							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TABLE usr_session (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50))";
+							$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 							mysqli_query($linkbd,$sqlr);
 							
-							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
+							$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
@@ -1895,7 +1894,7 @@
 							{
 								$c++;
 								$idtemporal++;
-								$sqltabla2 = "INSERT INTO usr_session (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip', '$compromisos[$xx]', '$obligaciones[$xx]','$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip', '$compromisos[$xx]', '$obligaciones[$xx]','$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1912,7 +1911,7 @@
 							$c=0;
 							$sqlver="
 							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2
-							FROM usr_session 
+							FROM ".$_SESSION['tablatemporal']." 
 							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin 
 							ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);

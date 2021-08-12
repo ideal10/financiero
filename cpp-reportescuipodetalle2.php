@@ -33,8 +33,8 @@
 		<td class='titulos2'>Tipo Tabla</td>
 	</tr>";
 	$sqlver="
-	SELECT id,codigocuenta,nombrecuenta,cpc,aplicadestinacion,tiponorma,numeronorma,fechanorma,valordestinacionesp,fuente,tercerochip, politicapublica,recaudoactualscf,recaudoactualccf,recaudoanteriorscf,recaudoanteriorccf,totalrecaudo,tipotabla
-	FROM usr_session
+	SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla
+	FROM ".$_SESSION['tablatemporal']."
 	WHERE codigocuenta = '$cuenta' AND cpc = '$cpc' AND fuente = '$fuente'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
