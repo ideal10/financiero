@@ -34,7 +34,7 @@
 		<td class='titulos2'>Tipo Tabla</td>
 	</tr>";
 	$sqlver="
-	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla
+	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2
 	FROM usr_session
 	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin'
 	ORDER BY id ASC";
@@ -47,9 +47,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td>$rowver[2]</td>
 			<td>$rowver[4]</td>
 			<td>$rowver[3]</td>
-			<td>$rowver[5]</td>
-			<td>$rowver[7]</td>
-			<td>$rowver[8]</td>
+			<td>$rowver[18] ($rowver[5])</td>
+			<td>$rowver[17] ($rowver[7])</td>
+			<td>$rowver[16] ($rowver[8])</td>
 			<td>$rowver[6]</td>
 			<td>$rowver[9]</td>
 			<td>$rowver[10]</td>
