@@ -283,10 +283,13 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS; PRESUPUESTO INICIAL; PRESUPUESTO DEFINITIVO\r\n");
 							fputs($Descriptor2, "S\t" . $_POST['codent'] . "\t" . $_POST['periodo'] . "\t" . $vigusu . "\tA_PROGRAMACION_DE_INGRESOS\r\n");
 							
-							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TEMPORARY TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100),nombrecuenta varchar(200), initransp double,inicuin double,iniservicios double,iniingresos double,adicion double,reduccion double)";
-							mysqli_query($linkbd,$sqlr);
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
+							{
+								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "CREATE TEMPORARY TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), initransp double, inicuin double, iniservicios double, iniingresos double, adicion double, reduccion double)";
+								mysqli_query($linkbd,$sqlr);
+							}
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
 							$totalcli=mysqli_num_rows($rescta);
@@ -434,11 +437,13 @@
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;FUENTES DE FINANCIACION;APLICA DESTINACIÓN ESPECIFICA;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO DE LA NORMA;FECHA DE LA NORMA;VALOR DESTINACION ESPECIFICA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
-							
-							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double,tipotabla varchar(100)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
-							mysqli_query($linkbd,$sqlr);
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
+							{
+								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double,tipotabla varchar(100)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								mysqli_query($linkbd,$sqlr);
+							}
 							
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
 							$rescta = mysqli_query($linkbd,$sqlcta);
@@ -1130,10 +1135,13 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA; BPIN;APROPIACION INICIAL;APROPIACION DEFINITIVA\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tC_PROGRAMACION_DE_GASTOS\r\n");
 							
-							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double)";
-							mysqli_query($linkbd,$sqlr);
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
+							{
+								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), sector varchar(10), programatico varchar(50), bpin varchar(20),apropiacionini double, apropiaciondef double)";
+								mysqli_query($linkbd,$sqlr);
+							}
 							
 							$sqlredglobal ="SELECT codigo,base,nombre FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
@@ -1518,10 +1526,13 @@
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;VIGENCIA DEL GASTO;SECCION PRESUPUESTAL;PROGRAMATICO MGA;CPC;FUENTES DE FINANCIACIÓN;BPIN;SITUACION DE FONDOS;POLITICA PUBLICA;TERCEROS CHIP;COMPROMISOS; OBLIGACIONES;PAGOS\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tD_EJECUCION_DE_GASTOS\r\n");
 							
-							$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
-							mysqli_query($linkbd,$sqlr);
-							$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
-							mysqli_query($linkbd,$sqlr);
+							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
+							{
+								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
+								mysqli_query($linkbd,$sqlr);
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								mysqli_query($linkbd,$sqlr);
+							}
 							
 							$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
