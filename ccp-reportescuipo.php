@@ -1694,7 +1694,7 @@
 										FROM hum_nom_cdp_rp AS T1
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 										INNER JOIN humnomina AS T3 ON T1.nomina = T3.id_nom
-										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND  NOT(T1.estado='N' OR T1.estado='R') AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
+										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
 										GROUP BY T1.nomina
 										ORDER BY T1.nomina";
 										$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
