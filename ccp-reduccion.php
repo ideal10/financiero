@@ -76,6 +76,7 @@
 			.modal-container3
 			{
 				width: 90%;
+				height: 52%;
 				margin: 0px auto;
 				padding: 20px 30px;
 				text-align: left;
@@ -357,9 +358,23 @@
                                 <!-- Agregar para clasificador CUIN -->
                                 <tr>
                                     <td class='tamano01' >Entidad:</td>
-                                    <td colspan="3"><input type="text" v-model="nomentidad" style="width:100%;height:30px;" readonly/></td>
+
+                                    <td colspan="3">
+										<input type="text" v-model="nomentidad" style="width:100%;height:30px;" readonly/>
+									</td>
+
                                     <td class='tamano01' >Valor:</td>
-                                    <td><input type="number" v-model="valorcuin" style="width:100%;height:30px;"/></td>
+
+                                    <td>
+										<input type="number" v-model="valorcuin" style="width:100%;height:30px;"/>
+									</td>
+
+									<td class="tamano01">Maxima Reducci&oacute;n</td>
+
+									<td>
+										<input type="maximaReduccion" v-model="maximaReduccion" style="text-align:center;" ref="maximaReduccion" readonly>
+									</td>
+
                                     <td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta1()">Agregar</em></td>
                                 </tr>
                             </table>
@@ -367,7 +382,17 @@
                             <table class="inicio ancho" v-show="showopcion2">
                                 <tr>
                                     <td class='tamano01' style="width:3cm;">Valor:</td>
-                                    <td width="26.2%"><input type="number" v-model="valorsinclasifi" style="width:100%;height:30px;"/></td>
+
+                                    <td width="26.2%">
+										<input type="number" v-model="valorsinclasifi" style="width:100%;height:30px;"/>
+									</td>
+
+									<td class="tamano01">Maxima Reducci&oacute;n</td>
+
+									<td>
+										<input type="maximaReduccion" v-model="maximaReduccion" style="text-align:center;" ref="maximaReduccion" readonly>
+									</td>
+
                                     <td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta2()">Agregar</em></td>
                                 </tr>
                             </table>
@@ -407,7 +432,7 @@
                                     <td  class='tamano01'>Subclase:</td>
 
                                     <td>
-										<input type="text" v-model="subclase" style="width:100%;height:30px;" ref="subclase" v-on:keyup="validasubclase(subclase)"/>
+										<input type="text" v-model="subclase" style="width:100%;height:30px;" ref="subclase" v-on:keyup="validasubclase(subclase)" readonly/>
 										<input type="hidden" v-model="csubclase"/>
 									</td>
 
@@ -421,8 +446,17 @@
                                 <!-- Agregar para clasificador bienes transportables y servicios -->
                                 <tr>
                                     <td class='tamano01' >Valor:</td>
-                                    <td><input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro" v-bind:class="parpadeovalorrubro" v-on:keydown="parpadeovalorrubro='';"/></td>
-                                    <td style=" height: 30px;"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
+                                    <td>
+										<input type="number" v-model="valorrubro" style="width:100%;height:30px;" ref="valorrubro" v-bind:class="parpadeovalorrubro" v-on:keydown="parpadeovalorrubro='';"/>
+									</td>
+
+									<td class="tamano01">Maxima Reducci&oacute;n</td>
+
+									<td>
+										<input type="maximaReduccion" v-model="maximaReduccion" style="text-align:center;" ref="maximaReduccion" readonly>
+									</td>
+
+                                    <td style="height: 30px;" colspan="2"><em class="botonflecha" v-on:click="agregarcuenta()">Agregar</em></td>
                                 </tr>
                             </table>
                             <div class="tabsmeci" style="width:99.8%" >
@@ -1217,20 +1251,22 @@
 										<thead>
 											<tr>
 												<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0px 0px 0px; width:10.5%;">Codigo</td>
-												<td class='titulos' style="font: 160% sans-serif; width:38.9%;">Nombre</td>
-                                                <td class='titulos' style="font: 160% sans-serif; width:38.9%;">Descripci&oacute;n</td>
+												<td class='titulos' style="font: 160% sans-serif; width:9.5%;">Bpin</td>
+												<td class='titulos' style="font: 160% sans-serif; width:29.5%;">Nombre</td>
+                                                <td class='titulos' style="font: 160% sans-serif; width:39%;">Descripci&oacute;n</td>
                                                 <td class='titulos' style="font: 160% sans-serif; ">Valor</td>
 											</tr>
 										</thead>
 									</table>
-									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
+									<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 400px; overflow: scroll; overflow-x: hidden; background: white;'>
 										<table class='inicio inicio--no-shadow'>
 											<tbody>
 												<tr v-for="(proyec,index) in proyectos" v-on:click="cargaProyectosExistentes(proyec[0],proyec[1],proyec[2],proyec[4],proyec[5])"  v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-													<td width="10%" style="font: 120% sans-serif;text-align:center;">{{ proyec[0] }}</td>
-													<td width="40%" style="font: 120% sans-serif;">{{ proyec[1] }}</td>
+													<td width="10%" style="font: 120% sans-serif; text-align:center;">{{ proyec[0] }}</td>
+													<td width="10%" style="font: 120% sans-serif; text-align:center;">{{ proyec[5] }}</td>
+													<td width="30%" style="font: 120% sans-serif;">{{ proyec[1] }}</td>
                                                     <td width="40%" style="font: 120% sans-serif;">{{ proyec[2] }}</td>
-                                                    <td width="10%" style="font: 120% sans-serif;">{{ proyec[3] }}</td>
+                                                    <td width="10%" style="font: 120% sans-serif; text-align:center;">{{ proyec[3] }}</td>
 												</tr>
 											</tbody>
 										</table>
