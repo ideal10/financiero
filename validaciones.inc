@@ -512,7 +512,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 		}
 	}
 
-	$sqlrReduccion = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.cuenta = '$cuenta' AND CAC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND CR.acuerdo = CAC.id_acuerdo AND CR.vigencia='$vigencia' AND CR.medio_pago = '$medioPago' AND CR.fuente = '$fuente' AND CR.indicador_producto = '$codigoProgramatico' $clasificador $condServicioAdicion GROUP BY cuenta, fuente, medio_pago, clasificador, indicador_producto";
+	$sqlrReduccion = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro = '$cuenta' AND CAC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND CR.acuerdo = CAC.id_acuerdo AND CR.vigencia='$vigencia' AND CR.medio_pago = '$medioPago' AND CR.fuente = '$fuente' AND CR.indicador_producto = '$codigoProgramatico' $clasificador GROUP BY rubro, fuente, medio_pago, clasificador, indicador_producto";
 
 	$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
 
