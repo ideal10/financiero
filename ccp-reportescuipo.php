@@ -1755,7 +1755,7 @@
 									//PAGOS EGRESOS
 									{
 										$sqlegreso ="
-										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T3.id_rp
+										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
