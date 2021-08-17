@@ -5292,11 +5292,13 @@ function nombrefuncionario($codigo)
 
 		$critMedioPago = '';
 		$critMedioPago1 = '';
+		$critMedioPago2 = '';
 
 		if($medioPago != '')
 		{
 			$critMedioPago = " AND medioPago='$medioPago' ";
 			$critMedioPago1 = " AND mediopago='$medioPago' ";
+			$critMedioPago2 = " AND CR.medio_pago='$medioPago' ";
 		}
 		
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
@@ -5385,6 +5387,12 @@ function nombrefuncionario($codigo)
 		$rowReduccion = mysqli_fetch_row($resReduccion);
 
 		$reduccion = $rowReduccion[0];
+
+		$sqlrReduccion = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro LIKE '$rubro' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' $critMedioPago2";
+		$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
+		$rowReduccion = mysqli_fetch_row($resReduccion);
+
+		$reduccion += $rowReduccion[0];
 
 		//============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
