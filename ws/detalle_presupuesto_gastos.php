@@ -111,6 +111,12 @@
 
             $reduccion = $rowReduccion[0];
 
+            $sqlrReduccion_n = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro = '$cuenta' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' AND CR.medio_pago = '".$row[1]."' AND CR.fuente = '".$row[0]."'";
+            $resReduccion_n = mysqli_query($linkbd_V7, $sqlrReduccion_n);
+            $rowReduccion_n = mysqli_fetch_row($resReduccion_n);
+
+            $reduccion += $rowReduccion_n[0];
+
             //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
 
@@ -398,6 +404,12 @@
 
             $reduccion = $rowReduccion[0];
 
+            $sqlrReduccion_n = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro = '$cuenta' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' AND CR.medio_pago = '".$row[1]."' AND CR.fuente = '".$row[0]."' AND CR.clasificador = '".$row[2]."'";
+            $resReduccion_n = mysqli_query($linkbd_V7, $sqlrReduccion_n);
+            $rowReduccion_n = mysqli_fetch_row($resReduccion_n);
+
+            $reduccion += $rowReduccion_n[0];
+
             //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
 
@@ -684,6 +696,12 @@
             $rowReduccion = mysqli_fetch_row($resReduccion);
 
             $reduccion = $rowReduccion[0];
+
+            $sqlrReduccion_n = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro = '$cuenta' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' AND CR.medio_pago = '".$row[1]."' AND CR.fuente = '".$row[0]."' AND CR.lasificador = '".$row[2]."'";
+            $resReduccion_n = mysqli_query($linkbd_V7, $sqlrReduccion_n);
+            $rowReduccion_n = mysqli_fetch_row($resReduccion_n);
+
+            $reduccion += $rowReduccion_n[0];
 
             //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
@@ -998,6 +1016,12 @@
             $rowReduccion = mysqli_fetch_row($resReduccion);
 
             $reduccion = $rowReduccion[0];
+
+            $sqlrReduccion_n = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro = '$cuenta' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' AND CR.medio_pago = '".$row[1]."' AND CR.fuente = '".$row[0]."' AND (CR.clasificador = '".$row[2]."' OR CR.clasificador = '".$row[6]."') AND CR.indicador_producto = '".$row[8]."'";
+            $resReduccion_n = mysqli_query($linkbd_V7, $sqlrReduccion_n);
+            $rowReduccion_n = mysqli_fetch_row($resReduccion_n);
+
+            $reduccion += $rowReduccion_n[0];
 
             //============= AQUI FINALIZA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
