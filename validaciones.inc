@@ -396,6 +396,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	$condProdAdicion = '';
 	$condServicioAdicion ='';
 	$productoServ = '';
+	$clasificador = '';
 
 	if($producto != '')
 	{
@@ -404,6 +405,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 		$productoServ = " AND productoservicio = '$producto' ";
 		$condProctoInv = "AND subproducto = '$producto' ";
 		$condProdAdicion = " AND cuenta_clasificadora = '$producto'";
+		$clasificador = " AND clasificador = '$producto'";
 	}
 	$sqlr = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' AND fuente = '$fuente' AND medioPago='$medioPago' $condProdcuto";
 	$res = mysqli_query($linkbd, $sqlr);
@@ -418,6 +420,7 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 		$critCdp = " AND D.productoservicio = '$servicio' ";
 		$productoServ = " AND productoservicio = '$servicio' ";
 		$condServicioAdicion = " AND cuenta_clasificadora = '$servicio'";
+		$clasificador = " AND clasificador = '$servicio'";
 		//$condProctoInv = "AND subclase = '$producto' ";
 	}
 
@@ -505,7 +508,19 @@ function generaSaldoCcpet($cuenta, $vigencia, $fuente, $medioPago, $servicio = '
 	{
 		while($row=mysqli_fetch_array($resReduccion))
 		{
-			$result += $row[0];
+			$result -= $row[0];
+		}
+	}
+
+	$sqlrReduccion = "SELECT SUM(CR.valor) FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro = '$cuenta' AND CAC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND CR.acuerdo = CAC.id_acuerdo AND CR.vigencia='$vigencia' AND CR.medio_pago = '$medioPago' AND CR.fuente = '$fuente' AND CR.indicador_producto = '$codigoProgramatico' $clasificador GROUP BY rubro, fuente, medio_pago, clasificador, indicador_producto";
+
+	$resReduccion = mysqli_query($linkbd, $sqlrReduccion);
+
+	if(mysqli_num_rows($resReduccion) != 0)
+	{
+		while($row=mysqli_fetch_array($resReduccion))
+		{
+			$result -= $row[0];
 		}
 	}
 
