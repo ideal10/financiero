@@ -16,7 +16,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function ponprefijo(objcuenta,pref,objncuenta,opc)
+			function ponprefijo(objcuenta,pref,objncuenta,opc,limite)
 			{
 				parent.document.getElementById(''+objcuenta).value = pref;
 				parent.document.getElementById(''+objncuenta).value = opc;
@@ -64,30 +64,27 @@
 					$crit1="";
 					if ($_POST['nombre'] != "")
 					{
-						$crit1="WHERE concat_ws(' ', tabla.cuenta, tabla.nombre) LIKE '%$_POST[nombre]%'";
+						$crit1="WHERE concat_ws(' ', tabla.cuenta, tabla.nombre) LIKE '%".$_POST['nombre']."%'";
 					}
-					
-					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $crit1 ORDER BY 1 $cond2";
-
+					if($_POST['objlimite']!='')
+					{
+						unset ($vectorbandera);$yy=0;
+						$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla ORDER BY 1";
+						$resp = mysqli_query($linkbd,$sqlr);
+						$_POST['numtop']=mysqli_num_rows($resp);
+						while ($r = mysqli_fetch_row($resp)){$vectorbandera[$r[0]]=$yy;$yy++;}
+					}
+					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $crit1 ORDER BY 1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-
 					$cond2="";
-
-					if ($_POST['numres']!="-1")
-					{
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
-					}
-
-					$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar')  AS tabla $crit1 ORDER BY 1 $cond2";
+					if ($_POST['numres']!="-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
+					$sqlr = "SELECT * FROM (SELECT cn1.cuenta, cn1.nombre, cn1.naturaleza, cn1.centrocosto, cn1.tercero, cn1.tipo, cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta, nombre, naturaleza, centrocosto, tercero, tipo, estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla $crit1 ORDER BY 1 $cond2";
 					$resp = mysqli_query($linkbd,$sqlr);
-
 					$co='saludo1a';
-					$co2='saludo2';	
-
+					$co2='saludo2';
 					$i=1;
-
 					$numcontrol=$_POST['nummul']+1;
 					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
@@ -124,7 +121,7 @@
 									</select>
 								</td>
 							</tr>
-							<tr><td colspan='8'>Cuentas Encontradas: $_POST[numtop]</td></tr>
+							<tr><td colspan='8'>Cuentas Encontradas: ".$_POST['numtop']."</td></tr>
 							<tr>
 								<td style='width:4%'  class='titulos2' >Item</td>
 								<td style='width:12%'class='titulos2' >Cuenta </td>
@@ -132,18 +129,13 @@
 								<td style='width:14%'class='titulos2' >Tipo</td>
 								<td style='width:6%' class='titulos2' >Estado</td>
 							</tr>";
-					
-					if ($_POST['objlimite']!=''){$bandera=0;}
-					else {$bandera=1;}
-					while ($r = mysqli_fetch_row($resp)) 
+					while ($r = mysqli_fetch_row($resp))
 					{
 						$con2=$i+ $_POST['numpos'];
-						echo "<tr class='$co' style='text-transform:uppercase' ";
-						
-						if (($r[0]==$_POST['objlimite']) || ($bandera==1))
+						echo "<tr class='$co' style='text-transform:uppercase'";
+						if ($vectorbandera[$r[0]] >= $vectorbandera[$_POST['objlimite']])
 						{
-							echo "onClick=\"javascript:ponprefijo('".$_POST['objcuenta']."','$r[0]', '".$_POST['objncuenta']."','$r[1]')\"";
-							$bandera=1;
+							echo "onClick=\"javascript:ponprefijo('".$_POST['objcuenta']."','$r[0]','".$_POST['objncuenta']."','$r[1]', '$r[0]')\"";
 						}
 						echo"><td>$con2</td>
 						<td>$r[0]</td>
