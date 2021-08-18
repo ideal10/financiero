@@ -455,7 +455,7 @@
 					{
 						if($_POST['iddetalle'][$x] == '')
 						{
-							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechadet'][$x],$fecha);
 							$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 							$numid_det=selconsecutivo('almdestinocompra_det','id_det');
 							$sqlr="INSERT INTO almdestinocompra_det (id_det,codigo,cuenta_inicial,cuenta_final,estado,fecha) VALUES ('$numid_det','".$_POST['numero']."','".$_POST['cuenta1'][$x]."', '".$_POST['cuenta2'][$x]."', 'S', '$fechaf')";
