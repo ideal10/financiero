@@ -112,12 +112,13 @@
                             <tr>
                                 <td>
                                     <ol id="lista2">
-                                        <li onclick="location.href='hum-buscaconcecontablesnomina.php'" style="cursor:pointer;">Parametros Contables Nomina</li>
                                         <li onclick="location.href='hum-buscavariablesretenciones.php'" style="cursor:pointer;">Concepto contable retencion - tercero</li>
                                         <li onclick="location.href='hum-buscafuncionamiento.php'" style="cursor:pointer;">Funcionamiento permanente</li>
                                         <li onclick="location.href='hum-buscafuncionamientotemporal.php'" style="cursor:pointer;">Funcionamiento temporal</li>
                                         <li onclick="location.href='hum-buscainversion.php'" style="cursor:pointer;">Inversi&oacute;n permanente</li>
                                         <li onclick="location.href='hum-buscainversiontemporal.php'" style="cursor:pointer;">Inversi&oacute;n temporal</li>
+                                        <li onclick="location.href='hum-buscaGastosComercializacionPermanente.php'" style="cursor:pointer;">Comercializaci&oacute;n Permanente</li>
+                                        <li onclick="location.href='hum-buscaGastosComercializacionTemporal.php'" style="cursor:pointer;">Comercializaci&oacute;n Temporal</li>
                                     </ol>
                                 </td>
                             </tr>

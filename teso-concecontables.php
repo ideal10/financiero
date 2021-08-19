@@ -103,8 +103,6 @@ if(!$_POST[oculto])
 	 <tr>
 	 <td>
 		<ol id="lista2">
-			<li onclick="location.href='presu-buscaconcecontablespag.php'" style="cursor:pointer;">Conceptos Contables de Pagos</li>
-			<li onclick="location.href='presu-buscaconcecontablescausa.php'" style="cursor:pointer;">Conceptos Contables de Gasto</li>	
 			<li onclick="location.href='teso-buscaconcecongastosban.php'" style="cursor:pointer;">Parametros Contables Ingresos / Gastos Bancario</li>
 			<li onclick="location.href='teso-buscaconcecontablescausa.php'" style="cursor:pointer;">Parametros Contables Ingresos</li>
 			<li onclick="location.href='teso-buscaconcecontablespredial.php'" style="cursor:pointer;">Parametros Contables Prescripciones Predial</li>
