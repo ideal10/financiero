@@ -504,13 +504,12 @@
                                 </div>
 
                                 <div class="col-md-1" style="display: grid; align-content:center;">
-                                    <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Credito:</label>
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Destino Compra:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 8px">
-                                    <select v-model="cuentaAsociada" class="form-control select">
-                                        <option value=""></option>
-                                        <option v-for="cuentaCredito in cuentasCredito" v-bind:value = "cuentaCredito[0]">
-                                            {{ cuentaCredito[0] }} - {{cuentaCredito[1]}}
+                                <div class="col-md-2" style="padding: 4px">
+                                    <select v-model="dc" class="form-control select" v-on:change="ejecutaBusquedaCuentasDebito()">
+                                        <option v-for="destinoCompra in destinoCompras" v-bind:value = "destinoCompra[0]">
+                                            {{ destinoCompra[0] }} - {{ destinoCompra[1] }}
                                         </option>
                                     </select>
                                 </div>
@@ -535,7 +534,7 @@
                                 <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Tipo:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 4px">
+                                <div class="col-md-1" style="padding: 4px">
                                     <input type="text" v-model="debcred2" class="form-control" readonly>
                                     <!-- <select v-model="debcred2" class="form-control select">
                                         <option v-for="option in debcredOpciones">
@@ -543,13 +542,25 @@
                                         </option>
                                     </select> -->
                                 </div>
-                                <div class="col-md-2" style="display: grid; align-content:center;">
+                                <div class="col-md-1" style="display: grid; align-content:center;">
                                     <label for="" style="margin-bottom: 0; font-weight: bold">Centro Costo:</label>
                                 </div>
-                                <div class="col-md-2" style="padding: 4px">
+                                <div class="col-md-3" style="padding: 4px">
                                     <select v-model="cc2" class="form-control select">
                                         <option v-for="centroCosto in centroCostos" v-bind:value = "centroCosto[0]">
                                             {{ centroCosto[0] }} - {{ centroCosto[1] }}
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-1" style="display: grid; align-content:center;">
+                                    <label for="" style="margin-bottom: 0; font-weight: bold">Cuenta Credito:</label>
+                                </div>
+                                <div class="col-md-2" style="padding: 8px">
+                                    <select v-model="cuentaAsociada" class="form-control select">
+                                        <option value=""></option>
+                                        <option v-for="cuentaCredito in cuentasCredito" v-bind:value = "cuentaCredito[0]">
+                                            {{ cuentaCredito[0] }} - {{cuentaCredito[1]}}
                                         </option>
                                     </select>
                                 </div>

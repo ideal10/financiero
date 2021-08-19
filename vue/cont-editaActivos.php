@@ -92,13 +92,14 @@
         }
 
         $out['destinoCompras'] = $destinoCompras;
-
+        
 		$vigencia = date('Y');
 
         // $out['codigo'] = $codigo;
         $out['vigencia'] = $vigencia;
         $out['conceptos'] = $conceptos;
         $out['centroCostos'] = $centroCostos;
+        
 		
 		
 		$sqlr = 'SELECT fechainicial, cuenta, credito, id_det FROM conceptoscontables_det WHERE modulo=3 AND codigo='.$codigoBuscar.' AND tipo=\'F6\' AND credito=\'S\' ';
@@ -208,16 +209,26 @@
 
     if($action == 'buscarCuentasDebito'){
 
-        $sqlr = 'SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo=\'Auxiliar\' AND cn2.naturaleza=\'DEBITO\' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  \'%\' ) WHERE cn1.tipo=\'Mayor\' AND cn1.naturaleza=\'DEBITO\' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo=\'Auxiliar\' AND naturaleza=\'DEBITO\') AS tabla ORDER BY 1';
-        
-        $res = mysqli_query($linkbd, $sqlr);
+        $destinoCompra = $_GET['destinoCompra'];
 
+        $fec = $_GET['fecha'];
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fech);
+
+		$fecha = "$fech[3]-$fech[2]-$fech[1]";
+
+        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det WHERE fecha <= '$fecha') AND codigo = '$destinoCompra'";
+        $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
+        $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
+
+        $sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.naturaleza='DEBITO' AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' AND cn1.naturaleza='DEBITO' AND cn1.cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND naturaleza='DEBITO' AND cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]') AS tabla ORDER BY 1";
+        $res = mysqli_query($linkbd, $sqlr);
         $cuentas = array();
         while($row = mysqli_fetch_row($res))
         {
             array_push($cuentas, $row);
         }
-        //var_dump($cuentas);
+        
         $out['cuentas'] = $cuentas;
     }
 
@@ -273,12 +284,22 @@
 
     if($action == "buscaCta2"){
 
+        $fec = $_GET['fecha'];
+
+        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fech);
+
+		$fecha = "$fech[3]-$fech[2]-$fech[1]";
+
+        $destinoCompra = $_GET['destinoCompra'];
+    
+        $sqlAlmacen = "SELECT cuenta_inicial, cuenta_final FROM `almdestinocompra_det` WHERE fecha = (SELECT MAX(fecha) FROM almdestinocompra_det WHERE fecha <= '$fecha') AND codigo = '$destinoCompra'";
+        $resAlmacen = mysqli_query($linkbd,$sqlAlmacen);
+        $rowAlmacen = mysqli_fetch_assoc($resAlmacen);
+
         $cuenta = $_GET["cuenta"];
 
-        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta = $cuenta AND naturaleza = 'DEBITO' ";
-
+        $sqlr = "SELECT nombre, naturaleza FROM cuentasnicsp WHERE cuenta BETWEEN '$rowAlmacen[cuenta_inicial]' AND '$rowAlmacen[cuenta_final]' AND cuenta = $cuenta AND naturaleza = 'DEBITO' ";
         $res = mysqli_query($linkbd, $sqlr);
-
         $row = mysqli_fetch_row($res);
 
         $out['nombreCuenta'] = $row[0];
@@ -310,7 +331,6 @@
                     $cred = 'S';
                     $deb = 'N';
                     $fecha = '';
-
 
                     $fec = explode("/", $detalleEliminar[0]);
 

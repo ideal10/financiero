@@ -60,7 +60,6 @@ var app = new Vue({
     mounted: function(){
         this.inicializaCodigo();
         this.precargacuentas();
-        this.precargacuentasdebito();
     },
 
     methods: {
@@ -119,13 +118,27 @@ var app = new Vue({
 
         precargacuentasdebito: function(){
 
-            axios.post('vue/cont-editaAdquisicion.php?action=buscarCuentasDebito')
-            .then((response) => {
+            var fecha = document.getElementById('fecha2').value;
 
-             
+            axios.post('vue/cont-editaAdquisicion.php?action=buscarCuentasDebito&destinoCompra='+this.dc+'&fecha='+fecha)
+            .then((response) => {
                 app.cuentasContablesDebito = response.data.cuentas;
-            
             });
+        },
+
+        ejecutaBusquedaCuentasDebito:function()
+        {
+            var fecha = document.getElementById('fecha2').value;
+
+            if(fecha != '')
+            {
+                this.precargacuentasdebito();   
+            }
+            else
+            {
+                alert('Primero seleccione la fecha.');
+                this.dc = '';
+            }
         },
 
         // Funcion para colocar ceros delante de un numero con un ancho que uno desee
@@ -164,12 +177,6 @@ var app = new Vue({
         despliegamodalDebito: function()
         {
             app.showModal_cuentas_debito = true;
-
-            axios.post('vue/cont-editaAdquisicion.php?action=buscarCuentasDebito')
-            .then((response) => {
-
-
-            });
         },
 
         buscarCta: function(){
@@ -208,15 +215,22 @@ var app = new Vue({
 
                 if(this.cuentaDebito.length == 9){
 
-                    axios.post('vue/cont-editaAdquisicion.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
+                    var fecha = document.getElementById('fecha2').value;
+
+                    axios.post('vue/cont-editaAdquisicion.php?action=buscaCta2&cuenta=' + this.cuentaDebito+'&destinoCompra='+this.dc+'&fecha='+fecha)
                     .then((response) => {
 
-                        this.nombreCuentaDebito = response.data.nombreCuenta;
-                        this.debcred2 = response.data.naturalezaCuenta;
-
-                        if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
-                            alert('Esta cuenta no esta creada en el catalogo.');
-                            document.getElementById("cuentaDebito").focus();
+                        if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null)
+                        {
+                            alert('Esta cuenta no esta en el rango de cuenta o no esta creada en el catalogo.');
+                            this.cuentaDebito = '';
+                            this.nombreCuentaDebito = '';
+                            this.debcred2 = '';
+                        }
+                        else
+                        {
+                            this.nombreCuentaDebito = response.data.nombreCuenta;
+                            this.debcred2 = response.data.naturalezaCuenta;
                         }
 
                     });
@@ -224,7 +238,9 @@ var app = new Vue({
                 }else{
 
                     alert('Cuenta incorrecta.');
-                    document.getElementById("cuenta").focus();
+                    this.cuentaDebito = '';
+                    this.nombreCuentaDebito = '';
+                    this.debcred2 = '';
                 }
 
             }else{
@@ -318,13 +334,7 @@ var app = new Vue({
         },
 
         searchMonitorCuentaDebito: function(){
-            var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/cont-editaAdquisicion.php?action=filtrarCuentasDebito', keywordCuenta)
-            .then((response) => {
-                app.cuentasContablesDebito = response.data.cuentas;
-                
-                
-            });
+            
         },
 
         toFormData: function(obj){

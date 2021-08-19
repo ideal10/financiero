@@ -23,7 +23,8 @@ var app = new Vue({
         nombreCuentaDebito: '',
         showModal_cuentas: false,
         showModal_cuentas_debito: false,
-        searchCuenta : {keywordCuenta: '', keywordCuenta2: ''},
+        searchCuenta : {keywordCuenta: ''},
+        searchCuenta2 : {keywordCuenta2: ''},
         cuentasContables: [],
         cuentasContablesDebito: [],
         debcredOpciones: ['DEBITO', 'CREDITO'],
@@ -44,7 +45,6 @@ var app = new Vue({
     mounted: function(){
         this.inicializaCodigo();
         this.precargacuentas();
-        this.precargacuentasdebito();
     },
 
     methods: {
@@ -72,38 +72,40 @@ var app = new Vue({
             });
         },
 
-        precargacuentasdebito: function(){
+        ejecutaBusquedaCuentasDebito:function()
+        {
+            var fecha = document.getElementById('fecha2').value;
 
-            axios.post('vue/cont-creaCapital.php?action=buscarCuentasDebito')
-            .then((response) => {
-
-             
-                app.cuentasContablesDebito = response.data.cuentas;
+            if(fecha != '')
+            {
+                this.precargacuentasdebito();    
+            }
+            else
+            {
+                alert('Primero seleccione la fecha.');
+                this.dc = '';
+            }
             
+        },
+
+        precargacuentasdebito: function()
+        {
+            var fecha = document.getElementById('fecha2').value;
+
+            axios.post('vue/cont-creaCapital.php?action=buscarCuentasDebito&destinoCompra='+this.dc+'&fecha='+fecha)
+            .then((response) => {
+                app.cuentasContablesDebito = response.data.cuentas;
             });
         },
 
         despliegamodal2: function()
         {   
             app.showModal_cuentas = true
-
-            axios.post('vue/cont-creaCapital.php?action=buscarCuentas')
-            .then((response) => {
-                
-                
-                
-            });
         },
 
         despliegamodalDebito: function()
         {
             app.showModal_cuentas_debito = true;
-
-            axios.post('vue/cont-creaCapital.php?action=buscarCuentasDebito')
-            .then((response) => {
-
-
-            });
         },
 
         buscarCta: function(){
@@ -138,27 +140,38 @@ var app = new Vue({
 
         buscarCta2: function(){
 
-            if(this.cuentaDebito != '' && this.showModal_cuentas_debito == false){
+            if(this.cuentaDebito != '' && this.showModal_cuentas_debito == false)
+            {
 
-                if(this.cuentaDebito.length == 9){
+                if(this.cuentaDebito.length == 9)
+                {
+                    var fecha = document.getElementById('fecha2').value;
 
-                    axios.post('vue/cont-creaCapital.php?action=buscaCta2&cuenta=' + this.cuentaDebito)
+                    axios.post('vue/cont-creaCapital.php?action=buscaCta2&cuenta=' + this.cuentaDebito+'&destinoCompra='+this.dc+'&fecha='+fecha)
                     .then((response) => {
 
-                        this.nombreCuentaDebito = response.data.nombreCuenta;
-                        this.debcred2 = response.data.naturalezaCuenta;
-
-                        if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null){
-                            alert('Esta cuenta no esta creada en el catalogo.');
-                            document.getElementById("cuentaDebito").focus();
+                        if(response.data.nombreCuenta == '' || response.data.nombreCuenta == null)
+                        {
+                            alert('Esta cuenta no esta en el rango de cuenta o no esta creada en el catalogo.');
+                            this.cuentaDebito = '';
+                            this.nombreCuentaDebito = '';
+                            this.debcred2 = '';
+                        }
+                        else
+                        {
+                            this.nombreCuentaDebito = response.data.nombreCuenta;
+                            this.debcred2 = response.data.naturalezaCuenta;
                         }
 
                     });
 
-                }else{
-
+                }
+                else
+                {
                     alert('Cuenta incorrecta.');
-                    document.getElementById("cuenta").focus();
+                    this.cuentaDebito = '';
+                    this.nombreCuentaDebito = '';
+                    this.debcred2 = '';
                 }
 
             }else{
@@ -175,11 +188,15 @@ var app = new Vue({
             });
         },
 
-        searchMonitorCuentaDebito: function(){
-            var keywordCuenta = app.toFormData(app.searchCuenta);
-            axios.post('vue/cont-creaCapital.php?action=filtrarCuentasDebito', keywordCuenta)
+        searchMonitorCuentaDebito: function()
+        {
+            var fecha = document.getElementById('fecha2').value;
+            var keywordCuenta = app.toFormData(app.searchCuenta2);
+            alert(keywordCuenta);
+            axios.post('vue/cont-creaCapital.php?action=filtrarCuentasDebito&destinoCompra='+this.dc+'&fecha='+fecha+'&keywordCuenta='+keywordCuenta)
             .then((response) => {
-                app.cuentasContablesDebito = response.data.cuentas;
+                console.log(response.data);
+                //app.cuentasContablesDebito = response.data.cuentas;
                 
             });
         },
@@ -224,7 +241,7 @@ var app = new Vue({
             var fec2 = document.getElementById('fecha2').value;
             
 
-            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != ''&& this.dc != ''){
+            if(this.cuentaAsociada != '' && this.cuentaDebito != '' && fec2 != '' && this.debcred2 != '' && this.cc2 != '' && this.nombreCuentaDebito != '' && this.dc != ''){
                 var detallesAgr = [];
                 detallesAgr.push(fec2);
                 detallesAgr.push(this.cuentaDebito);
