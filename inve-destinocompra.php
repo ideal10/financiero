@@ -171,18 +171,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("inve");?></tr>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-					<a href="inve-destinocompra.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a href="inve-buscadestinocompra.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-				</td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" /><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='inve-buscadestinocompra.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<tr>
@@ -254,7 +246,7 @@
 				<table class="inicio" align="center"  >
 					<tr >
 						<td class="titulos" colspan="8">.: Crear Destino Compra</td>
-						<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
 						<td style="width:2.5cm" class="tamano01">C&oacute;digo:</td>
@@ -264,7 +256,7 @@
 						<td ><input type="text" id="nombre" name="nombre" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" style="width:100%;height:30px;" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
 					</tr>
 				</table>
-				<input type="hidden" id="oculto" value="0" name="oculto">	
+				<input type="hidden" id="oculto" value="0" name="oculto">
 				<table class="inicio">
 					<tr>
 						<td colspan="8" class="titulos2">Crear Detalle Destino Compra</td>
