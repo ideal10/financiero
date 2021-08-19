@@ -20,7 +20,7 @@
 	<head>
 		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Almac&eacute;n</title>
+		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
@@ -214,18 +214,10 @@
 			$scrtop=26*$totreg;
 		?>
 		<table>
-			<tr><script>barra_imagenes("inve");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("inve");?></tr>
+			<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>
+			<tr><?php menu_desplegable("cont");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-					<a href="inve-destinocompra.php" class="mgbt"><img src="imagenes/add.png"  title="Nuevo"/></a>
-					<a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-					<a href="inve-buscadestinocompra.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-					<a onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-				</td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png"  title="Nuevo" onClick="location.href='inve-destinocompra.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar" onClick="location.href='inve-buscadestinocompra.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"/><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"/></td>
 			</tr>
 		</table>
 		<tr>
@@ -324,15 +316,15 @@
 				<table class="inicio" align="center"  >
 					<tr >
 						<td class="titulos" colspan="8">.: Editar Destino Compra</td>
-						<td class="cerrar" style="width:7%" onClick="location.href='inve-principal.php'">Cerrar</td>
+						<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 					</tr>
 					<tr>
 						<td style="width:2.5cm" class="tamano01">C&oacute;digo:</td>
 						<td style="width:15%" valign="middle" >
 							<img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev";?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" id="numero" name="numero" style="width:50%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['numero']?>" onClick="document.getElementById('numero').focus();document.getElementById('numero').select();"readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro, $next";?>)" class="icobut" title="Sigiente"/>
-							<input type="hidden" value="<?php echo $_POST['maximo']?>" name="maximo" id="maximo">
-							<input type="hidden" value="<?php echo $_POST['minimo']?>" name="minimo" id="minimo">
-							<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
+							<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo']?>"/>
+							<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo']?>"/>
+							<input type="hidden" name="codrec" id="codrec" value="<?php echo $_POST['codrec']?>"/>
 						</td>
 						<td style="width:2.5cm" class="tamano01">Nombre:</td>
 						<td ><input type="text" id="nombre" name="nombre" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nombre']?>" style="width:100%;height:30px;" onClick="document.getElementById('acuerdo').focus();document.getElementById('acuerdo').select();"></td>
