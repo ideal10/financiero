@@ -19,11 +19,11 @@
 		<title>:: IDEAL 10 - Contabilidad</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<?php titlepag();?>
 		<script>
 			function guardar()
 			{
@@ -85,8 +85,15 @@
 					document.form2.submit();
 				}
 			}
+			function cambiocheck(id)
+			{
+				var nomid='idswsino'+id;
+				if(document.getElementById(nomid).value=='checked'){document.getElementById(nomid).value='N';}
+				else{document.getElementById(nomid).value='checked';}
+			}
 		</script>
 		<?php
+			titlepag();
 			if($_POST['oculto']=='')
 			{
 				$check1="checked";
@@ -191,8 +198,7 @@
 						$resnomsector= mysqli_query($linkbd,$sqlnomsector);
 						$rownomsector = mysqli_fetch_row($resnomsector);
 						$_POST['nomsector'][] = $rownomsector[0];
-						$co="zebra1";
-						$co2="zebra2";
+						$_POST["idswsino$d"]='checked';
 						$d++;
 					}
 				}
@@ -214,16 +220,14 @@
 					$_POST['nomtercero'] = "";
 				}
 			}
-			
 			switch($_POST['tabgroup1'])
 			{
 				case 1:	$check1='checked';break;
-				case 2: $check2='checked';break;
-				case 3: $check3='checked';break;
-				case 4: $check4='checked';break;
-				case 5: $check5='checked';break;
-				case 6: $check6='checked';break;
+				case 2:	$check2='checked';break;
+				case 3:	$check3='checked';break;
 			}
+			$co="zebra1";
+			$co2="zebra2";
 		?>
 	</head>
 	<body>
@@ -245,7 +249,7 @@
 			<div class="tabs" style="height:74%; width:99.7%">
 				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
-					<label for="tab-1">Radicar Destino de Compra</label>
+					<label id="clabel" for="tab-1">Radicar Destino de Compra</label>
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio" width="99.6%" >
 							<tr>
@@ -394,7 +398,7 @@
 				</div>
 				<div class="tab">
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
-					<label for="tab-2">Radicar Programaci&oacute;n Contable</label>
+					<label id="clabel" for="tab-2">Radicar Programaci&oacute;n Contable</label>
 					<div class="content" style="overflow-x:hidden;">
 						<?php
 							echo"
@@ -461,6 +465,79 @@
 						?>
 					</div>
 				</div>
+				<div class="tab">
+					<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3;?>/>
+					<label id="clabel" for="tab-3">Validar Obligaci&oacute;n</label>
+					<div class="content" style="overflow-x:hidden;">
+						<?php
+							echo"
+							<table class='inicio' width='99%'>
+								<tr>
+									<td class='titulos' colspan='10'>.: Validar Obligaci&oacute;n</td>
+									<td class='cerrar' style='width:7%' onClick=\"location.href='ccp-principal.php'\">Cerrar</td>
+								</tr>
+								<tr class='titulos2'>
+									<td style='text-align:center;'>Vigencia del Gasto</td>
+									<td style='width:10%;text-align:center;'>Cuenta</td>
+									<td style='text-align:center;'>Nombre Cuenta</td>
+									<td style='text-align:center;'>Sector</td>
+									<td style='text-align:center;'>Fuente</td>
+									<td style='text-align:center;'>Producto/Servicio</td>
+									<td style='width:10%;text-align:center;'>Indicador Producto</td>
+									<td style='width:10%;text-align:center;'>Pol&iacute;tica P&uacute;plica</td>
+									<td style='text-align:center;'>Medio de Pago</td>
+									<td style='width:10%;text-align:center;'>Valor</td>
+									<td style='text-align:center;'>Contabiliza</td>
+								</tr>";
+							$_POST['cuentagas'] = 0;
+							for($x = 0; $x < count($_POST['nomCuenta']); $x++)
+							{
+								echo"
+								<tr class='$co'>
+									<td style='width=10%'>".$_POST['codVigenciag'][$x]." - ".$_POST['nomVigenciag'][$x]."</td>
+									<td style='width=10%'>".$_POST['codCuenta'][$x]."</td>
+									<td style='width=10%'>".$_POST['nomCuenta'][$x]."</td>
+									<td style='width=10%'>".$_POST['codsector'][$x]." - ".$_POST['nomsector'][$x]."</td>
+									<td style='width=10%'>".$_POST['codFuente'][$x]." - ".$_POST['nomFuente'][$x]."</td>
+									<td style='width=10%'>".$_POST['codProductos'][$x]." - ".$_POST['nomProductos'][$x]."</td>
+									<td style='width=10%'>".$_POST['codIndicador'][$x]." - ".$_POST['nomIndicador'][$x]."</td>
+									<td style='width=10%'>".$_POST['codPoliticap'][$x]." - ".$_POST['nomPoliticap'][$x]."</td>
+									<td style='width=10%'>".$_POST['medioPago'][$x]."</td>
+									<td style='text-align:right;'>$ ".number_format($_POST['valor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
+									<td >
+										<div class='swsino'>
+											<input type='checkbox' name='idswsino$x' class='swsino-checkbox' id='idswsino$x' value='".$_POST["idswsino$x"]."' ".$_POST["idswsino$x"]." onChange=\"cambiocheck('$x');\"/>
+											<label class='swsino-label' for='idswsino$x'>
+												<span class='swsino-inner'></span>
+												<span class='swsino-switch'></span>
+											</label>
+										</div>
+									</td>
+								</tr>";
+								$gas=$_POST['valor'][$x];
+								$_POST['cuentagas']=$_POST['cuentagas']+$gas;
+								$resultado = convertir($_POST['cuentagas']);
+								$_POST['letras']=$resultado." PESOS";
+								$aux=$co;
+								$co=$co2;
+								$co2=$aux;
+							}
+							echo "
+								<input type='hidden' name='cuentagas' id='cuentagas'  value='".$_POST['cuentagas']."'/>
+								<input type='hidden' name='cuentagas2' id='cuentagas2' value='".$_POST['cuentagas2']."'/>
+								<input type='hidden'  name='letras' id='letras' value='".$_POST['letras']."'/>
+								<tr class='$co' style='text-align:right;'>
+									<td colspan='9'>Total:</td>
+									<td>$ ".number_format($_POST['cuentagas'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
+								</tr>
+								<tr>
+									<td class='saludo1'>Son:</td>
+									<td class='saludo1' colspan= '9'>".$_POST['letras']."</td>
+								</tr>
+							</table>";
+						?>
+					</div>
+				</div>
 			</div>
 			<?php
 				if($_POST['oculto'] =='2')
@@ -476,7 +553,9 @@
 					mysqli_query($linkbd,$sqlCabecera);
 					for($x=0;$x<count($_POST['nomCuenta']);$x++)
 					{
-						$sqlDetalle="INSERT INTO ccpetdc_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, tipo_mov, estado, indicador_producto, cod_politicap, cod_vigenciag, valor,saldo, saldo_liberado, medio_pago,idrp, destino_compra, sector, cuenta_debito, cuenta_credito) values('".$_POST['vigencia']."','".$_POST['numero']."', '".$_POST['codCuenta'][$x]."','".$_POST['codProductos'][$x]."','".$_POST['codFuente'][$x]."','".$_POST['tipomov']."','$estado','".$_POST['codIndicador'][$x]."','".$_POST['codPoliticap'][$x]."','".$_POST['codVigenciag'][$x]."','".$_POST['valor'][$x]."','".$_POST['saldo']."',0,'".$_POST['medioPago'][$x]."','".$_POST['rp']."','".$_POST["destcompra$x"]."','".$_POST['codsector'][$x]."','".$_POST['cuentaDebito'][$x]."','".$_POST['cuentaCredito'][$x]."')";
+						if($_POST["idswsino$x"]!='checked'){$vlsino='N';}
+						else {$vlsino='S';}
+						$sqlDetalle="INSERT INTO ccpetdc_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, tipo_mov, estado, indicador_producto, cod_politicap, cod_vigenciag, valor,saldo, saldo_liberado, medio_pago,idrp, destino_compra, sector, cuenta_debito, cuenta_credito,contabiliza) values('".$_POST['vigencia']."','".$_POST['numero']."', '".$_POST['codCuenta'][$x]."','".$_POST['codProductos'][$x]."','".$_POST['codFuente'][$x]."','".$_POST['tipomov']."','$estado','".$_POST['codIndicador'][$x]."','".$_POST['codPoliticap'][$x]."','".$_POST['codVigenciag'][$x]."','".$_POST['valor'][$x]."','".$_POST['saldo']."',0,'".$_POST['medioPago'][$x]."','".$_POST['rp']."','".$_POST["destcompra$x"]."','".$_POST['codsector'][$x]."','".$_POST['cuentaDebito'][$x]."','".$_POST['cuentaCredito'][$x]."','$vlsino')";
 						if(!mysqli_query($linkbd,$sqlDetalle))
 						{
 							echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la accion:');</script>";

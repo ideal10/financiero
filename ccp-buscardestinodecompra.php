@@ -76,7 +76,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:83.5%; width:99%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:65.5%; width:99.5%; overflow-x:hidden;">
 				<?php
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
 					$fechai="$fecha[3]-$fecha[2]-$fecha[1]";

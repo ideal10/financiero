@@ -16,9 +16,9 @@
 	content: '';
 	width: 200px;
 	height: 200px;
- 	position: fixed;
+	position: fixed;
 	left: 0;
- 	top: -10px;
+	top: -10px;
 	box-sizing: border-box;
 	border-radius: 50%;
 	z-index: 100;
@@ -35,107 +35,114 @@
 }
 .loading span
 {
- 	position: fixed;
- 	width: 200px;
- 	height: 200px;
- 	color: hsla(0,0%,0%,1.00);
- 	text-align: center;
- 	line-height: 200px;
- 	animation: a2 2s linear infinite;
+	position: fixed;
+	width: 200px;
+	height: 200px;
+	color: hsla(0,0%,0%,1.00);
+	text-align: center;
+	line-height: 200px;
+	animation: a2 2s linear infinite;
 }
-
 /* Tbody ancho de input tipo text */
-.ancho td > [type=text], .ancho td > select, .ancho td > [type=password], .ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file], .ancho td > [type=search] {
+.ancho td > [type=text], .ancho td > select, .ancho td > [type=password], .ancho td > input[readonly], .ancho td > [type=date], .ancho td > [type=time], .ancho td > [type=file], .ancho td > [type=search]
+{
 	height: 30px !important;
 	padding: 5px;
 }search
-
 /* TOOLTIP PARA BOTONES*/
-
-.tooltip {
-    position: relative;
-    display: inline-block;
-    /*order-bottom: 1px dotted black;*/
+.tooltip
+{
+	position: relative;
+	display: inline-block;
 }
-.tooltip .tiptext {
-    visibility: hidden;
-    width: 120px;
-    background-color: black;
-    color: #fff;
-    text-align: center;
-    border-radius: 3px;
-    padding: 6px 0;
-    position: absolute;
-    z-index: 1;
+.tooltip .tiptext
+{
+	visibility: hidden;
+	width: 120px;
+	background-color: black;
+	color: #fff;
+	text-align: center;
+	border-radius: 3px;
+	padding: 6px 0;
+	position: absolute;
+	z-index: 1;
 	box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
 	font-weight: bold;
 }
-.tooltip .tiptext::after {
-    content: "";
-    position: absolute;
-    border-width: 5px;
-    border-style: solid;
+.tooltip .tiptext::after
+{
+	content: "";
+	position: absolute;
+	border-width: 5px;
+	border-style: solid;
 }
-.tooltip:hover .tiptext {
+.tooltip:hover .tiptext
+{
 	visibility: visible;
 	z-index: 999 !important;
 }
-
 /* TOOLTIP PARA BOTONES ARRIBA*/
-.tooltip.top .tiptext{
-    margin-left: -60px;
-    bottom: 150%;
-    left: 50%;
+.tooltip.top .tiptext
+{
+	margin-left: -60px;
+	bottom: 150%;
+	left: 50%;
 }
-.tooltip.top .tiptext::after{
-    margin-left: -5px;
-    top: 100%;
-    left: 50%;
-    border-color: #2E2E2E transparent transparent transparent;
+.tooltip.top .tiptext::after
+{
+	margin-left: -5px;
+	top: 100%;
+	left: 50%;
+	border-color: #2E2E2E transparent transparent transparent;
 }
-
 /* TOOLTIP PARA BOTONES ABAJO*/
-.tooltip.bottom .tiptext{
-    margin-left: -60px;
-    top: 150%;
-    left: 50%;
+.tooltip.bottom .tiptext
+{
+	margin-left: -60px;
+	top: 150%;
+	left: 50%;
 }
-.tooltip.bottom .tiptext::after{
-    margin-left: -5px;
-    bottom: 100%;
-    left: 50%;
-    border-color: transparent transparent #2E2E2E transparent;
+.tooltip.bottom .tiptext::after
+{
+	margin-left: -5px;
+	bottom: 100%;
+	left: 50%;
+	border-color: transparent transparent #2E2E2E transparent;
 }
 
 /* TOOLTIP PARA BOTONES IZQUIERDA*/
-.tooltip.left .tiptext{
-    top: -5px;
-    right: 110%;
+.tooltip.left .tiptext
+{
+	top: -5px;
+	right: 110%;
 }
-.tooltip.left .tiptext::after{
-    margin-top: -5px;
-    top: 50%;
-    left: 100%;
-    border-color: transparent transparent transparent #2E2E2E;
+.tooltip.left .tiptext::after
+{
+	margin-top: -5px;
+	top: 50%;
+	left: 100%;
+	border-color: transparent transparent transparent #2E2E2E;
 }
 
 /* TOOLTIP PARA BOTONES DERECHA*/
-.tooltip.right .tiptext{
-    top: -5px;
-    left: 110%;
+.tooltip.right .tiptext
+{
+	top: -5px;
+	left: 110%;
 }
-.tooltip.right .tiptext::after{
-    margin-top: -5px;
-    top: 50%;
-    right: 100%;
-    border-color: transparent #2E2E2E transparent transparent;
+.tooltip.right .tiptext::after
+{
+	margin-top: -5px;
+	top: 50%;
+	right: 100%;
+	border-color: transparent #2E2E2E transparent transparent;
 }
 
-@keyframes a1 
+@keyframes a1
 {
 	to{ transform: rotate(360deg); }
 }
-@keyframes a2 
+@keyframes a2
 {
 	to{ transform: rotate(-360deg);}
 }
@@ -222,3 +229,67 @@
 	ont-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:16px;
 }
+/*nuevo check*/
+.rcheck input[type="checkbox"] + label:before
+{
+	text-align:center;
+	background-color: #fff;
+	border-radius: 0px 0px 0 0;
+	content: "";
+	width: 26px;
+	height: 26px;
+	float: left;
+	margin: 0.5em 0.5em 0 0;
+	border: 1px groove #000;
+	background: rgba(210,210,210,1.00);
+}
+.rcheck input[type="checkbox"]:checked + label:before
+{
+	border-radius: 0px 0px 0 0;
+	background-color: #fff;
+	border-color: #0fbf12;
+}
+.rcheck input[type="checkbox"]:checked + label:after
+{
+	border-radius: 0px 0px 0 0;
+	background-color: #fff;
+	content: "";
+	width: 12px;
+	height: 6px;
+	border: 4px solid #0fbf12;
+	float: left;
+	margin-left: -2.1em;
+	border-right: 0;
+	border-top: 0;
+	margin-top: 1em;
+	transform: rotate(-55deg);
+}
+.rcheck input[type="checkbox"] {display: none;}
+.rcheck input[type="checkbox"] + label
+{
+	border-radius: 0px 0px 0 0;
+	background-color:rgba(255,255,255,0.00);
+	font-weight: bold;
+	line-height: 3em;
+	color: #ccc;
+}
+.rcheck input[type="checkbox"]:checked + label {color: #0fbf12;}
+
+/* si o no */
+.swsino
+{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
+.swsino-checkbox {display: none;}
+.swsino-label 
+{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
+.swsino-inner 
+{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
+.swsino-inner:before, .swsino-inner:after 
+{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
+.swsino-inner:before 
+{content: "SI";padding-left: 10px;background-color:rgba(76,225,53,1.00);color: #FFFFFF;}
+.swsino-inner:after 
+{content: "NO";padding-right: 10px;background-color:rgba(237,0,3,1.00); color: #FFFFFF;text-align: right;}
+.swsino-switch 
+{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
+.swsino-checkbox:checked + .swsino-label .swsino-inner {margin-left: 0;}
+.swsino-checkbox:checked + .swsino-label .swsino-switch {right: 0px;}
