@@ -4,7 +4,7 @@
 	require "funciones.inc";
 	session_start();
 	$linkbd=conectar_v7();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -82,6 +82,15 @@
 				}
 				document.form2.submit();
 			}
+
+			function cambionum2()
+			{
+				document.getElementById('numresRev').value=document.getElementById('renumresRev').value;
+				document.getElementById('nummulRev').value=0;
+				document.getElementById('numposRev').value=0;
+				document.getElementById('ocultoRev').value=2;
+				document.form2.submit(); 
+			}
 		</script>
 		<?php titlepag();?>
         <?php
@@ -127,6 +136,14 @@
 				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
 				$_POST['nummul']=$_GET['numpag']-1;
 			}
+
+			$oculto=$_POST['ocultoRev'];
+			if($oculto!=2)
+			{
+				$_POST['numresRev']=$_GET['limreg'];
+				$_POST['numposRev']=$_GET['limreg']*($_GET['numpag']-1);
+				$_POST['nummulRev']=$_GET['numpag']-1;
+			}
 		}
 		else
 		{
@@ -135,6 +152,13 @@
 				$_POST['numres']=10;
 				$_POST['numpos']=0;
 				$_POST['nummul']=0;
+			}
+
+			if($_POST['nummulRev']=="")
+			{
+				$_POST['numresRev']=10;
+				$_POST['numposRev']=0;
+				$_POST['nummulRev']=0;
 			}
 		}
 		?>
@@ -239,10 +263,10 @@
 									$crit1 = "";
 									if ($_POST['nombre'] != "")
 									{
-										$crit1="WHERE concat_ws(' ', nombre, codigo) LIKE '%$_POST[nombre]%'";
+										$crit1="AND concat_ws(' ', nombre, codigo) LIKE '%$_POST[nombre]%'";
 									}
 
-									$sqlr = "SELECT * FROM tipo_comprobante $crit1";
+									$sqlr = "SELECT * FROM tipo_comprobante WHERE CONVERT(codigo, SIGNED INTEGER) < 1000 $crit1";
 									$resp = mysqli_query($linkbd,$sqlr);
 									$_POST['numtop'] = mysqli_num_rows($resp);
 									$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -255,14 +279,15 @@
 									$crit2="";
 									if(empty($crit1))
 									{
-										$crit2="WHERE cc.id=tc.id_cat";
+										$crit2="AND cc.id=tc.id_cat";
 									}
 									else
 									{
 										$crit2="AND cc.id=tc.id_cat";
 									}
 									
-									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
+									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc WHERE CONVERT(tc.codigo, SIGNED INTEGER) < 1000 $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
+									//echo $sqlr;
 									$resp = mysqli_query($linkbd,$sqlr);
 
 									$con=1;
@@ -473,12 +498,14 @@
 						</div>
 					</div>
 				</div>
+
 <!-- ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// -->
+
 				<div class="tab" >
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
 					<label for="tab-2">Rev. Comprobantes</label>
 					<div class="content" style="overflow:hidden;">
-					<table class="inicio" align="center">
+						<table class="inicio" align="center">
 							<tr>
 								<td class="titulos" colspan="4">:: Buscar Revers&oacute;n de Comprobantes </td>
 
@@ -489,25 +516,23 @@
 								<td class="saludo1" style='width:3.5cm;'>C&oacute;digo o Nombre:</td>
 
 								<td>
-									<input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:50%;'/>
+									<input type="text" name="nombreRev" id="nombreRev" value="<?php echo $_POST['nombreRev'];?>" style='width:50%;'/>
 
 									<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 								</td>
 							</tr>                       
 						</table>   
 						
-						<input type="hidden" name="oculto" id="oculto" value="1">
-						<input type="hidden" name="oculto2" id="oculto2" value="<?php echo $_POST['oculto2'];?>">
-						<input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo $_POST['cambioestado'];?>">
-						<input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo $_POST['nocambioestado'];?>">
-						<input type="hidden" name="idestado" id="idestado" value="<?php echo $_POST['idestado'];?>">
-						<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-						<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-						<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+						<input type="hidden" name="ocultoRev" id="ocultoRev" value="1">
+						<input type="hidden" name="oculto2Rev" id="oculto2Rev" value="<?php echo $_POST['oculto2Rev'];?>">
+						<input type="hidden" name="numresRev" id="numresRev" value="<?php echo $_POST['numresRev'];?>"/>
+						<input type="hidden" name="numposRev" id="numposRev" value="<?php echo $_POST['numposRev'];?>"/>
+						<input type="hidden" name="nummulRev" id="nummulRev" value="<?php echo $_POST['nummulRev'];?>"/>
+						<input type="hidden" name="numtopRev" id="numtopRev" value="<?php echo $_POST['numtopRev'];?>"/>
 
 						<div class="subpantalla" style="height:85%; width:99.6%; overflow-x:hidden;" id="divdet">
 							<?php
-								$oculto = $_POST['oculto'];
+								$oculto = $_POST['ocultoRev'];
 								$cedula = $_SESSION['cedulausu'];
 								$sql = "SELECT usu_usu FROM usuarios WHERE cc_usu = $cedula";
 								$result = mysqli_query($linkbd,$sql);
@@ -516,36 +541,37 @@
 								//if($_POST[oculto])
 								{
 									$crit1 = "";
-									if ($_POST['nombre'] != "")
+									if ($_POST['nombreRev'] != "")
 									{
-										$crit1="WHERE concat_ws(' ', nombre, codigo) LIKE '%$_POST[nombre]%'";
+										$crit1="AND concat_ws(' ', tc.nombre, tc.codigo) LIKE '%$_POST[nombreRev]%'";
 									}
 
-									$sqlr = "SELECT * FROM tipo_comprobante $crit1";
+									$sqlr = "SELECT * FROM tipo_comprobante AS tc WHERE CONVERT(tc.codigo, SIGNED INTEGER) > 1000 $crit1";
 									$resp = mysqli_query($linkbd,$sqlr);
-									$_POST['numtop'] = mysqli_num_rows($resp);
-									$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+									$_POST['numtopRev'] = mysqli_num_rows($resp);
+									$nuncilumnas = ceil($_POST['numtopRev']/$_POST['numresRev']);
 
 									$cond2="";
-									if ($_POST['numres']!="-1")
+									if ($_POST['numresRev']!="-1")
 									{ 
-										$cond2="LIMIT $_POST[numpos], $_POST[numres]"; 
+										$cond2="LIMIT $_POST[numposRev], $_POST[numresRev]"; 
 									}
 									$crit2="";
 									if(empty($crit1))
 									{
-										$crit2="WHERE cc.id=tc.id_cat";
+										$crit2="AND cc.id=tc.id_cat";
 									}
 									else
 									{
 										$crit2="AND cc.id=tc.id_cat";
 									}
 									
-									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
+									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc WHERE CONVERT(tc.codigo, SIGNED INTEGER) > 1000 $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
+									//echo $sqlr;
 									$resp = mysqli_query($linkbd,$sqlr);
 
 									$con=1;
-									$numcontrol=$_POST['nummul']+1;
+									$numcontrol=$_POST['nummulRev']+1;
 
 									if($nuncilumnas==$numcontrol)
 									{
@@ -557,7 +583,7 @@
 										$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 										$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 									}
-									if($_POST['numpos']==0)
+									if($_POST['numposRev']==0)
 									{
 										$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 										$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -572,18 +598,19 @@
 									<table class='inicio' align='center' width='80%'>
 										<tr>
 											<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
-											<td class='submenu'>
-												<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-													<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-													<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-													<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-													<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-													<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-													<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-												</select>
+												<td class='submenu'>
+													<select name='renumresRev' id='renumresRev' onChange='cambionum2();' style='width:100%'>
+														<option value='10'"; if ($_POST['renumresRev']=='10'){echo 'selected';} echo ">10</option>
+														<option value='20'"; if ($_POST['renumresRev']=='20'){echo 'selected';} echo ">20</option>
+														<option value='30'"; if ($_POST['renumresRev']=='30'){echo 'selected';} echo ">30</option>
+														<option value='50'"; if ($_POST['renumresRev']=='50'){echo 'selected';} echo ">50</option>
+														<option value='100'"; if ($_POST['renumresRev']=='100'){echo 'selected';} echo ">100</option>
+														<option value='-1'"; if ($_POST['renumresRev']=='-1'){echo 'selected';} echo ">Todos</option>
+													</select>
+												</td>
 											</td>
 										</tr>
-										<tr><td colspan='5'>Tipos de Comprobantes Encontrados: $_POST[numtop]</td></tr>
+										<tr><td colspan='5'>Tipos de Comprobantes Encontrados: $_POST[numtopRev]</td></tr>
 										<tr>
 											<td class='titulos2' rowspan='2' style='width:5%;'>Item</td>
 											<td class='titulos2' rowspan='2' style='width:5%;'>Codigo</td>
@@ -604,7 +631,7 @@
 
 										while ($row = mysqli_fetch_row($resp)) 
 										{
-											$con2 = $con+$_POST['numpos'];
+											$con2 = $con+$_POST['numposRev'];
 											
 											if($row[4] == 'N')
 											{
@@ -667,8 +694,7 @@
 												}
 												
 												if($row[4]==$opt)
-												{
-													
+												{									
 													echo"
 													<td style='text-align:center;'>
 														<a onClick=\"verUltimaPos($idcta, $numfil)\" style='cursor:pointer;'>
@@ -694,7 +720,7 @@
 											$filas++;
 										}
 
-										if ($_POST['numtop']==0)
+										if ($_POST['numtopRev']==0)
 										{
 											echo "
 											<table class='inicio'>
