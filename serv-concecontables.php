@@ -16,6 +16,13 @@
 		<title>:: Contabilidad</title>
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<style>
+			ol
+			{
+				height: 425px;
+				overflow-y: auto;
+			}
+		</style>
         <script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
         <script>
@@ -92,7 +99,7 @@ if(!$_POST[oculto])
 }
 ?>
  <form name="form2" method="post" action="">
-    <table class="inicio" align="center" width="80%" >
+    <table class="inicio" align="center">
       <tr >
         <td class="titulos" colspan="1">.: Configuracion Contable </td>
         <td width="61" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
