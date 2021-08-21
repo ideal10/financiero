@@ -266,7 +266,7 @@
 										$crit1="AND concat_ws(' ', nombre, codigo) LIKE '%$_POST[nombre]%'";
 									}
 
-									$sqlr = "SELECT * FROM tipo_comprobante WHERE CONVERT(codigo, SIGNED INTEGER) < 1000 $crit1";
+									$sqlr = "SELECT * FROM tipo_comprobante WHERE CONVERT(codigo, SIGNED INTEGER) < 2000 $crit1";
 									$resp = mysqli_query($linkbd,$sqlr);
 									$_POST['numtop'] = mysqli_num_rows($resp);
 									$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -286,7 +286,7 @@
 										$crit2="AND cc.id=tc.id_cat";
 									}
 									
-									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc WHERE CONVERT(tc.codigo, SIGNED INTEGER) < 1000 $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
+									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc WHERE CONVERT(tc.codigo, SIGNED INTEGER) < 2000 $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
 									//echo $sqlr;
 									$resp = mysqli_query($linkbd,$sqlr);
 
@@ -546,7 +546,7 @@
 										$crit1="AND concat_ws(' ', tc.nombre, tc.codigo) LIKE '%$_POST[nombreRev]%'";
 									}
 
-									$sqlr = "SELECT * FROM tipo_comprobante AS tc WHERE CONVERT(tc.codigo, SIGNED INTEGER) > 1000 $crit1";
+									$sqlr = "SELECT * FROM tipo_comprobante AS tc WHERE CONVERT(tc.codigo, SIGNED INTEGER) >= 2000 $crit1";
 									$resp = mysqli_query($linkbd,$sqlr);
 									$_POST['numtopRev'] = mysqli_num_rows($resp);
 									$nuncilumnas = ceil($_POST['numtopRev']/$_POST['numresRev']);
@@ -566,7 +566,7 @@
 										$crit2="AND cc.id=tc.id_cat";
 									}
 									
-									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc WHERE CONVERT(tc.codigo, SIGNED INTEGER) > 1000 $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
+									$sqlr="SELECT tc.id_tipo,tc.nombre,tc.estado,tc.codigo,tc.fijo,cc.nombre FROM tipo_comprobante as tc,categoria_compro as cc WHERE CONVERT(tc.codigo, SIGNED INTEGER) >= 2000 $crit1 $crit2 ORDER BY tc.id_tipo ".$cond2;
 									//echo $sqlr;
 									$resp = mysqli_query($linkbd,$sqlr);
 

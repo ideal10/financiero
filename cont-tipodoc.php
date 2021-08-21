@@ -207,8 +207,8 @@
 						$mxa=selconsecutivo('tipo_comprobante','id_tipo');
 
 						$codigoReversar = 0;
-						$codigoReversar = 1000 + $_POST['codigo'];
-						$nombreReversar = "Reversion. $_POST[nombre]";
+						$codigoReversar = 2000 + $_POST['codigo'];
+						$nombreReversar = "Reversion $_POST[nombre]";
 						$mxa2 = $mxa + 1;
 
 						$sqlr="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa','$_POST[nombre]','$_POST[estado]', '$_POST[codigo]','N','$_POST[categoria]')";
