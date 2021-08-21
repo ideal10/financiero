@@ -91,6 +91,30 @@
 				document.getElementById('ocultoRev').value=2;
 				document.form2.submit(); 
 			}
+			
+			function saltocol2(pag)
+			{
+				document.getElementById('nummulRev').value=parseInt(pag)-1;
+				document.getElementById('numposRev').value=parseInt(document.getElementById('numresRev').value)*parseInt(document.getElementById('nummulRev').value);
+				document.getElementById('ocultoRev').value=2;
+				document.form2.submit();
+			}
+
+			function numsiguiente2()
+			{
+				document.getElementById('nummulRev').value=parseInt(document.getElementById('nummulRev').value)+1;
+				document.getElementById('numposRev').value=parseInt(document.getElementById('numresRev').value)*parseInt(document.getElementById('nummulRev').value);
+				document.getElementById('ocultoRev').value=2;
+				document.form2.submit(); 
+			}
+
+			function numanterior2()
+			{
+				document.getElementById('nummulRev').value=parseInt(document.getElementById('nummulRev').value)-1;
+				document.getElementById('numposRev').value=parseInt(document.getElementById('numresRev').value)*parseInt(document.getElementById('nummulRev').value);
+				document.getElementById('ocultoRev').value=2;
+				document.form2.submit(); 
+			}
 		</script>
 		<?php titlepag();?>
         <?php
@@ -138,7 +162,7 @@
 			}
 
 			$oculto=$_POST['ocultoRev'];
-			if($oculto!=2)
+			if($ocultoRev!=2)
 			{
 				$_POST['numresRev']=$_GET['limreg'];
 				$_POST['numposRev']=$_GET['limreg']*($_GET['numpag']-1);
@@ -169,6 +193,7 @@
 					$_POST['oculto2']="0";
 					$_POST['cambioestado']="";
 					$_POST['nocambioestado']="";
+					$_POST['tabgroup1']=1;
 				}
 				//*****************************************************************
 				if($_POST['cambioestado']!="")
@@ -201,7 +226,7 @@
 					echo"<script>document.form2.nocambioestado.value=''</script>";
 				}
 
-				$_POST['tabgroup1']=1;
+				
 
 				switch($_POST['tabgroup1'])
 				{
@@ -252,7 +277,7 @@
 
 						<div class="subpantalla" style="height:85%; width:99.6%; overflow-x:hidden;" id="divdet">
 							<?php
-								$oculto = $_POST['oculto'];
+								$ocultoRev = $_POST['ocultoRev'];
 								$cedula = $_SESSION['cedulausu'];
 								$sql = "SELECT usu_usu FROM usuarios WHERE cc_usu = $cedula";
 								$result = mysqli_query($linkbd,$sql);
@@ -549,7 +574,7 @@
 									$sqlr = "SELECT * FROM tipo_comprobante AS tc WHERE CONVERT(tc.codigo, SIGNED INTEGER) >= 2000 $crit1";
 									$resp = mysqli_query($linkbd,$sqlr);
 									$_POST['numtopRev'] = mysqli_num_rows($resp);
-									$nuncilumnas = ceil($_POST['numtopRev']/$_POST['numresRev']);
+									$nuncilumnasRev = ceil($_POST['numtopRev']/$_POST['numresRev']);
 
 									$cond2="";
 									if ($_POST['numresRev']!="-1")
@@ -571,17 +596,17 @@
 									$resp = mysqli_query($linkbd,$sqlr);
 
 									$con=1;
-									$numcontrol=$_POST['nummulRev']+1;
+									$numcontrolRev=$_POST['nummulRev']+1;
 
-									if($nuncilumnas==$numcontrol)
+									if($nuncilumnasRev==$numcontrolRev)
 									{
 										$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
 										$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
 									}
 									else 
 									{
-										$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-										$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+										$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente2()'>";
+										$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol2(\"$nuncilumnasRev\")'>";
 									}
 									if($_POST['numposRev']==0)
 									{
@@ -590,10 +615,10 @@
 									}
 									else
 									{
-										$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-										$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+										$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior2();'>";
+										$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol2(\"1\")'>";
 									}
-
+									
 									echo "
 									<table class='inicio' align='center' width='80%'>
 										<tr>
@@ -738,32 +763,32 @@
 												<a href='#'>$imagensback</a>&nbsp;
 												<a href='#'>$imagenback</a>&nbsp;&nbsp;";
 
-												if($nuncilumnas<=9)
+												if($nuncilumnasRev<=9)
 												{
-													$numfin=$nuncilumnas;
+													$numfinRev=$nuncilumnasRev;
 												}
 												else
 												{
-													$numfin=9;
+													$numfinRev=9;
 												}
 
-												for($xx = 1; $xx <= $numfin; $xx++)
+												for($xx = 1; $xx <= $numfinRev; $xx++)
 												{
-													if($numcontrol<=9)
+													if($numcontrolRev<=9)
 													{
 														$numx=$xx;
 													}
 													else
 													{
-														$numx=$xx+($numcontrol-9);
+														$numx=$xx+($numcontrolRev-9);
 													}
-													if($numcontrol==$numx)
+													if($numcontrolRev==$numx)
 													{
-														echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";
+														echo"<a href='#' onClick='saltocol2(\"$numx\")'; style='color:#24D915'> $numx </a>";
 													}
 													else
 													{
-														echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";
+														echo"<a href='#' onClick='saltocol2(\"$numx\")'; style='color:#000000'> $numx </a>";
 													}
 												}
 
