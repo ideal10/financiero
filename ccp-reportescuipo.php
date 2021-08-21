@@ -11,14 +11,14 @@
 	ini_set('max_execution_time', 720);
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
+		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: Ideal - Presupuesto</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
@@ -84,7 +84,6 @@
 				},'json');
 			}
 		</script>
-		
 		<?php 
 			function buscarfuentecuipo($codigo)
 			{
@@ -103,7 +102,7 @@
 			{
 				$linkbd=conectar_v7();
 				$linkbd -> set_charset("utf8");
-				if(substr($_POST['$codigo'],0,1) <= 4)
+				if(substr($codigo,0,1) <= 4)
 				{
 					$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 					$resmax = mysqli_query($linkbd, $sqlmax);
@@ -111,7 +110,7 @@
 					$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 				}
 				else
-				{
+				{echo "servicio <br>";
 					$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 					$resmax = mysqli_query($linkbd, $sqlmax);
 					$rowmax = mysqli_fetch_row($resmax);
@@ -134,7 +133,7 @@
 			}echo $datin[0];
 		titlepag();
 		?>
-	</head>
+</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
@@ -300,25 +299,25 @@
 								$sqlinitransp = "SELECT SUM(valor) FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 								$resinitransp = mysqli_query($linkbd,$sqlinitransp);
 								$rowinitransp = mysqli_fetch_row($resinitransp);
-								if($rowinitransp[0] != ''){$valinitransp=$rowinitransp[0];}
+								if($rowinitransp[0] != ''){$valinitransp=round($rowinitransp[0]);}
 								else {$valinitransp = 0;}
 								
 								$sqlinicuin = "SELECT SUM(valor) FROM ccpetinicialingresoscuin WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 								$resinicuin = mysqli_query($linkbd,$sqlinicuin);
 								$rowinicuin = mysqli_fetch_row($resinicuin);
-								if($rowinicuin[0] != ''){$valinicuin=$rowinicuin[0];}
+								if($rowinicuin[0] != ''){$valinicuin=round($rowinicuin[0]);}
 								else {$valinicuin = 0;}
 								
 								$sqliniserv = "SELECT SUM(valor) FROM ccpetinicialserviciosingresos WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 								$resiniserv = mysqli_query($linkbd,$sqliniserv);
 								$rowiniserv = mysqli_fetch_row($resiniserv);
-								if($rowiniserv[0] != ''){$valiniserv = $rowiniserv[0];}
+								if($rowiniserv[0] != ''){$valiniserv = round($rowiniserv[0]);}
 								else {$valiniserv = 0;}
 								
 								$sqliniingre = "SELECT SUM(valor) FROM ccpetinicialvaloringresos WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 								$resiniingre = mysqli_query($linkbd,$sqliniingre);
 								$rowiniingre = mysqli_fetch_row($resiniingre);
-								if($rowiniingre[0] != ''){$valiniingre = $rowiniingre[0];}
+								if($rowiniingre[0] != ''){$valiniingre = round($rowiniingre[0]);}
 								else {$valiniingre = 0;}
 								
 								$sqladicion = "
@@ -331,13 +330,13 @@
 								GROUP BY T1.rubro";
 								$resadicion = mysqli_query($linkbd,$sqladicion);
 								$rowadicion = mysqli_fetch_row($resadicion);
-								if($rowadicion[0] != ''){$valadicion = $rowadicion[0];}
+								if($rowadicion[0] != ''){$valadicion = round($rowadicion[0]);}
 								else {$valadicion = 0;}
 								
 								$sqlreduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 								$resreduccion = mysqli_query($linkbd,$sqlreduccion);
 								$rowreduccion = mysqli_fetch_row($resreduccion);
-								if($rowreduccion[0] != ''){$valreduccion = $rowreduccion[0];}
+								if($rowreduccion[0] != ''){$valreduccion = round($rowreduccion[0]);}
 								else {$valreduccion = 0;}
 								
 								$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id,codigocuenta,nombrecuenta,initransp,inicuin, iniservicios,iniingresos,adicion,reduccion) VALUES ('$numid','$rowcta[0]','$rowcta[1]','$valinitransp', '$valinicuin','$valiniserv','$valiniingre','$valadicion','$valreduccion')";
@@ -366,8 +365,8 @@
 									<tr class=$iter>
 										<td>$rowver[1]</td>
 										<td>$rowver[2]</td>
-										<td style='text-align:right;'>$".number_format($sumaini,2,',','.')."</td>
-										<td style='text-align:right;'>$".number_format($sumatotal,2,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
+										<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
 									</tr>";
 									$aux=$iter;
 									$iter=$iter2;
@@ -490,10 +489,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowreccaja[0];
+										$valrecactualccf[]=round($rowreccaja[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowreccaja[0];
+										$valtotalcuenta[]=round($rowreccaja[0]);
 										$tablasinfo[]="Recibo de Caja No: $rowreccaja[3]";
 									}
 								}
@@ -532,10 +531,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowsinreccaja[0];
+										$valrecactualccf[]=round($rowsinreccaja[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowsinreccaja[0];
+										$valtotalcuenta[]=round($rowsinreccaja[0]);
 										$tablasinfo[]="Sin Recibo de Caja No: $rowsinreccaja[3]";
 									}
 								}
@@ -562,10 +561,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowingssf[0];
+										$valrecactualccf[]=round($rowingssf[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowingssf[0];
+										$valtotalcuenta[]=round($rowingssf[0]);
 										$tablasinfo[]="Ingreso SSF No: $rowingssf[1]";
 									}
 								}
@@ -592,10 +591,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rownotasban[0];
+										$valrecactualccf[]=round($rownotasban[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rownotasban[0];
+										$valtotalcuenta[]=round($rownotasban[0]);
 										$tablasinfo[]="Nota Bancaria No: $rownotasban[1]";
 									}
 								}
@@ -634,7 +633,7 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowrecatrans[0];
+										$valrecactualccf[]=round($rowrecatrans[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
 										$valtotalcuenta[]=$rowrecatrans[0];
