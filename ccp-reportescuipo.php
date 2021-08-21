@@ -110,7 +110,7 @@
 					$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 				}
 				else
-				{echo "servicio <br>";
+				{
 					$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 					$resmax = mysqli_query($linkbd, $sqlmax);
 					$rowmax = mysqli_fetch_row($resmax);
@@ -130,7 +130,7 @@
 				$resproducto = mysqli_query($linkbd,$sqlproducto);
 				$rowproducto = mysqli_fetch_row($resproducto);
 				return($rowproducto[0]);
-			}echo $datin[0];
+			}
 		titlepag();
 		?>
 </head>
