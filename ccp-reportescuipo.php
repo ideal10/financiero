@@ -10,15 +10,15 @@
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 720);
 ?>
-<!DOCTYPE >
+<!doctype >
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: Ideal - Presupuesto</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s');?>'></script>
@@ -150,7 +150,7 @@
 					$informes[4] = "D_EJECUCION_DE_GASTOS";
 					$informes[5] = "E_ID_SECCIONES_PRESUPUESTALES_ADICIONALES";
 				?>
-				<td colspan="3" class="cinta"><img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"/><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"/><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
+				<td colspan="3" class="cinta"><img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt">
 					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
 							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
 					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a>
@@ -225,8 +225,8 @@
 								}
 							?>
 						</select>
-						<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>"/>
-						<input type="hidden" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>"/>
+						<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+						<input type="hidden" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>">
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Codigo Entidad:</td>
 					<td><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
@@ -1153,7 +1153,7 @@
 								$linkmulti -> set_charset("utf8");
 								$sqlmax = "SELECT MAX(version) FROM cuentasingresosccpet";
 								$resmax = mysqli_query($linkmulti, $sqlmax);
-								$rowmax = mysqli_fetch_row($res);
+								$rowmax = mysqli_fetch_row($resmax);
 								$maxVersion = $rowmax[0];
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
@@ -1532,7 +1532,6 @@
 								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
-							
 							$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
@@ -1544,8 +1543,8 @@
 								$linkmulti -> set_charset("utf8");
 								$sqlmax = "SELECT MAX(version) FROM cuentasingresosccpet";
 								$resmax = mysqli_query($linkmulti, $sqlmax);
-								$rowmax = mysqli_fetch_row($res);
-								$maxVersion = $rowmax[0];
+								$rowmax = mysqli_fetch_row($resmax);
+								$maxVersion = $rowmax[0]; 
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
