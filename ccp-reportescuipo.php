@@ -636,7 +636,7 @@
 										$valrecactualccf[]=round($rowrecatrans[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowrecatrans[0];
+										$valtotalcuenta[]=round($rowrecatrans[0]);
 										$tablasinfo[]="Recaudo Transferencia No: $rowrecatrans[3]";
 									}
 								}
@@ -705,10 +705,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowretencionE[0];
+										$valrecactualccf[]=round($rowretencionE[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowretencionE[0];
+										$valtotalcuenta[]=round($rowretencionE[0]);
 										$tablasinfo[]="Retencion de Pago Egreso No: $rowretencionE[4]";
 									}
 								}
@@ -747,10 +747,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowretencionO[0];
+										$valrecactualccf[]=round($rowretencionO[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowretencionO[0];
+										$valtotalcuenta[]=round($rowretencionO[0]);
 										$tablasinfo[]="Retencion de Orden de Pago  No: pptoretencionpago[3]";
 									}
 								}
@@ -777,10 +777,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowsuperavit[0];
+										$valrecactualccf[]=round($rowsuperavit[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowsuperavit[0];
+										$valtotalcuenta[]=round($rowsuperavit[0]);
 										$tablasinfo[]="Superavit PPTO No: $rowsuperavit[1]";
 									}
 								}
@@ -807,10 +807,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowreservas[0];
+										$valrecactualccf[]=round($rowreservas[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowreservas[0];
+										$valtotalcuenta[]=round($rowreservas[0]);
 										$tablasinfo[]="Reservas PPTO No: $rowreservas[1]";
 									}
 								}
@@ -867,10 +867,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowsp[0];
+										$valrecactualccf[]=round($rowsp[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowsp[0];
+										$valtotalcuenta[]=round($rowsp[0]);
 										$tablasinfo[]="Sin Recibo de Caja SP No: $rowsp[1]";
 									}
 								}
@@ -897,10 +897,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowrsp[0];
+										$valrecactualccf[]=round($rowrsp[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowrsp[0];
+										$valtotalcuenta[]=round($rowrsp[0]);
 										$tablasinfo[]="Recibo de Caja SP No: $rowrsp[1]";
 									}
 								}
@@ -933,10 +933,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$resavit[0];
+										$valrecactualccf[]=round($resavit[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$resavit[0];
+										$valtotalcuenta[]=round($resavit[0]);
 										$tablasinfo[]="Superavit TESO No: $resavit[2]";
 									}
 								}
@@ -969,10 +969,10 @@
 										$vartercerochip[]='';
 										$varpolpublicas[]='';
 										$valrecactualscf[]=0;
-										$valrecactualccf[]=$rowReservas[0];
+										$valrecactualccf[]=round($rowReservas[0]);
 										$valrecanteriorscf[]=0;
 										$valrecanteriorccf[]=0;
-										$valtotalcuenta[]=$rowReservas[0];
+										$valtotalcuenta[]=round($rowReservas[0]);
 										$tablasinfo[]='RESERVAS TESO';
 									}
 								}
@@ -1044,11 +1044,11 @@
 									<td>$rowver[9]</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
-									<td style='text-align:right;'>$".number_format($rowver[12],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[13],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[14],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[15],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[16],2,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[15],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[16],0,',','.')."</td>
 								</tr>
 								<tr>
 									<td align='center'></td>
@@ -1183,8 +1183,8 @@
 											$sector[] = '0';
 											$programatico[] = '0';
 											$bpin[] = '0';
-											$apropiaini[] = $rowBienesTrans[0];
-											$apropiadef[] = $rowBienesTrans[0];
+											$apropiaini[] = round($rowBienesTrans[0]);
+											$apropiadef[] = round($rowBienesTrans[0]);
 										}
 									}
 									//INICIAL SERVICIOS
@@ -1208,8 +1208,8 @@
 											$sector[] = '0';
 											$programatico[] = '0';
 											$bpin[] = '0';
-											$apropiaini[] = $rowServicios[0];
-											$apropiadef[] = $rowServicios[0];
+											$apropiaini[] = round($rowServicios[0]);
+											$apropiadef[] = round($rowServicios[0]);
 
 
 										}
@@ -1235,8 +1235,8 @@
 											$sector[] = '0';
 											$programatico[] = '0';
 											$bpin[] = '0';
-											$apropiaini[] = $rowValorGastos[0];
-											$apropiadef[] = $rowValorGastos[0];
+											$apropiaini[] = round($rowValorGastos[0]);
+											$apropiadef[] = round($rowValorGastos[0]);
 										}
 									}
 									//PROYECTOS PRESUPUESTO
@@ -1269,8 +1269,8 @@
 											$secpresupuestal[] = $rowredglobal[0];
 											$vigenciagasto[] = '1';
 											$bpin[] = 0;
-											$apropiaini[] = $rowProyectos[0]+$rowProyectos[1];
-											$apropiadef[] = $rowProyectos[0]+$rowProyectos[1];
+											$apropiaini[] = round($rowProyectos[0]+$rowProyectos[1]);
+											$apropiadef[] = round($rowProyectos[0]+$rowProyectos[1]);
 										}
 									}
 									//ADICIONES
@@ -1295,7 +1295,7 @@
 											$programatico[] = '0';
 											$bpin[] = '0';
 											$apropiaini[] = 0;
-											$apropiadef[] = $rowAdicion[0];
+											$apropiadef[] = round($rowAdicion[0]);
 										}
 									}
 									//ADICION INVERSION
@@ -1320,7 +1320,7 @@
 											$programatico[] = '0';
 											$bpin[] = '0';
 											$apropiaini[] = 0;
-											$apropiadef[] = $rowAdicionInversion[0];
+											$apropiadef[] = round($rowAdicionInversion[0]);
 										}
 									}
 									//REDUCCIONES
@@ -1345,7 +1345,7 @@
 											$programatico[] = '0';
 											$bpin[] = '0';
 											$apropiaini[] = 0;
-											$apropiadef[] = -1 * $rowReduccion[0];
+											$apropiadef[] = -1 * round($rowReduccion[0]);
 										}
 									}
 									//TRASLADOS CREDITO
@@ -1370,7 +1370,7 @@
 											$programatico[] = '0';
 											$bpin[] = '0';
 											$apropiaini[] = 0;
-											$apropiadef[] = $rowCredito[0];
+											$apropiadef[] = round($rowCredito[0]);
 										}
 									}
 									//TRASLADOS CONTRACREDITO
@@ -1395,7 +1395,7 @@
 											$programatico[] = '0';
 											$bpin[] = '0';
 											$apropiaini[] = 0;
-											$apropiadef[] = -1 * $rowContracreditoCredito[0];
+											$apropiadef[] = -1 * round($rowContracreditoCredito[0]);
 										}
 									}
 									$porcentaje = $c * 100 / $totalcli;
@@ -1445,8 +1445,8 @@
 									<td>$rowver[3]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
-									<td style='text-align:right;'>$".number_format($rowver[8],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[9],2,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
 								</tr>
 								<script>
 									progres='".round($porcentaje)."';callprogress(progres);
@@ -1611,9 +1611,9 @@
 											else {$situaciondondos[]='2';}
 											if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
 											else {$politicapublica[] = 'NO APLICA';}
-											$terceroschip='';
-											if(substr($rowrp[8],0, 1) == '2'){$compromisos[] = $rowrp[3];}
-											else {$compromisos[] = -1 * $rowrp[3];}
+											$terceroschip=0;
+											if(substr($rowrp[8],0, 1) == '2'){$compromisos[] = round($rowrp[3]);}
+											else {$compromisos[] = -1 * round($rowrp[3]);}
 											$obligaciones[] = 0;
 											$pagos[] = 0;
 											$tablasinfo[] = "RP No: $rowrp[0] (Mov: $rowrp[8])";
@@ -1677,14 +1677,13 @@
 											else {$situaciondondos[] = '2';}
 											if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
 											else {$politicapublica[] = 'NO APLICA';}
-											$terceroschip='';
+											$terceroschip=0;
 											$compromisos[]=0;
-											if(substr($rowcxp[7],0, 1) == '2'){$obligaciones[] = $rowcxp[8];}
-											else {$obligaciones[] = -1 * $rowcxp[8];}
+											if(substr($rowcxp[7],0, 1) == '2'){$obligaciones[] = round($rowcxp[8]);}
+											else {$obligaciones[] = -1 * round($rowcxp[8]);}
 											$pagos[] = 0;
 											$tablasinfo[] = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
 										}
-										
 									}
 									//OBLIGACIONES NOMINA
 									{
@@ -1744,9 +1743,9 @@
 											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = '1';}
 											else {$situaciondondos[] = '2';}
 											$politicapublica[] = 'NO APLICA';
-											$terceroschip='';
+											$terceroschip=0;
 											$compromisos[]=0;
-											$obligaciones[] = $rowcxpnom[6];
+											$obligaciones[] = round($rowcxpnom[6]);
 											$pagos[] = 0;
 											$tablasinfo[] = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
 										}
@@ -1809,11 +1808,11 @@
 											else {$situaciondondos[] = '2';}
 											if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
 											else {$politicapublica[] = 'NO APLICA';}
-											$terceroschip='';
+											$terceroschip=0;
 											$compromisos[]=0;
 											$obligaciones[]=0;
-											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = $rowegreso[9];}
-											else {$pagos[] = -1 * $rowegreso[9];}
+											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
+											else {$pagos[] = -1 * round($rowegreso[9]);}
 											$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 										}
 									}
@@ -1874,11 +1873,11 @@
 											else {$situaciondondos[] = '2';}
 											if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
 											else {$politicapublica[] = 'NO APLICA';}
-											$terceroschip='';
+											$terceroschip=0;
 											$compromisos[]=0;
 											$obligaciones[]=0;
-											if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = $rowegresonom[9];}
-											else {$pagos[] = -1 * $rowegresonom[9];}
+											if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
+											else {$pagos[] = -1 * round($rowegresonom[9]);}
 											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
@@ -1948,9 +1947,9 @@
 									<td>$rowver[9]</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
-									<td style='text-align:right;'>$".number_format($rowver[12],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[13],2,',','.')."</td>
-									<td style='text-align:right;'>$".number_format($rowver[14],2,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
+									<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
 								</tr>
 								<tr>
 									<td align='center'></td>
@@ -1971,8 +1970,16 @@
 								if(($rowver[12] == 0) && ($rowver[13] == 0) && ($rowver[14] == 0)){}
 								else
 								{
-									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$rowver[5].";". $rowver[7].";".$rowver[8].";".$rowver[6].";".$rowver[9].";".$rowver[10].";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
-									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$rowver[5]."\t".$rowver[7]."\t". $rowver[8]."\t".$rowver[6]."\t".$rowver[9]."\t".$rowver[10]."\t".$rowver[11]."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\r\n");
+									if($rowver[5]=='NO APLICA'){$valpromga=0;}
+									else {$valpromga=$rowver[5];}
+									if($rowver[7]=='NO APLICA'){$valcpcd=0;}
+									else {$valcpcd=$rowver[7];}
+									if($rowver[8]=='NO APLICA'){$valfuented=0;}
+									else {$valfuented=$rowver[8];}
+									if($rowver[10]=='NO APLICA'){$valppd=0;}
+									else {$valppd=$rowver[10];}
+									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd."; ".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
+									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t". $valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
