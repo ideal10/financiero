@@ -644,12 +644,18 @@ input{
 }
 
 
-input:focus {
-    box-shadow: 0 0 10px #aaa;
-    -webkit-box-shadow: 0 0 10px #aaa;
-    -moz-box-shadow: 0 0 10px #aaa;
-    border:1px solid #567;
-    background-color:white;
+input:focus 
+{
+	border: 3px solid #9fc;
+	background-color:white;
+	border-radius: 5px;
+	padding: 8px;
+	width: 400px;
+	box-shadow: 0 0 20px #4f9;
+	/*
+	-webkit-box-shadow: 0 0 10px #aaa;
+	-moz-box-shadow: 0 0 10px #aaa;
+	border:1px solid #567;*/
 }
 /*input{ font-family: Tahoma, Verdana, Arial; font-size: 12px;
 font-weight:bold; color:#333333; background-color:#eeeeee; border:#222; border-style: solid; border-top-width: 1px; border-right-width: 1px; border-bottom-width: 1px; border-left-width: 1px;
