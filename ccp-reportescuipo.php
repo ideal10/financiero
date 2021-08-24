@@ -102,7 +102,7 @@
 				},'json');
 			}
 		</script>
-		<?php 
+		<?php
 			function buscarfuentecuipo($codigo)
 			{
 				$linkbd=conectar_v7();
@@ -1972,7 +1972,7 @@
 							$sqlver="
 							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2
 							FROM ".$_SESSION['tablatemporal']." 
-							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin vigenciagastos
+							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
 							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
