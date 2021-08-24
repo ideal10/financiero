@@ -47,6 +47,24 @@
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
 			}
+			function detallea(id, cuenta)
+			{
+				if($('#detalle'+id).css('display')=='none')
+				{
+					$('#detalle'+id).css('display','block');
+					$('#img'+id).attr('src','imagenes/minus.gif');
+				}
+				else
+				{
+					$('#detalle'+id).css('display','none');
+					$('#img'+id).attr('src','imagenes/plus.gif');
+				}
+				var toLoad= 'cpp-reportescuipodetalle1.php';
+				$.post(toLoad,{cuenta:cuenta},function (data){
+					$('#detalle'+id).html(data.detalle);
+					return false;
+				},'json');
+			}
 			function detalleb(id, cuenta, cpc, fuente)
 			{
 				if($('#detalle'+id).css('display')=='none')
@@ -253,10 +271,10 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='4' class='titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</td>
+										<td colspan='5' class='titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</td>
 									</tr>
 									<tr>
-										<td style='width:20%;' id='totalcuentas'>Resultados Encontrados:</td>
+										<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
 										<td colspan='3'>
 											<div id='progreso' class='ProgressBar' style='display:none; float:left'>
 												<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
@@ -265,6 +283,7 @@
 										</td>
 									</tr>
 									<tr style='text-align:center;'>
+										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
 										<td class='titulos2' colspan='2'  style='font-size:14px;'>&Aacute;RBOL DE CONCEPTOS</td>
 										<td class='titulos2' style='width:15%;font-size:14px;'>PRESUPUESTO INICIAL</td>
 										<td class='titulos2'style='width:15%;font-size:14px;'>PRESUPUESTO DEFINITIVO</td>
@@ -286,7 +305,7 @@
 							{
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TEMPORARY TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), initransp double, inicuin double, iniservicios double, iniingresos double, adicion double, reduccion double)";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11),codigocuenta varchar(100), nombrecuenta varchar(200), initransp double, inicuin double, iniservicios double, iniingresos double, adicion double, reduccion double, adicion2 double, reduccion2 double)";
 								mysqli_query($linkbd,$sqlr);
 							}
 							$sqlcta ="SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
@@ -333,13 +352,30 @@
 								if($rowadicion[0] != ''){$valadicion = round($rowadicion[0]);}
 								else {$valadicion = 0;}
 								
+								$sqladicion2 = "SELECT SUM(valor) FROM ccpetadiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf' GROUP BY T1.cuenta";
+								$resadicion2 = mysqli_query($linkbd, $sqladicion2);
+								$rowadicion2 = mysqli_fetch_row($resadicion2);
+								if($rowadicion2[0] != ''){$valadicion2 = round($rowadicion2[0]);}
+								else {$valadicion2 = 0;}
+								
 								$sqlreduccion = "SELECT SUM(valor) FROM ccpetreducciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 								$resreduccion = mysqli_query($linkbd,$sqlreduccion);
 								$rowreduccion = mysqli_fetch_row($resreduccion);
 								if($rowreduccion[0] != ''){$valreduccion = round($rowreduccion[0]);}
 								else {$valreduccion = 0;}
 								
-								$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id,codigocuenta,nombrecuenta,initransp,inicuin, iniservicios,iniingresos,adicion,reduccion) VALUES ('$numid','$rowcta[0]','$rowcta[1]','$valinitransp', '$valinicuin','$valiniserv','$valiniingre','$valadicion','$valreduccion')";
+								$sqlreduccion2 = "
+								SELECT SUM(T1.valor) 
+								FROM ccpetreduccion AS T1 
+								INNER JOIN ccpetacuerdos AS T2
+								ON T1.acuerdo = T2.id_acuerdo AND T1.vigencia = T2.vigencia
+								WHERE T1.rubro = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";
+								$resreduccion2 = mysqli_query($linkbd,$sqlreduccion2);
+								$rowreduccion2 = mysqli_fetch_row($resreduccion2);
+								if($rowreduccion2[0] != ''){$valreduccion = round($rowreduccion2[0]);}
+								else {$valreduccion2 = 0;}
+								
+								$sqltabla = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, initransp, inicuin, iniservicios, iniingresos, adicion, reduccion, adicion2, reduccion2) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '$valinitransp', '$valinicuin', '$valiniserv', '$valiniingre', '$valadicion', '$valreduccion', '$valadicion2', '$valreduccion2')";
 								mysqli_query($linkbd,$sqltabla);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -351,6 +387,7 @@
 								ob_flush();
 								usleep(5);
 							}
+							$xy=1;
 							$iter = "filas01";
 							$iter2 = "filas02";
 							$sqlver="SELECT * FROM ".$_SESSION['tablatemporal']." ORDER BY id ASC";
@@ -363,16 +400,28 @@
 								{
 									echo "
 									<tr class=$iter>
+										<td class='titulos2'>
+											<a onClick=\"detallea('$xy','$rowver[1]')\" style='cursor:pointer;'>
+											<img id='img$xy' src='imagenes/plus.gif'>
+											</a>
+										</td>
 										<td>$rowver[1]</td>
 										<td>$rowver[2]</td>
 										<td style='text-align:right;'>$".number_format($sumaini,0,',','.')."</td>
 										<td style='text-align:right;'>$".number_format($sumatotal,0,',','.')."</td>
+									</tr>
+									<tr>
+									<td align='center'></td>
+										<td colspan='16'>
+											<div id='detalle$xy' style='display:none'></div>
+										</td>
 									</tr>";
 									$aux=$iter;
 									$iter=$iter2;
 									$iter2=$aux;
 									fputs($Descriptor1, "D;".$rowver[1].";".$sumaini.";".$sumatotal. "\r\n");
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$sumaini."\t".$sumatotal."\r\n");
+									$xy++;
 								}
 							}
 							echo "
