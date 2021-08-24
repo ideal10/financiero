@@ -195,7 +195,7 @@
 			?>
 			<table align="center" class="inicio">
 				<tr>
-					<td class="titulos" colspan="9"><p class="neon_titulos">.: Reportes CUIPIO</p></td>
+					<td class="titulos" colspan="9"><p class="neon_titulos">.: Reportes CUIPO</p></td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -1604,7 +1604,7 @@
 									//COMPROMISOS (RP)
 									{
 										$sqlrp = "
-										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov
+										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
 										FROM ccpetrp_detalle AS T1
 										INNER JOIN ccpetrp AS T2
 										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
@@ -1616,7 +1616,8 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											if($rowrp[9]==''){$vigenciagasto[] = '1';}
+											else {$vigenciagasto[] = $rowrp[9];}
 											if($rowrp[7] != '' && $rowrp[7] != null)
 											{
 												$programatico2[] = $rowrp[7];
@@ -1670,7 +1671,7 @@
 									//OBLIGACIONES CXP
 									{
 										$sqlcxp = "
-										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp
+										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoordenpago AS T2
 										ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
@@ -1682,7 +1683,8 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											if($rowcxp[10] == ''){$vigenciagasto[] = '1';}
+											else {$vigenciagasto[] = $rowcxp[10];}
 											if($rowcxp[1] != '' && $rowcxp[1] != null)
 											{
 												$programatico2[] = $rowcxp[1];
@@ -1801,7 +1803,7 @@
 									//PAGOS EGRESOS
 									{
 										$sqlegreso ="
-										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp
+										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag
 										FROM tesoordenpago_det AS T1
 										INNER JOIN tesoegresos AS T2 ON T1.id_orden = T2.id_orden
 										INNER JOIN tesoordenpago AS T3 ON T1.id_orden = T3.id_orden
@@ -1813,7 +1815,8 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											if($rowegreso[11] == ''){$vigenciagasto[] = '1';}
+											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null)
 											{
 												$programatico2[] = $rowegreso[2];
@@ -1969,8 +1972,8 @@
 							$sqlver="
 							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2
 							FROM ".$_SESSION['tablatemporal']." 
-							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin 
-							ORDER BY id ASC";
+							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin vigenciagastos
+							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
