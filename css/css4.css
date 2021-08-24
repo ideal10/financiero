@@ -293,3 +293,19 @@
 {display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
 .swsino-checkbox:checked + .swsino-label .swsino-inner {margin-left: 0;}
 .swsino-checkbox:checked + .swsino-label .swsino-switch {right: 0px;}
+
+.borde_neon1
+{
+	font-size: 1.1em;
+	background-color: #ddd;
+	border: 3px solid #9fc;
+	border-radius: 5px;
+	padding: 8px;
+	width: 400px;
+	box-shadow: 0 0 20px #4f9;
+}
+.neon_titulos
+{
+	color: #ffd;
+	text-shadow: 0 0 10px #fff;
+}

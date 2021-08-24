@@ -195,7 +195,7 @@
 			?>
 			<table align="center" class="inicio">
 				<tr>
-					<td class="titulos" colspan="9">.: Reportes CUIPIO</td>
+					<td class="titulos" colspan="9"><p class="neon_titulos">.: Reportes CUIPIO</p></td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -271,7 +271,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;overflow-x:hidden'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='5' class='titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</td>
+										<td colspan='5' class='titulos'><p class='neon_titulos'>.: A. PROGRAMACI&Oacute;N DE INGRESOS:</p></td>
 									</tr>
 									<tr>
 										<td style='width:20%;' id='totalcuentas' colspan='2'>Resultados Encontrados:</td>
@@ -445,7 +445,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td colspan='17' class='titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</td>
+										<td colspan='17' class='titulos'><p class='neon_titulos'>.: B. EJECUCI&Oacute;N DE INGRESOS:</p></td>
 									</tr>
 									<tr>
 										<td style='width:20%;' colspan='3' id='totalcuentas'></td>
@@ -1151,7 +1151,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td class='titulos' colspan='16' id='titulogento'></td>
+										<td class='titulos' colspan='16' ><p class='neon_titulos' id='titulogento'></p></td>
 									</tr>
 									<tr>
 										<td colspan='3' id='totalcuentas'></td>
@@ -1195,7 +1195,7 @@
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
-								$c=0;
+								$c=$numid=0;
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti=conectar_Multi($rowredglobal[1]);
@@ -1535,7 +1535,7 @@
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
 									<tr>
-										<td class='titulos' colspan='15' id='titulogento'></td>
+										<td class='titulos' colspan='15'><p class='neon_titulos' id='titulogento'></p></td>
 									</tr>
 									<tr>
 										<td colspan='3' id='totalcuentas'></td>
