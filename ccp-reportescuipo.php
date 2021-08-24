@@ -1349,7 +1349,7 @@
 									}
 									//ADICION INVERSION
 									{
-										$sqlAdicionInversion = "SELECT PD.valorcsf FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
+										$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 										$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 										while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
 										{
@@ -1364,7 +1364,7 @@
 												$nombrecuenta[] = 'CONSOLIDADO';
 											}
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											$vigenciagasto[] = $rowAdicionInversion[1];
 											$sector[] = '0';
 											$programatico[] = '0';
 											$bpin[] = '0';
@@ -1479,7 +1479,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin ORDER BY id ASC";
+							$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, seccpresupuestal, programatico,bpin,vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli=mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
