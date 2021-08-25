@@ -1343,7 +1343,8 @@
 											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											$programatico[] = $rowproducto[0];
+											if($rowproducto[0] !=''){$programatico[] = $rowproducto[0];}
+											else {$programatico[] = 0;}
 											$secpresupuestal[] = $rowredglobal[0];
 											$vigenciagasto[] = '1';
 											$bpin[] = 0;
@@ -1381,7 +1382,7 @@
 									}
 									//ADICION INVERSION
 									{
-										$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicadorproducto FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
+										$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 										$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 										while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
 										{
