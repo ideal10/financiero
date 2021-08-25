@@ -475,7 +475,7 @@
                     <td class="tamano01" style="width:2cm;">N&deg; de Factura:</td>
 
 					<td style="width:15%;">
-						<input  type="text" name="numeroFactura" id="numeroFactura" value="<?php echo @ $_POST['numeroFactura'];?>" style="width:100%;height:30px;" onChange='buscarFactura()' />
+						<input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo @ $_POST['numeroFactura'];?>" style="width:100%;height:30px;" onChange='buscarFactura()' />
 
 						<input type="hidden" value="" name="bc" id="bc">
 					</td>

@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
-	require_once 'funcionesSP.inc.php';
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -18,6 +18,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
 		</style>

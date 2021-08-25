@@ -27,11 +27,47 @@
 		<script type="text/javascript" src="css/programas.js"></script>
 
 		<script>	
+            function despliegamodalm(_valor,_tip,mensa,pregunta)
+            {
+                document.getElementById("bgventanamodalm").style.visibility=_valor;
+
+                if(_valor=="hidden")
+                {
+                    document.getElementById('ventanam').src="";
+                }
+                else
+                {
+                    switch(_tip)
+                    {
+                        case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
+                        case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
+                        case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
+                        case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+                    }
+                }
+            }
+
 			function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta = document.getElementById('codigoFactura').value;
 				location.href="serv-buscarFacturacion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
+
+            function reversar()
+            {
+                var estado = document.getElementById('estado').value;
+                var numeroFactura = document.getElementById('codigoFactura').value;
+
+                if(estado == 'Pago Pendiente')
+                {
+                    location.href="serv-reversarFactura.php?cd="+numeroFactura;
+                }
+                else
+                {
+                    despliegamodalm('visible','2','No se puede realizar reversion a esta factura');
+                }
+                
+            }
 		</script>
 
 		<?php titlepag();?>
@@ -64,6 +100,8 @@
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 
 					<a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+
+                    <a onclick="reversar()" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar Documento"></a>
                 </td>
 			</tr>
 		</table>
@@ -86,7 +124,7 @@
                     $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
                     $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
 
-                    $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowCorteDetalles[0]' ";
+                    $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato,id_vereda FROM srvclientes WHERE id = '$rowCorteDetalles[0]' ";
                     $resCliente = mysqli_query($linkbd,$sqlCliente);
                     $rowCliente = mysqli_fetch_row($resCliente);
 
@@ -103,6 +141,13 @@
                     $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = '$rowCliente[3]' ";
                     $resBarrio = mysqli_query($linkbd,$sqlBarrio);
                     $rowBarrio = mysqli_fetch_row($resBarrio);
+                    
+                    if($rowBarrio[0] == '')
+                    {
+                        $sqlBarrio = "SELECT nombre FROM srvveredas WHERE id = '$rowCliente[5]' ";
+                        $resBarrio = mysqli_query($linkbd,$sqlBarrio);
+                        $rowBarrio = mysqli_fetch_row($resBarrio);
+                    }
 
                     $sqlEstrato = "SELECT descripcion,uso FROM srvestratos WHERE id = '$rowCliente[4]' ";
                     $resEstrato = mysqli_query($linkbd,$sqlEstrato);
@@ -395,7 +440,7 @@
                         <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
 
                         <td>
-                            <input type="text" name="estado" style="text-align:center;height:30px;" value="<?php echo @ $_POST['estado'];?>"  readonly/>
+                            <input type="text" name="estado" id="estado" style="text-align:center;height:30px;" value="<?php echo @ $_POST['estado'];?>"  readonly/>
                         </td>
                     </tr>
 
@@ -454,7 +499,7 @@
                             <input type="text" name="usoDeSuelo" style="text-align:center;width:90%;height:30px;" value="<?php echo @ $_POST['usoDeSuelo'];?>" readonly/>
                         </td>
 
-                        <td class="tamano01" style="text-align:center;width:3.5cm;">Barrio</td>
+                        <td class="tamano01" style="text-align:center;width:3.5cm;">Sitio de Residencia:</td>
 
                         <td >
                             <input type="text" name="barrio" style="text-align:center;width:85%;height:30px;" value="<?php echo @ $_POST['barrio'];?>" readonly/>

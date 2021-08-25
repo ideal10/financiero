@@ -546,7 +546,7 @@ if($_POST[oculto]=='2')
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			//mysql_query($sqlr,$linkbd);	
 			//****creacion documento presupuesto ingresos		
-	  $sqlr="insert into pptosinrecibocajaspppto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'".$vigusu."')";
+	  $sqlr="insert into pptosinrecibocajaspppto (cuenta,idrecibo,valor,vigencia,productoservicio,medio_pago) values('$rowi[6]',$consec,$vi,'".$vigusu."', '$rowi[7]', 'CSF')";
 	  mysql_query($sqlr,$linkbd);	
 	  $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$rowi[6]."','".$_POST[tercero]."','INGRESO PROPIO',".$vi.",0,'$_POST[estadoc]','$_POST[vigencia]',18,'$consec',1,'','','$fechaf')";
 	  mysql_query($sqlr,$linkbd); 		
