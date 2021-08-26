@@ -1399,7 +1399,8 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = $rowAdicionInversion[1];
+											if($rowAdicionInversion[1]!=''){$vigenciagasto[] = $rowAdicionInversion[1];}
+											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
 											$codm1=substr($rowAdicionInversion[3],0,4);
 											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
@@ -1462,7 +1463,7 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											if($rowReduccion[1]!=''){$vigenciagasto[] = $rowReduccion[1];}
+											if($rowReduccion[2]!=''){$vigenciagasto[] = $rowReduccion[2];}
 											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
 											$codm1=substr($rowReduccion[3],0,4);
