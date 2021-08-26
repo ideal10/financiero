@@ -265,7 +265,7 @@
 						<input type="hidden" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>">
 					</td>
 					<td class="tamano01" style="width:2.5cm;">Codigo Entidad:</td>
-					<td><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
+					<td style="width:16%;"><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>" style="width:98%;height:30px;"></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="document.form2.submit()">Generar</em></td>
 					<input type="hidden" value="1" name="oculto">
 				</tr>
