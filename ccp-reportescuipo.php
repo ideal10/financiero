@@ -1715,8 +1715,9 @@
 											}
 											if($rowrp[4] == 'CSF'){$situaciondondos[]='1';}
 											else {$situaciondondos[]='2';}
-											if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
-											else {$politicapublica[] = 'NO APLICA';}
+											//if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
+											//else {$politicapublica[] = 'NO APLICA';}
+											$politicapublica[] = 'NO APLICA';
 											$terceroschip=0;
 											if(substr($rowrp[8],0, 1) == '2'){$compromisos[] = round($rowrp[3]);}
 											else {$compromisos[] = -1 * round($rowrp[3]);}
@@ -1782,8 +1783,9 @@
 											}
 											if($rowcxp[5] == 'CSF'){$situaciondondos[] = '1';}
 											else {$situaciondondos[] = '2';}
-											if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
-											else {$politicapublica[] = 'NO APLICA';}
+											//if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
+											//else {$politicapublica[] = 'NO APLICA';}
+											$politicapublica[] = 'NO APLICA';
 											$terceroschip=0;
 											$compromisos[]=0;
 											if(substr($rowcxp[7],0, 1) == '2'){$obligaciones[] = round($rowcxp[8]);}
@@ -1914,8 +1916,9 @@
 											}
 											if($rowegreso[6] == 'CSF'){$situaciondondos[] = '1';}
 											else {$situaciondondos[] = '2';}
-											if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
-											else {$politicapublica[] = 'NO APLICA';}
+											//if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
+											//else {$politicapublica[] = 'NO APLICA';}
+											$politicapublica[] = 'NO APLICA';
 											$terceroschip=0;
 											$compromisos[]=0;
 											$obligaciones[]=0;
@@ -1979,8 +1982,9 @@
 											}
 											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = '1';}
 											else {$situaciondondos[] = '2';}
-											if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
-											else {$politicapublica[] = 'NO APLICA';}
+											//if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
+											//else {$politicapublica[] = 'NO APLICA';}
+											$politicapublica[] = 'NO APLICA';
 											$terceroschip=0;
 											$compromisos[]=0;
 											$obligaciones[]=0;
