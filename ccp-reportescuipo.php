@@ -1439,6 +1439,39 @@
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
 										}
 									}
+									//REDUCCIONES 2
+									{
+										$sqlReduccion = "
+										SELECT T1.valor, T1.id, T1.vigencia_gasto
+										FROM ccpetreduccion AS T1 
+										INNER JOIN ccpetacuerdos AS T2
+										ON T1.acuerdo = T2.id_acuerdo AND T1.vigencia = T2.vigencia
+										WHERE T1.rubro = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";
+										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
+										while ($rowReduccion = mysqli_fetch_row($resReduccion))
+										{
+											if(substr($rowcta[0],0,4)!='2.3.')
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											else
+											{
+												$numerocuenta[] = '2.99';
+												$nombrecuenta[] = 'CONSOLIDADO';
+											}
+											$numerocuentaaux[] = $rowcta[0];
+											$secpresupuestal[] = $rowredglobal[0];
+											if($rowReduccion[1]!=''){$vigenciagasto[] = $rowReduccion[1];}
+											else {$vigenciagasto[] = '1';}
+											$sector[] = '0';
+											$programatico[] = '0';
+											$bpin[] = '0';
+											$apropiaini[] = 0;
+											$apropiadef[] = -1 * round($rowReduccion[0]);
+											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
+										}
+									}
 									//TRASLADOS CREDITO
 									{
 										$sqlCredito = "SELECT valor, id FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
@@ -1580,7 +1613,7 @@
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
 						}break;
-						case 4: //PROGRAMACION DE GASTOS - RESERVAS
+						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
 							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2);
 							$numid=$c=$idtemporal=0;
@@ -1802,7 +1835,6 @@
 										INNER JOIN humnom_presupuestal AS T2 ON T1.nomina = T2.id_nom
 										INNER JOIN humnomina AS T3 ON T1.nomina = T3.id_nom
 										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
-										GROUP BY T1.nomina
 										ORDER BY T1.nomina";
 										$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
 										while($rowcxpnom = mysqli_fetch_row($rescxpnom))
