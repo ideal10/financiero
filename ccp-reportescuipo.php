@@ -1355,7 +1355,7 @@
 									}
 									//ADICIONES
 									{
-										$sqlAdicion = "SELECT valor, id_adicion FROM ccpetadiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
+										$sqlAdicion = "SELECT valor, id_adicion, vigencia_gasto FROM ccpetadiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 										$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 										while ($rowAdicion = mysqli_fetch_row($resAdicion))
 										{
@@ -1371,7 +1371,8 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											if($rowAdicion[1] != ''){$vigenciagasto[] = $rowAdicion[2];}
+											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
 											$programatico[] = '0';
 											$bpin[] = '0';
