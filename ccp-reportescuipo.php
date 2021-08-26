@@ -1442,7 +1442,7 @@
 									//REDUCCIONES 2
 									{
 										$sqlReduccion = "
-										SELECT T1.valor, T1.id, T1.vigencia_gasto
+										SELECT T1.valor, T1.id, T1.vigencia_gasto, T1.indicador_producto
 										FROM ccpetreduccion AS T1 
 										INNER JOIN ccpetacuerdos AS T2
 										ON T1.acuerdo = T2.id_acuerdo AND T1.vigencia = T2.vigencia
@@ -1465,11 +1465,15 @@
 											if($rowReduccion[1]!=''){$vigenciagasto[] = $rowReduccion[1];}
 											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
-											$programatico[] = '0';
+											$codm1=substr($rowReduccion[3],0,4);
+											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
+											$resproducto = mysqli_query($linkbd, $sqlproducto);
+											$rowproducto = mysqli_fetch_row($resproducto);
+											$programatico[] = $rowproducto[0];
 											$bpin[] = '0';
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
-											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
+											$registroinfo[] = "Reducciones2 No: ".$rowReduccion[1];
 										}
 									}
 									//TRASLADOS CREDITO
