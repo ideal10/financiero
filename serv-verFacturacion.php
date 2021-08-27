@@ -57,10 +57,11 @@
             {
                 var estado = document.getElementById('estado').value;
                 var numeroFactura = document.getElementById('codigoFactura').value;
+                var corte = document.getElementById('codigoCorte').value;
 
-                if(estado == 'Pago Pendiente')
+                if(estado == 'Pago Pendiente' || estado == 'Factura Reversada')
                 {
-                    location.href="serv-reversarFactura.php?cd="+numeroFactura;
+                    location.href="serv-reversarFactura.php?cd="+numeroFactura+'&corte='+corte;
                 }
                 else
                 {
@@ -91,7 +92,7 @@
 
 					<a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 
-					<a href="serv-serviciosbuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-buscarFacturacion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
@@ -166,7 +167,7 @@
                                     break;
                         case 'V':	$estado="Pago Vencido";
                                     break;
-                        case 'R':	$estado="Factura Sin Realizar";
+                        case 'R':	$estado="Factura Reversada";
                                     break;
                         case 'A':	$estado="Acuero de Pago"
                                     ;break;
@@ -434,7 +435,7 @@
                         <td class="tamano01" style="text-align:center;width:3.5cm;">N&deg; Corte</td>
 
                         <td>
-                            <input type="text" name="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
+                            <input type="text" name="codigoCorte" id="codigoCorte" style="text-align:center;height:30px;" value="<?php echo @ $_POST['codigoCorte'];?>"  readonly/>
                         </td>
 
                         <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
@@ -518,6 +519,25 @@
                         <td colspan="3">
                             <input type="text" name="direccion" style="width:51.3%;height:30px;" value="<?php echo @ $_POST['direccion'];?>" readonly/>
                         </td>
+                    </tr>
+
+                    <tr>
+                        <?php
+                        if($_POST['estado'] == 'Factura Reversada')
+                        {
+                            $sql = "SELECT motivo FROM srvreversion_factura WHERE factura_origen = '$_POST[codigoFactura]'";
+                            $res = mysqli_query($linkbd,$sql);
+                            $row = mysqli_fetch_row($res);
+                            $_POST['motivo'] = $row[0];
+                        ?>
+                            <td class="tamano01" style="width: 3cm;">Motivo:</td>
+
+                            <td colspan="5">
+                                <input type="text" id="motivo" name="motivo" value="<?php echo $_POST['motivo'] ?>" style="width: 98%;" readonly>
+                            </td>
+                        <?php
+                        }
+                        ?>    
                     </tr>
                 </table>
             </div>
