@@ -47,6 +47,7 @@
 							<li onClick="location.href='serv-generarFacturacionPeriodo.php'" style="cursor:pointer;">Generar Facturaci&oacute;n Periodo</li>
 							<li onClick="location.href='serv-imprimirFacturacion.php'" style="cursor:pointer;">Imprimir Facturas</li>
 							<li onClick="location.href='serv-buscarFacturacion.php'" style="cursor:pointer;">Ver Facturas</li>
+							<li onClick="location.href='serv-generarFacturacionReversada.php'" style="cursor:pointer;">Generar facturaci&oacute;n reversada</li>
                         </ol>
                     </td>
 				</tr>							

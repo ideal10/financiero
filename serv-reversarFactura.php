@@ -63,9 +63,10 @@ date_default_timezone_set("America/Bogota");
 
         function funcionmensaje()
         {
-            // var idban=document.getElementById('codban').value;
+            var idban=document.getElementById('numeroFactura').value;
+            var corte=document.getElementById('corte').value;
 
-            // document.location.href = "serv-asignacion.php";
+            document.location.href = "serv-verFacturacion.php?idban="+idban+'&corte='+corte;
         }
 
         function respuestaconsulta(pregunta)
@@ -135,6 +136,7 @@ date_default_timezone_set("America/Bogota");
             {
                 $_POST['consecutivo'] = selconsecutivo('srvreversion_factura', 'id');
                 $_POST['numeroFactura'] = $_GET['cd'];
+                $_POST['corte'] = $_GET['corte'];
             }
         ?>
         
@@ -147,18 +149,18 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 
                 <tr>
-                    <td class="tamano01">Consecutivo:</td>
+                    <td class="tamano01" style="width: 3cm;">Consecutivo:</td>
                     <td style="width: 15%;">
-                        <input type="text" name="consecutivo" id="consecutivo" value="<?php echo $_POST['consecutivo'] ?>" style="height: 30px; text-align:center" readonly>
+                        <input type="text" name="consecutivo" id="consecutivo" value="<?php echo $_POST['consecutivo'] ?>" style="height: 30px; text-align:center; width: 98%;" readonly>
                     </td>
 
-                    <td class="tamano01">Numero Factura:</td>
+                    <td class="tamano01" style="width: 3cm;">Numero Factura:</td>
                     <td style="width: 15%;">
-                        <input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo $_POST['numeroFactura'] ?>" style="height: 30px; text-align:center;" readonly>
+                        <input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo $_POST['numeroFactura'] ?>" style="height: 30px; text-align:center; width: 98%;" readonly>
                     </td>
 
-                    <td class="tamano01">Fecha de Reversi&oacute;n:</td>
-                    <td style="width: 15%;">
+                    <td class="tamano01" style="width: 3cm;">Fecha de Reversi&oacute;n:</td>
+                    <td>
                         <input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fecha" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height: 30px; text-align:center;" readonly>&nbsp;
                         <img src="imagenes/calendario04.png" onClick="displayCalendarFor('fecha');" title="Calendario" class="icobut"/>
                     </td>
@@ -166,7 +168,6 @@ date_default_timezone_set("America/Bogota");
 
                 <tr>
                     <td class="tamano01">Concepto de Reversi&oacute;n:</td>
-
                     <td colspan="5">
                         <input type="text" name="concepto" id="concepto" value="<?php echo $_POST['concepto'] ?>" style="height: 30px; width:100%">
                     </td>
@@ -175,6 +176,7 @@ date_default_timezone_set("America/Bogota");
         </div>
 
         <input type="hidden" name="oculto" id="oculto" value="1">
+        <input type="hidden" name="corte" id="corte" value="<?php echo $_POST['corte'] ?>">
 
     </form>
 
@@ -183,9 +185,10 @@ date_default_timezone_set("America/Bogota");
         {
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
 			$fecha="$f[3]-$f[2]-$f[1]";
+            $vigencia = $f[3];
 
             //Primero hacer la reversión en el kardex
-            $sqlFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
+            $sqlFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro ASC";
             $resFacturacion = mysqli_query($linkbd,$sqlFacturacion);
             while($rowFacturacion = mysqli_fetch_assoc($resFacturacion))
             {
@@ -254,6 +257,66 @@ date_default_timezone_set("America/Bogota");
             //Cambio de estado de factura a reversado
             $sqlCorte = "UPDATE srvcortes_detalle SET estado_pago = 'R' WHERE numero_facturacion = '$_POST[numeroFactura]'";
             mysqli_query($linkbd,$sqlCorte);
+
+            $sqlCorte = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
+            $resCorte = mysqli_query($linkbd,$sqlCorte);
+            $rowCorte = mysqli_fetch_assoc($resCorte);
+
+            $tercero = '';
+            $cuenta = array();
+            $cc = array();
+            $valdebito = array();
+            $valcredito = array();
+            
+            //reversado comprobante cab
+            $sqlComprobanteCab = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[numeroFactura]' AND tipo_comp = '44'";
+            $resComprobanteCab = mysqli_query($linkbd,$sqlComprobanteCab);
+            $rowComprobanteCab = mysqli_fetch_assoc($resComprobanteCab);
+
+            $total = $rowComprobanteCab['total_debito'];
+
+            $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[consecutivo]', '2044', '$fecha', 'Reversado Facturacion corte $corte de la factura numero $_POST[numeroFactura]', $total, $total, '1') ";
+            //echo $sqlComprobanteCabecera;
+            mysqli_query($linkbd,$sqlComprobanteCabecera);
+
+            //reversado en contabilidad de la facturacion
+            $sqlBuscaComprobantes = "SELECT * FROM comprobante_det WHERE id_comp = '44 $_POST[numeroFactura]'";
+            $resBuscaComprobantes = mysqli_query($linkbd,$sqlBuscaComprobantes);
+            while($rowBuscaComprobantes = mysqli_fetch_assoc($resBuscaComprobantes))
+            {
+                $tercero = $rowBuscaComprobantes['tercero'];
+                $cuenta[] = $rowBuscaComprobantes['cuenta'];
+                $cc[] = $rowBuscaComprobantes['centrocosto'];
+                $valdebito[] = $rowBuscaComprobantes['valdebito'];
+                $valcredito[] = $rowBuscaComprobantes['valcredito'];
+            }
+
+            for ($i=0; $i <count($cuenta) ; $i++) 
+            { 
+                if($valdebito[$i] != 0)
+                {
+                    $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('2044 $_POST[consecutivo]','$cuenta[$i]','$tercero','$cc[$i]','Reversado de la factura $_POST[numeroFactura]','',0,$valdebito[$i],'1' ,'$vigencia')";
+                    mysqli_query($linkbd,$query);
+                }
+                elseif($valcredito[$i] != 0)
+                {
+                    $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('2044 $_POST[consecutivo]','$cuenta[$i]','$tercero','$cc[$i]','Reversado de la factura $_POST[numeroFactura]','','$valcredito[$i]',0,'1' ,'$vigencia')";
+                    mysqli_query($linkbd,$query);
+                }
+            }
+
+            $sqlReversar = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('44', '$_POST[numeroFactura]', '2044', '$_POST[consecutivo]')";
+            mysqli_query($linkbd,$sqlReversar);
+
+            $sqlReversarFactura = "INSERT INTO srvreversion_factura (corte, factura_origen, motivo, fecha) VALUES ('$rowCorte[id_corte]', '$_POST[numeroFactura]', '$_POST[concepto]', '$fecha')";
+            if(mysqli_query($linkbd,$sqlReversarFactura))
+            {
+                echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+            }
+            else
+            {
+                echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion: $e');</script>";
+            }
         }
     ?>
 </body>
