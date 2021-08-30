@@ -167,6 +167,13 @@
 				$rowproducto = mysqli_fetch_row($resproducto);
 				return($rowproducto[0]);
 			}
+			function fcolorlinea($valor1,$valor2,$valor3)
+			{
+				if($valor1 == $valor2 && $valor2 == $valor3){$color='';}
+				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color="style='background-color:rgba(255,217,59,1.00) !important;'";}
+				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
+				return $color;
+			}
 			titlepag();
 		?>
 </head>
@@ -2078,8 +2085,9 @@
 							{
 								$c++;
 								$porcentaje = $c * 100 / $totalcli;
+								$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
 								echo "
-								<tr class=$iter>
+								<tr class=$iter $colorlinea>
 									<td class='titulos2'>
 										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[5]','$rowver[7]','$rowver[8]', '$rowver[6]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
