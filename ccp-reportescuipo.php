@@ -101,7 +101,7 @@
 					return false;
 				},'json');
 			}
-			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin)
+			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin,vigengasto)
 			{
 				if($('#detalle'+id).css('display')=='none')
 				{
@@ -114,7 +114,7 @@
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
 				var toLoad= 'cpp-reportescuipodetalle4.php';
-				$.post(toLoad,{cuenta:cuenta,seccpresupuestal:seccpresupuestal,programatico:programatico,cpc:cpc,fuente:fuente,bpin:bpin},function (data){
+				$.post(toLoad,{cuenta:cuenta,seccpresupuestal:seccpresupuestal,programatico:programatico,cpc:cpc,fuente:fuente,bpin:bpin, vigengasto:vigengasto},function (data){
 					$('#detalle'+id).html(data.detalle);
 					return false;
 				},'json');
@@ -2089,7 +2089,7 @@
 								echo "
 								<tr class=$iter $colorlinea>
 									<td class='titulos2'>
-										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[5]','$rowver[7]','$rowver[8]', '$rowver[6]')\" style='cursor:pointer;'>
+										<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[5]','$rowver[7]','$rowver[8]', '$rowver[6]','$rowver[4]')\" style='cursor:pointer;'>
 											<img id='img$c' src='imagenes/plus.gif'>
 										</a>
 									</td>
