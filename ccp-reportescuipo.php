@@ -170,7 +170,7 @@
 			function fcolorlinea($valor1,$valor2,$valor3)
 			{
 				if($valor1 == $valor2 && $valor2 == $valor3){$color='';}
-				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color="style='background-color:rgba(54,46,239,1.00) !important;'";}
+				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color="style='background-color:rgba(25,151,255,1.00) !important;'";}
 				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
 				return $color;
 			}
