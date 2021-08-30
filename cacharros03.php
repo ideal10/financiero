@@ -97,6 +97,7 @@
 							<option value="">....</option>
 							<option value='1' <?php if(@$_POST['selecob']=='1'){echo "SELECTED";}?>>1: Recalcular las cuentas presupuestales de nomina (ingresar No Nomina)</option>
 							<option value='2' <?php if(@$_POST['selecob']=='2'){echo "SELECTED";}?>>2: Recalcular los aportes Parafiscales (ingresar No Nomina)</option>
+							<option value='3' <?php if(@$_POST['selecob']=='3'){echo "SELECTED";}?>>3: Dividir cuenta y proyecto en egreso nomina</option>
 						</select>
 					<td style="padding-bottom:5px" colspan="2"><em class="botonflecha" onClick="procesos();">Correr</em></td>
 					<td></td>
@@ -460,6 +461,26 @@
 							}
 							else{echo "<h3 class='example1'>Error agrega numero de nomina en inicio</h3>";}
 						}break;
+						case '3':	//Dividir cuenta y proyecto en egreso nomina
+						{
+							if($_POST['varini']=='SI')
+							{
+								$sqlr = "SELECT cuentap, id_det FROM tesoegresosnomina_det ORDER BY id_det";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									$cuentadiv = explode('<_>', $row[0]);
+									if(count($cuentadiv) > 1)
+									{
+										$nuevacuenta = $cuentadiv[0];
+										$proyectodiv = explode(' - ', $cuentadiv[1]);
+										$nuevoproyecto = $proyectodiv[0];
+										$sqlaux = "UPDATE tesoegresosnomina_det SET cuentap = '$nuevacuenta', id_proyecto = '$nuevoproyecto' WHERE id_det = '$row[1]'";
+										mysqli_query($linkbd,$sqlaux);
+									}
+								}
+							}
+						}
 					}
 					//if($_POST['varini']!='' && $_POST['varfin']!=''){}
 					//else{echo "error contenido inicial";}
