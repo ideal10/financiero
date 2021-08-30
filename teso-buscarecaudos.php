@@ -412,12 +412,17 @@
                             $filtro3 = "'$_POST[fechaini]'";
                             $filtro4 = "'$_POST[fechafin]'";
 
+							$sqlrFac = "SELECT factura_electronica FROM tesorecaudo_factura_elec WHERE id_tesorecaudo = '".$row[0]."'";
+							$respFac = mysqli_query($linkbd, $sqlrFac);
+							$rowFac = mysqli_fetch_row($respFac);
+
 							echo"
                                 <input type='hidden' name='codigoE[]' value='".$row[0]."'>
                                 <input type='hidden' name='nombreE[]' value='".$row[6]."'>
                                 <input type='hidden' name='fechaE[]' value='".$row[2]."'>
                                 <input type='hidden' name='nomContribuyente[]' value='".$row[4]."'>
                                 <input type='hidden' name='valorE[]' value='".$row[5]."'>
+                                <input type='hidden' name='facturaElectronica[]' value='".$rowFac[0]."'>
                             ";
 
                             if ($row[7]=='S')
