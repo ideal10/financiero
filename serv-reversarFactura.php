@@ -286,7 +286,6 @@ date_default_timezone_set("America/Bogota");
             $total = $rowComprobanteCab['total_debito'];
 
             $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[consecutivo]', '2044', '$fecha', 'Reversado Facturacion corte $corte de la factura numero $_POST[numeroFactura]', $total, $total, '1') ";
-            //echo $sqlComprobanteCabecera;
             mysqli_query($linkbd,$sqlComprobanteCabecera);
 
             //reversado en contabilidad de la facturacion
