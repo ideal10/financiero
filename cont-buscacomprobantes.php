@@ -564,39 +564,66 @@
           			<td><input type="text" name="total" size="20" onKeyUp="return tabular(event,this)"  value="<?php echo $_POST[total]; ?>" readonly ></td>
         		</tr>
         	</table>
-			<?php 
-			if($estadoFijo != 'S')
-			{
-			?>
+	
 				<table class="inicio">		
-					<tr><td class="titulos2" colspan="30">Agregar Detalle</td></tr>
+					<tr>
+						<td class="titulos2" colspan="30">Agregar Detalle</td>
+					</tr>
+
 					<tr>
 						<td class="saludo1" style="width:10%;">Cuenta:</td>
-						<td valign="middle" style="width:12%;"><input type="text" id="cuenta" name="cuenta" style="width:80%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>"  onKeyDown="llamadoesc(event,'1')"/><input type="hidden" value="0" name="bc"/>&nbsp;<a onClick="despliegamodal2('visible','2');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"/></a></td>
-						<td style="width:30%;"><input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>" style="width:100%;" readonly></td>
+						<td valign="middle" style="width:12%;">
+							<input type="text" id="cuenta" name="cuenta" style="width:80%;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[cuenta]?>"  onKeyDown="llamadoesc(event,'1')"/><input type="hidden" value="0" name="bc"/>&nbsp;<a onClick="despliegamodal2('visible','2');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"/></a>
+						</td>
+						<td style="width:30%;">
+							<input type="text" name="ncuenta" id="ncuenta" value="<?php echo $_POST[ncuenta]?>" style="width:100%;" readonly>
+						</td>
+
 						<td class="saludo1" style="width:8%;">Tercero:</td>
-						<td style="width:12%;"><input type="text" id="tercero" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')"><input type="hidden" value="0" name="bt" id="bt">
-				<a onClick="despliegamodal2('visible','1');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a></td>
-						<td ><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/></td>
+						<td style="width:12%;">
+							<input type="text" id="tercero" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST[tercero]?>"onKeyDown="llamadoesc(event,'2')">
+							<input type="hidden" value="0" name="bt" id="bt">
+							<a onClick="despliegamodal2('visible','1');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a>
+						</td>
+
+						<td>
+							<input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST[ntercero]?>" style="width:100%" readonly/>
+						</td>
 					</tr>
+
 					<tr>
 						<td width="101" class="saludo1">Centro Costo:</td>
-						<td><input type="text" id="cc" name="cc" onKeyUp="return tabular(event,this)" onBlur="buscacc(event)" value="<?php echo $_POST[cc]?>" onKeyDown="llamadoesc(event,'3')" style="width:80%"/><input type="hidden" value="0" name="bcc">&nbsp;<a onClick="despliegamodal2('visible','3');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a></td>
-						<td><input name="ncc" type="text" id="ncc" value="<?php echo $_POST[ncc]?>" style="width:100%" readonly></td>
+						<td>
+							<input type="text" id="cc" name="cc" onKeyUp="return tabular(event,this)" onBlur="buscacc(event)" value="<?php echo $_POST[cc]?>" onKeyDown="llamadoesc(event,'3')" style="width:80%"/><input type="hidden" value="0" name="bcc">&nbsp;<a onClick="despliegamodal2('visible','3');" style='cursor:pointer;'><img src="imagenes/find02.png" style="width:20px;"></a>
+						</td>
+						<td>
+							<input name="ncc" type="text" id="ncc" value="<?php echo $_POST[ncc]?>" style="width:100%" readonly>
+						</td>
+
 						<td width="115" class="saludo1">Detalle:</td>
-						<td colspan="2"><input type="text" name="detalle" id="detalle" style="width:100%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[detalle]?>" o|nClick="document.getElementById('detalle').focus();document.getElementById('detalle').select();"></td>
+						<td colspan="2">
+							<input type="text" name="detalle" id="detalle" style="width:100%" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[detalle]?>" o|nClick="document.getElementById('detalle').focus();document.getElementById('detalle').select();">
+						</td>
 					</tr>
+
 					<tr>
 						<td class="saludo1">Vlr Debito:</td>
-						<td colspan="2"><input type="text" name="vlrdeb" onKeyPress="javascript:return solonumeros(event)" onKeyDown="return tabular(event,this)"  value="0" onClick="document.getElementById('vlrdeb').focus();document.getElementById('vlrdeb').select();"></td>
+						<td colspan="2">
+							<input type="text" name="vlrdeb" onKeyPress="javascript:return solonumeros(event)" onKeyDown="return tabular(event,this)"  value="0" onClick="document.getElementById('vlrdeb').focus();document.getElementById('vlrdeb').select();">
+						</td>
+
 						<td width="115" class="saludo1">Vlr Credito:</td>
-						<td width="140"><input type="text" name="vlrcre"  onKeyPress="javascript:return solonumeros(event)" onKeyDown="return tabular(event,this)" value="0" onClick="document.getElementById('vlrcre').focus();document.getElementById('vlrcre').select();"></td>
-						<td colspan="2"><input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet"></td>
+						<td width="140">
+							<input type="text" name="vlrcre"  onKeyPress="javascript:return solonumeros(event)" onKeyDown="return tabular(event,this)" value="0" onClick="document.getElementById('vlrcre').focus();document.getElementById('vlrcre').select();">
+						</td>
+
+						<td colspan="2">
+							<input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet">
+						</td>
 					</tr>
+				
 				</table>
-			<?php
-			}
-			?>
+			
 	  		<?php if (!$_POST[oculto]){echo "<script>document.form2.tipocomprobante.focus();</script>";}?>
 		  	<input type="hidden" value="0" name="oculto" >	 
 			<?php 
