@@ -51,9 +51,9 @@
 			{
 				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
 				{
-					document.form2.fecha.value='';
-					document.form2.oculto.value=2;
-					document.form2.agregadet.value='';
+					// document.form2.fecha.value='';
+					// document.form2.oculto.value=2;
+					// document.form2.agregadet.value='';
 					document.form2.elimina.value='';
 					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 					document.form2.action="cont-buscacomprobantes.php";
@@ -66,9 +66,9 @@
 			{
 				if(document.form2.ncomp.value>1)
 				{
-					document.form2.fecha.value='';
-					document.form2.oculto.value=2;
-					document.form2.agregadet.value='';
+					// document.form2.fecha.value='';
+					// document.form2.oculto.value=2;
+					// document.form2.agregadet.value='';
 					document.form2.elimina.value='';
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
 					document.form2.tipcomp.value=document.form2.tipocomprobante.value;
@@ -565,6 +565,10 @@
         		</tr>
         	</table>
 	
+			<?php
+				if($estadoFijo != 'S')
+				{
+			?>
 				<table class="inicio">		
 					<tr>
 						<td class="titulos2" colspan="30">Agregar Detalle</td>
@@ -621,8 +625,10 @@
 							<input type="button" name="agrega" value="  Agregar  " onClick="agregardetalle()" ><input type="hidden" value="0" name="agregadet">
 						</td>
 					</tr>
-				
 				</table>
+			<?php
+				}
+			?>
 			
 	  		<?php if (!$_POST[oculto]){echo "<script>document.form2.tipocomprobante.focus();</script>";}?>
 		  	<input type="hidden" value="0" name="oculto" >	 
