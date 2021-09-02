@@ -541,7 +541,7 @@
                     	<select name="tipocomprobante" id="tipocomprobante" onKeyUp='return tabular(event,this)' onChange="validar()" style="width:100%;">
 		  					<option value="-1">.: Seleccione Tipo Comprobante</option>	  
 		   					<?php
-  		   						$sqlr="Select * from tipo_comprobante  where estado='S' AND id_cat=$_POST[categoria] order by codigo";
+  		   						$sqlr="Select * from tipo_comprobante  where estado='S' AND id_cat=$_POST[categoria] order by id_tipo";
 		 						$resp = mysql_query($sqlr,$linkbd);
 								while ($row =mysql_fetch_row($resp)) 
 								{
