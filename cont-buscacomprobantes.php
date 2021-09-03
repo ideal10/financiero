@@ -117,8 +117,8 @@
 				document.form2.oculto.value=2;
 			    document.form2.tipcomp.value=document.form2.tipocomprobante.value;
 				document.form2.catcompro.value=document.form2.categoria.value;
-				document.form2.agregadet.value='';
-				document.form2.elimina.value='';
+				// document.form2.agregadet.value='';
+				// document.form2.elimina.value='';
 				document.form2.action="cont-buscacomprobantes.php";
 				document.form2.submit();
 			}
