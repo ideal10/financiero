@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 elseif($valcredito[$i] != 0)
                 {
-                    $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('$comprobante_recaudo_reversion $_POST[codigo]','$tercero','$cc[$i]','Reversado del recaudo $_POST7[consecutivo]','','$valcredito[$i]',0,'1' ,'$vigencia')";
+                    $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('$comprobante_recaudo_reversion $_POST[codigo]','$cuenta[$i]','$tercero','$cc[$i]','Reversado del recaudo $_POST7[consecutivo]','','$valcredito[$i]',0,'1' ,'$vigencia')";
                     mysqli_query($linkbd,$query);
                 }
             }
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
             $sqlRecibo = "UPDATE srvrecibo_caja SET estado = 'N' WHERE consecutivo = '$_POST[consecutivo]'";
             mysqli_query($linkbd,$sqlRecibo);
 
-            $sqlReversarFactura = "INSERT INTO srvreversion_caja (consecutivo_recibo_caja, fecha, concepto) VALUES ('$_POST[consecutivo]', '$fecha', '$_POST[concepto]')";
+            $sqlReversarFactura = "INSERT INTO srvreversion_recibo_caja (consecutivo_recibo_caja, fecha, concepto) VALUES ('$_POST[consecutivo]', '$fecha', '$_POST[concepto]')";
             $res = mysqli_query($linkbd,$sqlReversarFactura);
             if($res)
             {

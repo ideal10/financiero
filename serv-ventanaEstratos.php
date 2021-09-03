@@ -20,12 +20,11 @@
 		<script>
 			var anterior;
 
-			function ponprefijo(pref,opc)
+			function ponprefijo(pref,opc,clase)
 			{
-				parent.document.form2.nombreEstrato.value = opc;
+				parent.document.form2.nombreEstrato.value = opc + ' - ' + clase;
 				parent.document.form2.id_estrato.value = pref;
 				parent.document.form2.nombreEstrato.focus();
-				
 				parent.despliegamodal2("hidden");
 			} 
 		</script> 
@@ -106,7 +105,7 @@
                         $rowClaseUso = mysqli_fetch_row($resClaseUso);
 
 						echo" 
-						<tr class='$co' onClick=\"javascript:ponprefijo('$row[0]','$row[1]')\">
+						<tr class='$co' onClick=\"javascript:ponprefijo('$row[0]','$row[1]', '$rowClaseUso[0]')\">
                             <td style='text-align:center'>$row[0]</td>
                             <td>$row[1]</td>
                             <td>$row[2] - $rowTipoUso[0]</td>

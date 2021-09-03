@@ -114,6 +114,7 @@
 			function validar3(){document.form2.submit();}
 			function validar2()
 			{
+				alert("hola");
 				document.form2.oculto.value=2;
 			    document.form2.tipcomp.value=document.form2.tipocomprobante.value;
 				document.form2.catcompro.value=document.form2.categoria.value;

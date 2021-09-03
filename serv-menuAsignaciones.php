@@ -49,7 +49,6 @@
                         <ol id="lista2">
 							<li onClick="location.href='serv-asignacion.php'" style="cursor:pointer;">Asignaci&oacute;n servicio</li>
 							<li onClick="location.href='serv-asignacionOtrosCobros.php'" style="cursor:pointer;">Asignaci&oacute;n otros cobros</li>
-							<li onClick="location.href='serv-asignacionContribuciones.php'" style="cursor:pointer;">Asignaci&oacute;n contribuci&oacute;n</li>
                             <li onClick="location.href='serv-asignacionExoneracion.php'" style="cursor:pointer;">Asignaci&oacute;n exoneraci&oacute;n</li>
                         </ol>
                     </td>
