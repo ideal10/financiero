@@ -51,8 +51,8 @@
 			{
 				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
 				{
-					// document.form2.fecha.value='';
-					// document.form2.oculto.value=2;
+					document.form2.fecha.value='';
+					document.form2.oculto.value=2;
 					// document.form2.agregadet.value='';
 					document.form2.elimina.value='';
 					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
@@ -66,8 +66,8 @@
 			{
 				if(document.form2.ncomp.value>1)
 				{
-					// document.form2.fecha.value='';
-					// document.form2.oculto.value=2;
+					document.form2.fecha.value='';
+					document.form2.oculto.value=2;
 					// document.form2.agregadet.value='';
 					document.form2.elimina.value='';
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
@@ -114,7 +114,6 @@
 			function validar3(){document.form2.submit();}
 			function validar2()
 			{
-				alert("hola");
 				document.form2.oculto.value=2;
 			    document.form2.tipcomp.value=document.form2.tipocomprobante.value;
 				document.form2.catcompro.value=document.form2.categoria.value;
