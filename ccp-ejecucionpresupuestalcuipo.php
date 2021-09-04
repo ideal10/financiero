@@ -150,6 +150,7 @@
 				if($_POST['oculto']=='')
 				{
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
+					$_POST['secpresupuestal'] = 0;
 				}
 				$vigusu = $_POST['vigeactual'];
 				
@@ -174,6 +175,26 @@
 									echo "<option value='$i'";
 									if ($_POST['vigeactual'] == $i) echo "selected";
 									echo">$i</option>";
+								}
+							?>
+						</select>
+					</td>
+					<td class="tamano01" style="width:2.5cm;">Secci&oacute;n Presupuestal:</td>
+					<td>
+						<select name="secpresupuestal" id="secpresupuestal"  style="height:30px;" onChange="document.form2.submit();" >
+							<?php
+								
+								if(0==$_POST['secpresupuestal']){echo " <option value='0' SELECTED>0 - TODAS</option>";}
+								else echo " <option value='0'>0 - TODAS</option>";
+								$sqlr="SELECT id, codigo, nombre FROM redglobal T1 ORDER BY id ASC";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if($row[1]==$_POST['secpresupuestal'])
+									{
+										echo "<option value='$row[1]' SELECTED>$row[1] -  $row[2]</option>";
+									}
+									else {echo "<option value='$row[1]'>$row[1] -  $row[2]</option>";}
 								}
 							?>
 						</select>
@@ -246,7 +267,8 @@
 						$sqlr = "CREATE TABLE $nombretablatemporal (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), disponibilidad double, compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50), apropiacionini double, apropiaciondef double, adiciones double, reducciones double, trascredito double, trascontracredito double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 						mysqli_query($linkbd,$sqlr);
 					}
-					$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";
+					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
+					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
 					{
