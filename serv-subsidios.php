@@ -105,7 +105,7 @@
 				}
 			}
 
-			function despliegamodal2(_valor)
+			function despliegamodal2(_valor, modal)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden")
@@ -114,7 +114,14 @@
 				}
 				else 
 				{
-					document.getElementById('ventana2').src="cuentasPresupuestalesIngresos-ventana.php?ti=1";
+					if(modal == 'presupuesto')
+					{
+						document.getElementById('ventana2').src="cuentasPresupuestalesIngresos-ventana.php?ti=1";
+					}
+					if(modal == 'estrato')
+					{
+						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
+					}
 				}
 			}
 
@@ -369,31 +376,19 @@
 					<td class="tamano01">Estrato:</td>
 
 					<td>
-						<select name="idestrato" id="idestrato" style="width:100%">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
-									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
-									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
-
-									if($_POST['idestrato']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
-									}
-									else {echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";}
-								}
-							?>
-						</select>
+						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width:98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
 					</td>
 
+					<td colspan="4">
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width: 100%;" readonly>
+					</td>
+				</tr>	
+
+				<tr>
 					<td class="tamano01">Porcentaje:</td>
 
 					<td>
-						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:95%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/>
+						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:92%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/>
 						%
 					</td>
 

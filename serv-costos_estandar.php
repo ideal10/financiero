@@ -129,7 +129,7 @@
 			{
 				var codigo = document.getElementById('codban').value;
 				var servicio = document.getElementById('codser').value;
-				var estrato = document.getElementById('idestrato').value;
+				var estrato = document.getElementById('id_estrato').value;
 				
 				if (codigo.trim()!='' && servicio.trim() && estrato != '-1') 
 				{
@@ -165,7 +165,14 @@
 				}
 				else
 				{
-					document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					if(_num == 'servicios')
+					{
+						document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					}
+					if(_num == 'estrato')
+					{
+						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
+					}
 				}
 			}
 
@@ -254,7 +261,7 @@
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/>
+						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible', 'servicios');" class="colordobleclik" autocomplete="off"/>
 					</td>
 
 					<td colspan="6">
@@ -268,31 +275,15 @@
 					<td class="tamano01">Estrato:</td>
 
 					<td>
-						<select name="idestrato" id="idestrato" style="width:100%">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr = "SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-
-								while ($row = mysqli_fetch_row($resp))
-								{
-									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
-									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
-									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
-
-									if($_POST['idestrato']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
-									}
-									else
-									{
-										echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";
-									}
-								}
-							?>
-						</select>
+						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width:98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato');" readonly>
 					</td>
-					
+
+					<td colspan="4">
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%;" readonly>
+					</td>
+				</tr>		
+
+				<tr>
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
 						<td colspan="">
@@ -374,7 +365,7 @@
 
 					$_POST['codban']=selconsecutivo('srvcostos_estandar','id');
 
-					$sqlr = "INSERT INTO srvcostos_estandar (id,id_servicio,id_estrato,costo_unidad,estado,concepto_contable,centro_costo) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['idestrato']."','".$_POST['valuni']."','$valest','$_POST[concecont]','$_POST[cc]')";
+					$sqlr = "INSERT INTO srvcostos_estandar (id,id_servicio,id_estrato,costo_unidad,estado,concepto_contable,centro_costo) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','$valest','$_POST[concecont]','$_POST[cc]')";
 					if(!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";

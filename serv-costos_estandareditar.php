@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd=conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -155,13 +156,20 @@
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 
-				if(_valor == "hidden")
+				if(_valor=="hidden")
 				{
 					document.getElementById('ventana2').src="";
 				}
 				else
 				{
-					document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					if(_num == 'servicios')
+					{
+						document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					}
+					if(_num == 'estrato')
+					{
+						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
+					}
 				}
 			}
 
@@ -273,7 +281,8 @@
 
 					$_POST['codban'] = $row[0];
 					$_POST['codser'] = $row[1];
-					$_POST['idestrato'] = $row[2];
+					$_POST['id_estrato'] = $row[2];
+					$_POST['nombreEstrato'] = buscaEstratoConClase($row[2]);
 					$_POST['valuni'] = $row[3];
 					$_POST['onoffswitch'] = $row[4];
 					$_POST['concecont'] = $row[5];
@@ -315,7 +324,7 @@
 					<td style="width:15%;">
 						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
 
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;" readonly/>
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%; height:30px; text-align:center;" readonly/>
 
 						<a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"><img src="imagenes/next.png"/></a>
 					</td>
@@ -337,30 +346,15 @@
 					<td class="tamano01">Estrato:</td>
 
 					<td>
-						<select name="idestrato" id="idestrato" style="width:100%">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
-									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
-									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
-
-									if($_POST['idestrato'] == $row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
-									}
-									else 
-									{
-										echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";
-									}
-								}
-							?>
-						</select>
+						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width:98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
 					</td>
 
+					<td colspan="4">
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%" readonly>
+					</td>
+				</tr>
+
+				<tr>
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
 					<td>
@@ -439,7 +433,7 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvcostos_estandar SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['idestrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest', concepto_contable='$_POST[concecont]', centro_costo='$_POST[cc]' WHERE id='".$_POST['codban']."' ";
+					$sqlr = "UPDATE srvcostos_estandar SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['id_estrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest', concepto_contable='$_POST[concecont]', centro_costo='$_POST[cc]' WHERE id='".$_POST['codban']."' ";
 					if(!mysqli_query($linkbd,$sqlr))
 					{
 						echo"
