@@ -48,7 +48,7 @@
 			}
 			function excell2(cuenta,seccpresupuestal,programatico,cpc,fuente,bpin,vigengasto)
 			{
-				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel2.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengastoS;
+				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel2.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengasto;
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
