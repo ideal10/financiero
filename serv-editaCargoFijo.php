@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -96,7 +97,14 @@
 				}
 				else
 				{
-					document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					if(_num == 'servicio')
+					{
+						document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					}
+					if(_num == 'estrato')
+					{
+						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
+					}
 				}
 			}
 
@@ -211,7 +219,8 @@
 
 					$_POST['codban'] = $row[0];
 					$_POST['codser'] = $row[1];
-					$_POST['idestrato'] = $row[2];
+					$_POST['id_estrato'] = $row[2];
+					$_POST['nombreEstrato'] = buscaEstratoConClase($_POST['id_estrato']);
 					$_POST['valuni'] = $row[3];
 					$_POST['onoffswitch'] = $row[4];
 
@@ -260,7 +269,7 @@
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;height:30px;text-align:center" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/>
+						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;height:30px;text-align:center" onDblClick="despliegamodal2('visible', 'servicio');" class="colordobleclik" autocomplete="off"/>
 					</td>
 
 					<td colspan="6">
@@ -271,33 +280,18 @@
 				<input type="hidden" name="bser" id="bser" value="0"/>
 
 				<tr>
-					<td class="tamano01">Estrato:</td>
+					<td class="tamano01" style="width: 3cm;">Estrato:</td>
 
 					<td>
-						<select name="idestrato" id="idestrato" style="width:100%;height: 30px;">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
-									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
-									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
-
-									if($_POST['idestrato']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
-									}
-									else 
-									{
-										echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";
-									}
-								}
-							?>
-						</select>
+						<input type="text" name="id_estrato" id="id_estrato" class="colordobleclik" value="<?php echo $_POST['id_estrato'] ?>" ondblclick="despliegamodal2('visible', 'estrato')" style="height: 30px; width:98%; text-align:center;" readonly>
 					</td>
 
+					<td colspan="4">
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width: 100%; text-align:center" readonly>
+					</td>
+				</tr>
+
+				<tr>
 					<td class="tamano01" style="width:3cm;">Valor Fijo:</td>
 
 					<td style="width:15%;">
@@ -334,7 +328,7 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvcargo_fijo SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['idestrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr = "UPDATE srvcargo_fijo SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['id_estrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest' WHERE id='".$_POST['codban']."'";
 
 					if (!mysqli_query($linkbd,$sqlr))
 					{

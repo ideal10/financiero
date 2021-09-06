@@ -100,7 +100,7 @@
 			{
 				var idban=document.getElementById('codban').value;
 
-				document.location.href = "serv-recaudoAnticipado.php";
+				document.location.href = "serv-recaudoAnticipadoVisualizar.php?idban="+idban;
 			}
 
 			function respuestaconsulta(pregunta)

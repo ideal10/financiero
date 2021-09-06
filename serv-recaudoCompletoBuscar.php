@@ -190,7 +190,7 @@
                     }
                 }
 
-				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY D.numero_facturacion DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY D.numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -201,7 +201,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.consecutivo DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.consecutivo DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
@@ -230,7 +230,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -242,7 +242,7 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='9'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='10'>Facturas Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
 							<td class='titulos2' height: 30px;'>Consecutivo</td>
                             <td class='titulos2' height: 30px;'>N&deg; Corte</td>
@@ -253,6 +253,7 @@
                             <td class='titulos2' style='text-align:center'>N&deg; Documento</td>
                             <td class='titulos2' style='text-align:center'>Direcci&oacute;n</td>
                             <td class='titulos2' style='text-align:center'>Total Pago</td>
+							<td class='titulos2' style='text-align:center'>Estado</td>
 						</tr>";
 						$iter='saludo1a';
 						$iter2='saludo2';
@@ -282,6 +283,15 @@
 								$estilo="";
 							}
 
+							switch ($row[6]) 
+						    {
+                                case 'S':	$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Pago Realizado' style='width:20px;'/>";
+                                            break;
+                                case 'N':	$imgsem="<img src='imagenes/sema_amarilloOFF.jpg' title='Factura reversada' style='width:20px;'/>";
+                                            break;
+                                default:	$imgsem="";
+						    }
+
 							$idcta  = "'$row[0]'";
 							$corte  = "'$row[2]'";
 							$numfil = "'$filas'";
@@ -298,6 +308,7 @@
                                 <td class='' style='text-align:center;'>$documentoCliente</td>
                                 <td class='' style='text-align:center;'>$rowDireccion[0]</td>
                                 <td class='' style='text-align:center;'>$row[4]</td>
+								<td class='' style='text-align:center;'>$imgsem</td>
 							</tr>";
 
 							$aux = $iter;

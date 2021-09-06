@@ -91,6 +91,22 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+			function reversar()
+			{
+				var estado = document.getElementById('estadoPago').value;
+				var consecutivo = document.getElementById('consecutivo').value;
+				var corte = document.getElementById('corte').value;
+
+				if(estado == 'PAGO REALIZADO')
+                {
+                    location.href="serv-reversarRecaudo.php?cs="+consecutivo+'&corte='+corte;
+                }
+                else
+                {
+                    despliegamodalm('visible','2','No se puede realizar reversion a esta factura');
+                }
+			}
 		</script>
 		<?php titlepag();?>
 	</head>
@@ -119,6 +135,8 @@
 					<a href="serv-recaudoCompletoBuscar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 
 					<a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
+					
+					<a onclick="reversar()" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar Documento"></a>
                 </td>
 			</tr>
 		</table>
@@ -168,16 +186,26 @@
 					$_POST['nbanco'] = buscaCuentaEnCuentasnicsp($rowReciboCaja['numero_cuenta']);
 					$totalg = number_format($_POST['valor'],2,'.','');
                     $_POST['letras'] = convertirdecimal($totalg,'.');
+
+					switch($rowReciboCaja['estado'])
+					{
+						case 'S':
+							$_POST['estadoPago'] = 'PAGO REALIZADO';
+							$color = 'width: 100%; text-align:center; background: #8FFF4B;';
+							break;
+						
+						case 'N':
+							$_POST['estadoPago'] = 'PAGO REVERSADO';
+							$color = 'width: 100%; text-align:center; background: #ACACAC;';
+							break;
+					}
+
 				
                     //base srvcortes_detalles
                     $sqlCorteDetalles = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
                     $resCorteDetalles = mysqli_query($linkbd,$sqlCorteDetalles);
                     $rowCorteDetalles = mysqli_fetch_assoc($resCorteDetalles);
 
-                    if($rowCorteDetalles['estado_pago'] == 'P')
-                    {
-                        $_POST['estadoPago'] = 'PAGO REALIZADO';
-                    }
                     $_POST['corte'] = $rowCorteDetalles['id_corte'];
 
 
@@ -289,10 +317,10 @@
                         <input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
                     </td>
 
-                    <td class="tamano01" style="width: 10%;">Estado de Pago:</td>
+                    <td class="tamano01" style="width: 8%;">Estado de Pago:</td>
 
                     <td>
-                        <input type="text" name="estadoPago" id="estadoPago" style="width: 100%; background:chartreuse; text-align:center;" value="<?php echo @$_POST['estadoPago']; ?>" readonly>
+                        <input type="text" name="estadoPago" id="estadoPago" style="<?php echo $color;?>" value="<?php echo @$_POST['estadoPago']; ?>" readonly>
                     </td>
                     
                 </tr>

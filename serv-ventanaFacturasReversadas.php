@@ -19,9 +19,10 @@
         <script type="text/javascript" src="css/calendario.js"></script>
 		<script>
 			var anterior;
-			function enviaFactura(factura)
+			function enviaFactura(factura, id)
 			{
 				parent.document.form2.facturaReversada.value = factura;
+				parent.document.form2.id_reversion.value = id;
                 parent.document.form2.reversado.value = '2';
 				parent.despliega_modales("hidden");
                 parent.document.form2.submit();
@@ -85,7 +86,7 @@
                     $res = mysqli_query($linkbd,$sql);
                     $row = mysqli_fetch_assoc($res);
 
-                    $sqlReversado = "SELECT factura_origen, motivo, fecha FROM srvreversion_factura WHERE corte = '$row[numero_corte]' AND factura_nueva_reversada = '0' $filtroBusqueda";
+                    $sqlReversado = "SELECT factura_origen, motivo, fecha, id FROM srvreversion_factura WHERE corte = '$row[numero_corte]' AND factura_nueva_reversada = '0' $filtroBusqueda";
                     $resReversado = mysqli_query($linkbd,$sqlReversado);
                     $_POST['numtop'] = mysqli_num_rows($resReversado);
 
@@ -97,7 +98,7 @@
 						echo 
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" "; 
 						
-					    echo" onClick=\"javascript:enviaFactura('$rowReversado[0]')\"";
+					    echo" onClick=\"javascript:enviaFactura('$rowReversado[0]', '$rowReversado[3]')\"";
 					 
 						echo"
                             <td></td>

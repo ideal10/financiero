@@ -96,6 +96,14 @@ date_default_timezone_set("America/Bogota");
                 despliegamodalm('visible','2','Falta información para realizar la reversion');
             }
         }
+
+        function atras()
+        {
+            var idban=document.getElementById('numeroFactura').value;
+            var corte=document.getElementById('corte').value;
+
+            document.location.href = "serv-verFacturacion.php?idban="+idban+'&corte='+corte;
+        }
     </script>
 </head>
 
@@ -120,6 +128,8 @@ date_default_timezone_set("America/Bogota");
                 <a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                 <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+
+                <a onclick="atras()" class="mgbt"><img src="imagenes/iratras.png" alt="Atras" title="Atras"></a>
             </td>
         </tr>
     </table>
@@ -276,7 +286,6 @@ date_default_timezone_set("America/Bogota");
             $total = $rowComprobanteCab['total_debito'];
 
             $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[consecutivo]', '2044', '$fecha', 'Reversado Facturacion corte $corte de la factura numero $_POST[numeroFactura]', $total, $total, '1') ";
-            //echo $sqlComprobanteCabecera;
             mysqli_query($linkbd,$sqlComprobanteCabecera);
 
             //reversado en contabilidad de la facturacion

@@ -15,6 +15,7 @@
 	$cpc = $_POST['cpc'];
 	$fuente = $_POST['fuente'];
 	$bpin = $_POST['bpin'];
+	$vigengasto = $_POST['vigengasto'];
 	$tabla = "<table class='inicio'>
 	<tr style='text-align:center;'>
 		<td class='titulos2'>Cuenta</td>
@@ -36,7 +37,7 @@
 	$sqlver="
 	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2
 	FROM ".$_SESSION['tablatemporal']."
-	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin'
+	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = mysqli_fetch_row($resver))

@@ -183,4 +183,22 @@ function buscaNombreTipoMovimiento($movimiento)
     $nombre = $row[0];
     return $nombre;
 }
+
+function buscaEstratoConClase($id)
+{
+    $linkbd = conectar_v7();
+
+    $nombreEstrato = '';
+    $sql = "SELECT * FROM srvestratos WHERE id = '$id'";
+    $res = mysqli_query($linkbd,$sql);
+    $row = mysqli_fetch_assoc($res);
+
+    $sqlClaseUso = "SELECT * FROM srvusosdesuelo WHERE id = '$row[uso]'";
+    $resClaseUso = mysqli_query($linkbd,$sqlClaseUso);
+    $rowClaseUso = mysqli_fetch_assoc($resClaseUso);
+
+    $nombreEstrato = $row['descripcion'] . ' - ' . $rowClaseUso['nombre'];
+
+    return $nombreEstrato;
+}
 ?>

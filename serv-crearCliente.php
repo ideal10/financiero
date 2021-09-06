@@ -314,7 +314,7 @@
 
 					<td class="tamano01">Estrato:</td>
 					
-					<td>
+					<td colspan="2">
 						<input type="text" name='nombreEstrato' id='nombreEstrato' value="<?php echo $_POST['nombreEstrato']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'estratos');" class="colordobleclik" readonly>
 
 						<input type="hidden" name='id_estrato' id='id_estrato' value="<?php echo $_POST['id_estrato']?>">

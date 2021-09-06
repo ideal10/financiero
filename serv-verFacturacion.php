@@ -59,7 +59,7 @@
                 var numeroFactura = document.getElementById('codigoFactura').value;
                 var corte = document.getElementById('codigoCorte').value;
 
-                if(estado == 'Pago Pendiente' || estado == 'Factura Reversada')
+                if(estado == 'Pago Pendiente')
                 {
                     location.href="serv-reversarFactura.php?cd="+numeroFactura+'&corte='+corte;
                 }
@@ -162,15 +162,20 @@
                     switch ($rowCorteDetalles[2]) 
                     {
                         case 'S': 	$estado="Pago Pendiente";
+                                    $color = "text-align:center; height:30px; background: #F2FA49";
                                     break;
                         case 'P':	$estado="Pago Realizado";
+                                    $color = "text-align:center; height:30px; background: #8FFF4B";
                                     break;
                         case 'V':	$estado="Pago Vencido";
+                                    $color = "text-align:center; height:30px; background: #FA4949";
                                     break;
                         case 'R':	$estado="Factura Reversada";
+                                    $color = "text-align:center; height:30px; background: #ACACAC";
                                     break;
-                        case 'A':	$estado="Acuero de Pago"
-                                    ;break;
+                        case 'A':	$estado="Acuero de Pago";
+                                    $color = "text-align:center; height:30px; background: #137ED8";
+                                    break;
                         default:	$estado="";
                     }
 
@@ -441,7 +446,7 @@
                         <td class="tamano01" style="text-align:center;width:3.5cm;">Estado</td>
 
                         <td>
-                            <input type="text" name="estado" id="estado" style="text-align:center;height:30px;" value="<?php echo @ $_POST['estado'];?>"  readonly/>
+                            <input type="text" name="estado" id="estado" style="<?php echo $color ?>" value="<?php echo @ $_POST['estado'];?>"  readonly/>
                         </td>
                     </tr>
 
@@ -525,16 +530,25 @@
                         <?php
                         if($_POST['estado'] == 'Factura Reversada')
                         {
-                            $sql = "SELECT motivo FROM srvreversion_factura WHERE factura_origen = '$_POST[codigoFactura]'";
+                            $sql = "SELECT motivo,fecha FROM srvreversion_factura WHERE factura_origen = '$_POST[codigoFactura]'";
                             $res = mysqli_query($linkbd,$sql);
                             $row = mysqli_fetch_row($res);
                             $_POST['motivo'] = $row[0];
+                            $_POST['fecha_reversion'] = $row[1];
                         ?>
-                            <td class="tamano01" style="width: 3cm;">Motivo:</td>
+                            <td class="tamano01">Fecha Reversi&oacute;n</td>
 
-                            <td colspan="5">
+                            <td>
+                                <input type="text" name="fecha_reversion" id="fecha_reversion" value="<?php echo $_POST['fecha_reversion'] ?>" style="width: 98%; height: 30px; text-align:center;" readonly/>
+                            </td>
+
+                            <td class="tamano01" style="width: 3cm; text-align:center;">Motivo:</td>
+
+                            <td colspan="3">
                                 <input type="text" id="motivo" name="motivo" value="<?php echo $_POST['motivo'] ?>" style="width: 98%;" readonly>
                             </td>
+
+
                         <?php
                         }
                         ?>    
