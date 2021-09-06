@@ -71,6 +71,7 @@
 			{
 				if(parseFloat(document.form2.idcomp.value)<parseFloat(document.form2.maximo.value)){
 					document.form2.oculto.value=1;
+					document.form2.ajusteMil.value = '';
 					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
 					document.form2.action="cont-pagoterceros-reflejar.php";
 					document.form2.submit();
@@ -80,6 +81,7 @@
 			{
 				if(document.form2.idcomp.value>1){
 					document.form2.oculto.value=1;
+					document.form2.ajusteMil.value = '';
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
 					document.form2.action="cont-pagoterceros-reflejar.php";
 					document.form2.submit();
@@ -88,6 +90,7 @@
 			function validar2()
 			{
 				document.form2.oculto.value=1;
+				document.form2.ajusteMil.value = '';
 		//		document.form2.ncomp.value=document.form2.idcomp.value;
 				document.form2.action="cont-pagoterceros-reflejar.php";
 				document.form2.submit();
@@ -99,6 +102,11 @@
 				document.form2.submit(); 
 				document.form2.action="";
 				document.form2.target="";
+			}
+			function ajusteMiles()
+			{
+				document.form2.ajusteMil.value = 2;
+				document.form2.submit();
 			}
 		</script>
 		<?php titlepag();?>
@@ -189,38 +197,43 @@
 					$r=mysql_fetch_row($res);
 					$_POST[idcomp]=$r[0];
 					$check1="checked";
+				}
+
 				
-					$sqlr="select * from tesopagoterceros where id_pago=$_POST[idcomp]";
-					$res=mysql_query($sqlr,$linkbd);
-					$consec=0;
-					while($r=mysql_fetch_row($res))
+				$sqlr="select * from tesopagoterceros where id_pago=$_POST[idcomp]";
+				$res=mysql_query($sqlr,$linkbd);
+				$consec=0;
+				while($r=mysql_fetch_row($res))
+				{
+					$consec=$r[0];
+					$fec=$r[10];
+					$_POST[fecha]=$fec;
+					ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+					$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
+					$_POST[fecha]=$fechaf;
+					$_POST[vigencia]=$fecha[1];
+					if ($r[3]!='')
 					{
-						$consec=$r[0];
-						$fec=$r[10];
-						$_POST[fecha]=$fec;
-						ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
-						$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
-						$_POST[fecha]=$fechaf;
-						$_POST[vigencia]=$fecha[1];
-						if ($r[3]!='')
-						{
-							$_POST[tipop]="cheque";
-							$_POST[ncheque]=$r[3];
-						}
-						if($r[4]!='')
-						{
-							$_POST[tipop]="transferencia";
-							$_POST[ntransfe]=$r[4];
-						}
-						$_POST[mes]=$r[6];
-						$_POST[banco]=$r[2];
-						$_POST[tercero]=$r[1];
-						$_POST[ntercero]=buscatercero($r[1]);
-						$_POST[cc]=$r[8];
-						$_POST[concepto]=$r[7];
-						$_POST[valorpagar]=$r[5];
-						$_POST[estado]=$r[9];
-						$_POST[ajuste]=$r[11];
+						$_POST[tipop]="cheque";
+						$_POST[ncheque]=$r[3];
+					}
+					else
+					{
+						$_POST[tipop]="transferencia";
+						$_POST[ntransfe]=$r[4];
+					}
+					$_POST[mes]=$r[6];
+					$_POST[banco]=$r[2];
+					$_POST[tercero]=$r[1];
+					$_POST[ntercero]=buscatercero($r[1]);
+					$_POST[cc]=$r[8];
+					$_POST[concepto]=$r[7];
+					$_POST[valorpagar]=$r[5];
+					$_POST[estado]=$r[9];
+
+					if(!$_POST[ajusteMil])
+					{
+						$_POST[ajuste] = $r[11];
 						if($r[11]==1)
 						{
 							$_POST[valorpagarmil]=round($_POST[valorpagar]/1000)*1000;
@@ -232,7 +245,22 @@
 							$_POST[diferencia]=0;
 						}
 					}
+					else
+					{
+						if($_POST[ajuste]==1)
+						{
+							$_POST[valorpagarmil]=round($_POST[valorpagar]/1000)*1000;
+							$_POST[diferencia]=$_POST[valorpagarmil]-$_POST[valorpagar];
+						}
+						else
+						{
+							$_POST[valorpagarmil]=$_POST[valorpagar];
+							$_POST[diferencia]=0;
+						}
+					}
+					
 				}
+				
 				$sqlr="select * from tesopagoterceros_det where id_pago=$_POST[idcomp]";
 				$res=mysql_query($sqlr,$linkbd);
 				$consec=0;
@@ -277,6 +305,7 @@
 						<input type="hidden" value="<?php echo $_POST[maximo]?>" name="maximo">
 						<input type="hidden" value="<?php echo $_POST[codrec]?>" name="codrec" id="codrec">
 						<input type="hidden" value="1" name="oculto" id="oculto">
+						<input type="hidden" value="1" name="ajusteMil" id="ajusteMil">
 					</td>
 					<td style="width:1.5cm" class="saludo1">Fecha: </td>
 					<td style="width:25%" >
@@ -413,7 +442,7 @@
 					<td><input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST[valorpagar],0,',','.') ?>" style="width:50%; text-align:right" readonly/></td>
 				</tr>
 				<tr>
-					<td class="saludo1">Ajuste Miles: <input type="checkbox" name="ajuste" id="ajuste"  value="1" onClick="document.form2.submit()" <?php if($_POST[ajuste]==1) echo "checked"; ?>/></td>
+					<td class="saludo1">Ajuste Miles: <input type="checkbox" name="ajuste" id="ajuste"  value="1" onClick="ajusteMiles()" <?php if($_POST[ajuste]==1) echo "checked"; ?>/></td>
 					<td><input name="valorpagarmil" type="text" id="valorpagarmil" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST[valorpagarmil],0,',','.') ?>" style="width:60%; text-align:right" readonly/>
 					<input name="diferencia" type="text" id="diferencia" onKeyUp="return tabular(event,this)" value="<?php echo round($_POST[diferencia],0) ?>" style="width:30%; text-align:center" readonly></td>
 				</tr>
