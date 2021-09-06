@@ -41,6 +41,7 @@
 				</tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
+							<li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - gastos</li>
 							<li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li>
 							<li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos</li>
 							<li onClick="location.href='ccp-auxiliarcuentaingresos.php'" style="cursor:pointer;">Ejecuci&oacute;n por cuentas de ingresos</li>
@@ -65,7 +66,7 @@
 		{
 			var valor= $('#cambioVigencia').val();
 			var user ="<?php echo $_SESSION[cedulausu]; ?>";
-			var confirma=confirm('¿Realmente desea cambiar la vigencia?');
+			var confirma=confirm('ï¿½Realmente desea cambiar la vigencia?');
 			if(confirma)
 			{
 				var anobloqueo=bloqueo.split("-");
