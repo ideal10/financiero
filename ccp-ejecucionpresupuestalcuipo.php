@@ -38,17 +38,17 @@
 					}
 				}
 			}
-			function pdf()
+			function excell()
 			{
-				document.form2.action = "pdfejecuciongastos.php";
+				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel.php";
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function excell()
+			function excell2(cuenta,seccpresupuestal,programatico,cpc,fuente,bpin,vigengasto)
 			{
-				document.form2.action = "presu-ejecuciongastosexcel.php";
+				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel2.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengastoS;
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
@@ -161,7 +161,7 @@
 				<script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?></tr>
 			<tr><?php menu_desplegable("ccpet"); ?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/print.png" title="imprimir" onClick="pdf()" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src='imagenes/add.png' title='Nuevo' onClick="location.href='ccp-reportescuipo.php'" class="mgbt"><img src="imagenes/guardad.png" title="Guardar" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="document.form2.submit()" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/excel.png" title="Excel" onClick='excell()' class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">

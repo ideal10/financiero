@@ -8,7 +8,6 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-
 	$cuenta = $_POST['cuenta'];
 	$seccpresupuestal = $_POST['seccpresupuestal'];
 	$programatico = $_POST['programatico'];
@@ -39,13 +38,13 @@
 		<td class='titulos2'>Compromisos</td>
 		<td class='titulos2'>Obligaciones</td>
 		<td class='titulos2'>Pagos</td>
-		<td class='titulos2'>Tipo Tabla</td>
+		<td class='titulos2'>Tipo Tabla&nbsp;&nbsp;<img src='imagenes/excel.png' title='Excel' onClick=\"excell2('$cuenta', '$seccpresupuestal', '$programatico', '$cpc', '$fuente', '$bpin', '$vigengasto')\" style='width:20px; cursor:pointer;'></td>
 	</tr>";
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
 	$sqlver="
 	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, disponibilidad, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito
 	FROM $nombretablatemporal
-	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin' AND vigenciagastos = $vigengasto
+	WHERE codigocuenta = '$cuenta'AND seccpresupuestal = '$seccpresupuestal' AND programatico = '$programatico' AND cpc = '$cpc' AND fuente = '$fuente' AND bpin = '$bpin' AND vigenciagastos = '$vigengasto'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = mysqli_fetch_row($resver))
