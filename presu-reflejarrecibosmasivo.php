@@ -815,17 +815,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowp[0]', $concecc,$vi,'$vigusu','$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowi[6]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -858,17 +860,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu','$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}	
@@ -903,17 +907,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -945,17 +951,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -988,17 +996,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}	
@@ -1028,17 +1038,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."','$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1066,17 +1078,19 @@
 																$numreg=mysql_num_rows($resul);
 																while($rowp = mysql_fetch_row($resul))
 																{
+																	$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																	if($rowp[0]!="" && $vi>0)
 																	{
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);	
 																	}
 																}
 																if($numreg==0 )
 																{
+																	$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																	if($vi>0)
 																	{
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);
 																	}
 																}
@@ -1139,17 +1153,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1181,17 +1197,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1217,17 +1235,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1282,17 +1302,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1317,17 +1339,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1357,17 +1381,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1397,17 +1423,19 @@
 															$numreg=mysql_num_rows($resul);
 															while($rowp = mysql_fetch_row($resul))
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																if($rowp[0]!="" && $vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
 															if($numreg==0 )
 															{
+																$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																if($vi>0)
 																{
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]', $concecc,$vi,'$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																}
 															}
@@ -1435,17 +1463,19 @@
 																$numreg=mysql_num_rows($resul);
 																while($rowp = mysql_fetch_row($resul))
 																{
+																	$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
 																	if($rowp[0]!="" && $vi>0)
 																	{
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowp[0]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);	
 																	}
 																}
 																if($numreg==0 )
 																{
+																	$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
 																	if($vi>0)
 																	{
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$concecc,$vi,'".$vigusu."', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);	
 																	}
 																}
@@ -1619,7 +1649,8 @@
 														$valorcred=0;
 														$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$industria WHERE cuenta='$row[6]' and vigencia= '$vigusu'";
 														mysql_query($sqlr,$linkbd);
-														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc,$sanciones,'$vigusu')";
+														$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]',$concecc,$sanciones,'$vigusu', '$fuenteIngreso')";
 														mysql_query($sqlr,$linkbd);	
 														if($row[6]!="")
 														{
@@ -1635,7 +1666,8 @@
 														//$totalindustria=$industria;
 														$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$industria WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 														mysql_query($sqlr,$linkbd);
-														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc, $saldoindustria,'$vigusu')";
+														$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]',$concecc, $saldoindustria,'$vigusu', '$fuenteIngreso')";
 														mysql_query($sqlr,$linkbd);	
 														if($row[6]!="")
 														{
@@ -1650,7 +1682,8 @@
 														$valorcred=0;
 														$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$avisos WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 														mysql_query($sqlr,$linkbd);
-														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc,$avisos,'".$vigusu."')";
+														$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+														$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]',$concecc,$avisos,'".$vigusu."', '$fuenteIngreso')";
 														mysql_query($sqlr,$linkbd);	
 														if($row[6]!="")
 														{
@@ -1679,7 +1712,8 @@
 																	//***MODIFICAR PRESUPUESTO
 																	$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$bomberil WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 																	mysql_query($sqlr,$linkbd);
-																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]','$concecc', '$bomberil','$vigusu')";
+																	$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+																	$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]','$concecc', '$bomberil','$vigusu', '$fuenteIngreso')";
 																	mysql_query($sqlr,$linkbd);	
 																	if($row[6]!="")
 																	{
@@ -1713,7 +1747,8 @@
 																		//***MODIFICAR PRESUPUESTO
 																		$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$bominteres WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 																		mysql_query($sqlr,$linkbd);
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]', '$concecc','$bominteres','$vigusu')";
+																		$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]', '$concecc','$bominteres','$vigusu', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);	
 																		if($row[6]!="")
 																		{
@@ -1802,7 +1837,8 @@
 																		//***MODIFICAR PRESUPUESTO
 																		$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$indinteres WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 																		mysql_query($sqlr,$linkbd);
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]', '$concecc','$indinteres','$vigusu')";
+																		$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]', '$concecc','$indinteres','$vigusu', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);	
 																		if($row[6]!="")
 																		{
@@ -1837,7 +1873,8 @@
 																		//***MODIFICAR PRESUPUESTO
 																		$sqlr="UPDATE pptocuentaspptoinicial set ingresos=ingresos+$aviinteres WHERE cuenta='$row[6]' and vigencia='$vigusu'";
 																		mysql_query($sqlr,$linkbd);
-																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]', '$concecc','$aviinteres','$vigusu')";
+																		$fuenteIngreso = consularFuenteIngresos($row[6], $vigusu);
+																		$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia, fuente) values('$row[6]', '$concecc','$aviinteres','$vigusu', '$fuenteIngreso')";
 																		mysql_query($sqlr,$linkbd);	
 																		if($row[6]!="")
 																		{
@@ -1941,10 +1978,12 @@
 											$row= mysql_fetch_row($res);	
 											
 											if($row[0]!="R"){
-												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$consec,'$vi','$vigusu','N','".$_POST[dcoding][$x]."')";
+												$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
+												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente) values('$rowi[6]',$consec,'$vi','$vigusu','N','".$_POST[dcoding][$x]."', '$fuenteIngreso')";
 												mysql_query($sqlr,$linkbd);	
 											}else{
-												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso) values('$rowi[6]',$consec,'$vi','$vigusu','R','".$_POST[dcoding][$x]."')";
+												$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);
+												$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo,ingreso, fuente) values('$rowi[6]',$consec,'$vi','$vigusu','R','".$_POST[dcoding][$x]."', '$fuenteIngreso')";
 												mysql_query($sqlr,$linkbd);	
 											}
 			
