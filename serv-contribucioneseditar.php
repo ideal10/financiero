@@ -202,17 +202,24 @@
 				}
 			}
 
-			function despliegamodal2(_valor)
+			function despliegamodal2(_valor, nombreModal)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 
-				if(_valor == "hidden")
+				if(_valor=="hidden")
 				{
 					document.getElementById('ventana2').src="";
 				}
 				else 
 				{
-					document.getElementById('ventana2').src="cuentasPresupuestalesIngresos-ventana.php";
+					if(nombreModal == 'presupuestal')
+					{
+						document.getElementById('ventana2').src="cuentasPresupuestalesIngresos-ventana.php";
+					}
+					if(nombreModal == 'estrato')
+					{
+						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
+					}
 				}
 			}
 
@@ -314,16 +321,17 @@
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp); 
 
-					$_POST['codban']	  = $row[0];
-					$_POST['nomban']	  = $row[1];
-					$_POST['idestrato']	  = $row[2];
-					$_POST['cuenta']	  = $row[3];
-					$_POST['porcentaje']  = $row[6];
-					$_POST['valor']		  = $row[7];
-					$_POST['concecont']	  = $row[8];
-					$_POST['onoffswitch'] = $row[9];
-					$_POST['servicio'] 	  = $row[10];
-					$_POST['aplicacion']  = $row[11];
+					$_POST['codban']	    = $row[0];
+					$_POST['nomban']	    = $row[1];
+					$_POST['id_estrato']    = $row[2];
+					$_POST['nombreEstrato'] = buscaEstratoConClase($row[2]);
+					$_POST['cuenta']	    = $row[3];
+					$_POST['porcentaje']    = $row[6];
+					$_POST['valor']		    = $row[7];
+					$_POST['concecont']	    = $row[8];
+					$_POST['onoffswitch']   = $row[9];
+					$_POST['servicio'] 	    = $row[10];
+					$_POST['aplicacion']    = $row[11];
 
 					switch($row[4])
 					{
@@ -389,7 +397,7 @@
 					<td>
 						<input type="text" id="cuenta" name="cuenta" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="actualizar()" value="<?php echo @$_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
 
-						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible', 'presupuestal');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 
 						<input type="hidden" value="" name="bc" id="bc">
 					</td>
@@ -463,28 +471,17 @@
 
 				<tr>
 					<td class="tamano01">Estrato:</td>
-					<td>
-						<select name="idestrato" id="idestrato" style="width:100%">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									$sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id='$row[2]'AND estado='S' ";
-									$resUsoDeSuelo = mysqli_query($linkbd,$sqlUsoDeSuelo);
-									$rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
 
-									if($_POST['idestrato']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoDeSuelo[0]</option>";
-									}
-									else {echo "<option value='$row[0]'>$row[1] - $rowUsoDeSuelo[0]</option>no";}
-								}
-							?>
-						</select>
+					<td>
+						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" style="height: 30px; width:98%; text-align:center;" class="colordobleclik" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
 					</td>
 
+					<td colspan="4">
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%;" readonly>
+					</td>
+				</tr>
+
+				<tr>
 					<td class="tamano01">Pocentaje:</td>
 
 					<td>
@@ -615,7 +612,7 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvcontribuciones SET nombre='$_POST[nomban]',id_estrato='$_POST[idestrato]',cuenta_presupuestal='$_POST[cuenta]', porcentaje='$_POST[porcentaje]', valor='$_POST[valor]',concepto='$_POST[concecont]',estado='$valest',id_servicio='$_POST[servicio]',aplicacion='$_POST[aplicacion]',clasificacion='$clasificacion',clasificador='$cuentaClasificadora' WHERE id='$_POST[codban]' ";
+					$sqlr = "UPDATE srvcontribuciones SET nombre='$_POST[nomban]',id_estrato='$_POST[id_estrato]',cuenta_presupuestal='$_POST[cuenta]', porcentaje='$_POST[porcentaje]', valor='$_POST[valor]',concepto='$_POST[concecont]',estado='$valest',id_servicio='$_POST[servicio]',aplicacion='$_POST[aplicacion]',clasificacion='$clasificacion',clasificador='$cuentaClasificadora' WHERE id='$_POST[codban]' ";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";

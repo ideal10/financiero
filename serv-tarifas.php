@@ -124,7 +124,7 @@
 			{
 				var codigo = document.getElementById('codban').value;
 				var servicio = document.getElementById('codser').value;
-				var estrato = document.getElementById('idestrato').value;
+				var estrato = document.getElementById('id_estrato').value;
                 var tipounidad = document.getElementById('tipounidad').value;
 
 				if (codigo.trim()!='' && servicioservicio.trim() && estrato != '-1'&& tipounidad != '-1') 
@@ -161,7 +161,14 @@
 				}
 				else
 				{
-					document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					if(_num == 'servicios')
+					{
+						document.getElementById('ventana2').src="serv-servicios_ventana01.php?idserv=codser&nomserv=nomser";
+					}
+					if(_num == 'estrato')
+					{
+						document.getElementById('ventana2').src="serv-ventanaEstratos.php";
+					}
 				}
 			}
 
@@ -308,27 +315,15 @@
                 	<td class="tamano01">Estrato:</td>
 
 					<td>
-						<select name="idestrato" id="idestrato" style="width:100%">
-							<option value="-1">:: Seleccione Estrato ::</option>
-							<?php
-								$sqlr="SELECT id,descripcion,uso FROM srvestratos WHERE estado = 'S' ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$row[2]' ";
-									$respUsoSuelo = mysqli_query($linkbd,$sqlUsoSuelo);
-									$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
-
-									if($_POST['idestrato']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1] - $rowUsoSuelo[0]</option>";
-									}
-									else {echo "<option value='$row[0]'>$row[1] - $rowUsoSuelo[0]</option>no";}
-								}
-							?>
-						</select>
+						<input type="text" name="id_estrato" id="id_estrato" value="<?php echo $_POST['id_estrato'] ?>" class="colordobleclik" style="height: 30px; width: 98%; text-align:center;" ondblclick="despliegamodal2('visible', 'estrato')" readonly>
 					</td>
 
+					<td colspan="6">
+						<input type="text" name="nombreEstrato" id="nombreEstrato" value="<?php echo $_POST['nombreEstrato'] ?>" style="height: 30px; width:100%;" readonly>
+					</td>
+				</tr>
+				
+				<tr>
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
 					<td colspan="">
@@ -402,7 +397,7 @@
 
 					$_POST['codban']=selconsecutivo('srvtarifas','id');
 
-					$sqlr = "INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,estado,id_unidad_medida,concepto_contable,centro_costo) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['idestrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."','$valest','$_POST[tipounidad]','$_POST[concecont]','$_POST[cc]')";
+					$sqlr = "INSERT INTO srvtarifas (id,id_servicio,id_estrato,rango_inicial,rango_final,costo_unidad,estado,id_unidad_medida,concepto_contable,centro_costo) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['medini']."','".$_POST['medfin']."','".$_POST['valuni']."','$valest','$_POST[tipounidad]','$_POST[concecont]','$_POST[cc]')";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
