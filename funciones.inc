@@ -5680,6 +5680,7 @@ function nombrefuncionario($codigo)
 
 	function consularFuenteIngresos($cuenta, $fuente)
 	{
+		$linkbd_V7 = conectar_v7();
 		$sqlr = "SELECT fuente FROM ccpetinicialingresos WHERE cuenta = '$cuenta' AND vigencia = '$fuente'";
 		$res = mysqli_query($linkbd_V7, $sqlr);
 		$row = mysqli_fetch_row($res);
