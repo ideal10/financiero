@@ -49,33 +49,74 @@
 			}
 			function adelante()
 			{
-				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
+				var validarFijo = document.getElementById('estadoFijo').value;
+				if(validarFijo == 'N')
 				{
-					document.form2.fecha.value='';
-					document.form2.oculto.value=2;
-					// document.form2.agregadet.value='';
-					document.form2.elimina.value='';
-					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
-					document.form2.action="cont-buscacomprobantes.php";
-					document.form2.tipcomp.value=document.form2.tipocomprobante.value;
-				    document.form2.catcompro.value=document.form2.categoria.value;
-					document.form2.submit();
+					if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
+					{
+						document.form2.fecha.value='';
+						document.form2.oculto.value=2;
+						document.form2.agregadet.value='';
+						document.form2.elimina.value='';
+						document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
+						document.form2.action="cont-buscacomprobantes.php";
+						document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+						document.form2.catcompro.value=document.form2.categoria.value;
+						document.form2.submit();
+					}
 				}
+				else
+				{
+					if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
+					{
+						document.form2.fecha.value='';
+						document.form2.oculto.value=2;
+						// document.form2.agregadet.value='';
+						document.form2.elimina.value='';
+						document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
+						document.form2.action="cont-buscacomprobantes.php";
+						document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+						document.form2.catcompro.value=document.form2.categoria.value;
+						document.form2.submit();
+					}
+				}
+				
 			}
 			function atrasc()
 			{
-				if(document.form2.ncomp.value>1)
+				var validarFijo = document.getElementById('estadoFijo').value;
+
+				if(validarFijo == 'N')
 				{
-					document.form2.fecha.value='';
-					document.form2.oculto.value=2;
-					// document.form2.agregadet.value='';
-					document.form2.elimina.value='';
-					document.form2.ncomp.value=document.form2.ncomp.value-1;
-					document.form2.tipcomp.value=document.form2.tipocomprobante.value;
-				    document.form2.catcompro.value=document.form2.categoria.value;
-					document.form2.action="cont-buscacomprobantes.php";
-					document.form2.submit();
+					if(document.form2.ncomp.value>1)
+					{
+						document.form2.fecha.value='';
+						document.form2.oculto.value=2;
+						document.form2.agregadet.value='';
+						document.form2.elimina.value='';
+						document.form2.ncomp.value=document.form2.ncomp.value-1;
+						document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+						document.form2.catcompro.value=document.form2.categoria.value;
+						document.form2.action="cont-buscacomprobantes.php";
+						document.form2.submit();
+					}
 				}
+				else
+				{
+					if(document.form2.ncomp.value>1)
+					{
+						document.form2.fecha.value='';
+						document.form2.oculto.value=2;
+						//document.form2.agregadet.value='';
+						//document.form2.elimina.value='';
+						document.form2.ncomp.value=document.form2.ncomp.value-1;
+						document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+						document.form2.catcompro.value=document.form2.categoria.value;
+						document.form2.action="cont-buscacomprobantes.php";
+						document.form2.submit();
+					}
+				}
+					
 			}
 			function validar1()
 			{
@@ -114,13 +155,29 @@
 			function validar3(){document.form2.submit();}
 			function validar2()
 			{
-				document.form2.oculto.value=2;
-			    document.form2.tipcomp.value=document.form2.tipocomprobante.value;
-				document.form2.catcompro.value=document.form2.categoria.value;
-				// document.form2.agregadet.value='';
-				// document.form2.elimina.value='';
-				document.form2.action="cont-buscacomprobantes.php";
-				document.form2.submit();
+				var validarFijo = document.getElementById('estadoFijo').value;
+
+				if(validarFijo == 'N')
+				{
+					document.form2.oculto.value=2;
+					document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+					document.form2.catcompro.value=document.form2.categoria.value;
+					document.form2.agregadet.value='';
+					document.form2.elimina.value='';
+					document.form2.action="cont-buscacomprobantes.php";
+					document.form2.submit();
+				}
+				else
+				{
+					document.form2.oculto.value=2;
+					document.form2.tipcomp.value=document.form2.tipocomprobante.value;
+					document.form2.catcompro.value=document.form2.categoria.value;
+					// document.form2.agregadet.value='';
+					// document.form2.elimina.value='';
+					document.form2.action="cont-buscacomprobantes.php";
+					document.form2.submit();
+				}
+				
 			}
 			function guardar()
 			{
@@ -393,11 +450,24 @@
 			 		$_POST[dcreditos][]=$r2[8];
 			 		$_POST[ddebitos][]=$r2[7];	
 				}
+				$sqlConsultaManual = "SELECT fijo FROM tipo_comprobante WHERE codigo = '$_POST[tipocomprobante]'";
+				$resConsultaManual = mysql_query($sqlConsultaManual,$linkbd);
+				$rowConsultaManual = mysql_fetch_row($resConsultaManual);
+				$_POST['estadoFijo'] = $rowConsultaManual[0];
 			}
 			else
  			{
+				$sqlConsultaManual = "SELECT fijo FROM tipo_comprobante WHERE codigo = '$_POST[tipocomprobante]'";
+				$resConsultaManual = mysql_query($sqlConsultaManual,$linkbd);
+				$rowConsultaManual = mysql_fetch_row($resConsultaManual);
+				$_POST['estadoFijo'] = $rowConsultaManual[0];
+
   				if($_POST[elimina]=='' && $_POST[agregadet]=='')
 	  			{
+					$sqlConsultaManual = "SELECT fijo FROM tipo_comprobante WHERE codigo = '$_POST[tipocomprobante]'";
+					$resConsultaManual = mysql_query($sqlConsultaManual,$linkbd);
+					$rowConsultaManual = mysql_fetch_row($resConsultaManual);
+					$_POST['estadoFijo'] = $rowConsultaManual[0];
 		   			$_POST[concepto]="";
 	 				$_POST[total]="";
 	 				$_POST[cuentadeb]="";
@@ -417,7 +487,9 @@
 					$color='';
 					while($r=mysql_fetch_row($res))
 					{
-						if($_POST[oculto]==2){$_POST[fecha]=$r[3];}
+						if($_POST[oculto]==2)
+						{
+						$_POST[fecha]=$r[3];}
 	 					$_POST[concepto]=$r[4];
 	 					$_POST[total]=$r[5];
 	 					$_POST[cuentadeb]=$r[6];
@@ -471,6 +543,7 @@
 			}
 		?>
       	<form name="form2" method="post" action="">
+		  	<input type="hidden" name="estadoFijo" id="estadoFijo" value="<?php echo	 $_POST['estadoFijo'] ?>">
         	<input type="hidden" name="valfocus" id="valfocus" value="1"/>
   			<table class="inicio">
         		<tr>
