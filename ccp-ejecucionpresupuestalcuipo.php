@@ -38,6 +38,14 @@
 					}
 				}
 			}
+			function auxiliarEP(cuenta,seccpresupuestal,programatico,cpc,fuente,bpin,vigengasto)
+			{
+				document.form2.action = "ccp-ejecucionpresupuestalcuipoauxiliar.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengasto;
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
 			function excell()
 			{
 				document.form2.action = "ccp-ejecucionpresupuestalcuipoexcel.php";
@@ -95,6 +103,7 @@
 				}
 				else {despliegamodalm('visible','2','Faltan datos fecha inicial y final para general el reporte');}
 			}
+		
 		</script>
 		<?php
 			function buscarfuentecuipo($codigo)
@@ -232,7 +241,7 @@
 				if ($_POST['oculto']=='3')
 				{
 					$acumulado = 0;
-					unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $disponibilidad, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $apropiaini, $apropiadef, $adiciones, $trascredito, $trascontracredito);
+					unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $disponibilidad, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2, $apropiaini, $apropiadef, $adiciones, $trascredito, $trascontracredito, $tten, $tteg);
 					$numid=$c=$idtemporal=0;
 					echo "
 					<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -288,7 +297,7 @@
 					{
 						$sqlr = "DROP TABLE $nombretablatemporal";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr = "CREATE TABLE $nombretablatemporal (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), disponibilidad double, compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50), apropiacionini double, apropiaciondef double, adiciones double, reducciones double, trascredito double, trascontracredito double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+						$sqlr = "CREATE TABLE $nombretablatemporal (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), disponibilidad double, compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50), apropiacionini double, apropiaciondef double, adiciones double, reducciones double, trascredito double, trascontracredito double, tten double, tteg double) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 						mysqli_query($linkbd,$sqlr);
 					}
 					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
@@ -305,7 +314,8 @@
 						$resmax = mysqli_query($linkmulti, $sqlmax);
 						$rowmax = mysqli_fetch_row($resmax);
 						$maxVersion = $rowmax[0];
-						$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+						//$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+						$sqlcta ="SELECT codigo, nombre, tipo, padre FROM cuentasccpet WHERE version='$maxVersion' AND municipio='1' ORDER BY id ASC";
 						$rescta = mysqli_query($linkmulti,$sqlcta);
 						$totalcli=mysqli_num_rows($rescta);
 						while ($rowcta = mysqli_fetch_row($rescta))
@@ -367,6 +377,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Inicial Bienes Trasportables No: ".$rowBienesTrans[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -439,6 +451,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Servicios No: ".$rowServicios[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -501,6 +515,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Gastos No: ".$rowValorGastos[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -598,6 +614,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Proyectos No: ".$rowProyectos[3];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -681,6 +699,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Adiciones No: ".$rowAdicion[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -765,6 +785,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Adici&oacute;n Inversion No: ".$rowAdicionInversion[2];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -848,6 +870,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Reducciones No: ".$rowReduccion[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -938,6 +962,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Reducciones2 No: ".$rowReduccion[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1020,6 +1046,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Traslados Credito No: ".$rowCredito[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1102,6 +1130,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "Traslados Contracredito No: ".$rowContracreditoCredito[1];
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1195,6 +1225,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "CDP No: $rowcdp[0] (Mov: $rowcdp[8])";
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1288,6 +1320,8 @@
 									$obligaciones[] = 0;
 									$pagos[] = 0;
 									$tablasinfo[] = "RP No: $rowrp[0] (Mov: $rowrp[8]), CDP No: $rowrp[10]";
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1380,6 +1414,8 @@
 									else {$obligaciones[] = -1 * round($rowcxp[8]);}
 									$pagos[] = 0;
 									$tablasinfo[] = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1468,6 +1504,8 @@
 									$obligaciones[] = round($rowcxpnom[6]);
 									$pagos[] = 0;
 									$tablasinfo[] = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
+									$tten[] = 0;
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1560,6 +1598,8 @@
 									if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
 									else {$pagos[] = -1 * round($rowegreso[9]);}
 									$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
+									$tten[] = 0;
+									$tteg[] = $rowegreso[0];
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1653,6 +1693,8 @@
 									$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 									$rowrpnom = mysqli_fetch_row($resrpnom);
 									$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
+									$tten[] = $rowegresonom[0];
+									$tteg[] = 0;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
 									<script>
@@ -1689,7 +1731,7 @@
 					{
 						$c++;
 						$idtemporal++;
-						$sqltabla2 = "INSERT INTO $nombretablatemporal (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, disponibilidad, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip[$xx]', '$disponibilidad[$xx]', '$compromisos[$xx]', '$obligaciones[$xx]', '$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]', '$adiciones[$xx]','$reducciones[$xx]', '$trascredito[$xx]', '$trascontracredito[$xx]')";
+						$sqltabla2 = "INSERT INTO $nombretablatemporal (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, disponibilidad, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito, tten, tteg) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$secpresupuestal[$xx]', '$vigenciagasto[$xx]', '$programatico[$xx]', '$varbpin[$xx]', '$varcpc[$xx]', '$varfuentes[$xx]', '$situaciondondos[$xx]', '$politicapublica[$xx]', '$terceroschip[$xx]', '$disponibilidad[$xx]', '$compromisos[$xx]', '$obligaciones[$xx]', '$pagos[$xx]', '$tablasinfo[$xx]', '$varfuentes2[$xx]', '$varcpc2[$xx]', '$programatico2[$xx]', '$apropiaini[$xx]', '$apropiadef[$xx]', '$adiciones[$xx]','$reducciones[$xx]', '$trascredito[$xx]', '$trascontracredito[$xx]', '$tten[$xx]', '$tteg[$xx]')";
 						mysqli_query($linkbd,$sqltabla2);
 						$porcentaje = $c * 100 / $totalcli;
 						echo"
@@ -1717,9 +1759,9 @@
 						$porcentaje = $c * 100 / $totalcli;
 						$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
 						echo "
-						<tr class=$iter $colorlinea>
+						<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]');\">
 							<td class='titulos2'>
-								<a onClick=\"detalled('$c','$rowver[1]','$rowver[3]','$rowver[5]','$rowver[7]','$rowver[8]', '$rowver[6]','$rowver[4]')\" style='cursor:pointer;'>
+								<a onClick=\"detalled('$c', '$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]')\" style='cursor:pointer;'>
 									<img id='img$c' src='imagenes/plus.gif'>
 								</a>
 							</td>
