@@ -301,7 +301,7 @@
 						<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL: $rowredglobal[2]';</script>";
 						$linkmulti=conectar_Multi($rowredglobal[1]);
 						$linkmulti -> set_charset("utf8");
-						$sqlmax = "SELECT MAX(version) FROM cuentasingresosccpet";
+						$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
 						$resmax = mysqli_query($linkmulti, $sqlmax);
 						$rowmax = mysqli_fetch_row($resmax);
 						$maxVersion = $rowmax[0];
