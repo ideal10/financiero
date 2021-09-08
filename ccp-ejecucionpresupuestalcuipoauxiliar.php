@@ -44,7 +44,7 @@
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function iregresonomina(numegreso)
+			function ir_egreso_nomina(numegreso)
 			{
 				document.form2.action = "teso-pagonominaver.php?idegre=" + numegreso;
 				document.form2.target = "_BLANK";
@@ -52,9 +52,41 @@
 				document.form2.action = "";
 				document.form2.target = "";
 			}
-			function iregresos(numegreso)
+			function ir_egresos(numegreso)
 			{
-				document.form2.action = "teso-girarchequesver.php?idegre=" + numegreso;
+				document.form2.action = "teso-girarchequesver-ccpet.php?idegre=" + numegreso;
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+			function ir_obligacion_nomina(numobligacion)
+			{
+				document.form2.action = "hum-liquidarnominamirar.php?idnomi=" + numobligacion;
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+			function ir_obligaciones(numobligacion)
+			{
+				document.form2.action = "teso-egresoverccpet.php?idop=" + numobligacion;
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+			function ir_compromisos(numcompromiso, vigencia)
+			{
+				document.form2.action = "ccp-rpver.php?is=" + numcompromiso + "&vig=" + vigencia;
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+			function ir_disponibilidad(numcompromiso, vigencia)
+			{
+				document.form2.action = "ccp-cdpver.php?is=" + numcompromiso + "&vig=" + vigencia;
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
@@ -185,17 +217,26 @@
 				$iter2 = "zebra2";
 				$nombretablatemporal = $_SESSION['tablatemporal']."EP";
 				$sqlver="
-				SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, disponibilidad, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito, tten, tteg
+				SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, disponibilidad, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito, tten, tteg, tton, ttob, ttrp, ttcdp, tvigencia
 				FROM $nombretablatemporal
 				WHERE codigocuenta = '".$_POST['vcuenta']."' AND seccpresupuestal = '".$_POST['vseccpresupuestal']."' AND programatico = '".$_POST['vprogramatico']."' AND cpc = '".$_POST['vcpc']."' AND fuente = '".$_POST['vfuente']."' AND bpin = '".$_POST['vbpin']."' AND vigenciagastos = '".$_POST['vvigengasto']."'
 				ORDER BY id ASC";
 				$resver = mysqli_query($linkbd,$sqlver);
 				while ($rowver = mysqli_fetch_row($resver))
 				{
+					$sqlredglobal = "SELECT tipo FROM redglobal WHERE codigo = '$rowver[3]'";
+					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
+					$rowredglobal = mysqli_fetch_row($resredglobal);
 					$vardobleclick='';
-					if($rowver[26]!= '0'){$vardobleclick="onDblClick=\"iregresonomina('$rowver[26]');\"";}
-					elseif($rowver[27]!= '0'){$vardobleclick="onDblClick=\"iregresos('$rowver[27]');\"";}
-					
+					if($rowredglobal[0] == 'IN')
+					{
+						if($rowver[26] != '0'){$vardobleclick="onDblClick=\"ir_egreso_nomina('$rowver[26]');\"";}
+						elseif($rowver[27] != '0'){$vardobleclick="onDblClick=\"ir_egresos('$rowver[27]');\"";}
+						elseif($rowver[28] != '0'){$vardobleclick="onDblClick=\"ir_obligacion_nomina('$rowver[28]');\"";}
+						elseif($rowver[29] != '0'){$vardobleclick="onDblClick=\"ir_obligaciones('$rowver[29]');\"";}
+						elseif($rowver[30] != '0'){$vardobleclick="onDblClick=\"ir_compromisos('$rowver[30]','$rowver[32]');\"";}
+						elseif($rowver[31] != '0'){$vardobleclick="onDblClick=\"ir_disponibilidad('$rowver[31]','$rowver[32]');\"";}
+					}
 					echo "
 						<tr class='$iter' $vardobleclick>
 							<td>$rowver[1]</td>
