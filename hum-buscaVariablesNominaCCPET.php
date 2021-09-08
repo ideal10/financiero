@@ -159,7 +159,7 @@
 						echo"<script>document.form2.nocambioestado.value=''</script>";
 					}
 			?>
-			<table  class="inicio" align="center" >
+			<table  class="inicio" align="center">
 				<tr>
 					<td class="titulos" colspan="5"><p class="neon_titulos">:. Buscar Variables </p></td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>

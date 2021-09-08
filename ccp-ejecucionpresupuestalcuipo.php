@@ -216,7 +216,6 @@
 					<td>
 						<select name="secpresupuestal" id="secpresupuestal"  style="height:30px;" onChange="document.form2.submit();" >
 							<?php
-								
 								if(0==$_POST['secpresupuestal']){echo " <option value='0' SELECTED>0 - TODAS</option>";}
 								else echo " <option value='0'>0 - TODAS</option>";
 								$sqlr="SELECT id, codigo, nombre FROM redglobal T1 ORDER BY id ASC";
