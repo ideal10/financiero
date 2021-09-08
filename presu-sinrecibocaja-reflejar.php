@@ -3,189 +3,181 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 session_start();
-cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 ?>
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html" />
-<meta http-equiv="X-UA-Compatible" content="IE=9" />
-<title>:: SPID - Presupuesto</title>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Presupuesto</title>
 
-<script>
-//************* ver reporte ************
-//***************************************
-function verep(idfac)
-{
-  document.form1.oculto.value=idfac;
-  document.form1.submit();
-  }
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function genrep(idfac)
-{
-  document.form2.oculto.value=idfac;
-  document.form2.submit();
-  }
-</script>
-<script>
-function buscacta(e)
- {
-if (document.form2.cuenta.value!="")
-{
- document.form2.bc.value='1';
- document.form2.submit();
- }
- }
-</script>
-<script language="JavaScript1.2">
-function validar()
-{
-document.form2.submit();
-}
-</script>
-<script>
-function buscater(e)
- {
-if (document.form2.tercero.value!="")
-{
- document.form2.bt.value='1';
- document.form2.submit();
- }
- }
-</script>
-<script>
-function agregardetalle()
-{
-if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-{ 
-				document.form2.agregadet.value=1;
-	//			document.form2.chacuerdo.value=2;
+		<script>
+			//************* ver reporte ************
+			//***************************************
+			function verep(idfac)
+			{
+				document.form1.oculto.value=idfac;
+				document.form1.submit();
+			}
+
+			//************* genera reporte ************
+			//***************************************
+			function genrep(idfac)
+			{
+				document.form2.oculto.value=idfac;
 				document.form2.submit();
- }
- else {
- alert("Falta informacion para poder Agregar");
- }
-}
-</script>
-<script>
-function eliminar(variable)
-{
-if (confirm("Esta Seguro de Eliminar"))
-  {
-document.form2.elimina.value=variable;
-//eli=document.getElementById(elimina);
-vvend=document.getElementById('elimina');
-//eli.value=elimina;
-vvend.value=variable;
-document.form2.submit();
-}
-}
-</script>
-<script>
-//************* genera reporte ************
-//***************************************
-function guardar()
-{
+			}
 
-if (document.form2.fecha.value!='' && ((document.form2.modorec.value=='banco' && document.form2.banco.value!='') || (document.form2.modorec.value=='caja')))
-  {
-	if (confirm("Esta Seguro de Guardar"))
-  	{
-  	document.form2.oculto.value=2;
-  	document.form2.submit();
-  	}
-  }
-  else{
-  alert('Faltan datos para completar el registro');
-  	document.form2.fecha.focus();
-  	document.form2.fecha.select();
-  }
-}
-</script>
-<script>
-function pdf()
-{
-document.form2.action="teso-pdfrecaja.php";
-document.form2.target="_BLANK";
-document.form2.submit(); 
-document.form2.action="";
-document.form2.target="";
-}
-</script>
-<script language="JavaScript1.2">
-function adelante()
-{
-   //alert("adelante"+document.form2.ncomp.value);
-//document.form2.oculto.value=2;
-if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
- {
-document.form2.oculto.value=1;
-//document.form2.agregadet.value='';
-//document.form2.elimina.value='';
-document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
-document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
-document.form2.action="presu-sinrecibocaja-reflejar.php";
-document.form2.submit();
-}
-}
-</script>
-<script language="JavaScript1.2">
-function atrasc()
-{
-	   //alert("atras"+document.form2.ncomp.value);
-//document.form2.oculto.value=2;
-if(document.form2.ncomp.value>1)
- {
-document.form2.oculto.value=1;
-//document.form2.agregadet.value='';
-//document.form2.elimina.value='';
-document.form2.ncomp.value=document.form2.ncomp.value-1;
-document.form2.idcomp.value=document.form2.idcomp.value-1;
-document.form2.action="presu-sinrecibocaja-reflejar.php";
-document.form2.submit();
- }
-}
-</script>
-<script language="JavaScript1.2">
-function validar2()
-{
-//   alert("Balance Descuadrado");
-document.form2.oculto.value=1;
-document.form2.ncomp.value=document.form2.idcomp.value;
-//document.form2.agregadet.value='';
-//document.form2.elimina.value='';
-document.form2.action="presu-sinrecibocaja-reflejar.php";
-document.form2.submit();
-}
-</script>
-<script src="css/programas.js"></script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
-<link href="css/css3.css" rel="stylesheet" type="text/css" />
-<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-<?php titlepag();?>
-</head>
-<body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-	<tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
-	<tr><?php menu_desplegable("presu");?></tr>
-<tr>
-  <td colspan="3" class="cinta">
-  <a class="mgbt" href="#" ><img src="imagenes/add2.png" alt="Nuevo"  border="0" /></a> 
-  <a class="mgbt" href="#" onClick="#"><img src="imagenes/guardad.png"  alt="Guardar" /></a> 
-  <a class="mgbt" href="presu-buscasinrecibocaja-reflejar.php"> <img src="imagenes/busca.png"  alt="Buscar" /></a> 
-  <a class="mgbt" href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a> 
-  <a class="mgbt" href="#" onClick="guardar()"><img src="imagenes/reflejar1.png"  alt="Reflejar" style="width:24px;" /></a> 
-  <a class="mgbt" href="#"onClick="pdf()"> <img src="imagenes/print.png"  alt="Buscar" /></a> 
-  <a class="mgbt" href="presu-reflejardocs.php"><img src="imagenes/iratras.png" alt="nueva ventana"></a></td>
-</tr>		  
-</table>
-<tr>
-<td colspan="3" class="tablaprin" align="center"> 
-	<form name="form2" method="post" action=""> 
+			function buscacta(e)
+			{
+				if (document.form2.cuenta.value!="")
+				{
+					document.form2.bc.value='1';
+					document.form2.submit();
+				}
+			}
+
+			function validar()
+			{
+				document.form2.submit();
+			}
+
+			function buscater(e)
+			{
+				if (document.form2.tercero.value!="")
+				{
+					document.form2.bt.value='1';
+					document.form2.submit();
+				}
+			}
+
+			function agregardetalle()
+			{
+				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
+				{ 
+					document.form2.agregadet.value=1;
+					//document.form2.chacuerdo.value=2;
+					document.form2.submit();
+				}
+				else 
+				{
+					alert("Falta informacion para poder Agregar");
+				}
+			}
+
+			function eliminar(variable)
+			{
+				if(confirm("Esta Seguro de Eliminar"))
+				{
+					document.form2.elimina.value=variable;
+					//eli=document.getElementById(elimina);
+					vvend=document.getElementById('elimina');
+					//eli.value=elimina;
+					vvend.value=variable;
+					document.form2.submit();
+				}
+			}
+
+			//************* genera reporte ************
+			//***************************************
+			function guardar()
+			{
+
+				if(document.form2.fecha.value!='' && ((document.form2.modorec.value=='banco' && document.form2.banco.value!='') || (document.form2.modorec.value=='caja')))
+				{
+					if (confirm("Esta Seguro de Guardar"))
+					{
+						document.form2.oculto.value=2;
+						document.form2.submit();
+					}
+				}
+				else{
+					alert('Faltan datos para completar el registro');
+					document.form2.fecha.focus();
+					document.form2.fecha.select();
+				}
+			}
+
+			function pdf()
+			{
+				document.form2.action="teso-pdfrecaja.php";
+				document.form2.target="_BLANK";
+				document.form2.submit(); 
+				document.form2.action="";
+				document.form2.target="";
+			}
+
+			function adelante()
+			{
+				//alert("adelante"+document.form2.ncomp.value);
+				//document.form2.oculto.value=2;
+				if(parseFloat(document.form2.ncomp.value)<parseFloat(document.form2.maximo.value))
+				{
+					document.form2.oculto.value=1;
+					//document.form2.agregadet.value='';
+					//document.form2.elimina.value='';
+					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
+					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
+					document.form2.action="presu-sinrecibocaja-reflejar.php";
+					document.form2.submit();
+				}
+			}
+
+			function atrasc()
+			{
+				//alert("atras"+document.form2.ncomp.value);
+				//document.form2.oculto.value=2;
+				if(document.form2.ncomp.value>1)
+				{
+					document.form2.oculto.value=1;
+					//document.form2.agregadet.value='';
+					//document.form2.elimina.value='';
+					document.form2.ncomp.value=document.form2.ncomp.value-1;
+					document.form2.idcomp.value=document.form2.idcomp.value-1;
+					document.form2.action="presu-sinrecibocaja-reflejar.php";
+					document.form2.submit();
+				}
+			}
+
+			function validar2()
+			{
+				//alert("Balance Descuadrado");
+				document.form2.oculto.value=1;
+				document.form2.ncomp.value=document.form2.idcomp.value;
+				//document.form2.agregadet.value='';
+				//document.form2.elimina.value='';
+				document.form2.action="presu-sinrecibocaja-reflejar.php";
+				document.form2.submit();
+			}
+		</script>
+
+		<script src="css/programas.js"></script>
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+		<?php titlepag();?>
+	</head>
+	<body>
+		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+		<span id="todastablas2"></span>
+		<table>
+			<tr><script>barra_imagenes("presu");</script><?php cuadro_titulos();?></tr>	 
+			<tr><?php menu_desplegable("presu");?></tr>
+			<tr>
+			<td colspan="3" class="cinta">
+				<a class="mgbt" href="#" ><img src="imagenes/add2.png" alt="Nuevo"  border="0" /></a> 
+				<a class="mgbt" href="#" onClick="#"><img src="imagenes/guardad.png"  alt="Guardar" /></a> 
+				<a class="mgbt" href="presu-buscasinrecibocaja-reflejar.php"> <img src="imagenes/busca.png"  alt="Buscar" /></a> 
+				<a class="mgbt" href="#" onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" alt="nueva ventana"></a> 
+				<a class="mgbt" href="#" onClick="guardar()"><img src="imagenes/reflejar1.png"  alt="Reflejar" style="width:24px;" /></a> 
+				<a class="mgbt" href="#"onClick="pdf()"> <img src="imagenes/print.png"  alt="Buscar" /></a> 
+				<a class="mgbt" href="presu-reflejardocs.php"><img src="imagenes/iratras.png" alt="nueva ventana"></a></td>
+			</tr>		  
+		</table>
+		<tr>
+			<td colspan="3" class="tablaprin" align="center"> 
+			<form name="form2" method="post" action=""> 
 		<?php
 		$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 		$vigencia=$vigusu;
@@ -544,13 +536,12 @@ if($_POST[oculto]=='2')
 			$vi=$_POST[dvalores][$x]*($porce/100);
 			$sqlr="update pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' and vigencia=$vigusu";
 			//mysql_query($sqlr,$linkbd);	
-			//****creacion documento presupuesto ingresos		
-	  $sqlr="insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'".$vigusu."')";
+			//****creacion documento presupuesto ingresos	
+			$fuenteIngreso = consularFuenteIngresos($rowi[6], $vigusu);	
+	  $sqlr="insert into pptosinrecibocajappto (cuenta,idrecibo,valor,vigencia,fuente) values('$rowi[6]',$consec,$vi,'".$vigusu."', '$fuenteIngreso')";
 	  mysql_query($sqlr,$linkbd);	
-	  $sqlr="insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$rowi[6]."','".$_POST[tercero]."','INGRESO PROPIO',".$vi.",0,'$_POST[estadoc]','$_POST[vigencia]',18,'$consec',1,'','','$fechaf')";
-	  mysql_query($sqlr,$linkbd); 		
-			//echo "ppt:$sqlr";
-			//************ FIN MODIFICACION PPTAL		
+	  		
+			
 			}
 		 }
 	}		

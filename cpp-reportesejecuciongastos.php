@@ -20,7 +20,7 @@
 		<td class='titulos2'>Cuenta</td>
 		<td class='titulos2'>Descripción</td>
 		<td class='titulos2'>Vigencia Del Gasto</td>
-		<td class='titulos2'>Sección Ppresupuestal</td>
+		<td class='titulos2'>Sección Presupuestal</td>
 		<td class='titulos2'>Programatico MGA</td>
 		<td class='titulos2'>CPC</td>
 		<td class='titulos2'>Fuentes</td>
@@ -50,7 +50,7 @@
 	while ($rowver = mysqli_fetch_row($resver))
 	{
 		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" >
+onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td>$rowver[1]</td>
 			<td>$rowver[2]</td>
 			<td>$rowver[4]</td>
