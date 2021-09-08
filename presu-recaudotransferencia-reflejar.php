@@ -552,13 +552,13 @@ if($_POST[oculto]=='2')
 					$porce=$rowi[5];
 					$vi=$_POST[dvalores][$x]*($porce/100);
 					$valordeb=0;
-				 	$sqlr="INSERT into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('".$rowi[6]."','".$_POST[tercero]."','RECAUDO TRANSFERENCIA',".$vi.",0,1,'$vigusu',19,'$consec',1,'','','$fechaf')";
-					mysql_query($sqlr,$linkbd);
+				 	
 					// echo "<br>".$sqlr;
 					$sqlr="UPDATE pptocuentaspptoinicial  set ingresos=ingresos+".$vi." where cuenta ='".$rowi[6]."' AND VIGENCIA='$vigusu'";
 					//mysql_query($sqlr,$linkbd);	
 					 //****creacion documento presupuesto ingresos
-					$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'".$_POST[vigencia]."')";
+					$fuenteIngreso = consularFuenteIngresos($rowi[6], $_POST[vigencia]);
+					$sqlr="INSERT into pptoingtranppto (cuenta,idrecibo,valor,vigencia, fuente) values('$rowi[6]',$consec,$vi,'".$_POST[vigencia]."', '$fuenteIngreso')";
 					 mysql_query($sqlr,$linkbd);				  
 					//echo "Conc: $sqlr <br>";
 				}
