@@ -211,11 +211,11 @@
 						$nombreReversar = "Reversion $_POST[nombre]";
 						$mxa2 = $mxa + 1;
 
-						$sqlr="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa','$_POST[nombre]','$_POST[estado]', '$_POST[codigo]','N','$_POST[categoria]')";
+						$sqlr="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa','$_POST[nombre]','$_POST[estado]', '$_POST[codigo]','S','$_POST[categoria]')";
 
 						mysqli_query($linkbd,$sqlr);
 
-						$sqlReversar="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa2','$nombreReversar','$_POST[estado]', '$codigoReversar','N','$_POST[categoria]')";
+						$sqlReversar="INSERT INTO tipo_comprobante (id_tipo,nombre,estado,codigo,fijo,id_cat) VALUES ('$mxa2','$nombreReversar','$_POST[estado]', '$codigoReversar','S','$_POST[categoria]')";
 
                         if (!mysqli_query($linkbd,$sqlReversar))
 						{
