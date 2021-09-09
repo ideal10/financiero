@@ -247,7 +247,7 @@
 								{
 									$_POST['secpresupuestal'] = 0;
 									echo " <option value='0' SELECTED>0 - TODAS</option>";
-									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
+									//$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
 								}
 								else
 								{
