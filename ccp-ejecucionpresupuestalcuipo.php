@@ -96,14 +96,50 @@
 			}
 			function generarreporte()
 			{
-				if(document.form2.fechai.value != '' && document.form2.fechaf.value != '')
+				var fechai = document.form2.fechai.value;
+				var fechaf = document.form2.fechaf.value;
+				
+				if(fechai != '' && fechaf != '')
 				{
-					document.form2.oculto.value = '3';
-					document.form2.submit();
+					if (!comparar_dos_fechas(fechai, fechaf))
+					{
+						if(fechai.substring(6,10) == fechaf.substring(6,10))
+						{
+							document.form2.oculto.value = '3';
+							document.form2.submit();
+						}
+						else {despliegamodalm('visible','2','fecha inicial y fecha final deben ser del mismo año');}
+					}
+					else {despliegamodalm('visible','2','La fecha inicial debe ser menor o igual a la fecha final');}
+					
+					
 				}
 				else {despliegamodalm('visible','2','Faltan datos fecha inicial y final para general el reporte');}
 			}
-		
+			function cambio_check(numcheck)
+			{
+				if (numcheck == '1')
+				{
+					if(document.getElementById('valcheck1').value == "checked"){document.getElementById('valcheck1').value="";}
+					else
+					{
+						document.getElementById('valcheck1').value = "checked";
+						document.getElementById('valcheck2').value = "";
+						document.getElementById('valcheck2').checked = false;
+					}
+				}
+				else
+				{
+					if(document.getElementById('valcheck2').value == "checked"){document.getElementById('valcheck2').value="";}
+					else
+					{
+						document.getElementById('valcheck2').value = "checked";
+						document.getElementById('valcheck1').value = "";
+						document.getElementById('valcheck1').checked = false;
+					}
+				}
+				document.form2.submit();
+			}
 		</script>
 		<?php
 			function buscarfuentecuipo($codigo)
@@ -195,30 +231,29 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:2.5cm;">Fecha Inicial:</td>
-					<td style="width:15%"><input type="text" name="fechai" value="<?php echo $_POST['fechai'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
+					<td style="width:12%"><input type="text" name="fechai" value="<?php echo $_POST['fechai'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut"></td>
 					<td class="tamano01" style="width:2.5cm;">Fecha Final:</td>
-					<td style="width:15%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
-					<td class="tamano01" style="width:2.5cm;">Vigencia:</td>
-					<td>
-						<select name="vigeactual" style="width:98%;height:30px;">
-							<option value="0">Año</option>
-							<?php
-								for($i=2040;$i>=2000;$i--)
-								{
-									echo "<option value='$i'";
-									if ($_POST['vigeactual'] == $i) echo "selected";
-									echo">$i</option>";
-								}
-							?>
-						</select>
-					</td>
+					<td style="width:12%"><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'];?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"></td>
 					<td class="tamano01" style="width:2.5cm;">Secci&oacute;n Presupuestal:</td>
-					<td>
-						<select name="secpresupuestal" id="secpresupuestal"  style="height:30px;" onChange="document.form2.submit();" >
+					<td style="width:18%">
+						<select name="secpresupuestal" id="secpresupuestal"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
 							<?php
-								if(0==$_POST['secpresupuestal']){echo " <option value='0' SELECTED>0 - TODAS</option>";}
-								else echo " <option value='0'>0 - TODAS</option>";
-								$sqlr="SELECT id, codigo, nombre FROM redglobal T1 ORDER BY id ASC";
+								if(($_POST["valcheck1"]=='') && ($_POST["valcheck2"]==''))
+								{
+									
+									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
+								}
+								elseif($_POST["valcheck1"]=='checked')
+								{
+									$_POST['secpresupuestal'] = 0;
+									echo " <option value='0' SELECTED>0 - TODAS</option>";
+									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
+								}
+								else
+								{
+									
+									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'EX' ORDER BY id ASC";
+								}
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
@@ -231,7 +266,10 @@
 							?>
 						</select>
 					</td>
+					<td style="width:8%"><div class='rcheck'><input type='checkbox' id='valcheck1' name='valcheck1' value="<?php echo $_POST["valcheck1"];?>" onClick="cambio_check('1');" <?php echo $_POST["valcheck1"];?>><label for='valcheck1'>Agregado</label><div></td>
+					<td style="width:8%"><div class='rcheck'><input type='checkbox' id='valcheck2' name='valcheck2' value="<?php echo $_POST["valcheck2"];?>" onClick="cambio_check('2');" <?php echo $_POST["valcheck2"];?>><label for='valcheck2'>Externo</label><div></td>
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="generarreporte();">Generar</em></td>
+					<input type="hidden" name="vigeactual" id="vigeactual" value="<?php echo $_POST['vigeactual'];?>">
 					<input type="hidden" value="1" name="oculto">
 				</tr>
 			</table>
@@ -313,8 +351,7 @@
 						$resmax = mysqli_query($linkmulti, $sqlmax);
 						$rowmax = mysqli_fetch_row($resmax);
 						$maxVersion = $rowmax[0];
-						//$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
-						$sqlcta ="SELECT codigo, nombre, tipo, padre FROM cuentasccpet WHERE version='$maxVersion' AND municipio='1' ORDER BY id ASC";
+						$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 						$rescta = mysqli_query($linkmulti,$sqlcta);
 						$totalcli=mysqli_num_rows($rescta);
 						while ($rowcta = mysqli_fetch_row($rescta))
@@ -1804,7 +1841,6 @@
 					}
 					echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
 					$c=0;
-					//echo "numerocuenta: ".count($numerocuenta)." nombrecuenta: ".count($nombrecuenta)." secpresupuesta: ".count($secpresupuestal)." vigenciagasto: ".count($vigenciagasto)." programatico: ".count($programatico)." varbpin: ".count($varbpin)." varcpc: ".count($varcpc)." varfuentes: ".count($varfuentes)." situaciondondos: ".count($situaciondondos)." politicapublica: ".count($politicapublica)." terceroschip: ".count($terceroschip)." disponibilidad: ".count($disponibilidad)." compromisos: ".count($compromisos)." obligaciones: ".count($obligaciones)." pagos: ".count($pagos)." tablasinfo: ".count($tablasinfo)." varfuentes2: ".count($varfuentes2)." varcpc2: ".count($varcpc2)." programatico2: ".count($apropiaini)." apropiadef:".count($apropiadef)." adiciones: ".count($adiciones)." reducciones: ".count($reducciones)." trascredito: ".count($trascredito)." trascontracredito: ".count($trascontracredito);
 					$totalcli=count($numerocuenta);
 					for($xx=0;$xx<$totalcli;$xx++)
 					{
@@ -1825,6 +1861,8 @@
 					$iter = "zebra1";
 					$iter2 = "zebra2";
 					$c=0;
+					$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+					
 					$sqlver="
 					SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 					FROM $nombretablatemporal
