@@ -543,11 +543,11 @@ box-shadow: 0 0 10px #aaa;
     background-color:white;
 }
 input[type='date']  {
-	font-size:11px
-background-color:#09C;
-color:#000;
-border-color:#ccc;
-box-shadow: 0 0 10px #aaa;
+	font-size:11px;
+    background-color:#09C;
+    color:#000;
+    border-color:#ccc;
+    box-shadow: 0 0 10px #aaa;
     -webkit-box-shadow: 0 0 10px #aaa;
     -moz-box-shadow: 0 0 10px #aaa;
     border:1px solid #567;
