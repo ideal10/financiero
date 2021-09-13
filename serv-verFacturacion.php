@@ -314,7 +314,18 @@
                         }
                         else
                         {
-                            $saldo = 0;
+                            $queryConsulta = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowCorteDetalles[1]' AND id_tipo_cobro = '10'";
+                            $res = mysqli_query($linkbd,$queryConsulta);
+                            $row = mysqli_fetch_row($res);
+
+                            if($row[0] != '')
+                            {
+                                $saldo = $row[0];
+                            }
+                            else
+                            {
+                                $saldo = 0;
+                            }
                         }
 
                         $sql = "SELECT credito FROM srvdetalles_facturacion WHERE corte = $rowCorte[0] AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = $rowAsignacionServicios[0] AND id_tipo_cobro = 9";

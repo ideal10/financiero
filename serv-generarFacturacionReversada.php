@@ -27,20 +27,6 @@ date_default_timezone_set("America/Bogota");
     </style>
 
     <script>
-        function despliegamodal2(_valor, _table)
-        {
-            document.getElementById('bgventanamodal2').style.visibility = _valor;
-
-            if(_table == 'srvmedidores')
-            {
-                document.getElementById('ventana2').src = 'medidores-ventana.php?table=' + _table;
-            }
-            else if(_table == 'srvclientes')
-            {
-                document.getElementById('ventana2').src = 'ventana-clienteservicio.php?table=' + _table;
-            }
-        }
-
         function despliegamodalm(_valor,_tip,mensa,pregunta)
         {
             document.getElementById("bgventanamodalm").style.visibility=_valor;

@@ -731,6 +731,29 @@
 									//No tiene datos
 								}
 
+								if($corte == 1)//cargar saldos iniciales al kardex
+								{
+									$query = "SELECT * FROM srvsaldos_iniciales WHERE id_cliente = $rowCliente[0] AND estado = 'S'";
+									$res = mysqli_query($linkbd,$query);
+									$row = mysqli_fetch_assoc($res);
+
+									if($row[0] != '')
+									{
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 10;
+										$credito[]		   	  = $row['saldo'];
+										$debito[]		   	  = 0;
+
+										$query = "UPDATE srvsaldos_iniciales SET estado = 'N' WHERE id = $row[id]";
+										mysqli_query($linkbd,$query);
+									}
+									
+								}
+
+
 								//Consultar estado de factura a anterior cliente
 								if($corte != 1)
 								{

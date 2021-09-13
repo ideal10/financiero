@@ -67,6 +67,7 @@
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']); 
 
 				$oculto=$_POST['oculto'];
+				$corteActivo = buscaCorteActivo();
 
 				if($oculto == "1")
 				{
@@ -81,12 +82,7 @@
                         $filtroBusqueda = '';
                     }
                     
-
-					$sql = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
-                    $res = mysqli_query($linkbd,$sql);
-                    $row = mysqli_fetch_assoc($res);
-
-                    $sqlReversado = "SELECT factura_origen, motivo, fecha, id FROM srvreversion_factura WHERE corte = '$row[numero_corte]' AND factura_nueva_reversada = '0' $filtroBusqueda";
+                    $sqlReversado = "SELECT factura_origen, motivo, fecha, id FROM srvreversion_factura WHERE corte = '$corteActivo' AND factura_nueva_reversada = '0' $filtroBusqueda";
                     $resReversado = mysqli_query($linkbd,$sqlReversado);
                     $_POST['numtop'] = mysqli_num_rows($resReversado);
 

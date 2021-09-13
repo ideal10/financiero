@@ -174,7 +174,7 @@
                 {
                     if(@$_POST['codigoUsuario'] != '')
                     {
-						$crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
+						$crit1 = "WHERE concat_ws('', C.cod_usuario) = '".$_POST['codigoUsuario']."'";
                     }
                     else
                     {

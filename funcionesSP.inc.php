@@ -201,4 +201,17 @@ function buscaEstratoConClase($id)
 
     return $nombreEstrato;
 }
+
+function buscaCorteActivo()
+{
+    $linkbd = conectar_v7();
+
+    $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+    $res = mysqli_query($linkbd,$query);
+    $row = mysqli_fetch_assoc($res);
+
+    $corte = $row['numero_corte'];
+
+    return $corte;
+}
 ?>
