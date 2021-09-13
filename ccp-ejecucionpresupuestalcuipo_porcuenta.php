@@ -52,7 +52,7 @@
 			}
 			function auxiliarEP(cuenta,seccpresupuestal,programatico,cpc,fuente,bpin,vigengasto)
 			{
-				document.form2.action = "ccp-ejecucionpresupuestalcuipoauxiliar.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengasto;
+				document.form2.action = "ccp-ejecucionpresupuestalcuipoauxiliar_porcuenta.php?cuenta=" + cuenta + "&seccpresupuestal=" + seccpresupuestal + "&programatico=" + programatico + "&cpc=" + cpc + "&fuente=" + fuente + "&bpin=" + bpin + "&vigengasto=" + vigengasto;
 				document.form2.target = "_BLANK";
 				document.form2.submit();
 				document.form2.action = "";
@@ -100,7 +100,7 @@
 					$('#detalle'+id).css('display','none');
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
-				var toLoad= 'cpp-reportesejecuciongastos.php';
+				var toLoad= 'cpp-reportesejecuciongastos_auxporcuenta.php';
 				$.post(toLoad,{cuenta:cuenta,seccpresupuestal:seccpresupuestal,programatico:programatico,cpc:cpc,fuente:fuente,bpin:bpin, vigengasto:vigengasto},function (data){
 					$('#detalle'+id).html(data.detalle);
 					return false;
