@@ -195,6 +195,15 @@
 				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
 				return $color;
 			}
+			function calcula_cdp($vigencia,$rp)
+			{
+				$linkbd=conectar_v7();
+				$linkbd -> set_charset("utf8");
+				$sql = "SELECT idcdp FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$rp'";
+				$res = mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
+				return($row[0]);
+			}
 			titlepag();
 		?>
 </head>
@@ -1515,7 +1524,9 @@
 									$tton[] = 0;
 									$ttob[] = $rowcxp[0];
 									$ttrp[] = $rowcxp[9];
-									$ttcdp[] = 0;
+									$auxttcdp = calcula_cdp($vigusu,$rowcxp[9]);
+									if($auxttcdp == ''){$auxttcdp = 0;}
+									$ttcdp[] = $auxttcdp ;
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1610,7 +1621,9 @@
 									$tton[] = $rowcxpnom[0];
 									$ttob[] = 0;
 									$ttrp[] = $rowcxpnom[7];
-									$ttcdp[] = 0;
+									$auxttcdp = calcula_cdp($vigusu,$rowcxpnom[7]);
+									if($auxttcdp == ''){$auxttcdp = 0;}
+									$ttcdp[] = $auxttcdp ;
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1709,7 +1722,9 @@
 									$tton[] = 0;
 									$ttob[] = $rowegreso[1];
 									$ttrp[] = $rowegreso[10];
-									$ttcdp[] = 0;
+									$auxttcdp = calcula_cdp($vigusu,$rowegreso[10]);
+									if($auxttcdp == ''){$auxttcdp = 0;}
+									$ttcdp[] = $auxttcdp ;
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1800,7 +1815,7 @@
 									$obligaciones[] = 0;
 									if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
 									else {$pagos[] = -1 * round($rowegresonom[9]);}
-									$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
+									$sqlrpnom = "SELECT rp,cdp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 									$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 									$rowrpnom = mysqli_fetch_row($resrpnom);
 									$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
@@ -1809,7 +1824,7 @@
 									$tton[] = $rowegresonom[1];
 									$ttob[] = 0;
 									$ttrp[] = $rowrpnom[0];
-									$ttcdp[] = 0;
+									$ttcdp[] = $rowrpnom[1];
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"

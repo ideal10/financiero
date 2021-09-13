@@ -156,7 +156,9 @@
 					$_POST['vfuente'] = $_GET['fuente'];
 					$_POST['vbpin'] = $_GET['bpin'];
 					$_POST['vvigengasto'] = $_GET['vigengasto'];
+					
 				}
+				if(!$_POST['oculto1']){$_POST['selcdp'] = '-1';}
 			?>
 		<table>
 			<tr>
@@ -181,10 +183,28 @@
 			<input type="hidden" name="vvigengasto" id="vvigengasto" value="<?php echo $_POST['vvigengasto'];?>">
 			<table align="center" class="inicio">
 				<tr>
-					<td class="titulos" colspan="9"><p class="neon_titulos">.: Ejecución Presupuestal Cuenta Auxiliar</p></td>
+					<td class="titulos" colspan="10"><p class="neon_titulos">.: Ejecución Presupuestal Cuenta Auxiliar</p></td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
+				<tr>
+					<td class="tamano01" style="width:2.5cm;">Disponibilidad:</td>
+					<td style="width:10%;"><input type="text" name="totaldisponibilidad" id="totaldisponibilidad" value="<?php echo $_POST['totaldisponibilidad'];?>" style="width:98%;height:30px;" readonly></td>
+					<td class="tamano01" style="width:2.5cm;">Compromisos:</td>
+					<td style="width:10%;"><input type="text" name="totalcompromisos" id="totalcompromisos" value="<?php echo $_POST['totalcompromisos'];?>" style="width:98%;height:30px;" readonly></td>
+					<td class="tamano01" style="width:2.5cm;">Obligaciones:</td>
+					<td style="width:10%;"><input type="text" name="totalobligaciones" id="totalobligaciones" value="<?php echo $_POST['totalobligaciones'];?>" style="width:98%;height:30px;" readonly></td>
+					<td class="tamano01" style="width:2.5cm;">Pagos:</td>
+					<td style="width:10%;"><input type="text" name="totalpagos" id="totalpagos" value="<?php echo $_POST['totalpagos'];?>" style="width:98%;height:30px;" readonly></td>
+					<td class="tamano01" style="width:2.5cm;">CDP:</td>
+					<td>
+						<select name="selcdp" id="selcdp" onChange="document.form2.submit();" style="width:98%;height:30px;">
+							<option value='-1'>SIN FILTRO</option>
+						</select>
+					</td>
+					<td></td>
+				</tr>
 			</table>
+			<input type="hidden" name="oculto1" id="oculto1" value='1'>
 			<?php
 				echo "
 				<div class='subpantallap' style='height:66.5%; width:99.6%;'>
@@ -215,6 +235,8 @@
 						</tr>";
 				$iter = "zebra1";
 				$iter2 = "zebra2";
+				unset ($auxttcdp);
+				$auxdisponibilidad = $auxcompromisos = $auxobligaciones = $auxpagos = 0;
 				$nombretablatemporal = $_SESSION['tablatemporal']."AUX";
 				$sqlver="
 				SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, disponibilidad, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito, tten, tteg, tton, ttob, ttrp, ttcdp, tvigencia
@@ -224,51 +246,81 @@
 				$resver = mysqli_query($linkbd,$sqlver);
 				while ($rowver = mysqli_fetch_row($resver))
 				{
-					$sqlredglobal = "SELECT tipo FROM redglobal WHERE codigo = '$rowver[3]'";
-					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
-					$rowredglobal = mysqli_fetch_row($resredglobal);
-					$vardobleclick='';
-					if($rowredglobal[0] == 'IN')
+					if(($rowver[31] == $_POST['selcdp']) || ($_POST['selcdp'] == '-1'))
 					{
-						if($rowver[26] != '0'){$vardobleclick="onDblClick=\"ir_egreso_nomina('$rowver[26]');\"";}
-						elseif($rowver[27] != '0'){$vardobleclick="onDblClick=\"ir_egresos('$rowver[27]');\"";}
-						elseif($rowver[28] != '0'){$vardobleclick="onDblClick=\"ir_obligacion_nomina('$rowver[28]');\"";}
-						elseif($rowver[29] != '0'){$vardobleclick="onDblClick=\"ir_obligaciones('$rowver[29]');\"";}
-						elseif($rowver[30] != '0'){$vardobleclick="onDblClick=\"ir_compromisos('$rowver[30]','$rowver[32]');\"";}
-						elseif($rowver[31] != '0'){$vardobleclick="onDblClick=\"ir_disponibilidad('$rowver[31]','$rowver[32]');\"";}
-					}
-					echo "
-						<tr class='$iter' $vardobleclick>
-							<td>$rowver[1]</td>
-							<td>$rowver[2]</td>
-							<td>$rowver[4]</td>
-							<td>$rowver[3]</td>
-							<td>$rowver[18] ($rowver[5])</td>
-							<td>$rowver[17] ($rowver[7])</td>
-							<td>$rowver[16] ($rowver[8])</td>
-							<td>$rowver[6]</td>
-							<td>$rowver[9]</td>
-							<td>$rowver[10]</td>
-							<td>$rowver[11]</td>
-							<td style='text-align:right;'>$".number_format($rowver[20],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[22],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[23],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[24],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[25],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[21],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[19],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[12],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[13],2,',','.')."</td>
-							<td style='text-align:right;'>$".number_format($rowver[14],2,',','.')."</td>
-							<td>$rowver[15]</td>
-						</tr>";
-					$aux=$iter;
-					$iter=$iter2;
-					$iter2=$aux;
+						$sqlredglobal = "SELECT tipo FROM redglobal WHERE codigo = '$rowver[3]'";
+						$resredglobal = mysqli_query($linkbd,$sqlredglobal);
+						$rowredglobal = mysqli_fetch_row($resredglobal);
+						$vardobleclick='';
+						if($rowredglobal[0] == 'IN')
+						{
+							if($rowver[26] != '0'){$vardobleclick="onDblClick=\"ir_egreso_nomina('$rowver[26]');\"";}
+							elseif($rowver[27] != '0'){$vardobleclick="onDblClick=\"ir_egresos('$rowver[27]');\"";}
+							elseif($rowver[28] != '0'){$vardobleclick="onDblClick=\"ir_obligacion_nomina('$rowver[28]');\"";}
+							elseif($rowver[29] != '0'){$vardobleclick="onDblClick=\"ir_obligaciones('$rowver[29]');\"";}
+							elseif($rowver[30] != '0'){$vardobleclick="onDblClick=\"ir_compromisos('$rowver[30]','$rowver[32]');\"";}
+							elseif($rowver[31] != '0'){$vardobleclick="onDblClick=\"ir_disponibilidad('$rowver[31]','$rowver[32]');\"";}
+						}
+						echo "
+							<tr class='$iter' $vardobleclick>
+								<td>$rowver[1]</td>
+								<td>$rowver[2]</td>
+								<td>$rowver[4]</td>
+								<td>$rowver[3]</td>
+								<td>$rowver[18] ($rowver[5])</td>
+								<td>$rowver[17] ($rowver[7])</td>
+								<td>$rowver[16] ($rowver[8])</td>
+								<td>$rowver[6]</td>
+								<td>$rowver[9]</td>
+								<td>$rowver[10]</td>
+								<td>$rowver[11]</td>
+								<td style='text-align:right;'>$".number_format($rowver[20],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[22],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[23],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[24],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[25],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[21],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[19],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[13],0,',','.')."</td>
+								<td style='text-align:right;'>$".number_format($rowver[14],0,',','.')."</td>
+								<td>$rowver[15]</td>
+							</tr>";
+						$aux=$iter;
+						$iter=$iter2;
+						$iter2=$aux;
+						$auxdisponibilidad += $rowver[19];
+						$auxcompromisos += $rowver[12];
+						$auxobligaciones += $rowver[13];
+						$auxpagos += $rowver[14];
+						}
+					$ch = esta_en_array($auxttcdp,$rowver[31]);
+					if($ch<1){$auxttcdp[] = $rowver[31];}
+					
 				}
 				echo "
 					</table>
-				</div>";
+				</div>
+				<script>
+				document.form2.totaldisponibilidad.value = '$".number_format($auxdisponibilidad,0,',','.')."';
+				document.form2.totalcompromisos.value = '$".number_format($auxcompromisos,0,',','.')."';
+				document.form2.totalobligaciones.value = '$".number_format($auxobligaciones,0,',','.')."';
+				document.form2.totalpagos.value = '$".number_format($auxpagos,0,',','.')."';
+				</script>";
+				for($zz = 0; $zz < count($auxttcdp); $zz++)
+				{
+					if($_POST['selcdp'] == $auxttcdp[$zz]){$selactiva = "option.selected = true;";}
+					else {$selactiva = "";}
+					echo"
+					<script>
+						var select = document.getElementById('selcdp');
+						var option = document.createElement('option');
+						option.value = '$auxttcdp[$zz]';
+						option.text = '$auxttcdp[$zz]';
+						$selactiva
+						select.appendChild(option).appendChild(option);
+					</script>";
+				}
 			?>
 		</form>
 	</body>

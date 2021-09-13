@@ -192,6 +192,15 @@
 				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
 				return $color;
 			}
+			function calcula_cdp($vigencia,$rp)
+			{
+				$linkbd=conectar_v7();
+				$linkbd -> set_charset("utf8");
+				$sql = "SELECT idcdp FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$rp'";
+				$res = mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
+				return($row[0]);
+			}
 			titlepag();
 		?>
 </head>
@@ -1523,7 +1532,9 @@
 									$tton[] = 0;
 									$ttob[] = $rowcxp[0];
 									$ttrp[] = $rowcxp[9];
-									$ttcdp[] = 0;
+									$auxttcdp = calcula_cdp($vigusu,$rowcxp[9]);
+									if($auxttcdp == ''){$auxttcdp = 0;}
+									$ttcdp[] = $auxttcdp ;
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1618,7 +1629,9 @@
 									$tton[] = $rowcxpnom[0];
 									$ttob[] = 0;
 									$ttrp[] = $rowcxpnom[7];
-									$ttcdp[] = 0;
+									$auxttcdp = calcula_cdp($vigusu,$rowcxpnom[7]);
+									if($auxttcdp == ''){$auxttcdp = 0;}
+									$ttcdp[] = $auxttcdp ;
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1717,7 +1730,9 @@
 									$tton[] = 0;
 									$ttob[] = $rowegreso[1];
 									$ttrp[] = $rowegreso[10];
-									$ttcdp[] = 0;
+									$auxttcdp = calcula_cdp($vigusu,$rowegreso[10]);
+									if($auxttcdp == ''){$auxttcdp = 0;}
+									$ttcdp[] = $auxttcdp ;
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1808,7 +1823,7 @@
 									$obligaciones[] = 0;
 									if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
 									else {$pagos[] = -1 * round($rowegresonom[9]);}
-									$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
+									$sqlrpnom = "SELECT rp,cdp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 									$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 									$rowrpnom = mysqli_fetch_row($resrpnom);
 									$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
@@ -1817,7 +1832,7 @@
 									$tton[] = $rowegresonom[1];
 									$ttob[] = 0;
 									$ttrp[] = $rowrpnom[0];
-									$ttcdp[] = 0;
+									$ttcdp[] = $rowrpnom[1];
 									$tvigencia[] = $vigusu;
 									$porcentaje2 = $cx * 100 / $totalcx;
 									echo"
@@ -1871,17 +1886,41 @@
 					$iter2 = "zebra2";
 					$c=0;
 					$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
-					if($_POST['selprogramatico']!='-1')
+					if($_POST['selvigegasto']!='-1')
 					{
-						if($_POST['selprogramatico']=='NO APLICA'){$filtro1 = " AND programatico2 = ''";}
-						else {$filtro1 = "AND programatico2 = ".$_POST['selprogramatico'];}
+						if($_POST['selvigegasto']=='NO APLICA'){$filtro1 = " AND vigenciagastos = ''";}
+						else {$filtro1 = "AND vigenciagastos= ".$_POST['selvigegasto'];}
 					}
 					else {$filtro1 = '';}
+					if($_POST['selprogramatico']!='-1')
+					{
+						if($_POST['selprogramatico']=='NO APLICA'){$filtro2 = " AND programatico2 = ''";}
+						else {$filtro2 = "AND programatico2 = ".$_POST['selprogramatico'];}
+					}
+					else {$filtro2 = '';}
+					if($_POST['selcpc']!='-1')
+					{
+						if($_POST['selcpc']=='NO APLICA'){$filtro3 = " AND cpc2 = ''";}
+						else {$filtro3 = "AND cpc2 = ".$_POST['selcpc'];}
+					}
+					else {$filtro3 = '';}
+					if($_POST['selfuentes']!='-1')
+					{
+						if($_POST['selfuentes']=='NO APLICA'){$filtro4 = " AND fuente2 = ''";}
+						else {$filtro4 = "AND fuente2 = ".$_POST['selfuentes'];}
+					}
+					else {$filtro4 = '';}
+					if($_POST['selbpin']!='-1')
+					{
+						if($_POST['selbpin']=='NO APLICA'){$filtro5 = " AND bpin = ''";}
+						else {$filtro5 = "AND bpin = ".$_POST['selbpin'];}
+					}
+					else {$filtro5 = '';}
 					
 					$sqlver="
 					SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 					FROM $nombretablatemporal
-					WHERE 1 = 1 $filtro1
+					WHERE 1 = 1 $filtro1 $filtro2 $filtro3 $filtro4 $filtro5
 					GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
 					ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
 					$resver = mysqli_query($linkbd,$sqlver);
@@ -2018,15 +2057,18 @@
 							else {$selactiva = "";}
 							if($auxcpc2[$zz] == ''){$numcpc = 'NO APLICA';}
 							else {$numcpc = $auxcpc2[$zz];}
-							echo"
-							<script>
-								var select = document.getElementById('selcpc');
-								var option = document.createElement('option');
-								option.value = '$numcpc';
-								option.text = '$numcpc';
-								$selactiva
-								select.appendChild(option).appendChild(option);
-							</script>";
+							if($numcpc != 'NO APLICA')
+							{
+								echo"
+								<script>
+									var select = document.getElementById('selcpc');
+									var option = document.createElement('option');
+									option.value = '$numcpc';
+									option.text = '$numcpc';
+									$selactiva
+									select.appendChild(option).appendChild(option);
+								</script>";
+							}
 						}
 					}//Filtro CPC
 					{
