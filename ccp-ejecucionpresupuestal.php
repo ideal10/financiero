@@ -42,7 +42,7 @@
 							<li onClick="location.href='ccp-ejecucionpresupuestalcuipo.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Gastos</li>
 							<li onClick="location.href='ccp-ejecucionpresupuestalcuipo_porcuenta.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuestal CCPET - Auxiliar por Cuentas Gastos</li>
 							<li onClick="location.href='ccp-ejecucioningresos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto ingresos</li>
-							<li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos</li>
+							<li onClick="location.href='ccp-ejecuciongastos.php'" style="cursor:pointer;">Ejecuci&oacute;n presupuesto gastos a nivel cuentas</li>
 							<li onClick="location.href='ccp-auxiliarcuentaingresos.php'" style="cursor:pointer;">Ejecuci&oacute;n por cuentas de ingresos</li>
 							<li onClick="location.href='ccp-auxiliarcuentagastos.php'" style="cursor:pointer;">Ejecuci&oacute;n por cuentas de gastos vertical</li>
 							<li onClick="location.href='ccp-informecomprobantes.php'" style="cursor:pointer;">Ejecuci&oacute;n por cuentas de gastos horizontal</li>
