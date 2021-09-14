@@ -22,7 +22,7 @@
 	//define('FORMAT_CURRENCY_PLN_1', '$#,0.00_-');
 	define('FORMAT_CURRENCY_PLN_1', '$ #,0_-');
 	//----Cuerpo de Documento----
-	$objPHPExcel->getActiveSheet()->mergeCells('A1:U1');
+	$objPHPExcel->getActiveSheet()->mergeCells('A1:V1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'EJECUCION PRESUPUESTAL CUIPO PERIODO: '.$_POST['fechai'].' Al '.$_POST['fechaf']);
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 	$objFont->setName('Courier New');
@@ -34,7 +34,7 @@
 	$objAlign->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
 	$objAlign->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER);
 	$objPHPExcel-> getActiveSheet ()
-		-> getStyle ("A2:U2")
+		-> getStyle ("A2:V2")
 		-> getFill ()
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
@@ -53,7 +53,7 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:U2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:V2')->applyFromArray($borders);
 	$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('A2', 'CUENTA')
 			->setCellValue('B2', utf8_encode('DESCRIPCIÓN'))
@@ -75,7 +75,8 @@
 			->setCellValue('R2', 'DISPONIBILIDAD')
 			->setCellValue('S2', 'COMPROMISOS')
 			->setCellValue('T2', 'OBLIGACIONES')
-			->setCellValue('U2', 'PAGOS');
+			->setCellValue('U2', 'PAGOS')
+			->setCellValue('V2', 'SALDO');
 	$i=3;
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
 	$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
@@ -107,6 +108,7 @@
 					$rowver = mysqli_fetch_row($resver);
 					if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
 					{
+						$saldopresu = $rowver[5] - $rowver[6];
 						$objPHPExcel->setActiveSheetIndex(0)
 						->setCellValueExplicit ("A$i", $rowcta[0], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("B$i", $rowcta[2], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -128,11 +130,17 @@
 						->setCellValueExplicit ("R$i", $rowver[6], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 						->setCellValueExplicit ("S$i", $rowver[7], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 						->setCellValueExplicit ("T$i", $rowver[8], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("U$i", $rowver[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-						$objPHPExcel->getActiveSheet()->getStyle("L$i:U$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
-						$objPHPExcel->getActiveSheet()->getStyle("A$i:U$i")->applyFromArray($borders);
-						$objPHPExcel->getActiveSheet()->getStyle("A$i:U$i")->getFont()->setBold(true);
-						$objPHPExcel->getActiveSheet()->getStyle ("A$i:U$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('B4BEC8');
+						->setCellValueExplicit ("U$i", $rowver[9], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("V$i", $saldopresu, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+						$objPHPExcel->getActiveSheet()->getStyle("L$i:V$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
+						$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->applyFromArray($borders);
+						$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->getFont()->setBold(true);
+						$objPHPExcel->getActiveSheet()->getStyle ("A$i:V$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('B4BEC8');
+						if($saldopresu < 0)
+						{
+							$objPHPExcel->getActiveSheet()->getStyle ("Q$i:R$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+							$objPHPExcel->getActiveSheet()->getStyle ("V$i:V$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+						}
 						$i++;
 					}
 				}
@@ -147,6 +155,7 @@
 					$resver = mysqli_query($linkbd,$sqlver);
 					while ($rowver = mysqli_fetch_row($resver))
 					{
+						$saldopresu = $rowver[20] - $rowver[18];
 						$objPHPExcel->setActiveSheetIndex(0)
 						->setCellValueExplicit ("A$i", $rowver[1], PHPExcel_Cell_DataType :: TYPE_STRING)
 						->setCellValueExplicit ("B$i", $rowver[2], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -168,9 +177,15 @@
 						->setCellValueExplicit ("R$i", $rowver[18], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 						->setCellValueExplicit ("S$i", $rowver[12], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 						->setCellValueExplicit ("T$i", $rowver[13], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-						->setCellValueExplicit ("U$i", $rowver[14], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
-						$objPHPExcel->getActiveSheet()->getStyle("A$i:U$i")->applyFromArray($borders);
-						$objPHPExcel->getActiveSheet()->getStyle("L$i:U$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
+						->setCellValueExplicit ("U$i", $rowver[14], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+						->setCellValueExplicit ("V$i", $saldopresu, PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+						$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->applyFromArray($borders);
+						$objPHPExcel->getActiveSheet()->getStyle("L$i:V$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
+						if($saldopresu < 0)
+						{
+							$objPHPExcel->getActiveSheet()->getStyle ("Q$i:R$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+							$objPHPExcel->getActiveSheet()->getStyle ("V$i:V$i")->getFill()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)-> getStartColor()->setRGB ('FA6666');
+						}
 						$i++;
 					}
 				}
@@ -178,27 +193,28 @@
 		}
 	}
 	//----Propiedades de la hoja 1
-	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('Q')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('R')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('S')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('T')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('U')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('L')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('M')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('Q')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('R')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('S')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('T')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('U')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('v')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('General');
 	$objPHPExcel->setActiveSheetIndex(0);
 
