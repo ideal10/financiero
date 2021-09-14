@@ -249,7 +249,6 @@
 							<?php
 								if(($_POST["valcheck1"]=='') && ($_POST["valcheck2"]==''))
 								{
-									
 									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
 								}
 								elseif($_POST["valcheck1"]=='checked')
@@ -260,7 +259,6 @@
 								}
 								else
 								{
-									
 									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'EX' ORDER BY id ASC";
 								}
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -354,7 +352,7 @@
 						$c=$numid=0;
 						echo"
 						<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL: $rowredglobal[2]';</script>";
-						$linkmulti=conectar_Multi($rowredglobal[1]);
+						$linkmulti = conectar_Multi($rowredglobal[1]);
 						$linkmulti -> set_charset("utf8");
 						$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
 						$resmax = mysqli_query($linkmulti, $sqlmax);
@@ -1875,122 +1873,133 @@
 					}
 					$iter = "zebra1";
 					$iter2 = "zebra2";
-					$c=0;
-					$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
-					$rescta = mysqli_query($linkmulti,$sqlcta);
-					while ($rowcta = mysqli_fetch_row($rescta))
+					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
+					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
+					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
+					while ($rowredglobal = mysqli_fetch_row($resredglobal))
 					{
-						$c=0;
-						if($rowcta[1]=='A')
+						$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
+						$resty = mysqli_query($linkbd,$sqlty);
+						while ($rowty = mysqli_fetch_row($resty))
 						{
-							$sqlver="
-							SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
-							FROM $nombretablatemporal
-							WHERE codigocuenta LIKE '$rowcta[0]%'";
-							$resver = mysqli_query($linkbd,$sqlver);
-							$rowver = mysqli_fetch_row($resver);
-							echo "
-							<tr class='$iter' style='font-weight:bold;'>
-								<td></td>
-								<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
-								<td title='Descripción'>$rowcta[2]</td>
-								<td title='Vigencia Gasto'>-</td>
-								<td title='Sección Presupuestal'>-</td>
-								<td title='Programatico MGA'>-</td>
-								<td title='CPC'>-</td>
-								<td title='Fuente'>-</td>
-								<td title='BPIN'>-</td>
-								<td title='Situación Fondos'>-</td>
-								<td title='Politica Publica'>-</td>
-								<td title='Terceros CHIP'>-</td>
-								<td style='text-align:right;' title='Inicial'>$".number_format($rowver[0],0,',','.')."</td>
-								<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[1],0,',','.')."</td>
-								<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
-								<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
-								<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
-								<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
-								<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
-								<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
-								<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
-								<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
-							</tr>
-							";
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
-						}
-						else
-						{
-							
-							$sqlver="
-							SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
-							FROM $nombretablatemporal
-							WHERE codigocuenta = '$rowcta[0]'
-							GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
-							ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
-							$resver = mysqli_query($linkbd,$sqlver);
-							$totalcli = mysqli_num_rows($resver);
-							while ($rowver = mysqli_fetch_row($resver))
+							$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
+							$rescta = mysqli_query($linkmulti,$sqlcta);
+							while ($rowcta = mysqli_fetch_row($rescta))
 							{
-								$c++;
-								$porcentaje = $c * 100 / $totalcli;
-								$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
-								echo "
-								<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]');\">
-									<td class='titulos2'>
-										<a onClick=\"detalled('$c', '$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]')\" style='cursor:pointer;'>
-											<img id='img$c' src='imagenes/plus.gif'>
-										</a>
-									</td>
-									<td style='width:10%;' title='Cuenta'>$rowver[1]</td>
-									<td title='Descripción'>$rowver[2]</td>
-									<td title='Vigencia Gasto'>$rowver[4]</td>
-									<td title='Sección Presupuestal'>$rowver[3]</td>
-									<td title='Programatico MGA'>$rowver[17] ($rowver[5])</td>
-									<td title='CPC'>$rowver[16] ($rowver[7])</td>
-									<td title='Fuente'>$rowver[15] ($rowver[8])</td>
-									<td title='BPIN'>$rowver[6]</td>
-									<td title='Situación Fondos'>$rowver[9]</td>
-									<td title='Politica Publica'>$rowver[10]</td>
-									<td title='Terceros CHIP'>$rowver[11]</td>
-									<td style='text-align:right;' title='Inicial'>$".number_format($rowver[19],0,',','.')."</td>
-									<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[21],0,',','.')."</td>
-									<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[22],0,',','.')."</td>
-									<td style='text-align:right;' title='Credito'>$".number_format($rowver[23],0,',','.')."</td>
-									<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[24],0,',','.')."</td>
-									<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
-									<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
-									<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[12],0,',','.')."</td>
-									<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[13],0,',','.')."</td>
-									<td style='text-align:right;' title='Pagos'>$".number_format($rowver[14],0,',','.')."</td>
-								</tr>
-								<tr>
-									<td align='center'></td>
-									<td colspan='21'>
-										<div id='detalle$c' style='display:none'></div>
-									</td>
-								</tr>
-								<script>
-									progres='".round($porcentaje)."';callprogress(progres);
-									document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
-								</script>";
-								flush();
-								ob_flush();
-								usleep(1);
-								$aux=$iter;
-								$iter=$iter2;
-								$iter2=$aux;
-								if(($rowver[12] == 0) && ($rowver[13] == 0) && ($rowver[14] == 0)){}
+								$c=0;
+								if($rowcta[1]=='A')
+								{
+									$sqlver="
+									SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
+									FROM $nombretablatemporal
+									WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
+									$resver = mysqli_query($linkbd,$sqlver);
+									$rowver = mysqli_fetch_row($resver);
+									if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
+									{
+										echo "
+										<tr class='$iter' style='font-weight:bold;'>
+											<td></td>
+											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
+											<td title='Descripción'>$rowcta[2]</td>
+											<td title='Vigencia Gasto'>$rowty[0]</td>
+											<td title='Sección Presupuestal'>$rowredglobal[0]</td>
+											<td title='Programatico MGA'>-</td>
+											<td title='CPC'>-</td>
+											<td title='Fuente'>-</td>
+											<td title='BPIN'>-</td>
+											<td title='Situación Fondos'>-</td>
+											<td title='Politica Publica'>-</td>
+											<td title='Terceros CHIP'>-</td>
+											<td style='text-align:right;' title='Inicial'>$".number_format($rowver[0],0,',','.')."</td>
+											<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[1],0,',','.')."</td>
+											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
+											<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
+											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
+											<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
+											<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
+											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
+											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
+											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
+										</tr>";
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux;
+									}
+								}
 								else
 								{
-									if($rowver[5]=='NO APLICA'){$valpromga=0;}
-									else {$valpromga=$rowver[5];}
-									if($rowver[7]=='NO APLICA'){$valcpcd=0;}
-									else {$valcpcd=$rowver[7];}
-									if($rowver[8]=='NO APLICA'){$valfuented=0;}
-									else {$valfuented=$rowver[8];}
-									if($rowver[10]=='NO APLICA'){$valppd=0;}
-									else {$valppd=$rowver[10];}
+									$sqlver="
+									SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
+									FROM $nombretablatemporal
+									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$rowredglobal[0]'
+									GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
+									ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
+									$resver = mysqli_query($linkbd,$sqlver);
+									$totalcli = mysqli_num_rows($resver);
+									while ($rowver = mysqli_fetch_row($resver))
+									{
+										$c++;
+										$porcentaje = $c * 100 / $totalcli;
+										$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
+										echo "
+										<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]');\">
+											<td class='titulos2'>
+												<a onClick=\"detalled('$c', '$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]')\" style='cursor:pointer;'>
+													<img id='img$c' src='imagenes/plus.gif'>
+												</a>
+											</td>
+											<td style='width:10%;' title='Cuenta'>$rowver[1]</td>
+											<td title='Descripción'>$rowver[2]</td>
+											<td title='Vigencia Gasto'>$rowver[4]</td>
+											<td title='Sección Presupuestal'>$rowver[3]</td>
+											<td title='Programatico MGA'>$rowver[17] ($rowver[5])</td>
+											<td title='CPC'>$rowver[16] ($rowver[7])</td>
+											<td title='Fuente'>$rowver[15] ($rowver[8])</td>
+											<td title='BPIN'>$rowver[6]</td>
+											<td title='Situación Fondos'>$rowver[9]</td>
+											<td title='Politica Publica'>$rowver[10]</td>
+											<td title='Terceros CHIP'>$rowver[11]</td>
+											<td style='text-align:right;' title='Inicial'>$".number_format($rowver[19],0,',','.')."</td>
+											<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[21],0,',','.')."</td>
+											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[22],0,',','.')."</td>
+											<td style='text-align:right;' title='Credito'>$".number_format($rowver[23],0,',','.')."</td>
+											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[24],0,',','.')."</td>
+											<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
+											<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
+											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[12],0,',','.')."</td>
+											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[13],0,',','.')."</td>
+											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[14],0,',','.')."</td>
+										</tr>
+										<tr>
+											<td align='center'></td>
+											<td colspan='21'>
+												<div id='detalle$c' style='display:none'></div>
+											</td>
+										</tr>
+										<script>
+											progres='".round($porcentaje)."';callprogress(progres);
+											document.getElementById('totalcuentas').innerHTML='Visualizar Información $c / $totalcli';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
+										$aux=$iter;
+										$iter=$iter2;
+										$iter2=$aux;
+										if(($rowver[12] == 0) && ($rowver[13] == 0) && ($rowver[14] == 0)){}
+										else
+										{
+											if($rowver[5]=='NO APLICA'){$valpromga=0;}
+											else {$valpromga=$rowver[5];}
+											if($rowver[7]=='NO APLICA'){$valcpcd=0;}
+											else {$valcpcd=$rowver[7];}
+											if($rowver[8]=='NO APLICA'){$valfuented=0;}
+											else {$valfuented=$rowver[8];}
+											if($rowver[10]=='NO APLICA'){$valppd=0;}
+											else {$valppd=$rowver[10];}
+										}
+									}
 								}
 							}
 						}
