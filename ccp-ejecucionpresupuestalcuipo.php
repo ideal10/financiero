@@ -437,7 +437,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -516,7 +516,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -585,7 +585,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -689,7 +689,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -779,7 +779,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -875,7 +875,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -965,7 +965,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1062,7 +1062,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1151,7 +1151,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1240,7 +1240,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1340,7 +1340,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1439,7 +1439,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1540,7 +1540,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1637,7 +1637,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1738,7 +1738,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1838,7 +1838,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 									echo "
 									<script>
 										document.getElementById('progreso2').style.display='none';
@@ -1855,7 +1855,7 @@
 							</script>";
 							flush();
 							ob_flush();
-							usleep(5);
+							usleep(2);
 						}
 					}
 					echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
