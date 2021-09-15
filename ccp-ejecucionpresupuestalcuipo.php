@@ -291,7 +291,7 @@
 					<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 						<table class='inicio' align='center'>
 							<tr>
-								<td class='titulos' colspan='22'><p class='neon_titulos' id='titulogento'></p></td>
+								<td class='titulos' colspan='23'><p class='neon_titulos' id='titulogento'></p></td>
 							</tr>
 							<tr>
 								<td colspan='6' id='totalcuentas'></td>
@@ -331,6 +331,7 @@
 								<td class='titulos2'>COMPROMISOS</td>
 								<td class='titulos2'>OBLIGACIONES</td>
 								<td class='titulos2'>PAGOS</td>
+								<td class='titulos2'>SALDO</td>
 							</tr>";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
 					$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -1873,6 +1874,46 @@
 					}
 					$iter = "zebra1";
 					$iter2 = "zebra2";
+					$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE codigo LIKE '_' AND version='$maxVersion' AND municipio=1 AND tipo = 'A' ORDER BY id ASC";
+					$rescta = mysqli_query($linkmulti,$sqlcta);
+					while ($rowcta = mysqli_fetch_row($rescta))
+					{
+						$sqlver="
+						SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
+						FROM $nombretablatemporal
+						WHERE codigocuenta LIKE '$rowcta[0]%'";
+						$resver = mysqli_query($linkbd,$sqlver);
+						$rowver = mysqli_fetch_row($resver);
+						$saldopresu = $rowver[5] - $rowver[6];
+						if($saldopresu < 0){$colorsaldo='background-color: #FFAB4C;';}
+						else {$colorsaldo='';}
+						echo "
+						<tr style='font-weight:bold;background-color: #CEFF4C;'>
+							<td></td>
+							<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
+							<td title='Descripción'>$rowcta[2]</td>
+							<td title='Vigencia Gasto'>-</td>
+							<td title='Sección Presupuestal'>-</td>
+							<td title='Programatico MGA'>-</td>
+							<td title='CPC'>-</td>
+							<td title='Fuente'>-</td>
+							<td title='BPIN'>-</td>
+							<td title='Situación Fondos'>-</td>
+							<td title='Politica Publica'>-</td>
+							<td title='Terceros CHIP'>-</td>
+							<td style='text-align:right;' title='Inicial'>$".number_format($rowver[0],0,',','.')."</td>
+							<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[1],0,',','.')."</td>
+							<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
+							<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
+							<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
+							<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
+							<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
+							<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
+							<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
+							<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
+							<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
+						</tr>";
+					}
 					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
@@ -1897,8 +1938,11 @@
 									$rowver = mysqli_fetch_row($resver);
 									if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
 									{
+										$saldopresu = $rowver[5] - $rowver[6];
+										if($saldopresu < 0){$colorsaldo='background-color: #FFAB4C;';}
+										else {$colorsaldo='';}
 										echo "
-										<tr class='$iter' style='font-weight:bold;'>
+										<tr style='font-weight:bold;background-color: #B4BEC8;'>
 											<td></td>
 											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
 											<td title='Descripción'>$rowcta[2]</td>
@@ -1916,15 +1960,13 @@
 											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
 											<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
 											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
-											<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
-											<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
 											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
 											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
 											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
 										</tr>";
-										$aux=$iter;
-										$iter=$iter2;
-										$iter2=$aux;
 									}
 								}
 								else
@@ -1942,6 +1984,9 @@
 										$c++;
 										$porcentaje = $c * 100 / $totalcli;
 										$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
+										$saldopresu = $rowver[20] - $rowver[18];
+										if($saldopresu < 0){$colorsaldo = 'background-color: #FFAB4C;';}
+										else {$colorsaldo = '';}
 										echo "
 										<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]');\">
 											<td class='titulos2'>
@@ -1965,11 +2010,12 @@
 											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[22],0,',','.')."</td>
 											<td style='text-align:right;' title='Credito'>$".number_format($rowver[23],0,',','.')."</td>
 											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[24],0,',','.')."</td>
-											<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
-											<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
 											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[12],0,',','.')."</td>
 											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[13],0,',','.')."</td>
 											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[14],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
 										</tr>
 										<tr>
 											<td align='center'></td>
