@@ -8,7 +8,7 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	ini_set('max_execution_time', 720);
+	ini_set('max_execution_time', 1800);
 ?>
 <!doctype >
 <html lang="es">
@@ -790,7 +790,12 @@
 							//ADICION INVERSION
 							{
 								$cx = 0;
-								$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
+								$sqlAdicionInversion = "
+								SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf
+								FROM ccpetadicion_inversion AS P
+								INNER JOIN ccpetadicion_inversion_detalles AS PD ON P.id = PD.codproyecto
+								INNER JOIN ccpetacuerdos AS CA ON P.id_acuerdo = CA.id_acuerdo
+								WHERE CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 								$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 								$totalcx = mysqli_num_rows($resAdicionInversion);
 								while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
@@ -1350,8 +1355,8 @@
 								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T2.idcdp
 								FROM ccpetrp_detalle AS T1
 								INNER JOIN ccpetrp AS T2
-								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
-								WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
+								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov
+								WHERE T1.vigencia = '$vigusu' AND T1.cuenta = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
 								ORDER BY consvigencia";
 								$resrp = mysqli_query($linkmulti, $sqlrp);
 								$totalcx=mysqli_num_rows($resrp);
@@ -1449,8 +1454,8 @@
 								SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
 								FROM tesoordenpago_det AS T1
 								INNER JOIN tesoordenpago AS T2
-								ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
-								WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
+								ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov
+								WHERE T2.vigencia='$vigusu' AND T1.cuentap = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY T1.id_orden";
 								$rescxp = mysqli_query($linkmulti, $sqlcxp);
 								$totalcx=mysqli_num_rows($rescxp);
