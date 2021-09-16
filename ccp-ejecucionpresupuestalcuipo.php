@@ -8,7 +8,7 @@
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	ini_set('max_execution_time', 720);
+	ini_set('max_execution_time', 1800);
 ?>
 <!doctype >
 <html lang="es">
@@ -291,7 +291,7 @@
 					<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 						<table class='inicio' align='center'>
 							<tr>
-								<td class='titulos' colspan='22'><p class='neon_titulos' id='titulogento'></p></td>
+								<td class='titulos' colspan='23'><p class='neon_titulos' id='titulogento'></p></td>
 							</tr>
 							<tr>
 								<td colspan='6' id='totalcuentas'></td>
@@ -331,6 +331,7 @@
 								<td class='titulos2'>COMPROMISOS</td>
 								<td class='titulos2'>OBLIGACIONES</td>
 								<td class='titulos2'>PAGOS</td>
+								<td class='titulos2'>SALDO</td>
 							</tr>";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
 					$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -436,7 +437,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -515,7 +516,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -584,7 +585,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -688,7 +689,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -778,7 +779,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -789,7 +790,12 @@
 							//ADICION INVERSION
 							{
 								$cx = 0;
-								$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
+								$sqlAdicionInversion = "
+								SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, PD.subclase, PD.id_fuente, PD.medio_pago, PD.politicas_publicas, PD.valorssf
+								FROM ccpetadicion_inversion AS P
+								INNER JOIN ccpetadicion_inversion_detalles AS PD ON P.id = PD.codproyecto
+								INNER JOIN ccpetacuerdos AS CA ON P.id_acuerdo = CA.id_acuerdo
+								WHERE CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 								$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 								$totalcx = mysqli_num_rows($resAdicionInversion);
 								while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
@@ -869,7 +875,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -959,7 +965,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1056,7 +1062,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1145,7 +1151,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1234,7 +1240,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1334,7 +1340,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1349,8 +1355,8 @@
 								SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag, T2.idcdp
 								FROM ccpetrp_detalle AS T1
 								INNER JOIN ccpetrp AS T2
-								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
-								WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
+								ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov
+								WHERE T1.vigencia = '$vigusu' AND T1.cuenta = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
 								ORDER BY consvigencia";
 								$resrp = mysqli_query($linkmulti, $sqlrp);
 								$totalcx=mysqli_num_rows($resrp);
@@ -1433,7 +1439,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1448,8 +1454,8 @@
 								SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
 								FROM tesoordenpago_det AS T1
 								INNER JOIN tesoordenpago AS T2
-								ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov AND T1.cuentap = '$rowcta[0]'
-								WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
+								ON T1.id_orden = T2.id_orden AND T1.tipo_mov = T2.tipo_mov
+								WHERE T2.vigencia='$vigusu' AND T1.cuentap = '$rowcta[0]' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 								ORDER BY T1.id_orden";
 								$rescxp = mysqli_query($linkmulti, $sqlcxp);
 								$totalcx=mysqli_num_rows($rescxp);
@@ -1534,7 +1540,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1631,7 +1637,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1732,7 +1738,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 								}
 								echo "
 								<script>
@@ -1832,7 +1838,7 @@
 									</script>";
 									flush();
 									ob_flush();
-									usleep(5);
+									usleep(2);
 									echo "
 									<script>
 										document.getElementById('progreso2').style.display='none';
@@ -1849,7 +1855,7 @@
 							</script>";
 							flush();
 							ob_flush();
-							usleep(5);
+							usleep(2);
 						}
 					}
 					echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
@@ -1873,6 +1879,46 @@
 					}
 					$iter = "zebra1";
 					$iter2 = "zebra2";
+					$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE codigo LIKE '_' AND version='$maxVersion' AND municipio=1 AND tipo = 'A' ORDER BY id ASC";
+					$rescta = mysqli_query($linkmulti,$sqlcta);
+					while ($rowcta = mysqli_fetch_row($rescta))
+					{
+						$sqlver="
+						SELECT SUM(apropiacionini), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito), SUM(apropiaciondef), SUM(disponibilidad), SUM(compromisos), SUM(obligaciones), SUM(pagos)
+						FROM $nombretablatemporal
+						WHERE codigocuenta LIKE '$rowcta[0]%'";
+						$resver = mysqli_query($linkbd,$sqlver);
+						$rowver = mysqli_fetch_row($resver);
+						$saldopresu = $rowver[5] - $rowver[6];
+						if($saldopresu < 0){$colorsaldo='background-color: #FFAB4C;';}
+						else {$colorsaldo='';}
+						echo "
+						<tr style='font-weight:bold;background-color: #CEFF4C;'>
+							<td></td>
+							<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
+							<td title='Descripción'>$rowcta[2]</td>
+							<td title='Vigencia Gasto'>-</td>
+							<td title='Sección Presupuestal'>-</td>
+							<td title='Programatico MGA'>-</td>
+							<td title='CPC'>-</td>
+							<td title='Fuente'>-</td>
+							<td title='BPIN'>-</td>
+							<td title='Situación Fondos'>-</td>
+							<td title='Politica Publica'>-</td>
+							<td title='Terceros CHIP'>-</td>
+							<td style='text-align:right;' title='Inicial'>$".number_format($rowver[0],0,',','.')."</td>
+							<td style='text-align:right;' title='Adiciones'>$".number_format($rowver[1],0,',','.')."</td>
+							<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
+							<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
+							<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
+							<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
+							<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
+							<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
+							<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
+							<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
+							<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
+						</tr>";
+					}
 					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
@@ -1897,8 +1943,11 @@
 									$rowver = mysqli_fetch_row($resver);
 									if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
 									{
+										$saldopresu = $rowver[5] - $rowver[6];
+										if($saldopresu < 0){$colorsaldo='background-color: #FFAB4C;';}
+										else {$colorsaldo='';}
 										echo "
-										<tr class='$iter' style='font-weight:bold;'>
+										<tr style='font-weight:bold;background-color: #B4BEC8;'>
 											<td></td>
 											<td style='width:10%;' title='Cuenta'>$rowcta[0]</td>
 											<td title='Descripción'>$rowcta[2]</td>
@@ -1916,15 +1965,13 @@
 											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[2],0,',','.')."</td>
 											<td style='text-align:right;' title='Credito'>$".number_format($rowver[3],0,',','.')."</td>
 											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[4],0,',','.')."</td>
-											<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
-											<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[5],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[6],0,',','.')."</td>
 											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[7],0,',','.')."</td>
 											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[8],0,',','.')."</td>
 											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[9],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
 										</tr>";
-										$aux=$iter;
-										$iter=$iter2;
-										$iter2=$aux;
 									}
 								}
 								else
@@ -1942,6 +1989,9 @@
 										$c++;
 										$porcentaje = $c * 100 / $totalcli;
 										$colorlinea=fcolorlinea($rowver[12],$rowver[13],$rowver[14]);
+										$saldopresu = $rowver[20] - $rowver[18];
+										if($saldopresu < 0){$colorsaldo = 'background-color: #FFAB4C;';}
+										else {$colorsaldo = '';}
 										echo "
 										<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]');\">
 											<td class='titulos2'>
@@ -1965,11 +2015,12 @@
 											<td style='text-align:right;' title='Reducciones'>$".number_format($rowver[22],0,',','.')."</td>
 											<td style='text-align:right;' title='Credito'>$".number_format($rowver[23],0,',','.')."</td>
 											<td style='text-align:right;' title='Contracredito'>$".number_format($rowver[24],0,',','.')."</td>
-											<td style='text-align:right;' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
-											<td style='text-align:right;' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Definitivo'>$".number_format($rowver[20],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Disponibilidad'>$".number_format($rowver[18],0,',','.')."</td>
 											<td style='text-align:right;' title='Compromisos'>$".number_format($rowver[12],0,',','.')."</td>
 											<td style='text-align:right;' title='Obligaciones'>$".number_format($rowver[13],0,',','.')."</td>
 											<td style='text-align:right;' title='Pagos'>$".number_format($rowver[14],0,',','.')."</td>
+											<td style='text-align:right;$colorsaldo' title='Saldos'>$".number_format($saldopresu,0,',','.')."</td>
 										</tr>
 										<tr>
 											<td align='center'></td>

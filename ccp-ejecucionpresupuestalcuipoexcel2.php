@@ -19,6 +19,7 @@
 		->setDescription("Nomina")
 		->setKeywords("Nomina")
 		->setCategory("Gestion Humana");
+	define('FORMAT_CURRENCY_PLN_1', '$ #,0_-');
 	//----Cuerpo de Documento----
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:V1');
 	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', 'EJECUCION PRESUPUESTAL CUIPO PERIODO: '.$_POST['fechai'].' Al '.$_POST['fechaf']);
@@ -109,8 +110,7 @@
 		->setCellValueExplicit ("U$i", $rowver[14], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("V$i", $rowver[15], PHPExcel_Cell_DataType :: TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->applyFromArray($borders);
-		if($listatipopago[$ii]=='NN')
-		{$objPHPExcel->getActiveSheet()->getStyle("A$i:V$i")->getFill()->setFillType (PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor()->setRGB('A1E103');}
+		$objPHPExcel->getActiveSheet()->getStyle("L$i:U$i")->getNumberFormat()->setFormatCode(FORMAT_CURRENCY_PLN_1);
 		$i++;
 	}
 	//----Propiedades de la hoja 1
