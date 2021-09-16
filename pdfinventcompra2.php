@@ -1,11 +1,10 @@
 <?php
-//V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
 session_start();
-$nomuser=$_SESSION[usuario];
+$nomuser = $_SESSION[usuario];
 date_default_timezone_set("America/Bogota");
-$linkbd=conectar_bd();
+$linkbd = conectar_bd();
 //*****las variables con los contenidos***********
 //**********pdf*******
 //$pdf=new FPDF('P','mm','Letter'); 
@@ -13,8 +12,8 @@ class PDF extends FPDF{
 	//Cabecera de página
 	function Header(){	
 		$sqlr="select *from configbasica where estado='S'";
-		$res=mysql_query($sqlr,$linkbd);
-		while($row=mysql_fetch_row($res)){
+		$res = mysql_query($sqlr,$linkbd);
+		while($row = mysql_fetch_row($res)){
 	  		$nit=$row[0];
   			$rs=$row[1];
  		}
@@ -211,7 +210,7 @@ if($_POST[tipomov]==1)
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: Claudia Milena Hernandez Garcia',0,0,'L');
+    $pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
@@ -260,7 +259,7 @@ if($_POST[tipomov]==1)
 		$pdf->ln(5.5);
 		$pdf->Cell(8);
 		$pdf->Cell(125,6,'Nombre: ',0,0,'L');
-		$pdf->Cell(200,6,'Nombre: Claudia Milena Hernandez Garcia',0,0,'L');
+		$pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
 		$w=$pdf->gety();
 		$pdf->line(35,$w+4,130,$w+4);
 		$pdf->ln(5.5);
@@ -310,7 +309,7 @@ else
     $pdf->ln(5.5);
     $pdf->Cell(8);
     $pdf->Cell(125,6,'Nombre: ',0,0,'L');
-    $pdf->Cell(200,6,'Nombre: Claudia Milena Hernandez Garcia',0,0,'L');
+    $pdf->Cell(200,6,'Nombre: Mauricio Lopez Trejos',0,0,'L');
     $w=$pdf->gety();
     $pdf->line(35,$w+4,130,$w+4);
     $pdf->ln(5.5);
