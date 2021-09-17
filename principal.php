@@ -400,7 +400,7 @@
 				</IFRAME>
 			</div>
 		</div>
-		<?php if(@$corresmensaje=="1") {echo "<script>despliegamodalm('visible','La Vigencia actual es: ".vigencia_usuarios($_SESSION['cedulausu'])."');</script>";}?>
+		
 		<script>
 			document.getElementById("atajos").focus();
 			//mortal_strike()
