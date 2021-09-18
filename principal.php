@@ -193,7 +193,7 @@
 		<table class="tablaprin">
 			<tr></tr>
 			<tr>
-				<td rowspan="2" margin-top="100px;" style="padding-left: 7px;"><img src="imagenes/FONDO-1.png" align="texttop" style="width:100%; height:85%; opacity: 0.5;border-radius: 10px;"/></td>
+				<td rowspan="2" margin-top="50px;" style="padding-left: 7px;"><img src="imagenes/FONDO-1.png" style="width:100%; height:280px; opacity: 0.5;border-radius: 10px;"/></td>
 				<td>
 					<table>
 						<tr>
