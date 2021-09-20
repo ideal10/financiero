@@ -570,7 +570,7 @@
 				</table>
 			</div>
 
-			<div class="subpantalla" style="height:55%; width:99.6%;">
+			<!-- <div class="subpantalla" style="height:55%; width:99.6%;">
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="12">.: Historial de Clientes</td>
@@ -604,7 +604,7 @@
 						
 					?>
 				</table>
-			</div>
+			</div> -->
 
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
