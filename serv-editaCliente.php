@@ -167,7 +167,7 @@
 			{
 				var validacion01 = document.getElementById('codban').value;
 				var validacion02 = document.getElementById('ntercero').value;
-                if (validacion01.trim() != '' && validacion02.trim() && validacion03.trim() != '') 
+                if (validacion01.trim() != '' && validacion02.trim()) 
                 {
                     despliegamodalm('visible','4','Esta Seguro de Modificar','1');
                 }
