@@ -163,7 +163,8 @@
             <table v-if="show_table_search" class="table table-hover">
                 <thead >
                     <tr style="font-size: 90%; background-color: #2ECCFA; ">
-                        <th style="border-radius: 5px 0px 0px 0px !important;">C&oacute;digo</th>
+                        <th style="border-radius: 5px 0px 0px 0px !important;">Detalle</th>
+                        <th>C&oacute;digo</th>
                         <th>Nombre</th>
                         <th>Inicial</th>
                         <th>Adici&oacute;n</th>
@@ -281,6 +282,15 @@
 
                                 echo "
                                 <tr style='$negrilla font-size: 90%; $style'>
+                                    <td style='padding-left: 40px; padding-top: 15px'>";
+                                    if($tipo == 'C'){
+                                        echo "<a onClick='verDetalleGastos($i, \"$numeroCuenta\",\"$_POST[unidadEjecutora]\",\"$_POST[medioDePago]\",\"$vigencia\",\"\",\"$fechaIni\",\"$fechaFin\")' style='cursor:pointer;'>
+                                        <img id='img".$i."' style='width: 15px;' src='imagenes/plus.gif'>
+                                        </a> 
+                                        ";
+                                        }
+                                    echo "
+                                    </td>
                                     <td>$numeroCuenta</td>
                                     <td>$nombreCuenta</td>
                                     <td style='width:300px% !important;'>".number_format($presupuestoInicial, 2, ',', '.')."</td>
