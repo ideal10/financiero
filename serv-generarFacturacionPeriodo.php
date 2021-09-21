@@ -737,7 +737,7 @@
 									$res = mysqli_query($linkbd,$query);
 									$row = mysqli_fetch_assoc($res);
 
-									if($row[0] != '')
+									if($row['id'] != '')
 									{
 										$id_cliente[] 		  = $rowCliente[0];
 										$numero_facturacion[] = $contFacturacion;
