@@ -129,81 +129,86 @@
                         </td>
                     </tr>
                 </table>
-                <table class='inicio' style=\"width: 99%;\">
-				    <tr>
-					    <td class='titulos2' width='5%'>Codigo</td>
-                        <td class='titulos2' width='20%'>Razon Social</td>
-					    <td class='titulos2' width='15%'>Primer Nombre</td>
-                        <td class='titulos2' width='15%'>Segundo Nombre</td>
-                        <td class='titulos2' width='15%'>Primer Apellido</td>
-                        <td class='titulos2' width='15%'>Segundo Apellido</td>
-						<td class='titulos2'>Cedula/Nit</td>
-				    </tr>";	
-				$iter = 'saludo1a';
-                $iter2 = 'saludo2';
-                
- 				while ($row = mysqli_fetch_assoc($resp)) 
- 				{
-	 				echo'
-					<tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$row['id_tercero'].'\', \''.$row['razonsocial'].'\',\''.$row['nombre1'].'\',\''.$row['nombre2'].'\',\''.$row['apellido1'].'\', \''.$row['apellido2'].'\',  \''.$row['cedulanit'].'\' );">
-						<td>'.$row['id_tercero'].'</td>
-                        <td>'.$row['razonsocial'].'</td>
-						<td>'.$row['nombre1'].'</td>
-                        <td>'.$row['nombre2'].'</td>
-                        <td>'.$row['apellido1'].'</td>
-                        <td>'.$row['apellido2'].'</td>
-						<td>'.$row['cedulanit'].'</td>
-                    </tr>';
-                    
-	 				$aux = $iter;
-	 				$iter = $iter2;
-	 				$iter2 = $aux;
-                }
-                
-				if ($_POST['numtop'] == 0)
-					{
-						echo "
-						<table class='inicio'>
-							<tr>
-								<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
-							</tr>
-						</table>";
-					}
-				echo"
-					</table>
-					<table class='inicio'>
+
+				<div class='subpantalla' style='height:78%;overflow-x:hidden;'>
+					<table class='inicio' style='width: 99%; height:90%;'>
 						<tr>
-							<td style='text-align:center;'>
-								<a href='#'>$imagensback</a>&nbsp;
-                                <a href='#'>$imagenback</a>&nbsp;&nbsp;";
-                                
-                if($nuncilumnas <= 9) {
-                    $numfin = $nuncilumnas;
-                }
-                else {
-                    $numfin = 9;
-                }
+							<td class='titulos2' width='5%'>Codigo</td>
+							<td class='titulos2' width='20%'>Razon Social</td>
+							<td class='titulos2' width='15%'>Primer Nombre</td>
+							<td class='titulos2' width='15%'>Segundo Nombre</td>
+							<td class='titulos2' width='15%'>Primer Apellido</td>
+							<td class='titulos2' width='15%'>Segundo Apellido</td>
+							<td class='titulos2'>Cedula/Nit</td>
+						</tr>";	
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					
+					while ($row = mysqli_fetch_assoc($resp)) 
+					{
+						echo'
+						<tr class="'.$iter.'" ondblclick="parent.respuestaModalBusqueda2(\''.$row['id_tercero'].'\', \''.$row['razonsocial'].'\',\''.$row['nombre1'].'\',\''.$row['nombre2'].'\',\''.$row['apellido1'].'\', \''.$row['apellido2'].'\',  \''.$row['cedulanit'].'\' );">
+							<td>'.$row['id_tercero'].'</td>
+							<td>'.$row['razonsocial'].'</td>
+							<td>'.$row['nombre1'].'</td>
+							<td>'.$row['nombre2'].'</td>
+							<td>'.$row['apellido1'].'</td>
+							<td>'.$row['apellido2'].'</td>
+							<td>'.$row['cedulanit'].'</td>
+						</tr>';
+						
+						$aux = $iter;
+						$iter = $iter2;
+						$iter2 = $aux;
+					}
+					
+					if ($_POST['numtop'] == 0)
+						{
+							echo "
+							<table class='inicio'>
+								<tr>
+									<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
+								</tr>
+							</table>";
+						}
+					echo"
+					</table>
 
-				for($xx = 1; $xx <= $numfin; $xx++) {
-                    if($numcontrol <= 9) {
-                        $numx = $xx;
-                    }
+					<table class='inicio'>
+							<tr>
+								<td style='text-align:center;'>
+									<a href='#'>$imagensback</a>&nbsp;
+									<a href='#'>$imagenback</a>&nbsp;&nbsp;";
+									
+					if($nuncilumnas <= 9) {
+						$numfin = $nuncilumnas;
+					}
 					else {
-                        $numx = $xx + ($numcontrol - 9);
-                    }
+						$numfin = 9;
+					}
 
-                    if($numcontrol == $numx) { 
-                        echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";
-                    }
-					else {
-                        echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";
-                    }
-				}
-				echo"			&nbsp;&nbsp;<a href='#'>$imagenforward</a>
-								&nbsp;<a href='#'>$imagensforward</a>
-							</td>
-						</tr>
-					</table>";
+					for($xx = 1; $xx <= $numfin; $xx++) {
+						if($numcontrol <= 9) {
+							$numx = $xx;
+						}
+						else {
+							$numx = $xx + ($numcontrol - 9);
+						}
+
+						if($numcontrol == $numx) { 
+							echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#24D915'> $numx </a>";
+						}
+						else {
+							echo"<a href='#' onClick='saltocol(\"$numx\")'; style='color:#000000'> $numx </a>";
+						}
+					}
+					echo"			&nbsp;&nbsp;<a href='#'>$imagenforward</a>
+									&nbsp;<a href='#'>$imagensforward</a>
+								</td>
+							</tr>
+						</table>
+				</div>";
+				
 			?>
             <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>

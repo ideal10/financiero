@@ -264,6 +264,7 @@ date_default_timezone_set("America/Bogota");
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
 			$fecha="$f[3]-$f[2]-$f[1]";
             $vigencia = $f[3];
+            $codigoComprobante = '29';
 
             $sql = "UPDATE srvreversion_factura SET factura_nueva_reversada = '$_POST[nueva_factura]', fecha_nueva_reversada = '$fecha' WHERE id = '$_POST[id_reversion]' ";
             mysqli_query($linkbd,$sql);
@@ -326,12 +327,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -356,12 +357,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -387,12 +388,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -425,12 +426,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -459,12 +460,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -497,12 +498,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -531,12 +532,12 @@ date_default_timezone_set("America/Bogota");
                             {
                                 if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
                                 {
-                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('44 $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
+                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion','',0,".$_POST['valor'][$x].",'1' ,'$vigencia')";
                                     mysqli_query($linkbd,$sqlr);
                                 }
                             }
@@ -545,8 +546,7 @@ date_default_timezone_set("America/Bogota");
                 } 
             }
             //cabecera comprobante
-            $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[nueva_factura]', '44', '$fecha', 'Facturacion corte $id_corte de la factura numero $_POST[nueva_factura]', $valorTotal, $valorTotal, '1') ";
-            echo $sqlComprobanteCabecera;
+            $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[nueva_factura]', '$codigoComprobante', '$fecha', 'Facturacion corte $id_corte de la factura numero $_POST[nueva_factura]', $valorTotal, $valorTotal, '1') ";
             $resp = mysqli_query($linkbd,$sqlComprobanteCabecera);
             if($resp)
             {
