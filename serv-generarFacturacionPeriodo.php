@@ -429,7 +429,7 @@
 							$estado_pago[]		  = 'S';
 
 
-							$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' ORDER BY id_servicio";
+							$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' WHERE estado = 'S' ORDER BY id_servicio";
 							$respAsignacionServicio = mysqli_query($linkbd,$sqlAsignacionServicio);
 
 							while($rowAsignacionServicio = mysqli_fetch_row($respAsignacionServicio))
@@ -1226,6 +1226,9 @@
 											mysqli_query($linkbd,$sqlr);
 										}
 									}
+
+									$sqlCambioEstado = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE id_cliente = '$id_cliente[$x]' AND id_corte = '$corte'";
+									mysqli_query($linkbd,$sqlCambioEstado);
 
 									if($boleano == true)
 									{

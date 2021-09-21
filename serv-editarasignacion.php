@@ -387,7 +387,7 @@
 					}
 					elseif($valest=='S') 
 					{
-						$sqlr ="UPDATE srvasignacion_servicio SET id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='', novedad='', estado='$valest' WHERE id='".$_POST['codban']."'";
+						$sqlr ="UPDATE srvasignacion_servicio SET id_medidor='".$_POST['id_medidor']."', fecha_cancelacion='', novedad='', estado='$valest',tarifa_medidor='$tarifaMedidor' WHERE id='".$_POST['codban']."'";
 					}
 
 					if ($sqlr!='') 

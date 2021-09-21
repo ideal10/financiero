@@ -163,7 +163,7 @@
 			<?php 
 				if(@ $_POST['oculto']=="")
 				{
-					$_POST['onoffswitch'] = "S";
+					$_POST['onoffswitch'] = "N";
 					$_POST['codban']=selconsecutivo('srvasignacion_servicio','id');
 				}
 			?>
@@ -250,7 +250,7 @@
 			<?php 
 				if(@ $_POST['oculto']=="2")
 				{
-					if (@ $_POST['onoffswitch']!='S')
+					if (@$_POST['onoffswitch']!='S')
 					{
 						$valest='N';
 					}

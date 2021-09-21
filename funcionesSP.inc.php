@@ -134,6 +134,20 @@ function encuentraDocumentoTerceroConIdCliente($id)
     return $cedulanit;
 }
 
+function encuentraDireccionConIdCliente($id)
+{
+    $linkbd = conectar_v7();
+    $direccion = '';
+
+    $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$id'";
+    $resDireccion = mysqli_query($linkbd,$sqlDireccion);
+    $rowDireccion = mysqli_fetch_assoc($resDireccion);
+
+    $direccion = $rowDireccion['direccion'];
+
+    return $direccion;
+}
+
 function consultaCortesActivos()
 {
     $linkbd = conectar_v7();
@@ -211,6 +225,19 @@ function buscaCorteActivo()
     $row = mysqli_fetch_assoc($res);
 
     $corte = $row['numero_corte'];
+
+    return $corte;
+}
+
+function siguienteCorte()
+{
+    $linkbd = conectar_v7();
+
+    $query = "SELECT numero_corte FROM srvcortes WHERE estado = 'S'";
+    $res = mysqli_query($linkbd,$query);
+    $row = mysqli_fetch_assoc($res);
+
+    $corte = $row['numero_corte'] + 1;
 
     return $corte;
 }
