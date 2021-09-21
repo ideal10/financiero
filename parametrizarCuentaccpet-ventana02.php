@@ -10,14 +10,14 @@
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!doctype html>
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: Ideal</title>
-		<link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css" rel="stylesheet" type="text/css">
+		<link href="css/css3.css" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script> 
@@ -59,15 +59,15 @@
 					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
 				</tr>
 			</table> 
-			<input type="hidden" name="cuenta" value="<?php echo $_POST['cuenta']?>"/>
-			<input type="hidden" name="posicion" value="<?php echo $_POST['posicion']?>"/>
-			<input type="hidden" name="sector" value="<?php echo $_POST['sector']?>"/>
-			<input type="hidden" name="destino" id="destino" value="<?php echo $_POST['destino']?>"/>
+			<input type="hidden" name="cuenta" value="<?php echo $_POST['cuenta']?>">
+			<input type="hidden" name="posicion" value="<?php echo $_POST['posicion']?>">
+			<input type="hidden" name="sector" value="<?php echo $_POST['sector']?>">
+			<input type="hidden" name="destino" id="destino" value="<?php echo $_POST['destino']?>">
 			<input type="hidden" name="oculto" id="oculto"  value="1">
-			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>">
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>">
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>">
+		  <div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
 				<?php
 					$crit1="";
 					$crit2="";
