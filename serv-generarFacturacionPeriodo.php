@@ -399,7 +399,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id,id_tercero,id_estrato FROM srvclientes ORDER BY id";
+						$sqlCliente = "SELECT id,id_tercero,id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
