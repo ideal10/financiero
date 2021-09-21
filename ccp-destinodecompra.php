@@ -146,7 +146,7 @@
 			<?php
 				if($_POST['oculto']=='')
 				{
-					$_POST['tabgroup1']= 3;
+					$_POST['tabgroup1']= 1;
 					$sqlr="SELECT orden FROM configbasica";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$row =mysqli_fetch_row($resp);
