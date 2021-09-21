@@ -429,7 +429,7 @@
 							$estado_pago[]		  = 'S';
 
 
-							$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' WHERE estado = 'S' ORDER BY id_servicio";
+							$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND estado = 'S' ORDER BY id_servicio";
 							$respAsignacionServicio = mysqli_query($linkbd,$sqlAsignacionServicio);
 
 							while($rowAsignacionServicio = mysqli_fetch_row($respAsignacionServicio))
