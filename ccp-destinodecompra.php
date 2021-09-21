@@ -840,14 +840,14 @@
 						if($_POST["idswsino$x"]!='checked'){$vlsino='N';}
 						else {$vlsino='S';}
 						$iddetalle = selconsecutivo('ccpetdc_detalle','id');
-						$sqlDetalle = "INSERT INTO ccpetdc_detalle (id, vigencia, consvigencia, cuenta, productoservicio, fuente, tipo_mov, estado, indicador_producto, cod_politicap, cod_vigenciag, valor,saldo, saldo_liberado, medio_pago,idrp, destino_compra, sector, cuenta_debito, cuenta_credito,contabiliza) values('$iddetalle=selconsecutivo('ccpetdc','id');',".$_POST['vigencia']."','$idCabecera', '".$_POST['codCuenta'][$x]."','".$_POST['codProductos'][$x]."','".$_POST['codFuente'][$x]."','".$_POST['tipomov']."','$estado','".$_POST['codIndicador'][$x]."','".$_POST['codPoliticap'][$x]."','".$_POST['codVigenciag'][$x]."','".$_POST['valor'][$x]."','".$_POST['saldo']."',0,'".$_POST['medioPago'][$x]."','".$_POST['rp']."','".$_POST["destcompra$x"]."','".$_POST['codsector'][$x]."','".$_POST['cuentaDebito'][$x]."','".$_POST['cuentaCredito'][$x]."','$vlsino')";
+						$sqlDetalle = "INSERT INTO ccpetdc_detalle (id, vigencia, consvigencia, cuenta, productoservicio, fuente, tipo_mov, estado, indicador_producto, cod_politicap, cod_vigenciag, valor,saldo, saldo_liberado, medio_pago,idrp, destino_compra, sector, cuenta_debito, cuenta_credito,contabiliza) values('$iddetalle','".$_POST['vigencia']."','$idCabecera', '".$_POST['codCuenta'][$x]."','".$_POST['codProductos'][$x]."','".$_POST['codFuente'][$x]."','".$_POST['tipomov']."','$estado','".$_POST['codIndicador'][$x]."','".$_POST['codPoliticap'][$x]."','".$_POST['codVigenciag'][$x]."','".$_POST['valor'][$x]."','".$_POST['saldo']."',0,'".$_POST['medioPago'][$x]."','".$_POST['rp']."','".$_POST["destcompra$x"]."','".$_POST['codsector'][$x]."','".$_POST['cuentaDebito'][$x]."','".$_POST['cuentaCredito'][$x]."','$vlsino')";
 						if(!mysqli_query($linkbd,$sqlDetalle)){echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la accion:');</script>";}
 						else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con exito');</script>";}
 					}
-					for($x=0;$x<count($_POST['nomCuenta']);$x++)
+					for($x=0;$x<count($_POST['ddescuentos']);$x++)
 					{
 						$idretencion = selconsecutivo('ccpetdc_retenciones','id');
-						$sqlRetencion="INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion','$idCabecera','".$_POST['ddescuentos'][$x]."','".$_POST['dporcentajes'][$x].",'".($_POST['ddesvalores'][$x])."','S')";
+						$sqlRetencion="INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion','$idCabecera','".$_POST['ddescuentos'][$x]."','".$_POST['dporcentajes'][$x]."','".($_POST['ddesvalores'][$x])."','S')";
 						if(!mysqli_query($linkbd,$sqlRetencion)){echo"<script>despliegamodalm('visible','2','Error a ingresar las Retenciones');</script>";}
 					}
 				}
