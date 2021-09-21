@@ -731,7 +731,7 @@
 									//No tiene datos
 								}
 
-								if($corte == 1)//cargar saldos iniciales al kardex
+								if($corte == '1')//cargar saldos iniciales al kardex
 								{
 									$query = "SELECT * FROM srvsaldos_iniciales WHERE id_cliente = $rowCliente[0] AND estado = 'S'";
 									$res = mysqli_query($linkbd,$query);
@@ -755,7 +755,7 @@
 
 
 								//Consultar estado de factura a anterior cliente
-								if($corte != 1)
+								if($corte != '1')
 								{
 									$corteAnterior = $corte - 1;
 									$sqlConsultaFacturaAnterior = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
