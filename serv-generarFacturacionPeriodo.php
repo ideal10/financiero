@@ -8,8 +8,6 @@
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	// error_reporting(E_ALL);
-	// ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -1227,9 +1225,6 @@
 										}
 									}
 
-									$sqlCambioEstado = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE id_cliente = '$id_cliente[$x]' AND id_corte = '$corte'";
-									mysqli_query($linkbd,$sqlCambioEstado);
-
 									if($boleano == true)
 									{
 										//comprobantes contabilidad
@@ -1242,6 +1237,16 @@
 										//kardex
 										$sqlPagoAnticipo = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '204', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$debito[$x]', '$credito[$x]', '$saldo[$x]','S') ";
 										mysqli_query($linkbd,$sqlPagoAnticipo);
+									}
+
+									$query = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$corte' AND id_cliente = '$id_cliente[$X]'";
+									$resp = mysqli_query($linkbd,$query);
+									$rowFacturacion = mysqli_fetch_row($resp);
+
+									if($rowFacturacion[0] == $rowFacturacion[1])
+									{
+										$sqlCambioEstado = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE id_cliente = '$id_cliente[$x]' AND id_corte = '$corte'";
+										mysqli_query($linkbd,$sqlCambioEstado);
 									}
 								break;								
 

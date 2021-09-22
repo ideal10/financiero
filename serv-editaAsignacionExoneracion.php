@@ -12,8 +12,6 @@
 	$idcta=$_GET['idcta'];
 	$altura=$_GET['altura'];
 	$filtro="'".$_GET['filtro']."'";
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -283,9 +281,9 @@
 					<td style="width:15%;">
                         <input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" readonly/>
                     </td>
-                    <td class="saludo1">Cliente:</td>
-					<td>
-						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
+                    <td class="saludo1" style="width: 3cm;">Cliente:</td>
+					<td style="width: 15%;">
+						<input type="text" name='cliente' id='cliente'  value="<?php echo @$_POST['cliente']?>" style="width: 100%; height: 30px; text-align:center;" onclick = "despliegamodal2('visible', 'srvclientes');"  class="colordobleclik" readonly>
                     </td>
                     <td colspan="4">
 						<input type="text" name="nCliente" id="nCliente" value="<?php echo @$_POST['nCliente']?>" style="width:100%;height:30px;" readonly>
@@ -294,10 +292,10 @@
 				<tr>
                     <td class="saludo1">Exoneracion:</td>
 					<td>
-						<input type="text" name='exoneracion' id='exoneracion'  value="<?php echo @$_POST['exoneracion']?>" style="width: 100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvexoneraciones');"  class="colordobleclik" readonly>
+						<input type="text" name='exoneracion' id='exoneracion'  value="<?php echo @$_POST['exoneracion']?>" style="width: 100%; height: 30px; text-align:center;" onclick = "despliegamodal2('visible', 'srvexoneraciones');"  class="colordobleclik" readonly>
                     </td>
                     <td colspan="2">
-						<input type="text" name="nExoneracion" id="nExoneracion" value="<?php echo @$_POST['nExoneracion']?>" style="width:100%;height:30px;" readonly>
+						<input type="text" name="nExoneracion" id="nExoneracion" value="<?php echo @$_POST['nExoneracion']?>" style="width:100%;height:30px; text-align:center;" readonly>
 					</td>
 
                     <td class="tamano01">Estado:</td>

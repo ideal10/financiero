@@ -455,7 +455,7 @@
                     <td class="tamano01">Tipo de Movimiento:</td>
 
                     <td>
-                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;" >
+                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;" value="<?php echo $_POST['tipoMovimiento'] ?>">
 							<option class='aumentarTamaño' value="-1">:: SELECCIONE MOVIMIENTO ::</option>
 							<?php
 								$sqlr = "SELECT * FROM srvtipo_movimiento WHERE codigo = '01' AND tipo_movimiento = '2' ";
@@ -864,6 +864,10 @@
                                         case 9: 
                                             $saldoAcuerdos = $saldoAcuerdos + $rowDetalles[1];
                                             break;
+
+                                        case 10:
+                                            $saldoInicial = $saldoInicial + $rowDetalles[1];
+                                            break;
                                     }
                                 }
                             }
@@ -906,6 +910,10 @@
                                         
                                         case 9:
                                             $saldoAcuerdos = $saldoAcuerdos + $rowDetalles[1];
+                                            break;
+                                        
+                                        case 10:
+                                            $saldoInicial = $saldoInicial + $rowDetalles[1];
                                             break;
                                     }
                                 }
@@ -1199,6 +1207,51 @@
                                 }
 
                                 break;
+
+                            case 8:
+                                if($saldoInicial != 0)
+                                {
+                                    $deudaInicial = $saldoInicial;
+
+                                    $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
+                                    $resServicio = mysqli_query($linkbd,$sqlServicio);
+                                    $rowServicio = mysqli_fetch_row($resServicio);
+
+                                    $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
+                                    $resCliente = mysqli_query($linkbd,$sqlCliente);
+                                    $rowCliente = mysqli_fetch_row($resCliente);
+
+                                    $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                                    $resTerceros = mysqli_query($linkbd,$sqlTerceros);
+                                    $rowTerceros = mysqli_fetch_row($resTerceros);
+
+                                    $concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fechaPago);
+
+                                    for($z=0; $z<count($concepto); $z++)
+                                        {
+                                            if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
+                                            {
+                                                //credito la cuenta credito va contra la caja o banco depende que elija la persona
+                                                if($_POST['modoRecaudo'] == 'caja')
+                                                {
+                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
+                                                    mysqli_query($linkbd,$sqlr);
+                                                }
+                                                elseif($_POST['modoRecaudo'] == 'banco')
+                                                {
+                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
+                                                    mysqli_query($linkbd,$sqlr);
+                                                }
+                                            }
+                                            if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
+                                            {
+                                                //debito va con la cuenta que trae de la parametrización
+                                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', 0, '$deudaInicial', '1' ,'$fecha[3]')";
+                                                mysqli_query($linkbd,$sqlr);
+                                            }
+                                        }
+                                }
+                                break;
                             
                             case 9: //comprobante det acuerdos de pago
                                 //va la cuenta puente y la cuenta de caja o banco
@@ -1233,9 +1286,49 @@
                                 
                                 $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','".$cuentaPuente."','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago', '', 0, '$acuerdoPago', '1' ,'$fecha[3]')";
                                 mysqli_query($linkbd,$sqlr);   
-                                
-
                                 break;
+
+                                case 10:
+                                    $deudaInicial = $rowConsultaTipoCobro[2];
+
+                                    $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
+                                    $resServicio = mysqli_query($linkbd,$sqlServicio);
+                                    $rowServicio = mysqli_fetch_row($resServicio);
+
+                                    $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
+                                    $resCliente = mysqli_query($linkbd,$sqlCliente);
+                                    $rowCliente = mysqli_fetch_row($resCliente);
+
+                                    $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+                                    $resTerceros = mysqli_query($linkbd,$sqlTerceros);
+                                    $rowTerceros = mysqli_fetch_row($resTerceros);
+
+                                    $concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fechaPago);
+
+                                    for($z=0; $z<count($concepto); $z++)
+                                        {
+                                            if($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N')
+                                            {
+                                                //credito la cuenta credito va contra la caja o banco depende que elija la persona
+                                                if($_POST['modoRecaudo'] == 'caja')
+                                                {
+                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
+                                                    mysqli_query($linkbd,$sqlr);
+                                                }
+                                                elseif($_POST['modoRecaudo'] == 'banco')
+                                                {
+                                                    $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
+                                                    mysqli_query($linkbd,$sqlr);
+                                                }
+                                            }
+                                            if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') 
+                                            {
+                                                //debito va con la cuenta que trae de la parametrización
+                                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','".$concepto[$z][0]."','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', 0, '$deudaInicial', '1' ,'$fecha[3]')";
+                                                mysqli_query($linkbd,$sqlr);
+                                            }
+                                        }
+                                    break;
 
                             default:
                                 
