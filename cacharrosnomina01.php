@@ -307,6 +307,15 @@
 									$sumaicbf+=$rowt[24];
 									$sumaintec+=$rowt[25];
 									$sumaesap+=$rowt[26];
+									if(@$_POST['varfin']=='SI')
+									{
+										//CAJAS DE COMPENSACION
+										$cuantapresu = buscacuentapresupuestalccp($tcajacomp,$rowt[38],'2','N/A','');
+										$porcentaje = porcentajearl($rowt[38]);
+										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+										$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$tcajacomp','$porcentaje','$rowt[22]', '$rowt[34]', 'S','$cuantapresu','$nuevoid','$rowt[38]')";
+										mysqli_query($linkbd,$sqlr);
+									}
 								}
 								if(@$_POST['varfin']=='SI')
 								{
@@ -455,15 +464,15 @@
 								while ($rowt =mysqli_fetch_row($respt)) 
 								{
 									$cont++;
-									@$pfcp[buscacuentapresupuestalccp($rowt[1],$rowt[0],'1','')]+=$rowt[2];//neto apagar
-									@$pfcp[buscacuentapresupuestalccp($tsaludemr,$rowt[0],'2','N/A')]+=$rowt[3];//salud empresa
-									@$pfcp[buscacuentapresupuestalccp($tpensionemr,$rowt[0],'2',$rowt[5])]+=$rowt[4];//pension empresa
-									@$pfcp[buscacuentapresupuestalccp($tarp,$rowt[0],'2','N/A')]+=$rowt[6];//arl
-									@$pfcp[buscacuentapresupuestalccp($tcajacomp,$rowt[0],'2','N/A')]+=$rowt[7];//ccf
-									@$pfcp[buscacuentapresupuestalccp($tsena,$rowt[0],'2','N/A')]+=$rowt[8];//sena
-									@$pfcp[buscacuentapresupuestalccp($ticbf,$rowt[0],'2','N/A')]+=$rowt[9];//icbf
-									@$pfcp[buscacuentapresupuestalccp($titi,$rowt[0],'2','N/A')]+=$rowt[10];//institec
-									@$pfcp[buscacuentapresupuestalccp($tesap,$rowt[0],'2','N/A')]+=$rowt[11];//esap
+									@ $pfcp[buscacuentapresupuestalccp($rowt[1],$rowt[0],'1','')]+=$rowt[2];//neto apagar
+									@ $pfcp[buscacuentapresupuestalccp($tsaludemr,$rowt[0],'2','N/A')]+=$rowt[3];//salud empresa
+									@ $pfcp[buscacuentapresupuestalccp($tpensionemr,$rowt[0],'2',$rowt[5])]+=$rowt[4];//pension empresa
+									@ $pfcp[buscacuentapresupuestalccp($tarp,$rowt[0],'2','N/A')]+=$rowt[6];//arl
+									@ $pfcp[buscacuentapresupuestalccp($tcajacomp,$rowt[0],'2','N/A')]+=$rowt[7];//ccf
+									@ $pfcp[buscacuentapresupuestalccp($tsena,$rowt[0],'2','N/A')]+=$rowt[8];//sena
+									@ $pfcp[buscacuentapresupuestalccp($ticbf,$rowt[0],'2','N/A')]+=$rowt[9];//icbf
+									@ $pfcp[buscacuentapresupuestalccp($titi,$rowt[0],'2','N/A')]+=$rowt[10];//institec
+									@ $pfcp[buscacuentapresupuestalccp($tesap,$rowt[0],'2','N/A')]+=$rowt[11];//esap
 								}
 								echo"
 									<div class='content' style='overflow-x:hidden'>
@@ -543,6 +552,48 @@
 								</div>";
 								if(@$_POST['varfin']=='SI')
 								{
+									$sqld="DELETE FROM humnom_presupuestal WHERE id_nom = '".$_POST['varini']."'";
+									mysqli_query($linkbd,$sqld);
+									$conta = count($_POST['rubrosp']);
+									for($x = 0; $x < $conta; $x++)
+									{
+										$idnompresu = selconsecutivo('humnom_presupuestal','id');
+										$sqlhum_presu = "INSERT INTO humnom_presupuestal (id_nom, cuenta, valor, estado, fuente, proyecto, medio_pago, id, producto, indicador, bpin) VALUES ('".$_POST['varini']."', '".$_POST['rubrosp'][$x]."', '".$_POST['vrubrosp'][$x]."', 'S', '".$_POST['fuente'][$x]."', '".$_POST['nproyecto'][$x]."', 'CSF', '$idnompresu', '', '', '')";
+										mysqli_query($linkbd,$sqlhum_presu);
+									}
+									$sqlpresu = "SELECT cdp, rp FROM hum_nom_cdp_rp WHERE nomina='".$_POST['varini']."'";
+									$respresu = mysqli_query($linkbd,$sqlpresu);
+									$rowpresu = mysqli_fetch_row($respresu);
+									$numcdp = $rowpresu[0];
+									$numrp = $rowpresu[1];
+									if($numcdp != '')
+									{
+										$sqlrescdp = "UPDATE ccpetcdp SET valor = '$totalrubr', saldo = '".-1 * $totalrubr."' WHERE vigencia = '$vigencia' AND consvigencia = '$numcdp'";
+										mysqli_query($linkbd,$sqlrescdp);
+										$sqld="DELETE FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND consvigencia = '$numcdp'";
+										mysqli_query($linkbd,$sqld);
+										$conta = count($_POST['rubrosp']);
+										for($x = 0; $x < $conta; $x++)
+										{
+											$productoservicio = producto_servicio_nomina($_POST['rubrosp'][$x],$vigencia);
+											$sqlcdp_det = "INSERT INTO ccpetcdp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim) VALUES (null, '$vigencia', '$numcdp', '".$_POST['rubrosp'][$x]."', '$productoservicio[0]', '".$_POST['fuente'][$x]."', '".$_POST['vrubrosp'][$x]."', 'S', '0', '0', '201', '$productoservicio[1]', '$productoservicio[2]', '".$_POST['nproyecto'][$x]."', '1','$productoservicio[3]','$productoservicio[4]')";
+											mysqli_query($linkbd,$sqlcdp_det);
+										}
+									}
+									if($numrp != '')
+									{
+										$sqlresrp = "UPDATE ccpetcdp SET valor = '$totalrubr', saldo = '$totalrubr' WHERE vigencia = '$vigencia' AND consvigencia = '$numrp'";
+										mysqli_query($linkbd,$sqlresrp);
+										$sqld = "DELETE FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND consvigencia = '$numrp'";
+										mysqli_query($linkbd,$sqld);
+										$conta = count($_POST['rubrosp']);
+										for($x = 0; $x < $conta; $x++)
+										{
+											$productoservicio = producto_servicio_nomina($_POST['rubrosp'][$x],$vigencia);
+											$sqlrp_det = "INSERT INTO ccpetrp_detalle (id_cdpdetalle, vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim) VALUES (null, '$vigencia', '$numrp', '".$_POST['rubrosp'][$x]."', '$productoservicio[0]', '".$_POST['fuente'][$x]."', '".$_POST['vrubrosp'][$x]."', 'S', '".$_POST['vrubrosp'][$x]."', '0', '201', '$productoservicio[1]', '$productoservicio[2]', '".$_POST['nproyecto'][$x]."', '1','$productoservicio[3]','$productoservicio[4]')";
+											mysqli_query($linkbd,$sqlrp_det);
+										}
+									}
 									
 								}
 							}

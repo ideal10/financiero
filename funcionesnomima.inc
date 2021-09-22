@@ -223,7 +223,7 @@
 			$sqlr = "SELECT id_fuente,valorcsf,valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto = '$proyecto'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$numcuentas=mysqli_num_rows($res);
-			if($numcuentas!=0)
+			if($numcuentas!=0 && $numcuentas!='')
 			{
 				$salida = $xx = 0;
 				do
@@ -252,11 +252,17 @@
 			$res = mysqli_query($linkbd, $sqlr);
 			while($row = mysqli_fetch_row($res))
 			{
+				$sqlt = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fuente = '$row[0]' AND vigencia = '$vigencia' ";
+				$rest = mysqli_query($linkbd, $sqlt);
+				$rowt = mysqli_fetch_row($rest);
+				
 				$fuente[] = $row[0];
-				$valorfuente[]= $row[1];
-				$totalfuentes += $row[1];
+				$valorfuente[]= $row[1]+$rowt[0];
+				$totalfuentes += $row[1]+$rowt[0];
+				
 			}
-			if($totalfuentes >= $valor)
+			//if($totalfuentes >= $valor)
+			if(1==1)
 			{
 				$fechaf = $vigencia."-01-01";
 				$fechaf2 = $vigencia."-12-31";
@@ -546,6 +552,57 @@
 			$row2=mysqli_fetch_row($res2);
 			if($row2[0]!=''){return $row2[0];}
 			else {return 'Sin Cuenta';}
+		}
+	}
+	function producto_servicio_nomina ($cuenta,$vigencia)
+	{
+		$linkbd=conectar_v7();
+		$varcarga = array();
+		if(substr($cuenta,0,3) == "2.1")
+		{
+			$total = 0;
+			$sql = "SELECT medioPago FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
+			$res = mysqli_query($linkbd,$sql);
+			$total = mysqli_num_rows($res);
+			if($total>0)
+			{
+				$row = mysqli_fetch_row($res);
+				$varcarga[0] = '';
+				$varcarga[1] = '';
+				$varcarga[2] = $row[0];
+				$varcarga[3] = '';
+				$varcarga[4] = '';
+				return $varcarga;//[0]productoservicio, [1]indicador producto, [2]medio de pago, [3]politicas publicas, [4]bpin
+			}
+			else
+			{
+				$sql = "SELECT subclase, medioPago FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
+				$res = mysqli_query($linkbd,$sql);
+				$row = mysqli_fetch_row($res);
+				$varcarga[0] = $row[0];
+				$varcarga[1] = '';
+				$varcarga[2] = $row[1];
+				$varcarga[3] = '';
+				$varcarga[4] = '';
+				return $varcarga;//[0]productoservicio, [1]indicador producto, [2]medio de pago, [3]politicas publicas, [4]bpin
+			}
+		}
+		else
+		{
+			$sql = "
+			SELECT T1.subclase, T1.indicador_producto, T1.medio_pago, T1.politicas_publicas, T2.codigo
+			FROM ccpproyectospresupuesto_presupuesto AS T1
+			INNER JOIN ccpproyectospresupuesto AS T2
+			ON T1.codproyecto = T2.id
+			WHERE T1.rubro = '$cuenta' and T2.vigencia = '$vigencia'";
+			$res = mysqli_query($linkbd,$sql);
+			$row = mysqli_fetch_row($res);
+			$varcarga[0] = $row[0];
+			$varcarga[1] = $row[1];
+			$varcarga[2] = $row[2];
+			$varcarga[3] = $row[3];
+			$varcarga[4] = $row[4];
+			return $varcarga;//[0]productoservicio, [1]indicador producto, [2]medio de pago, [3]politicas publicas, [4]bpin
 		}
 	}
 ?>
