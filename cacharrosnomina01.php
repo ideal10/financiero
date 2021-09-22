@@ -568,7 +568,7 @@
 									$numrp = $rowpresu[1];
 									if($numcdp != '')
 									{
-										$sqlrescdp = "UPDATE ccpetcdp SET valor = '$totalrubr', saldo = '".-1 * $totalrubr."' WHERE vigencia = '$vigencia' AND consvigencia = '$numcdp'";
+										$sqlrescdp = "UPDATE ccpetcdp SET valor = '$totalrubro', saldo = '".-1 * $totalrubro."' WHERE vigencia = '$vigencia' AND consvigencia = '$numcdp'";
 										mysqli_query($linkbd,$sqlrescdp);
 										$sqld="DELETE FROM ccpetcdp_detalle WHERE vigencia = '$vigencia' AND consvigencia = '$numcdp'";
 										mysqli_query($linkbd,$sqld);
@@ -582,7 +582,7 @@
 									}
 									if($numrp != '')
 									{
-										$sqlresrp = "UPDATE ccpetcdp SET valor = '$totalrubr', saldo = '$totalrubr' WHERE vigencia = '$vigencia' AND consvigencia = '$numrp'";
+										$sqlresrp = "UPDATE ccpetrp SET valor = '$totalrubro', saldo = '$totalrubro' WHERE vigencia = '$vigencia' AND consvigencia = '$numrp'";
 										mysqli_query($linkbd,$sqlresrp);
 										$sqld = "DELETE FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND consvigencia = '$numrp'";
 										mysqli_query($linkbd,$sqld);
