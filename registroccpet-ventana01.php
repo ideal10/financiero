@@ -2,16 +2,21 @@
 <!--V 1.0 29/02/2015 Creada por HAFR-->
 <?php
 	require "comun.inc";
-	require"funciones.inc";
+	require "funciones.inc";
 	require "validaciones.inc";
 	$linkbd=conectar_bd();
+	$linkbd_V7 = conectar_v7();
+	$linkbd_V7 -> set_charset("utf8");
+
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid</title>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+
         <link href="css/css2.css" rel="stylesheet" type="text/css" />
         <link href="css/css3.css" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -37,10 +42,10 @@
 	<body >
   		<form name="form2" action="" method="post">
         	<?php 
-				if ($_POST[oculto]=='')
+				if ($_POST['oculto']=='')
 				{
-					$_POST[vigencia]=$_GET[vigencia];
-					$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;
+					$_POST['vigencia']=$_GET['vigencia'];
+					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
 				}
 			?>
 			<table  class="inicio" style="width:99.4%;">
@@ -52,52 +57,34 @@
       			<tr>
         			<td class="saludo1" style="width:3.5cm;">:: Numero Registro:</td>
         			<td>
-                    	<input type="search" name="numero"  value="<?php echo $_POST[numero];?>" />
+                    	<input type="search" name="numero"  value="<?php echo $_POST['numero'];?>" />
 						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;"/>
                     </td>
        			</tr>                       
     		</table> 
-     		<input type="hidden" name="vigencia" value="<?php echo $_POST[vigencia]?>"/>
+     		<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia']?>"/>
           	<input type="hidden" name="oculto" id="oculto"  value="1">
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
     		<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
 				<?php
                     $crit1="";
                     $crit2="";
-                    if ($_POST[numero]!=""){$crit1=" and (ccpetrp.consvigencia like '%$_POST[numero]%') ";}
+                    if ($_POST['numero']!=""){$crit1=" and (ccpetrp.consvigencia like '%$_POST[numero]%') ";}
                     $crit2=" and  ccpetrp.vigencia=$_POST[vigencia] and  ccpetcdp.vigencia=$_POST[vigencia]";
-					$fecha = $_POST[vigencia].'-12-31';
-					$sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.detalle ,p1.estado,cd1.consvigencia,p1.valor,p1.saldo, p1.tercero 
-					from ccpetrp p1, ccpetcdp cd1, ccpetrp_detalle pd1 
-					where p1.idcdp=cd1.consvigencia
-					and pd1.vigencia = p1.vigencia 
-					and pd1.consvigencia = p1.consvigencia 
-					and cd1.tipo_mov='201' 
-					and p1.tipo_mov='201'
-					and p1.vigencia=$_POST[vigencia] 
-					and cd1.vigencia=$_POST[vigencia]
-					and fx_ccpet_saldoregistro (p1.consvigencia ,p1.vigencia,pd1.cuenta ,'$fecha')>0
-					union all
-					select distinct(p.vigencia) vigencia,p.consvigencia,p.detalle ,p.estado,cd.consvigencia,p.valor,p.saldo, p.tercero 
-					from ccpetrp p , ccpetcdp cd, pptocuentas p2, ccpetrp_detalle pd 
-					where p.idcdp=cd.consvigencia
-					and cd.tipo_mov='201' 
-					and p.tipo_mov='201' 
-					and pd.vigencia = p.vigencia 
-					and pd.consvigencia = p.consvigencia 
-					and pd.vigencia  = p2.vigencia 
-					and pd.cuenta    = p2.cuenta 
-					and p2.regalias ='S'
-					and fx_ccpet_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fecha')>0
-					and p2.vigenciarg like '%$_POST[vigencia]'";//echo $sqlr;
-
-
-
-					//$sqlr="select ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado,ccpetcdp.consvigencia,ccpetrp.valor,ccpetrp.saldo, ccpetrp.tercero from ccpetrp,ccpetcdp where ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetcdp.tipo_mov='201' and ccpetrp.tipo_mov='201' $crit1 $crit2 order by ccpetrp.consvigencia asc $cond2 ";
-					//echo $sqlr;
-                    $resp = mysql_query($sqlr,$linkbd);
+					$fecha = $_POST['vigencia'].'-12-31';
+					
+					$sqlr = "SELECT DC.vigencia, DC.consvigencia, DC.tercero, RP.detalle, RP.idcdp, RP.valor  FROM ccpetdc AS DC, ccpetrp AS RP WHERE DC.vigencia = '$_POST[vigencia]' AND DC.vigencia = RP.vigencia AND DC.consvigencia = RP.consvigencia";
+					
+					$obj = [
+						'id_compro' => 2,
+						'cuenta' => '2.1.1.01.02.003',
+						'vigencia' => 2021,
+						'fuente' => 100
+					];
+					
+                    $resp = mysqli_query($linkbd_V7, $sqlr);
                     $con=1;
                     echo "
 					<table class='inicio' align='center' width='99%'>
@@ -105,28 +92,29 @@
 						<tr>
 							<td class='titulos2' style='width:3%'>Item</td>
 							<td class='titulos2' style='width:4%'>Vigencia</td>
-							<td class='titulos2' style='width:8%'>N� RP</td>
+							<td class='titulos2' style='width:8%'>No RP</td>
 							<td class='titulos2' colspan='2'>Detalle</td>
 						</tr>";	
                     $iter='saludo1a';
                     $iter2='saludo2'; 
-                    while ($row =mysql_fetch_row($resp)) 
+                    while ($row =mysqli_fetch_row($resp)) 
                     {
-                    	$saldoRP=generaSaldoRPccpet($row[1],$row[0]);
-                    	if($saldoRP!=0){
-                    		 $detalle=$row[2];
-						$con2=$con+ $_POST[numpos];
-                        echo"
-                        <tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]','$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
-                            <td>$con2</td>
-                            <td>$row[0]</td>
-                            <td>$row[1]</td>
-                            <td colspan='2'>$row[2]</td>
-                        </tr>";
-                        $con+=1;
-                        $aux=$iter;
-                        $iter=$iter2;
-                        $iter2=$aux;
+                    	$saldoRP = generaSaldoRPccpet($row[1],$row[0]);
+                    	if($saldoRP!=0)
+						{
+                    		$detalle=$row[3];
+							$con2 = $con+ $_POST['numpos'];
+							echo"
+							<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$saldoRP','$row[2]','$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+								<td>$con2</td>
+								<td>$row[0]</td>
+								<td>$row[1]</td>
+								<td colspan='2'>$detalle</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
                     	}
                        
                     } 
