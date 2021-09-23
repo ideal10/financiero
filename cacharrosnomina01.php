@@ -7,6 +7,7 @@
 	require 'funcionesnomima.inc';
 	session_start();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	//error_reporting(E_ALL);
@@ -311,13 +312,44 @@
 									{
 										//CAJAS DE COMPENSACION
 										$cuantapresu = buscacuentapresupuestalccp($tcajacomp,$rowt[38],'2','N/A','');
+										$porcentaje = buscaporcentajeparafiscalindividual($rowt[38],'CCF');
+										buscaporcentajeparafiscalindividual($row[4],'CCF');
+										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+										$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun) VALUES ('".$_POST['varini']."', '$tcajacomp', '$porcentaje', '$rowt[22]', '$rowt[34]', 'S', '$cuantapresu', '$nuevoid', '$rowt[38]')";
+										mysqli_query($linkbd,$sqlr);
+										//ICBF
+										$cuantapresu = buscacuentapresupuestalccp($ticbf,$rowt[38],'2','N/A','');
+										$porcentaje = buscaporcentajeparafiscalindividual($rowt[38],'ICBF');
+										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+										$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun) VALUES ('".$_POST['varini']."', '$ticbf', '$porcentaje', '$rowt[24]', '$rowt[34]', 'S', '$cuantapresu', '$nuevoid', '$rowt[38]')";
+										mysqli_query($linkbd,$sqlr);
+										//SENA
+										$cuantapresu = buscacuentapresupuestalccp($tsena,$rowt[38],'2','N/A','');
+										$porcentaje = buscaporcentajeparafiscalindividual($rowt[38],'SENA');
+										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+										$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun) VALUES ('".$_POST['varini']."', '$tsena', '$porcentaje', '$rowt[23]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]')";
+										mysqli_query($linkbd,$sqlr);
+										//ITI
+										$cuantapresu = buscacuentapresupuestalccp($titi,$rowt[38],'2','N/A','');
+										$porcentaje = buscaporcentajeparafiscalindividual($rowt[38],'INTE');
+										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+										$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun) VALUES ('".$_POST['varini']."', '$titi', '$porcentaje', '$rowt[25]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]')";
+										mysqli_query($linkbd,$sqlr);
+										//ESAP
+										$cuantapresu = buscacuentapresupuestalccp($tesap,$rowt[38],'2','N/A','');
+										$porcentaje = buscaporcentajeparafiscalindividual($rowt[38],'ESAP');
+										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
+										$sqlr = "INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun) VALUES ('".$_POST['varini']."', '$tesap', '$porcentaje', '$rowt[26]', '$rowt[34]', 'S','$cuantapresu','$nuevoid','$rowt[38]')";
+										mysqli_query($linkbd,$sqlr);
+										//ARL
+										$cuantapresu = buscacuentapresupuestalccp($tarp,$rowt[38],'2','N/A','');
 										$porcentaje = porcentajearl($rowt[38]);
 										$nuevoid = selconsecutivo('humnomina_parafiscales','id');
-										$sqlr="INSERT INTO humnomina_parafiscales (id_nom,id_parafiscal,porcentaje,valor,cc,estado, cuentapresu,id,codfun) VALUES ('".$_POST['varini']."','$tcajacomp','$porcentaje','$rowt[22]', '$rowt[34]', 'S','$cuantapresu','$nuevoid','$rowt[38]')";
+										$sqlr="INSERT INTO humnomina_parafiscales (id_nom, id_parafiscal, porcentaje, valor, cc, estado, cuentapresu, id, codfun) VALUES ('".$_POST['varini']."', '$tarp', '$porcentaje', '$rowt[30]', '$rowt[34]', 'S', '$cuantapresu','$nuevoid','$rowt[38]')";
 										mysqli_query($linkbd,$sqlr);
 									}
 								}
-								if(@$_POST['varfin']=='SI')
+								if(@$_POST['varfin']=='SIPI')
 								{
 									for($x=0;$x<count($pfn[$tcajacomp]);$x++)//CAJAS DE COMPENSACION
 									{
