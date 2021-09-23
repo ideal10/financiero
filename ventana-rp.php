@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
+	require "validaciones.inc";
 	//require "head.php";
 	session_start();
 	$linkbd=conectar_v7();
@@ -101,14 +102,14 @@
 					$cond2="";
 					if ($_POST['numres']!="-1")
 					{
-						$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
+						//$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
 					}
-					$sqlr = "SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 ORDER BY consvigencia $cond2";
+					$sqlr = "SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 ORDER BY consvigencia ";
 					if(isset($_POST['fecha1']) && isset($_POST['fecha2']))
 					{
 						if(!empty($_POST['fecha1']) && !empty($_POST['fecha2']))
 						{
-							$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 AND fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY consvigencia $cond2";
+							$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 AND fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY consvigencia ";
 						}
 					}
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -137,19 +138,10 @@
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr>
-							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
-							<td class='submenu'>
-								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-									<option value='10'"; if ($_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-									<option value='20'"; if ($_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-									<option value='30'"; if ($_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-									<option value='50'"; if ($_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-									<option value='100'"; if ($_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-									<option value='-1'"; if ($_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-								</select>
-							</td>
+							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							
 						</tr>
-						<tr><td colspan='4'>RP encontrados: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='4'></td></tr>
 						<tr>
 							<td class='titulos2' style='width:40'><center>N&deg; RP</center></td>
 							<td class='titulos2' ><center>DETALLE</center></td>
@@ -160,18 +152,22 @@
 					$iter2='saludo2';
 					while ($row =mysqli_fetch_row($resp))
 					{
-						$con2=$con+ $_POST['numpos'];
-						echo "
-						<tr class='$iter' onClick=\"javascript:posrp('$row[0]')\">
-							<td>".strtoupper($row[0])."</td>
-							<td>".strtoupper($row[1])."</td>
-							<td>".strtoupper($row[2])."</td>
-							<td>".strtoupper($row[3])."</td>
-						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
+						$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
+                    	if($saldoRP!=0)
+						{
+							$con2=$con+ $_POST['numpos'];
+							echo "
+							<tr class='$iter' onClick=\"javascript:posrp('$row[0]')\">
+								<td>".strtoupper($row[0])."</td>
+								<td>".strtoupper($row[1])."</td>
+								<td>".strtoupper($row[2])."</td>
+								<td>".strtoupper($row[3])."</td>
+							</tr>";
+							$con+=1;
+							$aux=$iter;
+							$iter=$iter2;
+							$iter2=$aux;
+						}
 					}
 					if ($_POST['numtop']==0)
 					{
