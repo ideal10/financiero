@@ -615,7 +615,7 @@
 																			$_POST['vporcentaje'] = 0;
 																		}
 																	}
-																	else
+																	/* else
 																	{
 																		if($row1[4] == $_POST['orden'])
 																		{
@@ -633,7 +633,7 @@
 																				}
 																			}
 																		}
-																	}
+																	} */
 																}
 																if($sipi != 0 && $_POST['permisoac'] == 0)
 																{
