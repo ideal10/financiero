@@ -673,7 +673,7 @@
 										if($vig==$vigusu)
 										{
 											$sqlr2="select * from tesoingresos where codigo='01'"; 
-											$res2=mysqli_query($linkbd,$sqlr);
+											$res2=mysqli_query($linkbd,$sqlr2);
 											$row2 =mysqli_fetch_row($res2); 
 											$_POST['dcoding'][]=$row2[0];
 											$_POST['dncoding'][]=$row2[1]." ".$vig;			 		
