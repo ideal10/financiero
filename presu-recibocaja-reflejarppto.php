@@ -146,6 +146,15 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 <td colspan="3" class="tablaprin" align="center"> 
 	<form name="form2" method="post" action=""> 
 		<?php
+		$linkbd=conectar_bd();
+		$sqlr="select cuentacaja, cobro_ambiental from tesoparametros";
+		$res=mysql_query($sqlr,$linkbd);
+		while ($row =mysql_fetch_row($res))
+		{ 
+			$_POST['cuentacaja']=$row[0];
+			$_POST['cobro_ambiental'] = $row[1];
+		}
+
 		function obtenerTipoPredio($catastral)
 		{
 			$tipo="";
@@ -251,6 +260,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
  		<input name="tcobrorecibo" type="hidden" value="<?php echo $_POST[tcobrorecibo]?>" > 
  		<input name="encontro" type="hidden" value="<?php echo $_POST[encontro]?>" >
  		<input name="codcatastral" type="hidden" value="<?php echo $_POST[codcatastral]?>" >
+		<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
  		<?php 
  		$_POST[concepto]="";
 		switch($_POST[tiporec])
@@ -951,6 +961,10 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 														{
 															if($rowp[0]!="" && $vi>0)
 															{
+																if($_POST['cobro_ambiental'] == 'S')
+																{
+																	$vi = $vi - $row[8];
+																}
 																$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]', $concecc,$vi,'$vigusu')";
 																mysql_query($sqlr,$linkbd);	
 															}
@@ -959,6 +973,10 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 														{
 															if($vi>0)
 															{
+																if($_POST['cobro_ambiental'] == 'S')
+																{
+																	$vi = $vi - $row[8];
+																}
 																$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]', $concecc,$vi,'$vigusu')";
 																mysql_query($sqlr,$linkbd);
 															}
@@ -1464,6 +1482,10 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 														{
 															if($rowp[0]!="" && $vi>0)
 															{
+																if($_POST['cobro_ambiental'] == 'S')
+																{
+																	$vi = $vi - $row[8];
+																}
 																$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowp[0]',$concecc,$vi,'".$vigusu."')";
 																mysql_query($sqlr,$linkbd);
 															}
@@ -1472,6 +1494,10 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 														{
 															if($vi>0)
 															{
+																if($_POST['cobro_ambiental'] == 'S')
+																{
+																	$vi = $vi - $row[8];
+																}
 																$sqlr="insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$concecc,$vi,'".$vigusu."')";
 																mysql_query($sqlr,$linkbd);	
 															}
