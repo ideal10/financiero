@@ -579,7 +579,7 @@
 																	$_POST['permisoac'] = 1;
 																	$_POST['vporcentaje'] = 0;
 																}
-																else
+																/* else
 																{
 																	$sqlr2="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion = '$row1[3]' AND codigo = '$row[0]'";
 																	$res2 = mysqli_query($linkbd, $sqlr2);
@@ -590,7 +590,7 @@
 																		$_POST['permisoac'] = 1;
 																		$_POST['vporcentaje'] = 0;
 																	}
-																}
+																} */
 															}
 														}
 													}
@@ -836,7 +836,7 @@
 					$idCabecera=selconsecutivo('ccpetdc','id');
 					$sqlCabecera = "INSERT INTO ccpetdc (id, vigencia, consvigencia, estado, fecha, tercero, valor, saldo, contrato, idcdp, tipo_mov, detalle) VALUE ('$idCabecera', '".$_POST['vigencia']."', '".$_POST['rp']."', '$estado', '".$_POST['fecha']."', '".$_POST['ntercero']."', '".$_POST['valorrp']."', '".$_POST['saldo']."', '".$_POST['contrato']."', '".$_POST['idcdp']."', '".$_POST['tipomov']."', '".$_POST['objeto']."')";
 					mysqli_query($linkbd,$sqlCabecera);
-					for($x=0;$x<count($_POST['ddescuentos']);$x++)
+					for($x=0;$x<count($_POST['codCuenta']);$x++)
 					{
 						if($_POST["idswsino$x"]!='checked'){$vlsino='N';}
 						else {$vlsino='S';}
