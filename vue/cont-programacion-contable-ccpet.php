@@ -359,7 +359,7 @@ if($action=='guardarTotal')
                     }
                     else
                     {
-                        array_push($out['insertaBien'], "401 INVALID DATA VALUE ERROR", "El codigo insertado (".$conceptoContable[$i][1].") en la cuenta ".$conceptoContable[$i][0]." no es valido!");
+                        //array_push($out['insertaBien'], "401 INVALID DATA VALUE ERROR", "El codigo insertado (".$conceptoContable[$i][1].") en la cuenta ".$conceptoContable[$i][0]." no es valido!");
                         array_push($out['insertaBienDebug'], "[guardarTotal][".$i."] 401 INVALID DATA VALUE ERROR");
                     }
                 }
