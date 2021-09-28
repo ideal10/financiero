@@ -171,14 +171,14 @@
 						$sqlrp = "SELECT fecha, vigenciacdp, contrato, idcdp, tercero, valor, saldo, estado, tipo_mov FROM ccpetrp WHERE consvigencia = ".$_POST['rp']." AND vigencia = $vigenciaActu ";
 						$resrp = mysqli_query($linkbd,$sqlrp);
 						$rowrp = mysqli_fetch_row($resrp);
-						$saldoRP = generaSaldoRPccpet($_POST['rp'],$rowrp[1]);
+						//$saldoRP = generaSaldoRPccpet($_POST['rp'],$rowrp[1]);
 						$_POST['fecha'] = $rowrp[0];
 						$_POST['vigencia'] = $rowrp[1];
 						$_POST['contrato'] = $rowrp[2];
 						$_POST['idcdp'] = $rowrp[3];
 						$_POST['ntercero'] = $rowrp[4];
 						$_POST['valorrp'] = $rowrp[5];
-						$_POST['saldo'] = $saldoRP;
+						$_POST['saldo'] = 0;
 						$_POST['tipomov'] = $rowrp[8];
 						switch($rowrp[7])
 						{
