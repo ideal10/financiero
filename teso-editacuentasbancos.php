@@ -152,7 +152,7 @@
 <tr><td colspan="3" class="tablaprin" align="center"> 
 <?php
 			if ($_GET[idr]!=""){echo "<script>document.getElementById('codrec').value=$_GET[idr];</script>";}
-			$sqlr="select MIN(tesobancosctas.ncuentaban), MAX(tesobancosctas.ncuentaban) from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant ORDER BY cuentas.cuenta";
+			$sqlr="select MIN(tesobancosctas.ncuentaban), MAX(tesobancosctas.ncuentaban) from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta ORDER BY cuentasnicsp.cuenta";
 			$res=mysql_query($sqlr,$linkbd);
 			$r=mysql_fetch_row($res);
 			$_POST[minimo]=$r[0];
@@ -160,26 +160,26 @@
 			if($_POST[oculto]==""){
 				if ($_POST[codrec]!="" || $_GET[idr]!=""){
 					if($_POST[codrec]!=""){
-						$sqlr="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant and tesobancosctas.ncuentaban='$_POST[codrec]'";
+						$sqlr="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.ncuentaban='$_POST[codrec]'";
 					}
 					else{
-						$sqlr="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant and tesobancosctas.ncuentaban ='$_GET[idr]'";
+						$sqlr="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.ncuentaban ='$_GET[idr]'";
 					}
 				}
 				else{
-					$sqlr="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant ORDER BY cuentas.cuenta DESC";
-				}
+					$sqlr="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta ORDER BY cuentasnicsp.cuenta DESC";
+				}//echo $sqlr;
 				$res=mysql_query($sqlr,$linkbd);
 				$row=mysql_fetch_row($res);
 			   	$_POST[idcuenta]=$row[24];
 			}
 		
  			if(($_POST[oculto]!="2")&&($_POST[oculto]!="6")&&($_POST[oculto]!="7")){	
-				$sqlr="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant and tesobancosctas.ncuentaban='$_POST[idcuenta]' ORDER BY cuentas.cuenta";
+				$sqlr="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.ncuentaban='$_POST[idcuenta]' ORDER BY cuentasnicsp.cuenta";
 				$res=mysql_query($sqlr,$linkbd);
 				$rowt=mysql_fetch_row($res);
 			//BUSCAR CUENTAS
-				$sqlr="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant and tesobancosctas.tercero=$rowt[12] ORDER BY cuentas.cuenta";
+				$sqlr="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.tercero=$rowt[12] ORDER BY cuentasnicsp.cuenta";
 				$res=mysql_query($sqlr,$linkbd);
 				$cont=0;
 				while ($row =mysql_fetch_row($res)) 
@@ -209,12 +209,12 @@
 			}	
 
 			//NEXT
-			$sqln="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant and tesobancosctas.ncuentaban > '$_POST[idcuenta]' ORDER BY tesobancosctas.ncuentaban ASC LIMIT 1";
+			$sqln="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.ncuentaban > '$_POST[idcuenta]' ORDER BY tesobancosctas.ncuentaban ASC LIMIT 1";
 			$resn=mysql_query($sqln,$linkbd);
 			$row=mysql_fetch_row($resn);
 			$next="'".$row[24]."'";
 			//PREV
-			$sqlp="select * from terceros, tesobancosctas, cuentas where terceros.cedulanit=tesobancosctas.tercero and cuentas.cuenta=tesobancosctas.cuentant and tesobancosctas.ncuentaban < '$_POST[idcuenta]' ORDER BY tesobancosctas.ncuentaban DESC LIMIT 1";
+			$sqlp="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.ncuentaban < '$_POST[idcuenta]' ORDER BY tesobancosctas.ncuentaban DESC LIMIT 1";
 			$resp=mysql_query($sqlp,$linkbd);
 			$row=mysql_fetch_row($resp);
 			$prev="'".$row[24]."'";
@@ -274,7 +274,7 @@
 		<option value="">Seleccione.....</option>
 	      <?php
 	$linkbd=conectar_bd();
-	$sqlr="select *from cuentas where left(cuenta,4)='1110' and estado='S' and tipo='Auxiliar' order by cuenta";
+	$sqlr="select *from cuentasnicsp where left(cuenta,4)='1110' and estado='S' and tipo='Auxiliar' order by cuenta";
 	
 	$res=mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($res)) 

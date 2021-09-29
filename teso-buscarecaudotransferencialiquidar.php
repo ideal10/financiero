@@ -1,21 +1,22 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();	
+	$linkbd = conectar_v7();	
 	$linkbd -> set_charset("utf8");		
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Tesorer&iacute;a </title>
+        <meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+
 		<link href="css/css2.css" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css" rel="stylesheet" type="text/css" />
         <script type="text/javascript" src="css/programas.js"></script>
@@ -23,37 +24,23 @@
         <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
         <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 		<script>
-			function validar(){
-                document.form2.submit();
-            }
-			function buscater(e)
- 			{
-				if (document.form2.tercero.value!="")
-				{
- 					document.form2.bt.value='1';
- 					document.form2.submit();
-				}
- 			}
+			
+			
             function buscarbotonfiltro()
  			{
-                if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != "")){
+                if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != ""))
+                {
                     alert("Falta digitar fecha");
-                }else{
+                }
+                else
+                {
                     document.getElementById('numpos').value=0;
                     document.getElementById('nummul').value=0;
                     document.form2.submit();
                 }
 				
  			}
-			function agregardetalle()
-			{
-				if(document.form2.numero.value!="" &&  document.form2.valor.value>0 &&  document.form2.banco.value!=""  )
-				{ 
-					document.form2.agregadet.value=1;
-					document.form2.submit();
- 				}
- 				else {alert("Falta informacion para poder Agregar");}
-			}
+			
 			function eliminar(idr)
 			{
 				if (confirm("Esta Seguro de Eliminar el Recaudo Transferencia "+idr))
@@ -63,37 +50,14 @@
 					document.form2.submit();
   				}
 			}
-			function guardar()
-			{
-				if (document.form2.fecha.value!='')
-  				{
-					if (confirm("Esta Seguro de Guardar"))
-  					{
-  						document.form2.oculto.value=2;
-  						document.form2.submit();
-  					}
-  				}
-  				else
-				{
- 					alert('Faltan datos para completar el registro');
-  					document.form2.fecha.focus();
-  					document.form2.fecha.select();
-  				}
-			}
-			function pdf()
-			{
-				document.form2.action="teso-pdfconsignaciones.php";
-				document.form2.target="_BLANK";
-				document.form2.submit(); 
-				document.form2.action="";
-				document.form2.target="";
-			}
 
-			function verUltimaPos(idcta){
+			function verUltimaPos(idcta)
+            {
 				location.href="teso-editarecaudotransferencialiquidar.php?idrecaudo="+idcta;
 			}
 
-            function crearexcel(){
+            function crearexcel()
+            {
 				document.form2.action="teso-liquidarrecaudotransferenciaexcel.php";
 				document.form2.target="_BLANK";
 				document.form2.submit();
@@ -104,23 +68,23 @@
 			</script>
 			<?php titlepag();?>
             <?php
-			if(isset($_GET[fini]) && isset($_GET[ffin])){
-				if(!empty($_GET[fini]) && !empty($_GET[ffin])){
-					$_POST[fecha]=$_GET[fini];
-					$_POST[fecha2]=$_GET[ffin];
-				}
-			}
-			$fech1=split("/",$_POST[fecha]);
-			$fech2=split("/",$_POST[fecha2]);
-			$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-			$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-			
-            $scrtop=$_GET['scrtop'];
-			if($scrtop=="") {$scrtop=0;}
-			echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
-			$gidcta=$_GET['idcta'];
-			if(isset($_GET['filtro'])){$_POST[nombre]=$_GET['filtro'];}
-		?>
+                if(isset($_GET['fini']) && isset($_GET['ffin'])){
+                    if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
+                        $_POST['fecha']=$_GET['fini'];
+                        $_POST['fecha2']=$_GET['ffin'];
+                    }
+                }
+                $fech1=split("/",$_POST['fecha']);
+                $fech2=split("/",$_POST['fecha2']);
+                $f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
+                $f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+                
+                $scrtop=$_GET['scrtop'];
+                if($scrtop=="") {$scrtop=0;}
+                echo"<script>window.onload=function(){ $('#divdet').scrollTop(".$scrtop.")}</script>";
+                $gidcta=$_GET['idcta'];
+                if(isset($_GET['filtro'])){$_POST['nombre']=$_GET['filtro'];}
+		    ?>
 		</head>
 		<body>
 			<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -141,33 +105,33 @@
              	</tr>	
 			</table>
             <?php
-                if($_GET[numpag]!="")
+                if($_GET['numpag']!="")
                 {
                     $oculto=$_POST['oculto'];
                     if($oculto!=2)
                     {
-                        $_POST[numres]=$_GET[limreg];
-                        $_POST[numpos]=$_GET[limreg]*($_GET[numpag]-1);
-                        $_POST[nummul]=$_GET[numpag]-1;
+                        $_POST['numres']=$_GET['limreg'];
+                        $_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+                        $_POST['nummul']=$_GET['numpag']-1;
                     }
                 }
                 else
                 {
-                    if($_POST[nummul]=="")
+                    if($_POST['nummul']=="")
                     {
-                        $_POST[numres]=10;
-                        $_POST[numpos]=0;
-                        $_POST[nummul]=0;
+                        $_POST['numres']=10;
+                        $_POST['numpos']=0;
+                        $_POST['nummul']=0;
                     }
                 }
             ?>
             <tr>
                 <form name="form2" method="post" action="teso-buscarecaudotransferencialiquidar.php">
-                    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres];?>"/>
-                    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos];?>"/>
-                    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul];?>"/>
+                    <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+                    <input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+                    <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
                     <table  class="inicio" align="center" >
-                        <tr >
+                        <tr>
                             <td class="titulos" colspan="16">.: Buscar Liquidacion Recaudos Transferencia</td>
                             <td class="cerrar" width="7%"><a href="teso-principal.php">&nbsp;Cerrar</a></td>
                         </tr>
@@ -184,18 +148,18 @@
                         </tr>              
                     </table>
                
-                <input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST[oculto] ?>" >
-                <input type="hidden" name="var1" id="var1"  value="<?php echo $_POST[var1] ?>" />
-                <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST[fecham1]; ?>"/>
-    		    <input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST[fecham2]; ?>"/>
+                <input type="hidden" name="oculto" id="oculto"  value="<?php echo $_POST['oculto'] ?>" >
+                <input type="hidden" name="var1" id="var1"  value="<?php echo $_POST['var1'] ?>" />
+                <input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
+    		    <input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
 
                 <div class="subpantallap" style="overflow-x:hidden" id="divdet">
                     <?php
-                        $_POST[fecham1]=$f1;
-                        $_POST[fecham2]=$f2;
+                        $_POST['fecham1']=$f1;
+                        $_POST['fecham2']=$f2;
 
-                        $oculto=$_POST[oculto];
-                        if($_POST[oculto]==2)
+                        $oculto=$_POST['oculto'];
+                        if($_POST['oculto']==2)
                         {
                             $sqlr="select * from tesorecaudotransferencialiquidar where id_recaudo=$_POST[var1]  ";
                             $resp = mysqli_query($linkbd,$sqlr);
@@ -217,7 +181,7 @@
                     ?>
 
                     <?php
-                        $oculto=$_POST[oculto];
+                        $oculto=$_POST['oculto'];
                         {
                         
                         $crit1="";
@@ -238,11 +202,11 @@
                         
                         $resp = mysqli_query($linkbd,$sqlr);
                         $ntr = mysqli_num_rows($resp);
-                        $_POST[numtop]=$ntr;
-                        $nuncilumnas=ceil($_POST[numtop]/$_POST[numres]);
+                        $_POST['numtop']=$ntr;
+                        $nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
                         
                         $cond2="";
-                        if ($_POST[numres]!="-1")
+                        if ($_POST['numres']!="-1")
                         {
                             $cond2="LIMIT $_POST[numpos], $_POST[numres]";
                         }
@@ -254,9 +218,9 @@
                         }                     
                         
                         $resp = mysqli_query($linkbd,$sqlr);
-                        $numcontrol=$_POST[nummul]+1;
+                        $numcontrol=$_POST['nummul']+1;
             
-                        if(($nuncilumnas==$numcontrol)||($_POST[numres]=="-1"))
+                        if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
                         {
                             
                             $imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -267,7 +231,7 @@
                             $imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                             $imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
                         }
-                        if(($_POST[numpos]==0)||($_POST[numres]=="-1"))
+                        if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
                         {
                             $imagenback="<img src='imagenes/back02.png' style='width:17px'>";
                             $imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -283,7 +247,7 @@
                             echo "
                             <table class='inicio' align='center' >
                                 <tr>
-                                    <td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
+                                    <td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
                                     <td class='submenu'>
                                         <select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 											<option value='10'"; if ($_POST['numres']=='10'){echo 'selected';} echo ">10</option>
@@ -304,6 +268,7 @@
                                     <td class='titulos2' style='width:8%;text-align:center'>Fecha</td>
                                     <td class='titulos2' style='width:20%;text-align:center'>Contribuyente</td>
                                     <td class='titulos2' style='width:9%;text-align:center'>Valor</td>
+                                    <td class='titulos2'>Medio de pago</td>
                                     <td class='titulos2'>Estado</td>
                                     <td class='titulos2' width='5%'>
                                         <center>Anular
@@ -315,7 +280,7 @@
                                     //echo "nr:".$nr;
                             $iter='zebra1';
                             $iter2='zebra2';
-                            $id=$_GET[id];
+                            $id=$_GET['id'];
 
                             if($_POST['fecha'] == '' && $_POST['fecha2'] == '' && $_POST['numero'] == '' && $_POST['nombre'] == '')
 							{
@@ -381,12 +346,25 @@
                                         echo"
                                         <input type='hidden' name='estadoE[]' value='INACTIVO'>";
                                     }
+                                    
+                                    $medio_de_pago = '';
+
+                                    if($row[11] == 2)
+                                    {
+                                        $medio_de_pago = 'SSF';
+                                    }
+                                    else
+                                    {
+                                        $medio_de_pago = 'CSF';
+                                    }
+
                                 echo "<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\" style='$estilo'>
                                         <td >$row[0]</td>
                                         <td >$row[6]</td>
                                         <td >$row[2]</td>
                                         <td >$nter</td>
-                                        <td >".number_format($row[9],2)."</td>";
+                                        <td >".number_format($row[9],2)."</td>
+                                        <td >".$medio_de_pago."</td>";
                                         if ($row[10]=='S'){echo "<td ><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";}
                                         if ($row[10]=='N'){echo "<td ><center><img src='imagenes/sema_rojoON.jpg' style='width:18px;'></center></td>";}
                                         if($row[10]=='S')
