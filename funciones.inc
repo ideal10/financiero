@@ -5687,4 +5687,16 @@ function nombrefuncionario($codigo)
 
 		return $row[0];
 	}
+
+	function buscaRetencionConCodigo ($idRetencion)
+	{
+		$linkbd_V7 = conectar_v7();
+		$sqlr = "SELECT codigo, nombre FROM tesoretenciones WHERE id = '$idRetencion' AND estado = 'S'";
+		$res = mysqli_query($linkbd_V7, $sqlr);
+		$row = mysqli_fetch_row($res);
+
+		$nombreConCodigo = "$row[0] - $row[1]";
+
+		return $nombreConCodigo;
+	}
 ?>
