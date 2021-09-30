@@ -202,7 +202,7 @@
 
 					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 
-					<a href="serv-acuerdosDePagoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+					<a href="serv-recaudoAnticipadoBuscar.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 

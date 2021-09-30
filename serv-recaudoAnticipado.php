@@ -482,7 +482,7 @@
 					$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
 
 					//contabilización de anticipo
-
+					$codigoComprobante = '40';
 					//cuenta de la parametrización de concepto contable
 					$sqlConceptoContable = "SELECT cuenta, cc FROM conceptoscontables_det WHERE tipo = 'SA' AND modulo = '10'";
 					$resConceptoContable = mysqli_query($linkbd,$sqlConceptoContable);
@@ -492,7 +492,6 @@
                     mysqli_query($linkbd,$sqlComprobanteCabecera);
 					
 					$documentoTercero = encuentraDocumentoTerceroConIdCliente($_POST['cliente']);
-					$codigoComprobante = '40';
 	
 					if($_POST['modoRecaudo'] == 'caja')
 					{
