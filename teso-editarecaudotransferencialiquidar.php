@@ -307,13 +307,11 @@ $linkbd_V7 -> set_charset("utf8");
 				$vigencia=$vigusu;
 				$_POST['vigencia']=$vigencia; */
 
-				$sqlr = "select max(id_recaudo) from tesorecaudotransferencialiquidar ";
+				$sqlr = "SELECT MAX(id_recaudo) FROM tesorecaudotransferencialiquidar";
 				$res = mysqli_query($linkbd_V7, $sqlr);
-				$consec = 0;
-				while($r = mysqli_fetch_row($res))
-				{
-					$_POST['maximo']=$r[0];	  
-				}
+				$r = mysqli_fetch_row($res);
+				
+				$_POST['maximo']=$r[0];
  
 	  			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 				
