@@ -306,19 +306,34 @@
                                 $contribuciones = 0;
                             }
 
+                            $saldo = 0;
+
                             $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
                             $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
 
                             if(isset($rowDetallesFacturacion[0]))
                             {
-                                $saldo = $rowDetallesFacturacion[0]; 
+                                $saldo = $saldo + $rowDetallesFacturacion[0]; 
                             } 
                             else
                             {
-                                $saldo = 0;
+                                $saldo = $saldo;
                             }
 
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 10";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion2 = mysqli_fetch_row($resDetallesFacturacion);
+
+                            if(isset($rowDetallesFacturacion2[0]))
+                            {
+                                $saldo = $saldo + $rowDetallesFacturacion2[0]; 
+                            } 
+                            else
+                            {
+                                $saldo = $saldo;
+                            }
+                            
                             $sql = "SELECT credito FROM srvdetalles_facturacion WHERE corte = $rowCorte[0] AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = $rowAsignacionServicios[0] AND id_tipo_cobro = 9";
                             $res = mysqli_query($linkbd,$sql);
                             $row = mysqli_fetch_row($res);
@@ -675,6 +690,19 @@
                             }
 
                             $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
+                            $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
+                            $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+
+                            if(isset($rowDetallesFacturacion[0]))
+                            {
+                                $saldo = $rowDetallesFacturacion[0]; 
+                            } 
+                            else
+                            {
+                                $saldo = 0;
+                            }
+
+                            $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 10";
                             $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                             $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
 

@@ -459,7 +459,6 @@
 								
 								case 2: //comprobante det consumo basico
 									$consumoBasico = $rowConsultaTipoCobro[2] + $saldoConsumoBasico;
-									echo $consumoBasico;
 									$sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$_POST[cliente]' ";
 									$resCliente = mysqli_query($linkbd,$sqlCliente);
 									$rowCliente = mysqli_fetch_row($resCliente);
@@ -600,12 +599,37 @@
 									mysqli_query($linkbd,$sqlr);									
 								break; 
 
+								case 10:
+									$cargoFijo = $rowConsultaTipoCobro[2] + $saldoCargoFijo;
+									
+									$sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
+									$resServicio = mysqli_query($linkbd,$sqlServicio);
+									$rowServicio = mysqli_fetch_row($resServicio);
+
+									$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[cliente]' ";
+									$resCliente = mysqli_query($linkbd,$sqlCliente);
+									$rowCliente = mysqli_fetch_row($resCliente);
+
+									$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
+									$resTerceros = mysqli_query($linkbd,$sqlTerceros);
+									$rowTerceros = mysqli_fetch_row($resTerceros);
+
+									$concepto = concepto_cuentasn2($rowServicio[0],'SS',10,$rowServicio[1],$fechaAcuerdo);
+									
+									//credito la cuenta credito va contra la caja o banco depende que elija la persona
+									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$cargoFijo', 0, '1', $fecha[3])";
+									mysqli_query($linkbd,$sqlr);
+									
+									//debito va con la cuenta que trae de la parametrización
+									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', 0, '$cargoFijo', '1' ,'$fecha[3]')";
+									mysqli_query($linkbd,$sqlr);
+
 								default:
 									
 								break;
 							}
 
-							if($rowConsultaTipoCobro[1] != 1 && $rowConsultaTipoCobro[1] != 2 && $rowConsultaTipoCobro[1] != 3 && $rowConsultaTipoCobro[1] != 4 && $rowConsultaTipoCobro[1] != 7 && $saldoOtroCobro > 0)//Otros cobros no es un pago que aparece mensualmente entonces en dado caso que la persona no haya pagado un pago de otro cobro y lo este pagando este mes con este if comprueba que no exista cobro de este mes con 7 y que si haya un saldo de otro cobro
+							if($rowConsultaTipoCobro[1] != 1 && $rowConsultaTipoCobro[1] != 2 && $rowConsultaTipoCobro[1] != 3 && $rowConsultaTipoCobro[1] != 4 && $rowConsultaTipoCobro[1] != 7 && $rowConsultaTipoCobro[1] != 8 && $rowConsultaTipoCobro != 10 && $saldoOtroCobro > 0)//Otros cobros no es un pago que aparece mensualmente entonces en dado caso que la persona no haya pagado un pago de otro cobro y lo este pagando este mes con este if comprueba que no exista cobro de este mes con 7 y que si haya un saldo de otro cobro
 							{
 								$otroCobro = $saldoOtroCobro;
 								$sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$_POST[cliente]' ";

@@ -507,7 +507,6 @@
 								$respAsignacionOtroCobro = mysqli_query($linkbd,$sqlAsignacionOtroCobro);
 								$rowAsignacionOtroCobro = mysqli_fetch_row($respAsignacionOtroCobro);
 			
-									
 								if($rowAsignacionOtroCobro[0] != '')
 								{
 									if($rowAsignacionOtroCobro[2] == 'S')

@@ -266,6 +266,9 @@
 							case 9: 
 								$acuerdoPago[] = $rowDetallesFacturacion['credito'];
 								break;
+							case 10:
+								$saldoFacturaVencida[] = $rowDetallesFacturacion['credito'];
+								break;
 						}
 						$c++;
 					}
