@@ -85,6 +85,7 @@
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
 			} 
+			fu
 		</script><?php echo $_SESSION['FACTURASP'];?>
 		<?php titlepag();?>
 	</head>
@@ -138,15 +139,21 @@
 									if($_POST['idCorte'] == $rowCorte[0])
 									{
 										echo "<option value='$rowCorte[0]' SELECTED>$rowCorte[0]</option>";
-										$_POST['servicios']		= $rowServicio[0];
-										$_POST['facturaInicial']	= $rowCorteDetalles[0];
-										$_POST['facturaFinal']		= $rowCorteDetalles[1];
-										$_POST['fechalimite'] = $rowCorte[3];
+										if($rowCorte[0] != $_POST['idCorteaux'])
+										{
+											$_POST['servicios'] = $rowServicio[0];
+											$_POST['facturaInicial'] = $rowCorteDetalles[0];
+											$_POST['facturaFinal'] = $rowCorteDetalles[1];
+											$_POST['fechalimite'] = $rowCorte[3];
+											$_POST['idCorteaux'] = $rowCorte[0];
+										}
+										
 									}
 									else {echo "<option value='$rowCorte[0]'>$rowCorte[0]</option>no";}
 								}
 							?>
 						</select>
+						<input type="hidden" name="idCorteaux" id="idCorteaux" value="<?php echo @$_POST['idCorteaux']; ?>"
 					</td>
 					<td class="tamano01">Servicios a Imprimir:</td>
 					<td>
@@ -200,13 +207,12 @@
 						$respser = mysqli_query($linkbd,$sqlser);
 						while ($rowser = mysqli_fetch_row($respser))
 						{
-							$sqldet = "SELECT id_tipo_cobro,credito,debito,id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion='$x' AND id_servicio='$rowser[0]'";
+							$sqldet = "SELECT id_tipo_cobro,credito,debito,id_cliente,tipo_movimiento FROM srvdetalles_facturacion WHERE numero_facturacion='$x' AND id_servicio='$rowser[0]'";
 							$resdet = mysqli_query($linkbd,$sqldet);
 							while ($rowdet = mysqli_fetch_row($resdet))
 							{
 								$dettotal=$rowdet[1]-$rowdet[2];
-								echo"
-								<input type='hidden' name='servicio".$x."[".$rowser[0]."][".$rowdet[0]."]' value='$dettotal'/>";
+								echo"<input type='hidden' name='servicio".$x."[".$rowser[0]."][".$rowdet[0]."_".$rowdet[4]."]' value='$dettotal'/>";
 								if($bancliente != $rowdet[3])
 								{
 									$bancliente = $rowdet[3];

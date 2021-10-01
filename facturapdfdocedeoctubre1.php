@@ -84,20 +84,20 @@
 		$pdf->Cell(30,0,$_POST['barriocliente'][$numfac],0,0,'L',FALSE);
 		
 		////////////////////////////////////////////////////////////
-		if($_POST["servicio$numfac"][1][1]!=''){$cargofijo = $_POST["servicio$numfac"][1][1];}
+		if($_POST["servicio$numfac"][1]['1_101']!=''){$cargofijo = $_POST["servicio$numfac"][1]['1_101'];}
 		else {$cargofijo = 0;}
-		if($_POST["servicio$numfac"][1][2]!=''){$consumo = $_POST["servicio$numfac"][1][2];}
+		if($_POST["servicio$numfac"][1]['2_101']!=''){$consumo = $_POST["servicio$numfac"][1]['2_101'];}
 		else {$consumo = 0;}
-		if($_POST["servicio$numfac"][1][4]!=''){$otroscobros = $_POST["servicio$numfac"][1][4];}
+		if($_POST["servicio$numfac"][1]['4_101']!=''){$otroscobros = $_POST["servicio$numfac"][1]['4_101'];}
 		else {$otroscobros=0;}
-		if($_POST["servicio$numfac"][1][5]!=''){$subsidios = $_POST["servicio$numfac"][1][5];}
+		if($_POST["servicio$numfac"][1]['5_101']!=''){$subsidios = $_POST["servicio$numfac"][1]['5_101'];}
 		else {$subsidios = 0;}
-		if($_POST["servicio$numfac"][1][6]!=''){$exoneraciones = $_POST["servicio$numfac"][1][6];}
+		if($_POST["servicio$numfac"][1]['6_101']!=''){$exoneraciones = $_POST["servicio$numfac"][1]['6_101'];}
 		else {$exoneraciones = 0;}
-		if($_POST["servicio$numfac"][1][7]!=''){$contribucion = $_POST["servicio$numfac"][1][7];}
+		if($_POST["servicio$numfac"][1]['7_101']!=''){$contribucion = $_POST["servicio$numfac"][1]['7_101'];}
 		else {$contribucion = 0;}
 		$saldoanterior = 0;
-		$saldoafavor = $subsidios + $exoneraciones;
+		$saldoafavor = $subsidios + $exoneraciones + $_POST["servicio$numfac"][1]['1_204'] + $_POST["servicio$numfac"][1]['2_204'];
 		$otros = $otroscobros + $contribucion;
 		
 		$pdf->SetFont('helvetica', '', 9);
