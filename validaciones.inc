@@ -131,17 +131,16 @@ function generaSaldoRP($id_compro,$vigencia){
  	
  	$query1="SELECT R.consvigencia,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND T.vigencia=$vigencia AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNR.vigencia=$vigencia AND NOT(HNR.estado='N' OR HNR.estado='R')) FROM pptorp R,pptorp_detalle RD where R.consvigencia=$id_compro AND R.vigencia=$vigencia AND R.tipo_mov='201' AND RD.consvigencia=R.consvigencia AND NOT(R.estado='N') AND RD.tipo_mov='201' AND RD.vigencia=$vigencia AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
 	
-	$result=mysql_query($query1, $linkbd);			
+	$result=mysql_query($query1, $linkbd);
 	$row=mysql_fetch_array($result);
 
 	$entact=$row[1];
 	$entsig=$row[2];
 	$entsig1=$row[3];
 
-    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
+	$query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 	$result=mysql_query($query2,$linkbd);
 	$valorReversado=mysql_fetch_array($result);
-
 
 	$querySaldo="SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 	$result=mysql_query($querySaldo,$linkbd);
@@ -149,72 +148,65 @@ function generaSaldoRP($id_compro,$vigencia){
 
 	$saldo=$entact-($entsig+$entsig1)+$valorReversado[0]-$valorReversado3[0];
 	return round($saldo,2);
-							
 }
 
-function generaSaldoRPccpet($id_compro,$vigencia){
+function generaSaldoRPccpet($id_compro,$vigencia)
+{
 	$fechaf=$vigencia."-01-01";
- 	$fechaf2=$vigencia."-12-31";
-	$datin=datosiniciales();
-	if(!($linkbd=mysql_connect($datin[1],$datin[2],$datin[3])))
-	die("no se puede conectar func");
- 	if(!mysql_select_db($datin[0]))
- 	die("no se puede seleccionar bd");
-
- 	
- 	$query1="
-	 	SELECT R.consvigencia,
-		 		SUM(RD.valor),
-				(SELECT 
-					SUM(TD.valor) 
-					FROM tesoordenpago T,tesoordenpago_det TD 
-					WHERE T.id_rp=R.consvigencia
-						AND T.vigencia=$vigencia 
-						AND T.tipo_mov='201' 
-						AND T.id_orden=TD.id_orden 
-						AND TD.tipo_mov='201' 
-						AND T.fecha BETWEEN '$fechaf' 
-						AND '$fechaf2'
-				),
-				(SELECT 
-					SUM(HNP.valor) 
-						FROM hum_nom_cdp_rp HNR, humnom_presupuestal HNP 
-						WHERE HNR.rp=R.consvigencia 
-							AND HNR.nomina=HNP.id_nom 
-							AND HNR.vigencia=$vigencia 
-							AND NOT(HNR.estado='N' OR HNR.estado='R')
-				) 
-				FROM ccpetrp R, ccpetrp_detalle RD 
-				where R.consvigencia=$id_compro 
-					AND R.vigencia=$vigencia 
-					AND R.tipo_mov='201' 
-					AND RD.consvigencia=R.consvigencia 
-					AND NOT(R.estado='N') 
-					AND RD.tipo_mov='201' 
-					AND RD.vigencia=$vigencia 
-					AND RD.valor>0 
-					AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' 
-						GROUP BY R.consvigencia";
+	$fechaf2=$vigencia."-12-31";
+	$linkbd = conectar_v7();
+	$query1="
+	SELECT SUM(RD.valor) FROM ccpetrp AS R 
+	INNER JOIN ccpetrp_detalle AS RD 
+	ON RD.consvigencia = R.consvigencia AND RD.vigencia = R.vigencia AND RD.tipo_mov = R.tipo_mov
+	WHERE R.consvigencia = '$id_compro' AND R.vigencia = '$vigencia' AND R.tipo_mov = '201' AND NOT(R.estado = 'N') AND RD.valor > 0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$result = mysqli_query($linkbd,$query1);
+	$row = mysqli_fetch_array($result);
+	if($row[0]!= null){$entact = $row[0];}
+	else {$entact = 0;}
 	
-	$result=mysql_query($query1, $linkbd);			
-	$row=mysql_fetch_array($result);
+	$query1 = "
+	SELECT SUM(TD.valor) FROM tesoordenpago AS T
+	INNER JOIN tesoordenpago_det AS TD 
+	ON T.id_orden = TD.id_orden AND TD.tipo_mov = T.tipo_mov 
+	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND T.tipo_mov = '201' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$result = mysqli_query($linkbd,$query1);
+	$row = mysqli_fetch_array($result);
+	if($row[0] != null){$entsig = $row[0];}
+	else {$entsig = 0;}
+	
+	$query1 = "
+	SELECT SUM(HNP.valor) FROM humnom_presupuestal AS HNP 
+	INNER JOIN hum_nom_cdp_rp AS HNR
+	ON  HNR.nomina = HNP.id_nom
+	WHERE HNR.rp = '$id_compro' AND HNR.vigencia = '$vigencia' AND NOT(HNR.estado = 'N' OR HNR.estado = 'R')";
+	$result = mysqli_query($linkbd,$query1);
+	$row = mysqli_fetch_array($result);
+	if($row[0] != null){$entsig1 = $row[0];}
+	else {$entsig1 = 0;}
+	
+	$query2="
+	SELECT SUM(TD.valor) FROM tesoordenpago AS T
+	INNER JOIN tesoordenpago_det AS TD 
+	ON TD.id_orden = T.id_orden AND TD.tipo_mov = T.tipo_mov
+	WHERE T.id_rp = '$id_compro' AND T.vigencia = '$vigencia' AND (T.tipo_mov = '401' OR T.tipo_mov = '402') AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$result = mysqli_query($linkbd,$query2);
+	$row = mysqli_fetch_array($result);
+	if($row[0] != null){$valorReversado = $row[0];}
+	else {$valorReversado = 0;}
 
-	$entact=$row[1];
-	$entsig=$row[2];
-	$entsig1=$row[3];
-
-    $query2="SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND T.vigencia=$vigencia AND (T.tipo_mov='401' OR T.tipo_mov='402') AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";//echo $query2."<br>";
-	$result=mysql_query($query2,$linkbd);
-	$valorReversado=mysql_fetch_array($result);
-
-
-	$querySaldo="SELECT SUM(RD.valor) FROM ccpetrp R,ccpetrp_detalle RD where  R.consvigencia=$id_compro AND R.vigencia=$vigencia AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND RD.vigencia=$vigencia  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
-	$result=mysql_query($querySaldo,$linkbd);
-	$valorReversado3=mysql_fetch_array($result);
-
-	$saldo=$entact-($entsig+$entsig1)+$valorReversado[0]-$valorReversado3[0];
+	$querySaldo="
+	SELECT SUM(RD.valor) FROM ccpetrp AS R
+	INNER JOIN ccpetrp_detalle AS RD
+	ON RD.consvigencia = R.consvigencia AND RD.vigencia = R.vigencia AND RD.tipo_mov = R.tipo_mov
+	WHERE  R.consvigencia = '$id_compro' AND R.vigencia = '$vigencia' AND (R.tipo_mov = '401' OR R.tipo_mov = '402') AND NOT(R.estado = 'N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
+	$result = mysqli_query($linkbd,$querySaldo);
+	$row  = mysqli_fetch_array($result);
+	if($row[0] != null){$valorReversado3 = $row[0];}
+	else {$valorReversado3 = 0;}
+	
+	$saldo = $entact - ($entsig + $entsig1) + $valorReversado - $valorReversado3;
 	return round($saldo,2);
-							
 }
 
 function generaSaldoRPxcuenta($id_compro,$cuenta,$vigencia){

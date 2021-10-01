@@ -43,6 +43,13 @@
 					document.form2.submit();
 				}
 			}
+			function callprogress(vValor)
+			{
+				document.getElementById("getprogress").innerHTML = vValor+" %";
+				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
+				document.getElementById("progreso").style.display='block';
+				document.getElementById("getProgressBarFill").style.display='block';
+			}
 		</script>
 	</head>
 	<body>
@@ -88,120 +95,86 @@
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 					$crit1=" ";
 					if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', rp.consvigencia, rp.detalle) LIKE '%".$_POST['nombre']."%'";}
-					$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado='S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1";
+					//$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado='S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1";
+					$sqlr="
+					SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp
+					LEFT JOIN ccpetdc AS dc
+					ON rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia
+					WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado='S' AND dc.consvigencia IS null AND dc.vigencia IS null $crit1";
 					if(isset($_POST['fecha1']) && isset($_POST['fecha2']))
 					{
 						if(!empty($_POST['fecha1']) && !empty($_POST['fecha2']))
 						{
-							$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 AND rp.fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY rp.consvigencia ASC";
+							//$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 AND rp.fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY rp.consvigencia ASC";
+							$sqlr="
+							SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp
+							LEFT JOIN ccpetdc AS dc
+							ON rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia
+							WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado='S' AND dc.consvigencia IS null AND dc.vigencia IS null $crit1 AND rp.fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY rp.consvigencia ASC";
 						}
 					}
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-					$cond2="";
-					if ($_POST['numres']!="-1")
-					{
-						//$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres'];
-					}
-					$sqlr = "SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 ORDER BY consvigencia ";
-					if(isset($_POST['fecha1']) && isset($_POST['fecha2']))
-					{
-						if(!empty($_POST['fecha1']) && !empty($_POST['fecha2']))
-						{
-							$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 AND fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY consvigencia ";
-						}
-					}
-					$resp = mysqli_query($linkbd,$sqlr);
+					$tresultados = mysqli_num_rows($resp);
 					$con=1;
-					$numcontrol=$_POST['nummul']+1;
-					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
-					{
-						$imagenforward="<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
-						$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;'>";
-					}
-					else
-					{
-						$imagenforward="<img src='imagenes/forward01.png' style='width:17px;cursor:pointer;' title='Siguiente' onClick='numsiguiente()'>";
-						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px;cursor:pointer;' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-					}
-					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
-					{
-						$imagenback="<img src='imagenes/back02.png' style='width:17px;cursor:default;'>";
-						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px;cursor:default;'>";
-					}
-					else
-					{
-						$imagenback="<img src='imagenes/back01.png' style='width:17px;cursor:pointer;' title='Anterior' onClick='numanterior();'>";
-						$imagensback="<img src='imagenes/skip_back01.png' style='width:16px;cursor:pointer;' title='Inicio' onClick='saltocol(\"1\")'>";
-					}
 					echo "
 					<table class='inicio' align='center' width='99%'>
-						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
-							
+						<tr class='titulos'>
+							<td id='ttresul' colspan='2'>.: Resultados Busqueda: $tresultados</td>
+							<td  style='width:30'>
+								<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+									<div class='ProgressBarText'><span id='getprogress'></span></div>
+									<div id='getProgressBarFill'></div>
+								</div>
+							</td>
+							<td colspan='2'></td>
 						</tr>
-						<tr><td colspan='4'></td></tr>
 						<tr>
 							<td class='titulos2' style='width:40'><center>N&deg; RP</center></td>
-							<td class='titulos2' ><center>DETALLE</center></td>
+							<td class='titulos2' colspan='2'><center>DETALLE</center></td>
 							<td class='titulos2' ><center>VIGENCIA</center></td>
 							<td class='titulos2' style='width:80' ><center>FECHA</center></td>
 						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$c=0;
 					while ($row =mysqli_fetch_row($resp))
 					{
-						$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
-                    	if($saldoRP!=0)
+						$c++;
+						//$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
+						$fsaldo = "select saldorp ('$row[0]','$row[2]')";
+						$rsaldo = mysqli_query($linkbd,$fsaldo);
+						$rowsal = mysqli_fetch_array($rsaldo);
+						$saldoRP = round($rowsal[0],2);//echo"($row[0]) $saldoRP <br>";
+						if($saldoRP!=0)
 						{
 							$con2=$con+ $_POST['numpos'];
 							echo "
 							<tr class='$iter' onClick=\"javascript:posrp('$row[0]')\">
-								<td>".strtoupper($row[0])."</td>
-								<td>".strtoupper($row[1])."</td>
-								<td>".strtoupper($row[2])."</td>
-								<td>".strtoupper($row[3])."</td>
+								<td>$row[0]</td>
+								<td colspan='2'>".strtoupper($row[1])."</td>
+								<td>$row[2]</td>
+								<td>$row[3]</td>
 							</tr>";
 							$con+=1;
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
 						}
+						$porcentaje = $c * 100 / $tresultados;
+						echo"
+						<script>
+							progres='".round($porcentaje)."';callprogress(progres);
+							document.getElementById('ttresul').innerHTML='.: Resultados Busqueda: $c / $tresultados';
+						</script>";
+						flush();
+						ob_flush();
+						usleep(1);
 					}
-					if ($_POST['numtop']==0)
-					{
-						echo "
-						<table class='inicio'>
-							<tr>
-								<td class='saludo1' style='text-align:center;width:100%'><img src='imagenes\alert.png' style='width:25px'>No hay coincidencias en la b&uacute;squeda $tibusqueda<img src='imagenes\alert.png' style='width:25px'></td>
-							</tr>
-						</table>";
-					}
- 					echo"
-						</table>
-						<table class='inicio'>
-							<tr>
-								<td style='text-align:center;'>
-									<a>$imagensback</a>&nbsp;
-									<a>$imagenback</a>&nbsp;&nbsp;";
-					if($nuncilumnas<=9){$numfin=$nuncilumnas;}
-					else{$numfin=9;}
-					for($xx = 1; $xx <= $numfin; $xx++)
-					{
-						if($numcontrol<=9){$numx=$xx;}
-						else{$numx=$xx+($numcontrol-9);}
-						if($numcontrol==$numx){echo"<a onClick='saltocol(\"$numx\")'; style='color:#24D915;cursor:pointer;'> $numx </a>";}
-						else {echo"<a onClick='saltocol(\"$numx\")'; style='color:#000000;cursor:pointer;'> $numx </a>";}
-					}
-					echo "		&nbsp;&nbsp;<a>$imagenforward</a>
-									&nbsp;<a>$imagensforward</a>
-								</td>
-							</tr>
-						</table>";
+					echo"
+					</table>
+					<script>document.getElementById('getprogress').innerHTML='';</script>";
 				?>
 			</div>
-			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>" />
 		</form>
 	</body>
 </html>
