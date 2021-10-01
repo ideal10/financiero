@@ -652,16 +652,38 @@
 										}
 									}
 									//**********
-									echo "<tr><td class='saludo2'><input name='dtdescuentos[]' value='".$_POST['dtdescuentos'][$x]."' type='hidden'><input name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."' type='text' size='100' readonly><input name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' type='hidden'></td><td class='saludo2'><input name='dcontable[]' value='".$vcont."' type='text' size='20' readonly></td><td class='saludo2'><input name='dfvalores[]' value='".$_POST['dfvalores'][$x]."' type='text' size='20' readonly><input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden'></td>";		
+									echo "<tr>
+												<td class='saludo2'>
+													<input name='dtdescuentos[]' value='".$_POST['dtdescuentos'][$x]."' type='hidden'>
+													<input name='dndescuentos[]' value='".$_POST['dndescuentos'][$x]."' class='inpnovisibles' type='text' size='100' readonly>
+													<input name='ddescuentos[]' value='".$_POST['ddescuentos'][$x]."' type='hidden'>
+												</td>
+												<td class='saludo2'>
+													<input name='dcontable[]' value='".$vcont."' class='inpnovisibles' type='text' size='20' readonly>
+												</td>
+												<td class='saludo2'>
+													<input name='dfvalores[]' value='".$_POST['dfvalores'][$x]."' class='inpnovisibles' type='text' size='20' readonly>
+													<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden'>
+												</td>";
 									echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";	
-									$totalpagar+=$_POST['dvalores'][$x];	
-								}		 
+									$totalpagar+=$_POST['dvalores'][$x];
+								}
 								$_POST['valorretencion'] = $totaldes;
 
 								$resultado = convertir($totalpagar);
 								$_POST['letras'] = $resultado." PESOS M/CTE";
-								echo "<tr><td></td><td>Total:</td><td class='saludo2'><input type='hidden' name='totalpago2' value='$totalpagar' ><input type='text' name='totalpago' value='".number_format($totalpagar,2)."' size='20' readonly></td></tr>";
-								echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
+								echo "<tr>
+											<td></td>
+											<td>Total:</td>
+											<td class='saludo2'>
+												<input type='hidden' name='totalpago2' value='$totalpagar' >
+												<input type='text' name='totalpago' class='inpnovisibles' value='".number_format($totalpagar,2)."' size='20' readonly>
+											</td>
+										</tr>";
+								echo "<tr>										
+										<td colspan='3' class='salud2'>
+											<input name='letras' class='inpnovisibles' type='text' value='$_POST[letras]' readonly style='width:100%' >
+										</td>";
 								?>
 								<script>
 									document.form2.valorpagar.value=<?php echo $totalpagar;?>;	
