@@ -39,20 +39,20 @@
 		////////////////////////////////////////////////////////////
 		
 		$pdf->SetFont('helvetica', '', 9);
-		$pdf->SetY(31+$yy);
+		$pdf->SetY(30+$yy);
 		$pdf->Cell(74+$mxcor);
 		$pdf->Cell(30,0,date('d/m/Y',strtotime($_POST['fechaimpresion'])),0,0,'L',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 10);
-		$pdf->SetY(40+$yy);
+		$pdf->SetY(39+$yy);
 		$pdf->Cell(52+$mxcor);
 		$pdf->Cell(30,0,date('d/m/Y',strtotime($_POST['fechainicial'])),0,0,'L',FALSE);
 		
-		$pdf->SetY(40+$yy);
+		$pdf->SetY(39+$yy);
 		$pdf->Cell(74+$mxcor);
 		$pdf->Cell(30,0,date('d/m/Y',strtotime($_POST['fechafinal'])),0,0,'L',FALSE);
 		
-		$pdf->SetY(40+$yy);
+		$pdf->SetY(39+$yy);
 		$pdf->Cell(90+$mxcor);
 		$pdf->Cell(30,0,$numfac,0,0,'R',FALSE);
 		
@@ -60,7 +60,7 @@
 		
 		$pdf->SetFont('helvetica', '', 9);
 		$pdf->SetY(51+$yy);
-		$pdf->Cell(39+$mxcor);
+		$pdf->Cell(37+$mxcor);
 		$pdf->Cell(30,0,$_POST['codigocliente'][$numfac],0,0,'L',FALSE);
 		
 		$pdf->SetY(51+$yy);
@@ -68,7 +68,7 @@
 		$pdf->Cell(30,0,$_POST['estratocliente'][$numfac],0,0,'L',FALSE);
 		
 		$pdf->SetY(56+$yy);
-		$pdf->Cell(39+$mxcor);
+		$pdf->Cell(37+$mxcor);
 		$pdf->Cell(30,0,$_POST['tercerocliente'][$numfac],0,0,'L',FALSE);
 		
 		$pdf->SetY(56+$yy);
@@ -76,7 +76,7 @@
 		$pdf->Cell(30,0,$_POST['usosuelocliente'][$numfac],0,0,'L',FALSE);
 		
 		$pdf->SetY(61+$yy);
-		$pdf->Cell(39+$mxcor);
+		$pdf->Cell(37+$mxcor);
 		$pdf->Cell(30,0,$_POST['direccioncliente'][$numfac],0,0,'L',FALSE);
 		
 		$pdf->SetY(61+$yy);
@@ -84,17 +84,17 @@
 		$pdf->Cell(30,0,$_POST['barriocliente'][$numfac],0,0,'L',FALSE);
 		
 		////////////////////////////////////////////////////////////
-		if($_POST["servicio$numfac"][1]['1_101']!=''){$cargofijo = $_POST["servicio$numfac"][1]['1_101'];}
+		if($_POST["servicio$numfac"][1]['1_101'] != ''){$cargofijo = $_POST["servicio$numfac"][1]['1_101'];}
 		else {$cargofijo = 0;}
-		if($_POST["servicio$numfac"][1]['2_101']!=''){$consumo = $_POST["servicio$numfac"][1]['2_101'];}
+		if($_POST["servicio$numfac"][1]['2_101'] != ''){$consumo = $_POST["servicio$numfac"][1]['2_101'];}
 		else {$consumo = 0;}
-		if($_POST["servicio$numfac"][1]['4_101']!=''){$otroscobros = $_POST["servicio$numfac"][1]['4_101'];}
+		if($_POST["servicio$numfac"][1]['4_101'] != ''){$otroscobros = $_POST["servicio$numfac"][1]['4_101'];}
 		else {$otroscobros=0;}
-		if($_POST["servicio$numfac"][1]['5_101']!=''){$subsidios = $_POST["servicio$numfac"][1]['5_101'];}
+		if($_POST["servicio$numfac"][1]['5_101'] != ''){$subsidios = $_POST["servicio$numfac"][1]['5_101'];}
 		else {$subsidios = 0;}
-		if($_POST["servicio$numfac"][1]['6_101']!=''){$exoneraciones = $_POST["servicio$numfac"][1]['6_101'];}
+		if($_POST["servicio$numfac"][1]['6_101'] != ''){$exoneraciones = $_POST["servicio$numfac"][1]['6_101'];}
 		else {$exoneraciones = 0;}
-		if($_POST["servicio$numfac"][1]['7_101']!=''){$contribucion = $_POST["servicio$numfac"][1]['7_101'];}
+		if($_POST["servicio$numfac"][1]['7_101'] != ''){$contribucion = $_POST["servicio$numfac"][1]['7_101'];}
 		else {$contribucion = 0;}
 		$saldoanterior = 0;
 		$saldoafavor = $subsidios + $exoneraciones + $_POST["servicio$numfac"][1]['1_204'] + $_POST["servicio$numfac"][1]['2_204'];
@@ -102,54 +102,54 @@
 		
 		$pdf->SetFont('helvetica', '', 9);
 		
-		$pdf->SetY(75+$yy);
+		$pdf->SetY(76+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$cargofijo,0,0,'R',FALSE);
 		
-		$pdf->SetY(79+$yy);
+		$pdf->SetY(80+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$consumo,0,0,'R',FALSE);
 		
-		$pdf->SetY(83+$yy);
+		$pdf->SetY(84+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$saldoanterior,0,0,'R',FALSE);
 		
-		$pdf->SetY(87+$yy);
+		$pdf->SetY(88+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$saldoafavor,0,0,'R',FALSE);
 		
-		$pdf->SetY(91+$yy);
+		$pdf->SetY(92+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,$otros,0,0,'R',FALSE);
 		
-		$pdf->SetY(97+$yy);
+		$pdf->SetY(98+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 16);
-		$pdf->SetY(107+$yy);
+		$pdf->SetY(108+$yy);
 		$pdf->Cell(105+$mxcor);
 		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
 		
 		$fechap = explode('-', $_POST['fechalimite']);
 		$nuevafecha = "$fechap[2] de ".mesletras($fechap[1])." de $fechap[0]";
 		$pdf->SetFont('helvetica', '', 9);
-		$pdf->SetY(120+$yy);
+		$pdf->SetY(121+$yy);
 		$pdf->Cell(108+$mxcor);
 		$pdf->Cell(30,0,$nuevafecha,0,0,'R',FALSE);
 		
 		////////////////////////////////////////////////////////////
 		
 		$pdf->SetFont('helvetica', '', 9);
-		$pdf->SetY(28+$yy);
+		$pdf->SetY(26+$yy);
 		$pdf->Cell(153+$mxcor);
 		$pdf->Cell(30,0,$_POST['codigocliente'][$numfac],0,0,'L',FALSE);
 		
-		$pdf->SetY(38+$yy);
+		$pdf->SetY(36+$yy);
 		$pdf->Cell(153+$mxcor);
 		$pdf->MultiCell(40,0,$_POST['tercerocliente'][$numfac],0,'L',false,1,'','',true,0,false,true,19,'T',false);
 		
-		$pdf->SetY(50+$yy);
+		$pdf->SetY(48+$yy);
 		$pdf->Cell(153+$mxcor);
 		$pdf->MultiCell(40,0,$_POST['direccioncliente'][$numfac],0,'L',false,1,'','',true,0,false,true,19,'T',false);
 		
@@ -173,13 +173,13 @@
 		$pdf->Cell(30,0,array_sum($_POST["servicio$numfac"][1]),0,0,'R',FALSE);
 		
 		$pdf->SetFont('helvetica', '', 9);
-		$pdf->SetY(115+$yy);
-		$pdf->Cell(153+$mxcor);
+		$pdf->SetY(117+$yy);
+		$pdf->Cell(156+$mxcor);
 		$pdf->Cell(30,0,$nuevafecha,0,0,'R',FALSE);
 		
 		////////////////////////////////////////////////////////////
 		$pdf->SetFont('helvetica', '', 10);
-		$pdf->SetY(102+$yy);
+		$pdf->SetY(104+$yy);
 		$pdf->Cell(60+$mxcor);
 		$pdf->MultiCell(40,0,"SI SE ENCUENTRA A PAZ Y SALVO. HAGA CASO OMISO A ESTA FACTURA",0,'L',false,1,'','',true,0,false,true,19, 'T', false);
 	}
