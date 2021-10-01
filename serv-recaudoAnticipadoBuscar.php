@@ -142,13 +142,18 @@
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="3">:: Buscar Acuerdos de Pago Creados</td>
+					<td class="titulos" colspan="5">:: Buscar Acuerdos de Pago Creados</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01">:: Codigo Acuerdo:</td>
+					<td class="tamano01">:: Codigo de Acuerdo:</td>
 					<td>
 						<input type="search" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style='width:100%;height:30px;'/>
+					</td>
+
+					<td class="tamano01">:: Codigo de Usuario:</td>
+					<td>
+						<input type="search" name="cod_usuario" id="cod_usuario" value="<?php echo @ $_POST['cod_usuario'];?>" style='width:100%;height:30px;'/>
 					</td>
 					<td style="padding-bottom:0px;"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
 					<td></td>
@@ -161,7 +166,12 @@
 
 				if(@$_POST['codigo']!='')
                 {
-					$crit1="WHERE concat_ws(' ',id) LIKE '%".$_POST['codigo']."%'";
+					$crit1="WHERE concat_ws(' ',R.id) LIKE '%".$_POST['codigo']."%'";
+				}
+
+				if(@$_POST['cod_usuario'] != '')
+				{
+					$crit1="WHERE C.cod_usuario = $_POST[cod_usuario] ";
 				}
 				
 				$cond2="";
@@ -170,11 +180,16 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-                $sqlr = "SELECT * FROM srvrecaudo_anticipo $crit1";
+				$sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1";
                 $resp1 = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp1);
-
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+
+                $sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 $cond2";
+				
+                $resp1 = mysqli_query($linkbd,$sqlr);
+
+				
 
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
@@ -204,7 +219,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -216,9 +231,10 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='7'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='8'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr style='text-align:center;'>
 							<td class='titulos2' style='width:10%;'>C&oacute;digo</td>
+							<td class='titulos2'>C&oacute;digo Usuario</td>
 							<td class='titulos2'>Nombre</td>
 							<td class='titulos2'Fecha</td>
 							<td class='titulos2'>Recaudo en</td>
@@ -234,11 +250,11 @@
 							switch ($row['estado']) 
 						    {
                                 case 'S': 	
-									$imgsem="<img src='imagenes/sema_amarilloON.jpg' title='Saldo Pendiente' style='width:20px;'/>";
+									$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Saldo Pendiente' style='width:20px;'/>";
 									break;
 
                                 case 'F':	
-									$imgsem="<img src='imagenes/sema_verdeON.jpg' title='Sin Saldo Pendiente' style='width:20px;'/>";
+									$imgsem="<img src='imagenes/sema_azulON.jpg' title='Sin Saldo Pendiente' style='width:20px;'/>";
 									break;
 
                                 case 'N':	
@@ -264,6 +280,7 @@
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td align='center'>".$row['id']."</td>
+								<td align='center'>".$row['cod_usuario']."</td>
 								<td style='width:auto;'>".$nombreCompleto."</td>
                                 <td style='text-align:center;'>".$row['fecha']."</td>
 								<td style='text-align:center;'>".$row['recaudo_en']."</td>
