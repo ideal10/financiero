@@ -180,13 +180,12 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1";
+				$sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.id DESC";
                 $resp1 = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp1);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 
-                $sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 $cond2";
-				
+                $sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.id DESC $cond2";
                 $resp1 = mysqli_query($linkbd,$sqlr);
 
 				
