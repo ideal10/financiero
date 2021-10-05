@@ -57,10 +57,10 @@
 			<?php
 				if($_POST['oculto']=="")
 				{
-					$_POST['numpos']=0;
-					$_POST['numres']=10;
-					$_POST['nummul']=0;
-					$_POST['vigenciatem']=$_GET['vigencia'];
+					$_POST['numpos'] = 0;
+					$_POST['numres'] = 10;
+					$_POST['nummul'] = 0;
+					$_POST['vigenciatem'] = $_GET['vigencia'];
 				}
 			?>
 			<table class="inicio ancho" style="width:99.4%;" >
@@ -95,7 +95,6 @@
 					$fechaf="$fecha[3]-$fecha[2]-$fecha[1]";
 					$crit1=" ";
 					if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', rp.consvigencia, rp.detalle) LIKE '%".$_POST['nombre']."%'";}
-					//$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado='S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1";
 					$sqlr="
 					SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp
 					LEFT JOIN ccpetdc AS dc
@@ -105,7 +104,6 @@
 					{
 						if(!empty($_POST['fecha1']) && !empty($_POST['fecha2']))
 						{
-							//$sqlr="SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp WHERE rp.vigenciacdp = '".$_POST['vigenciatem']."' AND rp.estado = 'S' AND NOT EXISTS (SELECT 1 FROM ccpetdc AS dc WHERE rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia) $crit1 AND rp.fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY rp.consvigencia ASC";
 							$sqlr="
 							SELECT rp.consvigencia, rp.detalle, rp.vigencia, rp.fecha FROM ccpetrp AS rp
 							LEFT JOIN ccpetdc AS dc

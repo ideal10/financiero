@@ -19,7 +19,7 @@
 			var tecla01 = 13; 
 			$(document).keydown(function(e){if (e.keyCode == tecla01){continuar();}})
 		</script>
-	</head>
+</head>
 	<body style="overflow:hidden"></br></br>
 		<table id='ventanamensaje1' class='inicio'>
 			<tr>

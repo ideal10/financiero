@@ -1,22 +1,20 @@
-<?php //V 1000 12/12/16 ?> 
-<!--V 1.0 24/02/2015-->
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=utf8");
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	$linkbd = conectar_v7();
-    $linkbd -> set_charset("utf8");
+	$linkbd -> set_charset("utf8");
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
+		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Contabilidad</title>
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
+		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
 			function ponprefijo(pref,opc,t1,t2)
 			{
@@ -24,67 +22,63 @@
 				parent.document.form2.ncuenta.value = opc;
 				parent.document.form2.tipocuenta.value = t1;
 				parent.document.form2.estadocuenta.value = t2;
-                parent.document.form2.cuenta.focus();
+				parent.document.form2.cuenta.focus();
 				parent.despliegamodal2("hidden");
 			} 
-		</script> 
+		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
-  		<form action="" method="post" enctype="multipart/form-data" name="form2">
-       	 	<?php  
-                if($_POST['oculto']=="")
-                {
-                    $_POST['numpos']=0;
-                    $_POST['numres']=10;
-                    $_POST['nummul']=0;
-                }
-            ?>
-  			<table class="inicio" style="width:99.4%;">
-                <tr>
-                    <td colspan="3" class="titulos">Buscar cuentas </td>
-                    <td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
-                </tr>
-                <tr><td colspan="4" class="titulos2">:&middot; Por Descripcion </td></tr>
-                <tr>
-                    <td class="saludo1" style='width:4cm;'>::N&deg; Cuenta o Descripci&oacute;n:</td>
-        			<td>
-                    	<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:50%;'/>
-                        <input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-                    </td>
-                </tr>
-  			</table>
-
-  			<input type="hidden" name="oculto" id="oculto" value="1"/>
-            <input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-    		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-       		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-
-  			<div class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
-				
+		<form action="" method="post" enctype="multipart/form-data" name="form2">
+			<?php  
+				if($_POST['oculto']=="")
+				{
+					$_POST['numpos']=0;
+					$_POST['numres']=10;
+					$_POST['nummul']=0;
+				}
+			?>
+			<table class="inicio" style="width:99.4%;">
+				<tr>
+					<td colspan="3" class="titulos">Buscar cuentas </td>
+					<td class="cerrar" style="width:7%" onClick="parent.despliegamodal2('hidden');">Cerrar</td>
+				</tr>
+				<tr><td colspan="4" class="titulos2">:&middot; Por Descripcion </td></tr>
+				<tr>
+					<td class="saludo1" style='width:4cm;'>::N&deg; Cuenta o Descripci&oacute;n:</td>
+					<td>
+						<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style='width:50%;'/>
+						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					</td>
+				</tr>
+			</table>
+			<input type="hidden" name="oculto" id="oculto" value="1"/>
+			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
+			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
+			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
+			<div class="subpantalla" style="height:80.5%; width:99.2%; overflow-x:hidden;">
 				<?php
 					$crit1="";
-
 					if ($_POST['nombre'] != "")
-                    {
-                        $crit1="WHERE concat_ws(' ', tabla.cuenta, tabla.nombre) LIKE '%$_POST[nombre]%'";
-                    }
+					{
+						$crit1="WHERE concat_ws(' ', tabla.cuenta, tabla.nombre) LIKE '%$_POST[nombre]%'";
+					}
 					
-                    $sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar')  AS tabla $crit1 ORDER BY 1 $cond2";
-					
-                    $resp = mysqli_query($linkbd,$sqlr);		
+					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar')  AS tabla $crit1 ORDER BY 1 $cond2";
+
+					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-					
-                    $cond2="";
+
+					$cond2="";
 
 					if ($_POST['numres']!="-1")
-                    {
-                        $cond2="LIMIT $_POST[numpos], $_POST[numres]";
-                    }
+					{
+						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
+					}
 
-                    $sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar')  AS tabla $crit1 ORDER BY 1 $cond2";
-					$resp = mysqli_query($linkbd,$sqlr);	
+					$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar')  AS tabla $crit1 ORDER BY 1 $cond2";
+					$resp = mysqli_query($linkbd,$sqlr);
 
 					$co='saludo1a';
 					$co2='saludo2';	
@@ -133,10 +127,10 @@
 								<td style='width:12%'class='titulos2' >Cuenta </td>
 								<td class='titulos2' >Descripcion</td>
 								<td style='width:14%'class='titulos2' >Tipo</td>
-								<td style='width:6%' class='titulos2' >Estado</td>	  	  
+								<td style='width:6%' class='titulos2' >Estado</td>
 							</tr>";
 
-					while ($r =mysqli_fetch_row($resp)) 
+					while ($r = mysqli_fetch_row($resp)) 
 					{
 						$con2=$i+ $_POST['numpos'];
 						echo "<tr class='$co'  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' ";
@@ -186,7 +180,7 @@
 					</table>";
 				?>
 			</div>
-            <input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>"/>
+			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>"/>
 		</form>
 	</body>
 </html>
