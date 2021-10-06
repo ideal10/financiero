@@ -1325,7 +1325,7 @@
 							$descipred=0;
 							$descintpredial=0;
 							$descintbomberil=0;
-							if($r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
+							if($r[0] >= '2020' && $r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
 							{
 								$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100);
 								$descintpredial = $ipredial*($_POST[porcdescint]/100);
