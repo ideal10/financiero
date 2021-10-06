@@ -3186,7 +3186,7 @@ case 7:  //ENTRADA POR DONACION
 					<td class='saludo1' width='5%' style='font-weight: bold'>.: Bodega</td>
 					<td style='width:12%;'>
 					<input type='hidden' name='nbodega[]' value='".$_POST[nbodega][$x]."' /> 
-					<select name='bodega[]' onChange='document.form2.controlaDonacion.value=0; validar();' style='width:100%'> 
+					<select name='bodega[]' onChange='document.form2.controlaDonacion.value=0;' style='width:100%'> 
 						<option value='-1'>Seleccione ....</option>";
 				?>	
 					<?php
@@ -3210,7 +3210,7 @@ case 7:  //ENTRADA POR DONACION
 
 					<td class='saludo1' width='5%' style='font-weight: bold'>.: Centro Costo</td>
 					<td width='10%'>
-						<select name='centrocosto[]' onKeyUp='return tabular(event,this)' style='width:100%;' onChange='validar();'>
+						<select name='centrocosto[]' onKeyUp='return tabular(event,this)' style='width:100%;' onChange=''>
 						<option value=''>Seleccione ...</option>";
 								$sqlr="select *from centrocosto where estado='S' order by id_cc	";
 								$res=mysql_query($sqlr,$linkbd);
