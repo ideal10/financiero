@@ -121,8 +121,11 @@
 				var win = window.open("teso-editaretenciones.php?is="+id, '_blank');
 				win.focus();
 			}
-			function limpiar01()
+			function limpiar01(pos)
 			{
+				document.getElementsByName('cuentaDebito[]').item(pos).value = '';
+				document.getElementsByName('cuentaCredito[]').item(pos).value = '';
+				document.form2.cuendevcre.value = pos;
 				document.form2.submit();
 			}
 			function accionventana(idf)
@@ -152,134 +155,143 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				if($_POST['oculto']=='')
+				if($_POST['oculto'] == '')
 				{
-					$_POST['tabgroup1']= 1;
-					$sqlr="SELECT orden FROM configbasica";
+					$_POST['tabgroup1'] = 1;
+					$sqlr = "SELECT orden FROM configbasica";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp);
+					$row = mysqli_fetch_row($resp);
 					$_POST['orden'] =  substr($row[0], 0, 1);
-					$sqlr="SELECT MAX(anio) FROM admbloqueoanio WHERE bloqueado = 'N'";
+					$sqlr = "SELECT MAX(anio) FROM admbloqueoanio WHERE bloqueado = 'N'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp);
+					$row = mysqli_fetch_row($resp);
 					$_POST['vigencia'] = $row[0];
 				}
-				$vigusu = $vigenciaActu = $_POST['vigencia'];
+				$vigusu = $_POST['vigencia'];
 				if($_POST['brp'] == ''){$_POST['numero'] = selconsecutivo('ccpetdc','id');}
 				if ($_POST['brp'] == '1')
 				{
-					$saldoRP = generaSaldoRPccpet($_POST['rp'],$vigusu);
-					if($saldoRP >0)
+					$sqldes="SELECT 1 FROM ccpetdc WHERE consvigencia = '".$_POST['rp']."' AND vigencia = '".$_POST['vigencia']."'";
+					$resdes = mysqli_query($linkbd,$sqldes);
+					$todes = mysqli_num_rows($resdes);
+					if($todes == 0)
 					{
-						$sqlBusq1 ="SELECT 'SI' FROM ccpetdc WHERE consvigencia = '".$_POST['rp']."' AND vigencia = $vigenciaActu";
-						$resBusq1 = mysqli_query($linkbd, $sqlBusq1);
-						$rowBusq1 = mysqli_fetch_row($resBusq1);
-						$sqlBusq2 ="SELECT 'SI' FROM hum_nom_cdp_rp WHERE rp = '".$_POST['rp']."' AND vigencia = $vigenciaActu";
-						$resBusq2 = mysqli_query($linkbd, $sqlBusq2);
-						$rowBusq2 = mysqli_fetch_row($resBusq2);
-						if($rowBusq1[0] != 'SI' && $rowBusq2[0] != 'SI')
+						$saldoRP = generaSaldoRPccpet($_POST['rp'],$vigusu);
+						if($saldoRP >0)
 						{
-							$sqlrp = "SELECT fecha, vigenciacdp, contrato, idcdp, tercero, valor, saldo, estado, tipo_mov FROM ccpetrp WHERE consvigencia = ".$_POST['rp']." AND vigencia = $vigenciaActu ";
-							$resrp = mysqli_query($linkbd,$sqlrp);
-							$rowrp = mysqli_fetch_row($resrp);
-							$_POST['fecha'] = $rowrp[0];
-							$_POST['vigencia'] = $rowrp[1];
-							$_POST['contrato'] = $rowrp[2];
-							$_POST['idcdp'] = $rowrp[3];
-							$_POST['ntercero'] = $rowrp[4];
-							$_POST['valorrp'] = $rowrp[5];
-							$_POST['saldo'] = $saldoRP;
-							$_POST['tipomov'] = $rowrp[8];
-							switch($rowrp[7])
+							$sqlBusq1 ="SELECT 'SI' FROM ccpetdc WHERE consvigencia = '".$_POST['rp']."' AND vigencia = '$vigusu'";
+							$resBusq1 = mysqli_query($linkbd, $sqlBusq1);
+							$rowBusq1 = mysqli_fetch_row($resBusq1);
+							$sqlBusq2 ="SELECT 'SI' FROM hum_nom_cdp_rp WHERE rp = '".$_POST['rp']."' AND vigencia = '$vigusu'";
+							$resBusq2 = mysqli_query($linkbd, $sqlBusq2);
+							$rowBusq2 = mysqli_fetch_row($resBusq2);
+							if($rowBusq1[0] != 'SI' && $rowBusq2[0] != 'SI')
 							{
-								case 'S':	$_POST['estado']='ACTIVO';
-											$color=" style='background-color:#0CD02A; width:98%;height:30px; color:#fff'";
-											break;
-								case 'C':	$_POST['estado']='COMPLETO';
-											$color=" style='background-color:#00CCFF; width:98%;height:30px; color:#fff'";
-											break;
-								case 'N':	$_POST['estado']='ANULADO';
-											$color=" style='background-color:#aa0000; width:98%;height:30px; color:#fff'";
-											break;
-								case 'R':	$_POST['estado']='REVERSADO';
-											$color=" style='background-color:#aa0000; width:98%;height:30px; color:#fff'";
-											break;
+								$sqlrp = "SELECT fecha, vigenciacdp, contrato, idcdp, tercero, valor, saldo, estado, tipo_mov FROM ccpetrp WHERE consvigencia = ".$_POST['rp']." AND vigencia = '$vigusu'";
+								$resrp = mysqli_query($linkbd,$sqlrp);
+								$rowrp = mysqli_fetch_row($resrp);
+								$_POST['fecha'] = $rowrp[0];
+								//$_POST['vigencia'] = $rowrp[1];
+								$_POST['contrato'] = $rowrp[2];
+								$_POST['idcdp'] = $rowrp[3];
+								$_POST['ntercero'] = $rowrp[4];
+								$_POST['valorrp'] = $rowrp[5];
+								$_POST['saldo'] = $saldoRP;
+								$_POST['tipomov'] = $rowrp[8];
+								switch($rowrp[7])
+								{
+									case 'S':	$_POST['estado']='ACTIVO';
+												$color=" style='background-color:#0CD02A; width:98%;height:30px; color:#fff'";
+												break;
+									case 'C':	$_POST['estado']='COMPLETO';
+												$color=" style='background-color:#00CCFF; width:98%;height:30px; color:#fff'";
+												break;
+									case 'N':	$_POST['estado']='ANULADO';
+												$color=" style='background-color:#aa0000; width:98%;height:30px; color:#fff'";
+												break;
+									case 'R':	$_POST['estado']='REVERSADO';
+												$color=" style='background-color:#aa0000; width:98%;height:30px; color:#fff'";
+												break;
+								}
+								$rescdp = mysqli_query($linkbd,$sqlrcdp);
+								$rowcdp = mysqli_fetch_row($rescdp);
+								$_POST['solicita'] = $rowcdp[0];
+								$_POST['objeto'] = $rowcdp[1];
+								$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '".$_POST['ntercero']."' ";
+								$rester = mysqli_query($linkbd,$sqlrter);
+								$rowter = mysqli_fetch_row($rester);
+								if($rowter[4] != ""){$_POST['nomtercero']= $rowter[4];}
+								else {$_POST['nomtercero']= $rowter[0]." ".$rowter[1]." ".$rowter[2]." ".$rowter[3];}
+								unset ($_POST['codVigenciag'], $_POST['nomVigenciag'], $_POST['codCuenta'], $_POST['nomCuenta'], $_POST['codFuente'], $_POST['codFuente'], $_POST['nomFuente'], $_POST['codProductos'], $_POST['nomProductos'], $_POST['codIndicador'], $_POST['nomIndicador'], $_POST['codPoliticap'],$_POST['nomPoliticap'], $_POST['medioPago'], $_POST['valor'], $_POST['iddestcompra'], $_POST['codsector'], $_POST['nomsector'], $_POST['cuentaDebito'], $_POST['cuentaCredito']);
+								$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowrp[3]";
+								$_POST['codVigenciag'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
+								$d = 0;
+								$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '".$_POST['rp']."' AND vigencia = '$vigusu'";
+								$resdet = mysqli_query($linkbd, $sqlrdet);
+								while($rowdet = mysqli_fetch_row($resdet))
+								{
+									$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowdet[14]'";
+									$rescodVigenciag = mysqli_query($linkbd,$sqlcodVigenciag);
+									$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
+									$_POST['nomVigenciag'][] = $rowcodVigenciag[0]; 
+									$_POST['codVigenciag'][] = $rowdet[14];
+									$_POST['codCuenta'][] = $rowdet[3];
+									$nomCuentares = buscacuentaccpetgastos($rowdet[3]);
+									$_POST['nomCuenta'][] = $nomCuentares;
+									$_POST['codFuente'][] = $rowdet[5];
+									$nomFuenteres = buscafuenteccpet($rowdet[5]);
+									$_POST['nomFuente'][] = $nomFuenteres;
+									$_POST['codIndicador'][] = $rowdet[11];
+									$nomIndicadorres = buscaindicadorccpet($rowdet[11]);
+									$_POST['nomIndicador'][] = $nomIndicadorres;
+									$_POST['codProductos'][] = $rowdet[4];
+									$nomProductosres = buscaservicioccpetgastos($rowdet[4]);
+									if($nomProductosres == ''){$nomProductosres = buscaproductoccpetgastos($rowdet[4]);}
+									$_POST['nomProductos'][] = $nomProductosres;
+									$sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowdet[15]'";
+									$rescodPoliticap = mysqli_query($linkbd,$sqlcodPoliticap);
+									$rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
+									$_POST['nomPoliticap'][] = $rowcodPoliticap[0];
+									$_POST['codPoliticap'][] = $rowdet[15];
+									$_POST['medioPago'][] = $rowdet[12];
+									$_POST['valor'][] = $rowdet[6];
+									$_POST["destcompra$d"] = $rowEdiDet[16];
+									$_POST['iddestcompra'][] = $rowEdiDet[0];
+									$_POST['codsector'][] = substr($rowdet[11], 0, 2);
+									$sqlnomsector = " SELECT nombre FROM ccpetsectores WHERE codigo = '".substr($rowdet[11], 0, 2)."'";
+									$resnomsector = mysqli_query($linkbd,$sqlnomsector);
+									$rownomsector = mysqli_fetch_row($resnomsector);
+									$_POST['nomsector'][] = $rownomsector[0];
+									$_POST["idswsino$d"]='checked';
+									$d++;
+								}
 							}
-							$rescdp = mysqli_query($linkbd,$sqlrcdp);
-							$rowcdp = mysqli_fetch_row($rescdp);
-							$_POST['solicita'] = $rowcdp[0];
-							$_POST['objeto'] = $rowcdp[1];
-							$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '".$_POST['ntercero']."' ";
-							$rester = mysqli_query($linkbd,$sqlrter);
-							$rowter = mysqli_fetch_row($rester);
-							if($rowter[4] != ""){$_POST['nomtercero']= $rowter[4];}
-							else {$_POST['nomtercero']= $rowter[0]." ".$rowter[1]." ".$rowter[2]." ".$rowter[3];}
-							unset ($_POST['codVigenciag'], $_POST['nomVigenciag'], $_POST['codCuenta'], $_POST['nomCuenta'], $_POST['codFuente'], $_POST['codFuente'], $_POST['nomFuente'], $_POST['codProductos'], $_POST['nomProductos'], $_POST['codIndicador'], $_POST['nomIndicador'], $_POST['codPoliticap'],$_POST['nomPoliticap'], $_POST['medioPago'], $_POST['valor'], $_POST['iddestcompra'], $_POST['codsector'], $_POST['nomsector'], $_POST['cuentaDebito'], $_POST['cuentaCredito']);
-							$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowrp[3]";
-							$_POST['codVigenciag'] = $_POST['nomVigenciag'] = $_POST['codCuenta'] = $_POST['nomCuenta'] = $_POST['codFuente'] = $_POST['nomFuente'] = $_POST['codProductos'] = $_POST['nomProductos'] = $_POST['codIndicador'] = $_POST['nomIndicador'] = $_POST['codPoliticap'] = $_POST['nomPoliticap'] = $_POST['medioPago'] = $_POST['valor'] = $_POST['iddestcompra'] = $_POST['codsector'] = $_POST['nomsector'] = $_POST['cuentaDebito'] = $_POST['cuentaDebito'] = array();
-							$d = 0;
-							$sqlrdet = "SELECT * FROM ccpetrp_detalle WHERE consvigencia = '".$_POST['rp']."' AND vigencia = $vigenciaActu";
-							$resdet = mysqli_query($linkbd, $sqlrdet);
-							while($rowdet = mysqli_fetch_row($resdet))
+							else
 							{
-								$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowdet[14]'";
-								$rescodVigenciag = mysqli_query($linkbd,$sqlcodVigenciag);
-								$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
-								$_POST['nomVigenciag'][] = $rowcodVigenciag[0]; 
-								$_POST['codVigenciag'][] = $rowdet[14];
-								$_POST['codCuenta'][] = $rowdet[3];
-								$nomCuentares = buscacuentaccpetgastos($rowdet[3]);
-								$_POST['nomCuenta'][] = $nomCuentares;
-								$_POST['codFuente'][] = $rowdet[5];
-								$nomFuenteres = buscafuenteccpet($rowdet[5]);
-								$_POST['nomFuente'][] = $nomFuenteres;
-								$_POST['codIndicador'][] = $rowdet[11];
-								$nomIndicadorres = buscaindicadorccpet($rowdet[11]);
-								$_POST['nomIndicador'][] = $nomIndicadorres;
-								$_POST['codProductos'][] = $rowdet[4];
-								$nomProductosres = buscaservicioccpetgastos($rowdet[4]);
-								if($nomProductosres == ''){$nomProductosres = buscaproductoccpetgastos($rowdet[4]);}
-								$_POST['nomProductos'][] = $nomProductosres;
-								$sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowdet[15]'";
-								$rescodPoliticap = mysqli_query($linkbd,$sqlcodPoliticap);
-								$rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
-								$_POST['nomPoliticap'][] = $rowcodPoliticap[0];
-								$_POST['codPoliticap'][] = $rowdet[15];
-								$_POST['medioPago'][] = $rowdet[12];
-								$_POST['valor'][] = $rowdet[6];
-								$_POST["destcompra$d"] = $rowEdiDet[16];
-								$_POST['iddestcompra'][] = $rowEdiDet[0];
-								$_POST['codsector'][] = substr($rowdet[11], 0, 2);
-								$sqlnomsector = " SELECT nombre FROM ccpetsectores WHERE codigo = '".substr($rowdet[11], 0, 2)."'";
-								$resnomsector= mysqli_query($linkbd,$sqlnomsector);
-								$rownomsector = mysqli_fetch_row($resnomsector);
-								$_POST['nomsector'][] = $rownomsector[0];
-								$_POST["idswsino$d"]='checked';
-								$d++;
+								if($rowBusq1[0]=='SI'){echo "<script>despliegamodalm('visible','2','Este rp ya ha sido creado');</script>";}
+								else {echo "<script>despliegamodalm('visible','2','selecciono un RP de nomina');</script>";}
+								unset($_POST['codVigenciag'],$_POST['nomVigenciag'],$_POST['codCuenta'],$_POST['nomCuenta'],$_POST['codFuente'], $_POST['nomFuente'],$_POST['codFuente'],$_POST['codProductos'],$_POST['nomProductos'],$_POST['codIndicador'], $_POST['nomIndicador'],$_POST['codPoliticap'],$_POST['nomPoliticap'],$_POST['medioPago'],$_POST['valor'], $_POST['letras']);
+								$_POST['fecha'] = "";
+								$_POST['contrato'] = "";
+								$_POST['idcdp'] = "";
+								$_POST['ntercero'] = "";
+								$_POST['valorrp'] = "";
+								$_POST['saldo'] = "";
+								$_POST['tipomov'] = "";
+								$_POST['solicita'] = "";
+								$_POST['objeto'] = "";
+								$_POST['estado'] = "";
+								$_POST['nomtercero'] = "";
 							}
 						}
 						else
 						{
-							if($rowBusq1[0]=='SI'){echo "<script>despliegamodalm('visible','2','Este rp ya ha sido creado');</script>";}
-							else {echo "<script>despliegamodalm('visible','2','selecciono un RP de nomina');</script>";}
-							unset($_POST['codVigenciag'],$_POST['nomVigenciag'],$_POST['codCuenta'],$_POST['nomCuenta'],$_POST['codFuente'], $_POST['nomFuente'],$_POST['codFuente'],$_POST['codProductos'],$_POST['nomProductos'],$_POST['codIndicador'], $_POST['nomIndicador'],$_POST['codPoliticap'],$_POST['nomPoliticap'],$_POST['medioPago'],$_POST['valor'], $_POST['letras']);
-							$_POST['fecha'] = "";
-							$_POST['contrato'] = "";
-							$_POST['idcdp'] = "";
-							$_POST['ntercero'] = "";
-							$_POST['valorrp'] = "";
-							$_POST['saldo'] = "";
-							$_POST['tipomov'] = "";
-							$_POST['solicita'] = "";
-							$_POST['objeto'] = "";
-							$_POST['estado'] = "";
-							$_POST['nomtercero'] = "";
+							echo "<script>despliegamodalm('visible','5','El RP No. ".$_POST['rp']." no tiene saldo','1');</script>";
 						}
 					}
 					else
 					{
-						echo "<script>despliegamodalm('visible','5','El cdp No. ".$_POST['rp']." no tiene saldo','1');</script>";
-
+						echo "<script>despliegamodalm('visible','5','El RP No. ".$_POST['rp']." ya se encuentra radicado','1');</script>";
 					}
 				}
 				switch($_POST['tabgroup1'])
@@ -406,7 +418,7 @@
 										<td style='width=10%'>".$_POST['medioPago'][$x]."</td>
 										<td style='text-align:right;'>$ ".number_format($_POST['valor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
 										<td>
-											<select name='destcompra$x' onChange='limpiar01();' >
+											<select name='destcompra$x' onChange=\"limpiar01('$x');\">
 												<option value=''>Seleccionar Destino de Compra</option>
 									";
 									$sqldest="SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
@@ -468,8 +480,7 @@
 									<td style='text-align:center;'>Medio de Pago</td>
 									<td style='width:10%;text-align:center;'>Valor</td>
 									<td style='text-align:center;'>Cuenta debito</td>
-									<td style='text-align:center;'>Cuenta Credito</td>
-									<td style='text-align:center;'>Atributo contable</td>
+									<td style='text-align:center;' colspan='2'>Cuenta Credito</td>
 								</tr>";
 							$_POST['cuentagas'] = 0;
 							for($x = 0; $x < count($_POST['nomCuenta']); $x++)
@@ -486,9 +497,8 @@
 									<td style='width=10%'>".$_POST['codPoliticap'][$x]." - ".$_POST['nomPoliticap'][$x]."</td>
 									<td style='width=10%'>".$_POST['medioPago'][$x]."</td>
 									<td style='text-align:right;'>$ ".number_format($_POST['valor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
-									<td style='width:10%;'><input name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' style='height:30px;' readonly></td>
-									<td style='width:10%;'><input name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' style='height:30px;' readonly></td>
-									<td style='width:5%;text-align:center;'><img src=\"imagenes/CONTABILIZAR.png\" style=\"width:20px;\" onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."')\"></td>
+									<td style='width:10%;'><input class='colordobleclik' name='cuentaDebito[]' value='".$_POST['cuentaDebito'][$x]."' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."')\" readonly></td>
+									<td colspan='2' style='width:10%;' ><input class='colordobleclik' name='cuentaCredito[]' value='".$_POST['cuentaCredito'][$x]."' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','".$_POST['codCuenta'][$x]."','".$x."', '".$_POST['codsector'][$x]."','".$_POST["destcompra$x"]."')\" readonly></td>
 								</tr>";
 								$gas=$_POST['valor'][$x];
 								$_POST['cuentagas']=$_POST['cuentagas']+$gas;
@@ -511,6 +521,83 @@
 									<td class='saludo1' colspan= '9'>".$_POST['letras']."</td>
 								</tr>
 							</table>";
+							if($_POST['cuendevcre'] != '')
+							{
+								$xyz = $_POST['cuendevcre'];
+								$sqltem = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['codsector'][$xyz]."'";
+								$restem = mysqli_query($linkbd, $sqltem);
+								$rowtem = mysqli_fetch_row($restem);
+								$temsector = $rowtem[0];
+								$sqltem = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '".$_POST['codCuenta'][$xyz]."' AND estado = 'S'";
+								$restem = mysqli_query($linkbd, $sqltem);
+								$rowtem = mysqli_fetch_row($restem);
+								$temconcepto = $rowtem[0];
+								$temtipo = $rowtem[1];
+								if(substr($_POST['codCuenta'][$xyz], 0, 5) == '2.1.1')
+								{echo "1";
+									$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '".$_POST["destcompra$xyz"]."'";
+									$restem = mysqli_query($linkbd, $sqltem);
+									$cuentasDebito = array();
+									$cuentasCredito = array();
+									while ($rowtem = mysqli_fetch_row($restem))
+									{
+										if($rowtem[1] == 'S'){$cuentasDebito[] = $rowtem[0];}
+										else {$cuentasCredito[] = $rowtem[0];}
+									}
+									if(count($cuentasDebito) == 1)
+									{
+										echo "
+										<script>
+											document.getElementsByName('cuentaDebito[]').item('$xyz').value = '$cuentasDebito[0]';
+											document.getElementsByName('cuentaCredito[]').item('$xyz').value = '$cuentasCredito[0]';
+										</script>";
+									}
+								}
+								else if(substr($_POST['codCuenta'][$xyz], 0, 5) == '2.3.1')
+								{echo "2";
+									$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '".$_POST["destcompra$xyz"]."'";
+									$restem = mysqli_query($linkbd, $sqltem);
+									$cuentasDebito = array();
+									$cuentasCredito = array();;
+									while ($rowtem = mysqli_fetch_row($restem)) 
+									{
+										if($rowtem[1] == 'S'){$cuentasDebito[] = $rowtem[0];}
+										else {$cuentasCredito[] = $rowtem[0];}
+									}
+									if(count($cuentasDebito) == 1)
+									{
+										echo "
+										<script>
+											document.getElementsByName('cuentaDebito[]').item('$xyz').value = '$cuentasDebito[0]';
+											document.getElementsByName('cuentaCredito[]').item('$xyz').value = '$cuentasCredito[0]';
+										</script>";
+									}
+									
+								}
+								else
+								{
+									$sqltem = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND debito = 'S' AND destino_compra = '".$_POST["destcompra$xyz"]."'";
+									$restem = mysqli_query($linkbd, $sqltem);
+									$cuentasDebito = array();
+									$cuentasCredito = array();
+									while ($rowtem = mysqli_fetch_row($restem))
+									{
+										if(substr($rowtem[0], 0, 4) == $temsector || substr($_POST['codCuenta'][$xyz], 0, 3) != '2.3')
+										{
+											$cuentasDebito[] = $rowtem[0];
+											$cuentasCredito[] = $rowtem[1];
+										}
+									}
+									if(count($cuentasDebito) == 1)
+									{
+										echo "
+										<script>
+											document.getElementsByName('cuentaDebito[]').item('$xyz').value = '$cuentasDebito[0]';
+											document.getElementsByName('cuentaCredito[]').item('$xyz').value = '$cuentasCredito[0]';
+										</script>";
+									}
+								}
+							}
 						?>
 					</div>
 				</div>
@@ -839,6 +926,7 @@
 					</div>
 				</div>
 			</div>
+			<input type="hidden" id="cuendevcre" name="cuendevcre" value="">
 			<?php
 				if($_POST['oculto'] =='2')
 				{

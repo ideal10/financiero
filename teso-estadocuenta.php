@@ -260,6 +260,7 @@
 				$tasam[2]=$r[16];
 				$tasam[3]=$r[17];
 				$tasamoratoria[0]=0;
+				$_POST[fechaav] = '08/06/2021';
 				ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav],$fecha);
 				if($fecha[2]<=3){$tasamoratoria[0]=$tasam[0];}
 				else
@@ -1061,8 +1062,10 @@
 							}
                         $descipred=0;
                         $tdescuentos1=0;
-                        if($r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
-                        {$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100);}
+                        if($r[0] >= '2020' && $r[0]<=$_POST[vigmaxdescint] && $_POST[aplicadescint]=='S')
+                        {
+							$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100);
+						}
 					    //echo "$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100) <br>";
                         $totalpredial=round(($predial+$otros+$totalintereses+$ipredial-$descipred),0);
 						//echo "round($predial+$otros+$totalintereses-$descipred+$ipredial,0);";

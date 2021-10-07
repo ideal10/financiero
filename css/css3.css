@@ -265,6 +265,25 @@ div.upload input
 	width:20px;
 	cursor:default;
 }
+.icobut2
+{
+	height:28px;
+	width:25px;
+	cursor:pointer;
+	opacity: 0.8;
+	border: 1px solid #fff;
+	transition: all 0.5s ease;
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.1)));
+}
+.icobut2:hover
+{
+	height:28px;
+	width:25px;
+	cursor:pointer;
+	opacity: 1;
+	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
+	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
+}
 .icoop
 {
 	height:20px;
@@ -495,6 +514,7 @@ div.upload input
 	width: 16em;
 	text-align: center;
 	font-weight: normal;
+	color:#000 !important;
 }
 .ProgressBarFill
 {
@@ -502,6 +522,7 @@ div.upload input
 	background:#09F;
 	display: block;
 	overflow: visible;
+	color:#000 !important;
 }
 .tkardes01
 {

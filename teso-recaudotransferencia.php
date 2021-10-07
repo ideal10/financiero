@@ -618,7 +618,7 @@
 								}
 
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (".$_POST['idcomp'].", 14, '$fechaf', '".strtoupper($_POST['concepto'])."', 0, $_POST[totalc], $_POST[totalc], 0, 1)";
-								//echo $sqlr;
+								
 								mysqli_query($linkbd, $sqlr);
 						
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -651,7 +651,7 @@
 													$valordeb = $_POST['dvalores'][$x]*($porce/100);
 													$valorcred = 0;
 
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto. detalle. cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";//echo $sqlr."<br>";
 													mysqli_query($linkbd, $sqlr);
 
 													/* $fuenteIngreso = consularFuenteIngresos($rowi[2], $_POST['vigencia']);
@@ -710,7 +710,7 @@
 								}
 								//************ insercion de cabecera recaudos ************
 								
-								$sqlr = "INSERT INTO tesorecaudotransferencia (idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado,presupuesto, mediopago) VALUES ($_POST[idrecaudo], '$fechaf', '".$_POST['vigencia']."', '$_POST[ter]', '$_POST[cb]', '".strtoupper($_POST['concepto'])."', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', 'S', '$_POST[presupuesto]', '$_POST[mediodepagosgr]')";
+								$sqlr = "INSERT INTO tesorecaudotransferencia (idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($_POST[idrecaudo], '$fechaf', '".$_POST['vigencia']."', '$_POST[ter]', '$_POST[cb]', '".strtoupper($_POST['concepto'])."', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', 'S', '$_POST[presupuesto]', '$_POST[mediodepagosgr]')";
 								
 								mysqli_query($linkbd, $sqlr);
 								$idrec = mysqli_insert_id($linkbd);
