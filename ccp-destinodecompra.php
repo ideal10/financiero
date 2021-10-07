@@ -50,7 +50,11 @@
 					}
 				}
 			}
-			function funcionmensaje(){document.location.href = "ccp-destinodecompra.php";}
+			function funcionmensaje()
+			{
+				var idcod = document.getElementById('numero').value
+				document.location.href = "ccp-destinodecompraeditar.php?id=" + idcod;
+			}
 			function respuestaconsulta(ask)
 			{
 				switch(ask)
@@ -70,10 +74,11 @@
 					switch(v)
 					{
 						case '1':
-							document.getElementById('ventana2').src="ventana-rp.php?vigencia="+document.getElementById('vigencia').value;
+							var numvigen = document.getElementById('vigencia').value;
+							document.getElementById('ventana2').src = "ventana-rp.php?vigencia=" + numvigen;
 							break;
 						case '2':
-							document.getElementById('ventana2').src="parametrizarCuentaccpet-ventana02.php?cuenta="+_vaux+"&posicion="+pos+"&sector="+sector+"&destino="+destino;
+							document.getElementById('ventana2').src = "parametrizarCuentaccpet-ventana02.php?cuenta=" + _vaux + "&posicion=" + pos + "&sector=" + sector + "&destino=" + destino;
 							break;
 					}
 				}
@@ -213,6 +218,7 @@
 												$color=" style='background-color:#aa0000; width:98%;height:30px; color:#fff'";
 												break;
 								}
+								$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE consvigencia = '$rowrp[3]' AND vigencia = '$vigusu'";
 								$rescdp = mysqli_query($linkbd,$sqlrcdp);
 								$rowcdp = mysqli_fetch_row($rescdp);
 								$_POST['solicita'] = $rowcdp[0];
@@ -534,7 +540,7 @@
 								$temconcepto = $rowtem[0];
 								$temtipo = $rowtem[1];
 								if(substr($_POST['codCuenta'][$xyz], 0, 5) == '2.1.1')
-								{echo "1";
+								{
 									$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '".$_POST["destcompra$xyz"]."'";
 									$restem = mysqli_query($linkbd, $sqltem);
 									$cuentasDebito = array();
@@ -554,7 +560,7 @@
 									}
 								}
 								else if(substr($_POST['codCuenta'][$xyz], 0, 5) == '2.3.1')
-								{echo "2";
+								{
 									$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '".$_POST["destcompra$xyz"]."'";
 									$restem = mysqli_query($linkbd, $sqltem);
 									$cuentasDebito = array();
