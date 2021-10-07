@@ -15,16 +15,23 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
 		<title>:: IDEAL 10 - Contabilidad</title>
-		<?php titlepag();?>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<script type = "text/javascript" src = "jquery-1.11.0.min.js"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
-			function editdc(num, edit)
+			function editdc(num, edit, filas, filtro)
 			{
-				if(edit == 0){location.href="ccp-editardestinodecompra.php?idnumero="+num}
-				else{location.href="ccp-visualizardestinodecompra.php?idnumero="+num}
+				var scrtop=$('#divdet').scrollTop();
+				var altura=$('#divdet').height();
+				var numpag=$('#nummul').val();
+				var limreg=$('#numres').val();
+				if((numpag <= 0)||(numpag == "")){numpag = 0;}
+				if((limreg == 0)||(limreg == "")){limreg = 10;}
+				numpag++;
+				if(edit == 0){location.href="ccp-destinodecompraeditar.php?id=" + num + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;}
+				else{location.href="ccp-visualizardestinodecompra.php?idnumero="+num;}
 			}
 			function buscarbotonfiltro()
 			{
@@ -37,6 +44,18 @@
 				}
 			}
 		</script>
+		<?php 
+			titlepag();
+			$scrtop=$_GET['scrtop'];
+			if($scrtop == "") $scrtop = 0;
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
+			$gidcta = $_GET['idcta'];
+			if(isset($_GET['filtro'])){$_POST['nombre'] = $_GET['filtro'];}
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -52,9 +71,25 @@
 			<?php
 				if($_POST['oculto']=="")
 				{
-					$_POST['numpos']=0;
-					$_POST['numres']=10;
-					$_POST['nummul']=0;
+					
+				}
+				if($_GET['numpag']!="")
+				{
+					if($_POST['oculto']!=2)
+					{
+						$_POST['numres']=$_GET['limreg'];
+						$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
+						$_POST['nummul']=$_GET['numpag']-1;
+					}
+				}
+				else
+				{
+					if($_POST['nummul']=="")
+					{
+						$_POST['numres']=10;
+						$_POST['numpos']=0;
+						$_POST['nummul']=0;
+					}
 				}
 			?>
 			<table width="100%" align="center"  class="inicio" >
@@ -76,7 +111,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:65.5%; width:99.5%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:65.5%; width:99.5%; overflow-x:hidden;" id="divdet">
 				<?php
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha1'],$fecha);
 					$fechai="$fecha[3]-$fecha[2]-$fecha[1]";
@@ -157,6 +192,7 @@
 						</tr>";
 					$iter='saludo1a';
 					$iter2='saludo2';
+					$filas = 1;
 					while ($row =mysqli_fetch_row($resp))
 					{
 						$con2=$con+ $_POST['numpos'];
@@ -187,8 +223,16 @@
 										$edit = 1;
 										break;
 						}
+						$numfil = $filas;
+						$filtro = $_POST['nombre'];
+						if($gidcta != "")
+						{
+							if($gidcta == $row[0]){$estilo = 'background-color:yellow';}
+							else {$estilo = "";}
+						}
+						else {$estilo = "";}
 						echo "
-						<tr class='$iter' onClick=\"javascript:editdc('$row[0]', $edit)\">
+						<tr class='$iter' onClick=\"javascript:editdc('$row[0]', '$edit', '$numfil', '$filtro')\" style='text-transform:uppercase; $estilo'>
 							<td style='text-align:center;'>".strtoupper($row[0])."</td>
 							<td style='text-align:center;'>".strtoupper($row[1])."</td>
 							<td style='text-align:center;'>".strtoupper($row[2])."</td>
@@ -203,6 +247,7 @@
 						$aux=$iter;
 						$iter=$iter2;
 						$iter2=$aux;
+						$filas++;
 					}
 					if ($_POST['numtop']==0)
 					{
