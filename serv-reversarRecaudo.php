@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
             mysqli_query($linkbd,$sqlReversar);
 
             //cambia estado a pendiente de pago
-            $sqlCorte = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = '$_POST[numeroFactura]'";
+            $sqlCorte = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numero_factura";
             mysqli_query($linkbd,$sqlCorte);
 
             $sqlRecibo = "UPDATE srvrecibo_caja SET estado = 'N' WHERE consecutivo = '$_POST[consecutivo]'";
