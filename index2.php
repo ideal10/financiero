@@ -69,7 +69,7 @@
 				else {document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;}
 			}
 			var ctrlPressed = false;
-			var tecla01 = 16, tecla02 = 66;
+			var tecla01 = 18, tecla02 = 192;
 			$(document).keydown(function(e){
 			if (e.keyCode == tecla01){ctrlPressed = true;}
 			if (ctrlPressed && (e.keyCode == tecla02))
@@ -226,7 +226,24 @@
 										}
 									}
 								}
-							}
+							}break;
+							case "6"://******Crear funcion MySQL si no existen
+							{
+								if($nomtabla != '')
+								{
+									$sqlrcb="SHOW CREATE FUNCTION $nomtabla";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){}
+									else
+									{
+										if($instruccion != '')
+										{
+											$sqlrat=$instruccion;
+											mysqli_query($linkbd,$sqlrat);
+										}
+									}
+								}
+							}break;
 						}
 					}
 				}
