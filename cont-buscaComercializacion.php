@@ -29,7 +29,7 @@
 				if((limreg==0)||(limreg==""))
 					limreg=10;
 				numpag++;
-				location.href="cont-editaProduccion.php?is="+idcta;
+				location.href="cont-editaComercializacion.php?is="+idcta;
             }
             
 		</script>
@@ -69,7 +69,7 @@ if (document.form2.documento.value!='')
 
 function validar(formulario)
 {
-document.form2.action="cont-buscaProduccion.php";
+document.form2.action="cont-buscaComercializacion.php";
 document.form2.submit();
 }
 
@@ -138,7 +138,7 @@ document.form2.razonsocial.value="";
 			}
 		}
 		?>
- 		<form name="form2" method="post" action="cont-buscaProduccion.php">
+ 		<form name="form2" method="post" action="cont-buscaComercializacion.php">
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
        		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>"/>
          	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>"/>

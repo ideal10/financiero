@@ -83,7 +83,7 @@ document.form2.razonsocial.value="";
 				if((limreg==0)||(limreg==""))
 					limreg=10;
 				numpag++;
-				location.href="hum-editainversion.php?is="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="hum-editaGastosComercializacionPermanente.php?is="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -139,7 +139,7 @@ document.form2.razonsocial.value="";
 			}
 		}
 		?>
- <form name="form2" method="post" action="hum-buscainversion.php">
+ <form name="form2" method="post" action="hum-buscaGastosComercializacionPermanente.php">
             <input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>"/>
        		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>"/>
          	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>"/>
