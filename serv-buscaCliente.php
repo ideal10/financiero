@@ -267,7 +267,7 @@
                 }
 				elseif($_POST['busqueda_tercero']!='')
                 {
-                    $crit1 = "AND  concat_ws('', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%".$_POST['busqueda_tercero']."%'";
+                    $crit1 = "AND  concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%$_POST[busqueda_tercero]%' ";
 				}
 				else
 				{
@@ -290,7 +290,6 @@
 				}
 
 				$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' $crit1 ORDER BY C.id DESC $cond2";
-				
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$con = 1;
