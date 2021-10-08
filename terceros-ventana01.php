@@ -46,7 +46,7 @@
         			<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');" href="#" >&nbsp;Cerrar</a></td>
       			</tr>
       			<tr>
-        			<td class="saludo1">:: Nombre:</td>
+        			<td class="saludo1">:: Nombre o Cedula:</td>
         			<td>
                         <input name="nombre" type="text" size="40">
                     </td>
@@ -69,7 +69,7 @@
 				$searchNombre = '';
 				 
 				if (isset($_POST['nombre'])) { // Buscar por nombre
-                    $searchNombre = 'AND nombre1 LIKE \'%'.$_POST['nombre'].'%\'';
+                    $searchNombre = "AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$_POST[nombre]%'";
                 }
 
 				if (isset($_POST['codigo'])) { // Buscar por id
@@ -131,7 +131,7 @@
                 </table>
 
 				<div class='subpantalla' style='height:78%;overflow-x:hidden;'>
-					<table class='inicio' style='width: 99%; height:90%;'>
+					<table class='inicio' style='width: 99%; height:10%;'>
 						<tr>
 							<td class='titulos2' width='5%'>Codigo</td>
 							<td class='titulos2' width='20%'>Razon Social</td>
