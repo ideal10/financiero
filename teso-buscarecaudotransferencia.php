@@ -393,8 +393,8 @@
 								if($row[10]=='N')
 								echo "<td></td>";	 
 								$sqlrMedioPago = "SELECT medio_pago FROM tesorecaudotransferencialiquidar WHERE id_recaudo=$row[1]";
-								$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
-								$rowMedioPago = mysql_fetch_row($respMedioPago);
+								$respMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
+								$rowMedioPago = mysqli_fetch_row($respMedioPago);
 								if($rowMedioPago[0]=='2')
 									$medioPago = "SSF";
 								else
