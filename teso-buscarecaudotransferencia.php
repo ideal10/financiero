@@ -395,7 +395,7 @@
 								$sqlrMedioPago = "SELECT medio_pago FROM tesorecaudotransferencialiquidar WHERE id_recaudo=$row[1]";
 								$respMedioPago = mysql_query($sqlrMedioPago,$linkbd);
 								$rowMedioPago = mysql_fetch_row($respMedioPago);
-								if($rowMedioPago[0]==2)
+								if($rowMedioPago[0]=='2')
 									$medioPago = "SSF";
 								else
 									$medioPago = "CSF";
