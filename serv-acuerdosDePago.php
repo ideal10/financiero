@@ -317,7 +317,7 @@
 					$fechaAcuerdo="$fecha[3]-$fecha[2]-$fecha[1]";
 
 					//Cuenta puente para extinción
-					$concepto2 = concepto_cuentasn2('01','AP',10,'01',$fechaAcuerdo);
+					$concepto2 = concepto_cuentasn2('01','AP',10,'02',$fechaAcuerdo);
 					$cuentaPuente = $concepto2[0][0];
 
 					//validar si ya tiene un acuerdo vigente este cliente
