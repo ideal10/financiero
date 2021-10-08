@@ -734,6 +734,7 @@ $linkbd_v7 -> set_charset("utf8");
 	   					</table>
 					</div>
 	  				<?php
+					  	
 						if($_POST['oculto']=='2')
 						{
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
@@ -835,7 +836,7 @@ $linkbd_v7 -> set_charset("utf8");
 													$valorcred = $_POST['dvalores'][$x]*($porce/100);
 													$valordeb = 0;
 
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$cuentaCont[0]."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '$esta', '".$_POST['vigencia']."')";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$cuentaCont[0]."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '$esta', '".$_POST['vigencia']."')";echo $sqlr;
 													mysqli_query($linkbd_v7, $sqlr);
 
 													$valordeb = $_POST['dvalores'][$x]*($porce/100);
@@ -866,7 +867,7 @@ $linkbd_v7 -> set_charset("utf8");
 								//************ insercion de cabecera recaudos ************
 								
 
-								$sqlr = "INSERT INTO tesorecaudotransferencia (id_recaudo, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($consec, $_POST[liquidacion], '$fechaf', ".$_POST['vigencia'].", '$_POST[ter]', '$_POST[cb]', '".strtoupper($_POST['concepto'])."', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', '$_POST[estadoc]', '$_POST[presupuesto]', '$_POST[mediodepagosgr]')";
+								$sqlr = "INSERT INTO tesorecaudotransferencia (id_recaudo, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($consec, $_POST[liquidacion], '$fechaf', ".$_POST['vigencia'].", '$_POST[ter]', '$_POST[cb]', '".strtoupper($_POST['concepto'])."', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', '$_POST[estadoc]', '$_POST[presupuesto]', '$_POST[medioDePago]')";
 								mysqli_query($linkbd_v7, $sqlr);
 								
 								echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha actualizado el Recaudo transferencia con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";

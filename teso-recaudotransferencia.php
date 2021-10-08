@@ -710,7 +710,7 @@
 								}
 								//************ insercion de cabecera recaudos ************
 								
-								$sqlr = "INSERT INTO tesorecaudotransferencia (idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($_POST[idrecaudo], '$fechaf', '".$_POST['vigencia']."', '$_POST[ter]', '$_POST[cb]', '".strtoupper($_POST['concepto'])."', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', 'S', '$_POST[presupuesto]', '$_POST[mediodepagosgr]')";
+								$sqlr = "INSERT INTO tesorecaudotransferencia (idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($_POST[idrecaudo], '$fechaf', '".$_POST['vigencia']."', '$_POST[ter]', '$_POST[cb]', '".strtoupper($_POST['concepto'])."', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', 'S', '$_POST[presupuesto]', '$_POST[medioDePago]')";
 								
 								mysqli_query($linkbd, $sqlr);
 								$idrec = mysqli_insert_id($linkbd);
