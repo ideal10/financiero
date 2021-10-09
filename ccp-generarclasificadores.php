@@ -25,6 +25,10 @@
 			.inicio--no-shadow{
 				box-shadow: none;
 			}
+
+			[v-cloak]{
+				display : none;
+			}
 		</style>
     </head>
     <body>
@@ -44,7 +48,7 @@
         	</tr>
 		</table>
 		<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden;">
-			<div id="myapp">
+			<div id="myapp" v-cloak>
 				<div class="row">
 					<div class="col-12">
 						<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Crear clasificadores:</h4>

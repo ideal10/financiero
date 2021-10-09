@@ -59,6 +59,10 @@
 				padding: 0;
 			}
 
+			[v-cloak]{
+				display : none;
+			}
+
 		</style>
     </head>
     <body>
@@ -78,7 +82,7 @@
         	</tr>
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
-			<div id="myapp">
+			<div id="myapp" v-cloak>
 				<div class="row" style="margin: 20px 50px 0 50px; border-radius:4px; background-color: #E1E2E2; ">
 					<div class="col-md-3" style="padding: 12px 0px 0px 30px; font: 140% sans-serif;">
 						<label for="">Buscar por codigo o Nombre</label>

@@ -81,6 +81,10 @@
 				margin: 0px 0px 0px 15px;
 				padding: 0;
 			}
+
+			[v-cloak]{
+				display : none;
+			}
 		</style>
     </head>
     <body>
@@ -100,7 +104,7 @@
         	</tr>
 		</table>
 		<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
-			<div id="myapp">
+			<div id="myapp" v-cloak>
 				<span id="start_page"> </span>
 				<div class="row">
 					<div class="col-12">

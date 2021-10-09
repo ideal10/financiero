@@ -118,6 +118,10 @@
 			@keyframes spin {
 				to { transform: rotate(360deg); }
 			}
+
+			[v-cloak]{
+				display : none;
+			}
 		</style>
     </head>
     <body>
@@ -137,7 +141,7 @@
         	</tr>
 		</table>
 		<div class="subpantalla" style="height:520px; width:99.6%; overflow:hidden;">
-			<div id="myapp" style="height:inherit;">
+			<div id="myapp" style="height:inherit;" v-cloak>
                 <div class="row">
 					<div class="col-12">
 						<h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto de ingresos:</h5>
@@ -147,7 +151,7 @@
 					<div class="col-12">
 						<div class="row" style="border-radius:2px; background-color: #E1E2E2; ">
 							<div class="col-md-2" style="display: grid; align-content:center;">
-								<label for="" style="margin-bottom: 0; font-weight: bold">Unidad ejecutora: </label>
+								<label for="" style="margin-bottom: 0; font-weight: bold">Secci&oacute;n Presupuestal: </label>
 							</div>
 							<div class="col-md-3" style="padding: 4px">
                                 <select v-model="selected" v-on:change="buscarIngresos" class="form-control select">
@@ -170,8 +174,10 @@
                             <div class="col-md-1" style="display: grid; align-content:center;">
 								<label for="" style="margin-bottom: 0; font-weight: bold">Vigencia: </label>
 							</div>
-                            <div class="col-md-1" style="display: grid; align-content:center;">
-                                <input type="text" class="form-control" v-on:keyup="buscarIngresos" v-model="vigencia">
+							<div class="col-md-1" style="display: grid; align-content:center;">
+								<select v-model="vigencia" style="width:100%" v-on:Change="buscarIngresos" class="form-control">
+									<option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
+								</select>
 							</div>
 						</div>
 					</div>
