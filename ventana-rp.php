@@ -138,11 +138,11 @@
 					while ($row =mysqli_fetch_row($resp))
 					{
 						$c++;
-						//$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
-						$fsaldo = "select saldorp ('$row[0]','$row[2]')";
+						$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
+						/*$fsaldo = "select saldorp ('$row[0]','$row[2]')";
 						$rsaldo = mysqli_query($linkbd,$fsaldo);
 						$rowsal = mysqli_fetch_array($rsaldo);
-						$saldoRP = round($rowsal[0],2);//echo"($row[0]) $saldoRP <br>";
+						$saldoRP = round($rowsal[0],2);*/
 						if($saldoRP!=0)
 						{
 							$con2=$con+ $_POST['numpos'];
