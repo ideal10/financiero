@@ -62,7 +62,7 @@
                     despliegamodalm('visible','2','Falta información para crear el recibo de caja');
                 }
 			}
-			function despliegamodal2(_valor)
+			function despliegamodal2(_valor, modal)
 			{
 				document.getElementById("bgventanamodal2").style.visibility=_valor;
 				if(_valor=="hidden")
@@ -71,7 +71,14 @@
 				}
 				else 
 				{
-					document.getElementById('ventana2').src="cuentasBancarias-ventana.php";
+					if(modal = 'cuentasBancarias')
+                    {
+                        document.getElementById('ventana2').src="cuentasBancarias-ventana.php";
+                    }
+                    if(modal = 'clientes')
+                    {
+                        document.getElementById('ventana2').src="serv-ventana-recaudoClientes.php";
+                    }
 				}
 			}
             function respuestaconsulta(pregunta)
@@ -490,8 +497,8 @@
                     <td class="tamano01" style="width:2cm;">N&deg; de Factura:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo @ $_POST['numeroFactura'];?>" style="width:100%;height:30px;" onChange='buscarFactura()' />
-
+						<input type="text" name="numeroFactura" id="numeroFactura" value="<?php echo @ $_POST['numeroFactura'];?>" style="width:85%;height:30px;" onblur='buscarFactura()'/>
+                        <a title="Cuentas presupuestales" onClick="despliegamodal2('visible', 'clientes');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 						<input type="hidden" value="" name="bc" id="bc">
 					</td>
                 </tr>
@@ -508,7 +515,7 @@
 
                         <input type="hidden" name="cuentaBancaria" id="cuentaBancaria" value="">
 
-						<a title="Bancos" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+                    <a title="Bancos" onClick="despliegamodal2('visible', 'cuentasBancarias');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 					</td>
 
 					<td colspan="2">

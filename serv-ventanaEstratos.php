@@ -18,8 +18,6 @@
         <script type="text/javascript" src="css/calendario.js"></script>
         
 		<script>
-			var anterior;
-
 			function ponprefijo(pref,opc,clase)
 			{
 				parent.document.form2.nombreEstrato.value = opc + ' - ' + clase;
@@ -58,10 +56,7 @@
                     <input name="numero" type="text" size="30">
 
                     <input type="submit" name="Submit" value="Buscar">
-
-					<input type="hidden" name="tipo"  id="tipo" value="<?php echo $_POST['tipo']?>">
-					<input type="hidden" name="pos" id="pos" value="<?php echo $_POST['pos']?>">
-					<input type="hidden" name="oculto" id="oculto" value="1" >
+					<input type="hidden" name="oculto" id="oculto" value="1">
 				</td>
 			</tr>
 		</table>
