@@ -142,7 +142,7 @@
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="5">:: Buscar Acuerdos de Pago Creados</td>
+					<td class="titulos" colspan="5">:: Buscar Recaudos por anticipo</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
