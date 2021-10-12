@@ -388,7 +388,7 @@
 					<td class="tamano01" style="width:2cm;">Contribuyente:</td>
 
 					<td style="width:15%;" colspan="3">
-						<input type="text" name="nombreCliente" id="nombreCliente" value="<?php echo @ $_POST['nombreCliente'];?>" style="width:100%;height:30px;" readonly/>
+						<input type="text" name="nombreCliente" id="nombreCliente" value="<?php echo @ $_POST['nombreCliente'];?>" style="width:100%;height:30px;"/>
 					</td>
 				</tr>
 			</table>

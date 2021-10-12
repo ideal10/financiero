@@ -235,7 +235,7 @@
 							<td class='titulos2' style='width:10%;'>C&oacute;digo</td>
 							<td class='titulos2'>C&oacute;digo Usuario</td>
 							<td class='titulos2'>Nombre</td>
-							<td class='titulos2'Fecha</td>
+							<td class='titulos2'>Fecha</td>
 							<td class='titulos2'>Recaudo en</td>
 							<td class='titulos2'>Meses Abonados</td>
 							<td class='titulos2'>Valor Total</td>
