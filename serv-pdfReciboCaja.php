@@ -51,19 +51,7 @@
             {
                 $nomtipro="Todas";
             }
-
-			$cuotas="";
-
-			if(isset($_POST[tipo]))
-            {
-				if($_POST[tipo]=="1"){
-					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
-					$res=mysql_query($sql,$linkbd);
-					$fila=mysql_fetch_row($res);
-					
-					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
-				}
-			}
+			
 			if($_POST['estadoPago']!='PAGO REALIZADO')
 			{
 				$this->StartTransform();
