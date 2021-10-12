@@ -114,6 +114,16 @@
         </div>
 		
  		<form name="form2" method="post" action="<?php echo $_SERVER['PHP_SELF']; ?>">  
+
+			<?php
+				$sqlr="select cobro_ambiental from tesoparametros";
+				$res=mysql_query($sqlr,$linkbd);
+				while ($row =mysql_fetch_row($res))
+				{
+					$_POST['cobro_ambiental'] = $row[0];
+				}
+			?>
+
 			<input type="hidden" name="cuentacaja" value="<?php echo $_POST[cuentacaja]?>" />
 			<input type="hidden" name="cobrorecibo" value="<?php echo $_POST[cobrorecibo]?>" >
 			<input type="hidden" name="vcobrorecibo" value="<?php echo $_POST[vcobrorecibo]?>" >
@@ -146,6 +156,8 @@
 			<input type="hidden" name="descunidos"  value="<?php echo $_POST[descunidos]?>" >
 			<input type="hidden" name="descuenaviso"  value="<?php echo $_POST[descuenaviso]?>" >
 			<input type="hidden" name="descuenbombe"  value="<?php echo $_POST[descuenbombe]?>" >
+
+			<input name="cobro_ambiental" type="hidden" value="<?php echo @ $_POST['cobro_ambiental']?>" >
 				<?php
 			
 			function obtenerTipoPredio($catastral){
@@ -809,6 +821,10 @@
 															}else{
 																$vi=$row[4]-$descpredial;
 															}	
+															if($_POST['cobro_ambiental'] == 'S')
+															{
+																$vi = $vi - $row[8];
+															}
 															//****creacion documento presupuesto ingresos
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='01' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
@@ -1151,6 +1167,10 @@
 															$sql="SELECT cuentapres FROM tesoingresos_tipo WHERE cod_ingreso IN (01,03) AND tipo LIKE '%$tipopre%' AND concepto='P03' AND vigencia=$vigusu";
 															$resul=mysql_query($sql,$linkbd);
 															$numreg=mysql_num_rows($resul);
+															if($_POST['cobro_ambiental'] == 'S')
+															{
+																$vi = $vi - $row[8];
+															}
 															while($rowp = mysql_fetch_row($resul))
 															{
 																$fuenteIngreso = consularFuenteIngresos($rowp[0], $vigusu);
