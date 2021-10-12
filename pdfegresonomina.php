@@ -1,4 +1,6 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
@@ -10,6 +12,7 @@
 		public function Header()//Cabecera de página
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($res))
@@ -29,7 +32,7 @@
 			$this->SetFont('helvetica','B',12);
 			$this->SetY(10);
 			$this->Cell(50.1);
-			$this->Cell(149,12,strtoupper(iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT","$rs")),0,0,'C'); 
+			$this->Cell(149,12,strtoupper($rs),0,0,'C'); 
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(18);
 			$this->SetX(60);
@@ -65,14 +68,15 @@
 		public function Footer() //Pie de página
 		{
 			$linkbd=conectar_v7();
+			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp))
 			{
-				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
+				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
-				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
-				$coemail=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[2]));
+				$dirweb=strtoupper($row[3]);
+				$coemail=strtoupper($row[2]);
 			}
 			if($direcc!=''){$vardirec="Dirección: $direcc, ";}
 			else {$vardirec="";}
@@ -92,8 +96,8 @@ EOD;
 			
 		}
 	}
-	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
-	$pdf->SetDocInfoUnicode (true); 
+	$pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);// create new PDF document
+	$pdf->SetDocInfoUnicode (true);
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('G&CSAS');
@@ -217,7 +221,7 @@ EOD;
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(22,4,''.$_POST['decuentas'][$x],'',0,'C',1);
-		$pdf->Cell(110,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['dencuentas'][$x]),'',0,'L',1);
+		$pdf->Cell(110,4,''.$_POST['dencuentas'][$x],'',0,'L',1);
 		$pdf->Cell(20,4,''.$_POST['deccs'][$x].'','',0,'R',1);
 		$pdf->Cell(47,4,'$'.number_format($_POST['devalores'][$x],2),'',1,'R',1);
 		$con=$con+1;
@@ -244,17 +248,17 @@ EOD;
 				$pdf->Line(17,$v,107,$v);
 				$pdf->Line(112,$v,202,$v);
 				$v2=$pdf->gety();
-				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$firmas[0][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(104,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$firmas[1][$x]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.$firmas[0][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(104,4,''.$firmas[1][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
-				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$firmas[0][$x+1]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(295,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$firmas[1][$x+1]),0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.$firmas[0][$x+1],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(295,4,''.$firmas[1][$x+1],0,1,'C',false,0,0,false,'T','C');
 			}
 			else
 			{
 				$pdf->Line(50,$v,160,$v);
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$firmas[0][$x]),0,1,'C',false,0,0,false,'T','C');
-				$pdf->Cell(190,4,''.iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$firmas[1][$x]),0,0,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.$firmas[0][$x],0,1,'C',false,0,0,false,'T','C');
+				$pdf->Cell(190,4,''.$firmas[1][$x],0,0,'C',false,0,0,false,'T','C');
 			}
 			$v3=$pdf->gety();
 		}
