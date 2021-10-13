@@ -1,21 +1,23 @@
 <?php
-	ini_set('max_execution_time',3600);
+	ini_set('max_execution_time', 3600);
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
 	session_start();
-	$linkbd=conectar_bd();	
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	$linkbd = conectar_bd();	
+	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE  6
 	date_default_timezone_set("America/Bogota");
-	$_POST[oculto2]=$_GET[oculto2];
+	$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-        <title>:: Spid - Presupuesto</title>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Administraci&oacute;n</title>
+
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -371,7 +373,8 @@
 								}
 								if($rowdes['cuentapres']!="")
 								{
-									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo) values ('".$rowdes['cuentapres']."','".$_POST[recaudocc][$n]."',$valordes,'".$_POST[vigenciaComp][$n]."','orden')";
+									$fuenteIngreso = consularFuenteIngresos($rowdes['cuentapres'], $_POST[vigenciaComp][$n]);
+									$sql="insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo, fuente) values ('".$rowdes['cuentapres']."','".$_POST[recaudocc][$n]."',$valordes,'".$_POST[vigenciaComp][$n]."','orden', '$fuenteIngreso')";
 									mysql_query($sql,$linkbd); 	
 								}
 							}
