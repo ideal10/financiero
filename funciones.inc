@@ -3017,7 +3017,7 @@ function menu_desplegable($modulo)
 							'.$filas.'
 						</ul>
 					</li>
-					<li><a style="cursor:pointer;">Recaudo</a>');
+					<li><a style="cursor:pointer;">Ingresos</a>');
 						$estilos=ajustar_menu(@$_SESSION['linksette'][2],'te',2);
 						$filas=str_replace('<li>','<li '.$estilos[1].'>',@$_SESSION['linksette'][2]);
 						echo('<ul class="subsmenu" style="width:'.$estilos[0].';">
