@@ -263,7 +263,7 @@ var app = new Vue({
                 cuentaCredito.push(this.cuenta);
                 cuentaCredito.push(this.nombreCuenta);
 
-                this.cuentasCredito.push(cuentaCredito);
+                //this.cuentasCredito.push(cuentaCredito);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
                 
@@ -271,8 +271,7 @@ var app = new Vue({
                 this.cuenta = '';
                 this.searchCuenta.keywordCuenta = '';
 
-                
-                
+                            
             }else{
                 alert('Falta informacion para agregar');
             }
