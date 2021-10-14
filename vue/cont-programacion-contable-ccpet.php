@@ -103,6 +103,18 @@ if($action == 'buscarClasificadores'){
     elseif($cuenta_tipo2=='2.3.8'){
         $tipo='I8';
     }
+    elseif($cuenta_tipo3=='2.4.1.01')
+    {
+        $tipo='CP';
+    }
+    elseif($cuenta_tipo3=='2.4.1.02')
+    {
+        $tipo='CT';
+    }
+    elseif($cuenta_tipo2=='2.4.5')
+    {
+        $tipo='G1';
+    }
     else{
         $tipo='404';
         array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");

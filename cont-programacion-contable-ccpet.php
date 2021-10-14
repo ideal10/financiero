@@ -114,12 +114,15 @@
 			@keyframes spin {
 				to { transform: rotate(360deg); }
 			}
+			[v-cloak]{
+				display : none;
+			}
 		</style>
     </head>
     <body>
         <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
         <span id="todastablas2"></span>
-		<div id="myapp">
+		<div id="myapp" v-cloak>
 			<table>
 				<tr><script>barra_imagenes("cont");</script><?php cuadro_titulos();?></tr>	 
 				<tr><?php menu_desplegable("cont");?></tr>
