@@ -252,6 +252,7 @@ var app = new Vue({
 
             var fec = document.getElementById('fecha').value;
             var cuentaCredito = [];
+            this.cuentasCredito = [];
 
             if(this.cuenta != '' && fec != '' && this.debcred != '' && this.nombreCuenta != ''){
                 var detallesAgr = [];
@@ -263,7 +264,7 @@ var app = new Vue({
                 cuentaCredito.push(this.cuenta);
                 cuentaCredito.push(this.nombreCuenta);
 
-                //this.cuentasCredito.push(cuentaCredito);
+                this.cuentasCredito.push(cuentaCredito);
                 this.detallesFuncionamiento.push(detallesAgr);
                 this.detalles.push(detallesAgr);
                 
@@ -345,13 +346,13 @@ var app = new Vue({
         },
 
         eliminarCuentaCredito: function (item ) {
-            
-            
-                var i = this.cuentasCredito.indexOf( item );
+            for(var j = 0; j < this.cuentasCredito.length; j++)
+            {
+                var i = this.cuentasCredito[j][j].indexOf( item );
                 if ( i !== -1 ) {
                     this.cuentasCredito.splice( i, 1 );
                 }
-            
+            }
         },
 
         eliminarDetalle: function(detalleEliminar){
