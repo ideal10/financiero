@@ -274,7 +274,7 @@
 					$crit1 = '';
 				}           
 
-				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' $crit1  $cond2";
+				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' AND C.estado = 'N' $crit1  $cond2";
 				
 				$resp = mysqli_query($linkbd,$sqlr);
 
