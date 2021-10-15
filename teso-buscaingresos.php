@@ -88,6 +88,11 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+			function iratras()
+			{
+				location.href = "teso-menuIngresos.php";
+			}
         </script>
 		<?php titlepag();?>
         <?php
@@ -118,6 +123,7 @@
 					<a href="#" class="mgbt" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 					<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
+					<a onClick="iratras();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 				</td>
          	</tr>	
 		</table>
