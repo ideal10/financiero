@@ -121,7 +121,7 @@ if($action == 'buscarClasificadores'){
         array_push($out['insertaBienDebug'], "[guardarTotal] 404 TYPE NOT FOUND");
     }
 
-    $sql1 = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo' ";
+    $sql1 = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo' ORDER BY codigo ASC";
     $res1 = mysqli_query($linkbd, $sql1); 
     //echo $sql1;
     //var_dump($sql);
