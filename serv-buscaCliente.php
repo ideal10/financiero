@@ -274,7 +274,7 @@
 					$crit1 = '';
 				}           
 
-				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' AND C.estado = 'N' $crit1  $cond2";
+				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' OR C.estado = 'N' $crit1  $cond2";
 				
 				$resp = mysqli_query($linkbd,$sqlr);
 
@@ -289,7 +289,7 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' $crit1 ORDER BY C.id DESC $cond2";
+				$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' OR C.estado = 'N' $crit1 ORDER BY C.id DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$con = 1;
