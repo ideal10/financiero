@@ -94,7 +94,7 @@
 			{
 				var idban=document.getElementById('codban').value;
 
-				document.location.href = "serv-recaudoAnticipado.php";
+				document.location.href = "serv-recaudoAnticipadoBuscar.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -104,7 +104,7 @@
 					case "1":	
 						document.form2.oculto.value='2';
 						document.form2.submit();
-					break;
+						break;
 				}
 			}
 
@@ -175,6 +175,21 @@
 				document.form2.action="";
 				document.form2.target="";
 			}
+
+			function reversar()
+			{
+				var estado = document.getElementById('estado').value;
+				var anticipoFacturado = document.getElementById('anticipo_facturado').value;
+
+				if(estado == 'S' && anticipoFacturado == '0')
+				{
+					despliegamodalm('visible','4','Esta Seguro que quiere reversar?','1');   
+				}
+				else
+				{
+					despliegamodalm('visible','2','No se puede reversar ya que tiene dinero ya facturado');
+				}
+			}
 		</script>
 
 		<?php titlepag();?>
@@ -210,11 +225,11 @@
 
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 
-					<!-- <a onClick="reversar();" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar" title="Reversar"></a> -->
-
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>	
 
                     <a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+
+					<a onClick="reversar();" class="mgbt"><img src="imagenes/reversado.png" alt="Reversar" title="Reversar"></a>
                 </td>
 			</tr>
 		</table>
@@ -232,12 +247,12 @@
                     $_POST['codban'] = $_GET['idban'];
 
 					//consulta de datos cabecera
-					$sqlRecaudoAnticipo = "SELECT * FROM srvrecaudo_anticipo WHERE id = '$_POST[codban]'";
+					$sqlRecaudoAnticipo = "SELECT R.id_cliente, R.valor_mensual, R.meses_abonados, R.valor_total, R.recaudo_en, R.cuenta_banco, R.fecha, R.estado, R.anticipo_facturado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id WHERE R.id = '$_POST[codban]'";
 					$resRecaudoAnticipo = mysqli_query($linkbd,$sqlRecaudoAnticipo);
 					$rowRecaudoAnticipo = mysqli_fetch_assoc($resRecaudoAnticipo);
 
-					$_POST['cliente'] = $rowRecaudoAnticipo['id_cliente'];
-					$_POST['nCliente'] = encuentraNombreTerceroConIdCliente($_POST['cliente']);
+					$_POST['cliente'] = $rowRecaudoAnticipo['cod_usuario'];
+					$_POST['nCliente'] = encuentraNombreTerceroConIdCliente($rowRecaudoAnticipo['id_cliente']);
 					$_POST['valorUnitario'] = $rowRecaudoAnticipo['valor_mensual'];
 					$_POST['meses_abonados'] = $rowRecaudoAnticipo['meses_abonados'];
 					$_POST['valorTotal'] = $rowRecaudoAnticipo['valor_total'];
@@ -246,6 +261,7 @@
 					$_POST['nbanco'] = buscaCuentaEnCuentasnicsp($_POST['banco']);
 					$_POST['fecha_pago'] = $rowRecaudoAnticipo['fecha'];
 					$_POST['estado'] = $rowRecaudoAnticipo['estado'];
+					$_POST['anticipo_facturado'] = $rowRecaudoAnticipo['anticipo_facturado'];
 					$_POST['documento'] = encuentraDocumentoTerceroConIdCliente($_POST['cliente']);
 					$totalg = number_format($_POST['valorTotal'],2,'.','');
                     $_POST['letras'] = convertirdecimal($totalg,'.');
@@ -340,7 +356,7 @@
 				</table>
 			</div>
 
-			<div class="subpantalla" style="height:60.5%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:45.5%; width:99.6%; overflow-x:hidden;">
 				<table class="inicio">
 					<tr>
 						<td class="titulos" colspan="12">.: Historial de uso de Anticipo</td>
@@ -375,13 +391,50 @@
 			<input type="hidden" name="buscaValorFactura" id="buscaValorFactura" value=""/>
 			<input type="hidden" name="calcularValorMeses" id="calcularValorMeses" value=""/>
 			<input type="hidden" name="estado" id="estado" value="<?php echo $_POST['estado'] ?>"/>
+			<input type="hidden" name="anticipo_facturado" id="anticipo_facturado" value="<?php echo $_POST['anticipo_facturado'] ?>"/>
 			<input type="hidden" name="documento" id="documento" value="<?php echo $_POST['documento'] ?>"/>
 			<input type="hidden" name="letras" id="letras" value="<?php echo $_POST['letras'] ?>"/>
 
 			<?php 
 				if(@$_POST['oculto'] == "2")
 				{
-                   
+                	$codigo_tipo_comprobante = '40';
+					$codigo_reversado_tipo_comprobante = '2040';
+					$fecha = date("Y/m/d");
+					$año = date("Y");
+					$consecutivoReversar = siguienteConsecutivoContabilidad($codigo_reversado_tipo_comprobante);
+
+					//cabecera
+					$sqlCabecera = "SELECT total_debito FROM comprobante_cab WHERE numerotipo = '$_POST[codban]' AND tipo_comp = '$codigo_tipo_comprobante'";
+					$resCabecera = mysqli_query($linkbd,$sqlCabecera);
+					$rowCabecera = mysqli_fetch_row($resCabecera);
+
+					$sql = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito) VALUES ('$consecutivoReversar', '$codigo_reversado_tipo_comprobante', '$fecha', 'Reversion de pago anticipado del consecutivo $_POST[codban]', '$rowCabecera[0]', '$rowCabecera[0]')";
+					mysqli_query($linkbd,$sql);
+
+					//detalles
+					$sqlComprobantes = "SELECT * FROM comprobante_det WHERE id_comp = '$codigo_tipo_comprobante $_POST[codban]'";
+					$resComprobantes = mysqli_query($linkbd,$sqlComprobantes);
+					while($rowComprobantes = mysqli_fetch_assoc($resComprobantes))
+					{
+						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('$codigo_reversado_tipo_comprobante $consecutivoReversar', '$rowComprobantes[cuenta]', '$rowComprobantes[tercero]', '$rowComprobantes[centrocosto]', 'REVERSION PAGO POR ADELANTO CLIENTE $_POST[tercero]', '$rowComprobantes[valcredito]', '$rowComprobantes[valdebito]', '1', '$año', '$codigo_reversado_tipo_comprobante', '$consecutivoReversar')";
+						mysqli_query($linkbd,$sql);
+					}
+
+					//tabla comprobantes reversar
+					$sqlComprobanteReversar = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('$codigo_tipo_comprobante', '$_POST[codban]', '$codigo_reversado_tipo_comprobante', '$consecutivoReversar')";
+					mysqli_query($linkbd,$sqlComprobanteReversar);
+
+					$sqlRecaudoAnticipo = "UPDATE srvrecaudo_anticipo SET estado = 'N' WHERE id = $_POST[codban]";
+					
+					if(mysqli_query($linkbd,$sqlRecaudoAnticipo))
+					{
+						echo"<script>despliegamodalm('visible','1','Se ha realizado la reversion con exito');</script>";
+					}
+					else
+					{
+						echo "<script>despliegamodalm('visible','2','No se pudo realizar la reversion');</script>";
+					}
 				}
 			?>
 		</form>
