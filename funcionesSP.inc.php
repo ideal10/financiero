@@ -241,4 +241,17 @@ function siguienteCorte()
 
     return $corte;
 }
+
+function siguienteConsecutivoContabilidad($tipoCombrobante)
+{
+    $linkbd = conectar_v7();
+
+    $query = "SELECT numerotipo FROM comprobante_cab WHERE tipo_comp = '$tipoCombrobante' ORDER BY numerotipo DESC LIMIT 1";
+    $resp = mysqli_query($linkbd,$query);
+    $row = mysqli_fetch_row($resp);
+
+    $consecutivo = $row[0] + 1;
+
+    return $consecutivo;
+}
 ?>

@@ -242,7 +242,7 @@
                         <input type="search" name="busqueda_direccion" id="busqueda_direccion" value="<?php echo @$_POST['busqueda_direccion'];?>" style='width:100%;height:30px;'/>
                     </td>
 
-                    <td class="tamano01" style='width:4cm;'>:: Nombre o Documento:</td>
+                    <td class="tamano01" style='width:4cm;'>:: Nombre:</td>
 
 					<td>
                         <input type="search" name="busqueda_tercero" id="busqueda_tercero" value="<?php echo @$_POST['busqueda_tercero'];?>" style='width:100%;height:30px;'/>
@@ -259,22 +259,31 @@
 			<?php
 				if ($_POST['busqueda_cliente']!='')
                 {
-                    $crit1 = "AND  concat_ws('',C.id, C.cod_usuario) LIKE '%".$_POST['busqueda_cliente']."%'";
+                    $crit1 = "WHERE concat_ws('',C.id, C.cod_usuario) LIKE '%".$_POST['busqueda_cliente']."%'";
                 }
                 elseif($_POST['busqueda_direccion']!='')
                 {
-                    $crit1 = "AND  concat_ws('',D.direccion) LIKE '%".$_POST['busqueda_direccion']."%'";
+                    $crit1 = "WHERE concat_ws('',D.direccion) LIKE '%".$_POST['busqueda_direccion']."%'";
                 }
 				elseif($_POST['busqueda_tercero']!='')
                 {
-                    $crit1 = "AND  concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%$_POST[busqueda_tercero]%' ";
+					$nombredividido = array();
+					$nombredividido = explode(" ", $_POST['busqueda_tercero']);
+					
+					for ($i=0; $i < count($nombredividido); $i++) 
+					{ 
+						$busqueda = '';
+						$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%$nombredividido[$i]%' ";
+
+						$crit1 = $crit1 . $busqueda;
+					}
 				}
 				else
 				{
 					$crit1 = '';
 				}           
 
-				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' $crit1  $cond2";
+				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.cod_usuario != '' $crit1 $cond2";
 				
 				$resp = mysqli_query($linkbd,$sqlr);
 
@@ -289,7 +298,7 @@
 					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.estado = 'S' $crit1 ORDER BY C.id DESC $cond2";
+				$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.cod_usuario != '' $crit1 ORDER BY C.id DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$con = 1;

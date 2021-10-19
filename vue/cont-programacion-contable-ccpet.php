@@ -103,13 +103,25 @@ if($action == 'buscarClasificadores'){
     elseif($cuenta_tipo2=='2.3.8'){
         $tipo='I8';
     }
+    elseif($cuenta_tipo3=='2.4.1.01')
+    {
+        $tipo='CP';
+    }
+    elseif($cuenta_tipo3=='2.4.1.02')
+    {
+        $tipo='CT';
+    }
+    elseif($cuenta_tipo2=='2.4.5')
+    {
+        $tipo='G1';
+    }
     else{
         $tipo='404';
         array_push($out['insertaBien'], "404 TYPE NOT FOUND", " ");
         array_push($out['insertaBienDebug'], "[guardarTotal] 404 TYPE NOT FOUND");
     }
 
-    $sql1 = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo' ";
+    $sql1 = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE tipo = '$tipo' ORDER BY codigo ASC";
     $res1 = mysqli_query($linkbd, $sql1); 
     //echo $sql1;
     //var_dump($sql);
