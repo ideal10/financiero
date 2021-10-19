@@ -160,9 +160,11 @@
 			{
 				$linkbd=conectar_v7();
 				$linkbd -> set_charset("utf8");
-				$codm1=substr($codigo,0,4);
-				if($tipo == '1'){$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
-				else {$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
+				//$codm1=substr($codigo,0,7);
+				//if($tipo == '1'){$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
+				//else {$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
+				if($tipo == '1'){$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";}
+				else {$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";}
 				$resproducto = mysqli_query($linkbd,$sqlproducto);
 				$rowproducto = mysqli_fetch_row($resproducto);
 				return($rowproducto[0]);
