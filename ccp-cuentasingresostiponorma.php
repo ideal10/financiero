@@ -24,70 +24,74 @@
 		<script>
 			function guardar()
 			{
-				document.getElementById("tscrtop").value=$('#divdet').scrollTop();
-				document.form2.oculto.value='2';
+				document.getElementById("tscrtop").value = $('#divdet').scrollTop();
+				document.form2.oculto.value = '2';
 				document.form2.submit();
 			}
 			function despliegamodal2(_valor)
 			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
 				else 
 				{
-					document.getElementById('ventana2').src="ccp-cuentasinegresostiponorma-ventana01.php";
+					document.getElementById('ventana2').src = "ccp-cuentasinegresostiponorma-ventana01.php";
 				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventanam').src = "";}
 				else
 				{
 					switch(_tip)
 					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta2.php?titulos="+mensa+"&idresp="+pregunta; break;
+						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+						case "4":	document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta; break;
 					}
 				}
 			}
 			function funcionmensaje(){}
 			function respuestaconsulta(estado,pregunta)
 			{
-				if(estado=="S")
+				if(estado == "S")
 				{
 					switch(pregunta)
 					{
-						case "1":	document.form2.cambioestado.value="1";break;
-						case "2":	document.form2.cambioestado.value="0";break;
+						case "1":	document.form2.cambioestado.value = "1"; break;
+						case "2":	document.form2.cambioestado.value = "0"; break;
 					}
 				}
 				else
 				{
 					switch(pregunta)
 					{
-						case "1":	document.form2.nocambioestado.value="1";break;
-						case "2":	document.form2.nocambioestado.value="0";break;
+						case "1":	document.form2.nocambioestado.value = "1"; break;
+						case "2":	document.form2.nocambioestado.value = "0"; break;
 					}
 				}
 				document.form2.submit();
 			}
 			function agregasino(posi)
 			{
-				document.getElementById("ventanasino").style.visibility='visible';
-				document.getElementById("posixx").value=posi;
+				document.getElementById("ventanasino").style.visibility = 'visible';
+				document.getElementById("posixx").value = posi;
 			}
 			function respuestasino(valor)
 			{
-				document.getElementById("ventanasino").style.visibility='hidden';
-				var vposi=document.getElementById("posixx").value;
-				document.getElementsByName('celdasino[]').item(vposi).value=valor;
+				document.getElementById("ventanasino").style.visibility = 'hidden';
+				var vposi = document.getElementById("posixx").value;
+				if(document.getElementsByName('celdasino[]').item(vposi).value != valor)
+				{
+					document.getElementsByName('celdasino[]').item(vposi).value = valor;
+					cambioestado(vposi);
+				}
 			}
 			function cambioestado(posi)
 			{
 				if(document.getElementsByName('estados[]').item(posi).value != 'S')
-				{document.getElementsByName('estados[]').item(posi).value='S';}
+				{document.getElementsByName('estados[]').item(posi).value = 'S';}
 			}
 			var ctrlPressed = false;
 			var teclaSI = 83;
@@ -100,7 +104,7 @@
 		</script>
 		<?php 
 			titlepag();
-			$scrtop=$_POST['tscrtop'];
+			$scrtop = $_POST['tscrtop'];
 			if($scrtop == "") $scrtop = 0;
 			echo"<script>
 				window.onload=function(){
@@ -145,7 +149,7 @@
 			</table>
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-				if ($_POST['nombre']!=""){$crit1="WHERE concat_ws(' ', codigo,tipo) LIKE '%".$_POST['nombre']."%'";}
+				if ($_POST['nombre'] != ""){$crit1 = "WHERE concat_ws(' ', codigo,tipo) LIKE '%".$_POST['nombre']."%'";}
 				$sqlr="SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version = '$maxVersion' ORDER BY id ASC";
 				$resp = mysqli_query($linkbd,$sqlr);
 				echo "
@@ -161,41 +165,40 @@
 							<td class='titulos2' style='width:15%;'>NUMERO DE LA NORMA</td>
 							<td class='titulos2' style='width:10%;'>FECHA DE LA NORMA</td>
 						</tr>";
-						$iter='filas01';
-						$iter2='filas02';
-						$filas=1;
-						$con=0;
-						$contabula=1;
-						while ($row =mysqli_fetch_row($resp)) 
+						$iter = 'filas01';
+						$iter2 = 'filas02';
+						$filas = 1;
+						$con = 0;
+						$contabula = 1;
+						while ($row = mysqli_fetch_row($resp)) 
 						{
-							if($row[2]=='C')
+							if($row[2] == 'C')
 							{
-								if($_POST['oculto']=="")
+								if($_POST['oculto'] == "")
 								{
-									$sqlcom="SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta='$row[0]'";
+									$sqlcom = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$row[0]'";
 									$rescom = mysqli_query($linkbd,$sqlcom);
-									$rowcom =mysqli_fetch_row($rescom);
-									$_POST['celdasino'][$con]=$rowcom[0];
-									$_POST["tiponorma$con"]=$rowcom[1];
-									$_POST['celdascodigonorma1'][$con]=$rowcom[2];
-									$_POST["fecha"][$con]=$rowcom[3];
+									$rowcom = mysqli_fetch_row($rescom);
+									$_POST['celdasino'][$con] = $rowcom[0];
+									$_POST["tiponorma$con"] = $rowcom[1];
+									$_POST['celdascodigonorma1'][$con] = $rowcom[2];
+									$_POST["fecha"][$con] = $rowcom[3];
 								}
-								$varcolor1="style='background-color:yellow;text-align:center;'";
-								$varcolor2="style='background-color:yellow;'";
-								$varagregar1="onClick='agregasino($con)'";
-								$celdasino="<input class='input01' type='text' name='celdasino[]' value='".$_POST['celdasino'][$con]."' onClick='agregasino($con)' style='text-align:center;background-color:yellow;border-style: none;' readonly/>";
-								$celdacodigo="<input class='input01' type='text' name='celdascodigonorma1[]' value='".$_POST['celdascodigonorma1'][$con]."' onChange=\"cambioestado('$con')\"/>";
-								if($_POST["tiponorma$con"]=='0') {$sel00 = "SELECTED";}
-								else {$sel00 = "";}
-								if($_POST["tiponorma$con"]=='1') {$sel01 = "SELECTED";}
-								else {$sel01 = "";}
-								if($_POST["tiponorma$con"]=='2') {$sel02 = "SELECTED";}
-								else {$sel02 = "";}
-								if($_POST["tiponorma$con"]=='3') {$sel03 = "SELECTED";}
-								else {$sel03 = "";}
-								if($_POST["tiponorma$con"]=='4') {$sel04 = "SELECTED";}
-								else {$sel04 = "";}
-								$celdatipo="
+								$varcolor1 = "style='background-color:yellow;text-align:center;'";
+								$varcolor2 = "style='background-color:yellow;'";
+								$varagregar1 = "onClick='agregasino($con)'";
+								$celdasino = "<input class='input01' type='text' name='celdasino[]' value='".$_POST['celdasino'][$con]."' onClick='agregasino($con)' style='text-align:center;background-color:yellow;border-style: none;' readonly/>";
+								$celdacodigo = "<input class='input01' type='text' name='celdascodigonorma1[]' value='".$_POST['celdascodigonorma1'][$con]."' onChange=\"cambioestado('$con')\"/>";
+								$sel00 = $sel01 = $sel02 = $sel03 = $sel04 = "";
+								switch($_POST["tiponorma$con"])
+								{
+									case "0":	$sel00 = "SELECTED";break;
+									case "1":	$sel01 = "SELECTED";break;
+									case "2":	$sel02 = "SELECTED";break;
+									case "3":	$sel03 = "SELECTED";break;
+									case "4":	$sel04 = "SELECTED";break;
+								}
+								$celdatipo = "
 								<select class='input02' name='tiponorma$con' id='tiponorma$con' style='width:100%;' onChange=\"cambioestado('$con')\">
 									<option class='input02' value=''>Seleccione ....</option>
 									<option class='input02' value='0' $sel00>0 - NO APLICA</option>
@@ -204,22 +207,22 @@
 									<option class='input02' value='3' $sel03>3 - ORDENANZA</option>
 									<option class='input02' value='4' $sel03>4 - RESOLUCION</option>
 								</select>";
-								$celdafecha="<input class='input01' type='date'name='fecha[]' value='".$_POST["fecha"][$con]."' maxlength='10' onKeyUp=\"return tabular(event,this)\" title='DD/MM/YYYY' style='width:95%' onChange=\"cambioestado('$con')\"/>";
+								$celdafecha = "<input class='input01' type='date'name='fecha[]' value='".$_POST["fecha"][$con]."' maxlength='10' onKeyUp=\"return tabular(event,this)\" title='DD/MM/YYYY' style='width:95%' onChange=\"cambioestado('$con')\"/>";
 								echo"
 								<input type='hidden' name='cuenta[]' value='$row[0]'/>
 								<input type='hidden' name='estados[]' value='".$_POST['estados'][$con]."'/>";
-								$varnegrita='';
-								$vartabula="tabindex='$contabula' onKeyUp='return tabular(event,this)'";
+								$varnegrita = '';
+								$vartabula = "tabindex='$contabula' onKeyUp='return tabular(event,this)'";
 								$contabula++;
 							}
 							else
 							{
-								$varnegrita="style='font-weight:bold;'";
-								$varcolor1=$varcolor2=$varagregar1=$celdasino=$vartabula=$celdacodigo=$celdatipo=$celdafecha="";
+								$varnegrita = "style='font-weight:bold;'";
+								$varcolor1 = $varcolor2 = $varagregar1 = $celdasino = $vartabula = $celdacodigo = $celdatipo = $celdafecha = "";
 							}
-							$idcta="'$row[0]'";
-							$numfil="'$filas'";
-							$filtro="'".$_POST['nombre']."'";
+							$idcta = "'$row[0]'";
+							$numfil = "'$filas'";
+							$filtro = "'".$_POST['nombre']."'";
 							echo"<tr class='$iter' $varnegrita>
 								<td class='icoop'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
@@ -229,32 +232,32 @@
 								<td class='icoop' $varcolor2>$celdacodigo</td>
 								<td class='icoop' $varcolor2>$celdafecha</td>
 							</tr>";
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
+							$aux = $iter;
+							$iter = $iter2;
+							$iter2 = $aux;
 							$filas++;
-							if($row[2]=='C'){$con+=1;}
+							if($row[2] == 'C'){$con+=1;}
 						}
 						echo"
 					</table>";
-				if(@$_POST['oculto']==2)
+				if(@$_POST['oculto'] == 2)
 				{
-					for ($x=0;$x<count($_POST['cuenta']);$x++)
+					for ($x = 0;$x < count($_POST['cuenta']);$x++)
 					{
-						if($_POST['estados'][$x]=="S")
+						if($_POST['estados'][$x] == "S")
 						{
-							$sqlr="SELECT id FROM ccpecuentastiponormas WHERE cuenta='".$_POST['cuenta'][$x]."'";
+							$sqlr = "SELECT id FROM ccpecuentastiponormas WHERE cuenta='".$_POST['cuenta'][$x]."'";
 							$resp = mysqli_query($linkbd,$sqlr);
 							$row =mysqli_fetch_row($resp);
-							if($row[0]!='')
+							if($row[0] != '')
 							{
-								$sqlup="UPDATE ccpecuentastiponormas SET aplicade='".$_POST['celdasino'][$x]."', tiponorma='".$_POST["tiponorma$x"]."',numeronorma='".$_POST['celdascodigonorma1'][$x]."', fechanorma='".$_POST["fecha"][$x]."' WHERE id='$row[0]'";
+								$sqlup = "UPDATE ccpecuentastiponormas SET aplicade = '".$_POST['celdasino'][$x]."', tiponorma = '".$_POST["tiponorma$x"]."', numeronorma = '".$_POST['celdascodigonorma1'][$x]."', fechanorma = '".$_POST["fecha"][$x]."' WHERE id = '$row[0]'";
 								mysqli_query($linkbd,$sqlup);
 							}
 							else
 							{
-								$consec=selconsecutivo('ccpecuentastiponormas','id');
-								$sqlup="INSERT INTO ccpecuentastiponormas (id,cuenta,aplicade,tiponorma,numeronorma,fechanorma,estado) VALUES ('$consec','".$_POST['cuenta'][$x]."','".$_POST['celdasino'][$x]."','".$_POST["tiponorma$x"]."', '".$_POST['celdascodigonorma1'][$x]."','".$_POST["fecha"][$x]."','S')";
+								$consec = selconsecutivo('ccpecuentastiponormas','id');
+								$sqlup = "INSERT INTO ccpecuentastiponormas (id,cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado) VALUES ('$consec', '".$_POST['cuenta'][$x]."', '".$_POST['celdasino'][$x]."', '".$_POST["tiponorma$x"]."', '".$_POST['celdascodigonorma1'][$x]."', '".$_POST["fecha"][$x]."', 'S')";
 								mysqli_query($linkbd,$sqlup);
 							}
 						}
