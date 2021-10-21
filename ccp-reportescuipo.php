@@ -1262,10 +1262,7 @@
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti=conectar_Multi($rowredglobal[1]);
 								$linkmulti -> set_charset("utf8");
-								$sqlmax = "SELECT MAX(version) FROM cuentasingresosccpet";
-								$resmax = mysqli_query($linkmulti, $sqlmax);
-								$rowmax = mysqli_fetch_row($resmax);
-								$maxVersion = $rowmax[0];
+								$maxVersion = ultimaVersionGastosCCPET();
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
@@ -1504,11 +1501,13 @@
 											if($rowReduccion[2]!=''){$vigenciagasto[] = $rowReduccion[2];}
 											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
-											$codm1=substr($rowReduccion[3],0,4);
-											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
+											//$codm1=substr($rowReduccion[3],0,4);
+											//$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
+											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE indicador_producto = '$rowReduccion[3]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											$programatico[] = $rowproducto[0];
+											if($rowproducto[0] == ''){$programatico[] = '0';}
+											else {$programatico[] = $rowproducto[0];}
 											$bpin[] = '0';
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
@@ -1723,11 +1722,8 @@
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
 								$linkmulti=conectar_Multi($rowredglobal[1]);
 								$linkmulti -> set_charset("utf8");
-								$sqlmax = "SELECT MAX(version) FROM cuentasingresosccpet";
-								$resmax = mysqli_query($linkmulti, $sqlmax);
-								$rowmax = mysqli_fetch_row($resmax);
-								$maxVersion = $rowmax[0]; 
-								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+								$maxVersion = ultimaVersionGastosCCPET();
+								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
 								$totalcli=mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta))
