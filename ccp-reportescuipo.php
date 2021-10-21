@@ -1374,12 +1374,12 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$sector[] = substr($rowProyectos[2],0, 2);
-											$codm1=substr($rowProyectos[2],0,4);
-											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
+											//$codm1=substr($rowProyectos[2],0,4);
+											$sqlproducto = "ELECT concuipom1 FROM ccpetproductos WHERE indicador_producto = '$rowProyectos[2]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											if($rowproducto[0] !=''){$programatico[] = $rowproducto[0];}
-											else {$programatico[] = 0;}
+											if($rowproducto[0] ==''){$programatico[] = 0;}
+											else {$programatico[] = $rowproducto[0];}
 											$secpresupuestal[] = $rowredglobal[0];
 											$vigenciagasto[] = '1';
 											$bpin[] = 0;
@@ -1437,11 +1437,12 @@
 											if($rowAdicionInversion[1]!=''){$vigenciagasto[] = $rowAdicionInversion[1];}
 											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
-											$codm1=substr($rowAdicionInversion[3],0,4);
-											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
+											//$codm1=substr($rowAdicionInversion[3],0,4);
+											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE indicador_producto = '$rowAdicionInversion[3]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											$programatico[] = $rowproducto[0];
+											if($rowproducto[0] == ''){$programatico[] = '0';}
+											else {$programatico[] = $rowproducto[0];}
 											$bpin[] = '0';
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowAdicionInversion[0]);
