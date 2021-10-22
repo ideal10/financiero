@@ -157,8 +157,7 @@ document.form2.target="";
    ?>    
       <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto])
-{
+
 $linkbd=conectar_bd();
 $crit1=" ";
 $crit2=" ";
@@ -191,7 +190,7 @@ $iter2='saludo2';
 	 $iter2=$aux;
  }
  echo"</table>";
-}
+
 ?></div>
 </form> 
 </body>
