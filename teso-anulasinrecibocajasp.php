@@ -153,10 +153,10 @@
 					$resp = mysql_query($sqlr,$linkbd);
 					$row=mysql_fetch_row($resp);
 					//********Comprobante contable en 000000000000
-					$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='30' and numerotipo=$row[0]";
+					$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='37' and numerotipo=$row[0]";
 					mysql_query($sqlr,$linkbd);
 					//echo $sqlr;
-					$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='30 $row[0]'";
+					$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='37 $row[0]'";
 					mysql_query($sqlr,$linkbd);
 	 
 					if($row[10]=='3')
