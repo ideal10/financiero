@@ -1265,7 +1265,7 @@
 								$maxVersion = ultimaVersionGastosCCPET();
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 								$rescta = mysqli_query($linkmulti,$sqlcta);
-								$totalcli=mysqli_num_rows($rescta);
+								$totalcli= mysqli_num_rows($rescta);
 								while ($rowcta = mysqli_fetch_row($rescta))
 								{
 									$numid++;
@@ -1276,7 +1276,12 @@
 										$resBienesTrans = mysqli_query($linkmulti, $sqlBienesTrans);
 										while ($rowBienesTrans = mysqli_fetch_row($resBienesTrans))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1303,7 +1308,12 @@
 										$resServicios = mysqli_query($linkmulti, $sqlServicios);
 										while ($rowServicios = mysqli_fetch_row($resServicios))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1330,7 +1340,12 @@
 										$resValorGastos = mysqli_query($linkmulti, $sqlValorGastos);
 										while ($rowValorGastos = mysqli_fetch_row($resValorGastos))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1362,7 +1377,12 @@
 										$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
 										while ($rowProyectos = mysqli_fetch_row($resProyectos))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1394,7 +1414,12 @@
 										$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
 										while ($rowAdicion = mysqli_fetch_row($resAdicion))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1422,7 +1447,12 @@
 										$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 										while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1455,7 +1485,12 @@
 										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 										while ($rowReduccion = mysqli_fetch_row($resReduccion))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1487,7 +1522,12 @@
 										$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
 										while ($rowReduccion = mysqli_fetch_row($resReduccion))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1521,7 +1561,12 @@
 										$resCredito = mysqli_query($linkmulti, $sqlCredito);
 										while ($rowCredito = mysqli_fetch_row($resCredito))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
@@ -1548,7 +1593,12 @@
 										$resContracreditoCredito = mysqli_query($linkmulti, $sqlContracreditoCredito);
 										while ($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito))
 										{
-											if(substr($rowcta[0],0,4)!='2.3.')
+											if( substr($rowcta[0],0,4) != '2.3.' )
+											{
+												$numerocuenta[] = $rowcta[0];
+												$nombrecuenta[] = $rowcta[1];
+											}
+											elseif($rowredglobal[1] == 'regalias')
 											{
 												$numerocuenta[] = $rowcta[0];
 												$nombrecuenta[] = $rowcta[1];
