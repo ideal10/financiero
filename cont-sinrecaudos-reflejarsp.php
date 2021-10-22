@@ -501,9 +501,9 @@ if($_POST[oculto]=='2')
 	//***busca el consecutivo del comprobante contable
 		if ($_POST[estadoc]=='ANULADO')
 		{
-		$sqlr="update comprobante_cab set estado=0 where tipo_comp=29 and numerotipo=$_POST[idcomp]";
+		$sqlr="update comprobante_cab set estado=0 where tipo_comp36 and numerotipo=$_POST[idcomp]";
 		mysql_query($sqlr,$linkbd);			
-		$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=29 and numerotipo=$_POST[idcomp]";
+		$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
 		mysql_query($sqlr,$linkbd);		
 		}
 		else
@@ -511,9 +511,9 @@ if($_POST[oculto]=='2')
 		if($_POST[causacion]!='2')
 		{
 			//		$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-		$sqlr="update comprobante_cab set estado=1 where tipo_comp=29 and numerotipo=$_POST[idcomp]";
+		$sqlr="update comprobante_cab set estado=1 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
 		mysql_query($sqlr,$linkbd);			
-		$sqlr="delete from comprobante_det where id_comp='29 $_POST[idcomp]'";
+		$sqlr="delete from comprobante_det where id_comp='36 $_POST[idcomp]'";
 		mysql_query($sqlr,$linkbd);
 		
 	//***cabecera comprobante
@@ -551,7 +551,7 @@ if($_POST[oculto]=='2')
 					$valordeb=0;				   
 				   }
 				   
-				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('29 $_POST[idcomp]','".$rowc[4]."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".$_POST[dncoding][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
+				$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $_POST[idcomp]','".$rowc[4]."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".$_POST[dncoding][$x]."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 				mysql_query($sqlr,$linkbd);
 				//echo "Conc: $sqlr <br>";
 			 }
