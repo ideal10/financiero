@@ -147,9 +147,9 @@ document.form2.target="";
 	 $resp = mysql_query($sqlr,$linkbd);
 	 $row=mysql_fetch_row($resp);
 	 //********Comprobante contable en 000000000000
-	  $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp=29 and numerotipo=$row[0]";
+	  $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp=36 and numerotipo=$row[0]";
 	  mysql_query($sqlr,$linkbd);
-	  $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='29 $row[0]'";
+	  $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='36 $row[0]'";
 	  mysql_query($sqlr,$linkbd);		
 	  $sqlr="update tesosinrecaudossp set estado='N' where id_recaudo=$row[0]";
 	  mysql_query($sqlr,$linkbd);
@@ -157,8 +157,7 @@ document.form2.target="";
    ?>    
       <?php
 $oculto=$_POST['oculto'];
-if($_POST[oculto])
-{
+
 $linkbd=conectar_bd();
 $crit1=" ";
 $crit2=" ";
@@ -191,7 +190,7 @@ $iter2='saludo2';
 	 $iter2=$aux;
  }
  echo"</table>";
-}
+
 ?></div>
 </form> 
 </body>

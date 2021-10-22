@@ -461,9 +461,9 @@ if($_POST[oculto]=='2')
 		switch($_POST[tiporec]) 
 		 {	  
 		  case 3: //**************OTROS RECAUDOS	
-		  $sqlr="delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='30'";
+		  $sqlr="delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='37'";
 		  mysql_query($sqlr,$linkbd);
-			$sqlr="delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='30'";
+			$sqlr="delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='37'";
 			//echo $sqlr;
 			mysql_query($sqlr,$linkbd);
 			$sqlr="delete from pptosinrecibocajappto where idrecibo=$_POST[idcomp]";
@@ -475,7 +475,7 @@ if($_POST[oculto]=='2')
 	//***busca el consecutivo del comprobante contable
 		$consec=$_POST[idcomp];
 	//***cabecera comprobante
-		 $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,30,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estadoc]')";
+		 $sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,37,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estadoc]')";
 		mysql_query($sqlr,$linkbd);
 			//echo $sqlr;	
 		$idcomp=mysql_insert_id();
@@ -534,7 +534,7 @@ if($_POST[oculto]=='2')
 				//echo "ppt:$sqlr";
 				//************ FIN MODIFICACION PPTAL
 				
-					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $consec','".$rowc[4]."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
+					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','".$rowc[4]."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 					mysql_query($sqlr,$linkbd);
 					//echo $sqlr."<br>";						
 						//***cuenta caja o banco
@@ -553,7 +553,7 @@ if($_POST[oculto]=='2')
 				   //$valordeb=$_POST[dvalores][$x]*($porce/100);
 					//$valorcred=0;
 					//echo "bc:$_POST[modorec] - $cuentacb";
-					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('30 $consec','".$cuentacb."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",0,'1','".$_POST[vigencia]."')";
+					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','".$cuentacb."','".$_POST[tercero]."','".$rowc[5]."','Ingreso ".strtoupper($_POST[dncoding][$x])."','',".$valorcred.",0,'1','".$_POST[vigencia]."')";
 					mysql_query($sqlr,$linkbd);
 					//echo "Conc: $sqlr <br>";					
 					}
