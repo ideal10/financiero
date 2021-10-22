@@ -501,7 +501,7 @@ if($_POST[oculto]=='2')
 	//***busca el consecutivo del comprobante contable
 		if ($_POST[estadoc]=='ANULADO')
 		{
-		$sqlr="update comprobante_cab set estado=0 where tipo_comp36 and numerotipo=$_POST[idcomp]";
+		$sqlr="update comprobante_cab set estado=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
 		mysql_query($sqlr,$linkbd);			
 		$sqlr="update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=36 and numerotipo=$_POST[idcomp]";
 		mysql_query($sqlr,$linkbd);		
