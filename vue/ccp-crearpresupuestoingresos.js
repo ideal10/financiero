@@ -105,12 +105,30 @@ var app = new Vue({
         mostrarSeccion: true,
         mostrarSeccionServicios: true,
         mostrarDivisionServicios: false,
-        cuentaActual: ''
+        cuentaActual: '',
+        years:[],
     },
     mounted: function(){
-        this.buscarIngresos();
+        //this.buscarIngresos();
+        this.cargayears();
     },
     methods: {
+
+        cargayears: async function()
+		{
+			await axios.post('vue/presupuesto_ccp/ccp-bancoproyectos.php?buscar=years')
+			.then(
+				(response)=>
+				{
+					this.years=response.data.anio;
+					var idanio=response.data.anio.length -1;
+					if (idanio>=0){this.vigencia = response.data.anio[idanio][0];}
+					else{this.vigencia ='';}
+				}
+            );
+            this.buscarIngresos();
+		},
+
         fetchMembersBienes: function(){
             axios.post('vue/ccp-bienestransportables.php')
                 .then(function(response){
