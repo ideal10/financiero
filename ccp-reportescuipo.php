@@ -1394,15 +1394,16 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$sector[] = substr($rowProyectos[2],0, 2);
-											//$codm1=substr($rowProyectos[2],0,4);
-											$sqlproducto = "ELECT concuipom1 FROM ccpetproductos WHERE indicador_producto = '$rowProyectos[2]'";
+											$codm1 = substr($rowProyectos[2],0,9);
+											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador = '$codm1'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											if($rowproducto[0] ==''){$programatico[] = 0;}
+											if($rowproducto[0] == ''){$programatico[] = 0;}
 											else {$programatico[] = $rowproducto[0];}
 											$secpresupuestal[] = $rowredglobal[0];
 											$vigenciagasto[] = '1';
-											$bpin[] = 0;
+											if($rowProyectos[3] == ''){$bpin[] = 0;}
+											else {$bpin[] = $rowProyectos[3];}
 											$apropiaini[] = round($rowProyectos[0]+$rowProyectos[1]);
 											$apropiadef[] = round($rowProyectos[0]+$rowProyectos[1]);
 											$registroinfo[] = "Proyectos No: ".$rowProyectos[3];
@@ -1468,7 +1469,7 @@
 											else {$vigenciagasto[] = '1';}
 											$sector[] = '0';
 											//$codm1=substr($rowAdicionInversion[3],0,4);
-											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE indicador_producto = '$rowAdicionInversion[3]'";
+											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador = '$rowAdicionInversion[3]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
 											if($rowproducto[0] == ''){$programatico[] = '0';}
@@ -1544,7 +1545,7 @@
 											$sector[] = '0';
 											//$codm1=substr($rowReduccion[3],0,4);
 											//$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
-											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE indicador_producto = '$rowReduccion[3]'";
+											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador = '$rowReduccion[3]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
 											if($rowproducto[0] == ''){$programatico[] = '0';}
