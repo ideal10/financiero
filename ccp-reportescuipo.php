@@ -1293,10 +1293,10 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											$vigenciagasto[] = 1;
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = round($rowBienesTrans[0]);
 											$apropiadef[] = round($rowBienesTrans[0]);
 											$registroinfo[] = "Bienes Trasportables No: ".$rowBienesTrans[1];
@@ -1325,10 +1325,10 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											$vigenciagasto[] = 1;
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = round($rowServicios[0]);
 											$apropiadef[] = round($rowServicios[0]);
 											$registroinfo[] = "Servicios No: ".$rowServicios[1];
@@ -1357,10 +1357,10 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											$vigenciagasto[] = 1;
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = round($rowValorGastos[0]);
 											$apropiadef[] = round($rowValorGastos[0]);
 											$registroinfo[] = "Gastos No: ".$rowValorGastos[1];
@@ -1401,7 +1401,7 @@
 											if($rowproducto[0] == ''){$programatico[] = 0;}
 											else {$programatico[] = $rowproducto[0];}
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											$vigenciagasto[] = 1;
 											if($rowProyectos[3] == ''){$bpin[] = 0;}
 											else {$bpin[] = $rowProyectos[3];}
 											$apropiaini[] = round($rowProyectos[0]+$rowProyectos[1]);
@@ -1433,10 +1433,10 @@
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
 											if($rowAdicion[1] != ''){$vigenciagasto[] = $rowAdicion[2];}
-											else {$vigenciagasto[] = '1';}
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											else {$vigenciagasto[] = 1;}
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowAdicion[0]);
 											$registroinfo[] = "Adiciones No: ".$rowAdicion[1];
@@ -1444,7 +1444,7 @@
 									}
 									//ADICION INVERSION
 									{
-										$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
+										$sqlAdicionInversion = "SELECT PD.valorcsf, PD.vigencia_gasto, P.id, PD.indicador_producto, P.codigo FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechai' AND '$fechaf' AND PD.rubro = '$rowcta[0]' AND P.vigencia = '$vigusu'";
 										$resAdicionInversion = mysqli_query($linkmulti, $sqlAdicionInversion);
 										while ($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion))
 										{
@@ -1466,15 +1466,16 @@
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
 											if($rowAdicionInversion[1]!=''){$vigenciagasto[] = $rowAdicionInversion[1];}
-											else {$vigenciagasto[] = '1';}
-											$sector[] = '0';
+											else {$vigenciagasto[] = 1;}
+											$sector[] = 0;
 											//$codm1=substr($rowAdicionInversion[3],0,4);
 											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador = '$rowAdicionInversion[3]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											if($rowproducto[0] == ''){$programatico[] = '0';}
+											if($rowproducto[0] == ''){$programatico[] = 0;}
 											else {$programatico[] = $rowproducto[0];}
-											$bpin[] = '0';
+											if($rowAdicionInversion[4] == ''){$bpin[] = 0;}
+											else {$bpin[] = $rowAdicionInversion[4];}
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowAdicionInversion[0]);
 											$registroinfo[] = "Adici&oacute;n Inversion No: ".$rowAdicionInversion[2];
@@ -1503,10 +1504,10 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											$vigenciagasto[] = 1;
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones No: ".$rowReduccion[1];
@@ -1541,17 +1542,17 @@
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
 											if($rowReduccion[2]!=''){$vigenciagasto[] = $rowReduccion[2];}
-											else {$vigenciagasto[] = '1';}
-											$sector[] = '0';
+											else {$vigenciagasto[] = 1;}
+											$sector[] = 0;
 											//$codm1=substr($rowReduccion[3],0,4);
 											//$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
 											$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador = '$rowReduccion[3]'";
 											$resproducto = mysqli_query($linkbd, $sqlproducto);
 											$rowproducto = mysqli_fetch_row($resproducto);
-											if($rowproducto[0] == ''){$programatico[] = '0';}
+											if($rowproducto[0] == ''){$programatico[] = 0;}
 											else {$programatico[] = $rowproducto[0];}
-											if($resReduccion[4] == ''){$bpin[] = '0';}
-											else {$bpin[] = $resReduccion[4];}
+											if($rowReduccion[4] == ''){$bpin[] = 0;}
+											else {$bpin[] = $rowReduccion[4];}
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones2 No: ".$rowReduccion[1];
@@ -1580,10 +1581,10 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											$vigenciagasto[] = 1;
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = round($rowCredito[0]);
 											$registroinfo[] = "Traslados Credito No: ".$rowCredito[1];
@@ -1612,10 +1613,10 @@
 											}
 											$numerocuentaaux[] = $rowcta[0];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
-											$sector[] = '0';
-											$programatico[] = '0';
-											$bpin[] = '0';
+											$vigenciagasto[] = 1;
+											$sector[] = 0;
+											$programatico[] = 0;
+											$bpin[] = 0;
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowContracreditoCredito[0]);
 											$registroinfo[] = "Traslados Contracredito No: ".$rowContracreditoCredito[1];
