@@ -1515,7 +1515,7 @@
 									//REDUCCIONES 2
 									{
 										$sqlReduccion = "
-										SELECT T1.valor, T1.id, T1.vigencia_gasto, T1.indicador_producto
+										SELECT T1.valor, T1.id, T1.vigencia_gasto, T1.indicador_producto, T1.bpin
 										FROM ccpetreduccion AS T1 
 										INNER JOIN ccpetacuerdos AS T2
 										ON T1.acuerdo = T2.id_acuerdo AND T1.vigencia = T2.vigencia
@@ -1550,7 +1550,8 @@
 											$rowproducto = mysqli_fetch_row($resproducto);
 											if($rowproducto[0] == ''){$programatico[] = '0';}
 											else {$programatico[] = $rowproducto[0];}
-											$bpin[] = '0';
+											if($resReduccion[4] == ''){$bpin[] = '0';}
+											else {$bpin[] = $resReduccion[4];}
 											$apropiaini[] = 0;
 											$apropiadef[] = -1 * round($rowReduccion[0]);
 											$registroinfo[] = "Reducciones2 No: ".$rowReduccion[1];
