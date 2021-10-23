@@ -4,7 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	sesion();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -24,19 +24,19 @@
 			{ 
 				parent.document.form2.idcargoad.value =dato1;
 				parent.document.form2.nomcargoad.value =dato2;
-				parent.document.form2.cargo.value =dato3;
-				parent.document.form2.nivsal.value =dato4;
-				parent.document.form2.asigbas.value =dato5;
-				parent.document.form2.asigbas2.value =formatNumber.new(dato5, "$ ");	
+				parent.document.form2.cargo.value = dato3;
+				parent.document.form2.nivsal.value = dato4;
+				parent.document.form2.asigbas.value = dato5;
+				parent.document.form2.asigbas2.value = formatNumber.new(dato5, "$ ");
 				//parent.document.form2.cc.focus();
 				parent.despliegamodal2("hidden");
-			} 
-		</script> 
+			}
+		</script>
 		<?php titlepag();?>
 	</head>
 	<body>
 		<form action="" method="post" enctype="multipart/form-data" name="form2">
-			<?php if($_POST[oculto]==""){$_POST[numpos]=0;$_POST[numres]=10;$_POST[nummul]=0;}?>
+			<?php if($_POST['oculto'] == ""){$_POST['numpos'] = 0;$_POST['numres'] = 10;$_POST['nummul'] = 0;}?>
 			<table  class="inicio" align="center">
 				<tr>
 					<td class="titulos" colspan="4">:: Buscar Cargo Administrativo</td>
@@ -60,14 +60,14 @@
 				$crit1 = " ";
 				$crit2 = " ";
 				 
-				if ($_POST['documento'] != ""){$crit1="AND codcargo LIKE '%".$_POST['numero']."%'";}
-				if ($_POST['nombre'] != ""){$crit2="AND nombrecargo LIKE '%".$_POST['nombre']."%'";}
-				$sqlr="SELECT codcargo,nombrecargo,clasificacion FROM planaccargos WHERE estado = 'S' $crit1 $crit2";
+				if ($_POST['documento'] != ""){$crit1 = "AND codcargo LIKE '%".$_POST['numero']."%'";}
+				if ($_POST['nombre'] != ""){$crit2 = "AND nombrecargo LIKE '%".$_POST['nombre']."%'";}
+				$sqlr = "SELECT codcargo, nombrecargo, clasificacion FROM planaccargos WHERE estado = 'S' $crit1 $crit2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
-				$sqlr = "SELECT codcargo,nombrecargo,clasificacion FROM planaccargos WHERE estado = 'S' $crit1 $crit2 ORDER BY codcargo LIMIT ".$_POST['numpos'].",".$_POST['numres'];
-				$resp = mysql_query($sqlr,$linkbd);
+				$sqlr = "SELECT codcargo, nombrecargo, clasificacion FROM planaccargos WHERE estado = 'S' $crit1 $crit2 ORDER BY codcargo LIMIT ".$_POST['numpos'].",".$_POST['numres'];
+				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol = $_POST['nummul']+1;
 				if($nuncilumnas == $numcontrol)

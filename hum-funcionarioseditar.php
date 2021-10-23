@@ -5,21 +5,21 @@
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	$scroll=$_GET[scrtop];
-	$totreg=$_GET[totreg];
-	$idcta=$_GET[idcta];
-	$altura=$_GET[altura];
-	$filtro="'$_GET[filtro]'";
+	$scroll = $_GET['scrtop'];
+	$totreg = $_GET['totreg'];
+	$idcta = $_GET['idcta'];
+	$altura = $_GET['altura'];
+	$filtro = "'".$_GET['filtro']."'";
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-	 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -49,41 +49,41 @@
 		<script>
 			function despliegamodal2(_valor,_num)
 			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
 				else 
 				{
 					switch(_num)
 					{
-						case '0':	document.getElementById('ventana2').src="cargosadministrativos-ventana01.php";break;
-						case '1':	document.getElementById('ventana2').src="tercerosgral-ventana04.php?objeto=tercero&nobjeto=ntercero&nfoco=tercero&valsub=SI"; break;
-						case '2':	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=eps&nobjeto=neps&nfoco=arp";break;
-						case "3":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=arp&nobjeto=narp&nfoco=afp";break;
-						case "4":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=afp&nobjeto=nafp&nfoco=fondocesa";break;
-						case "5":	document.getElementById('ventana2').src="tercerosgral-ventana01.php?objeto=fondocesa&nobjeto=nfondocesa&nfoco=cargo";break;
-						case "6":	document.getElementById('ventana2').src="nivelsalarial-ventana01.php";break;
-						case "7":	document.getElementById('ventana2').src="proyinversion-ventana01.php";break;
+						case '0':	document.getElementById('ventana2').src = "cargosadministrativos-ventana01.php";break;
+						case '1':	document.getElementById('ventana2').src = "tercerosgral-ventana04.php?objeto=tercero&nobjeto=ntercero&nfoco=tercero&valsub=SI"; break;
+						case '2':	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=eps&nobjeto=neps&nfoco=arp";break;
+						case "3":	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=arp&nobjeto=narp&nfoco=afp";break;
+						case "4":	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=afp&nobjeto=nafp&nfoco=fondocesa";break;
+						case "5":	document.getElementById('ventana2').src = "tercerosgral-ventana01.php?objeto=fondocesa&nobjeto=nfondocesa&nfoco=cargo";break;
+						case "6":	document.getElementById('ventana2').src = "nivelsalarial-ventana01.php";break;
+						case "7":	document.getElementById('ventana2').src = "proyinversion-ventana01.php";break;
 					}
 				}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventanam').src = "";}
 				else
 				{
 					switch(_tip)
 					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src = "ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
 			function funcionmensaje()
 			{
-				var _cons=document.getElementById('egreso').value;
+				var _cons = document.getElementById('egreso').value;
 				document.location.href = "teso-girarchequesver.php?idegre="+_cons+"&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
 			}
 			function respuestaconsulta(pregunta)
@@ -98,41 +98,41 @@
 			{
 				switch(_num)
 				{
-					case "1":	
-						var validacion01=document.getElementById('tercero').value;
-						if (validacion01.trim()!='')
+					case "1":
+						var validacion01 = document.getElementById('tercero').value;
+						if (validacion01.trim() != '')
 						{
-							document.getElementById('vbuscar').value="1";
+							document.getElementById('vbuscar').value = "1";
 							document.form2.submit();
 							break;
 						}
 						else
 						{
-							document.getElementById('ntercero').value=""
-							document.getElementById('direccion').value="";
-							document.getElementById('telefono').value="";
-							document.getElementById('celular').value="";
-							document.getElementById('email').value="";
+							document.getElementById('ntercero').value = ""
+							document.getElementById('direccion').value = "";
+							document.getElementById('telefono').value = "";
+							document.getElementById('celular').value = "";
+							document.getElementById('email').value = "";
 							break;
 						}
 				}
 			}
 			function guardar()
 			{
-				if ((document.form2.fechain.value!='' && existeFecha(document.form2.fechain.value))  && (document.form2.fechaeps.value!='' && existeFecha(document.form2.fechaeps.value)) && (document.form2.fechaarl.value!='' && existeFecha(document.form2.fechaarl.value)) && document.form2.nomcargoad.value!='' && document.form2.ntercero.value!=''  && document.form2.neps.value!='' && document.form2.narp.value!='' && document.form2.nivsal.value!='' && document.form2.numcc.value!='')
+				if ((document.form2.fechain.value != '' && existeFecha(document.form2.fechain.value))  && (document.form2.fechaeps.value != '' && existeFecha(document.form2.fechaeps.value)) && (document.form2.fechaarl.value != '' && existeFecha(document.form2.fechaarl.value)) && document.form2.nomcargoad.value != '' && document.form2.ntercero.value!=''  && document.form2.neps.value != '' && document.form2.narp.value != '' && document.form2.nivsal.value != '' && document.form2.numcc.value != '')
 				{despliegamodalm('visible','4','Esta seguro de modificar el funcionario','1');}
   				else {despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function cambiocheck()
-			{	
-				if(document.getElementById('idswfun').value=='S'){document.getElementById('idswfun').value='N';}
-				else{document.getElementById('idswfun').value='S';}
+			{
+				if(document.getElementById('idswfun').value == 'S'){document.getElementById('idswfun').value = 'N';}
+				else{document.getElementById('idswfun').value = 'S';}
 				document.form2.submit();
 			}
 			function iratras(scrtop, numpag, limreg, filtro)
-			{alert();
+			{
 				var idcta=document.form2.idfun.value;
-				location.href="hum-funcionariosbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href = "hum-funcionariosbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 		<?php titlepag();?>
@@ -141,18 +141,10 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-funcionarios.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a href='hum-funcionariosbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a href="hum-funcionariosbuscar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -163,11 +155,11 @@
 		</div>
 		<form name="form2" method="post" action="">
 			<?php
-				if ($_POST['oculto']=="")
+				if ($_POST['oculto'] == "")
 				{
-					$_POST['tabgroup1']=1;
-					$_POST['fechamodi']=date('Y-m-d');
-					$_POST['idfun']=$_GET['idfun'];
+					$_POST['tabgroup1'] = 1;
+					$_POST['fechamodi'] = date('Y-m-d');
+					$_POST['idfun'] = $_GET['idfun'];
 					$sqlr="
 					SELECT GROUP_CONCAT(descripcion ORDER BY valor SEPARATOR '<->'),
 					GROUP_CONCAT(fechain ORDER BY valor SEPARATOR '<->'),
@@ -177,9 +169,9 @@
 					GROUP BY codfun
 					ORDER BY valor";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp);
+					$row = mysqli_fetch_row($resp);
 					$datos = explode('<->', $row[0]);
-					$fechas= explode('<->', $row[1]);
+					$fechas = explode('<->', $row[1]);
 					$_POST['basdatos']=$row[0];
 					$_POST['basfechas']=$row[1];
 					$_POST['basids']=$row[2];
@@ -921,7 +913,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if ($bsave==1){echo "<script>despliegamodalm('visible','3','Se ha modificado con éxito el funcionario');</script>";}
+					if ($bsave==1){echo "<script>despliegamodalm('visible','3','Se ha modificado con Ã©xito el funcionario');</script>";}
 				}
 			?>
 		</form>
