@@ -32,7 +32,7 @@
                 
                 if (_table == 'srvclientes')
                 {
-                    document.getElementById('ventana2').src = 'ventana-clienteservicio.php?table=' + _table;
+                    document.getElementById('ventana2').src = 'serv-ventanaClientesRecaudoAnticipo.php';
                 }
                 else if(_table == 'srvfacturas')
                 {
@@ -83,17 +83,12 @@
 				}
 			}
 
-			function respuestaModalBusqueda2(tabla, id, nombre, serial, referencia)
+			function respuestaModalBusqueda2(id_cliente, nombre)
 			{
-				switch(tabla)
-				{
-					case 'srvclientes': 
-						document.getElementById('cliente').value = id;
-						document.getElementById('nCliente').value = nombre;
-						document.form2.buscaValorFactura.value = '1';
-						document.form2.submit();
-					break;	
-                }
+				document.getElementById('cliente').value = id_cliente;
+				document.getElementById('nCliente').value = nombre;
+				document.form2.buscaValorFactura.value = '1';
+				document.form2.submit();	
             }
 
 			function funcionmensaje()
@@ -404,7 +399,7 @@
 						<td class="tamano01" style="width:10%;">Fecha de Pago</td>
 
 						<td style="width:15%;">
-							<input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:89%;" readonly/>
+							<input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:85%;" readonly/>
 							
 							<a href="#" onClick="displayCalendarFor('fecha_pago');" title="Calendario">
 								<img src="imagenes/calendario04.png" style="width:25px;">
@@ -413,7 +408,7 @@
 					</tr>
 				</table>
 			</div>
-			<br>
+
 			<div>
 				<table class="inicio">
 					<tr><td class="titulos" colspan="12">.: Informaci&oacute;n Factura Mensual</td></tr>
@@ -513,11 +508,11 @@
 					//guardado tabla de anticipo
 					if($_POST['modoRecaudo'] == 'caja')
 					{
-						$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$rowCuentaCaja[0]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S')";	
+						$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado, user) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$rowCuentaCaja[0]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S', '$usuario')";	
 					}
 					elseif($_POST['modoRecaudo'] == 'banco')
 					{
-						$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$_POST[cuentaBancaria]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S')";	
+						$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado, user) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$_POST[cuentaBancaria]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S', '$usuario')";	
 					}
 
 					if(mysqli_query($linkbd,$sqlRecaudoAnticipo))

@@ -25,6 +25,7 @@ date_default_timezone_set("America/Bogota");
             parent.document.form2.numeroFactura.value = codigoFactura;
             parent.document.form2.numeroFactura.focus();
             parent.despliegamodal2("hidden");
+            paren.document.form2.submit();
         }
     </script>
 
@@ -90,7 +91,16 @@ date_default_timezone_set("America/Bogota");
                     //condiciones
                     if($_POST['nombre_documento'] != '')
                     {
-                        $condicion = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%$_POST[nombre_documento]%'";
+                        $nombredividido = array();
+                        $nombredividido = explode(" ", $_POST['nombre_documento']);
+                        
+                        for ($i=0; $i < count($nombredividido); $i++) 
+                        { 
+                            $busqueda = '';
+                            $busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
+
+                            $condicion = $condicion . $busqueda;
+                        }
                     }
                     elseif($_POST['cod_usuario'] != '')
                     {
