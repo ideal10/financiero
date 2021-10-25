@@ -651,7 +651,7 @@
 													$valordeb = $_POST['dvalores'][$x]*($porce/100);
 													$valorcred = 0;
 
-													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";//echo $sqlr."<br>";
+													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 ".$_POST['idcomp']."', '".$_POST['banco']."', '".$_POST['tercero']."', '".$_POST['cc']."', 'Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."', '', ".$valordeb.", ".$valorcred.", '1', '".$_POST['vigencia']."')";//echo $sqlr."<br>";
 													mysqli_query($linkbd, $sqlr);
 
 													/* $fuenteIngreso = consularFuenteIngresos($rowi[2], $_POST['vigencia']);
