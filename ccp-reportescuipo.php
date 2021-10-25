@@ -1203,7 +1203,7 @@
 						case 3: //PROGRAMACION DE GASTOS
 						{
 							unset ($numerocuenta,$nombrecuenta,$secpresupuestal,$vigenciagasto,$sector,$programatico,$bpin,$apropiaini, $apropiadef,$registroinfo,$numerocuentaaux);
-							$numid=$c=$idtemporal=0;
+							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
@@ -1771,10 +1771,10 @@
 							$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 							while ($rowredglobal = mysqli_fetch_row($resredglobal))
 							{
-								$c=$numid=0;
+								$c = $numid = 0;
 								echo"
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
-								$linkmulti=conectar_Multi($rowredglobal[1]);
+								$linkmulti = conectar_Multi($rowredglobal[1]);
 								$linkmulti -> set_charset("utf8");
 								$maxVersion = ultimaVersionGastosCCPET();
 								$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
@@ -1791,7 +1791,7 @@
 										FROM ccpetrp_detalle AS T1
 										INNER JOIN ccpetrp AS T2
 										ON T1.consvigencia = T2.consvigencia AND T1.vigencia = T2.vigencia AND T1.tipo_mov = T2.tipo_mov AND T1.cuenta = '$rowcta[0]'
-										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
+										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado = 'N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
 										ORDER BY consvigencia";
 										$resrp = mysqli_query($linkmulti, $sqlrp);
 										while($rowrp = mysqli_fetch_row($resrp))
@@ -1799,13 +1799,13 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											if($rowrp[9]==''){$vigenciagasto[] = '1';}
+											if($rowrp[9] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowrp[9];}
 											if($rowrp[7] != '' && $rowrp[7] != null)
 											{
 												$programatico2[] = $rowrp[7];
 												$auxprogramatico = buscarprogramatico($rowrp[7],'2');
-												if ($auxprogramatico != ''){$programatico[]= $auxprogramatico;}
+												if ($auxprogramatico != ''){$programatico[] = $auxprogramatico;}
 												else {$programatico[] = 'NO APLICA';}
 											}
 											else 
@@ -1839,8 +1839,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = '';
 											}
-											if($rowrp[4] == 'CSF'){$situaciondondos[]='1';}
-											else {$situaciondondos[]='2';}
+											if($rowrp[4] == 'CSF'){$situaciondondos[] = 1;}
+											else {$situaciondondos[] = 2;}
 											//if($rowrp[5]!=''){$politicapublica[] = $rowrp[5];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
@@ -1867,7 +1867,7 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											if($rowcxp[10] == ''){$vigenciagasto[] = '1';}
+											if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowcxp[10];}
 											if($rowcxp[1] != '' && $rowcxp[1] != null)
 											{
@@ -1907,8 +1907,8 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[]= '';
 											}
-											if($rowcxp[5] == 'CSF'){$situaciondondos[] = '1';}
-											else {$situaciondondos[] = '2';}
+											if($rowcxp[5] == 'CSF'){$situaciondondos[] = 1;}
+											else {$situaciondondos[] = 2;}
 											//if($rowcxp[6]!=''){$politicapublica[] = $rowcxp[6];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
@@ -1935,7 +1935,7 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											$vigenciagasto[] = 1;
 											if($rowcxpnom[1] != '' && $rowcxpnom[1] != null)
 											{
 												$programatico2[] = $rowcxpnom[1];
@@ -1960,7 +1960,7 @@
 											else 
 											{
 												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = '0';
+												$varcpc2[] = 0;
 											}
 											if($rowcxpnom[4] != '' && $rowcxpnom[4] != null)
 											{
@@ -1974,11 +1974,11 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = '';
 											}
-											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = '1';}
-											else {$situaciondondos[] = '2';}
+											if($rowcxpnom[5] == 'CSF'){$situaciondondos[] = 1;}
+											else {$situaciondondos[] = 2;}
 											$politicapublica[] = 'NO APLICA';
-											$terceroschip=0;
-											$compromisos[]=0;
+											$terceroschip = 0;
+											$compromisos[] = 0;
 											$obligaciones[] = round($rowcxpnom[6]);
 											$pagos[] = 0;
 											$tablasinfo[] = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
@@ -1999,7 +1999,7 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											if($rowegreso[11] == ''){$vigenciagasto[] = '1';}
+											if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 											else {$vigenciagasto[] = $rowegreso[11];}
 											if($rowegreso[2] != '' && $rowegreso[2] != null)
 											{
@@ -2025,7 +2025,7 @@
 											else 
 											{
 												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = '0';
+												$varcpc2[] = 0;
 											}
 											if($rowegreso[5] != '' && $rowegreso[5] != null)
 											{
@@ -2044,9 +2044,9 @@
 											//if($rowegreso[7]!=''){$politicapublica[] = $rowegreso[7];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
-											$terceroschip=0;
-											$compromisos[]=0;
-											$obligaciones[]=0;
+											$terceroschip = 0;
+											$compromisos[] = 0;
+											$obligaciones[] = 0;
 											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
 											else {$pagos[] = -1 * round($rowegreso[9]);}
 											$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
@@ -2066,7 +2066,7 @@
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
-											$vigenciagasto[] = '1';
+											$vigenciagasto[] = 1;
 											if($rowegresonom[2] != '' && $rowegresonom[2] != null)
 											{
 												$programatico2[] = $rowegresonom[2];
@@ -2091,7 +2091,7 @@
 											else 
 											{
 												$varcpc[] = 'NO APLICA';
-												$varcpc2[] = '0';
+												$varcpc2[] = 0;
 											}
 											if($rowegresonom[5] != '' && $rowegresonom[5] != null)
 											{
@@ -2105,14 +2105,14 @@
 												$varfuentes[] = 'NO APLICA';
 												$varfuentes2[] = '';
 											}
-											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = '1';}
-											else {$situaciondondos[] = '2';}
+											if($rowegresonom[6] == 'CSF'){$situaciondondos[] = 1;}
+											else {$situaciondondos[] = 2;}
 											//if($rowegresonom[7]!=''){$politicapublica[] = $rowegresonom[7];}
 											//else {$politicapublica[] = 'NO APLICA';}
 											$politicapublica[] = 'NO APLICA';
-											$terceroschip=0;
-											$compromisos[]=0;
-											$obligaciones[]=0;
+											$terceroschip = 0;
+											$compromisos[] = 0;
+											$obligaciones[] = 0;
 											if(substr($rowegresonom[8],0, 1) == '2'){$pagos[] = round($rowegresonom[9]);}
 											else {$pagos[] = -1 * round($rowegresonom[9]);}
 											$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
