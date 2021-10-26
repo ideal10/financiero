@@ -159,7 +159,7 @@
 					<td></td>
 				</tr> 
 			</table>
-			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
+			<div class="subpantallac5" style="height:67%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
 				$crit1='';
 				$crit2='';
