@@ -185,7 +185,7 @@ $totalpagar=array();
 	if($_POST[numbusqueda]!=""){
 			$crit3="and idconsulta='$_POST[numbusqueda]'";
 		}
-$sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 ";
+$sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 ORDER BY vigencia ASC";
 $result = mysql_query($sql,$linkbd);
 $i=0;
 while($row=mysql_fetch_array($result)){
