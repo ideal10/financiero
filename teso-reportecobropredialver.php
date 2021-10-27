@@ -286,7 +286,7 @@ $proce='resolucion';
 			}
 			unset($_POST[vigencia]);	 		 
             $_POST[vigencia]= array_values($_POST[vigencia]);
-			$sqlr1="select vigencia,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,valortotal,diasmora,codcatastral,fecha,(SELECT sum(valortotal) FROM tesocobroreporte WHERE numresolucion='$_POST[numresolucion]') from tesocobroreporte where numresolucion='$_POST[numresolucion]' ORDER BY idtesoreporte DESC";
+			$sqlr1="select vigencia,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,valortotal,diasmora,codcatastral,fecha,(SELECT sum(valortotal) FROM tesocobroreporte WHERE numresolucion='$_POST[numresolucion]') from tesocobroreporte where numresolucion='$_POST[numresolucion]' ORDER BY idtesoreporte ASC";
 			$res1=mysql_query($sqlr1,$linkbd);
 			$con=0;
 			while ($row1=mysql_fetch_row($res1))
