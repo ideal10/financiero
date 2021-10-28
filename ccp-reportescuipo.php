@@ -295,7 +295,7 @@
 					{
 						case 1: //PROGRAMACIÓN DE INGRESOS
 						{
-							$numid=$c=0;
+							$numid = $c = 0;
 							$maxVersion = ultimaVersionIngresosCCPET();
 							$namearch = "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv";
 							$Descriptor1 = fopen($namearch, "w+");
@@ -2022,6 +2022,7 @@
 									$c++;
 									//COMPROMISOS (RP)
 									{
+										$cx = 0;
 										$sqlrp = "
 										SELECT T1.consvigencia, T1.productoservicio, T1.fuente, T1.valor, T1.medio_pago,T1.codigo_politicap, T1.bpim, T1.indicador_producto, T1.tipo_mov, T1.codigo_vigenciag
 										FROM ccpetrp_detalle AS T1
@@ -2030,8 +2031,10 @@
 										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado = 'N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
 										ORDER BY consvigencia";
 										$resrp = mysqli_query($linkmulti, $sqlrp);
+										$totalcx = mysqli_num_rows($resrp);
 										while($rowrp = mysqli_fetch_row($resrp))
 										{
+											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
@@ -2086,10 +2089,26 @@
 											$obligaciones[] = 0;
 											$pagos[] = 0;
 											$tablasinfo[] = "RP No: $rowrp[0] (Mov: $rowrp[8])";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo"
+											<script>
+												progres2 = '".round($porcentaje2)."';
+												callprogress2(progres2);
+												document.getElementById('titulosubproceso').innerHTML = 'RP No: $rowrp[0] ($rowcta[0])';
+											</script>";
+											flush();
+											ob_flush();
+											usleep(1);
 										}
+										echo "
+										<script>
+											document.getElementById('progreso2').style.display='none';
+											document.getElementById('titulosubproceso').innerHTML='';
+										</script>";
 									}
 									//OBLIGACIONES CXP
 									{
+										$cx = 0;
 										$sqlcxp = "
 										SELECT T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio , T1.fuente, T1.medio_pago, T1.codigo_politicap, T1.tipo_mov, T1.valor, T2.id_rp, T1.codigo_vigenciag
 										FROM tesoordenpago_det AS T1
@@ -2098,8 +2117,10 @@
 										WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.id_orden";
 										$rescxp = mysqli_query($linkmulti, $sqlcxp);
+										$totalcx = mysqli_num_rows($rescxp);
 										while($rowcxp = mysqli_fetch_row($rescxp))
 										{
+											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
@@ -2154,10 +2175,26 @@
 											else {$obligaciones[] = -1 * round($rowcxp[8]);}
 											$pagos[] = 0;
 											$tablasinfo[] = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo"
+											<script>
+												progres2 = '".round($porcentaje2)."';
+												callprogress2(progres2);
+												document.getElementById('titulosubproceso').innerHTML = 'CXP No: $rowcxp[0] ($rowcta[0])';
+											</script>";
+											flush();
+											ob_flush();
+											usleep(1);
 										}
+										echo "
+										<script>
+											document.getElementById('progreso2').style.display='none';
+											document.getElementById('titulosubproceso').innerHTML='';
+										</script>";
 									}
 									//OBLIGACIONES NOMINA
 									{
+										$cx = 0;
 										$sqlcxpnom = "
 										SELECT T1.nomina, T2.indicador, T2.bpin, T2.producto, T2.fuente, T2.medio_pago, T2.valor, T1.rp
 										FROM hum_nom_cdp_rp AS T1
@@ -2166,8 +2203,10 @@
 										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.nomina";
 										$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
+										$totalcx = mysqli_num_rows($rescxpnom);
 										while($rowcxpnom = mysqli_fetch_row($rescxpnom))
 										{
+											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
@@ -2218,10 +2257,26 @@
 											$obligaciones[] = round($rowcxpnom[6]);
 											$pagos[] = 0;
 											$tablasinfo[] = "CXPN No: $rowcxpnom[0] (Mov: 201, RP: $rowcxpnom[7])";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo"
+											<script>
+												progres2 = '".round($porcentaje2)."';
+												callprogress2(progres2);
+												document.getElementById('titulosubproceso').innerHTML = 'CXPN No: $rowcxpnom[0] ($rowcta[0])';
+											</script>";
+											flush();
+											ob_flush();
+											usleep(1);
 										}
+										echo "
+										<script>
+											document.getElementById('progreso2').style.display='none';
+											document.getElementById('titulosubproceso').innerHTML='';
+										</script>";
 									}
 									//PAGOS EGRESOS
 									{
+										$cx = 0;
 										$sqlegreso ="
 										SELECT T2.id_egreso, T1.id_orden, T1.indicador_producto, T1.bpim, T1.productoservicio, T1.fuente, T1.medio_pago, T1.codigo_politicap, T2.tipo_mov, T1.valor, T3.id_rp, T1.codigo_vigenciag
 										FROM tesoordenpago_det AS T1
@@ -2230,8 +2285,10 @@
 										WHERE T1.cuentap = '$rowcta[0]' AND T3.vigencia='$vigusu' AND NOT(T1.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.id_orden";
 										$resegreso = mysqli_query($linkmulti,$sqlegreso);
+										$totalcx = mysqli_num_rows($resegreso);
 										while($rowegreso = mysqli_fetch_row($resegreso))
 										{
+											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
@@ -2286,10 +2343,26 @@
 											if(substr($rowegreso[8],0, 1) == '2'){$pagos[] = round($rowegreso[9]);}
 											else {$pagos[] = -1 * round($rowegreso[9]);}
 											$tablasinfo[] = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo"
+											<script>
+												progres2 = '".round($porcentaje2)."';
+												callprogress2(progres2);
+												document.getElementById('titulosubproceso').innerHTML = 'Egreso No: $rowegreso[0] ($rowcta[0])';
+											</script>";
+											flush();
+											ob_flush();
+											usleep(1);
 										}
+										echo "
+										<script>
+											document.getElementById('progreso2').style.display='none';
+											document.getElementById('titulosubproceso').innerHTML='';
+										</script>";
 									}
 									//PAGOS EGRESOS NOMINA
 									{
+										$cx = 0;
 										$sqlegresonom ="
 										SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, T2.fuente, T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado
 										FROM tesoegresosnomina AS T1
@@ -2297,8 +2370,10 @@
 										ON T1.id_egreso = T2.id_egreso
 										WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
 										$resegresonom = mysqli_query($linkmulti,$sqlegresonom);
+										$totalcx = mysqli_num_rows($resegresonom);
 										while($rowegresonom = mysqli_fetch_row($resegresonom))
 										{
+											$cx++;
 											$numerocuenta[] = $rowcta[0];
 											$nombrecuenta[] = $rowcta[1];
 											$secpresupuestal[] = $rowredglobal[0];
@@ -2355,8 +2430,22 @@
 											$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
 											$rowrpnom = mysqli_fetch_row($resrpnom);
 											$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo"
+											<script>
+												progres2 = '".round($porcentaje2)."';
+												callprogress2(progres2);
+												document.getElementById('titulosubproceso').innerHTML = 'Egreso Nomina No: $rowegresonom[0] ($rowcta[0])';
+											</script>";
+											flush();
+											ob_flush();
+											usleep(1);
 										}
-									
+										echo "
+										<script>
+											document.getElementById('progreso2').style.display='none';
+											document.getElementById('titulosubproceso').innerHTML='';
+										</script>";
 									}
 									$porcentaje = $c * 100 / $totalcli;
 									echo"
