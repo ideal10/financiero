@@ -1967,6 +1967,13 @@
 												<div id='getProgressBarFill'></div>
 											</div>
 										</td>
+										<td colspan='4'>
+											<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
+												<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
+												<div id='getProgressBarFill2'></div>
+											</div>
+										</td>
+										<td colspan='5' id='titulosubproceso'></td>
 									</tr>
 									<tr>
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
