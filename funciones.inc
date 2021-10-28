@@ -170,7 +170,7 @@ function generaRecaudo($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2){
 	$total=$totreccaja+$totsinreccaja+$totingssf+$totnotasban+$totrecatrans+$totrecatransgr+$totretencionEgre+$totsuperavit+$totretencionOrden+$totsp+$totrsp+$totregalias+$totreservas + $totingresopresupuesto + $valorRecaudadoEntidadExterna;
 	return $total;
 	}
-function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%')
+function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuente = '%', $productoServicio = '%',  $medioPagoTranferencia = '')
 {
 	global $linkbd;
 	//////////////////////////////// YA!!
@@ -195,7 +195,7 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$row=mysqli_fetch_row($result);
 	$totnotasban=$row[0];
 	/////////////////////// YA!!
-	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' AND pitp.fuente LIKE '$fuente' AND pitp.productoservicio LIKE '$productoServicio'";
+	$queryrecatrans="SELECT SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta LIKE '$cuenta%' AND pitp.vigencia=$vigencia AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' AND pitp.fuente LIKE '$fuente' AND pitp.productoservicio LIKE '$productoServicio' AND titp.mediopago = '$medioPagoTranferencia'";
 	$result=mysqli_query($linkbd, $queryrecatrans);
 	$row=mysqli_fetch_row($result);
 	$totrecatrans=$row[0];

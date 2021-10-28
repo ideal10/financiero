@@ -53,10 +53,13 @@
             $result_unidad = mysqli_query($linkbd, $sqlr_unidad);
             $row_unidad = mysqli_fetch_array($result_unidad);
 
+            $medioPagoTranferencia = 0;
             if($row[1] == 'CSF'){
                 $medioPago = 'Con situacion de fondos';
+                $medioPagoTranferencia = 1;
             }else{
                 $medioPago = 'Sin situacion de fondos';
+                $medioPagoTranferencia = 2;
             }
             if(strlen($row[2]) == 1)
             {
@@ -65,7 +68,7 @@
 
             $arregloGastos = reporteIngresosCcpet($cuenta, $row[2], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0]);
 
-			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0]);
+			$recaudoPorCuenta = generaRecaudoCcpet($cuenta,$vigencia,$vigencia,$fechaIni,$fechaFin, $row[0], '',  $medioPagoTranferencia);
 
 
             $totalRecaudoCuenta = $recaudoPorCuenta;
