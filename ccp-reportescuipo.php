@@ -47,6 +47,13 @@
 				document.getElementById("progreso").style.display='block';
 				document.getElementById("getProgressBarFill").style.display='block';
 			}
+			function callprogress2(vValor)
+			{
+				document.getElementById("getprogress2").innerHTML = vValor;
+				document.getElementById("getProgressBarFill2").innerHTML = '<div class="ProgressBarFill2" style="width: '+vValor+'%;"></div>';
+				document.getElementById("progreso2").style.display='block';
+				document.getElementById("getProgressBarFill2").style.display='block';
+			}
 			function detallea(id, cuenta)
 			{
 				if($('#detalle'+id).css('display')=='none')
@@ -481,6 +488,13 @@
 												<div id='getProgressBarFill'></div>
 											</div>
 										</td>
+										<td colspan='4'>
+											<div id='progreso2' class='ProgressBar2' style='display:none; float:left'>
+												<div class='ProgressBarText2'><span id='getprogress2'></span>&nbsp;% </div>
+												<div id='getProgressBarFill2'></div>
+											</div>
+										</td>
+										<td colspan='5' id='titulosubproceso'></td>
 									</tr>
 									<tr>
 										<td class='titulos2' style='width:2px;'><img src='imagenes/plus.gif'></td>
@@ -531,6 +545,7 @@
 								$rownormas = mysqli_fetch_row($resnormas);
 								//RECIBOS DE CAJA
 								{
+									$cx = 0;
 									$sqlreccaja="
 									SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo
 									FROM pptorecibocajappto AS prc
@@ -538,8 +553,10 @@
 									ON trc.id_recibos = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
 									WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R' OR prc.tipo = 'P') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'";//1
 									$resreccaja = mysqli_query($linkbd, $sqlreccaja);
+									$totalcx = mysqli_num_rows($resreccaja);
 									while ($rowreccaja = mysqli_fetch_row($resreccaja))
 									{
+										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										if($rowreccaja[2] != '')
@@ -570,17 +587,34 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowreccaja[0]);
 										$tablasinfo[] = "Recibo de Caja No: $rowreccaja[3]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Recibos de caja No: $rowreccaja[3] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//SIN RECIBOS DE CAJA
 								{
+									$cx = 0;
 									$sqlsinreccaja="
 									SELECT psrc.valor, psrc.fuente, psrc.productoservicio, psrc.idrecibo
 									FROM pptosinrecibocajappto AS psrc
 									INNER JOIN tesosinreciboscaja AS tsrc
 									ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
 									WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'";//2
-									$ressinreccaja = mysqli_query($linkbd, $sqlsinreccaja);
+									$ressinreccaja = mysqli_query($linkbd, $ressinreccaja);
+									$totalcx = mysqli_num_rows($ressinreccaja);
 									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -613,10 +647,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowsinreccaja[0]);
 										$tablasinfo[] = "Sin Recibo de Caja No: $rowsinreccaja[3]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja No: $rowsinreccaja[3] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//INGRESOS SSF
 								{
+									$cx = 0;
 									$sqlingssf="
 									SELECT pissf.valor, pissf.idrecibo
 									FROM pptoingssf AS pissf
@@ -624,6 +674,7 @@
 									ON pissf.idrecibo = tissf.id_recaudo AND pissf.cuenta = '$rowcta[0]'
 									WHERE pissf.vigencia = '$vigusu' AND NOT(tissf.estado = 'N' OR tissf.estado = 'R') AND tissf.vigencia = '$vigusu' AND tissf.fecha BETWEEN '$fechai' AND '$fechaf'";//3
 									$resingssf = mysqli_query($linkbd, $sqlingssf);
+									$totalcx = mysqli_num_rows($resingssf);
 									while ($rowingssf = mysqli_fetch_row($resingssf))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -644,10 +695,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowingssf[0]);
 										$tablasinfo[] = "Ingreso SSF No: $rowingssf[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Ingreso SSF No: $rowingssf[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//NOTAS BANCARIAS
 								{
+									$cx = 0;
 									$sqlnotasban="
 									SELECT pnb.valor, pnb.idrecibo
 									FROM pptonotasbanppto AS pnb
@@ -655,6 +722,7 @@
 									ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta = '$rowcta[0]'
 									WHERE pnb.vigencia = '$vigusu' AND NOT(tnp.estado = 'R' OR tnp.estado = 'N') AND tnp.vigencia = '$vigusu' AND tnp.fecha BETWEEN '$fechai' AND '$fechaf'";//4
 									$resnotasban = mysqli_query($linkbd, $sqlnotasban);
+									$totalcx = mysqli_num_rows($resnotasban);
 									while ($rownotasban = mysqli_fetch_row($resnotasban))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -675,10 +743,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rownotasban[0]);
 										$tablasinfo[] = "Nota Bancaria No: $rownotasban[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Nota Bancaria No: $rownotasban[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//RECAUDO TRANSFERENCIA
 								{
+									$cx = 0;
 									$sqlrecatrans="
 									SELECT pitp.valor, pitp.fuente, pitp.productoservicio, pitp.idrecibo
 									FROM pptoingtranppto AS pitp
@@ -686,6 +770,7 @@
 									ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
 									WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' ";//5
 									$resrecatrans = mysqli_query($linkbd, $sqlrecatrans);
+									$totalcx = mysqli_num_rows($resrecatrans);
 									while ($rowrecatrans=mysqli_fetch_row($resrecatrans))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -718,7 +803,22 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowrecatrans[0]);
 										$tablasinfo[] = "Recaudo Transferencia No: $rowrecatrans[3]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Recaudo Transferencia No: $rowrecatrans[3] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//RECAUDO TRANSFERENCIA SGR
 								{
@@ -752,6 +852,7 @@
 								}
 								//RETENCIONES DE PAGO EGRESOS
 								{
+									$cx = 0;
 									$sqlretencionE="
 									SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo
 									FROM pptoretencionpago AS prc
@@ -759,6 +860,7 @@
 									ON trc.id_egreso = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
 									WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') ";//7
 									$resretencionE = mysqli_query($linkbd, $sqlretencionE);
+									$totalcx = mysqli_num_rows($resretencionE);
 									while ($rowretencionE = mysqli_fetch_row($resretencionE))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -791,10 +893,26 @@
 										$valrecanteriorccf[]= 0;
 										$valtotalcuenta[] = round($rowretencionE[0]);
 										$tablasinfo[] = "Retencion de Pago Egreso No: $rowretencionE[3]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Retencion de Pago Egreso No: $rowretencionE[3] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//RETENCIONES DE PAGO ORDEN DE PAGO
 								{
+									$cx = 0;
 									$sqlretencionO="
 									SELECT prc.valor, prc.fuente, prc.productoservicio, prc.idrecibo, trc.medio.pago
 									FROM pptoretencionpago AS prc
@@ -802,6 +920,7 @@
 									ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
 									WHERE AND prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') ";//8
 									$resretencionO = mysqli_query($linkbd, $sqlretencionO);
+									$totalcx = mysqli_num_rows($resretencionO);
 									while ($rowretencionO = mysqli_fetch_row($resretencionO))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -842,10 +961,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowretencionO[0]);
 										$tablasinfo[] = "Retencion de Orden de Pago  No: $rowretencionO[3]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Retencion de Orden de Pago  No: $rowretencionO[3] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//SUPERAVIT PPTO
 								{
+									$cx = 0;
 									$sqlsuperavit="
 									SELECT psd.valor, psd.consvigencia
 									FROM pptosuperavit AS ps
@@ -853,6 +988,7 @@
 									ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]';
 									WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' ";//9
 									$ressuperavit = mysqli_query($linkbd, $sqlsuperavit);
+									$totalcx = mysqli_num_rows($ressuperavit);
 									while ($rowsuperavit = mysqli_fetch_row($ressuperavit))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -873,10 +1009,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowsuperavit[0]);
 										$tablasinfo[] = "Superavit PPTO No: $rowsuperavit[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Superavit PPTO No: $rowsuperavit[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//RESERVAS PPTO
 								{
+									$cx = 0;
 									$sqlreservas="
 									SELECT psd.valor, psd.consvigencia
 									FROM pptoreservas ps
@@ -884,6 +1036,7 @@
 									ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]'
 									WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf'";//10
 									$resreservas = mysqli_query($linkbd, $sqlreservas);
+									$totalcx = mysqli_num_rows($resreservas);
 									while ($rowreservas = mysqli_fetch_row($resreservas))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -904,7 +1057,22 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowreservas[0]);
 										$tablasinfo[] = "Reservas PPTO No: $rowreservas[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Reservas PPTO No: $rowreservas[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//INGRESOS PRESUPUESTO
 								{
@@ -938,6 +1106,7 @@
 								}
 								//SIN RECIBO DE CAJA SP
 								{
+									$cx = 0;
 									$sqlsp="
 									SELECT TB2.valor, TB2.idrecibo, TB2.fuente, TB2.productoservicio, TB2.medio_pago
 									FROM tesosinreciboscajasp AS TB1
@@ -945,6 +1114,7 @@
 									ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
 									WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";//12
 									$ressp = mysqli_query($linkbd, $sqlsp);
+									$totalcx = mysqli_num_rows($ressp);
 									while ($rowsp = mysqli_fetch_row($ressp))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -979,10 +1149,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowsp[0]);
 										$tablasinfo[] = "Sin Recibo de Caja SP No: $rowsp[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Sin Recibo de Caja SP No: $rowsp[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//RECIBOS DE CAJA SP
 								{
+									$cx = 0;
 									$sqlrsp="
 									SELECT T1.valor, T1.id_recibos
 									FROM servreciboscaja_det AS T1
@@ -990,6 +1176,7 @@
 									ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
 									WHERE T2.estado = 'S' AND T2.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'";//13
 									$resrsp = mysqli_query($linkbd, $sqlrsp);
+									$totalcx = mysqli_num_rows($resrsp);
 									while ($rowrsp = mysqli_fetch_row($resrsp))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -1010,10 +1197,26 @@
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowrsp[0]);
 										$tablasinfo[] = "Recibo de Caja SP No: $rowrsp[1]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Recibo de Caja SP No: $rowrsp[1] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//SUPERAVIT TESO
 								{
+									$cx = 0;
 									$sqlavit = "
 									SELECT tsad.valor, tsad.fuente, tsad.id_tesosuperavit
 									FROM tesosuperavit AS tsa
@@ -1021,6 +1224,7 @@
 									ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
 									WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//14
 									$resavit = mysqli_query($linkbd, $sqlavit);
+									$totalcx = mysqli_num_rows($resavit);
 									while ($rowavit = mysqli_fetch_row($resavit))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -1030,11 +1234,11 @@
 										$varnorma2[] = $rownormas[1];
 										$varnorma3[] = $rownormas[2];
 										$varnorma4[] = $rownormas[3];
-										if($rownormas[0] == 'SI'){$valdestiesp[] = round($resavit[0]);}
+										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowavit[0]);}
 										else {$valdestiesp[] = 0;}
-										if($resavit[1] != '')
+										if($rowavit[1] != '')
 										{
-											$auxfuente = buscarfuentecuipo($resavit[1]);
+											$auxfuente = buscarfuentecuipo($rowavit[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
@@ -1042,22 +1246,39 @@
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
-										$valrecactualccf[] = round($resavit[0]);
+										$valrecactualccf[] = round($rowavit[0]);
 										$valrecanteriorscf[] = 0;
 										$valrecanteriorccf[] = 0;
-										$valtotalcuenta[] = round($resavit[0]);
-										$tablasinfo[] = "Superavit TESO No: $resavit[2]";
+										$valtotalcuenta[] = round($rowavit[0]);
+										$tablasinfo[] = "Superavit TESO No: $rowavit[2]";
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Superavit TESO No: $rowavit[2] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								//RESERVAS TESO
 								{
+									$cx = 0;
 									$sqlReservas = "
-									SELECT tsad.valor,tsad.fuente
+									SELECT tsad.valor,tsad.fuente, tsa.id
 									FROM tesoreservas AS tsa
 									INNER JOIN tesoreservas_det AS tsad
 									ON tsa.id = tsad.id_reserva AND tsad.rubro = '$rowcta[0]'
 									WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'";//15
 									$resReservas = mysqli_query($linkbd, $sqlReservas);
+									$totalcx = mysqli_num_rows($resReservas);
 									while ($rowReservas = mysqli_fetch_row($resReservas))
 									{
 										$numerocuenta[] = $rowcta[0];
@@ -1083,8 +1304,23 @@
 										$valrecanteriorscf[] = 0;
 										$valrecanteriorccf[] = 0;
 										$valtotalcuenta[] = round($rowReservas[0]);
-										$tablasinfo[] = 'RESERVAS TESO';
+										$tablasinfo[] = 'Reservas Teso. N: '.$rowReservas[2];
+										$porcentaje2 = $cx * 100 / $totalcx;
+										echo"
+										<script>
+											progres2 = '".round($porcentaje2)."';
+											callprogress2(progres2);
+											document.getElementById('titulosubproceso').innerHTML = 'Reservas Teso. N: $rowReservas[2] ($rowcta[0])';
+										</script>";
+										flush();
+										ob_flush();
+										usleep(1);
 									}
+									echo "
+									<script>
+										document.getElementById('progreso2').style.display='none';
+										document.getElementById('titulosubproceso').innerHTML='';
+									</script>";
 								}
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
