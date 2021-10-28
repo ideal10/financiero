@@ -1033,8 +1033,9 @@ $row=mysql_fetch_row($res);
 							if($vigenciacobro==$r[0])
 							{
 								$y1=$fechainiciocobro;
-								$diascobro1=$diascobro;
+								
 							}
+							$diascobro1=$diascobro;
 							$sqlr2="select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and vigencia=$vigusu";
 							//echo $sqlr2;
 							$res3=mysql_query($sqlr2,$linkbd);
@@ -1114,7 +1115,7 @@ $row=mysql_fetch_row($res);
 													$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 													$totdiastri += $numdias;
 													//echo $fecha[3]."<br>";
-													if($i==$fechainiciocobro && $vigcal==$fechafd[3] )
+													if($i==$fechainiciocobro && $vigcal==$fecha[3] )
 														$numdias=$diascobro1;
 													if($vigcal>'2006' && $vigcal<'2017')
 													{
@@ -1199,7 +1200,7 @@ $row=mysql_fetch_row($res);
 													}
 													$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 													$totdiastri += $numdias;
-													if($i==$fechainiciocobro && $vigcal==$fechafd[3])
+													if($i==$fechainiciocobro && $vigcal==$fecha[3])
 														$numdias=$diascobro1;
 													if($vigcal<'2017')
 													{
@@ -1283,7 +1284,7 @@ $row=mysql_fetch_row($res);
 									//echo $i." Hola ".$vigcal."<br>";
 									$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 									$totdiastri += $numdias;
-									if($i==$fechainiciocobro && $vigcal==$fechafd[3])
+									if($i==$fechainiciocobro && $vigcal==$fecha[3])
 										$numdias=$diascobro1;
 									if($vigcal<'2017')
 									{
