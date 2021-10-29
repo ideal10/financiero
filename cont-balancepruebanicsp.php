@@ -758,7 +758,7 @@
 					// echo $sqlr3;
 				}
 				//compara si es entidad externa y si es Regalias
-				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '26' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					// echo $sqlr3;
@@ -873,7 +873,7 @@
 				}
 
 				//compara si es entidad externa y si es regalias
-				if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+				if($_POST['tipocc'] == 'N' && $ccExterno == '26' && $_POST['consolidado'] != '1')
 				{
 					$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 					// echo $sqlr3;
@@ -978,8 +978,8 @@
 						// echo $sqlr3;
 					}
 
-					//compara si es entidad externa y si es servicios publicos
-					if($_POST['tipocc'] == 'N' && $ccExterno == '05' && $_POST['consolidado'] != '1')
+					//compara si es entidad externa y si es regalias
+					if($_POST['tipocc'] == 'N' && $ccExterno == '26' && $_POST['consolidado'] != '1')
 					{
 						$res = mysqli_query($linkbd_regalias_v7, $sqlr3);
 						// echo $sqlr3;
