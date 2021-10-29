@@ -913,7 +913,7 @@ session_start();
 				
 				$consec=$idrec;
 				//***cabecera comprobante
-				$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,36,'$fechaf','".strtoupper($_POST[concepto])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
+				$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,46,'$fechaf','".strtoupper($_POST[concepto])."',0,$_POST[totalc],$_POST[totalc],0,'1')";
 				mysql_query($sqlr,$linkbd);
 		
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -943,11 +943,11 @@ session_start();
 								{
 									$valorcred=$_POST[dvalores][$x];
 									$valordeb=0;
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 									mysql_query($sqlr,$linkbd);
 									$valordeb=$_POST[dvalores][$x];
 									$valorcred=0;
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $consec','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$_POST[banco]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 									mysql_query($sqlr,$linkbd);
 								}
 							}
@@ -973,7 +973,7 @@ session_start();
 								{
 									$valorcred=$_POST[dvalores][$x];
 									$valordeb=0;
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 									mysql_query($sqlr,$linkbd);
 								}
 							}
@@ -992,7 +992,7 @@ session_start();
 								{
 									$valorcred=0;
 									$valordeb=$_POST[dvalores][$x];
-									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('36 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
+									$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowc[4]."','".$_POST[tercero]."','".$_POST[cc]."','Recaudo Transferencia".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST[vigencia]."')";
 									mysql_query($sqlr,$linkbd);
 								}
 							}
@@ -1025,7 +1025,7 @@ session_start();
 							//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 							if($row1['cuenta']!='' && $valordes>0)
 							{
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $consec','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$_POST[vigencia]."')";
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','".$row1['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',0,".$valordes.",'1' ,'".$_POST[vigencia]."')";
 								mysql_query($sqlr,$linkbd);
 							}
 							
@@ -1041,7 +1041,7 @@ session_start();
 							//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 							if($row2['cuenta']!='' && $valordes>0)
 							{
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $consec','".$row2['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',".$valordes.",0,'1' ,'".$_POST[vigencia]."')";
+								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','".$row2['cuenta']."','".$_POST[tercero]."' ,'".$_POST[cc]."' , 'Descuento ".$nomDescuento."','',".$valordes.",0,'1' ,'".$_POST[vigencia]."')";
 								mysql_query($sqlr,$linkbd);
 								
 							}
@@ -1154,11 +1154,11 @@ session_start();
 			//echo $sqlr;
 			mysql_query($sqlr,$linkbd);
 
-			$sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp='36' AND numerotipo='$_POST[ncomp]'";
+			$sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp='46' AND numerotipo='$_POST[ncomp]'";
 			$res = mysql_query($sqlr,$linkbd);
 			while($row = mysql_fetch_row($res))
 			{
-					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('36 $_POST[ncomp]','".$row[2]."','".$row[3]."' ,'".$row[4]."' , 'Reversion ".$row[5]."','',".$row[8].",".$row[7].",'2' ,'".".$row[10]."."')";
+					$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $_POST[ncomp]','".$row[2]."','".$row[3]."' ,'".$row[4]."' , 'Reversion ".$row[5]."','',".$row[8].",".$row[7].",'2' ,'".".$row[10]."."')";
 					mysql_query($sqlr,$linkbd);
 			}
 			echo "<table  class='inicio'>

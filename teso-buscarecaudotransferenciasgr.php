@@ -169,10 +169,10 @@ function verUltimaPos(idcta){
 	 $resp = mysql_query($sqlr,$linkbd);
 	 $row=mysql_fetch_row($resp);
 	 //********Comprobante contable en 000000000000
-	  $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=36";
+	  $sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where numerotipo=$row[0] AND tipo_comp=46";
 	 // echo $sqlr;
 	  mysql_query($sqlr,$linkbd);
-	  $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='36 $row[0]'";
+	  $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='46 $row[0]'";
 	  mysql_query($sqlr,$linkbd);
 	  
 	 //******** RECIBO DE CAJA ANULAR 'N'	 
