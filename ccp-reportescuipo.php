@@ -206,6 +206,7 @@
 					<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>"
 							target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a>
 					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . ".txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a>
+					<a href="descargartxt.php?id=<?php echo $informes[$_POST['reporte']] . "b.txt"; ?>&dire=archivos" target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="Sin Fuente CUIPO"></a>
 				</td>
 			</tr>
 		</table>
@@ -468,12 +469,14 @@
 						case 2: //EJECUCION INGRESOS
 						{
 							$maxVersion = ultimaVersionIngresosCCPET();
-							unset ($numerocuenta,$nombrecuenta,$varcpc,$varnorma1,$varnorma2,$varnorma3,$varnorma4,$valdestiesp, $varfuentes,$vartercerochip,$varpolpublicas,$valrecactualscf,$valrecactualccf,$valrecanteriorscf, $valrecanteriorccf,$valtotalcuenta,$tablasinfo);
+							unset ($numerocuenta,$nombrecuenta,$varcpc,$varnorma1,$varnorma2,$varnorma3,$varnorma4,$valdestiesp, $varfuentes,$vartercerochip,$varpolpublicas,$valrecactualscf,$valrecactualccf,$valrecanteriorscf, $valrecanteriorccf,$valtotalcuenta,$tablasinfo,$varfuentes2);
 							$numid=$c=$idtemporal=0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
+							$namearch3 = "archivos/".$informes[$_POST['reporte']]."b.txt";
+							$Descriptor3 = fopen($namearch3, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
@@ -525,11 +528,12 @@
 							fputs($Descriptor1, "S;".$_POST['codent'].";".$_POST['periodo'].";".$vigusu.";B_EJECUCION_DE_INGRESOS\r\n");
 							fputs($Descriptor1, "S;ARBOL DE CONCEPTOS;CPC;FUENTES DE FINANCIACION;APLICA DESTINACIÓN ESPECIFICA;TIPO DE NORMA QUE DEFINE LA DESTINACION;NUMERO DE LA NORMA;FECHA DE LA NORMA;VALOR DESTINACION ESPECIFICA;TERCEROS (CODIGO CHIP);POLITICA PUBLICA;RECAUDO DE VIGENCIA ACTUAL SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ACTUAL CON SITUACIÓN DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR SIN SITUACION DE FONDOS;RECAUDO DE VIGENCIA ANTERIOR CON SITUACION DE FONDOS;TOTAL RECAUDO\r\n");
 							fputs($Descriptor2, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
+							fputs($Descriptor3, "S\t".$_POST['codent']."\t".$_POST['periodo']."\t".$vigusu. "\tB_EJECUCION_DE_INGRESOS\r\n");
 							if($_SESSION['tablatemporal'] != '' && $_SESSION['tablatemporal'] != null)
 							{
 								$sqlr = "DROP TABLE ".$_SESSION['tablatemporal'];
 								mysqli_query($linkbd,$sqlr);
-								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double,tipotabla varchar(100)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
+								$sqlr = "CREATE TABLE ".$_SESSION['tablatemporal']." (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), cpc varchar(100), aplicadestinacion varchar(2),tiponorma int(11), numeronorma varchar(50), fechanorma date, valordestinacionesp double, fuente varchar(10), tercerochip varchar(10), politicapublica varchar(10), recaudoactualscf double, recaudoactualccf double, recaudoanteriorscf double, recaudoanteriorccf double, totalrecaudo double, tipotabla varchar(100), fuente2 varchar(10)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 								mysqli_query($linkbd,$sqlr);
 							}
 							
@@ -574,11 +578,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowreccaja[1] != '')
 										{
+											$varfuentes2[] = $rowreccaja[1];
 											$auxfuente = buscarfuentecuipo($rowreccaja[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -634,11 +643,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowsinreccaja[1] != '')
 										{
+											$varfuentes2[] = $rowsinreccaja[1];
 											$auxfuente = buscarfuentecuipo($rowsinreccaja[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -687,6 +701,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowingssf[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
+										$varfuentes2[] = '';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -735,6 +750,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rownotasban[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
+										$varfuentes2[] = '';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -790,11 +806,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowrecatrans[1] != '')
 										{
+											$varfuentes2[] = $rowrecatrans[1];
 											$auxfuente = buscarfuentecuipo($rowrecatrans[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -880,11 +901,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowretencionE[1] != '')
 										{
+											$varfuentes2[] = $rowretencionE[1];
 											$auxfuente = buscarfuentecuipo($rowretencionE[1]);
 											if($auxfuente!=''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -940,11 +966,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowretencionO[1] != '')
 										{
+											$varfuentes2[] = $rowretencionO[1];
 											$auxfuente = buscarfuentecuipo($rowretencionO[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										if($resretencionO[4] == '2')
@@ -1001,6 +1032,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsuperavit[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
+										$varfuentes2[] = '';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1049,6 +1081,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowreservas[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
+										$varfuentes2[] = '';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1131,8 +1164,19 @@
 										$varnorma4[] = $rownormas[3];
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowsp[0]);}
 										else {$valdestiesp[] = 0;}
-										if($rowsp[2] != ''){$varfuentes[] = $rowsp[2];}
-										else {$varfuentes[] = 'NO APLICA';}
+										if($rowsp[2] != '')
+										{
+											$varfuentes2[] = $rowsp[2];
+											$auxfuente = buscarfuentecuipo($rowsp[2]);
+											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
+											else {$varfuentes[] = 'NO APLICA';}
+											$varfuentes[] = $auxfuente;
+										}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										if($rowsp[4] == "SSF")
@@ -1189,6 +1233,7 @@
 										if($rownormas[0] == 'SI'){$valdestiesp[] = round($rowrsp[0]);}
 										else {$valdestiesp[] = 0;}
 										$varfuentes[] = 'NO APLICA';
+										$varfuentes2[] = '';
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1238,11 +1283,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowavit[1] != '')
 										{
+											$varfuentes2[] = $rowavit[1];
 											$auxfuente = buscarfuentecuipo($rowavit[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1292,11 +1342,16 @@
 										else {$valdestiesp[] = 0;}
 										if($rowReservas[1] != '')
 										{
+											$varfuentes2[] = $rowReservas[1];
 											$auxfuente = buscarfuentecuipo($rowReservas[1]);
 											if($auxfuente != ''){$varfuentes[] = $auxfuente;}
 											else {$varfuentes[] = 'NO APLICA';}
 										}
-										else {$varfuentes[] = 'NO APLICA';}
+										else 
+										{
+											$varfuentes[] = 'NO APLICA';
+											$varfuentes2[] = '';
+										}
 										$vartercerochip[] = '';
 										$varpolpublicas[] = '';
 										$valrecactualscf[] = 0;
@@ -1342,7 +1397,7 @@
 								$idtemporal++;
 								if($varnorma4[$xx]==0 || $varnorma4[$xx]=="0000-00-00"){$fechacott="1900-01-01";}
 								else {$fechacott = $varnorma4[$xx];}
-								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]')";
+								$sqltabla2 = "INSERT INTO ".$_SESSION['tablatemporal']." (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]')";
 								mysqli_query($linkbd,$sqltabla2);
 								$porcentaje = $c * 100 / $totalcli;
 								echo"
@@ -1387,7 +1442,7 @@
 									<td>$rowver[6]</td>
 									<td>$fechainforme</td>
 									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-									<td>$rowver[9]</td>
+									<td>$rowver[18] ($rowver[9])</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
 									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
@@ -1426,12 +1481,14 @@
 								else {$valorpolitica=$rowver[11];}
 								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";". $valornumnorma.";". $fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12]. ";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
 								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
 							}
 							echo "
 								</table>
 							</div>";
 							fclose($Descriptor1);
 							fclose($Descriptor2);
+							fclose($Descriptor3);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 							
@@ -1948,11 +2005,13 @@
 						case 4: //EJECUCION DE GASTOS - RESERVAS
 						{
 							unset ($numerocuenta, $nombrecuenta, $secpresupuestal, $vigenciagasto, $programatico, $varbpin, $varcpc, $varfuentes, $situaciondondos, $politicapublica, $terceroschip, $compromisos, $obligaciones, $pagos, $tablasinfo, $varfuentes2, $varcpc2, $programatico2);
-							$numid=$c=$idtemporal=0;
+							$numid = $c = $idtemporal = 0;
 							$namearch = "archivos/".$_SESSION['usuario']."informecgr".$fec.".csv";
 							$Descriptor1 = fopen($namearch, "w+");
 							$namearch2 = "archivos/".$informes[$_POST['reporte']].".txt";
 							$Descriptor2 = fopen($namearch2, "w+");
+							$namearch3 = "archivos/".$informes[$_POST['reporte']]."B.txt";
+							$Descriptor3 = fopen($namearch3, "w+");
 							echo "
 							<div class='subpantallap' style='height:66.5%; width:99.6%;'>
 								<table class='inicio' align='center'>
@@ -2550,6 +2609,7 @@
 									else {$valppd=$rowver[10];}
 									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd."; ".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".$rowver[12].";".$rowver[13].";".$rowver[14]."\r\n");
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t". $valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t". $rowver[15]."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\r\n");
 								}
 							}
 							echo "
@@ -2557,6 +2617,7 @@
 							</div>";
 							fclose($Descriptor1);
 							fclose($Descriptor2);
+							fclose($Descriptor3);
 							echo "
 							<script>document.getElementById('progreso').style.display='none';</script>";
 						}break;
