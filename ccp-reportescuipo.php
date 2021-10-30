@@ -1410,7 +1410,7 @@
 								usleep(1);
 							}
 							$c=0;
-							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo) FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente ORDER BY id ASC";
+							$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2 FROM ".$_SESSION['tablatemporal']." GROUP BY codigocuenta, cpc, fuente ORDER BY id ASC";
 							$resver = mysqli_query($linkbd,$sqlver);
 							$totalcli = mysqli_num_rows($resver);
 							while ($rowver = mysqli_fetch_row($resver))
@@ -1442,7 +1442,7 @@
 									<td>$rowver[6]</td>
 									<td>$fechainforme</td>
 									<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-									<td>$rowver[18] ($rowver[9])</td>
+									<td>$rowver[17] ($rowver[9])</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
 									<td style='text-align:right;'>$".number_format($rowver[12],0,',','.')."</td>
@@ -1481,7 +1481,7 @@
 								else {$valorpolitica=$rowver[11];}
 								fputs($Descriptor1, "D;".$rowver[1].";".$valorcpc.";".$valorfuente.";".$valordesesp.";".$rowver[5].";". $valornumnorma.";". $fechainforme.";".$rowver[8].";".$valortercerochip.";".$valorpolitica.";".$rowver[12]. ";".$rowver[13].";".$rowver[14].";".$rowver[15].";".$rowver[16]."\r\n");
 								fputs($Descriptor2, "D\t".$rowver[1]."\t".$valorcpc."\t".$valorfuente."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
-								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[18]."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
+								fputs($Descriptor3, "D\t".$rowver[1]."\t".$valorcpc."\t".$rowver[17]."\t".$valordesesp."\t".$rowver[5]."\t".$valornumnorma."\t". $fechainforme."\t".$rowver[8]."\t".$valortercerochip."\t".$valorpolitica."\t".$rowver[12]."\t". $rowver[13]."\t".$rowver[14]."\t".$rowver[15]."\t".$rowver[16]."\r\n");
 							}
 							echo "
 								</table>
