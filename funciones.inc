@@ -5265,6 +5265,24 @@ function nombrefuncionario($codigo)
 
 		return $row[0];
 	}
+
+	function ultimaVersionIngresosCCPETmulti($base)
+	{
+		$linkmulti = conectar_Multi($base);
+		$sqlr = "SELECT MAX(version) FROM cuentasingresosccpet";
+		$res = mysqli_query($linkmulti, $sqlr);
+		$row = mysqli_fetch_row($res);
+		return $row[0];
+	}
+
+	function ultimaVersionGastosCCPETmulti($base)
+	{
+		$linkmulti = conectar_Multi($base);
+		$sqlr = "SELECT MAX(version) FROM cuentasccpet";
+		$res = mysqli_query($linkmulti, $sqlr);
+		$row = mysqli_fetch_row($res);
+		return $row[0];
+	}
 	
 	function buscaNombreSector($codigo)
 	{
