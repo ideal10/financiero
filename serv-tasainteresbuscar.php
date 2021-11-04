@@ -19,6 +19,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 
 		<script>
@@ -93,11 +94,11 @@
 
 								if($anfin == $_POST['vigenciat'])
 								{
-									echo "<option value='$anfin' SELECTED>$anfin</option>";
+									echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";
 								}
 								else 
 								{
-									echo "<option value='$anfin'>$anfin</option>";
+									echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
 								}
 							}
 							?>
@@ -107,8 +108,8 @@
 					<td class="tamano01" style="width:2cm;">Tipo:</td>
 					<td style="width:15%;">
 						<select name="tipodes" id="tipodes" style="width:100%;" onChange="document.form2.submit();">
-							<option value='C' <?php if($_POST['tipodes']=='C'){echo 'SELECTED';}?> >Intereses Correintes</option>";
-							<option value='M' <?php if($_POST['tipodes']=='M'){echo 'SELECTED';}?> >Intereses Moratorios</option>";
+							<option class='aumentarTamaño' value='C' <?php if($_POST['tipodes']=='C'){echo 'SELECTED';}?> >Intereses Correintes</option>";
+							<option class='aumentarTamaño' value='M' <?php if($_POST['tipodes']=='M'){echo 'SELECTED';}?> >Intereses Moratorios</option>";
 						</select>
 					</td>
 					<td></td>

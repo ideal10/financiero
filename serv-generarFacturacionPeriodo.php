@@ -18,6 +18,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
         <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
         <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
         <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -27,87 +28,6 @@
                 $('#cargando').hide();
             });
         </script>
-
-        <style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label 
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner 
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after 
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px; 
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0; 
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
-		</style>
-        <style>
-        SELECT 
-        {   
-            font-size: 9pt;   
-            font-family : Arial, Helvetica, sans-serif;   
-        }
-        option
-        {
-	        font-size:15px
-        }
-        </style>
 
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -186,13 +106,13 @@
 
 			function cambiocheck()
 			{
-				if(document.getElementById('myonoffswitch').value == 'S')
+				if(document.getElementById('myonoffswitch').value=='S')
 				{
-					document.getElementById('myonoffswitch').value = 'N';
+					document.getElementById('myonoffswitch').value='N';
 				}
 				else
 				{
-					document.getElementById('myonoffswitch').value = 'S';
+					document.getElementById('myonoffswitch').value='S';
 				}
 
 				document.form2.submit();
@@ -269,8 +189,8 @@
 
                     <td class="tamano01" style="width:3cm;">Servicios a Facturar</td>
                     <td style="width:20%">
-                        <select  name="servicio" id="servicio" style="width:98%;height:30px;"  >
-                            <option value="TODOS">TODOS LOS SERVICIOS</option>
+                        <select name="servicio" id="servicio" style="width:98%;height:30px;" class="centrarSelect">
+                            <option class="aumentarTamaño" value="TODOS">TODOS LOS SERVICIOS</option>
 						</select>
                     </td>
                 </tr>
@@ -310,10 +230,10 @@
 
                 </tr>
 				<tr>
-				<td  class="tamano01">Tipo de Movimiento</td>
+					<td  class="tamano01">Tipo de Movimiento</td>
                     <td colspan="1">
-                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;">
-							<option value="-1">Seleccione Movimiento</option>
+                        <select  name="tipoMovimiento" id="tipoMovimiento" style="width:100%;height:30px;" class="centrarSelect">
+							<option class='aumentarTamaño' value="-1">SELECCIONE UN MOVIMIENTO</option>
 							<?php
 								$sqlr="SELECT * FROM srvtipo_movimiento WHERE codigo = '01' AND tipo_movimiento = '1' ";
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -321,14 +241,26 @@
 								{
 									if(@ $_POST['tipoMovimiento']==$row[0])
 									{
-										echo "<option value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
+										echo "<option class='aumentarTamaño' value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 									}
-									else{echo "<option value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$row[1]$row[0]'>$row[1]$row[0] - $row[2]</option>";}
 								}
 							?>
 						</select>
                     </td>
-					<td></td> 
+
+					<td  class="tamano01">Intereses moratorios:</td>
+					<td>
+						<div class="onoffswitch">
+							<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo @ $_POST['onoffswitch'];?>" <?php if(@ $_POST['onoffswitch']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+							<label class="onoffswitch-label" for="myonoffswitch">
+								<span class="onoffswitch-inner"></span>
+								<span class="onoffswitch-switch"></span>
+							</label>
+						</div>
+					</td>
+						
+
 					<td>
 					    <input type="button" name="agregar" id="agregar" style="height:30px;" value="Generar Facturaci&oacute;n" onClick="generarFacturacion();" >
                     </td>
