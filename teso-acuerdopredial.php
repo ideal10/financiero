@@ -372,10 +372,10 @@
 					case 2:	$check2='checked';break;
 					case 3:	$check3='checked';
 				}
-  				$sql="SELECT 1 FROM tesoacuerdopredial ";
+  				$sql="SELECT MAX(idacuerdo) FROM tesoacuerdopredial ";
 				$res=mysql_query($sql,$linkbd);
-				$num=mysql_num_rows($res);
-				$_POST[numacuerdo]=$num+1;
+				$row=mysql_fetch_row($res);
+				$_POST[numacuerdo]=$row[0]+1;
 				if($_POST[codcat]!='')
  				{
 					if ($_POST[ord]=='' && $_POST[tot]=='')
