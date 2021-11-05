@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require 'comun.inc';
 	require 'funciones.inc';
+	require 'funcionesSP.inc.php';
 	require 'conversor.php';
 	require 'validaciones.inc';
 	session_start();
@@ -26,19 +27,20 @@
 			{	
 				switch ($tip)
 				{
-					case 1:	if (document.form2.numeroCorte.value!='')
-							{
-								document.form2.oculto.value='1';
-								document.form2.submit();
-							}
-							else
-                            {
-                                despliegamodalm('visible','2','Faltan seleccionar un periodo de facturacion para consultar');
-                            }
-							break;
+					case 1:	
+						if (document.form2.numeroCorte.value!='') {
 
-					case 2:	despliegamodalm('visible','4','Se generar cierre de facturacion de este periodo, Esta Seguro?','1');
-							break;
+							document.form2.oculto.value='1';
+							document.form2.submit();
+						}
+						else {
+                        	despliegamodalm('visible','2','Faltan seleccionar un periodo de facturacion para consultar');
+                        }
+						break;
+
+					case 2:	
+						despliegamodalm('visible','4','Se generar cierre de facturacion de este periodo, Esta Seguro?','1');
+						break;
 				}
  			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -70,6 +72,14 @@
 					break;
 				}
 			}
+			function callprogress(vValor)
+			{
+				document.getElementById("getprogress").innerHTML = vValor;
+				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
+				document.getElementById("titulog1").style.display='block';
+				document.getElementById("progreso").style.display='block';
+				document.getElementById("getProgressBarFill").style.display='block';
+			}    
 		</script>
 
         <?php titlepag();?>
@@ -231,17 +241,18 @@
 					}
 					echo"
 					<table class='inicio'>
-						<tr><td class='titulos' colspan='9'>Facturaci&oacute;n sin Corte</td></tr>
+						<tr><td class='titulos' colspan='10'>Facturaci&oacute;n sin Corte</td></tr>
 						<tr>
 							<td class='titulos2' style='width:8%; text-align:center;'>N&deg; Corte</td>
 							<td class='titulos2' style='width:8%; text-align:center;'>Fecha Inicial</td>
 							<td class='titulos2' style='width:8%; text-align:center;'>Fecha Final</td>
 							<td class='titulos2' style='width:8%; text-align:center;'>Fecha limite de Pago</td>
 							<td class='titulos2' style='width:8%; text-align:center;'>Fecha de Impresion</td>
-							<td class='titulos2' style='width:14%; text-align:center;'>N&deg; Facturaci&oacute;n</td>
-							<td class='titulos2' style='width:8% text-align:center;'>Total Facturas</td>
-							<td class='titulos2' style='width:15%; text-align:center;'>Sevicios</td>
+							<td class='titulos2' style='width:12%; text-align:center;'>N&deg; Facturaci&oacute;n</td>
+							<td class='titulos2' style='width:12%; text-align:center;'>Total Facturas</td>
+							<td class='titulos2' style='width:5%; text-align:center;'>Sevicios</td>
 							<td class='titulos2' style='width:15%; text-align:center;'>Proceso</td>
+							<td class='titulos2' style='width:15%; text-align:center;'>Finalizar</td>
 						</tr> 
 						<tr class='saludo2'>
 							<td style='height: 40px; text-align:center;'>".$_POST['numeroCorte']."</td>
@@ -253,6 +264,13 @@
 							<td style='text-align:center;'>".$_POST['facturatot']."</td>
 							<td style='text-align:center;'>$nombreser</td>
 							<td>
+								<div id='titulog1' style='display:none; float:left'></div>
+								<div id='progreso' class='ProgressBar' style='display:none; float:left'>
+									<div class='ProgressBarText'><span id='getprogress'></span>&nbsp;% </div>
+									<div id='getProgressBarFill'></div>
+								</div>
+							</td>
+							<td>
 								<input type='button' name='botcerrar' id='botcerrar' value='Corte Facturaci&oacute;n' onClick='procesos(2)' style='width: 190px;'/>
 							</td>
 						</tr>
@@ -260,20 +278,132 @@
 				}
 				if(@$_POST['oculto']==3)
 				{
-					$sqlCorte = "UPDATE srvcortes SET estado = 'C' WHERE numero_corte = '".$_POST['numeroCorte']."' AND estado = 'S' ";
-					mysqli_query($linkbd, $sqlCorte);
+					$ultimoCorte = ultimoCorteFacturado();
+					$vigencia = date('Y');
 
-					$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE id_corte = '".$_POST['numeroCorte']."' AND estado_pago = 'S' ";
-					if(!mysqli_query($linkbd,$sqlCorteDetalles))
-					{
-						echo"
-						<script>
-							despliegamodalm('visible','2','No se pudo ejecutar la peticion');
-						</script>";
+					$sqlInteresMora = "SELECT porcentaje FROM srvtasa_interes_mora WHERE vigencia = '$vigencia' AND estado = 'S'";
+					$resInteresMora = mysqli_query($linkbd,$sqlInteresMora);
+					$rowInteresMora = mysqli_fetch_row($resInteresMora);
+
+					$porcentajeMora = $rowInteresMora[0];
+					$porcentajeMora = $porcentajeMora / 100;
+
+					$sqlCorte = "UPDATE srvcortes SET estado = 'C' WHERE numero_corte = '".$_POST['numeroCorte']."' AND estado = 'S' ";
+					if (mysqli_query($linkbd, $sqlCorte)) {
+						
+						$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE id_corte = '".$_POST['numeroCorte']."' AND estado_pago = 'S' ";
+
+						if(mysqli_query($linkbd,$sqlCorteDetalles)) {
+
+							$sqlr = "TRUNCATE srvfactura_valor_mora";
+							mysqli_query($linkbd,$sqlr);
+							//echo "<script>despliegamodalm('visible','1','SE HA FINALIZADO EL CORTE');</script>";
+							$c = 0;
+							$sqlEstadoPago = "SELECT id_cliente, estado_pago FROM srvcortes_detalle WHERE id_corte = $ultimoCorte";
+							$resEstadoPago = mysqli_query($linkbd,$sqlEstadoPago);
+							$totalClientes = mysqli_num_rows($resEstadoPago);
+
+							while ($rowEstadoPago = mysqli_fetch_row($resEstadoPago)) {
+								
+								if ($rowEstadoPago[1] == 'V') {
+
+									//si ha tenido pagos
+									$sqlUltimoPago = "SELECT id_corte FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = $rowEstadoPago[0] ORDER BY id DESC LIMIT 1";
+									$resUltimoPago = mysqli_query($linkbd, $sqlUltimoPago);
+									$rowUltimoPago = mysqli_fetch_row($resUltimoPago);
+
+									//si ha tenido pagos
+									if($rowUltimoPago[0] != '') {
+
+										$sqlDetallesCorte = "SELECT id_corte, numero_facturacion FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = $rowEstadoPago[0] AND id_corte > $rowUltimoPago[0] ";
+										$resDetallesCorte = mysqli_query($linkbd, $sqlDetallesCorte);
+
+										while ($rowDetallesCorte = mysqli_fetch_row($resDetallesCorte)) {
+											//fecha limite de pago y fecha de corte
+											$sqlFechaLimite = "SELECT fecha_limite_pago FROM srvcortes WHERE numero_corte = '$rowDetallesCorte[0]'";
+											$resFechaLimite = mysqli_query($linkbd,$sqlFechaLimite);
+											$rowFechaLimite = mysqli_fetch_row($resFechaLimite);
+
+											$fechaLimite = $rowFechaLimite[0];
+											$fechaCorte = date('Y-m-d');
+
+											//calcula dias de mora
+											$fecha1 = new DateTime($fechaLimite);
+											$fecha2 = new DateTime($fechaCorte);
+											$diff = $fecha1->diff($fecha2);
+											$dias = $diff -> days;
+											
+											//valor de factura
+											$sqlValorFactura = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowDetallesCorte[1] AND id_tipo_cobro != 8 AND id_tipo_cobro != 10";
+											$resValorFactura = mysqli_query($linkbd,$sqlValorFactura);
+											$rowValorFactura = mysqli_fetch_row($resValorFactura);
+											
+											$valorFactura = $rowValorFactura[0] - $rowValorFactura[1];
+
+											$interesMora = $valorFactura * $porcentajeMora * ($dias / 360);
+
+											$queryValorMora = "INSERT INTO srvfactura_valor_mora (id_cliente, numero_factura, valor_mora, fecha_limite, fecha_actual, dias_mora) VALUES ($rowEstadoPago[0], $rowDetallesCorte[1], $interesMora, '$fechaLimite', '$fecha2' $dias)";
+											mysqli_query($linkbd,$queryValorMora);
+										}
+									}
+									//si nunca ha tenido pagos
+									else {
+										$sqlDetallesCorte = "SELECT id_corte, numero_facturacion FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = $rowEstadoPago[0]";
+										$resDetallesCorte = mysqli_query($linkbd, $sqlDetallesCorte);
+
+										while ($rowDetallesCorte = mysqli_fetch_row($resDetallesCorte)) {
+											//fecha limite de pago y fecha de corte
+											$sqlFechaLimite = "SELECT fecha_limite_pago FROM srvcortes WHERE numero_corte = '$rowDetallesCorte[0]'";
+											$resFechaLimite = mysqli_query($linkbd,$sqlFechaLimite);
+											$rowFechaLimite = mysqli_fetch_row($resFechaLimite);
+
+											$fechaLimite = $rowFechaLimite[0];
+											$fechaCorte = date('Y-m-d');
+
+											//calcula dias de mora
+											$fecha1 = new DateTime($fechaLimite);
+											$fecha2 = new DateTime($fechaCorte);
+											$diff = $fecha1->diff($fecha2);
+											$dias = $diff -> days;
+											
+											//valor de factura
+											$sqlValorFactura = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowDetallesCorte[1] AND id_tipo_cobro != 8 AND id_tipo_cobro != 10";
+											$resValorFactura = mysqli_query($linkbd,$sqlValorFactura);
+											$rowValorFactura = mysqli_fetch_row($resValorFactura);
+											
+											$valorFactura = $rowValorFactura[0] - $rowValorFactura[1];
+
+											$interesMora = $valorFactura * $porcentajeMora * ($dias / 360);
+
+											$queryValorMora = "INSERT INTO srvfactura_valor_mora (id_cliente, numero_factura, valor_mora, dias_mora) VALUES ($rowEstadoPago[0], $rowDetallesCorte[1], $interesMora, $dias)";
+											mysqli_query($linkbd,$queryValorMora);
+										}
+									}
+									
+								}
+								else {
+									//cliente con factura paga, acuerdo de pago o factura reversada
+								}
+
+								$c ++;
+								$porcentaje = $c * 100 / $totalClientes;
+								echo"
+								<script>
+									progres='".round($porcentaje)."';callprogress(progres);
+									
+								</script>";
+								flush();
+								ob_flush();
+								usleep(5);
+							}
+
+						}
+						else {
+							echo"<script>despliegamodalm('visible','2','No se pudo cerrar el corte: estado de pago de facturas');</script>";
+						}
 					}
-					else 
-					{
-						echo "<script>despliegamodalm('visible','1','SE HA FINALIZADO EL CORTE');</script>";
+					else {
+						echo"<script>despliegamodalm('visible','2','No se pudo cerrar el corte: error');</script>";
 					}
 				}
 			  ?>
