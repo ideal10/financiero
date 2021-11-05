@@ -170,7 +170,7 @@
 			<?php 
 				if(@ $_POST['oculto'] == "")
 				{
-					$_POST['onoffswitch'] = "S";
+					$_POST['onoffswitch'] = "N";
 					$_POST['codigo'] = selconsecutivo('srvcortes','numero_corte');
 				}
 			?>
@@ -316,6 +316,13 @@
 
                 if(@$_POST['oculto'] == "3")
 				{	
+					if (@$_POST['onoffswitch'] != 'S') {
+						$cobro_mora = 'N';
+					}
+					else {
+						$cobro_mora = 'S';
+					}
+
 					$validacionCorteActivo = consultaCortesActivos();
 
 					if($validacionCorteActivo == false)
@@ -658,6 +665,32 @@
 								else
 								{
 									//No tiene datos
+								}
+
+								//Interes Moratorio
+								if($cobro_mora == 'S') {
+
+									$sqlCobroMora = "SELECT SUM(valor_mora) FROM srvfactura_valor_mora WHERE id_cliente = $rowCliente[0] AND id_servicio = $rowAsignacionServicio[0]";
+									$resCobraMora = mysqli_query($linkbd,$sqlCobroMora);
+									$rowCobroMora = mysqli_fetch_row($resCobraMora);
+
+									if($rowCobroMora != NULL) {
+										
+										$id_cliente[] 		  = $rowCliente[0];
+										$numero_facturacion[] = $contFacturacion;
+										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
+										$id_servicio[] 		  = $rowAsignacionServicio[0];	
+										$id_tipo_cobro[]	  = 11;
+										$credito[]		   	  = $rowCobroMora[0];
+										$debito[]		   	  = 0;
+										$saldo[]			  = 0;
+									}
+									else {
+										//Cliente no tiene mora
+									}
+								}
+								else {
+									//No se cobra mora
 								}
 
 								if($corte == '1')//cargar saldos iniciales al kardex
