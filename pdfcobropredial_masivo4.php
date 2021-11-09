@@ -435,7 +435,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->ln(10);
 		$pdf->MultiCell(200,6," \n ".utf8_decode(strtoupper($teso))." \n SECRETARIA ADMINISTRATIVA Y FINANCIERA",0,'C');	
 		$posy3=$pdf->GetY();
-		$pdf->Image('imagenes/firma_sonia.JPG' , 75 ,$posy3-32, 70 ,20,'jpg');
+		$pdf->Image('imagenes/firma_jein.JPG' , 75 ,$posy3-32, 70 ,20,'jpg');
 		$pdf->ln(4);
 		$pdf->SetFont('times','',8);
 	//$pdf->multicell(199,4,'* Contra la presente liquidaci'.utf8_decode(ó).'n procede el recurso de reconsideraci'.utf8_decode(ó).'n dentro de los dos (2) meses siguientes a su notificaci'.utf8_decode(ó).'n',0);
