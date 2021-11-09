@@ -183,7 +183,7 @@
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">.: Ingresar Barrio</td>
+					<td class="titulos" colspan="4">.: Registrar Barrio</td>
 
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
