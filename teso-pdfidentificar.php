@@ -47,7 +47,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(10);
     $this->Cell(50.1);
-    $this->Cell(107,25,'RECIBO INGRESOS POR IDENTIFICAR',0,0,'C'); 
+    $this->Cell(107,25,'RECIBO INGRESOS IDENTIFICADOS',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','B',9);
 	
