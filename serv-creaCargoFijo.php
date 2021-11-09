@@ -185,10 +185,10 @@
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;text-align:center" readonly/>
 					</td>
 
-					<td class="tamano01" style="width:3cm;">Servicio:</td>
+					<td class="tamano01" style="width:3cm; text-align:center;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;text-align:center" onDblClick="despliegamodal2('visible', 'servicio');" class="colordobleclik" autocomplete="off"/>
+						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;text-align:center" onDblClick="despliegamodal2('visible', 'servicio');" class="colordobleclik" autocomplete="off" readonly/>
 					</td>
 					
 					<td colspan="6">
@@ -216,8 +216,30 @@
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
 					</td>
 					
+					<td class="tamano01" style="width: 3cm; text-align:center;">Vigencia:</td>
+
+					<td style="width: 15%;">
+						<select name="vigencia" id="vigencia" style="width: 98% !important;" class="centrarSelect">
+                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
+							<?php
+                                for($y = 0; $y < 10; $y++)
+                                {
+                                    $anini = date('Y');
+                                    $anfin = $anini - $y;
+
+                                    if($anfin == $_POST['vigencia'])
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";}
+                                    else 
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
+                                    }
+                                }
+							?>
+						</select>
+					</td>
 				
-					<td class="tamano01" style="width:3cm;">Estado:</td>
+					<td class="tamano01" style="width:3cm; text-align:center;">Estado:</td>
 					
 					<td>
 						<div class="onoffswitch">
@@ -247,14 +269,14 @@
 
 					$_POST['codban'] = selconsecutivo('srvcargo_fijo','id');
 
-					$sqlr="INSERT INTO srvcargo_fijo (id,id_servicio,id_estrato,costo_unidad,estado) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','$valest')";
-					if (!mysqli_query($linkbd,$sqlr))
+					$sqlr="INSERT INTO srvcargo_fijo (id,id_servicio,id_estrato,costo_unidad,estado,vigencia) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','$valest','$_POST[vigencia]')";
+					if (mysqli_query($linkbd,$sqlr))
 					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con exito');</script>";
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						echo"<script>despliegamodalm('visible','2','No se ha podido guardar');</script>";
 					}
 				}
 			?>

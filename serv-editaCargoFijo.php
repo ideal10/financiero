@@ -23,6 +23,7 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
@@ -63,7 +64,7 @@
 				var codigo = document.getElementById('codban').value;
 				var servicio = document.getElementById('codser').value;
 
-				if (validacion01.trim()!='' && validacion02.trim() != '') 
+				if (codigo.trim()!='' && servicio.trim() != '') 
 				{
 					despliegamodalm('visible','4','Esta Seguro de editar el cargo fijo','1');
 				}
@@ -222,7 +223,8 @@
 					$_POST['id_estrato'] = $row[2];
 					$_POST['nombreEstrato'] = buscaEstratoConClase($_POST['id_estrato']);
 					$_POST['valuni'] = $row[3];
-					$_POST['onoffswitch'] = $row[4];
+					$_POST['vigencia'] = $row[4];
+					$_POST['onoffswitch'] = $row[5];
 
 					$sqlr="SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -258,7 +260,7 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
-					<td style="width:15%;">
+					<td style="width:15%; text-align:center;">
 						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
 
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;text-align:center" readonly/>
@@ -297,6 +299,29 @@
 					<td style="width:15%;">
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
 					</td>
+
+					<td class="tamano01" style="width: 3cm; text-align:center;">Vigencia:</td>
+
+					<td style="width: 15%;">
+						<select name="vigencia" id="vigencia" style="width: 98% !important;" class="centrarSelect">
+                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
+							<?php
+                                for($y = 0; $y < 10; $y++)
+                                {
+                                    $anini = date('Y');
+                                    $anfin = $anini - $y;
+
+                                    if($anfin == $_POST['vigencia'])
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";}
+                                    else 
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
+                                    }
+                                }
+							?>
+						</select>
+					</td>
 					
 					<td class="tamano01" style="width:3cm;">Estado:</td>
 
@@ -328,15 +353,16 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvcargo_fijo SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['id_estrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest' WHERE id='".$_POST['codban']."'";
+					$sqlr = "UPDATE srvcargo_fijo SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['id_estrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest', vigencia = '$_POST[vigencia]' WHERE id='".$_POST['codban']."'";
 
-					if (!mysqli_query($linkbd,$sqlr))
+					if (mysqli_query($linkbd,$sqlr))
 					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+						echo "<script>despliegamodalm('visible','3','Se ha almacenado con exito');</script>";
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','3','Se ha almacenado con Exito');</script>";
+						
+						echo"<script>despliegamodalm('visible','2','No se ha podido guardar');</script>";
 					}
 				}
 			?>

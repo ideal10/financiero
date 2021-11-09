@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -17,6 +18,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
 			.onoffswitch
@@ -261,7 +263,7 @@
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible', 'servicios');" class="colordobleclik" autocomplete="off"/>
+						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%; text-align:center;" onDblClick="despliegamodal2('visible', 'servicios');" class="colordobleclik" autocomplete="off" readonly/>
 					</td>
 
 					<td colspan="6">
@@ -286,46 +288,46 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
-						<td colspan="">
-							<select name="concecont" id="concecont" style="width:100%;" >
-								<option value="-1">:: Seleccione Concepto ::</option>
-								<?php
-									$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CB' ORDER BY codigo";
-									$resp = mysqli_query($linkbd,$sqlr);
-									while ($row =mysqli_fetch_row($resp))
+					<td>
+						<select name="concecont" id="concecont" style="width:100%;" class="centrarSelect">
+							<option class='aumentarTamaño' value="-1">SELECCIONE CONCEPTO</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@$_POST['concecont']==$row[0])
 									{
-										if(@$_POST['concecont']==$row[0])
-										{
-											echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-										}
-										else
-										{
-											echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
-										}
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 									}
-								?>
-							</select>
-						</td>
-
-						<td class="tamano01" style="width:3cm;">Centro Costo:</td>
-
-						<td>
-							<select name="cc" id="cc" >
-								<option value="-1">:: Seleccione Cento Costo ::</option>
-								<?php
-									$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
-									$resCentroCosto = mysqli_query($linkbd,$sqlCentroCosto);
-									while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto))
+									else
 									{
-										if(@ $_POST['cc'] == $rowCentroCosto[0])
-										{
-											echo "<option value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
-										}
-										else{echo "<option value='$rowCentroCosto[0]'>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";}
+										echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";
 									}
-								?>
-							</select>
-						</td>
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Centro de Costo:</td>
+
+					<td>
+						<select name="cc" id="cc" class="centrarSelect" style="width: 100%;">
+							<option class='aumentarTamaño' value="-1">SELECCIONE CENTRO DE COSTO</option>
+							<?php
+								$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
+								$resCentroCosto = mysqli_query($linkbd,$sqlCentroCosto);
+								while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto))
+								{
+									if(@ $_POST['cc'] == $rowCentroCosto[0])
+									{
+										echo "<option class='aumentarTamaño' value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
+									}
+									else{echo "<option class='aumentarTamaño' value='$rowCentroCosto[0]'>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
 				</tr>
 
 				<tr>
@@ -333,6 +335,29 @@
 
 					<td style="width:15%;">
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
+					</td>
+
+					<td class="tamano01" style="width:3cm; text-align:center;">Vigencia:</td>
+
+                    <td style="width: 15%">
+						<select name="vigencia" id="vigencia" class="centrarSelect" style="width: 100% !important;">
+                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
+							<?php
+                                for($y = 0; $y < 10; $y++)
+                                {
+                                    $anini = date('Y');
+                                    $anfin = $anini - $y;
+
+                                    if($anfin == $_POST['vigencia'])
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";}
+                                    else 
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
+                                    }
+                                }
+							?>
+						</select>
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Estado:</td>
@@ -365,14 +390,15 @@
 
 					$_POST['codban']=selconsecutivo('srvcostos_estandar','id');
 
-					$sqlr = "INSERT INTO srvcostos_estandar (id,id_servicio,id_estrato,costo_unidad,estado,concepto_contable,centro_costo) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','$valest','$_POST[concecont]','$_POST[cc]')";
-					if(!mysqli_query($linkbd,$sqlr))
+					$sqlr = "INSERT INTO srvcostos_estandar (id,id_servicio,id_estrato,costo_unidad,estado,concepto_contable,centro_costo,vigencia) VALUES ('".$_POST['codban']."','".$_POST['codser']."','".$_POST['id_estrato']."','".$_POST['valuni']."','$valest','$_POST[concecont]','$_POST[cc]', '$_POST[vigencia]')";
+
+					if(mysqli_query($linkbd,$sqlr))
 					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con exito');</script>";	
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar el guardado');</script>";
 					}
 				}
 			?>

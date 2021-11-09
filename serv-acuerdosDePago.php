@@ -467,7 +467,9 @@
 									$resTerceros = mysqli_query($linkbd,$sqlTerceros);
 									$rowTerceros = mysqli_fetch_row($resTerceros);
 
-									$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' ";
+									$vigencia = date('Y');
+
+									$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' AND vigencia = '$vigencia'";
 									$resServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($resServicio);
 

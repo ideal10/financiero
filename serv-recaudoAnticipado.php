@@ -217,11 +217,14 @@
 					$subsidios = 0;
 					$porcentaje = 0;
 					$total = 0;
+					$año = date('Y');
 
 					//consulto estrato
 					$sqlCliente = "SELECT id_estrato FROM srvclientes WHERE id = '$_POST[cliente]'";
 					$resCliente = mysqli_query($linkbd,$sqlCliente);
 					$rowCliente = mysqli_fetch_row($resCliente);
+
+					$vigencia = date('Y');
 
 					//consulta servicios asignados
 					$sqlServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[cliente]'";
@@ -229,14 +232,14 @@
 					while($rowServicios = mysqli_fetch_row($resServicios))
 					{
 						//consulto cargo fijo
-						$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S'";
+						$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND vigencia = '$vigencia'";
 						$resCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 						$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
 
 						$cargoFijo = $rowCargoFijo[0];
 
 						//consulta consumo basico
-						$sqlConsumoBasico = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S'";	
+						$sqlConsumoBasico = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND vigencia = '$año'";	
 						$resConsumoBasico = mysqli_query($linkbd,$sqlConsumoBasico);
 						$rowConsumoBasico = mysqli_fetch_row($resConsumoBasico);
 

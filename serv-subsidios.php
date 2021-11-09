@@ -18,75 +18,9 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label 
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner 
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after 
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px; 
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0; 
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -300,7 +234,7 @@
 					<td>
 						<input type="text" id="cuenta" name="cuenta" style="width:88%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="actualizar()" value="<?php echo @$_POST['cuenta']?>" onClick="document.getElementById('cuenta').focus();document.getElementById('cuenta').select();">
 
-						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
+						<a title="Cuentas presupuestales" onClick="despliegamodal2('visible','presupuesto');" style="cursor:pointer;"><img src="imagenes/find02.png" style="width:20px;"/></a>
 
 						<input type="hidden" value="" name="bc" id="bc">
 					</td>
@@ -385,6 +319,26 @@
 				</tr>	
 
 				<tr>
+					<td class="tamano01">Servicio:</td>
+
+					<td>
+						<select name="servicio" id="servicio" class="centrarSelect" style="width:100%;">
+							<option class='aumentarTamaño' value="-1">SELECCIONE SERVICIO</option>
+							<?php
+								$sqlr="SELECT * FROM srvservicios";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['servicio']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+									}
+									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
+
 					<td class="tamano01">Porcentaje:</td>
 
 					<td>
@@ -400,30 +354,11 @@
 				</tr>
 
 				<tr>
-					<td class="tamano01" style="width:3cm;">Aplicaci&oacute;n Subsidio:</td>
+					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
 					<td>
-						<select name="aplicacion" id="aplicacion" style="width:100%;">
-						<?php
-								$sqlr="SELECT * FROM srvaplicacion_subsidios ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if(@ $_POST['aplicacion']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-								}
-						?>
-						</select>
-					</td>
-					
-					<td class="tamano01" style="width:3cm;">Concepto:</td>
-
-					<td>
-						<select name="concecont" id="concecont" style="width:100%;" >
-							<option value="-1">Seleccione ....</option>
+						<select name="concecont" id="concecont" class="centrarSelect" style="width:100%;" >
+							<option class='aumentarTamaño' value="-1">SELECCIONE CONCEPTO</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -431,36 +366,14 @@
 								{
 									if(@ $_POST['concecont']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 								}
 							?>
 						</select>
 					</td>
 
-					<td class="tamano01">Servicio:</td>
-
-					<td>
-						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
-							<option value="-1">Seleccione ...</option>
-							<?php
-								$sqlr="SELECT * FROM srvservicios";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									if(@ $_POST['servicio']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-								}
-							?>
-						</select>
-					</td>
-				</tr>
-
-				<tr>
 					<td class="tamano01">Estado:</td>
 
 					<td>

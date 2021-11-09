@@ -179,8 +179,8 @@
 
                     <td class="cerrar" style="width:7%" onclick="location.href='serv-principal.php'">Cerrar</td>
                 </tr>
+                
                 <tr>
-                    
                     <td class="tamano01" style="width:3cm; text-align:center;">Vigencia:</td>
                     <td style="width: 35%">
 						<select name="vigencia" id="vigencia" class="centrarSelect" onchange="vigenciarecarga();">
