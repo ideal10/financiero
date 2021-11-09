@@ -839,6 +839,7 @@
 			<?php 
 				if(@$_POST['oculto']=="2")
 				{
+                    $año = date('Y');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_pago'],$fecha);
                     $fechaPago = "$fecha[3]-$fecha[2]-$fecha[1]";
                     $consecutivo = selconsecutivo('srvrecibo_caja','consecutivo');
@@ -1024,7 +1025,7 @@
                                 $resTerceros = mysqli_query($linkbd,$sqlTerceros);
                                 $rowTerceros = mysqli_fetch_row($resTerceros);
 
-                                $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' ";
+                                $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
                                 $resServicio = mysqli_query($linkbd,$sqlServicio);
                                 $rowServicio = mysqli_fetch_row($resServicio);
 

@@ -300,7 +300,7 @@
 					echo "
 						<table class='inicio'>
 							<tr>
-								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 
 								<td class='submenu'>
 									<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
@@ -323,6 +323,7 @@
 								<td class='titulos2' >Servicio</td>
 								<td class='titulos2' style='width:15%;text-align:center'>Estrato</td>
 								<td class='titulos2' style='width:8%;text-align:center'>Valor</td>
+								<td class='titulos2' style='width:8%;text-align:center'>Vigencia</td>
 								<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 							</tr>";
 
@@ -334,7 +335,7 @@
 							{
 								$con2 = $con + $_POST['numpos'];
 
-								if($row[4] == 'S')
+								if($row[5] == 'S')
 								{
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 									$coloracti="#0F0";
@@ -382,6 +383,7 @@
 									<td class='icoop'>$rowser[0]</td>
 									<td class='icoop' style='text-align:center'>$rowEstrato[0]</td>
 									<td class='icoop' style='text-align:center'>$row[3]</td>
+									<td class='icoop' style='text-align:center'>$row[4]</td>
 									<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 									<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 								</tr>";

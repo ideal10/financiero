@@ -292,7 +292,7 @@
 				$credito = array();
 				$debito = array();
 				$saldo = array();
-
+				$año = date('Y');
 
 				//srvcortes_detalles
 				$id_cliente2 = array();
@@ -378,7 +378,7 @@
 								$rowServicio = mysqli_fetch_row($respServicio);
 
 								//Cargo fijo de cada servicio
-								$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' ";
+								$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND vigencia = '$año' ";
 								$respCargoFijo = mysqli_query($linkbd,$sqlCargoFijo);
 								$rowCargoFijo = mysqli_fetch_row($respCargoFijo);
 
@@ -422,7 +422,7 @@
 								}
 								else
 								{
-									$sqlCostoEstandar = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' ";
+									$sqlCostoEstandar = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowCliente[2]' AND vigencia = '$año'";
 									$respCostoEstandar = mysqli_query($linkbd,$sqlCostoEstandar);
 									$rowCostoEstandar = mysqli_fetch_row($respCostoEstandar);
 									
@@ -1025,7 +1025,7 @@
 									$resTerceros = mysqli_query($linkbd,$sqlTerceros);
 									$rowTerceros = mysqli_fetch_row($resTerceros);
 
-									$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$id_servicio[$x]' AND id_estrato = '$rowCliente[1]' ";
+									$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$id_servicio[$x]' AND id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
 									$resServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($resServicio);
 

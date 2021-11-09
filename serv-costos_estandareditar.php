@@ -23,75 +23,9 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label 
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner 
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after 
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px; 
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0; 
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -284,9 +218,10 @@
 					$_POST['id_estrato'] = $row[2];
 					$_POST['nombreEstrato'] = buscaEstratoConClase($row[2]);
 					$_POST['valuni'] = $row[3];
-					$_POST['onoffswitch'] = $row[4];
-					$_POST['concecont'] = $row[5];
-					$_POST['cc'] = $row[6];
+					$_POST['vigencia'] = $row[4];
+					$_POST['onoffswitch'] = $row[5];
+					$_POST['concecont'] = $row[6];
+					$_POST['cc'] = $row[7];
 
 					$sqlr = "SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -321,7 +256,7 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
-					<td style="width:15%;">
+					<td style="width:15%; text-align:center;">
 						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
 
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%; height:30px; text-align:center;" readonly/>
@@ -332,7 +267,7 @@
 					<td class="tamano01" style="width:3cm;">Servicio:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off"/>
+						<input type="text" name="codser" id="codser" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codser'];?>" onChange="buscaservicio();" style="width:100%; text-align:center;" onDblClick="despliegamodal2('visible');" class="colordobleclik" autocomplete="off" readonly/>
 					</td>
 
 					<td colspan="6">
@@ -358,8 +293,8 @@
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
 					<td>
-						<select name="concecont" id="concecont" style="width:100%;" >
-							<option value="-1">:: Seleccione Concepto ::</option>
+						<select name="concecont" id="concecont" class="centrarSelect" style="width:100%;" >
+							<option class='aumentarTamaño' value="-1">SELECCIONE CONCEPTO</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -367,9 +302,9 @@
 								{
 									if(@ $_POST['concecont']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 								}
 							?>
 						</select>
@@ -377,9 +312,9 @@
 
 					<td class="tamano01" style="width:3cm;">Centro Costo:</td>
 
-					<td>
-						<select name="cc" id="cc">
-							<option value="-1">:: Seleccione Cento Costo ::</option>
+					<td style="width: 15%;">
+						<select name="cc" id="cc" class="centrarSelect" style="width: 100%;">
+							<option class='aumentarTamaño' value="-1">SELECCIONE CENTRO DE COSTO</option>
 							<?php
 								$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
 								$resCentroCosto = mysqli_query($linkbd,$sqlCentroCosto);
@@ -387,9 +322,9 @@
 								{
 									if(@ $_POST['cc'] == $rowCentroCosto[0])
 									{
-										echo "<option value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
+										echo "<option class='aumentarTamaño' value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
 									}
-									else{echo "<option value='$rowCentroCosto[0]'>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$rowCentroCosto[0]'>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";}
 								}
 							?>
 						</select>
@@ -401,6 +336,29 @@
 
 					<td style="width:15%;">
 						<input type="text" name="valuni" id="valuni" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valuni'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)"/>
+					</td>
+
+					<td class="tamano01" style="width:3cm; text-align:center;">Vigencia:</td>
+
+                    <td style="width: 15%">
+						<select name="vigencia" id="vigencia" class="centrarSelect" style="width: 100% !important;">
+                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
+							<?php
+                                for($y = 0; $y < 10; $y++)
+                                {
+                                    $anini = date('Y');
+                                    $anfin = $anini - $y;
+
+                                    if($anfin == $_POST['vigencia'])
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";}
+                                    else 
+                                    {
+                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
+                                    }
+                                }
+							?>
+						</select>
 					</td>
 					
 					<td class="tamano01" style="width:3cm;">Estado:</td>
@@ -433,15 +391,14 @@
 						$valest='S';
 					}
 
-					$sqlr = "UPDATE srvcostos_estandar SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['id_estrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest', concepto_contable='$_POST[concecont]', centro_costo='$_POST[cc]' WHERE id='".$_POST['codban']."' ";
-					if(!mysqli_query($linkbd,$sqlr))
+					$sqlr = "UPDATE srvcostos_estandar SET id_servicio = '".$_POST['codser']."', id_estrato = '".$_POST['id_estrato']."', costo_unidad = '".$_POST['valuni']."', estado = '$valest', concepto_contable='$_POST[concecont]', centro_costo='$_POST[cc]', vigencia = '$_POST[vigencia]' WHERE id='".$_POST['codban']."' ";
+					if(mysqli_query($linkbd,$sqlr))
 					{
-						echo"
-						<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+						echo "<script>despliegamodalm('visible','3','Se ha almacenado con exito');</script>";
 					}
 					else 
 					{
-						echo "<script>despliegamodalm('visible','3','Se ha almacenado con Exito');</script>";
+						echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la actualizacion');</script>";
 					}
 				}
 			?>

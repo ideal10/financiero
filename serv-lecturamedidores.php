@@ -6,14 +6,12 @@
 	require "funciones.inc";
 	session_start();
 	date_default_timezone_set("America/Bogota");
-
-	//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
 		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>:: SPID - Servicios Publicos</title>
+		<title>:: IDEAL 10 - Servicios Publicos</title>
 		<style>
 			form input[type='text'] {
 				width:100%;
@@ -202,7 +200,7 @@
 
 					<td class="tamano01">Servicio:</td>
 					<td>
-						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
+						<select name="servicio" id="servicio" style="width:100%;">
 							<option value="-1">Seleccione ...</option>
 							<?php
 								$sqlr="SELECT * FROM srvservicios";

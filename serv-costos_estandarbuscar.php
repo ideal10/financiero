@@ -3,6 +3,7 @@
 	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -16,6 +17,8 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
@@ -284,7 +287,7 @@
 					echo "
 						<table class='inicio'>
 							<tr>
-								<td colspan='5' class='titulos'>.: Resultados Busqueda:</td>
+								<td colspan='6' class='titulos'>.: Resultados Busqueda:</td>
 								<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -298,9 +301,10 @@
 							</tr>
 							<tr><td colspan='5'>Costos Estandar Encontrados: ".$_POST['numtop']."</td></tr>
 							<tr>
-								<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
-								<td class='titulos2' >Servicio</td>
-								<td class='titulos2' style='width:8%;'>Estrato</td>
+								<td class='titulos2' style='text-align:center; width:5%;'>C&oacute;digo</td>
+								<td class='titulos2' style='text-align:center; width:20%;'>Servicio</td>
+								<td class='titulos2' style='width:15%;'>Estrato</td>
+								<td class='titulos2' style='width:10%;'>Vigencia</td>
 								<td class='titulos2' style='width:10%;'>Valor Consumo Basico</td>
 								<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
 							</tr>";
@@ -310,7 +314,7 @@
 							while ($row =mysqli_fetch_row($resp))
 							{
 								$con2=$con+ $_POST['numpos'];
-								if($row[4]=='S')
+								if($row[5]=='S')
 								{
 									$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";
 									$coloracti="#0F0";
@@ -341,9 +345,10 @@
 								echo"
 								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 									<td style='text-align:center' class='icoop'>$row[0]</td>
-									<td class='icoop'>$rowser[0]</td>
+									<td class='icoop' style='text-align:center'>$rowser[0]</td>
 									<td class='icoop'>$rowEstrato[0]</td>
 									<td style='text-align:center' class='icoop'>$row[3] </td>
+									<td style='text-align:center' class='icoop'>$row[4] </td>
 									<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 									<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 								</tr>";

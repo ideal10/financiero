@@ -125,14 +125,7 @@
 
                 if(estado != 'Acuerdo Anulado')
                 {
-                    if(cuotaInicial == cuotaActual)
-                    {
-						despliegamodalm('visible','4','¿Estas seguro de Anular?','1');	
-                    }
-                    else
-                    {
-                        despliegamodalm('visible','2','No se puede Anular, este acuerdo ya tiene cobros realizados');
-                    }
+					despliegamodalm('visible','4','¿Estas seguro de Anular?','1');	
                 }
                 else
                 {

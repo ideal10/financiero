@@ -261,6 +261,7 @@ date_default_timezone_set("America/Bogota");
     <?php
         if(@$_POST['oculto'] == '2')
         {
+            $año = date('Y');
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
 			$fecha="$f[3]-$f[2]-$f[1]";
             $vigencia = $f[3];
@@ -347,7 +348,7 @@ date_default_timezone_set("America/Bogota");
                             $resTerceros = mysqli_query($linkbd,$sqlTerceros);
                             $rowTerceros = mysqli_fetch_row($resTerceros);
 
-                            $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = ".$_POST['servicio'][$x]." AND id_estrato = '$rowCliente[1]' ";
+                            $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = ".$_POST['servicio'][$x]." AND id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
                             $resServicio = mysqli_query($linkbd,$sqlServicio);
                             $rowServicio = mysqli_fetch_row($resServicio);
 
