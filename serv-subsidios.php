@@ -114,29 +114,26 @@
 				}
 			}
 
-			function guardar()
-			{
-				var validacion01 = document.getElementById('codban').value;
-				var validacion02 = document.getElementById('nomban').value;
-				var validacion03 = document.getElementById('idestrato').value;
-				var porcentaje   = document.getElementById('porcentaje').value;
-				var valor 		 = document.getElementById('valor').value;
+			function guardar() {
+				var nombreSubsidio = document.getElementById('nomban').value;
+				var codigoSubsidio = document.getElementById('codban').value;
+				var concepto	   = document.getElementById('concecont').value;
+				var porcentaje     = document.getElementById('porcentaje').value;
+				var vigencia 	   = document.getElementById('vigencia').value;
+				var estrato 	   = document.getElementById('id_estrato').value;
 
-				if((porcentaje != '' && valor == '') || (porcentaje == '' && valor != ''))
-				{
-					if (validacion01.trim()!='' && validacion02.trim() && validacion03 != '-1') 
-					{
+				if (nombreSubsidio != '' && vigencia != '-1' && codigoSubsidio.trim() != '' && concepto != '-1' && estrato != '') {
+					if (porcentaje != '' && porcentaje > 0 && porcentaje <= 100) {
 						despliegamodalm('visible','4','Esta Seguro de Guardar','1');
 					}
-					else 
-					{
-						despliegamodalm('visible','2','Falta informaci&oacute;n para crear el subsidio');
+					else {
+						despliegamodalm('visible','2','Error en el porcentaje del subsidio');	
+						
 					}
 				}
-				else
-				{
-					despliegamodalm('visible','2','Un subsidio solo puede tener un porcentaje o un valor.');	
-				}
+				else {
+					despliegamodalm('visible','2','Falta información para crear el subsidio');
+				}	
 			}
 
 			function actualizar()
@@ -342,18 +339,10 @@
 					<td class="tamano01">Porcentaje:</td>
 
 					<td>
-						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:92%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!=''){echo 'readonly';}?>/>
+						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:92%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();"/>
 						%
 					</td>
 
-					<td class="tamano01">valor:</td>
-
-					<td>
-						<input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!=''){echo 'readonly';}?>/>
-					</td>
-				</tr>
-
-				<tr>
 					<td class="tamano01" style="width:3cm;">Concepto Contable:</td>
 
 					<td>
@@ -370,6 +359,29 @@
 									}
 									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 								}
+							?>
+						</select>
+					</td>
+				</tr>
+
+				<tr>
+					<td class="tamano01" style="width: 3cm; text-align:center;">Vigencia:</td>
+
+					<td style="width: 15%;">
+						<select name="vigencia" id="vigencia" style="width: 98% !important;" class="centrarSelect">
+                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
+							<?php
+                                for($y = 0; $y < 10; $y++) {
+                                    $anini = date('Y');
+                                    $anfin = $anini - $y;
+
+                                    if($anfin == $_POST['vigencia']) {
+                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";
+									}
+                                    else {
+                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
+                                    }
+                                }
 							?>
 						</select>
 					</td>
@@ -430,14 +442,12 @@
 
 					$_POST['codban'] = selconsecutivo('srvsubsidios','id');
 
-					$sqlr = "INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,valor,concepto,estado,id_servicio,aplicacion,cuenta_presupuestal,clasificacion,clasificador) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['idestrato']."','".$_POST['porcentaje']."','".$_POST['valor']."','".$_POST['concecont']."', '$valest','".$_POST['servicio']."', '".$_POST['aplicacion']."','".$_POST['cuenta']."','$clasificacion','$cuentaClasificadora')";
-					if (!mysqli_query($linkbd,$sqlr))
-					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
-					}
-					else 
-					{
+					$sqlr = "INSERT INTO srvsubsidios (id,nombre,id_estrato,porcentaje,concepto,estado,id_servicio,aplicacion,cuenta_presupuestal,clasificacion,clasificador, vigencia) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','".$_POST['id_estrato']."','".$_POST['porcentaje']."','".$_POST['concecont']."', '$valest','".$_POST['servicio']."', '".$_POST['aplicacion']."','".$_POST['cuenta']."','$clasificacion','$cuentaClasificadora', '$_POST[vigencia]')";
+					if (mysqli_query($linkbd,$sqlr)) {
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					}
+					else {
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 					}
 				}
 			?>

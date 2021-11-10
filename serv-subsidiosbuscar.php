@@ -1,8 +1,7 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -16,6 +15,8 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
@@ -196,7 +197,7 @@
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">:: Buscar Subsidios</td>
+					<td class="titulos" colspan="5">:: Buscar Subsidios</td>
 
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
@@ -205,11 +206,17 @@
 					<td class="tamano01" style='width:4cm;'>:: C&oacute;digo o Nombre:</td>
 
 					<td>
-						<input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;'/>
+						<input type="search" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"/>
+					</td>
+
+					<td class="tamano01" style='width:4cm;'>:: Servicio o Estrato:</td>
+
+					<td>
+						<input type="search" name="filter02" id="filter02" value="<?php echo @ $_POST['filter02'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"/>
 					</td>
 
 					<td style="padding-bottom:0px">
-						<em class="botonflecha" onClick="limbusquedas();">Buscar</em>
+						<em class="botonflecha" id="filtro" onClick="limbusquedas();">Buscar</em>
 					</td>
 				</tr> 
 			</table>
@@ -218,16 +225,27 @@
 
 			<?php
 
-				if (@$_POST['nombre']!="")
-				{
-					$crit1="WHERE concat_ws(' ',id,nombre) LIKE '%".$_POST['nombre']."%'";
-				}
-				else 
-				{
-					$crit1='';
+				if (@$_POST['nombre'] != '' && @$_POST['filter02'] != '') {
+					
+					$crit1 = "WHERE concat_ws(' ',S.id, S.nombre) LIKE '%".$_POST['nombre']."%' AND concat_ws(' ', SV.nombre, SE.descripcion) LIKE '%".$_POST['filter02']."%'";
+				} 
+				else {
+					if (@$_POST['nombre'] != '' && @$_POST['filter02'] == '') {
+
+						$crit1 = "WHERE concat_ws(' ',S.id, S.nombre) LIKE '%".$_POST['nombre']."%'";
+					}
+					else {
+						if (@$_POST['nombre'] == '' && @$_POST['filter02'] != '') {
+
+							$crit1 = "WHERE concat_ws(' ', SV.nombre, SE.descripcion) LIKE '%".$_POST['filter02']."%'";
+						}
+						else {
+							$crit1 = '';
+						}
+					}
 				}
 
-				$sqlr="SELECT * FROM srvsubsidios $crit1";
+				$sqlr="SELECT S.id, S.nombre, SV.nombre, SE.descripcion, S.porcentaje, S.vigencia, S.estado FROM srvsubsidios AS S INNER JOIN srvservicios AS SV ON S.id_servicio = SV.id INNER JOIN srvestratos AS SE ON S.id_estrato = SE.id $crit1";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$_POST['numtop']=mysqli_num_rows($resp);
@@ -239,7 +257,7 @@
 					$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
 				}
 
-				$sqlr="SELECT * FROM srvsubsidios $crit1 ORDER BY id ASC $cond2";
+				$sqlr = "SELECT S.id, S.nombre, SV.nombre, SE.descripcion, S.porcentaje, S.vigencia, S.estado FROM srvsubsidios AS S INNER JOIN srvservicios AS SV ON S.id_servicio = SV.id INNER JOIN srvestratos AS SE ON S.id_estrato = SE.id $crit1 ORDER BY S.id DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 
 				$con=1;
@@ -271,7 +289,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -285,13 +303,16 @@
 						</tr>
 
 						<tr>
-							<td colspan='5'>Subsidios Encontrados: ".$_POST['numtop']."</td>
+							<td colspan='7'>Subsidios Encontrados: ".$_POST['numtop']."</td>
 						</tr>
 
 						<tr>
-							<td class='titulos2' style='width:5%;'>C&oacutedigo</td>
-							<td class='titulos2'>Nombre</td>
-							<td class='titulos2'>Estrato</td>
+							<td class='titulos2' style='width:5%; text-align:center;'>Item</td>
+							<td class='titulos2' style='width:15%; text-align:center;'>Nombre</td>
+							<td class='titulos2' style='width:15%; text-align:center;'>Servicio</td>
+							<td class='titulos2' style='width:10%; text-align:center;'>Estrato</td>
+							<td class='titulos2' style='width:7%; text-align:center;'>Porcentaje</td>
+							<td class='titulos2' style='width:7%; text-align:center;'>Vigencia</td>
 							<td class='titulos2' colspan='2' style='width:7%;'>Estado</td>
 						</tr>";
 
@@ -329,16 +350,14 @@
 							$numfil="'$filas'";
 							$filtro="'".@ $_POST['nombre']."'";
 
-							//Nombre Estrato
-							$sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = $row[2] ";
-							$resEstrato = mysqli_query($linkbd,$sqlEstrato);
-							$rowEstrato = mysqli_fetch_row($resEstrato);
-
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td style='text-align:center'>$row[0]</td>
-								<td>$row[1]</td>
-								<td>$rowEstrato[0]</td>
+								<td style='text-align:center'>$row[1]</td>
+								<td style='text-align:center'>$row[2]</td>
+								<td style='text-align:center'>$row[3]</td>
+								<td style='text-align:center'>$row[4] %</td>
+								<td style='text-align:center'>$row[5]</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";
