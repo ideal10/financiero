@@ -144,11 +144,20 @@
 				$crit1 = " ";
 				if ($_POST['nombre'] != "")
 				{
-                    $crit1 = " WHERE concat_ws(' ', nombre1,nombre2,apellido1,apellido2,cedulanit) LIKE '%$_POST[nombre]%'";
+                    $nombredividido = array();
+					$nombredividido = explode(" ", $_POST['nombre']);
+					
+					for ($i=0; $i < count($nombredividido); $i++) 
+					{ 
+						$busqueda = '';
+						$busqueda = " AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$nombredividido[$i]%' ";
+
+						$crit1 = $crit1 . $busqueda;
+					}
                 }
                 //sacar el consecutivo 
                 
-                $sqlr = " SELECT * FROM terceros  $crit1 ";
+                $sqlr = " SELECT * FROM terceros WHERE estado = 'S' $crit1 ";
                 
                 $resp = mysqli_query($linkbd, $sqlr);
                 
@@ -164,8 +173,8 @@
                     $cond2 = "LIMIT $_POST[numpos], $_POST[numres]"; 
                 }
 
-                $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedulanit FROM terceros $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
-                
+                $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedulanit FROM terceros WHERE estado = 'S' $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
+                echo $sqlr;
                 $resp = mysqli_query($linkbd, $sqlr);			
                 
 				$co = 'saludo1a';
