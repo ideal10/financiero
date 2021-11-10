@@ -174,7 +174,7 @@
                 }
 
                 $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedulanit FROM terceros WHERE estado = 'S' $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
-                echo $sqlr;
+        
                 $resp = mysqli_query($linkbd, $sqlr);			
                 
 				$co = 'saludo1a';
