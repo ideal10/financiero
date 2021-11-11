@@ -655,19 +655,19 @@ $linkbd_v7 -> set_charset("utf8");
 										$resd = mysqli_query($linkbd_v7, $sqlr);
 										while($rowd=mysqli_fetch_row($resd))
 										{
-											$nresult = buscaNombreCuentaCCPET($rowd[1],1);
+											$nresult = buscaNombreCuentaCCPET($rowd[0],1);
 												echo "<tr class=$iter>
 													<td >
-														<input name='dcuenta[]' value='$rowd[1]' type='text' size='20' readonly>
+														<input name='dcuenta[]' value='$rowd[0]' type='text' size='20' readonly>
 													</td>
 													<td >
 														<input name='ncuenta[]' value='$nresult' type='text' size='55' readonly>
 													</td>
 													<td >
-														<input name='rvalor[]' value='".number_format($rowd[3],2)."' type='text' size='10' readonly>
+														<input name='rvalor[]' value='".number_format($rowd[1],2)."' type='text' size='10' readonly>
 													</td>
 												</tr>";
-											$var1 = $rowd[3];
+											$var1 = $rowd[1];
 											$var1 = $var1;
 											$cuentavar1 = $cuentavar1+$var1;
 											$_POST['varto'] = number_format($cuentavar1,2,".",",");
