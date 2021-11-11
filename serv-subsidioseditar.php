@@ -1,6 +1,4 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
 	require "comun.inc";
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
@@ -23,76 +21,10 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px;
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0;
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
 
 		<script>
@@ -241,44 +173,43 @@
 			<?php
 				if(@$_POST['oculto'] == "")
 				{
-					$sqlr="SELECT MIN(id), MAX(id) FROM srvsubsidios";
-					$res=mysqli_query($linkbd,$sqlr);
-					$r=mysqli_fetch_row($res);
+					$sqlr = "SELECT MIN(id), MAX(id) FROM srvsubsidios";
+					$res = mysqli_query($linkbd,$sqlr);
+					$r = mysqli_fetch_row($res);
 
 					$_POST['minimo'] = $r[0];
 					$_POST['maximo'] = $r[1];
 
-					$sqlr="SELECT * FROM srvsubsidios WHERE id='".$_GET['idban']."'";
+					$sqlr="SELECT id, nombre, id_estrato, porcentaje, concepto, estado, id_servicio, cuenta_presupuestal, clasificacion, clasificador, vigencia FROM srvsubsidios WHERE id = '".$_GET['idban']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$row =mysqli_fetch_row($resp); 
+					$row = mysqli_fetch_row($resp); 
 
 					$_POST['codban'] 	    = $row[0];
 					$_POST['nomban']        = $row[1];
 					$_POST['id_estrato']    = $row[2];
 					$_POST['nombreEstrato'] = buscaEstratoConClase($row[2]);
 					$_POST['porcentaje']    = $row[3];
-					$_POST['valor']		    = $row[4];
-					$_POST['concecont']     = $row[5];
-					$_POST['onoffswitch']   = $row[6];
-					$_POST['servicio']	    = $row[7];
-					$_POST['aplicacion']    = $row[8];
-					$_POST['cuenta'] 	    = $row[9];
+					$_POST['concecont']     = $row[4];
+					$_POST['onoffswitch']   = $row[5];
+					$_POST['servicio']	    = $row[6];
+					$_POST['cuenta'] 	    = $row[7];
+					$_POST['vigencia'] 		= $row[10];
 
-					switch($row[10])
+					switch($row[8])
 					{
 						case '1':
-							$_POST['cuin'] = $row[11];
-							$_POST['ncuin'] = buscaNombreCLasificador($row[11],1);
+							$_POST['cuin'] = $row[9];
+							$_POST['ncuin'] = buscaNombreCLasificador($row[9],1);
 						break;
 
 						case '2':
-							$_POST['clasificador'] = $row[11];
-							$_POST['nclasificador'] = buscaNombreCLasificador($row[11],2);
+							$_POST['clasificador'] = $row[9];
+							$_POST['nclasificador'] = buscaNombreCLasificador($row[9],2);
 						break;
 
 						case '3':
-							$_POST['clasificadorServicios'] = $row[11];
-							$_POST['nclasificadorServicios'] = buscaNombreCLasificador($row[11],3);
+							$_POST['clasificadorServicios'] = $row[9];
+							$_POST['nclasificadorServicios'] = buscaNombreCLasificador($row[9],3);
 						break;
 					}
 				}
@@ -308,7 +239,7 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
-					<td style="width:15%;">
+					<td style="width:15%; text-align:center;">
 						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
 
 						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['codban'];?>" style="width:60%;height:30px;text-align:center;" readonly/>&nbsp;
@@ -414,58 +345,11 @@
 				</tr>
 
 				<tr>
-					<td class="tamano01">Porcentaje:</td>
-
-					<td>
-						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:90%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!='' && @$_POST['valor'] != '0'){echo 'readonly';}?>/>
-						%
-					</td>
-					<td class="tamano01">valor:</td>
-					<td><input type="text" name="valor" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['valor'];?>" style="width:100%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['porcentaje']!='' && @$_POST['porcentaje'] != '0'){echo 'readonly';}?>/></td>
-				</tr>
-				<tr>
-					<td class="tamano01" style="width:3cm;">Aplicaci&oacute;n Subsidio:</td>
-					<td>
-						<select name="aplicacion" id="aplicacion" style="width:100%;">
-						<?php
-								$sqlr="SELECT * FROM srvaplicacion_subsidios ORDER BY id";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row = mysqli_fetch_row($resp))
-								{
-									if(@ $_POST['aplicacion']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
-								}
-							?>
-						</select>
-					</td>
-
-					<td class="tamano01" style="width:3cm;">Concepto:</td>
-					<td>
-						<select name="concecont" id="concecont" style="width:100%;" >
-							<option value="-1">Seleccione ....</option>
-							<?php
-								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									if(@ $_POST['concecont']==$row[0])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
-								}
-							?>
-						</select>
-					</td>
-
 					<td class="tamano01">Servicio:</td>
 					
 					<td>
-						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()'>
-							<option value="-1">Seleccione ...</option>
+						<select name="servicio" id="servicio" style="width:100%;" onchange='actualizar()' class="centrarSelect">
+							<option class='aumentarTamaño' value="-1">SELECCIONE SERVICIO</option>
 							<?php
 								$sqlr="SELECT * FROM srvservicios";
 								$resp = mysqli_query($linkbd,$sqlr);
@@ -473,9 +357,35 @@
 								{
 									if(@ $_POST['servicio']==$row[0])
 									{
-										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									}
-									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";}
+								}
+							?>
+						</select>
+					</td>
+
+					<td class="tamano01">Porcentaje:</td>
+
+					<td>
+						<input type="text" name="porcentaje" id="porcentaje" onKeyUp="return tabular(event,this)" value="<?php echo @ $_POST['porcentaje'];?>" style="width:90%;height:30px;text-align:center;" onKeyPress="javascript:return solonumeros(event)" onChange="document.form2.submit();" <?php if(@ $_POST['valor']!='' && @$_POST['valor'] != '0'){echo 'readonly';}?>/>
+						%
+					</td>
+
+					<td class="tamano01" style="width:3cm;">Concepto:</td>
+					<td>
+						<select name="concecont" id="concecont" style="width:100%;" class="centrarSelect">
+							<option class='aumentarTamaño' value="-1">SELECCIONE CONCEPTO</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row =mysqli_fetch_row($resp))
+								{
+									if(@ $_POST['concecont']==$row[0])
+									{
+										echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+									}
+									else{echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 								}
 							?>
 						</select>
@@ -483,6 +393,27 @@
 				</tr>
 
 				<tr>
+					<td class="tamano01" style="width: 3cm; text-align:center;">Vigencia:</td>
+
+					<td style="width: 15%;">
+						<select name="vigencia" id="vigencia" style="width: 98% !important;" class="centrarSelect">
+                            <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
+							<?php
+                                for($y = 0; $y < 10; $y++) {
+                                    $anini = date('Y');
+                                    $anfin = $anini - $y;
+
+                                    if($anfin == $_POST['vigencia']) {
+                                        echo "<option class='aumentarTamaño' value='$anfin' SELECTED>$anfin</option>";
+									}
+                                    else {
+                                        echo "<option class='aumentarTamaño' value='$anfin'>$anfin</option>";
+                                    }
+                                }
+							?>
+						</select>
+					</td>
+
 					<td class="tamano01">Estado:</td>
 
 					<td>
@@ -538,15 +469,15 @@
 						$cuentaClasificadora = '';
 					}
 
-					$sqlr ="UPDATE srvsubsidios SET nombre='$_POST[nomban]',id_estrato='$_POST[id_estrato]',porcentaje='$_POST[porcentaje]', valor='$_POST[valor]',concepto='$_POST[concecont]',estado='$valest', id_servicio = '$_POST[servicio]', aplicacion = '$_POST[aplicacion]',cuenta_presupuestal='$_POST[cuenta]',clasificacion=$clasificacion,clasificador=$cuentaClasificadora WHERE id='$_POST[codban]' ";
+					$sqlr ="UPDATE srvsubsidios SET nombre='$_POST[nomban]',id_estrato='$_POST[id_estrato]',porcentaje='$_POST[porcentaje]', concepto='$_POST[concecont]',estado='$valest', id_servicio = '$_POST[servicio]', aplicacion = '$_POST[aplicacion]',cuenta_presupuestal='$_POST[cuenta]',clasificacion=$clasificacion,clasificador=$cuentaClasificadora, vigencia = '$_post[vigencia]' WHERE id='$_POST[codban]' ";
 					
-					if (!mysqli_query($linkbd,$sqlr))
-					{
-						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
-					}
-					else 
-					{
+					if (mysqli_query($linkbd,$sqlr)) {
+
 						echo "<script>despliegamodalm('visible','3','Se ha Edito con Exito');</script>";
+					}
+					else {
+						
+						echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 					}
 				}
 			?>
