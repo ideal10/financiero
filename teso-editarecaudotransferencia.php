@@ -651,7 +651,7 @@ $linkbd_v7 -> set_charset("utf8");
 										$iter2='saludo2';
 										$cr=0;
 
-										$sqlr = "SELECT cuenta, valor FROM pptoingtranppto WHERE idrecibo = $_POST[idcomp] AND cuenta =! ''";
+										$sqlr = "SELECT cuenta, valor FROM pptoingtranppto WHERE idrecibo = $_POST[idcomp] AND cuenta != ''";
 										$resd = mysqli_query($linkbd_v7, $sqlr);
 										while($rowd=mysqli_fetch_row($resd))
 										{
