@@ -95,7 +95,7 @@
 		<form name="form2" method="post" action="">
 			<table class="inicio" align="center">
 				<tr>
-					<td class="titulos" colspan="6">.: Agregar Secci&oacute;n Presupuestal</td>
+					<td class="titulos" colspan="6">.: Crear Unidad Ejecutora</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -105,12 +105,12 @@
 					<td><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:80%;height:30px;" onKeyUp="return tabular(event,this)"/></td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:8%;">.: Ingresos:</td>
+					<td class="tamano01" style="width:8%;">.: Entidad:</td>
 					<td>
 						<select name="tipo" id="tipo" style="width:98%;height:30px;">
 							<option value="" >Seleccione...</option>
-							<option value="S" <?php if ($_POST['tipo']=="S"){echo "selected";}?>>SI</option>
-							<option value="N" <?php if ($_POST['tipo']=="N"){echo "selected";}?>>NO</option>
+							<option value="S" <?php if ($_POST['tipo']=="S"){echo "selected";}?>>INTERNO</option>
+							<option value="N" <?php if ($_POST['tipo']=="N"){echo "selected";}?>>EXTERNO</option>
 						</select> 
 					</td>
 					<td class="tamano01">.: Activo:</td>
@@ -141,8 +141,30 @@
 				if($_POST['oculto']=="2")
 				{
 					$sqlr="INSERT INTO pptouniejecu (id_cc,nombre,estado,entidad)VALUES ('".$_POST['codigo']."','".$_POST['nombre']."', '".$_POST['estado']."','".$_POST['tipo']."')";
-					if (!mysqli_query($linkbd,$sqlr)){echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";}
-					else {echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";}
+
+					if (mysqli_query($linkbd,$sqlr)){
+
+						if ($_POST['tipo'] == 'S') {
+							$idSeccionPresupuestal = selconsecutivo('pptoseccion_presupuestal', 'id_seccion_presupuestal');
+
+							$sqlr = "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado) VALUES ($idSeccionPresupuestal, '$_POST[codigo]', '$_POST[nombre]', '$_POST[estado]')";
+
+							if (mysqli_query($linkbd,$sqlr)) {
+								
+								echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+							}
+							else {
+								echo "<script>despliegamodalm('visible','2','No se pudo ejecutar el guardado');</script>";	
+							}
+						}
+						else {
+							echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+						}
+					}
+					else {
+						
+						echo "<script>despliegamodalm('visible','2','No se pudo ejecutar el guardado');</script>";
+					}
 				}
 			?>
 			<script type="text/javascript">$('#nombre').alphanum({allow: ''});</script>

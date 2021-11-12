@@ -17,7 +17,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+    <title>:: IDEAL 10 - PRESUPUESTO</title>
     <link href="css/css2n.css" rel="stylesheet" type="text/css"/>
     <link href="css/css3n.css" rel="stylesheet" type="text/css"/>
     <link href="css/css4.css" rel="stylesheet" type="text/css"/>
@@ -80,7 +80,7 @@
             }
 
 			function funcionmensaje() {
-                document.location.href = "serv-creaSeccionPresupuestal.php";
+                document.location.href = "ccpet-crearSeccionPresupuestal.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -117,21 +117,21 @@
     <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
     <span id="todastablas2"></span>
     <table>
-        <tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
+        <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 
-        <tr><?php menu_desplegable("serv");?></tr>
+        <tr><?php menu_desplegable("ccpet");?></tr>
 
         <tr>
             <td colspan="3" class="cinta">
-                <a href="serv-crearSeccionPresupuestal.php" class="mgbt"><img src="imagenes/add.png"/></a>
+                <a href="ccpet-crearSeccionPresupuestal.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
                 <a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 
-                <a href="serv-buscaSeccionPresupuestal.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                <a href="ccpet-buscaSeccionPresupuestal.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
                 <a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
-                <a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                <a onclick="mypop=window.open('ccpet-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                 <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 
@@ -150,7 +150,7 @@
         <?php 
             if(@$_POST['oculto'] == "")
             {				
-                $numero = selconsecutivo('srvseccion_presupuestal', 'id_seccion_presupuestal');
+                $numero = selconsecutivo('pptoseccion_presupuestal', 'id_seccion_presupuestal');
                 $_POST['codigo'] = str_pad($numero, 2, "0", STR_PAD_LEFT);
                 $_POST['onoffswitch'] = 'S';
             }
@@ -160,7 +160,7 @@
                 <tr>
                     <td class="titulos" colspan="6">.: Crear Secci&oacute;n Presupuestal</td>
 
-                    <td class="cerrar" style="width:7%" onclick="location.href='serv-principal.php'">Cerrar</td>
+                    <td class="cerrar" style="width:7%" onclick="location.href='ccpet-principal.php'">Cerrar</td>
                 </tr>
 
                 <tr>
@@ -186,27 +186,17 @@
                                 while ($row = mysqli_fetch_row($resp)) {
 
                                     if(@$_POST['unidadEjecutora'] == $row[0]) {
-                                        echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1]</option>";
+                                        echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0]</option>";
                                     }
                                     else {
-                                        echo "<option class='aumentarTamaño' value='$row[0]'>$row[1]</option>";
+                                        echo "<option class='aumentarTamaño' value='$row[0]'>$row[0]</option>";
                                     }
                                 }                                
 							?>
 						</select>
 					</td>
 
-                    <td class="tamano01" style="width:3cm; text-align:center;">Centro de Costos:</td>
-                    <td style="width: 15%">
-						<select name="centroCostos" id="centroCostos" class="centrarSelect" style="width:100%;">
-                            <option class="aumentarTamaño" value="-1">SELECCIONE CENTRO COSTOS</option>
-							<?php
-                                                            
-							?>
-						</select>
-					</td>
-
-                    <td class="tamano01">Estado:</td>
+                    <td class="tamano01" style='text-align:center;'>Estado:</td>
 
 					<td>
 						<div class="onoffswitch">
@@ -225,7 +215,7 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "INSERT INTO srvseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado) VALUES ($_POST[codigo], $_POST[unidadEjecutora], '$_POST[nombre]', '$_POST[onoffswitch]')";
+                $query = "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado) VALUES ($_POST[codigo], '$_POST[unidadEjecutora]', '$_POST[nombre]', '$_POST[onoffswitch]')";
                 
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha guardado con exito');</script>";

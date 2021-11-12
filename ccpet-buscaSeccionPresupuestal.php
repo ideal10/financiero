@@ -42,7 +42,7 @@
 
 				numpag++;
 
-				location.href="serv-editaSeccionPresupuestal.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="ccpet-editaSeccionPresupuestal.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -88,11 +88,11 @@
     <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
     <span id="todastablas2"></span>
     <table>
-        <tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>	 
-        <tr><?php menu_desplegable("serv");?></tr>
+        <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>	 
+        <tr><?php menu_desplegable("ccpet");?></tr>
         <tr>
             <td colspan="3" class="cinta">
-                <a href="serv-crearSeccionPresupuestal.php" class="mgbt"><img src="imagenes/add.png"/></a>
+                <a href="ccpet-crearSeccionPresupuestal.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
                 <a class="mgbt"><img src="imagenes/guardad.png" title="Guardar"/></a>
 
@@ -100,7 +100,7 @@
 
                 <a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
-                <a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                <a onclick="mypop=window.open('ccpet-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                 <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
             </td>
@@ -177,7 +177,7 @@
             <tr>
                 <td class="titulos" colspan="4">:: Buscar Secci&oacute;n Presupuestal</td>
 
-                <td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
+                <td class="cerrar" style="width:7%" onClick="location.href='ccpet-principal.php'">Cerrar</td>
             </tr>
 
             <tr>
@@ -203,7 +203,7 @@
                 $crit1 = '';
             }
 
-            $sqlr = "SELECT SP.id_seccion_presupuestal, SP.nombre, UJ.nombre, SP.estado FROM srvseccion_presupuestal AS SP INNER JOIN pptouniejecu AS UJ ON SP.id_unidad_ejecutora = UJ.id_cc $crit1 ORDER BY SP.id_seccion_presupuestal";
+            $sqlr = "SELECT SP.id_seccion_presupuestal, SP.nombre, UJ.nombre, SP.estado FROM pptoseccion_presupuestal AS SP INNER JOIN pptouniejecu AS UJ ON SP.id_unidad_ejecutora = UJ.id_cc $crit1 ORDER BY SP.id_seccion_presupuestal";
 
             $resp = mysqli_query($linkbd,$sqlr);
 
@@ -218,7 +218,7 @@
                 $cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
             }
 
-            $sqlr = "SELECT SP.id_seccion_presupuestal, SP.nombre, UJ.nombre, SP.estado FROM srvseccion_presupuestal AS SP INNER JOIN pptouniejecu AS UJ ON SP.id_unidad_ejecutora = UJ.id_cc $crit1 ORDER BY SP.id_seccion_presupuestal $cond2";
+            $sqlr = "SELECT SP.id_seccion_presupuestal, SP.nombre, UJ.nombre, SP.estado FROM pptoseccion_presupuestal AS SP INNER JOIN pptouniejecu AS UJ ON SP.id_unidad_ejecutora = UJ.id_cc $crit1 ORDER BY SP.id_seccion_presupuestal $cond2";
             $resp = mysqli_query($linkbd,$sqlr);
 
             $con = 1;

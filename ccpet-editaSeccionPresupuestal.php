@@ -85,7 +85,7 @@
             }
 
 			function funcionmensaje() {
-                document.location.href = "serv-creaSeccionPresupuestal.php";
+                document.location.href = "ccpet-creaSeccionPresupuestal.php";
 			}
 
 			function respuestaconsulta(pregunta)
@@ -120,7 +120,7 @@
             function iratras(scrtop, numpag, limreg, filtro)
 			{
 				var idcta = document.getElementById('codigo').value;
-				location.href="serv-buscaSeccionPresupuestal.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
+				location.href="ccpet-buscaSeccionPresupuestal.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 
             function adelante(scrtop, numpag, limreg, filtro)
@@ -135,7 +135,7 @@
 						actual = "0" + actual;
 					}
 
-					location.href="serv-editaSeccionPresupuestal.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="ccpet-editaSeccionPresupuestal.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 
@@ -151,7 +151,7 @@
 						actual = "0" + actual;
 					}
 
-					location.href="serv-editaSeccionPresupuestal.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					location.href="ccpet-editaSeccionPresupuestal.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
     </script>
@@ -165,21 +165,21 @@
         $scrtop = 26 * $totreg;
     ?>
     <table>
-        <tr><script>barra_imagenes("serv");</script><?php cuadro_titulos();?></tr>
+        <tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
 
-        <tr><?php menu_desplegable("serv");?></tr>
+        <tr><?php menu_desplegable("ccpet");?></tr>
 
         <tr>
             <td colspan="3" class="cinta">
-                <a href="serv-crearSeccionPresupuestal.php" class="mgbt"><img src="imagenes/add.png"/></a>
+                <a href="ccpet-crearSeccionPresupuestal.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
                 <a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 
-                <a href="serv-buscaSeccionPresupuestal.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                <a href="ccpet-buscaSeccionPresupuestal.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
                 <a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
-                <a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                <a onclick="mypop=window.open('ccpet-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                 <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 
@@ -198,14 +198,14 @@
         <?php 
             if(@$_POST['oculto'] == "")
             {				
-                $sqlr = "SELECT MIN(id_seccion_presupuestal), MAX(id_seccion_presupuestal) FROM srvseccion_presupuestal";
+                $sqlr = "SELECT MIN(id_seccion_presupuestal), MAX(id_seccion_presupuestal) FROM pptoseccion_presupuestal";
                 $res = mysqli_query($linkbd,$sqlr);
                 $r = mysqli_fetch_row($res);
 
                 $_POST['minimo'] = $r[0];
                 $_POST['maximo'] = $r[1];
 
-                $sqlr = "SELECT id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado FROM srvseccion_presupuestal WHERE id_seccion_presupuestal = '$_GET[idban]' ";
+                $sqlr = "SELECT id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$_GET[idban]' ";
                 $resp = mysqli_query($linkbd,$sqlr);
                 $row = mysqli_fetch_row($resp); 
 
@@ -220,7 +220,7 @@
                 <tr>
                     <td class="titulos" colspan="6">.: Crear Secci&oacute;n Presupuestal</td>
 
-                    <td class="cerrar" style="width:7%" onclick="location.href='serv-principal.php'">Cerrar</td>
+                    <td class="cerrar" style="width:7%" onclick="location.href='ccpet-principal.php'">Cerrar</td>
                 </tr>
 
                 <tr>
@@ -258,16 +258,6 @@
 						</select>
 					</td>
 
-                    <td class="tamano01" style="width:3cm; text-align:center;">Centro de Costos:</td>
-                    <td style="width: 15%">
-						<select name="centroCostos" id="centroCostos" class="centrarSelect" style="width:100%;">
-                            <option class="aumentarTamaño" value="-1">SELECCIONE CENTRO COSTOS</option>
-							<?php
-                                                            
-							?>
-						</select>
-					</td>
-
                     <td class="tamano01">Estado:</td>
 
 					<td>
@@ -289,7 +279,7 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "UPDATE srvseccion_presupuestal SET id_unidad_ejecutora = $_POST[unidadEjecutora], nombre = $_POST[nombre], estado = $_POST[onoffswitch] WHERE id_seccion_presupuestal = '$_GET[idban]'";
+                $query = "UPDATE pptoseccion_presupuestal SET id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = $_POST[nombre], estado = $_POST[onoffswitch] WHERE id_seccion_presupuestal = '$_GET[idban]'";
                 
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha editado con exito');</script>";
