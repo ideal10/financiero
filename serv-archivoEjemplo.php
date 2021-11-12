@@ -17,7 +17,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>:: IDEAL 10 - Clientes Servicios P&uacute;blicos</title>
+    <title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
     <link href="css/css2n.css" rel="stylesheet" type="text/css"/>
     <link href="css/css3n.css" rel="stylesheet" type="text/css"/>
     <link href="css/css4.css" rel="stylesheet" type="text/css"/>
