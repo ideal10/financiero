@@ -14,9 +14,9 @@
 	session_start();
 	session_destroy();
 	date_default_timezone_set("America/Bogota");
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$datin=datosiniciales();
+	$datin = datosiniciales();
 	//error_reporting(E_ALL);
 	//ini_set('display_errors', '1');
 ?>
@@ -107,7 +107,7 @@
 					$archivo = '.env';
 					$contenido = file_get_contents($archivo);
 					$contenido = explode("\n",$contenido);
-					$_POST['basesfun']=str_replace('DB_NAME=','',$contenido[1]);
+					$_POST['basesfun'] = str_replace('DB_NAME=','',$contenido[1]);
 					//actualizar tablas
 					$num=0;
 					for ($row = 2; $row <= $highestRow; $row++)
@@ -233,13 +233,46 @@
 								{
 									$sqlrcb="SHOW CREATE FUNCTION $nomtabla";
 									$rescb=mysqli_query($linkbd,$sqlrcb);
+									if ( mysqli_num_rows($rescb) == 1 ){echo "sale";}
+									else
+									{
+										if($instruccion != '')
+										{
+											//$sqlrat=$instruccion;
+											//mysqli_query($linkbd,$sqlrat);
+											$dbname = $datin[0];
+											$dbhost = $datin[1]; 
+											$dbuser = $datin[2];
+											$dbpass = $datin[3];
+											$backupFile1 = "funcionesmysql/$instruccion";
+											$mysqldumppath1 = '"../../mysql/bin/mysql.exe"';
+											//$command1 = "$mysqldumppath1 -h $dbhost -u$dbuser -p$dbpass $dbname < $backupFile1";
+											//system($command1);
+											
+											
+
+										}
+									}
+								}
+							}break;
+							case "7": //******Crear campos en la tabla si no existen y rellenar campos si es necesario
+							{
+								if($nomtabla != '' && $nomcampo != '')
+								{
+									$sqlrcb="SHOW COLUMNS FROM $nomtabla LIKE '$nomcampo'";
+									$rescb=mysqli_query($linkbd,$sqlrcb);
 									if ( mysqli_num_rows($rescb) == 1 ){}
 									else
 									{
 										if($instruccion != '')
 										{
-											$sqlrat=$instruccion;
-											mysqli_query($linkbd,$sqlrat);
+											$partestablas= explode('<->', $instruccion); ///dividir
+											$numpartes=count($partestablas);
+											for($x=0;$x<$numpartes;$x++)
+											{
+												$sqlrat=$partestablas[$x];
+												mysqli_query($linkbd,$sqlrat);
+											}
 										}
 									}
 								}
