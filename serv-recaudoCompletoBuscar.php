@@ -150,22 +150,22 @@
 					<td class="tamano01" style='width:4cm;'>:: C&oacute;digo Factura:</td>
 
 					<td>
-                        <input type="search" name="codigoFactura" id="codigoFactura" value="<?php echo @ $_POST['codigoFactura'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="codigoFactura" id="codigoFactura" value="<?php echo @ $_POST['codigoFactura'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
 
                     <td class="tamano01" style='width:4cm;'>:: C&oacute;digo Usuario:</td>
 
                     <td>
-                        <input type="search" name="codigoUsuario" id="codigoUsuario" value="<?php echo @ $_POST['codigoUsuario'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="codigoUsuario" id="codigoUsuario" value="<?php echo @ $_POST['codigoUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
 
 					<td class="tamano01" style='width:4cm;'>:: Nombre Usuario:</td>
 
                     <td>
-                        <input type="search" name="nombreUsuario" id="nombreUsuario" value="<?php echo @ $_POST['nombreUsuario'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="nombreUsuario" id="nombreUsuario" value="<?php echo @ $_POST['nombreUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
                     
-					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
+					<td style="padding-bottom:0px"><em class="botonflecha" id="filtro" onClick="limbusquedas();">Buscar</em></td>
 					
 				</tr>
 
@@ -173,43 +173,32 @@
 
 			<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
-				if (@$_POST['codigoFactura'] != '' && @ $_POST['codigoUsuario'] != '')
-                {
-                    $crit1 = "WHERE concat_ws('', D.id_cliente, C.cod_usuario, D.numero_facturacion) LIKE '%".$_POST['codigoUsuario']."%' AND numero_facturacion = '".$_POST['codigoFactura']."' ";
-                }
-				else 
-                {
-                    if(@$_POST['codigoUsuario'] != '')
-                    {
-						$crit1 = "WHERE concat_ws('', C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%'";
-                    }
-                    else
-                    {
-                        if(@$_POST['codigoFactura'] != '')
-                        {
-                            $crit1 = "WHERE D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
-                        }
-                        else
-                        {
-							if (@$_POST['nombreUsuario'] != '') {
+				
+				
+				if(@$_POST['codigoUsuario'] != '')
+				{
+					$crit1 = "AND concat_ws('', C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%' ";
+				}
+				
+				
+				if(@$_POST['codigoFactura'] != '')
+				{
+					$crit1 = "AND D.numero_facturacion = '".$_POST['codigoFactura']."' ";   
+				}
+			
+				if (@$_POST['nombreUsuario'] != '') {
 
-								$nombredividido = array();
-								$nombredividido = explode(" ", $_POST['nombreUsuario']);
-								
-								for ($i=0; $i < count($nombredividido); $i++) 
-								{ 
-									$busqueda = '';
-									$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
+					$nombredividido = array();
+					$nombredividido = explode(" ", $_POST['nombreUsuario']);
+					
+					for ($i=0; $i < count($nombredividido); $i++) 
+					{ 
+						$busqueda = '';
+						$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
 
-									$condicion = $condicion . $busqueda;
-								}
-							}
-							else {
-								$crit1 = '';
-							}
-                        }
-                    }
-                }
+						$crit1 = $crit1 . $busqueda;
+					}
+				}
 
 				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN srvclientes AS SC ON D.id_cliente = SC.id INNER JOIN terceros AS T ON SC.id_tercero = T.id_tercero $crit1 ORDER BY R.consecutivo DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
@@ -222,7 +211,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN srvclientes AS SC ON D.id_cliente = SC.id INNER JOIN terceros AS T ON SC.id_tercero = T.id_tercero $crit1 ORDER BY R.consecutivo DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN srvclientes AS SC ON D.id_cliente = SC.id INNER JOIN terceros AS T ON SC.id_tercero = T.id_tercero WHERE R.consecutivo != '' $crit1 ORDER BY R.consecutivo DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
