@@ -4478,6 +4478,16 @@ function selconsecutivohres($campo)
 	$mx=$mx+1;
 	return $mx;
 }
+function selconsecutivomulti($tabla,$campo,$base)
+{
+	$linkmulti = conectar_Multi($base);
+	$linkmulti -> set_charset("utf8");
+	$sqlr="SELECT MAX(CONVERT($campo, SIGNED INTEGER)) FROM $tabla";
+	$resp = mysqli_query($linkmulti,$sqlr);
+	while ($row =mysqli_fetch_row($resp)){$mx=$row[0];}
+	$mx=$mx+1;
+	return $mx;
+}
 function busquedageneralSN($ntabla,$ncampo,$datocp)
 {
 	$datin=datosiniciales();

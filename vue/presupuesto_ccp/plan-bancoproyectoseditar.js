@@ -2091,8 +2091,17 @@ var app = new Vue({
 					{
 						if(this.selecproductosa.length > 0)
 						{
-
-							this.valida_proyecto = 'SI';
+							if (this.codigo.length == 13)
+							{
+								this.valida_proyecto = 'SI';
+							}
+							else
+							{
+								this.toggleMensaje();
+								this.colortitulosmensaje='crimson';
+								this.titulomensaje='Mensaje de Error';
+								this.contenidomensaje='El Código debe contener 13 digitos';
+							}
 						}
 						else
 						{
