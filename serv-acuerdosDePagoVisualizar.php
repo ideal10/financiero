@@ -342,24 +342,46 @@
 			<?php 
 				if(@$_POST['oculto'] == "2")
 				{
+					$comprobanteAcuerdo = '39';
+
+					$fecha = date("d/m/Y");
+
+					$sqlAcuerdoPago = "SELECT numero_factura FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
+					$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
+					$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+
+					$sqlComprobantesCab = "SELECT numerotipo, tipo_comp, fecha, concepto FROM comprobante_cab WHERE tipo_comp = '$comprobanteAcuerdo' AND numerotipo = '$_POST[codban]'";
+					$resComprobantesCab = mysqli_query($linkbd,$sqlComprobantesCab);
+					$rowComprobantesCab = mysqli_fetch_row($resComprobantesCab);
+
+					$consecutivo_reversion = selconsecutivo('srvacuerdo_pago_reversado', 'id_acuerdo_reversado');
+
+					$query = "INSERT INTO srvacuerdo_pago_reversado (id_acuerdo_reversado, id_acuerdo_pago, numero_factura, fecha) VALUES ($consecutivo_reversion, $rowComprobantesCab[0], $rowAcuerdoPago[0], '$fecha')";
+
+					$sqlComprobantesDet = "SELECT * FROM comprobante_det WHERE id_comp = '$comprobanteAcuerdo $_POST[codban]'";
+					$resComprobantesDet = mysqli_query($linkbd,$sqlComprobantesDet);
+					while ($rowComprobantesDet = mysqli_fetch_row($resComprobantesDet)) {
+
+
+					}
                     $sqlr = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = '$_POST[codban]'";
-                    if(mysqli_query($linkbd,$sqlr)) 
-					{	
-						echo 
-                        "
-                            <script>
-                                despliegamodalm('visible','1','Se ha Anulado con Exito');
-                            </script>
-                        ";
-					}
-					else 
-					{
-						echo"
-                            <script>
-                                despliegamodalm('visible','2','No se pudo Anular.');
-                            </script>
-                        ";
-					}
+                    // if(mysqli_query($linkbd,$sqlr)) 
+					// {	
+					// 	echo 
+                    //     "
+                    //         <script>
+                    //             despliegamodalm('visible','1','Se ha Anulado con Exito');
+                    //         </script>
+                    //     ";
+					// }
+					// else 
+					// {
+					// 	echo"
+                    //         <script>
+                    //             despliegamodalm('visible','2','No se pudo Anular.');
+                    //         </script>
+                    //     ";
+					// }
                 }
 			?>
 		</form>

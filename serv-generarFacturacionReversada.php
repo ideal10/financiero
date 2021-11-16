@@ -451,7 +451,7 @@ date_default_timezone_set("America/Bogota");
                             $resServicio = mysqli_query($linkbd,$sqlServicio);
                             $rowServicio = mysqli_fetch_row($resServicio);
                             
-                            $sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' ";
+                            $sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
                             $resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
                             $rowSubsidio = mysqli_fetch_row($resSubsidio);
 

@@ -172,6 +172,7 @@
 				{
 					$_POST['onoffswitch'] = "N";
 					$_POST['codigo'] = selconsecutivo('srvcortes','numero_corte');
+					
 				}
 			?>
             
@@ -496,9 +497,7 @@
 								}
 
 								//Subsidios
-								/* Aplicacion: 1. Cargo Fijo + Lectura, 2. Lectura, 3. Cargo Fijo*/
-
-								$sqlSubsidio = "SELECT porcentaje, valor FROM srvsubsidios WHERE id_estrato = '$rowCliente[2]' ";
+								$sqlSubsidio = "SELECT porcentaje FROM srvsubsidios WHERE id_estrato = '$rowCliente[2]' AND vigencia = '$año'";
 								$respSubsidio = mysqli_query($linkbd,$sqlSubsidio);
 								$rowSubsidio = mysqli_fetch_row($respSubsidio);
 
@@ -523,19 +522,7 @@
 									}
 									else
 									{
-										$porcentaje = $rowSubsidio[1];
-										$totalCargoFijoAndLectura = $valortotalLectura + $cargoFijo;
-										$totalSubsidio = $totalCargoFijoAndLectura - $porcentaje;								
-
-										//Tiene datos
-										$id_cliente[]  		  = $rowCliente[0];
-										$numero_facturacion[] = $contFacturacion;
-										$tipoMovimiento[] 	  = $_POST['tipoMovimiento'];
-										$id_servicio[] 		  = $rowAsignacionServicio[0];	
-										$id_tipo_cobro[]	  = 5;
-										$credito[]		   	  = 0;
-										$debito[]			  = $totalSubsidio;
-										$saldo[]			  = 0;
+										//No tiene porcentaje
 									}
 								}
 								else
@@ -1188,7 +1175,7 @@
 									$resServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($resServicio);
 									
-									$sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' ";
+									$sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
 									$resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
 									$rowSubsidio = mysqli_fetch_row($resSubsidio);
 
