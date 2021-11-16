@@ -80,8 +80,7 @@
             }
 
 			function funcionmensaje() {
-                var codigo = document.getElementById('codigo').value;
-                document.location.href = "ccpet-editaSeccionPresupuestal.php?idban="+codigo;
+                document.location.href = "ccpet-crearSeccionPresupuestal.php";
 			}
 
 			function respuestaconsulta(pregunta)

@@ -85,7 +85,7 @@
             }
 
 			function funcionmensaje() {
-                document.location.href = "ccpet-creaSeccionPresupuestal.php";
+                document.form2.submit();
 			}
 
 			function respuestaconsulta(pregunta)
@@ -164,6 +164,13 @@
 				    document.form2.submit();        
                 }
             }
+
+            function cambiocheck()
+			{
+				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
+				else{document.getElementById('myonoffswitch').value='S';}
+				document.form2.submit();
+			}
     </script>
 </head>
 <body>
@@ -219,7 +226,7 @@
                 $resp = mysqli_query($linkbd,$sqlr);
                 $row = mysqli_fetch_row($resp); 
 
-                $_POST['codigo'] = str_pad($row[0], 2, '0', STR_PAD_LEFT);
+                $_POST['codigo'] = $row[0];
                 $_POST['unidadEjecutora'] = $row[1];
                 $_POST['nombre'] = $row[2];
                 $_POST['onoffswitch'] = $row[3];
@@ -301,9 +308,11 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "UPDATE pptoseccion_presupuestal SET id_seccion_presupuestal = '$_POST[codigo]', id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$_POST[onoffswitch]' WHERE id_seccion_presupuestal = '$_GET[idban]'";
+                if (@ $_POST['onoffswitch']!='S'){$valest='N';}
+				else {$valest='S';}
+
+                $query = "UPDATE pptoseccion_presupuestal SET id_seccion_presupuestal = '$_POST[codigo]', id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$valest' WHERE id_seccion_presupuestal = '$_GET[idban]'";
                 echo $query;
-                
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha editado con exito');</script>";
                 }
