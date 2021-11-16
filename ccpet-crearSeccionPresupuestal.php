@@ -80,7 +80,8 @@
             }
 
 			function funcionmensaje() {
-                document.location.href = "ccpet-crearSeccionPresupuestal.php";
+                var codigo = document.getElementById('codigo').value;
+                document.location.href = "ccpet-editaSeccionPresupuestal.php?idban="+codigo;
 			}
 
 			function respuestaconsulta(pregunta)
@@ -111,6 +112,16 @@
 			{
 				document.form2.submit();
 			}
+
+            function validacodigo() {
+
+                var codigo = document.getElementById('codigo').value;
+
+                if (codigo.trim() != '') {
+                    document.form2.oculto.value='3';
+				    document.form2.submit();        
+                }
+            }
     </script>
 </head>
 <body>
@@ -150,9 +161,19 @@
         <?php 
             if(@$_POST['oculto'] == "")
             {				
-                $numero = selconsecutivo('pptoseccion_presupuestal', 'id_seccion_presupuestal');
-                $_POST['codigo'] = str_pad($numero, 2, "0", STR_PAD_LEFT);
                 $_POST['onoffswitch'] = 'S';
+            }
+
+            if (@$_POST['oculto'] == 3) {
+
+                $query = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$_POST[codigo]'";
+                $resp = mysqli_query($linkbd,$query);
+                $row = mysqli_fetch_row($resp);
+                
+                if ($row[0] != '') {
+                    echo"<script>despliegamodalm('visible','2','Codigo duplicado');</script>";
+                    $_POST['codigo'] = '';
+                }
             }
         ?>
         <div>
@@ -166,7 +187,7 @@
                 <tr>
                     <td class="tamano01" style="width:3cm; text-align:center;">Codigo:</td>
                     <td style="width: 15%;">
-                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:92%; text-align:center;" readonly>
+                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:92%; text-align:center;" onblur="validacodigo();">
                     </td>
 
                     <td class="tamano01" style="width:3cm; text-align:center;">Nombre:</td>
@@ -215,7 +236,7 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado) VALUES ($_POST[codigo], '$_POST[unidadEjecutora]', '$_POST[nombre]', '$_POST[onoffswitch]')";
+                $query = "INSERT INTO pptoseccion_presupuestal (id_seccion_presupuestal, id_unidad_ejecutora, nombre, estado) VALUES ('$_POST[codigo]', '$_POST[unidadEjecutora]', '$_POST[nombre]', '$_POST[onoffswitch]')";
                 
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha guardado con exito');</script>";
