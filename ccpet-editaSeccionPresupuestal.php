@@ -85,7 +85,7 @@
             }
 
 			function funcionmensaje() {
-                document.location.href = "ccpet-creaSeccionPresupuestal.php";
+                document.form2.submit();
 			}
 
 			function respuestaconsulta(pregunta)
@@ -154,6 +154,23 @@
 					location.href="ccpet-editaSeccionPresupuestal.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
+
+            function validacodigo() {
+
+                var codigo = document.getElementById('codigo').value;
+
+                if (codigo.trim() != '') {
+                    document.form2.oculto.value='3';
+				    document.form2.submit();        
+                }
+            }
+
+            function cambiocheck()
+			{
+				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
+				else{document.getElementById('myonoffswitch').value='S';}
+				document.form2.submit();
+			}
     </script>
 </head>
 <body>
@@ -209,10 +226,22 @@
                 $resp = mysqli_query($linkbd,$sqlr);
                 $row = mysqli_fetch_row($resp); 
 
-                $_POST['codigo'] = str_pad($row[0], 2, '0', STR_PAD_LEFT);
+                $_POST['codigo'] = $row[0];
                 $_POST['unidadEjecutora'] = $row[1];
                 $_POST['nombre'] = $row[2];
                 $_POST['onoffswitch'] = $row[3];
+            }
+
+            if (@$_POST['oculto'] == 3) {
+
+                $query = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$_POST[codigo]'";
+                $resp = mysqli_query($linkbd,$query);
+                $row = mysqli_fetch_row($resp);
+                
+                if ($row[0] != '') {
+                    echo"<script>despliegamodalm('visible','2','Codigo duplicado');</script>";
+                    $_POST['codigo'] = '';
+                }
             }
         ?>
         <div>
@@ -227,7 +256,7 @@
                     <td class="tamano01" style="width:3cm; text-align:center;">Codigo:</td>
                     <td style="width: 15%;">
                         <a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
-                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:65%; text-align:center;" readonly>
+                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:65%; text-align:center;" onblur="validacodigo();">
                         <a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"><img src="imagenes/next.png"/></a>
                     </td>
 
@@ -279,8 +308,11 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "UPDATE pptoseccion_presupuestal SET id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = $_POST[nombre], estado = $_POST[onoffswitch] WHERE id_seccion_presupuestal = '$_GET[idban]'";
-                
+                if (@ $_POST['onoffswitch']!='S'){$valest='N';}
+				else {$valest='S';}
+
+                $query = "UPDATE pptoseccion_presupuestal SET id_seccion_presupuestal = '$_POST[codigo]', id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$valest' WHERE id_seccion_presupuestal = '$_GET[idban]'";
+                echo $query;
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha editado con exito');</script>";
                 }

@@ -155,7 +155,7 @@
 			?>
 			<table class="inicio" align="center" >
 				<tr>
-					<td class="titulos" colspan="6">.: Editar Secci&oacute;n Presupuestal</td>
+					<td class="titulos" colspan="6">.: Editar Unidad Ejecutora</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -192,7 +192,7 @@
 				if($_POST['oculto']=="2")
 				{
 					$sqlr="UPDATE pptouniejecu SET nombre='".$_POST['nombre']."',estado='".$_POST['estado']."',entidad='".$_POST['tipo']."' WHERE id_cc='".$_POST['idcomp']."'";
-					if (!mysqli_query($linkbd,$sqlr)){echo "<script>despliegamodalm('visible','3','No se pudo ejecutar la petición');</script>";}
+					if (!mysqli_query($linkbd,$sqlr)){echo "<script>despliegamodalm('visible','3','No se pudo ejecutar la peticiï¿½n');</script>";}
 					else {echo "<script>despliegamodalm('visible','3','Se ha modificado con Exito la Unidad Ejecutora');</script>";}
 				}
 			?> 
