@@ -108,7 +108,7 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3cm">Unidad Ejecutora:</td>
+					<td class="tamano01" style="width:3cm">Secci&oacute;n Presupuestal:</td>
 					<td colspan="3">
 						<input type="text" v-model="unidadejecutora" v-on:dblclick='toggleModalUnidadEje' style="width:100%;height:30px;" v-bind:class="unidadejecutoradobleclick"  autocomplete="off" readonly/>
 						<input type="hidden" v-model="cunidadejecutora"/>
@@ -235,17 +235,17 @@
 										<tr>
 											<td class='titulos' style="font: 160% sans-serif; border-radius: 5px 0 0 0; width:20%;">C&oacute;digo</td>
 											<td class='titulos' style="font: 160% sans-serif; width:60%;">Nombre</td>
-											<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Aplicaci&oacute;n</td>
+											<td class='titulos' style="font: 160% sans-serif; border-radius: 0 5px 0 0;">Estado</td>
 										</tr>
 									</thead>
 								</table>
 								<div style='margin: 0px 5px 5px; border-radius: 0 0 5px 5px; height: 200px; overflow: scroll; overflow-x: hidden; background: white;'>
 									<table class='inicio inicio--no-shadow'>
 										<tbody>
-											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
-												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[0] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora[1] }}</td>
-												<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora[2] }}</td>
+											<tr v-for="(unidadeejecutora,index) in unidadesejecutoras" v-on:click="cargaunidadejecutora(unidadeejecutora[0],unidadeejecutora[1],unidadeejecutora[2])" v-bind:class="index % 2 ? 'saludo1a' : 'saludo2'" style='text-rendering: optimizeLegibility; cursor: pointer !important; style=\"cursor: hand\"'>
+												<td style="font: 120% sans-serif; padding-left:10px; width:20%;">{{ unidadeejecutora[1] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:60%;">{{ unidadeejecutora[2] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px">{{ unidadeejecutora[3] }}</td>
 											</tr>
 										</tbody>
 									</table>

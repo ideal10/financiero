@@ -447,12 +447,12 @@ var app = new Vue({
 		},
 		fetchMembersUnidadEj: async function()
 		{
-			await axios.post('vue/ccp-producto.php?action=unidadejecutora')
+			await axios.post('vue/ccp-producto.php?action=seccionpresupuestal')
 			.then(
 				(response)=>
 				{
 					this.unidadesejecutoras = response.data.unidadesejecutoras;
-					this.unidadejecutora = app.unidadesejecutoras[0][0] + " - " + app.unidadesejecutoras[0][1];
+					this.unidadejecutora = app.unidadesejecutoras[0][1] + " - " + app.unidadesejecutoras[0][2];
 					this.cunidadejecutora = app.unidadesejecutoras[0][0];
 				}
 			);
@@ -895,10 +895,10 @@ var app = new Vue({
 			}
 			return form_data;
 		},
-		cargaunidadejecutora: function(cod,nom)
+		cargaunidadejecutora: function(id,cod,nom)
 		{
-			this.cunidadejecutora=cod;
-			this.unidadejecutora=cod+' - '+nom;
+			this.cunidadejecutora = id;
+			this.unidadejecutora = cod + ' - ' + nom;
 			this.showModalUnidadEj = false;
 			this.deshacer('8');
 		},

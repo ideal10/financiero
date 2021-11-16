@@ -141,11 +141,11 @@
 		{
 			case 'inicialproyecto':
 			{
-				$idproy=$_GET['idproy'];
-				$sql="SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto WHERE id='$idproy'";
-				$res=mysqli_query($linkbd,$sql);
+				$idproy = $_GET['idproy'];
+				$sql = "SELECT id,idunidadej,codigo,vigencia,nombre,descripcion,valortotal,aprobado,estado FROM ccpproyectospresupuesto WHERE id = '$idproy'";
+				$res = mysqli_query($linkbd,$sql);
 				$codigos = array();
-				while($row=mysqli_fetch_row($res))
+				while($row = mysqli_fetch_row($res))
 				{
 					array_push($codigos, $row);
 				}
@@ -153,9 +153,10 @@
 			}break;
 			case 'unidadejecutora':
 			{
-				$idunieje=$_GET['idunieje'];
-				$sql="SELECT nombre FROM pptouniejecu WHERE id_cc='$idunieje'";
-				$res=mysqli_query($linkbd,$sql);
+				$idunieje = $_GET['idunieje'];
+				//$sql="SELECT nombre FROM pptouniejecu WHERE id_cc='$idunieje'";
+				$sql = "SELECT id_unidad_ejecutora, nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$idunieje'";
+				$res = mysqli_query($linkbd,$sql); 
 				$codigos = array();
 				while($row=mysqli_fetch_row($res))
 				{

@@ -107,7 +107,7 @@
 					<td class="cerrar" style="width:7%" onClick="location.href='plan-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
-					<td class="tamano01" style="width:3cm">Unidad Ejecutora:</td>
+					<td class="tamano01" style="width:3cm">Secci&oacute;n Presupuestal:</td>
 					<td colspan="3">
 						<input type="text" v-model="unidadejecutora" v-on:dblclick='toggleModalUnidadEje' style="width:100%;height:30px;" v-bind:class="unidadejecutoradobleclick"  autocomplete="off" readonly/>
 						<input type="hidden" v-model="cunidadejecutora"/>
