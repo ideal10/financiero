@@ -46,10 +46,11 @@
         $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
         $secciones = array();
-        $seccion = array();
+        
         $codigo = '';
 
         while ($row = mysqli_fetch_row($res)){
+            $seccion = array();
             $codigo = str_pad($row[0], 2, '0', STR_PAD_LEFT);
             array_push($seccion, $codigo);
             array_push($seccion, $row[2]);
