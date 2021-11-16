@@ -115,7 +115,7 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm">C&oacute;digo:</td>
-					<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo"/></td>
+					<td style="width:20%"><input type="text" v-model="codigo" style="width:100%;height:30px;" ref="codigo" maxlength="13" @keypress="onlyNumber"></td>
 					<td class="tamano01" style="width:7%">Vigencia:</td>
 					<td style="width:7%">
 						<select v-model="vigencia" style="width:100%">
