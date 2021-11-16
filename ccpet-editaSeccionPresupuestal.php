@@ -279,7 +279,8 @@
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $query = "UPDATE pptoseccion_presupuestal SET id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = $_POST[nombre], estado = $_POST[onoffswitch] WHERE id_seccion_presupuestal = '$_GET[idban]'";
+                $query = "UPDATE pptoseccion_presupuestal SET id_unidad_ejecutora = '$_POST[unidadEjecutora]', nombre = '$_POST[nombre]', estado = '$_POST[onoffswitch]' WHERE id_seccion_presupuestal = '$_GET[idban]'";
+                echo $query;
                 
                 if (mysqli_query($linkbd,$query)) {
                     echo "<script>despliegamodalm('visible','1','Se ha editado con exito');</script>";
