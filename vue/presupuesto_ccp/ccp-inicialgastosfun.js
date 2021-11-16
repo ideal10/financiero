@@ -206,25 +206,30 @@ var app = new Vue({
         
         agregarPresupuesto: async function(cuenta){
             if(this.vigencia != 0 && this.vigencia != ''){
-                this.cuentaActual = '';
-                this.cuentaActual = cuenta;
-                this.valorTotal = 0;
-                this.valorTotalServicios = 0;
-                this.valorSolo = 0;
-                this.cuentasSubClaseAgr = [];
-                this.cuentasSubClaseServiciosAgr = [];
-                this.clasificadores = [];
-                await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
-                    .then(function(response){
-                        app.clasificadores = response.data.clasificadores;
-                        if(response.data.ingresosBuscados == ''){
-                            //app.mostrar_resultados_gastos = false;
-                        }
-                        else{
-                            //app.mostrar_resultados_gastos = true;
-                        }                    
-                    });
+                if(this.selectUnidadEjecutora != '' && this.selectUnidadEjecutora != 0){
+                    this.cuentaActual = '';
+                    this.cuentaActual = cuenta;
+                    this.valorTotal = 0;
+                    this.valorTotalServicios = 0;
+                    this.valorSolo = 0;
+                    this.cuentasSubClaseAgr = [];
+                    this.cuentasSubClaseServiciosAgr = [];
+                    this.clasificadores = [];
+                    await axios.post('vue/presupuesto_ccp/ccp-inicialgastosfun.php?action=buscarClasificadores&cuentaIngreso=' + cuenta)
+                        .then(function(response){
+                            app.clasificadores = response.data.clasificadores;
+                            if(response.data.ingresosBuscados == ''){
+                                //app.mostrar_resultados_gastos = false;
+                            }
+                            else{
+                                //app.mostrar_resultados_gastos = true;
+                            }                    
+                        });
                     this.buscarFuente();
+                }
+                else{
+                    alert('Falta seleccionar la seccion presupuestal');
+                }
             }else{
                 alert('Falta digitar la vigencia');
             }
