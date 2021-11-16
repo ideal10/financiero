@@ -1,6 +1,6 @@
 <?php
     header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=iso-8859-1");
+    header("Content-Type: text/html;charset=utf8");
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';

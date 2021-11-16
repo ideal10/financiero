@@ -1,6 +1,6 @@
 <?php
     header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=iso-8859-1");
+    header("Content-Type: text/html;charset=uft-8");
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
@@ -191,7 +191,7 @@
 
                     <td class="tamano01" style="width:3cm; text-align:center;">Nombre:</td>
                     <td colspan="3">
-                        <input type="text" name="nombre" id="nombre" style="width:98%;">
+                        <input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>" style="width:98%;">
                     </td>
                 </tr>
 
