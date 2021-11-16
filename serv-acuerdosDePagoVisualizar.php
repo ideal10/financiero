@@ -176,7 +176,7 @@
 
                     <a onClick="iratras(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 
-                    <a onClick="anular();" class="mgbt"><img src="imagenes/anular.png" alt="Anular" title="Anular"></a>
+                    <a onClick="anular();" class="mgbt"><img src="imagenes/anular.png" alt="Reversar" title="Reversar"></a>
 
                     <a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" style="width:29px;height:25px;" title="Imprimir" /></a>
                 </td>
@@ -343,45 +343,52 @@
 				if(@$_POST['oculto'] == "2")
 				{
 					$comprobanteAcuerdo = '39';
+					$comprobanteAcuerdoReversado = '2039';
 
-					$fecha = date("d/m/Y");
+					$fecha = date("Y-m-d");
 
-					$sqlAcuerdoPago = "SELECT numero_factura FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
+					$sqlAcuerdoPago = "SELECT numero_factura, cuotas_pagadas FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
 					$resAcuerdoPago = mysqli_query($linkbd,$sqlAcuerdoPago);
 					$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
 
-					$sqlComprobantesCab = "SELECT numerotipo, tipo_comp, fecha, concepto FROM comprobante_cab WHERE tipo_comp = '$comprobanteAcuerdo' AND numerotipo = '$_POST[codban]'";
-					$resComprobantesCab = mysqli_query($linkbd,$sqlComprobantesCab);
-					$rowComprobantesCab = mysqli_fetch_row($resComprobantesCab);
+					$sqlComprobanteCab = "SELECT total_debito FROM comprobante_cab WHERE numerotipo = '$_POST[codban]' AND tipo_comp = '$comprobanteAcuerdo'";
+					$resComprobanteCab = mysqli_query($linkbd, $sqlComprobanteCab);
+					$rowComprobanteCab = mysqli_fetch_row($resComprobanteCab);
 
-					$consecutivo_reversion = selconsecutivo('srvacuerdo_pago_reversado', 'id_acuerdo_reversado');
+					if ($rowAcuerdoPago[1] == 0) {
 
-					$query = "INSERT INTO srvacuerdo_pago_reversado (id_acuerdo_reversado, id_acuerdo_pago, numero_factura, fecha) VALUES ($consecutivo_reversion, $rowComprobantesCab[0], $rowAcuerdoPago[0], '$fecha')";
+						$consecutivo_reversion = selconsecutivo('srvacuerdo_pago_reversado', 'id_acuerdo_reversado');
 
-					$sqlComprobantesDet = "SELECT * FROM comprobante_det WHERE id_comp = '$comprobanteAcuerdo $_POST[codban]'";
-					$resComprobantesDet = mysqli_query($linkbd,$sqlComprobantesDet);
-					while ($rowComprobantesDet = mysqli_fetch_row($resComprobantesDet)) {
+						$query = "INSERT INTO srvacuerdo_pago_reversado (id_acuerdo_reversado, id_acuerdo_pago, numero_factura, fecha) VALUES ($consecutivo_reversion, '$_POST[codban]', '$_POST[numeroFactura]', '$fecha')";
+						mysqli_query($linkbd,$query);
 
+						$queryComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito) VALUES ('$consecutivo_reversion', '$comprobanteAcuerdoReversado', '$fecha', 'REVERSION DE ACUERDO DE PAGO CONSECUTIVO $_POST[codban]', '$rowComprobanteCab[0]', '$rowComprobanteCab[0]')";
+						mysqli_query($linkbd,$queryComprobanteCab);
 
+						$sqlComprobanteDet = "SELECT * FROM comprobante_det WHERE id_comp = '$comprobanteAcuerdo $_POST[codban]'";
+						$resComprobanteDet = mysqli_query($linkbd, $sqlComprobanteDet);
+						while ($rowComprobanteDet = mysqli_fetch_row($resComprobanteDet)) {
+
+							$queryComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('$comprobanteAcuerdoReversado $consecutivo_reversion', '$rowComprobanteDet[2]', '$rowComprobanteDet[3]', '$rowComprobanteDet[4]', 'REVERSION DE ACUERDO DE PAGO', '$rowComprobanteDet[8]', '$rowComprobanteDet[7]', '$rowComprobanteDet[9]', '$rowComprobanteDet[10]', '$comprobanteAcuerdoReversado', '$consecutivo_reversion')";
+							mysqli_query($linkbd,$queryComprobanteDet);
+						}
+
+						$queryComprobanteRev = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('$comprobanteAcuerdo', '$_POST[codban]', '$comprobanteAcuerdoReversado', '$consecutivo_reversion')";
+						mysqli_query($linkbd,$queryComprobanteRev);
+
+						$sqlr = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = '$_POST[codban]'";
+						if(mysqli_query($linkbd,$sqlr)) {	
+							echo "<script>despliegamodalm('visible','1','Se ha reversado con exito');</script>";
+						}
+						else {
+							echo"<script>despliegamodalm('visible','2','No se pudo reversar.');</script>";
+						}
 					}
-                    $sqlr = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = '$_POST[codban]'";
-                    // if(mysqli_query($linkbd,$sqlr)) 
-					// {	
-					// 	echo 
-                    //     "
-                    //         <script>
-                    //             despliegamodalm('visible','1','Se ha Anulado con Exito');
-                    //         </script>
-                    //     ";
-					// }
-					// else 
-					// {
-					// 	echo"
-                    //         <script>
-                    //             despliegamodalm('visible','2','No se pudo Anular.');
-                    //         </script>
-                    //     ";
-					// }
+					else {
+						echo " <script>despliegamodalm('visible','2','No se pudo anular el acuerdo de pago porque ya esta en ejecucion');</script>";
+					}
+
+					
                 }
 			?>
 		</form>
