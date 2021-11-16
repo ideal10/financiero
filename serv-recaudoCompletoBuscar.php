@@ -143,7 +143,7 @@
 			
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="5">:: Buscar Factura</td>
+					<td class="titulos" colspan="7">:: Buscar Recibo de Caja</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -157,6 +157,12 @@
 
                     <td>
                         <input type="search" name="codigoUsuario" id="codigoUsuario" value="<?php echo @ $_POST['codigoUsuario'];?>" style='width:100%;height:30px;'/>
+                    </td>
+
+					<td class="tamano01" style='width:4cm;'>:: Nombre Usuario:</td>
+
+                    <td>
+                        <input type="search" name="nombreUsuario" id="nombreUsuario" value="<?php echo @ $_POST['nombreUsuario'];?>" style='width:100%;height:30px;'/>
                     </td>
                     
 					<td style="padding-bottom:0px"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
@@ -185,12 +191,27 @@
                         }
                         else
                         {
-                            $crit1 = '';
+							if (@$_POST['nombreUsuario'] != '') {
+
+								$nombredividido = array();
+								$nombredividido = explode(" ", $_POST['nombreUsuario']);
+								
+								for ($i=0; $i < count($nombredividido); $i++) 
+								{ 
+									$busqueda = '';
+									$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
+
+									$condicion = $condicion . $busqueda;
+								}
+							}
+							else {
+								$crit1 = '';
+							}
                         }
                     }
                 }
 
-				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY D.numero_facturacion DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN srvclientes AS SC ON D.id_cliente = SC.id INNER JOIN terceros AS T ON SC.id_tercero = T.id_tercero $crit1 ORDER BY D.numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
@@ -201,7 +222,7 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.consecutivo DESC $cond2";
+				$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN srvclientes AS SC ON D.id_cliente = SC.id INNER JOIN terceros AS T ON SC.id_tercero = T.id_tercero $crit1 ORDER BY D.numero_facturacion DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con = 1;
 				$numcontrol=$_POST['nummul']+1;
@@ -261,8 +282,16 @@
 						$filas=1;
 						while ($row = mysqli_fetch_row($resp))
 						{
-							$nombreCliente = encuentraNombreTerceroConIdCliente($row[5]);
-							$documentoCliente = encuentraDocumentoTerceroConIdCliente($row[5]);
+							if ($row[12] == '') {
+								
+								$nombreCliente = $row[8]. ' '. $row[9]. ' '. $row[10]. ' '. $row[11];
+							}
+							else {
+
+								$nombreCliente = $row[12];
+							}
+
+							$documentoCliente = $row[13];
 
                             $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$row[5]' ";
                             $respDireccion = mysqli_query($linkbd,$sqlDireccion);

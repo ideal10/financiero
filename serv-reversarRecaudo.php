@@ -271,8 +271,8 @@ date_default_timezone_set("America/Bogota");
             mysqli_query($linkbd,$sqlRecibo);
 
             $sqlReversarFactura = "INSERT INTO srvreversion_recibo_caja (consecutivo_recibo_caja, fecha, concepto) VALUES ('$_POST[consecutivo]', '$fecha', '$_POST[concepto]')";
-            $res = mysqli_query($linkbd,$sqlReversarFactura);
-            if($res)
+            
+            if(mysqli_query($linkbd,$sqlReversarFactura))
             {
                 echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
             }

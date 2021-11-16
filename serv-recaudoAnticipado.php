@@ -267,7 +267,7 @@
 						}
 
 						//subsidios
-						$sqlSubsidio = "SELECT porcentaje, valor FROM srvsubsidios WHERE id_estrato = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]'";
+						$sqlSubsidio = "SELECT porcentaje, valor FROM srvsubsidios WHERE id_estrato = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]' AND vigencia = '$año'";
 						$resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
 						$rowSubsidio = mysqli_fetch_row($resSubsidio);
 

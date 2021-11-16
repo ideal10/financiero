@@ -227,7 +227,7 @@
                     <td class="tamano01" style="width:3cm; text-align:center;">Codigo:</td>
                     <td style="width: 15%;">
                         <a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
-                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:80%; text-align:center;" readonly>
+                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:65%; text-align:center;" readonly>
                         <a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"><img src="imagenes/next.png"/></a>
                     </td>
 
@@ -241,17 +241,17 @@
                     <td class="tamano01" style="width:3cm; text-align:center;">Unidad Ejecutora:</td>
                     <td style="width: 15%">
 						<select name="unidadEjecutora" id="unidadEjecutora" class="centrarSelect" style="width:100%;">
-                            <option class="aumentarTamaño" value="-1">SELECCIONE UNIDAD EJECUTORA</option>
+                            <option value="-1">SELECCIONE UNIDAD EJECUTORA</option>
 							<?php
                                 $query = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S'";
                                 $resp = mysqli_query($linkbd,$query);
                                 while ($row = mysqli_fetch_row($resp)) {
 
                                     if(@$_POST['unidadEjecutora'] == $row[0]) {
-                                        echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1]</option>";
+                                        echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
                                     }
                                     else {
-                                        echo "<option class='aumentarTamaño' value='$row[0]'>$row[1]</option>";
+                                        echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
                                     }
                                 }                                
 							?>

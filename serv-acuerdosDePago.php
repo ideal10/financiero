@@ -120,13 +120,13 @@
                 {
                     var cuotas = parseInt(document.getElementById('cuotas').value);
 
-                    if(cuotas > 1)
+                    if(cuotas > 0)
                     {
                         despliegamodalm('visible','4','Esta Seguro de Guardar','1');		
                     }
                     else
                     {
-                        despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 1');
+                        despliegamodalm('visible','2','Si el cobro va hacer financiado el numero de cuotas debe ser mayor a 0');
                     }
                 }
 				else 
@@ -214,6 +214,8 @@
 					$_POST['onoffswitch'] = "S";
 					
 					$_POST['codban'] = selconsecutivo('srvacuerdos_pago','id');
+
+					$añoActual = date('Y');
 				}
 
                 if(@$_POST['oculto'] == '1')
@@ -541,6 +543,8 @@
 								break;
 
 								case 5://comprobante det subsidio
+
+									$añoActual = date('Y');
 									$subsidio = $rowConsultaTipoCobro[3] + $saldoSubsidio;
 
                                     $sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$_POST[cliente]' ";
@@ -555,19 +559,17 @@
 									$resServicio = mysqli_query($linkbd,$sqlServicio);
 									$rowServicio = mysqli_fetch_row($resServicio);
 									
-									$sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' ";
+									$sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' AND vigencia = '$añoActual'";
 									$resSubsidio = mysqli_query($linkbd,$sqlSubsidio);
 									$rowSubsidio = mysqli_fetch_row($resSubsidio);
 
-									$concepto = concepto_cuentasn2($rowSubsidio[0],'SB',10,$rowServicio[0],$fechaPago);
-                                    $cuentaTrece = $concepto[1][0];
-                                    
+									$concepto = concepto_cuentasn2($rowSubsidio[0],'SB',10,$rowServicio[0],$fechaAcuerdo);
 									
 									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', 0, '$subsidio', '1', $fecha[3])";
 									mysqli_query($linkbd,$sqlr);
                                                 
 									//aqui va le cuenta 13
-									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '".$concepto[0][0]."','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', '$subsidio', 0, '1', $fecha[3])";
+									$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '".$concepto[1][0]."','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', '$subsidio', 0, '1', $fecha[3])";
 									mysqli_query($linkbd,$sqlr);				
 								break;
 
