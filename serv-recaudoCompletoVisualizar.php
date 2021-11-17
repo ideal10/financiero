@@ -391,6 +391,14 @@
 						<input type="text" name="nombreCliente" id="nombreCliente" value="<?php echo @ $_POST['nombreCliente'];?>" style="width:100%;height:30px;"/>
 					</td>
 				</tr>
+
+				<tr>
+                    <td class="tamano01" style="width: 3cm;">Descripci&oacute;n:</td>
+                    
+                    <td colspan="7">
+                        <input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion'] ?>" style="width:100%;height:30px;"> 
+                    </td>
+                </tr>
 			</table>
 
 			<table class="inicio">

@@ -1,11 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
     require "funcionesSP.inc.php";
 	session_start();
 	$linkbd=conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 
@@ -147,15 +148,25 @@
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="3">:: Buscar Acuerdos de Pago Creados</td>
+					<td class="titulos" colspan="7">:: Buscar Acuerdos de Pago Creados</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01">:: Codigo Acuerdo:</td>
 					<td>
-						<input type="search" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style='width:100%;height:30px;'/>
+						<input type="search" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
 					</td>
-					<td style="padding-bottom:0px;"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
+
+					<td class="tamano01">:: Nombre usuario:</td>
+					<td>
+						<input type="search" name="nombreUsuario" id="nombreUsuario" value="<?php echo @ $_POST['nombreUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
+					</td>
+
+					<td class="tamano01">:: C&oacute;digo usuario:</td>
+					<td>
+						<input type="search" name="codigoUsuario" id="codigoUsuario" value="<?php echo @ $_POST['codigoUsuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
+					</td>
+					<td style="padding-bottom:0px;"><em class="botonflecha" id="filtro" onClick="limbusquedas();">Buscar</em></td>
 					<td></td>
 				</tr> 
 			</table>
@@ -166,18 +177,40 @@
 
 				if(@$_POST['codigo']!='')
                 {
-					$crit1="WHERE concat_ws(' ',id) LIKE '%".$_POST['codigo']."%'";
+					$crit1="AND concat_ws(' ',AC.id) LIKE '%".$_POST['codigo']."%' ";
+				}
+
+				if(@$_POST['nombreUsuario'] != '') {
+					
+					$nombredividido = array();
+					$nombredividido = explode(" ", $_POST['nombreUsuario']);
+					
+					for ($i=0; $i < count($nombredividido); $i++) 
+					{ 
+						$busqueda = '';
+						$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
+
+						$crit1 = $crit1 . $busqueda;
+					}
 				}
 				
+				if (@$_POST['codigoUsuario'] != '') {
+
+					$crit1 = "AND concat_ws(' ', C.cod_usuario) LIKE '%".$_POST['codigoUsuario']."%' ";
+				}
+
 				$cond2="";
 				if (@$_POST['numres']!="-1")
                 {
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr="SELECT id, id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado FROM srvacuerdos_pago $crit1 ORDER BY id DESC $cond2";
+				$sqlr = "SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC";
+				$resp = mysqli_query($linkbd,$sqlr);
+				$_POST['numtop'] = mysqli_num_rows($resp);
+
+				$sqlr="SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC $cond2";	
 				$resp1 = mysqli_query($linkbd,$sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp1);
 
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 
@@ -209,7 +242,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -221,10 +254,11 @@
 							</select>
 						</td>
 						</tr>
-						<tr><td colspan='9'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
+						<tr><td colspan='10'>Asignaciones Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr style='text-align:center;'>
-							<td class='titulos2' style='width:10%;'>C&oacute;digo Acuerdo</td>
-							<td class='titulos2'>Cliente</td>
+							<td class='titulos2' style='width:7%;'>C&oacute;digo Acuerdo</td>
+							<td class='titulos2' style='width:23%'>Cliente</td>
+							<td class='titulos2'>C&oacute;digo Usuario</td>
 							<td class='titulos2'>Numero Factura</td>
 							<td class='titulos2'>Cuota inicial</td>
 							<td class='titulos2'>Valor Inicial</td>
@@ -266,12 +300,20 @@
 							$numfil="'$filas'";
 							$filtro="'".@ $_POST['codigo']."'";
 
-                            $nombreCompleto = encuentraNombreTerceroConIdCliente($row[1]);
+                            if ($row[13] != '') {
+
+								$nombreCompleto = $row[13];
+							}
+							else {
+								
+								$nombreCompleto = $row[9]. ' ' .$row[10]. ' ' .$row[11]. ' ' .$row[12];
+							}
 
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 								<td align='center'>".$row[0]."</td>
 								<td style='width:auto;'>".$nombreCompleto."</td>
+								<td style='text-align:center;'>$row[14]</td>
                                 <td style='text-align:center;'>".$row[2]."</td>
 								<td style='text-align:center;'>".$row[4]."</td>
 								<td style='text-align:center;'>".$row[5]."</td>

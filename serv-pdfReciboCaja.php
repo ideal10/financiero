@@ -128,7 +128,7 @@ EOD;
 	// set document information
 	$pdf->SetCreator(PDF_CREATOR);
 	$pdf->SetAuthor('G&CSAS');
-	$pdf->SetTitle('Modulo Tesoreria');
+	$pdf->SetTitle('Modulo Servicios Publicos');
 	$pdf->SetSubject('Recibo de Caja');
 	$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
 	$pdf->SetMargins(10, 42, 10);// set margins
@@ -220,11 +220,13 @@ EOD;
 		$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
  		$con=$con+1;   
 	}
+	
+	$pdf->MultiCell(156,14,"DESCRIPCION: ".utf8_encode($_POST['descripcion']),'0','L',false,0,'','',true,1,false,true,14,'T',false);
+	
 	$niy=$pdf->Gety();
 	$pdf->RoundedRect(10, 82 ,195 ,$niy-82 , 2,'1111' );
 	$pdf->ln(5);
 
-	
 	if ($con%2==0){
 		$pdf->SetFillColor(245,245,245);
 	}
@@ -232,7 +234,7 @@ EOD;
 		$pdf->SetFillColor(255,255,255);
 	}
 	
-	$pdf->ln(20);
+	$pdf->ln(40);
 
 	$pdf->cell(60);
 	$pdf->Cell(80,5,'RECIBIDO Y SELLO','T',0,'C');

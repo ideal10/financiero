@@ -352,6 +352,12 @@
 						<td style="width:15%;">
 							<input type="text" name="fecha_pago" id="fecha_pago" value="<?php echo @ $_POST['fecha_pago']?>" maxlength="10" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="height:30px;text-align:center;width:100%;" readonly/>
 						</td>
+
+						<td class="tamano01" style="width: 3cm;">Descripci&oacute;n:</td>
+
+						<td colspan="3">
+							<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion'] ?>" style="width: 100%; height: 30px;">
+						</td>
 					</tr>
 				</table>
 			</div>
