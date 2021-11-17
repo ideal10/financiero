@@ -117,7 +117,7 @@ EOD;
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->SetX(138);
 	$pdf->Cell(19,8,'VALOR:',0,0,'L',false,'',0,false,'T','C');
-	$pdf->Cell(48,8,'$'.$_POST['valorTotal'],0,1,'R',false,'',0,false,'T','C');
+	$pdf->Cell(48,8,'$'.number_format($_POST['valorTotal'],2),0,1,'R',false,'',0,false,'T','C');
 	$pdf->RoundedRect(157, 42 ,48 , 8, 2,'1111');
 
 	$pdf->ln(1.5);	

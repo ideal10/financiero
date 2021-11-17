@@ -142,21 +142,26 @@
 			<input type="hidden" name="oculto" id="oculto" value="1">
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="5">:: Buscar Recaudos por anticipo</td>
+					<td class="titulos" colspan="7">:: Buscar Recaudos por anticipo</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
 					<td class="tamano01">:: Codigo de Acuerdo:</td>
 					<td>
-						<input type="search" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style='width:100%;height:30px;'/>
+						<input type="search" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"/>
 					</td>
 
 					<td class="tamano01">:: Codigo de Usuario:</td>
 					<td>
-						<input type="search" name="cod_usuario" id="cod_usuario" value="<?php echo @ $_POST['cod_usuario'];?>" style='width:100%;height:30px;'/>
+						<input type="search" name="cod_usuario" id="cod_usuario" value="<?php echo @ $_POST['cod_usuario'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}"/>
 					</td>
-					<td style="padding-bottom:0px;"><em class="botonflecha" onClick="limbusquedas();">Buscar</em></td>
-					<td></td>
+
+					<td class="tamano01">.: Nombre Usuario:</td>
+					<td>
+						<input type="text" name="nombreUsuario" id="nombreUsuario" value="<?php echo $_POST['nombreUsuario'] ?>" style="width: 100%; height: 30px;" onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}">
+					</td>
+
+					<td style="padding-bottom:0px;"><em class="botonflecha" id="filtro" onClick="limbusquedas();">Buscar</em></td>
 				</tr> 
 			</table>
 			<div class="subpantallac5" style="height:67%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
@@ -166,12 +171,26 @@
 
 				if(@$_POST['codigo']!='')
                 {
-					$crit1="WHERE concat_ws(' ',R.id) LIKE '%".$_POST['codigo']."%'";
+					$crit1="AND concat_ws(' ',R.id) LIKE '%".$_POST['codigo']."%' ";
 				}
 
 				if(@$_POST['cod_usuario'] != '')
 				{
-					$crit1="WHERE C.cod_usuario = $_POST[cod_usuario] ";
+					$crit1="AND C.cod_usuario = '$_POST[cod_usuario]' ";
+				}
+
+				if (@$_POST['nombreUsuario'] != '') {
+
+					$nombredividido = array();
+					$nombredividido = explode(" ", $_POST['nombreUsuario']);
+					
+					for ($i=0; $i < count($nombredividido); $i++) 
+					{ 
+						$busqueda = '';
+						$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
+
+						$crit1 = $crit1 . $busqueda;
+					}
 				}
 				
 				$cond2="";
@@ -180,12 +199,12 @@
                     $cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
                 }
 
-				$sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.id DESC";
+				$sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE R.id != '' $crit1 ORDER BY R.id DESC";
                 $resp1 = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp1);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 
-                $sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id $crit1 ORDER BY R.id DESC $cond2";
+                $sqlr = "SELECT R.id, R.id_cliente, R.fecha, R.recaudo_en, R.meses_abonados, R.valor_total, R.estado, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE R.id != '' $crit1 ORDER BY R.id DESC $cond2";
                 $resp1 = mysqli_query($linkbd,$sqlr);
 
 				
@@ -274,7 +293,13 @@
 							$numfil="'$filas'";
 							$filtro="'".@ $_POST['codigo']."'";
 
-                            $nombreCompleto = encuentraNombreTerceroConIdCliente($row['id_cliente']);
+                            if ($row['razonsocial'] != '') {
+								$nombreCompleto = $row['razonsocial'];
+							}
+							else {
+								$nombreCompleto = $row['nombre1']. ' ' .$row['nombre2']. ' ' .$row['apellido1']. ' ' .$row['apellido2'];
+							}
+
 
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>

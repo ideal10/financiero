@@ -222,7 +222,11 @@
                 {
                     $valorFactura = $_POST['valor'];
                     $numeroCuotas = $_POST['cuotas'];
-                    $_POST['valorCuota'] = $valorFactura / $numeroCuotas;
+					$valorCuota = $valorFactura / $numeroCuotas;
+					$valorCuota = ($valorCuota / 100);
+					$valorCuota = ceil ($valorCuota);
+					$valorCuota = $valorCuota * 100;
+					$_POST['valorCuota'] = $valorCuota;
                 }
 			?>
 

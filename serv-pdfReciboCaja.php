@@ -85,7 +85,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(36);
 			$this->SetX(62);
-			$this->Cell(107,5," Liquidación:  No ".substr($_POST['consecutivo'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
+			$this->Cell(107,5," Liquidación:  No ".substr($_POST['numeroFactura'],0,60).' '.str_repeat(" ",15).' '.$cuotas,'T',0,'L');
 			$this->SetY(10);
 			$this->SetX(169);
 			$this->Cell(37.8,30.7,'','L',0,'L');
