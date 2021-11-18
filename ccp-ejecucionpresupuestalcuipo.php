@@ -1591,7 +1591,7 @@
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '0';
+										$varcpc2[] = '';
 									}
 									if($rowcxpnom[4] != '' && $rowcxpnom[4] != null)
 									{
@@ -1689,7 +1689,7 @@
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '0';
+										$varcpc2[] = '';
 									}
 									if($rowegreso[5] != '' && $rowegreso[5] != null)
 									{
@@ -1788,7 +1788,7 @@
 									else 
 									{
 										$varcpc[] = 'NO APLICA';
-										$varcpc2[] = '0';
+										$varcpc2[] = '';
 									}
 									if($rowegresonom[5] != '' && $rowegresonom[5] != null)
 									{
