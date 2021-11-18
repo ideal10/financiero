@@ -79,7 +79,7 @@
 					$union = " ";
 					$conEntidadAdminsitradora = 0;
 					if(isset($_GET['show'])){
-					      $crit1.="AND codigo NOT IN (01,02,03)";
+					      //$crit1.="AND codigo NOT IN (01,02,03)";
 					}
 					if(isset($_GET['medioDePago'])){
 						$conEntidadAdminsitradora = 1;
