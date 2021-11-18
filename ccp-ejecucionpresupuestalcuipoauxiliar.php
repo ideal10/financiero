@@ -240,7 +240,7 @@
 				$sqlver="
 				SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, disponibilidad, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito, tten, tteg, tton, ttob, ttrp, ttcdp, tvigencia
 				FROM $nombretablatemporal
-				WHERE codigocuenta = '".$_POST['vcuenta']."' AND seccpresupuestal = '".$_POST['vseccpresupuestal']."' AND programatico = '".$_POST['vprogramatico']."' AND cpc = '".$_POST['vcpc']."' AND fuente = '".$_POST['vfuente']."' AND bpin = '".$_POST['vbpin']."' AND vigenciagastos = '".$_POST['vvigengasto']."'
+				WHERE codigocuenta = '".$_POST['vcuenta']."' AND seccpresupuestal = '".$_POST['vseccpresupuestal']."' AND programatico2 = '".$_POST['vprogramatico']."' AND cpc2 = '".$_POST['vcpc']."' AND fuente2 = '".$_POST['vfuente']."' AND bpin = '".$_POST['vbpin']."' AND vigenciagastos = '".$_POST['vvigengasto']."'
 				ORDER BY id ASC";
 				$resver = mysqli_query($linkbd,$sqlver);
 				while ($rowver = mysqli_fetch_row($resver))

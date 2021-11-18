@@ -247,11 +247,11 @@
 					<td style="width:18%">
 						<select name="secpresupuestal" id="secpresupuestal"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
 							<?php
-								if(($_POST["valcheck1"]=='') && ($_POST["valcheck2"]==''))
+								if(($_POST["valcheck1"] == '') && ($_POST["valcheck2"]==''))
 								{
 									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
 								}
-								elseif($_POST["valcheck1"]=='checked')
+								elseif($_POST["valcheck1"] == 'checked')
 								{
 									$_POST['secpresupuestal'] = 0;
 									echo " <option value='0' SELECTED>0 - TODAS</option>";
@@ -378,10 +378,10 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									$programatico[] = 'NO APLICA';
 									$programatico2[] = '';
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowBienesTrans[4] != '' && $rowBienesTrans[4] != null)
 									{
 										$varcpc2[] = $rowBienesTrans[4];
@@ -457,10 +457,10 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									$programatico[] = 'NO APLICA';
 									$programatico2[] = '';
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowServicios[2] != '' && $rowServicios[2] != null)
 									{
 										$varcpc2[] = $rowServicios[2];
@@ -536,10 +536,10 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									$programatico[] = 'NO APLICA';
 									$programatico2[] = '';
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									$varcpc[] = 'NO APLICA';
 									$varcpc2[] = '';
 									if($rowValorGastos[2] != '' && $rowValorGastos[2] != null)
@@ -610,7 +610,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowProyectos[5]==''){$vigenciagasto[] = '1';}
+									if($rowProyectos[5]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowProyectos[5];}
 									if($rowProyectos[6] != '' && $rowProyectos[6] != null)
 									{
@@ -624,8 +624,8 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = '0';
-									
+									if($rowProyectos[3] != ''){$varbpin[] = $rowProyectos[3];}
+									else{$varbpin[] = 0;}
 									if($rowProyectos[7] != '' && $rowProyectos[7] != null)
 									{
 										$varcpc2[] = $rowProyectos[7];
@@ -672,7 +672,7 @@
 									$compromisos[] = 0;
 									$obligaciones[] = 0;
 									$pagos[] = 0;
-									$tablasinfo[] = "Proyectos No: ".$rowProyectos[3];
+									$tablasinfo[] = "Proyectos No: ".$rowProyectos[4];
 									$tten[] = 0;
 									$tteg[] = 0;
 									$tton[] = 0;
@@ -709,7 +709,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowAdicion[2]==''){$vigenciagasto[] = '1';}
+									if($rowAdicion[2]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowAdicion[2];}
 									if($rowAdicion[3] != '' && $rowAdicion[3] != null)
 									{
@@ -723,7 +723,7 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowAdicion[4] != '' && $rowAdicion[4] != null)
 									{
 										$varcpc2[] = $rowAdicion[4];
@@ -804,7 +804,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowAdicionInversion[1]==''){$vigenciagasto[] = '1';}
+									if($rowAdicionInversion[1]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowAdicionInversion[1];}
 									if($rowAdicionInversion[3] != '' && $rowAdicionInversion[3] != null)
 									{
@@ -818,7 +818,7 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowAdicionInversion[4] != '' && $rowAdicionInversion[4] != null)
 									{
 										$varcpc2[] = $rowAdicionInversion[4];
@@ -895,7 +895,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									if($rowReduccion[2] != '' && $rowReduccion[2] != null)
 									{
 										$programatico2[] = $rowReduccion[2];
@@ -908,7 +908,7 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowReduccion[3] != '' && $rowReduccion[3] != null)
 									{
 										$varcpc2[] = $rowReduccion[3];
@@ -990,7 +990,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowReduccion[2]==''){$vigenciagasto[] = '1';}
+									if($rowReduccion[2]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowReduccion[2];}
 									if($rowReduccion[3] != '' && $rowReduccion[3] != null)
 									{
@@ -1005,7 +1005,7 @@
 										$programatico2[] = '';
 									}
 									if($rowReduccion[4] != '' && $rowReduccion[4] != null){$varbpin[] = $rowReduccion[4];}
-									else {$varbpin[] = '0';}
+									else {$varbpin[] = 0;}
 									if($rowReduccion[5] != '' && $rowReduccion[5] != null)
 									{
 										$varcpc2[] = $rowReduccion[5];
@@ -1082,7 +1082,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									if($rowCredito[2] != '' && $rowCredito[2] != null)
 									{
 										$programatico2[] = $rowCredito[2];
@@ -1095,7 +1095,7 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowCredito[3] != '' && $rowCredito[3] != null)
 									{
 										$varcpc2[] = $rowCredito[3];
@@ -1171,7 +1171,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									if($rowContracreditoCredito[2] != '' && $rowContracreditoCredito[2] != null)
 									{
 										$programatico2[] = $rowContracreditoCredito[2];
@@ -1184,7 +1184,7 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = '0';
+									$varbpin[] = 0;
 									if($rowContracreditoCredito[3] != '' && $rowContracreditoCredito[3] != null)
 									{
 										$varcpc2[] = $rowContracreditoCredito[3];
@@ -1266,7 +1266,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowcdp[9]==''){$vigenciagasto[] = '1';}
+									if($rowcdp[9]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowcdp[9];}
 									if($rowcdp[7] != '' && $rowcdp[7] != null)
 									{
@@ -1366,7 +1366,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowrp[9]==''){$vigenciagasto[] = '1';}
+									if($rowrp[9]==''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowrp[9];}
 									if($rowrp[7] != '' && $rowrp[7] != null)
 									{
@@ -1465,7 +1465,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowcxp[10] == ''){$vigenciagasto[] = '1';}
+									if($rowcxp[10] == ''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowcxp[10];}
 									if($rowcxp[1] != '' && $rowcxp[1] != null)
 									{
@@ -1566,7 +1566,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									if($rowcxpnom[1] != '' && $rowcxpnom[1] != null)
 									{
 										$programatico2[] = $rowcxpnom[1];
@@ -1663,7 +1663,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									if($rowegreso[11] == ''){$vigenciagasto[] = '1';}
+									if($rowegreso[11] == ''){$vigenciagasto[] = 1;}
 									else {$vigenciagasto[] = $rowegreso[11];}
 									if($rowegreso[2] != '' && $rowegreso[2] != null)
 									{
@@ -1763,7 +1763,7 @@
 									$numerocuenta[] = $rowcta[0];
 									$nombrecuenta[] = $rowcta[1];
 									$secpresupuestal[] = $rowredglobal[0];
-									$vigenciagasto[] = '1';
+									$vigenciagasto[] = 1;
 									if($rowegresonom[2] != '' && $rowegresonom[2] != null)
 									{
 										$programatico2[] = $rowegresonom[2];
@@ -1980,7 +1980,7 @@
 									SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, SUM(compromisos), SUM(obligaciones), SUM(pagos), fuente2, cpc2, programatico2, SUM(disponibilidad), SUM(apropiacionini), SUM(apropiaciondef), SUM(adiciones), SUM(reducciones), SUM(trascredito), SUM(trascontracredito)
 									FROM $nombretablatemporal
 									WHERE codigocuenta = '$rowcta[0]' AND seccpresupuestal = '$rowredglobal[0]'
-									GROUP BY codigocuenta, seccpresupuestal, programatico, cpc, fuente, bpin, vigenciagastos
+									GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 									ORDER BY seccpresupuestal, vigenciagastos, id ASC"; 
 									$resver = mysqli_query($linkbd,$sqlver);
 									$totalcli = mysqli_num_rows($resver);
@@ -1993,9 +1993,9 @@
 										if($saldopresu < 0){$colorsaldo = 'background-color: #FFAB4C;';}
 										else {$colorsaldo = '';}
 										echo "
-										<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]');\">
+										<tr class='$iter' $colorlinea onDblClick=\"auxiliarEP('$rowver[1]', '$rowver[3]', '$rowver[17]', '$rowver[16]', '$rowver[15]', '$rowver[6]', '$rowver[4]');\">
 											<td class='titulos2'>
-												<a onClick=\"detalled('$c', '$rowver[1]', '$rowver[3]', '$rowver[5]', '$rowver[7]', '$rowver[8]', '$rowver[6]', '$rowver[4]')\" style='cursor:pointer;'>
+												<a onClick=\"detalled('$c', '$rowver[1]', '$rowver[3]', '$rowver[17]', '$rowver[16]', '$rowver[15]', '$rowver[6]', '$rowver[4]')\" style='cursor:pointer;'>
 													<img id='img$c' src='imagenes/plus.gif'>
 												</a>
 											</td>
