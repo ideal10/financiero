@@ -31,7 +31,7 @@
 				if((limreg==0)||(limreg==""))
 					limreg=10;
 				numpag++;
-				location.href="serv.conceAnticipoEditar.php?is="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="serv-conceAnticipoEditar.php?is="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 		</script>
 

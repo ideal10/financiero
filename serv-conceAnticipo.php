@@ -269,7 +269,7 @@
 			?>
 
             <table class="inicio" align="center">
-                <tr>
+                <tr>    
                     <td class="titulos" colspan="7">.: Concepto Contable de Pago por Anticipo </td>
 
                     <td width="61" class="cerrar" ><a href="teso-principal.php">Cerrar</a></td>
