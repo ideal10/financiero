@@ -53,7 +53,7 @@
 			}
 			$this->SetFont('helvetica','B',10);
             
-			$this->Cell(10,7,$mov,'T',0,'C',false,0,1); 
+			$this->Cell(200,7,$mov,'T',0,'C',false,0,1); 
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(27);
 			$this->SetX(253);                                      // Posicion Numero  
