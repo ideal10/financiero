@@ -198,15 +198,19 @@
 				if($_POST['oculto'] == '')
 				{
 					$sqlr = "SELECT MIN(id), MAX(id) FROM ccpetdc ORDER BY id";
-					$res = mysqli_query($linkbd, $sqlr);
-					$r = mysqli_fetch_row($res);
+					//$res = mysqli_query($linkbd, $sqlr);
+					//$r = mysqli_fetch_row($res);
+					$res = $linkbd->query($sqlr);
+					$r = $res->fetch_array();
 					$_POST['minimo'] = $r[0];
 					$_POST['maximo'] = $r[1];
 					$_POST['tabgroup1'] = 1;
 					$_POST['retedel'] = '';
 					$sqlr = "SELECT orden FROM configbasica";
-					$resp = mysqli_query($linkbd,$sqlr);
-					$row = mysqli_fetch_row($resp);
+					//$resp = mysqli_query($linkbd,$sqlr);
+					//$row = mysqli_fetch_row($resp);
+					$resp = $linkbd->query($sqlr);
+					$row = $resp->fetch_array();
 					$_POST['orden'] =  substr($row[0], 0, 1);
 					$sqlr = "SELECT id, vigencia, consvigencia, fecha, contrato, idcdp, tercero, estado, valor, saldo, tipo_mov  FROM ccpetdc WHERE id = '".$_GET['id']."'";
 					$resp = mysqli_query($linkbd,$sqlr);

@@ -118,15 +118,15 @@
 		<script>
 			function validar()
 			{
-				document.getElementById('oculto').value='7';
+				document.getElementById('oculto').value = '7';
 				document.form2.submit();
 			}
 			function buscactap(e)
 			{
-				if (document.form2.cuentap.value!="")
+				if (document.form2.cuentap.value != "")
 				{
-					document.form2.bcp.value='1';
-					document.getElementById('oculto').value='7';
+					document.form2.bcp.value = '1';
+					document.getElementById('oculto').value = '7';
 					document.form2.submit();
 				}
 			}
@@ -280,8 +280,8 @@
 				$sqlr="select MIN(codigo), MAX(codigo) from ccpethumvariables ORDER BY codigo";
 				$res=mysql_query($sqlr,$linkbd);
 				$r=mysql_fetch_row($res);
-				$_POST[minimo]=$r[0];
-				$_POST[maximo]=$r[1];
+				$_POST['minimo']=$r[0];
+				$_POST['maximo']=$r[1];
 				if($_POST[oculto]=="")
 				{
 					if ($_POST[codrec]!="" || $_GET[idr]!="")

@@ -130,7 +130,7 @@
 		<?php
 			function buscarfuentecuipo($codigo)
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 				$resmax = mysqli_query($linkbd, $sqlmax);
