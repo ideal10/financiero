@@ -365,7 +365,7 @@
 				</tr>
 
 				<tr>
-					<td class="tamano01" style="width: 3cm; text-align:center;">Vigencia:</td>
+					<td class="tamano01" style="width: 3cm;">Vigencia:</td>
 
 					<td style="width: 15%;">
 						<select name="vigencia" id="vigencia" style="width: 98% !important;" class="centrarSelect">

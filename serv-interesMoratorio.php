@@ -135,8 +135,6 @@
                 <a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                 <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-                <a href="" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
             </td>
         </tr>
     </table>
@@ -173,7 +171,7 @@
             }
         ?>
         <div>
-            <table class="inicio ancho">
+            <table class="inicio grande">
                 <tr>
                     <td class="titulos" colspan="4">.: Tasa de Interes Moratorio Anual</td>
 
@@ -182,7 +180,7 @@
                 
                 <tr>
                     <td class="tamano01" style="width:3cm; text-align:center;">Vigencia:</td>
-                    <td style="width: 35%">
+                    <td style="width: 35%"> 
 						<select name="vigencia" id="vigencia" class="centrarSelect" onchange="vigenciarecarga();">
                             <option class="aumentarTamaño" value="-1">SELECCIONE VIGENCIA</option>
 							<?php
