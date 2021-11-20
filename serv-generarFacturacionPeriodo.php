@@ -176,7 +176,7 @@
 				}
 			?>
             
-			<table class="inicio">
+			<table class="inicio grande">
 				<tr>
 					<td class="titulos" colspan="6">.: Generar Facturaci&oacute;n</td>
 					<td class="cerrar" style="width:10%" onClick="location.href='serv-principal.php'">Cerrar</td>

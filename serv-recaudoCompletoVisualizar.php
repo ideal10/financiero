@@ -158,7 +158,7 @@
 					$cargoFijo = array();
 					$consumoBasico = array();
 					$consumoConMedidor = array();
-					$otrosCobros = array();
+					$interesMoratorio = array();
 					$subsidio = array();
 					$exoneracion = array();
 					$contribucion = array();
@@ -242,10 +242,6 @@
 							case 3:
 								$consumoConMedidor[] = $rowDetallesFacturacion['credito'];
 								break;
-
-							case 4:
-								$otrosCobros[] = $rowDetallesFacturacion['credito'];
-								break;
 							
 							case 5:
 								$subsidio[] = $rowDetallesFacturacion['debito'];
@@ -269,6 +265,10 @@
 							case 10:
 								$saldoFacturaVencida[] = $rowDetallesFacturacion['credito'];
 								break;
+
+							case 11:
+								$interesMoratorio[] = $rowDetallesFacturacion['credito'];
+								break;
 						}
 						$c++;
 					}
@@ -278,18 +278,18 @@
 						//valor total
 						$valorReal[] = $cargoFijo[$i] + $consumoBasico[$i] + $consumoConMedidor[$i] + $contribucion[$i] + $saldoFacturaVencida[$i] + $acuerdoPago[$i] - $subsidio[$i] - $exoneracion[$i];
 
-						$_POST['codigoServicio'][] = $codigoServicio[$i];
-						$_POST['nombreServicio'][] = $nombreServicio[$i];
-						$_POST['cargoFijo'][]	   = $cargoFijo[$i];
-						$_POST['conMedidor'][]	   = $consumoConMedidor[$i];
-						$_POST['sinMedidor'][]	   = $consumoBasico[$i];
-						$_POST['otrosCobros'][]	   = $otrosCobros[$i];
-						$_POST['contribuciones'][] = $contribucion[$i];
-						$_POST['subsidios'][] 	   = $subsidio[$i];
-						$_POST['exoneraciones'][]  = $exoneracion[$i];
-						$_POST['saldo'][]		   = $saldoFacturaVencida[$i];
-						$_POST['acuerdo'][]		   = $acuerdoPago[$i];
-						$_POST['valorReal'][]	   = $valorReal[$i];	
+						$_POST['codigoServicio'][]   = $codigoServicio[$i];
+						$_POST['nombreServicio'][]   = $nombreServicio[$i];
+						$_POST['cargoFijo'][]	     = $cargoFijo[$i];
+						$_POST['conMedidor'][]	     = $consumoConMedidor[$i];
+						$_POST['sinMedidor'][]	     = $consumoBasico[$i];
+						$_POST['interesMoratorio'][] = $interesMoratorio[$i];
+						$_POST['contribuciones'][]   = $contribucion[$i];
+						$_POST['subsidios'][] 	     = $subsidio[$i];
+						$_POST['exoneraciones'][]    = $exoneracion[$i];
+						$_POST['saldo'][]		     = $saldoFacturaVencida[$i];
+						$_POST['acuerdo'][]		     = $acuerdoPago[$i];
+						$_POST['valorReal'][]	     = $valorReal[$i];	
 					}
 				}
 			?>
@@ -418,11 +418,11 @@
                     <td style="text-align:center;">Cargo Fijo</td>
                     <td style="text-align:center;">Cobro con medidor</td>
                     <td style="text-align:center;">Cobro sin medidor</td>
-                    <td style="text-align:center;">Otros cobros</td>
                     <td style="text-align:center;">Contribuciones</td>
                     <td style="text-align:center;">Subsidios</td>
                     <td style="text-align:center;">Exoneraciones</td>
                     <td style="text-align:center;">Saldos</td>
+					<td style="text-align: center;">Interes Moratorio</td>
 					<td style="text-align:center;">Acuerdos de Pago</td>
                     <td style="text-align:center;">Valor real</td>
                 </tr>
@@ -450,8 +450,6 @@
 								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
 							
 								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
-						
-								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
 
 								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
 									
@@ -460,6 +458,8 @@
 								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
 							
 								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
+
+								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['interesMoratorio'][$x],2,',','.')."</td>
 								
 								<td class='' style='text-align:center;width:9%;'>".number_format($_POST['acuerdo'][$x],2,',','.')."</td>
 							
@@ -475,10 +475,7 @@
 						
 						<td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
 						
-
 						<td style='text-align:center;'>".number_format($_POST['totalCobroSinMedidor'],2,',','.')."</td>
-
-						<td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
 
 						<td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
 							
@@ -487,6 +484,8 @@
 						<td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
 
 						<td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
+
+						<td style='text-align:center;'>".number_format($_POST['totalInteresMoratorio'],2,',','.')."</td>
 
 						<td style='text-align:center;'>".number_format($_POST['totalAcuerdo'],2,',','.')."</td>
 
