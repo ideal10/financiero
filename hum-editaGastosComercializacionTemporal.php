@@ -120,7 +120,7 @@
 					document.getElementById('oculto').value='1';
 					document.getElementById('numero').value=next;
 					var idcta=document.getElementById('numero').value;
-					document.form2.action="hum-editainversion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+					document.form2.action="hum-editaGastosComercializacionTemporal.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 					document.form2.submit();
 				}
 			}
@@ -132,7 +132,7 @@
 					document.getElementById('oculto').value='1';
 					document.getElementById('numero').value=prev;
 					var idcta=document.getElementById('numero').value;
-					document.form2.action="hum-editainversion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+					document.form2.action="hum-editaGastosComercializacionTemporal.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 					document.form2.submit();
 				}
 			}
@@ -140,7 +140,7 @@
 			function iratras(scrtop, numpag, limreg, filtro){
 				var idcta=document.getElementById('numero').value;
 				
-				location.href="hum-buscainversion.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="hum-buscaGastosComercializacionTemporal.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 function validar3(formulario)
 			{
