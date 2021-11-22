@@ -329,7 +329,7 @@
 								<td class='icoop' style='text-align:center;'>$row[3]</td>
 								<td class='icoop' style='text-align:center;'>$row[1]</td>
 								<td class='icoop' style='text-align:center;'>$row[6]</td>
-                                <td class='icoop'>$nombre</td>
+                                <td class='icoop'>".utf8_decode($nombre)."</td>
                                 <td class='icoop' style='text-align:center;'>$row[12]</td>
                                 <td class='icoop' style='text-align:center;'>$rowDireccion[0]</td>
                                 <td class='icoop' style='text-align:center;'>$totalFactura</td>
