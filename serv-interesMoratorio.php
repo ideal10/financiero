@@ -170,7 +170,7 @@
                 }
             }
         ?>
-        <div>
+        <div >
             <table class="inicio">
                 <tr>
                     <td class="titulos" colspan="4">.: Tasa de Interes Moratorio Anual</td>
