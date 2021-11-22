@@ -23,6 +23,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+        <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
 
@@ -240,20 +241,6 @@
                             $cobroSinMedidor = 0;
                         }
 
-                        $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 4 ";
-                        $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
-
-                        //Valida si existe otros cobros
-                        if(isset($rowDetallesFacturacion[0]))
-                        {
-                            $otrosCobros = $rowDetallesFacturacion[0]; 
-                        } 
-                        else
-                        {
-                            $otrosCobros = 0;
-                        }
-
                         $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 5 ";
                         $resDetallesFacturacion = mysqli_query($linkbd,$sqlDetallesFacturacion);
                         $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
@@ -386,10 +373,19 @@
 
                         $subsidios - $exoneraciones;
 
+                        $sqlInteresMora = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND tipo_movimiento = '101' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 11 ";
+                        $resInteresMora = mysqli_query($linkbd,$sqlInteresMora);
+                        $rowInteresMora = mysqli_fetch_row($resInteresMora);
+
+                        if (isset($rowInteresMora[0])) {
+
+                            $interesMora = $rowInteresMora[0];
+                        }
+
                         $_POST['cargoFijo'][]      = $cargoFijo;
                         $_POST['conMedidor'][]     = $cobroConMedidor;
                         $_POST['sinMedidor'][]     = $cobroSinMedidor;
-                        $_POST['otrosCobros'][]    = $otrosCobros;
+                        $_POST['interesMora'][]    = $interesMora;
                         $_POST['subsidios'][]      = $subsidios;
                         $_POST['exoneraciones'][]  = $exoneraciones;
                         $_POST['contribuciones'][] = $contribuciones;
@@ -402,7 +398,7 @@
                         $_POST['totalCargoFijo']       = $_POST['totalCargoFijo'] + $cargoFijo;
                         $_POST['totalCobroConMedidor'] = $_POST['totalCobroConMedidor'] + $cobroConMedidor;
                         $_POST['totalCobroSinMedidor'] = $_POST['totalCobroSinMedidor'] + $cobroSinMedidor;
-                        $_POST['totalOtrosCobros']     = $_POST['totalOtrosCobros'] + $otrosCobros;
+                        $_POST['totalInteresMora']     = $_POST['totalInteresMora'] + $interesMora;
                         $_POST['totalContribuciones']  = $_POST['totalContribuciones'] + $contribuciones;
                         $_POST['totalSubsidios']       = $_POST['totalSubsidios'] + $subsidios;
                         $_POST['totalExoneraciones']   = $_POST['totalExoneraciones'] + $exoneraciones;
@@ -436,7 +432,7 @@
 				}
 			?>
             <div>
-                <table class="inicio ancho">
+                <table class="inicio grande">
                     <tr>
                         <td class="titulos" colspan="9">.: Informaci&oacute;n General de Factura</td>
 
@@ -581,9 +577,7 @@
                 </table>
             </div>
 
-            <br>
-
-            <div>
+            <div class="subpantalla" style="height: 40%;">
                 <table class="inicio">
                     <tr><td class="titulos" colspan="13">.: Informaci&oacute;n Servicios</td></tr>
 
@@ -593,11 +587,11 @@
                         <td style="text-align:center;">Cargo Fijo</td>
                         <td style="text-align:center;">Consumo Basico</td>
                         <td style="text-align:center;">Consumo con Lectura</td>
-                        <td style="text-align:center;">Otros cobros</td>
                         <td style="text-align:center;">Contribuciones</td>
                         <td style="text-align:center;">Subsidios</td>
                         <td style="text-align:center;">Exoneraciones</td>
                         <td style="text-align:center;">Saldos</td>
+                        <td style="text-align:center;">Interes Mora</td>
                         <td style="text-align:center;">Acuerdos</td>
                         <td style="text-align:center;">Valor real</td>
                         <td style="text-align:center;">Pago Realizado</td>
@@ -617,8 +611,6 @@
                                 <td class='' style='text-align:center;width:8%;'>".number_format($_POST['sinMedidor'][$x],2,',','.')."</td>
 
                                 <td class='' style='text-align:center;width:8%;'>".number_format($_POST['conMedidor'][$x],2,',','.')."</td>
-                        
-                                <td class='' style='text-align:center;width:8%;'>".number_format($_POST['otrosCobros'][$x],2,',','.')."</td>
 
                                 <td class='' style='text-align:center;width:8%;'>".number_format($_POST['contribuciones'][$x],2,',','.')."</td>
                                     
@@ -627,6 +619,8 @@
                                 <td class='' style='text-align:center;width:8%;'>".number_format($_POST['exoneraciones'][$x],2,',','.')."</td>
                             
                                 <td class='' style='text-align:center;width:8%;'>".number_format($_POST['saldo'][$x],2,',','.')."</td>
+
+                                <td class='' style='text-align:center;width:8%;'>".number_format($_POST['interesMora'][$x],2,',','.')."</td>
 
                                 <td class='' style='text-align:center;width:8%;'>".number_format($_POST['acuerdo'][$x],2,',','.')."</td>
                             
@@ -646,8 +640,6 @@
 
                         <td style='text-align:center;'>".number_format($_POST['totalCobroConMedidor'],2,',','.')."</td>
 
-                        <td style='text-align:center;'>".number_format($_POST['totalOtrosCobros'],2,',','.')."</td>
-
                         <td style='text-align:center;'>".number_format($_POST['totalContribuciones'],2,',','.')."</td>
                             
                         <td style='text-align:center;'>".number_format($_POST['totalSubsidios'],2,',','.')."</td>
@@ -655,6 +647,8 @@
                         <td style='text-align:center;'>".number_format($_POST['totalExoneraciones'],2,',','.')."</td>
 
                         <td style='text-align:center;'>".number_format($_POST['totalSaldo'],2,',','.')."</td>
+
+                        <td style='text-align:center;'>".number_format($_POST['totalInteresMora'],2,',','.')."</td>
 
                         <td style='text-align:center;'>".number_format($_POST['totalAcuerdo'],2,',','.')."</td>
 
