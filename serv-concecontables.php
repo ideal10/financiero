@@ -113,8 +113,6 @@ if(!$_POST[oculto])
 			<li onclick="location.href='serv-conceConsumoConLecturaBuscar.php'" style="cursor:pointer;">Conceptos Contables de Consumo con Lectura</li>	
 			<li onclick="location.href='serv-buscaconcecontribuciones.php'" style="cursor:pointer;">Conceptos Contables de Contribuciones</li>	
 			<li onclick="location.href='serv-buscaconcesubsidios.php'" style="cursor:pointer;">Conceptos Contables de Subsidios</li>
-			<li onclick="location.href='serv-buscaconcedescuentos.php'" style="cursor:pointer;">Conceptos Contables de Descuentos</li>
-			<li onclick="location.href='serv-buscaconceintereses.php'" style="cursor:pointer;">Conceptos Contables de Intereses</li>
 			<li onclick="location.href='serv-buscaconceexoneracion.php'" style="cursor:pointer;">Conceptos Contables de Exoneracion</li>
 			<li onclick="location.href='serv-buscaconceotroscobros.php'" style="cursor:pointer;">Conceptos Contables de Otros Cobros</li>	
 			<li onclick="location.href='serv-conceAcuerdoPagoBuscar.php'" style="cursor:pointer;">Conceptos Contables de Acuerdos de Pago</li>	
