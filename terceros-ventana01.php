@@ -48,13 +48,17 @@
       			<tr>
         			<td class="saludo1">:: Nombre o Cedula:</td>
         			<td>
-                        <input name="nombre" type="text" size="40">
+                        <input name="nombre" type="text" size="40" value="<?php echo @$_POST['nombre'] ?>" onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";>
                     </td>
+
         			<td class="saludo1">:: Codigo:</td>
         			<td>
-                    	<input name="codigo" type="text" id="codigo">			      
-                    	<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+                    	<input name="codigo" type="text" id="codigo" value="<?php echo @$_POST['codigo'] ?>" onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";>			      
                 	</td>
+
+					<td>
+						<input type="button" name="bboton" id="filtro" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					</td>
        			</tr>                       
     		</table> 
             <input type="hidden" name="oculto" id="oculto" value="1">
@@ -63,30 +67,43 @@
             <input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
 
       		<?php
+				if ($_POST['nombre'] != '') { // Buscar por nombre
+                    
+					$nombredividido = array();
+					$nombredividido = explode(" ", $_POST['nombre']);
+					
+					for ($i=0; $i < count($nombredividido); $i++) 
+					{ 
+						$busqueda = '';
+						$busqueda = "AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$nombredividido[$i]%' ";
 
-                // Codigo para busqueda
-				$searchId = '';
-				$searchNombre = '';
-				 
-				if (isset($_POST['nombre'])) { // Buscar por nombre
-                    $searchNombre = "AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$_POST[nombre]%'";
+						$crit1 = $crit1 . $busqueda;
+					}
                 }
 
-				if (isset($_POST['codigo'])) { // Buscar por id
-                    $searchId = 'AND id_tercero LIKE \'%'.$_POST['codigo'].'%\'';
+				if ($_POST['codigo'] != '') { // Buscar por id
+                    $crit1 = "AND id_tercero LIKE '%".$_POST['codigo']."%' ";
                 }
 
                 // Codigo para paginación
 
-                $queryString = 'SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchNombre;
+                $queryString = "SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM $_GET[table] WHERE estado = 'S' $crit1 ORDER BY id_tercero $cond2";
 				
                 $resp = mysqli_query($linkbd, $queryString);
                 
-                $_POST['numtop'] = mysqli_num_rows($resp); // $_POST['numtop'] es el numero de filas que regresan de la base de datos.
+                $_POST['numtop'] = mysqli_num_rows($resp);
+				echo $_POST['numtop'];
+
+				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+
+				$cond2 = "";
+
+				if (@ $_POST['numres'] != "-1")
+				{
+					$cond2 = " LIMIT ".$_POST['numpos'].", ".$_POST['numres']; 
+				}
                 
-                $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
-                
-				$queryString = 'SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM '.$_GET['table'].' WHERE estado=\'S\' '.$searchId.' '.$searchNombre.' ORDER BY id_tercero LIMIT '.$_POST['numpos'].', '.$_POST['numres'];
+				$queryString = "SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM $_GET[table] WHERE estado = 'S' $crit1 ORDER BY id_tercero $cond2";
                 
                 $resp = mysqli_query($linkbd, $queryString);
                 
@@ -125,6 +142,7 @@
                                 <option value='30'"; if ($_POST['renumres'] == '30') echo 'selected'; echo ">30</option>
                                 <option value='50'"; if ($_POST['renumres'] == '50') echo 'selected'; echo ">50</option>
                                 <option value='100'"; if ($_POST['renumres'] == '100') echo 'selected'; echo ">100</option>
+								<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
                             </select>
                         </td>
                     </tr>

@@ -88,7 +88,7 @@
 					<a onClick="location.href='serv-tercerosCrear.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
 					<a class="mgbt"><img src="imagenes/guardad.png"/></a>
 					<a onClick="document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-					<a onClick="<?php echo paginasnuevas("serv");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 					 <a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excel"></a>
 				</td>	
 			</tr>
@@ -173,7 +173,7 @@
                     $cond2 = "LIMIT $_POST[numpos], $_POST[numres]"; 
                 }
 
-                $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedulanit FROM terceros WHERE estado = 'S' $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
+                $sqlr = "SELECT id_tercero,apellido1, apellido2, nombre1, nombre2, razonsocial, cedulanit FROM terceros WHERE estado = 'S' $crit1 ORDER BY id_tercero DESC $cond2";
         
                 $resp = mysqli_query($linkbd, $sqlr);			
                 
@@ -265,7 +265,7 @@
 					echo"
 					<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-                        <td>$con2</td>
+                        <td>$row[0]</td>
                         <td>$row[5]</td> 
 						<td>$row[1]</td>
 						<td>$row[2]</td>

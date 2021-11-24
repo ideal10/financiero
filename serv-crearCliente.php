@@ -271,7 +271,7 @@
 						</input>
 					</td>
 
-					<td class="tamano01">Documento Tercero:</td>
+					<td class="tamano01">Usuario:</td>
 
 					<td style="width:15%;">
 						<input type="text" name="terceros" id="terceros"  onBlur="buscaTerceros()" value="<?php echo @$_POST['terceros']?>" style="width:88%;height:30px;" />

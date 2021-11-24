@@ -1,21 +1,24 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=uf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<!DOCTYPE html>
+<html lang="en">
 	<head>
-		<meta http-equiv="Content-type" content="text/html;" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 		<script type="text/javascript" src="css/programas.js"></script>
 		<script>
@@ -233,23 +236,23 @@
 				<td class="tamano01" style='width:4cm;'>:: C&oacute;digo de Usuario:</td>
                     
 					<td>
-                        <input type="search" name="busqueda_cliente" id="busqueda_cliente" value="<?php echo @$_POST['busqueda_cliente'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="busqueda_cliente" id="busqueda_cliente" value="<?php echo @$_POST['busqueda_cliente'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
 
                     <td class="tamano01" style='width:4cm;'>:: Direcci&oacute;n:</td>
 
 					<td>
-                        <input type="search" name="busqueda_direccion" id="busqueda_direccion" value="<?php echo @$_POST['busqueda_direccion'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="busqueda_direccion" id="busqueda_direccion" value="<?php echo @$_POST['busqueda_direccion'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
 
                     <td class="tamano01" style='width:4cm;'>:: Nombre:</td>
 
 					<td>
-                        <input type="search" name="busqueda_tercero" id="busqueda_tercero" value="<?php echo @$_POST['busqueda_tercero'];?>" style='width:100%;height:30px;'/>
+                        <input type="search" name="busqueda_tercero" id="busqueda_tercero" value="<?php echo @$_POST['busqueda_tercero'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
 
                     <td style="padding-bottom:0px">
-                        <em class="botonflecha" onClick="limbusquedas();">Buscar</em>
+                        <em class="botonflecha" id="filtro" onClick="limbusquedas();">Buscar</em>
                     </td>
 				</tr> 
 			</table>
@@ -259,13 +262,15 @@
 			<?php
 				if ($_POST['busqueda_cliente']!='')
                 {
-                    $crit1 = "WHERE concat_ws('',C.id, C.cod_usuario) LIKE '%".$_POST['busqueda_cliente']."%'";
+                    $crit1 = "AND concat_ws('',C.id, C.cod_usuario) LIKE '%".$_POST['busqueda_cliente']."%' ";
                 }
-                elseif($_POST['busqueda_direccion']!='')
+
+                if($_POST['busqueda_direccion']!='')
                 {
-                    $crit1 = "WHERE concat_ws('',D.direccion) LIKE '%".$_POST['busqueda_direccion']."%'";
+                    $crit1 = "AND concat_ws('',D.direccion) LIKE '%".$_POST['busqueda_direccion']."%' ";
                 }
-				elseif($_POST['busqueda_tercero']!='')
+
+				if($_POST['busqueda_tercero']!='')
                 {
 					$nombredividido = array();
 					$nombredividido = explode(" ", $_POST['busqueda_tercero']);
@@ -278,12 +283,8 @@
 						$crit1 = $crit1 . $busqueda;
 					}
 				}
-				else
-				{
-					$crit1 = '';
-				}           
 
-				$sqlr = " SELECT * FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.cod_usuario != '' $crit1 $cond2";
+				$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.cod_usuario != '' $crit1 ORDER BY C.id DESC $cond2";
 				
 				$resp = mysqli_query($linkbd,$sqlr);
 
@@ -330,7 +331,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='8' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
 							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
@@ -343,10 +344,10 @@
 						</td>
 						</tr>
 						<tr>
-							<td colspan='9'>Clientes Encontrados: ".$_POST['numtop']."</td>
+							<td colspan='8'>Clientes Encontrados: ".$_POST['numtop']."</td>
 						</tr>
 
-						<tr>
+						<tr style='text-align:center;'>
 							<td class='titulos2' style='width:5%;'>ID</td>
 							<td class='titulos2'>C&oacute;digo Usuario</td>
 							<td class='titulos2'>C&oacute;digo Catastral</td>
@@ -404,7 +405,7 @@
 
 
 							echo"
-							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
+							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo; text-align:center;'>
 								<td>$row[0]</td>
 								<td>$row[11]</td>
 								<td>$row[1]</td>
@@ -413,7 +414,6 @@
 								<td>$row[7]</td>
 								<td>$row[8]</td>
 								<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
-								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
 							</tr>";
 
 							$con += 1;

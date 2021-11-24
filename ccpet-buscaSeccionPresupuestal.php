@@ -6,7 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE html>
@@ -152,27 +152,6 @@
         <input type="hidden" name="cambioestado" id="cambioestado" value="<?php echo @ $_POST['cambioestado'];?>">
         <input type="hidden" name="nocambioestado" id="nocambioestado" value="<?php echo @ $_POST['nocambioestado'];?>">
         <input type="hidden" name="idestado" id="idestado" value="<?php echo @ $_POST['idestado'];?>">
-
-        <?php
-            if(@$_POST['cambioestado'] != "")
-            {
-                if(@ $_POST['cambioestado'] == "1")
-                {
-                    $sqlr = " UPDATE srvbarrios SET estado='S' WHERE id='".$_POST['idestado']."' ";
-
-                    mysqli_query($linkbd,$sqlr);
-                }
-                else
-                {
-                    $sqlr = " UPDATE srvbarrios SET estado='N' WHERE id='".$_POST['idestado']."' ";
-
-                    mysqli_query($linkbd,$sqlr);
-                }
-                echo"<script>
-                    document.form2.cambioestado.value = ''
-                    </script>";
-            }
-        ?>
 
         <table class="inicio">
             <tr>

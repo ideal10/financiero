@@ -434,7 +434,7 @@
 							<input type="text" name="fecha" value="<?php echo @ $_POST['fecha']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;text-align:center"readonly>&nbsp;<img src="imagenes/calendario04.png" title="Calendario" class="icobut"/>
 						</td>
 
-						<td class="tamano01">Documento Tercero:</td>
+						<td class="tamano01">Usuario:</td>
 
 						<td style="width:15%;">
 							<input type="text" name="terceros" id="terceros"  onBlur="buscaTerceros()" value="<?php echo @$_POST['terceros']?>" style="width:88%;height:30px;text-align:center" />
