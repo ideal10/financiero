@@ -92,7 +92,6 @@
                 $resp = mysqli_query($linkbd, $queryString);
                 
                 $_POST['numtop'] = mysqli_num_rows($resp);
-				echo $_POST['numtop'];
 
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 

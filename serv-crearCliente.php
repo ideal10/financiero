@@ -151,9 +151,9 @@
 			{
 				var codigo = document.getElementById('codban').value;
                 var nombreTercero = document.getElementById('ntercero').value;
-				var codigoCatastral = document.getElementById('catastral').value;
+				var cod_usuario = document.getElementById('cod_usuario').value;
                 
-				if (codigo.trim() != '' && nombreTercero.trim() != '' && codigoCatastral.trim() != '') 
+				if (codigo.trim() != '' && nombreTercero.trim() != '' && cod_usuario != '') 
 				{
                     despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
                 }
@@ -252,13 +252,13 @@
 					<td class="tamano01" style="width: 10%;">C&eacute;digo Usuario:</td> 
 
 					<td>
-						<input type="text" name='cod_usuario' id='cod_usuario' value="<?php echo @$_POST['cod_usuario'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align:center;"/>
+						<input type="number" name='cod_usuario' id='cod_usuario' value="<?php echo @$_POST['cod_usuario'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align:center;"/>
 					</td>
 
 					<td class="tamano01" style="width: 10%;">C&eacute;dula Catastral:</td> 
 
 					<td style="width: 25%;">
-						<input type="text" name='catastral' id='catastral' value="<?php echo @$_POST['catastral'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
+						<input type="number" name='catastral' id='catastral' value="<?php echo @$_POST['catastral'];?>" style="width:100%;height:30px;text-transform:uppercase"/>
 					</td>
 				</tr>
 
@@ -379,28 +379,57 @@
 				{
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$f);
 					$fecha="$f[3]-$f[2]-$f[1]";
+
+					if (!empty($_POST['id_zona'])) {
+						$id_zona = $_POST['id_zona'];
+					}
+					else {
+						$id_zona = 'NULL';
+					}
                     
-                    $sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado) VALUES ('".$_POST['id_tercero']."', '$_POST[cod_usuario]', '".$_POST['catastral']."', '$fecha', '".$_POST['codprefijo']."', '".$_POST['id_barrio']."', '".$_POST['id_vereda']."', '".$_POST['id_zona']."', '".$_POST['id_ruta']."', '".$_POST['id_lado']."', '".$_POST['id_estrato']."', estado = 'S' ) ";	
-
-					$_POST['codban'] = selconsecutivo('srvclientes','id');
-
-					$sqlr1 = "INSERT INTO srvdireccion_cliente (id_cliente, direccion) VALUES ('".$_POST['codban']."','".$_POST['direccion']."')";
-				
-
-                    if (!mysqli_query($linkbd, $sqlr)||!mysqli_query($linkbd, $sqlr1))
-					{
-                        echo "
-                            <script> 
-                                despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion');
-                            </script>";
+					if (!empty($_POST['id_lado'])) {
+						$id_lado = $_POST['id_lado'];
 					}
-					else 
-					{
-                        echo "
-                            <script>
-								despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
-                            </script>";
+					else {
+						$id_lado = 'NULL';
 					}
+
+					$number = $_POST['cod_usuario'];
+					$length = 10;
+				    $codigoUsuario = substr(str_repeat(0, $length).$number, - $length);
+
+                    $query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$codigoUsuario'";
+					$resp = mysqli_query($linkbd,$query);
+					$row = mysqli_num_rows($resp);
+
+					if ($row == 0) {
+						$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S' ) ";	
+						echo $sqlr;
+
+						$_POST['codban'] = selconsecutivo('srvclientes','id');
+
+						$sqlr1 = "INSERT INTO srvdireccion_cliente (id_cliente, direccion) VALUES ('".$_POST['codban']."','".$_POST['direccion']."')";
+					
+
+						if (!mysqli_query($linkbd, $sqlr)||!mysqli_query($linkbd, $sqlr1))
+						{
+						    echo "
+						        <script> 
+						            despliegamodalm('visible', '2', 'No se pudo ejecutar la peticion');
+						        </script>";
+						}
+						else 
+						{
+						    echo "
+						        <script>
+									despliegamodalm('visible', '1', 'Se ha almacenado con Exito');
+						        </script>";
+						}
+					}
+					else {
+						echo "<script>despliegamodalm('visible', '2', 'Codigo de usuario ya existente');</script>";
+					}
+						
 				}
 			?> 
 		</form>

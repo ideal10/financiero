@@ -337,7 +337,7 @@
 
 						$facturaInicial = $rowMAXCorte[0] + 1;
 
-						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id_barrio ASC, cod_usuario ASC";
+						$sqlCliente = "SELECT id, id_tercero, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY -id_zona DESC, -id_lado DESC";
 						$respCliente = mysqli_query($linkbd,$sqlCliente);
 						
 						$totalClientes = mysqli_num_rows($respCliente); //total Clientes
@@ -347,11 +347,12 @@
 						{			
 							$query = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND estado = 'S'";
 							$resp = mysqli_query($linkbd,$query);
-							$row = mysqli_num_rows($resp);
+							$validaServicio = mysqli_num_rows($resp);
+							$row = mysqli_fetch_row($resp);
 
 							$c ++;	//contador;
 
-							if ($row > 0) {
+							if ($validaServicio > 0) {
 								/*
 								Tipo de cobro
 								1. CARGO FIJO
@@ -790,9 +791,9 @@
 									$ExoneracionTotal = 0;
 									
 								}
+								$contFacturacion++;
 							}
 
-							$contFacturacion++;
 							$porcentaje = $c * 100 / $totalClientes;
 
 							echo"
