@@ -478,9 +478,9 @@
 								<td class='titulos2'><input id='todos' type='checkbox' name='todos' value='1' onClick='checktodos()' $chekt> Act/Des</td>
 							</tr>";
 						
-						/*if($_POST['fecha'] != '2018-01-01'){$ajusteConvergencia = " AND T1.tipo_comp <>'104' ";}
-						$sqlr = "SELECT T1.id_comp, T1.numerotipo, T1.tipo_comp, T1.fecha, T1.concepto, T2.id_det, T2.cuenta, T2.tercero, T2.centrocosto, T2.cheque, sum(T2.valdebito), sum(T2.valcredito) FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T1.tipo_comp <>'7' AND T1.tipo_comp <> '102' AND T1.tipo_comp <> '103'".$ajusteConvergencia." AND T1.fecha BETWEEN '' AND '$fechaf2' GROUP BY T2.tipo_comp, T2.numerotipo ORDER BY T1.fecha";*/
-						if($_POST['cuenta'] != '' && $_POST['cuenta'] != -1)
+						if($_POST['fecha'] != '2018-01-01'){$ajusteConvergencia = " AND T1.tipo_comp <>'104' ";}
+						$sqlr = "SELECT T1.id_comp, T1.numerotipo, T1.tipo_comp, T1.fecha, T1.concepto, T2.id_det, T2.cuenta, T2.tercero, T2.centrocosto, T2.cheque, sum(T2.valdebito), sum(T2.valcredito) FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T1.tipo_comp <>'7' AND T1.tipo_comp <> '102' AND T1.tipo_comp <> '103'".$ajusteConvergencia." AND T1.fecha BETWEEN '' AND '$fechaf2' GROUP BY T2.tipo_comp, T2.numerotipo ORDER BY T1.fecha";
+						/*if($_POST['cuenta'] != '' && $_POST['cuenta'] != -1)
 						{
 							$sqlr ="DROP VIEW vista_conciliacion";
 							mysqli_query($linkbd,$sqlr);
@@ -495,7 +495,7 @@
 							mysqli_query($linkbd,$sqlr);
 							$sqlr = "SELECT * FROM vista_conciliacion";
 						}
-						else {$sqlr = "";}
+						else {$sqlr = "";}*/
 						$res = mysqli_query($linkbd,$sqlr);
 						$i = 0;
 						$iter = "zebra1";
