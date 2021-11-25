@@ -6,7 +6,7 @@
 	session_start();
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
+	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);;
 	date_default_timezone_set("America/Bogota");
 	ini_set('max_execution_time', 7200);
 ?>
@@ -477,8 +477,25 @@
 								<td class='titulos2'>Credito</td>
 								<td class='titulos2'><input id='todos' type='checkbox' name='todos' value='1' onClick='checktodos()' $chekt> Act/Des</td>
 							</tr>";
-						if($_POST['fecha'] != '2018-01-01'){$ajusteConvergencia = " AND T1.tipo_comp <>'104' ";}
-						$sqlr = "SELECT T1.id_comp, T1.numerotipo, T1.tipo_comp, T1.fecha, T1.concepto, T2.id_det, T2.cuenta, T2.tercero, T2.centrocosto, T2.cheque, sum(T2.valdebito), sum(T2.valcredito) FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T1.tipo_comp <>'7' AND T1.tipo_comp <> '102' AND T1.tipo_comp <> '103'".$ajusteConvergencia." AND T1.fecha BETWEEN '' AND '$fechaf2' GROUP BY T2.tipo_comp, T2.numerotipo ORDER BY T1.fecha";
+						
+						/*if($_POST['fecha'] != '2018-01-01'){$ajusteConvergencia = " AND T1.tipo_comp <>'104' ";}
+						$sqlr = "SELECT T1.id_comp, T1.numerotipo, T1.tipo_comp, T1.fecha, T1.concepto, T2.id_det, T2.cuenta, T2.tercero, T2.centrocosto, T2.cheque, sum(T2.valdebito), sum(T2.valcredito) FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T1.tipo_comp <>'7' AND T1.tipo_comp <> '102' AND T1.tipo_comp <> '103'".$ajusteConvergencia." AND T1.fecha BETWEEN '' AND '$fechaf2' GROUP BY T2.tipo_comp, T2.numerotipo ORDER BY T1.fecha";*/
+						if($_POST['cuenta'] != '' && $_POST['cuenta'] != -1)
+						{
+							$sqlr ="DROP VIEW vista_conciliacion";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr ="CREATE VIEW vista_conciliacion AS 
+							SELECT T1.id_comp, T1.numerotipo, T1.tipo_comp, T1.fecha, T1.concepto, T2.id_det, T2.cuenta, T2.tercero, T2.centrocosto, T2.cheque, sum(T2.valdebito) AS sumadebito, sum(T2.valcredito) AS sumacredito
+							FROM comprobante_cab AS T1 
+							INNER JOIN comprobante_det AS T2 
+							ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo 
+							WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T1.tipo_comp <>'7' AND T1.tipo_comp <> '102' AND T1.tipo_comp <> '103' AND T1.tipo_comp <>'104' AND T1.fecha BETWEEN '' AND '$fechaf2'
+							GROUP BY T2.tipo_comp, T2.numerotipo
+							ORDER BY T1.fecha";
+							mysqli_query($linkbd,$sqlr);
+							$sqlr = "SELECT * FROM vista_conciliacion";
+						}
+						else {$sqlr = "";}
 						$res = mysqli_query($linkbd,$sqlr);
 						$i = 0;
 						$iter = "zebra1";
@@ -517,12 +534,21 @@
 									if ($row3[0] == 0){$ncc = 'S';}
 									else{$ncc = 'N';}
 								}
-								$sqlr = "SELECT count(*), periodo2 FROM conciliacion WHERE id_comp LIKE '$row[2] $row[1]' AND cuenta = '".$_POST['cuenta']."' AND periodo2 BETWEEN '' and '$fechaf'";
+								$sqlr = "SELECT count(*), periodo2 FROM conciliacion WHERE id_comp LIKE '$row[2] $row[1]' AND cuenta = '".$_POST['cuenta']."' AND periodo2 <= '$fechaf'";
 								$res4 = mysqli_query($linkbd,$sqlr);
 								$row4 = mysqli_fetch_row($res4);
 								if($row4[0]>0){ $ncc = 'N';}
-							} 
-							$nt = buscatercero($row[7]);
+							}
+
+							$nt = "";
+							$sqltercero = "SELECT * FROM terceros WHERE cedulanit = '$row[7]' AND estado = 'S'";
+							$restercero = mysqli_query($linkbd,$sqltercero);
+							while($rtercero = mysqli_fetch_row($restercero))
+							{
+								if ($rtercero[16] == '1'){$nt = $rtercero[5];}
+								else {$nt = "$rtercero[3] $rtercero[4] $rtercero[1] $rtercero[2]";}
+							}
+							//$nt = buscatercero($row[7]);
 							if($ncc=='S') 
 							{
 								echo "
@@ -538,28 +564,27 @@
 									<td style='text-align:right;'>".number_format($row[10],2)." <input type='hidden' name='debitos[]' value='$row[10]'></td>
 									<td style='text-align:right;'>".number_format($row[11],2)." <input type='hidden' name='creditos[]' value='$row[11]'></td>
 									<td><input type='hidden' name='detalles[]' value='$row[5]'><input type='checkbox' name='conciliados[]' value='$row[5]' $chk onClick='marcar($row[5],$i);' class='defaultcheckbox'> ";
-									if($chk!="" and $chk!=NULL){echo "<img src='imagenes/confirm2.png' style='width:14px' title='Conciliado'> $fecon ";}
-									else 
+								if($chk!="" and $chk!=NULL){echo "<img src='imagenes/confirm2.png' style='width:14px' title='Conciliado'> $fecon ";}
+								else 
+								{
+									$concant = 0;
+									$concant = buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
+									$feconc = buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
+									if($concant >= 1)
 									{
-										$concant = 0;
-										$concant = buscaconciliacion($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
-										$feconc = buscaconciliacion_fecha($row[2], $row[1],$fechafa,$fechaf2,$_POST[cuenta]);
-										if($concant >= 1)
-										{
-											echo "<input type='hidden' name='conciliadoanterior[]'  value='$row[5]'>";
-											echo "<input type='text' name='conciliadoanterior_fecha[]' class='inpnovisibles' size='10'  value='$feconc' readonly>";
-										}
+										echo "<input type='hidden' name='conciliadoanterior[]'  value='$row[5]'>";
+										echo "<input type='text' name='conciliadoanterior_fecha[]' class='inpnovisibles' size='10'  value='$feconc' readonly>";
 									}
-									$aux = $iter;
-									$iter = $iter2;
-									$iter2 = $aux;
-									echo "</td></tr>";
-									$sumad += $row[10];
-									$sumac += $row[11];
-									$i += 1;
 								}
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
+								echo "</td></tr>";
+								$sumad += $row[10];
+								$sumac += $row[11];
+								$i += 1;
 							}
-						//}
+						}
 						echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$".number_format($sumad,2)."<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$".number_format($sumac,2)."<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
 						echo"</table>";
 						 echo"<script> sumarconc();</script> <script>document.getElementById('divcarga').style.display='none';</script>";
