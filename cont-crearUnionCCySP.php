@@ -288,16 +288,17 @@
 
                             for ($x=0; $x < count($_POST['codeSP']) ; $x++) { 
                                 
-                                
                                 if (($_POST['seccionPresupuestal'] == $_POST['codeSP'][$x]) && ($_POST['centroCosto'] == $_POST['codeCC'][$x])) {
+                                    $validacion01 = 1;
                                     echo "<script>modals('1', 'ERROR DATOS DUPLICADOS!');</script>";
                                 }
-                                else {            
-                                    $_POST['codeSP'][] = $_POST['seccionPresupuestal'];
-                                    $_POST['nameSP'][] = $_POST['nombre_SP'];
-                                    $_POST['codeCC'][] = $_POST['centroCosto'];
-                                    $_POST['nameCC'][] = $_POST['nombre_CC'];
-                                }
+                            }
+
+                            if(isset($validacion01) != 1) {
+                                $_POST['codeSP'][] = $_POST['seccionPresupuestal'];
+                                $_POST['nameSP'][] = $_POST['nombre_SP'];
+                                $_POST['codeCC'][] = $_POST['centroCosto'];
+                                $_POST['nameCC'][] = $_POST['nombre_CC'];
                             }
                         }
 
@@ -370,19 +371,15 @@
                     $seccionPresupuestal = $_POST['codeSP'][$x];
 
                     $query = "INSERT INTO centrocostos_seccionpresupuestal (id_sp, id_cc) VALUES ('$seccionPresupuestal', '$centroCosto')";
-                    mysqli_query($linkbd, $query);
+                    $resp = mysqli_query($linkbd, $query);
                 }
 
-                echo "registros guardados: ". mysqli_affected_rows($linkbd);
-
-                // $query = "INSERT INTO centrocostos_seccionpresupuestal (id, id_cc, id_sp) VALUES ('$_POST[codigo]', '$_POST[centroCosto]', '$_POST[seccionPresupuestal]')";
-                
-                // if (mysqli_query($linkbd,$query)) {
-                //     echo "<script>despliegamodalm('visible','1','Se ha guardado con exito');</script>";
-                // }
-                // else {
-                //     echo"<script>despliegamodalm('visible','2','No se pudo guardar');</script>"; 
-                // }
+                if($resp) {
+                    echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+                }
+                else {
+                    echo"<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
+                }
             }
         ?>
     </form>
