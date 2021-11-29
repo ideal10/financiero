@@ -292,15 +292,13 @@
                                 if (($_POST['seccionPresupuestal'] == $_POST['codeSP'][$x]) && ($_POST['centroCosto'] == $_POST['codeCC'][$x])) {
                                     echo "<script>modals('1', 'ERROR DATOS DUPLICADOS!');</script>";
                                 }
-                                else {
-
+                                else {            
+                                    $_POST['codeSP'][] = $_POST['seccionPresupuestal'];
+                                    $_POST['nameSP'][] = $_POST['nombre_SP'];
+                                    $_POST['codeCC'][] = $_POST['centroCosto'];
+                                    $_POST['nameCC'][] = $_POST['nombre_CC'];
                                 }
                             }
-
-                            // $_POST['codeSP'][] = $_POST['seccionPresupuestal'];
-                            // $_POST['nameSP'][] = $_POST['nombre_SP'];
-                            // $_POST['codeCC'][] = $_POST['centroCosto'];
-                            // $_POST['nameCC'][] = $_POST['nombre_CC'];
                         }
 
                         if ($_POST['oculto'] == '3') {
