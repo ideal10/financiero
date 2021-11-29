@@ -24,6 +24,7 @@
     <link href="css/cssSP.css" rel="stylesheet" type="text/css"/>
     <script type="text/javascript" src="css/programas.js"></script>
     <script type="text/javascript" src="css/calendario.js"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     <?php titlepag();?>
 
     <script>
@@ -96,26 +97,66 @@
 			}
 
 			function guardar()
-			{
-                var codigo = document.getElementById('codigo').value;
-                var cc = document.getElementById('centroCosto').value;
-                var sp = document.getElementById('seccionPresupuestal').value;
-
-				if (codigo != '' && cc != '-1' && sp != '-1') 
-                {
-					despliegamodalm('visible','4','Esta seguro de guardar','1');   
-                }
-				else 
-				{
-
-                    despliegamodalm('visible','2','Falta información para realizar el guardado');
-                }
+			{	   
+				despliegamodalm('visible','4','Esta seguro de guardar?','1');   
 			}
 
-			function actualizar()
+			function upgrade()
 			{
 				document.form2.submit();
 			}
+
+            function add_details() {
+
+                var codSP = document.getElementById('seccionPresupuestal').value;
+                var nomSP = document.getElementById('nombre_SP').value;
+                var codCC = document.getElementById('centroCosto').value;
+                var nomCC = document.getElementById('nombre_CC').value;
+
+                if (codSP != '-1' && nomSP != '') {
+                    
+                    if (codCC != '-1' && nomSP != '') {
+                        document.form2.oculto.value = '4';
+                        document.form2.submit();
+                    }
+                    else {
+                        swal("Error", "NO HAS SELECCIONADO CENTRO DE COSTOS!", "error");
+                    }
+                }
+                else {
+                    swal("Error", "NO HAS SELECCIONADO SECCIÓN PRESUPUESTAL!", "error");
+                }
+            }
+
+            function remove(item) {
+                swal({
+                    title: "ESTA SEGURO DE ELIMINAR?",
+                    icon: "warning",
+                    buttons: ["No", "Ok"]
+                    
+                    
+                }).then((response) => {
+                    if (response == true) {
+                        document.getElementById('delete').value = item;
+                        document.form2.oculto.value = '3';
+                        document.form2.submit();
+                    }
+                });
+            }
+
+            function modals(value, message) {
+
+                switch (value) {
+
+                    case '1':
+                        swal("Error", message, "error");
+                        break;
+
+                    default:
+                        alert('No existe este caso de modal');
+                        break;    
+                }
+            }
     </script>
 </head>
 <body>
@@ -132,15 +173,13 @@
 
                 <a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 
-                <a href="cont-buscarUnionCCySP.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                <a href="" class="mgbt"><img src="imagenes/buscad.png" title="Buscar"/></a>
 
                 <a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 
                 <a onclick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 
                 <a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-
-                <a href="" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
             </td>
         </tr>
     </table>
@@ -155,9 +194,15 @@
         <?php 
             if(@$_POST['oculto'] == "")
             {				
-                $number = selconsecutivo('centrocostos_seccionpresupuestal', 'id');
-                $length = 2;
-                $_POST['codigo'] = substr(str_repeat(0, $length).$number, - $length);
+                $sql = "SELECT CS.id, CS.id_sp, SP.nombre, CS.id_cc, CC.nombre FROM centrocostos_seccionpresupuestal AS CS INNER JOIN pptoseccion_presupuestal AS SP ON CS.id_sp = SP.id_seccion_presupuestal INNER JOIN centrocosto AS CC ON CS.id_cc = CC.id_cc";
+                $res = mysqli_query($linkbd,$sql);
+                while ($row = mysqli_fetch_row($res)) {
+                    $_POST['id'][] = $row[0];
+                    $_POST['codeSP'][] = $row[1];
+                    $_POST['nameSP'][] = $row[2];
+                    $_POST['codeCC'][] = $row[3];
+                    $_POST['nameCC'][] = $row[4];
+                }
             }
         ?>
         <div>
@@ -169,16 +214,34 @@
                 </tr>
 
                 <tr>
-                    <td class="tamano01" style="width: 3cm; text-align:center;">Codigo:</td>
+                    <td class="tamano01" style="width: 3cm; text-align:center;">Sección Presupuestal:</td>
 
                     <td>
-                        <input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width: 90%; text-align:center;" readonly>
-                    </td>
+						<select name="seccionPresupuestal" id="seccionPresupuestal" class="centrarSelect" style="width:100%;" onchange="upgrade();">
+                            <option class='aumentarTamaño' value="-1">SELECCIONE SECCION PRESUPUESTAL</option>
+							<?php
+                                $query = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
+                                $resp = mysqli_query($linkbd,$query);
+                                while ($row = mysqli_fetch_row($resp)) {
+
+                                    if(@$_POST['seccionPresupuestal'] == $row[0]) {
+                                        echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+                                        $_POST['nombre_SP'] = $row[1];
+                                    }
+                                    else {
+                                        echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
+                                    }
+                                }                                
+							?>
+						</select>
+
+                        <input type="hidden" name="nombre_SP" id="nombre_SP" value="<?php echo @$_POST['nombre_SP'] ?>">
+					</td>
 
                     <td class="tamano01" style="width: 3cm; text-align:center;">Centro de Costos:</td>
 
                     <td>
-						<select name="centroCosto" id="centroCosto" class="centrarSelect" style="width:100%;">
+						<select name="centroCosto" id="centroCosto" class="centrarSelect" style="width:100%;" onchange="upgrade();">
                             <option class='aumentarTamaño' value="-1">SELECCIONE CENTRO DE COSTOS</option>
 							<?php
                                 $query = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
@@ -187,6 +250,7 @@
 
                                     if(@$_POST['centroCosto'] == $row[0]) {
                                         echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+                                        $_POST['nombre_CC'] = $row[1];
                                     }
                                     else {
                                         echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
@@ -194,47 +258,133 @@
                                 }                                
 							?>
 						</select>
+
+                        <input type="hidden" name="nombre_CC" id="nombre_CC" value="<?php echo @$_POST['nombre_CC'] ?>">
 					</td>
 
-                    <td class="tamano01" style="width: 3cm; text-align:center;">Sección Presupuestal:</td>
-
-                    <td>
-						<select name="seccionPresupuestal" id="seccionPresupuestal" class="centrarSelect" style="width:100%;">
-                            <option class='aumentarTamaño' value="-1">SELECCIONE UNIDAD EJECUTORA</option>
-							<?php
-                                $query = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
-                                $resp = mysqli_query($linkbd,$query);
-                                while ($row = mysqli_fetch_row($resp)) {
-
-                                    if(@$_POST['seccionPresupuestal'] == $row[0]) {
-                                        echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-                                    }
-                                    else {
-                                        echo "<option class='aumentarTamaño' value='$row[0]'>$row[0] - $row[1]</option>";
-                                    }
-                                }                                
-							?>
-						</select>
+                    <td style="padding-bottom:0px">
+						<em class="botonflecha" onclick="add_details();">Agregar</em>
 					</td>
                 </tr>
             </table>
+            
+            <div class="subpantalla" style="height:25em; width:99.6%; overflow-x:hidden;">
+                <table class="inicio" width="99%">
+                    <tr>
+                        <td class="titulos" colspan="6" height="25">Detalles</td>
+                    </tr>   
 
+                    <tr class="titulos2" style="text-align:center;">
+                        <td>Item</td>
+                        <td>C&oacute;digo Sección Presupuestal</td>
+                        <td>Nombre Sección Presupuestal</td>
+                        <td>C&oacute;digo Centro de Costos</td>
+                        <td>Nombre Centro de Costos</td>
+                        <td>Eliminar</td>
+                    </tr>
+
+                    <?php
+                        if ($_POST['oculto'] == '4') {
+
+                            for ($x=0; $x < count($_POST['codeSP']) ; $x++) { 
+                                
+                                
+                                if (($_POST['seccionPresupuestal'] == $_POST['codeSP'][$x]) && ($_POST['centroCosto'] == $_POST['codeCC'][$x])) {
+                                    echo "<script>modals('1', 'ERROR DATOS DUPLICADOS!');</script>";
+                                }
+                                else {
+
+                                }
+                            }
+
+                            // $_POST['codeSP'][] = $_POST['seccionPresupuestal'];
+                            // $_POST['nameSP'][] = $_POST['nombre_SP'];
+                            // $_POST['codeCC'][] = $_POST['centroCosto'];
+                            // $_POST['nameCC'][] = $_POST['nombre_CC'];
+                        }
+
+                        if ($_POST['oculto'] == '3') {
+                            $position = $_POST['delete'];
+
+                            unset($_POST['codeSP'][$position]);
+                            unset($_POST['nameSP'][$position]);
+                            unset($_POST['codeCC'][$position]);
+                            unset($_POST['nameCC'][$position]);
+                            
+                            $_POST['codeSP'] = array_values($_POST['codeSP']);
+                            $_POST['nameSP'] = array_values($_POST['nameSP']);
+                            $_POST['codeCC'] = array_values($_POST['codeCC']);
+                            $_POST['nameCC'] = array_values($_POST['nameCC']);
+                            $_POST['delete'] = '';
+                        }
+                    ?>
+
+                    <input type='hidden' name='delete' id='delete'/>
+                    
+                    <?php
+
+                        $co="saludo1a";
+                        $co2="saludo2";
+
+                        for ($x=0; $x < count($_POST['codeSP']); $x++) { 
+                            
+                            echo "
+
+                            <input type='hidden' name='codeSP[]' value='".$_POST['codeSP'][$x]."'/>
+                            <input type='hidden' name='nameSP[]' value='".$_POST['nameSP'][$x]."'/>
+                            <input type='hidden' name='codeCC[]' value='".$_POST['codeCC'][$x]."'/>
+                            <input type='hidden' name='nameCC[]' value='".$_POST['nameCC'][$x]."'/>
+
+                            <tr class='$co' style='text-align:center; height:30px;'>
+                                <td>".($x+1)."</td>
+                                <td>".$_POST['codeSP'][$x]."</td>
+                                <td>".$_POST['nameSP'][$x]."</td>
+                                <td>".$_POST['codeCC'][$x]."</td>
+                                <td>".$_POST['nameCC'][$x]."</td>
+                                <td style='text-align:center;'>
+                                    <a onClick='remove($x)' style='cursor:pointer;'>
+                                        <img src='imagenes/newdelete.png' style='height:30px;' title='Eliminar'>
+                                    </a>
+                                </td>
+                                
+                            </tr>";
+
+                            $aux = $co;
+                            $co  = $co2;
+                            $co2 = $aux;
+                        }
+                    ?>
+                </table>
+            </div>
+            
             <input type="hidden" name="oculto" id="oculto" value="1"/>
         </div>
         <?php 
             if(@$_POST['oculto'] == "2")
             {
-                $length = 2;
-                $_POST['centroCosto'] = substr(str_repeat(0, $length).$_POST['centroCosto'], - $length);
+                $clearTable = "DELETE FROM centrocostos_seccionpresupuestal";
+                mysqli_query($linkbd,$clearTable);
 
-                $query = "INSERT INTO centrocostos_seccionpresupuestal (id, id_cc, id_sp) VALUES ('$_POST[codigo]', '$_POST[centroCosto]', '$_POST[seccionPresupuestal]')";
+                for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+                    
+                    $length = 2;
+                    $centroCosto = substr(str_repeat(0, $length).$_POST['codeCC'][$x], - $length);
+                    $seccionPresupuestal = $_POST['codeSP'][$x];
+
+                    $query = "INSERT INTO centrocostos_seccionpresupuestal (id_sp, id_cc) VALUES ('$seccionPresupuestal', '$centroCosto')";
+                    mysqli_query($linkbd, $query);
+                }
+
+                echo "registros guardados: ". mysqli_affected_rows($linkbd);
+
+                // $query = "INSERT INTO centrocostos_seccionpresupuestal (id, id_cc, id_sp) VALUES ('$_POST[codigo]', '$_POST[centroCosto]', '$_POST[seccionPresupuestal]')";
                 
-                if (mysqli_query($linkbd,$query)) {
-                    echo "<script>despliegamodalm('visible','1','Se ha guardado con exito');</script>";
-                }
-                else {
-                    echo"<script>despliegamodalm('visible','2','No se pudo guardar');</script>"; 
-                }
+                // if (mysqli_query($linkbd,$query)) {
+                //     echo "<script>despliegamodalm('visible','1','Se ha guardado con exito');</script>";
+                // }
+                // else {
+                //     echo"<script>despliegamodalm('visible','2','No se pudo guardar');</script>"; 
+                // }
             }
         ?>
     </form>
