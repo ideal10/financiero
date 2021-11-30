@@ -158,7 +158,7 @@
 								if($fecha[3] >= 2021){
 									$sqlr = "SELECT CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia, CDP.fecha, SUM(CDP_DET.valor), CDP.objeto, CDP_DET.codigo_vigenciag FROM ccpetcdp AS CDP, ccpetcdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
 								}else{
-									$sqlr = "SELECT CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia, CDP.fecha, SUM(CDP_DET.valor), CDP.objeto FROM pptocdp AS CDP, pptocdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' AND CDP.estado <> 'R' $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
+									$sqlr = "SELECT CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia, CDP.fecha, SUM(CDP_DET.valor), CDP.objeto FROM pptocdp AS CDP, pptocdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' AND CDP.estado <> 'R' AND CDP.tipo_mov <> '401' $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
 								}
 								
                             }
@@ -282,7 +282,7 @@
 								if($fecha[3] >= 2021){
 									$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle, RP_DET.codigo_vigenciag FROM ccpetrp AS RP, ccpetrp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
 								}else{
-									$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle FROM pptorp AS RP, pptorp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' AND RP.estado <> 'R' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
+									$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle FROM pptorp AS RP, pptorp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' AND RP.estado <> 'R' AND RP.tipo_mov <> '401' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
 								}
 								
                             }
@@ -380,14 +380,31 @@
 								/* ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[4],$fecha);
 								$fechaf = $fecha[1]."/".$fecha[2]."/".$fecha[3];  */
 
+								$sqlrCxpNom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.nomina = TB2.id_nom AND TB1.estado != 'N' AND TB2.cuenta = '$row[1]'";
 
-								$sqlrCxp = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]'";
-								$respCxp = mysqli_query($linkbd_V7, $sqlrCxp);
-								$rowCxp = mysqli_fetch_row($respCxp);
+								$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
+								$rowCxp = mysqli_fetch_row($respCxpNom);
 
-								$sqlrEgreso = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB1.estado = 'P'";
-								$respEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
-								$rowEgreso = mysqli_fetch_row($respEgreso);
+								//echo $cantCxpNom."<br>";
+								if($rowCxp[0] != null ){
+									
+									$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
+									$rowCxp = mysqli_fetch_row($respCxpNom);
+									/* echo $rowCxp[0]."<br>";
+									echo $sqlrCxpNom."<br>"; */
+									$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
+									$rowEgreso = mysqli_fetch_row($respCxpNom);
+								}else{
+									$sqlrCxp = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]'";
+									$respCxp = mysqli_query($linkbd_V7, $sqlrCxp);
+									$rowCxp = mysqli_fetch_row($respCxp);
+
+									$sqlrEgreso = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB1.estado = 'P'";
+									$respEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
+									$rowEgreso = mysqli_fetch_row($respEgreso);
+								}
+
+								//echo $rowCxp[0]."<br>";
 
 								
 
@@ -415,7 +432,7 @@
 										<td>$tipoDeCuenta</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".$row[6]."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".$rowCxp[0]."|".$rowEgreso[0]."|".$tipoDeCuenta."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".$row[6]."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
