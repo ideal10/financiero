@@ -5335,58 +5335,82 @@ function nombrefuncionario($codigo)
 		
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL SALDO INICIAL =========//
 
+		$fuenteGasto = '';
 
-		$sqlrBienesTransportables = "SELECT SUM(valor) FROM ccpetinicialigastosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
+		$sqlrBienesTransportables = "SELECT SUM(valor), fuente FROM ccpetinicialigastosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
 		$resBienesTransportables = mysqli_query($linkbd_V7, $sqlrBienesTransportables);
 		$rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
 
 		$inicial = $rowBienesTransportables[0];
+		$fuenteGasto = $rowBienesTransportables[1];
 
-		$sqlrServicios = "SELECT SUM(valor) FROM ccpetinicialservicios WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
+		$sqlrServicios = "SELECT SUM(valor), fuente FROM ccpetinicialservicios WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
 		$resServicios = mysqli_query($linkbd_V7, $sqlrServicios);
 		$rowServicios = mysqli_fetch_row($resServicios);
 
 		$inicial += $rowServicios[0];
 
-		$sqlrValorGastos = "SELECT SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
+		if($fuenteGasto != ''){
+			$fuenteGasto = $rowServicios[1];
+		}
+
+		$sqlrValorGastos = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia'";
 		$resValorGastos = mysqli_query($linkbd_V7, $sqlrValorGastos);
 		$rowValorGastos = mysqli_fetch_row($resValorGastos);
 
 		$inicial += $rowValorGastos[0];
 
+		if($fuenteGasto != ''){
+			$fuenteGasto = $rowValorGastos[1];
+		}
+
 		if($medioPago !='' && $medioPago == 'CSF')
 		{
-			$sqlrProyectos = "SELECT SUM(PD.valorcsf) FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
+			$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 			$rowProyectos = mysqli_fetch_row($resProyectos);
 
 			$inicial += $rowProyectos[0];
+
+			if($fuenteGasto != ''){
+				$fuenteGasto = $rowProyectos[1];
+			}
 		}
 		else if($medioPago !='' && $medioPago == 'SSF')
 		{
-			$sqlrProyectos = "SELECT SUM(PD.valorssf) FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
+			$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 			$rowProyectos = mysqli_fetch_row($resProyectos);
 
 			$inicial += $rowProyectos[0];
+
+			if($fuenteGasto != ''){
+				$fuenteGasto = $rowProyectos[1];
+			}
 		}
 		else
 		{
-			$sqlrProyectos = "SELECT SUM(PD.valorcsf) FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
+			$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 			$rowProyectos = mysqli_fetch_row($resProyectos);
 
 			$inicial += $rowProyectos[0];
+			if($fuenteGasto != ''){
+				$fuenteGasto = $rowProyectos[1];
+			}
 
-			$sqlrProyectos = "SELECT SUM(PD.valorssf) FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
+			$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
 
 			$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 			$rowProyectos = mysqli_fetch_row($resProyectos);
 
 			$inicial += $rowProyectos[0];
+			if($fuenteGasto != ''){
+				$fuenteGasto = $rowProyectos[1];
+			}
 		}
 		
 		
@@ -5609,6 +5633,7 @@ function nombrefuncionario($codigo)
 		$arregloPorCuentaGastos[8]=$totalCxPEnt;
 		$arregloPorCuentaGastos[9]=$totalEgresoEnt;
 		$arregloPorCuentaGastos[10]=$saldo;
+		$arregloPorCuentaGastos[11]=$fuenteGasto;
 
 		return $arregloPorCuentaGastos;
 	}
