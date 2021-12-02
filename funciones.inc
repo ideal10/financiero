@@ -5350,7 +5350,7 @@ function nombrefuncionario($codigo)
 
 		$inicial += $rowServicios[0];
 
-		if($fuenteGasto != ''){
+		if($fuenteGasto == ''){
 			$fuenteGasto = $rowServicios[1];
 		}
 
@@ -5360,7 +5360,7 @@ function nombrefuncionario($codigo)
 
 		$inicial += $rowValorGastos[0];
 
-		if($fuenteGasto != ''){
+		if($fuenteGasto == ''){
 			$fuenteGasto = $rowValorGastos[1];
 		}
 
@@ -5373,7 +5373,7 @@ function nombrefuncionario($codigo)
 
 			$inicial += $rowProyectos[0];
 
-			if($fuenteGasto != ''){
+			if($fuenteGasto == ''){
 				$fuenteGasto = $rowProyectos[1];
 			}
 		}
@@ -5386,7 +5386,7 @@ function nombrefuncionario($codigo)
 
 			$inicial += $rowProyectos[0];
 
-			if($fuenteGasto != ''){
+			if($fuenteGasto == ''){
 				$fuenteGasto = $rowProyectos[1];
 			}
 		}
@@ -5398,7 +5398,7 @@ function nombrefuncionario($codigo)
 			$rowProyectos = mysqli_fetch_row($resProyectos);
 
 			$inicial += $rowProyectos[0];
-			if($fuenteGasto != ''){
+			if($fuenteGasto == ''){
 				$fuenteGasto = $rowProyectos[1];
 			}
 
@@ -5408,7 +5408,7 @@ function nombrefuncionario($codigo)
 			$rowProyectos = mysqli_fetch_row($resProyectos);
 
 			$inicial += $rowProyectos[0];
-			if($fuenteGasto != ''){
+			if($fuenteGasto == ''){
 				$fuenteGasto = $rowProyectos[1];
 			}
 		}

@@ -686,7 +686,7 @@
 
                             	$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
-								$sqlr = "SELECT TB1.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso, TB1.fecha, TB1.id_orden, TB2.fecha, SUM(TB3.valor), TB1.valortotal, TB1.retenciones, TB1.banco, TB1.tercero, TB1.concepto , TB3.codigo_vigenciag FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB1.estado != 'N' AND TB1.estado != 'R' AND TB1.estado != '' $crit3 GROUP BY TB1.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso";
+								$sqlr = "SELECT TB2.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso, TB1.fecha, TB1.id_orden, TB2.fecha, SUM(TB3.valor), TB1.valortotal, TB1.retenciones, TB1.banco, TB1.tercero, TB1.concepto , TB3.codigo_vigenciag FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB1.estado != 'N' AND TB1.estado != 'R' AND TB1.estado != '' $crit3 GROUP BY TB1.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso";
                             }
 							
 							$resp = mysqli_query($linkbd_V7, $sqlr);
@@ -990,7 +990,7 @@
 							if($vigencia >= 2021){
 								$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND tipo = 'C' ORDER BY id ASC";
 							}else{
-								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  clasificacion = 'ingresos' AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
+								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  (clasificacion = 'ingresos' OR clasificacion = 'sgr-ingresos')  AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
 							}
 							
                             $res = mysqli_query($linkbd_V7, $sql);
@@ -1185,7 +1185,7 @@
                             }
 
 							if($vigencia >= 2021){
-								$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version = '$maxVersionGastos' ORDER BY id ASC";
+								$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version = '$maxVersionGastos' AND tipo = 'C' ORDER BY id ASC";
 							}else{
 								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  clasificacion != 'ingresos' AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
 							}
@@ -1215,8 +1215,7 @@
 									
 									
 									if($vigencia >= 2021){
-										$nombreCuenta = buscaNombreCuentaCCPET($row[0], 1);
-
+										$nombreCuenta = buscaNombreCuentaCCPET($row[0]);
 										$nomFuente = str_replace(","," ",buscafuenteccpet($arregloGastos[11]));
 										$nomFuente = str_replace(";", " ", $nomFuente);
 
