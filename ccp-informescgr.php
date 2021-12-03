@@ -250,7 +250,7 @@
 										<td>$row[6]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|DA|".$consecutivo."|".$row[4]."|".$row[5]."|".$row[6]."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|DA|".$consecutivo."|".$row[4]."|".round($row[5], 2)."|".$row[6]."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -439,7 +439,7 @@
 										<td>$tipoDeCuenta</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".$row[6]."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".round($row[6],2)."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -566,7 +566,7 @@
 											<td>$rowRp[1]</td>
 										</tr>";
 
-									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".str_replace(","," ",$nrub)."|".$row[2]."|".$row[3]."|".$consecutivo."|".$rowRp[0]."|".$row[5]."|".$row[6]."|".$tercero."|".$rowRp[1]."\r\n");
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".str_replace(","," ",$nrub)."|".$row[2]."|".$row[3]."|".$consecutivo."|".$rowRp[0]."|".round($row[5],2)."|".$row[6]."|".$tercero."|".$rowRp[1]."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
@@ -647,7 +647,7 @@
 										<td>$rowRp[1]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[2]."|DA|".str_replace(","," ",$nrub)."|".$row[1]."|".$row[5]."|".$consecutivo."|".$rowRp[0]."|".$row[4]."|".$rowEnt[0]."|".$rowEnt[1]."|".$rowRp[1]."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[2]."|DA|".str_replace(","," ",$nrub)."|".$row[1]."|".$row[5]."|".$consecutivo."|".$rowRp[0]."|".round($row[4],2)."|".$rowEnt[0]."|".$rowEnt[1]."|".$rowRp[1]."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -812,7 +812,7 @@
 											<td>$row[13]</td>
 										</tr>";
 
-									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[5]."|".$consecutivoCxp."|".$row[7]."|".$row[8]."|".$descuento."|".$netoPagado."|".$banco."|".$rowBanco[1]."|".$row[12]."|".$tercero."|".str_replace("|"," ",$row[13])."\r\n");
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[5]."|".$consecutivoCxp."|".$row[7]."|".round($row[8],2)."|".round($descuento,2)."|".round($netoPagado,2)."|".$banco."|".$rowBanco[1]."|".$row[12]."|".$tercero."|".str_replace("|"," ",$row[13])."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
@@ -917,7 +917,7 @@
 										<td>$row[9]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[4]."|".$consecutivoCxp."|".$row[4]."|".$row[6]."|".$descuento."|".$netoPagado."|".$banco."|".$rowBanco[1]."|".$row[7]."|".$tercero."|".str_replace("|"," ",$row[9])."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[4]."|".$consecutivoCxp."|".$row[4]."|".round($row[6],2)."|".round($descuento,2)."|".round($netoPagado,2)."|".$banco."|".$rowBanco[1]."|".$row[7]."|".$tercero."|".str_replace("|"," ",$row[9])."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
