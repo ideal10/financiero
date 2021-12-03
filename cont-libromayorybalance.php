@@ -1110,7 +1110,7 @@
 				$_POST['tsaldofinalC']=0;
 				$namearch="archivos/".$_SESSION['usuario']."libromayorybalance-nivel$_POST[nivel].csv";
 				$Descriptor1 = fopen($namearch,"w+"); 
-				fputs($Descriptor1,"CODIGO;CUENTA;SALDO IINICIAL DEB;SALDO INICIAL CRED;DEBITO;CREDITO;SALDO FINAL DEB; SALDO FINAL CRED\r\n");
+				fputs($Descriptor1,"CODIGO|CUENTA|SALDO IINICIAL DEB|SALDO INICIAL CRED|DEBITO|CREDITO|SALDO FINAL DEB| SALDO FINAL CRED\r\n");
 				$co='zebra1';
 				$co2='zebra2';
   				while($row = mysqli_fetch_row($res))
@@ -1188,7 +1188,7 @@
                             $saldoFD = 0;
                             $saldoFC = $row[7]*(-1);
                         }
-					fputs($Descriptor1,$row[1].";".$row[2].";".number_format($row[3],3,",","").";".number_format($row[4],3,",","").";".number_format($row[5],3,",","").";".number_format($row[6],3,",","").";".number_format($saldoFD,3,",","").";".number_format($saldoFC,3,",","")."\r\n");
+					fputs($Descriptor1,$row[1]."|".$row[2]."|".number_format($row[3],3,",","")."|".number_format($row[4],3,",","")."|".number_format($row[5],3,",","")."|".number_format($row[6],3,",","")."|".number_format($saldoFD,3,",","")."|".number_format($saldoFC,3,",","")."\r\n");
 					$aux=$co;
 					$co=$co2;
 					$co2=$aux;
