@@ -12,6 +12,7 @@
 	date_default_timezone_set("America/Bogota");
 
 	$maxVersion = ultimaVersionIngresosCCPET();
+	$maxVersionGastos = ultimaVersionGastosCCPET();
 ?>
 <html lang="es">
 	<head>
@@ -46,6 +47,7 @@
 					$informes[3]="Relacion_de_obligaciones";
 					$informes[4]="Relacion_de_pagos";
 					$informes[5]="Ejecucion_presupuestal_de_ingresos";
+					$informes[6]="Ejecucion_presupuestal_de_gastos";
 					
 
 					$vigenciasDelGasto = array();
@@ -101,6 +103,7 @@
                             <option value="3" <?php if($_POST['reporte']=='3') echo "selected" ?>>Relaci&oacute;n de Obligaciones</option>
                             <option value="4" <?php if($_POST['reporte']=='4') echo "selected" ?>>Relaci&oacute;n de Pagos</option>
                             <option value="5" <?php if($_POST['reporte']=='5') echo "selected" ?>>Ejecuci&oacute;n presupuestal de ingresos</option>
+                            <option value="6" <?php if($_POST['reporte']=='6') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos</option>
                             
                         </select>
                     </td> 
@@ -247,7 +250,7 @@
 										<td>$row[6]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|DA|".$consecutivo."|".$row[4]."|".$row[5]."|".$row[6]."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|DA|".$consecutivo."|".$row[4]."|".round($row[5], 2)."|".$row[6]."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -436,7 +439,7 @@
 										<td>$tipoDeCuenta</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".$row[6]."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace(","," ",$nrub)."|".$consecutivo."|".$row[4]."|".$row[5]."|".$rowCdp[0]."|".round($row[6],2)."|".$row[7]."|".$tercero."|".$row[8]."|DA|Contrato|".round($rowCxp[0],2)."|".round($rowEgreso[0],2)."|".$tipoDeCuenta."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -563,7 +566,7 @@
 											<td>$rowRp[1]</td>
 										</tr>";
 
-									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".str_replace(","," ",$nrub)."|".$row[2]."|".$row[3]."|".$consecutivo."|".$rowRp[0]."|".$row[5]."|".$row[6]."|".$tercero."|".$rowRp[1]."\r\n");
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".str_replace(","," ",$nrub)."|".$row[2]."|".$row[3]."|".$consecutivo."|".$rowRp[0]."|".round($row[5],2)."|".$row[6]."|".$tercero."|".$rowRp[1]."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
@@ -644,7 +647,7 @@
 										<td>$rowRp[1]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[2]."|DA|".str_replace(","," ",$nrub)."|".$row[1]."|".$row[5]."|".$consecutivo."|".$rowRp[0]."|".$row[4]."|".$rowEnt[0]."|".$rowEnt[1]."|".$rowRp[1]."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[2]."|DA|".str_replace(","," ",$nrub)."|".$row[1]."|".$row[5]."|".$consecutivo."|".$rowRp[0]."|".round($row[4],2)."|".$rowEnt[0]."|".$rowEnt[1]."|".$rowRp[1]."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -683,7 +686,7 @@
 
                             	$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
-								$sqlr = "SELECT TB1.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso, TB1.fecha, TB1.id_orden, TB2.fecha, SUM(TB3.valor), TB1.valortotal, TB1.retenciones, TB1.banco, TB1.tercero, TB1.concepto , TB3.codigo_vigenciag FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB1.estado != 'N' AND TB1.estado != 'R' AND TB1.estado != '' $crit3 GROUP BY TB1.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso";
+								$sqlr = "SELECT TB2.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso, TB1.fecha, TB1.id_orden, TB2.fecha, SUM(TB3.valor), TB1.valortotal, TB1.retenciones, TB1.banco, TB1.tercero, TB1.concepto , TB3.codigo_vigenciag FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB1.estado != 'N' AND TB1.estado != 'R' AND TB1.estado != '' $crit3 GROUP BY TB1.vigencia, TB3.cuentap, TB3.fuente, TB2.medio_pago, TB1.id_egreso";
                             }
 							
 							$resp = mysqli_query($linkbd_V7, $sqlr);
@@ -809,7 +812,7 @@
 											<td>$row[13]</td>
 										</tr>";
 
-									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[5]."|".$consecutivoCxp."|".$row[7]."|".$row[8]."|".$descuento."|".$netoPagado."|".$banco."|".$rowBanco[1]."|".$row[12]."|".$tercero."|".str_replace("|"," ",$row[13])."\r\n");
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[5]."|".$consecutivoCxp."|".$row[7]."|".round($row[8],2)."|".round($descuento,2)."|".round($netoPagado,2)."|".$banco."|".$rowBanco[1]."|".$row[12]."|".$tercero."|".str_replace("|"," ",$row[13])."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
@@ -914,7 +917,7 @@
 										<td>$row[9]</td>
 									</tr>";
 
-								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[4]."|".$consecutivoCxp."|".$row[4]."|".$row[6]."|".$descuento."|".$netoPagado."|".$banco."|".$rowBanco[1]."|".$row[7]."|".$tercero."|".str_replace("|"," ",$row[9])."\r\n");
+								fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|".$nomFuente."|".str_replace("|"," ",$nrub)."|DA|".$nomSituacionFondos."|".$consecutivo."|".$row[4]."|".$consecutivoCxp."|".$row[4]."|".round($row[6],2)."|".round($descuento,2)."|".round($netoPagado,2)."|".$banco."|".$rowBanco[1]."|".$row[7]."|".$tercero."|".str_replace("|"," ",$row[9])."\r\n");
 			
 								$con+=1;
 								$aux=$iter;
@@ -987,7 +990,7 @@
 							if($vigencia >= 2021){
 								$sql = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE municipio=1 AND version='$maxVersion' AND tipo = 'C' ORDER BY id ASC";
 							}else{
-								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  clasificacion = 'ingresos' AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
+								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  (clasificacion = 'ingresos' OR clasificacion = 'sgr-ingresos')  AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
 							}
 							
                             $res = mysqli_query($linkbd_V7, $sql);
@@ -1100,6 +1103,218 @@
 										</tr>";
 
 									fputs($Descriptor1,$vigencia."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$numeroCuenta."|DA|".str_replace("|"," ",$nombreCuenta)."|".$presupuestoInicial."|".$adicion."|".$adicion."|".$reduccion."|".$reduccion."|0|0|".$presupuestoDefinitivo."|".$recaudoPorCuenta."|".$recaudoPorCuenta."|".$recaudoPorCuenta."|".$totalRecaudo."|".$enEjecucion."|".$fechaf."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+                                
+                                
+
+                                $i++;
+                            }
+                            
+							echo "<script>document.getElementById('divcarga').style.display='none';</script>";
+							echo"</table>";
+							fclose($Descriptor1);
+
+						break;
+
+						case 6: //Ejecucion presupuestal de gastos
+
+							$crit3 = " ";
+							$crit4 = " ";	
+							$namearch = "archivos/FORMATO_".$informes[$_POST['reporte']].".csv";
+							$_POST['nombrearchivo'] = $namearch;
+
+							$Descriptor1 = fopen($namearch,"w+"); 
+                            fputs($Descriptor1,"Anio| Vigencia| NIT_Entidad| Nombre_Entidad| Cod_Cuenta| Fuente_Financiacion| Nombre_Cuenta| Macro_campo_nivel_agregado| Apropiacion_Inicial| Adiciones_periodo| Adiciones_Acumuladas| Reducciones_Periodo|Reducciones_Acumuladas|Creditos_Periodo|Creditos_Acumulados|Contracreditos_Periodo|Contracreditos_Acumulados|Apropiacion_Definitiva|Aplazamientos|Desaplazamientos|CDPs_Periodo|CDPs_Acumulado|Compromisos_Periodo|Compromisos_Acumulado|Obligaciones_Periodo|Obligaciones_Acumulado|Pagos_Periodo|Pagos_Acumulado|Saldo_Disponible|Porcentaje_Ejecucion|Fecha_Reporte\r\n");
+
+							echo "<table class='inicio' align='center' width='80%'>
+									<tr>
+										<td colspan='21' class='titulos'>.: Relaci&oacute;n de Compromisos:</td>
+									</tr>
+									<tr>
+										<td class='titulos2'>Anio</td>
+										<td class='titulos2'>Vigencia</td>
+										<td class='titulos2'>NIT_Entidad</td>
+										<td class='titulos2'>Nombre_Entidad</td>
+										<td class='titulos2'>Cod_Cuenta</td>
+										<td class='titulos2'>Fuente_Financiacion</td>
+										<td class='titulos2'>Nombre_Cuenta</td>
+										<td class='titulos2'>Macro_campo_nivel_agregado</td>
+										<td class='titulos2'>Apropiacion_Inicial</td>
+										<td class='titulos2'>Adiciones_periodo</td>
+										<td class='titulos2'>Adiciones_Acumuladas</td>
+										<td class='titulos2'>Reducciones_Periodo</td>
+										<td class='titulos2'>Reducciones_Acumuladas</td>
+										<td class='titulos2'>Creditos_Periodo</td>
+										<td class='titulos2'>Creditos_Acumulados</td>
+										<td class='titulos2'>Contracreditos_Periodo</td>
+										<td class='titulos2'>Contracreditos_Acumulados</td>
+										<td class='titulos2'>Apropiacion_Definitiva</td>
+										<td class='titulos2'>Aplazamientos</td>
+										<td class='titulos2'>Desaplazamientos</td>
+										<td class='titulos2'>CDPs_Periodo</td>
+										<td class='titulos2'>CDPs_Acumulado</td>
+										<td class='titulos2'>Compromisos_Periodo</td>
+										<td class='titulos2'>Compromisos_Acumulado</td>
+										<td class='titulos2'>Obligaciones_Periodo</td>
+										<td class='titulos2'>Obligaciones_Acumulado</td>
+										<td class='titulos2'>Pagos_Periodo</td>
+										<td class='titulos2'>Pagos_Acumulado</td>
+										<td class='titulos2'>Saldo_Disponible</td>
+										<td class='titulos2'>Porcentaje_Ejecucion</td>
+										<td class='titulos2'>Fecha_Reporte</td>
+									</tr>";	
+                            
+                            $sqlr = '';
+							$vigencia = '';
+
+							if ($_POST['fecha'] != "" && $_POST['fecha2'] != "" )
+                            {
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+								$fechai = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+								$vigencia = $fecha[3];
+
+                            	$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+                            }
+
+							if($vigencia >= 2021){
+								$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE municipio=1 AND version = '$maxVersionGastos' AND tipo = 'C' ORDER BY id ASC";
+							}else{
+								$sql = "SELECT cuenta, nombre, tipo FROM pptocuentas WHERE  clasificacion != 'ingresos' AND vigencia = '$vigencia' AND tipo = 'Auxiliar' ORDER BY cuenta ASC";
+							}
+							
+                            $res = mysqli_query($linkbd_V7, $sql);
+                            $i = 0;
+                
+                            while($row = mysqli_fetch_row($res))
+                            {
+								$valorTotal = 0;
+                                $valorCxp = 0;
+                                $valorEgreso = 0;
+                                $rubro = '';
+                                $rubro = $row[0];
+
+								
+                                if($vigencia >= 2021){
+									$linkbd = conectar_v7();
+									$arregloGastos = reporteGastosCcpet($rubro, '%', '', $vigencia, $fechai, $fechaf);
+								}else{
+									$linkbd = conectar_bd();
+									$arregloGastos = generaReporteGastos($rubro, $vigencia, $fechai, $fechaf);
+								}
+
+                                if($arregloGastos[0] > 0 || $arregloGastos[1] > 0 || $arregloGastos[3] > 0)
+                                {
+									
+									
+									if($vigencia >= 2021){
+										$nombreCuenta = buscaNombreCuentaCCPET($row[0]);
+										$nomFuente = str_replace(","," ",buscafuenteccpet($arregloGastos[11]));
+										$nomFuente = str_replace(";", " ", $nomFuente);
+
+									}else{
+										$nombreCuenta = str_replace(","," ",buscaNombreCuenta($row[0], $vigencia));
+
+										$nomFuente = str_replace(","," ",buscafuenteppto($row[0], $vigencia));
+										$nomFuente = str_replace(";", " ", $nomFuente);
+									}
+									
+                                    $cuentas[$row[0]]["numCuenta"]=$row[0];
+                                    $cuentas[$row[0]]["nomCuenta"]="$nombreCuenta";
+                                    $cuentas[$row[0]]["tipo"]=$row[2];
+                                    $cuentas[$row[0]]["presuInicial"]=$arregloGastos[0];
+                                    $cuentas[$row[0]]["adicion"]=$arregloGastos[1];
+                                    $cuentas[$row[0]]["reduccion"]=$arregloGastos[2];
+                                    $cuentas[$row[0]]["credito"]=$arregloGastos[3];
+                                    $cuentas[$row[0]]["conCredito"]=$arregloGastos[4];
+                                    $cuentas[$row[0]]["presuDefinitivo"]=$arregloGastos[5];
+                                    $cuentas[$row[0]]["cdp"]=$arregloGastos[6];
+                                    $cuentas[$row[0]]["rp"]=$arregloGastos[7];
+                                    $cuentas[$row[0]]["cxp"]=$arregloGastos[8];
+                                    $cuentas[$row[0]]["egreso"]=$arregloGastos[9];
+                                    $cuentas[$row[0]]["saldo"]=$arregloGastos[10];
+                                    $cuentas[$row[0]]["fuente"]=$nomFuente;
+                                }
+                                
+                            }
+
+                            $i = 0;
+
+							$con = 1;
+
+							$vigenciaGasto = $vigenciasDelGasto[1];
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+
+                            foreach ($cuentas as $key => $value) 
+					        {
+								$numeroCuenta=$cuentas[$key]['numCuenta'];
+                                $nombreCuenta=$cuentas[$key]['nomCuenta'];
+                                $presupuestoInicial=$cuentas[$key]['presuInicial'];
+                                $adicion=$cuentas[$key]['adicion'];
+                                $reduccion=$cuentas[$key]['reduccion'];
+                                $credito=$cuentas[$key]['credito'];
+                                $contracredito=$cuentas[$key]['conCredito'];
+                                $presupuestoDefinitivo=$cuentas[$key]['presuDefinitivo'];
+                                $cdp=$cuentas[$key]['cdp'];
+                                $rp=$cuentas[$key]['rp'];
+                                $cxp=$cuentas[$key]['cxp'];
+                                $egreso=$cuentas[$key]['egreso'];
+                                $saldo=$cuentas[$key]['saldo']; 
+                                $fuente=$cuentas[$key]['fuente']; 
+                                $style='';
+
+								$compromisoEnEjecucion = $rp - $cxp;
+								$enEjecucion = round((($rp/$cxp)*100),-2);
+                                $cuentasPorPagar = $cxp - $egreso;
+
+								fputs($Descriptor1,"Anio| Vigencia| NIT_Entidad| Nombre_Entidad| Cod_Cuenta| Fuente_Financiacion| Nombre_Cuenta| Macro_campo_nivel_agregado| Apropiacion_Inicial| Adiciones_periodo| Adiciones_Acumuladas| Reducciones_Periodo|Reducciones_Acumuladas|Creditos_Periodo|Creditos_Acumulados|Contracreditos_Periodo|Contracreditos_Acumulados|Apropiacion_Definitiva|Aplazamientos|Desaplazamientos|CDPs_Periodo|CDPs_Acumulado|Compromisos_Periodo|Compromisos_Acumulado|Obligaciones_Periodo|Obligaciones_Acumulado|Pagos_Periodo|Pagos_Acumulado|Saldo_Disponible|Porcentaje_Ejecucion|Fecha_Reporte\r\n");
+
+								echo "<tr class='$iter'>
+											<td>$vigencia</td>								
+											<td>$vigenciaGasto</td	>						
+											<td>$rowEnt[0]</td>								
+											<td>$rowEnt[1]</td>											
+											<td>$numeroCuenta</td>								
+											<td>$fuente</td>														
+											<td>".str_replace(","," ",$nombreCuenta)."</td>			
+											<td>DA</td>			
+											<td>$presupuestoInicial</td>
+											<td>$adicion</td>										
+											<td>$adicion</td>										
+											<td>$reduccion</td>										
+											<td>$reduccion</td>	 											
+											<td>$credito</td>												
+											<td>$credito</td>							
+											<td>$contracredito</td>								
+											<td>$contracredito</td>								
+											<td>$presupuestoDefinitivo</td>								
+											<td>0</td>									
+											<td>0</td>									
+											<td>$cdp</td>
+											<td>$cdp</td>
+											<td>$rp</td>
+											<td>$rp</td>
+											<td>$cxp</td>
+											<td>$cxp</td>
+											<td>$egreso</td>
+											<td>$egreso</td>
+											<td>$saldo</td>
+											<td>$enEjecucion</td>
+											<td>$fechaf</td>
+										</tr>";
+
+									fputs($Descriptor1,$vigencia."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$numeroCuenta."|".$fuente."|".str_replace("|"," ",$nombreCuenta)."|DA|".round($presupuestoInicial,2)."|".round($adicion,2)."|".round($adicion,2)."|".round($reduccion,2)."|".round($reduccion,2)."|".round($credito,2)."|".round($credito,2)."|".round($contracredito,2)."|".round($contracredito,2)."|".round($presupuestoDefinitivo,2)."|0|0|".round($cdp,2)."|".round($cdp,2)."|".round($rp,2)."|".round($rp,2)."|".round($cxp,2)."|".round($cxp,2)."|".round($egreso,2)."|".round($egreso,2)."|".round($saldo,2)."|".$enEjecucion."|".$fechaf."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
