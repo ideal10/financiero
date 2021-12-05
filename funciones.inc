@@ -5706,7 +5706,7 @@ function nombrefuncionario($codigo)
 		}
 
 		
-		$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.valorcsf, PD.fuente";
+		$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.valorcsf, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 		while($rowProyectos = mysqli_fetch_row($resProyectos)){
@@ -5714,7 +5714,7 @@ function nombrefuncionario($codigo)
 		}
 
 
-		$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' ";
+		$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.valorssf, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 		while($rowProyectos = mysqli_fetch_row($resProyectos)){
