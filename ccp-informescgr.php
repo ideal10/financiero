@@ -1324,7 +1324,7 @@
 											<td>$cdp</td>
 											<td>$rp</td>
 											<td>$rp</td>
-											<td>$cxp</td>h
+											<td>$cxp</td>
 											<td>$cxp</td>
 											<td>$egreso</td>
 											<td>$egreso</td>
