@@ -1204,47 +1204,59 @@
 								
                                 if($vigencia >= 2021){
 									$linkbd = conectar_v7();
-									$arregloGastos = reporteGastosCcpet($rubro, '%', '', $vigencia, $fechai, $fechaf);
+									$arregloGastos = reporteGastosCcpetCgr($rubro, '%', '', $vigencia, $fechai, $fechaf);
 								}else{
 									$linkbd = conectar_bd();
 									$arregloGastos = generaReporteGastos($rubro, $vigencia, $fechai, $fechaf);
 								}
 
-                                if($arregloGastos[0] > 0 || $arregloGastos[1] > 0 || $arregloGastos[3] > 0)
-                                {
-									
-									
-									if($vigencia >= 2021){
-										$nombreCuenta = buscaNombreCuentaCCPET($row[0]);
-										$nomFuente = str_replace(","," ",buscafuenteccpet($arregloGastos[11]));
-										$nomFuente = str_replace(";", " ", $nomFuente);
+								
 
-									}else{
-										$nombreCuenta = str_replace(","," ",buscaNombreCuenta($row[0], $vigencia));
+								foreach ($arregloGastos as $key => $value) 
+					        	{
+									
+									foreach($value as $k => $valor)
+									{
+										/* echo "<br><br>";
+										var_dump($value);
+										echo "<br><br>";
+										var_dump($k); */
 
-										$nomFuente = str_replace(","," ",buscafuenteppto($row[0], $vigencia));
-										$nomFuente = str_replace(";", " ", $nomFuente);
+										/* echo "<br><br> $key <br><br>";
+										
+										var_dump($value);
+										echo "<br><br> $k <br><br>"; */
+
+										if($vigencia >= 2021){
+											$nombreCuenta = buscaNombreCuentaCCPET($row[0]);
+											$nomFuente = str_replace(","," ",buscafuenteccpet($k));
+											$nomFuente = str_replace(";", " ", $nomFuente);
+
+										}else{
+											$nombreCuenta = str_replace(","," ",buscaNombreCuenta($row[0], $vigencia));
+
+											$nomFuente = str_replace(","," ",buscafuenteppto($row[0], $vigencia));
+											$nomFuente = str_replace(";", " ", $nomFuente);
+										}
+										
+										$cuentas[$row[0]."".$k]["numCuenta"]=$row[0];
+										$cuentas[$row[0]."".$k]["nomCuenta"]="$nombreCuenta";
+										$cuentas[$row[0]."".$k]["presuInicial"]=$arregloGastos[0][$k];
+										$cuentas[$row[0]."".$k]["adicion"]=$arregloGastos[1][$k];
+										$cuentas[$row[0]."".$k]["reduccion"]=$arregloGastos[2][$k];
+										$cuentas[$row[0]."".$k]["credito"]=$arregloGastos[3][$k];
+										$cuentas[$row[0]."".$k]["conCredito"]=$arregloGastos[4][$k];
+										$cuentas[$row[0]."".$k]["cdp"]=$arregloGastos[5][$k];
+										$cuentas[$row[0]."".$k]["rp"]=$arregloGastos[6][$k];
+										$cuentas[$row[0]."".$k]["cxp"]=$arregloGastos[7][$k];
+										$cuentas[$row[0]."".$k]["egreso"]=$arregloGastos[8][$k];
+										$cuentas[$row[0]."".$k]["fuente"]=$k;
 									}
-									
-                                    $cuentas[$row[0]]["numCuenta"]=$row[0];
-                                    $cuentas[$row[0]]["nomCuenta"]="$nombreCuenta";
-                                    $cuentas[$row[0]]["tipo"]=$row[2];
-                                    $cuentas[$row[0]]["presuInicial"]=$arregloGastos[0];
-                                    $cuentas[$row[0]]["adicion"]=$arregloGastos[1];
-                                    $cuentas[$row[0]]["reduccion"]=$arregloGastos[2];
-                                    $cuentas[$row[0]]["credito"]=$arregloGastos[3];
-                                    $cuentas[$row[0]]["conCredito"]=$arregloGastos[4];
-                                    $cuentas[$row[0]]["presuDefinitivo"]=$arregloGastos[5];
-                                    $cuentas[$row[0]]["cdp"]=$arregloGastos[6];
-                                    $cuentas[$row[0]]["rp"]=$arregloGastos[7];
-                                    $cuentas[$row[0]]["cxp"]=$arregloGastos[8];
-                                    $cuentas[$row[0]]["egreso"]=$arregloGastos[9];
-                                    $cuentas[$row[0]]["saldo"]=$arregloGastos[10];
-                                    $cuentas[$row[0]]["fuente"]=$nomFuente;
-                                }
-                                
-                            }
-
+								}
+								
+							}
+							
+							
                             $i = 0;
 
 							$con = 1;
@@ -1258,6 +1270,9 @@
 
                             foreach ($cuentas as $key => $value) 
 					        {
+
+								$presupuestoDefinitivo = 0;
+								$saldo = 0;
 								$numeroCuenta=$cuentas[$key]['numCuenta'];
                                 $nombreCuenta=$cuentas[$key]['nomCuenta'];
                                 $presupuestoInicial=$cuentas[$key]['presuInicial'];
@@ -1265,12 +1280,16 @@
                                 $reduccion=$cuentas[$key]['reduccion'];
                                 $credito=$cuentas[$key]['credito'];
                                 $contracredito=$cuentas[$key]['conCredito'];
-                                $presupuestoDefinitivo=$cuentas[$key]['presuDefinitivo'];
+
+								$presupuestoDefinitivo = $presupuestoInicial + $adicion - $reduccion + $credito - $contracredito;
+                                //$presupuestoDefinitivo=$cuentas[$key]['presuDefinitivo'];
                                 $cdp=$cuentas[$key]['cdp'];
                                 $rp=$cuentas[$key]['rp'];
                                 $cxp=$cuentas[$key]['cxp'];
                                 $egreso=$cuentas[$key]['egreso'];
-                                $saldo=$cuentas[$key]['saldo']; 
+
+								$saldo = $presupuestoDefinitivo - $cdp;
+                                //$saldo=$cuentas[$key]['saldo']; 
                                 $fuente=$cuentas[$key]['fuente']; 
                                 $style='';
 
@@ -1324,7 +1343,7 @@
                                 
 
                                 $i++;
-                            }
+                            } 
                             
 							echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 							echo"</table>";
