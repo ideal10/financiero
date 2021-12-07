@@ -273,24 +273,21 @@
 	    <select name="banco" id="banco"  onChange="validar()" onKeyUp="return tabular(event,this)">
 		<option value="">Seleccione.....</option>
 	      <?php
-	$linkbd=conectar_bd();
-	$sqlr="select *from cuentasnicsp where left(cuenta,4)='1110' and estado='S' and tipo='Auxiliar' order by cuenta";
-	
-	$res=mysql_query($sqlr,$linkbd);
-	while ($row =mysql_fetch_row($res)) 
-				    {
-					echo "<option value=$row[0] ";
-					$i=$row[0];
-		
-					 if($i==$_POST[banco])
-			 			{
-						 echo "SELECTED";
-						 $_POST[nbanco]=$row[1];
-						 }
-					  echo ">".substr($row[0]."-".$row[1],0,100)."</option>";	 	 
-					}	 	
-	?>
-          </select>	<input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> </td>
+				$linkbd=conectar_bd();
+				$sqlr="SELECT TB1.* FROM cuentasnicsp TB1 WHERE left(TB1.cuenta,4)='1110' AND TB1.estado='S' AND TB1.tipo='Auxiliar' AND NOT EXISTS (SELECT TB2.cuenta FROM tesobancosctas TB2 WHERE TB2.cuenta=TB1.cuenta) ORDER BY TB1.cuenta";
+								$res=mysql_query($sqlr,$linkbd);
+								while ($row =mysql_fetch_row($res)) 
+				    			{
+					 				if("$row[0]"==$_POST[banco])
+			 						{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
+						 				$_POST[nbanco]=$row[1];
+						 			}
+									else{echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+								}	 	
+			?>
+		 </select>	
+		 <input type="hidden" value="<?php echo $_POST[nbanco]?>" name="nbanco"> </td>
 			   
 		 <td width="12%" class="saludo1">Cuenta Bancaria:</td>
 	  <td width="41%"><input name="cb" type="text" size="20" value="<?php echo $_POST[cb]?>" onKeyUp="return tabular(event,this)">
