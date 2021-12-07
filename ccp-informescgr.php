@@ -1298,7 +1298,7 @@
                                 $cuentasPorPagar = $cxp - $egreso;
 
 								/* fputs($Descriptor1,"Anio| Vigencia| NIT_Entidad| Nombre_Entidad| Cod_Cuenta| Fuente_Financiacion| Nombre_Cuenta| Macro_campo_nivel_agregado| Apropiacion_Inicial| Adiciones_periodo| Adiciones_Acumuladas| Reducciones_Periodo|Reducciones_Acumuladas|Creditos_Periodo|Creditos_Acumulados|Contracreditos_Periodo|Contracreditos_Acumulados|Apropiacion_Definitiva|Aplazamientos|Desaplazamientos|CDPs_Periodo|CDPs_Acumulado|Compromisos_Periodo|Compromisos_Acumulado|Obligaciones_Periodo|Obligaciones_Acumulado|Pagos_Periodo|Pagos_Acumulado|Saldo_Disponible|Porcentaje_Ejecucion|Fecha_Reporte\r\n"); */
-
+								$nombreCuenta = str_replace("|"," ",$nombreCuenta);
 								echo "<tr class='$iter'>
 											<td>$vigencia</td>								
 											<td>$vigenciaGasto</td	>						
@@ -1306,9 +1306,9 @@
 											<td>$rowEnt[1]</td>											
 											<td>$numeroCuenta</td>								
 											<td>$fuente</td>														
-											<td>".str_replace(","," ",$nombreCuenta)."</td>			
+											<td>".str_replace(";"," ",$nombreCuenta)."</td>			
 											<td>DA</td>			
-											<td>$presupuestoInicial</td>
+											<td>".round($presupuestoInicial,2)."</td>
 											<td>$adicion</td>										
 											<td>$adicion</td>										
 											<td>$reduccion</td>										
@@ -1333,7 +1333,7 @@
 											<td>$fechaf</td>
 										</tr>";
 
-									fputs($Descriptor1,$vigencia."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$numeroCuenta."|".$fuente."|".str_replace("|"," ",$nombreCuenta)."|DA|".round($presupuestoInicial,2)."|".round($adicion,2)."|".round($adicion,2)."|".round($reduccion,2)."|".round($reduccion,2)."|".round($credito,2)."|".round($credito,2)."|".round($contracredito,2)."|".round($contracredito,2)."|".round($presupuestoDefinitivo,2)."|0|0|".round($cdp,2)."|".round($cdp,2)."|".round($rp,2)."|".round($rp,2)."|".round($cxp,2)."|".round($cxp,2)."|".round($egreso,2)."|".round($egreso,2)."|".round($saldo,2)."|".$enEjecucion."|".$fechaf."\r\n");
+									fputs($Descriptor1,$vigencia."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$numeroCuenta."|".$fuente."|".str_replace(";"," ",$nombreCuenta)."|DA|".round($presupuestoInicial,2)."|".round($adicion,2)."|".round($adicion,2)."|".round($reduccion,2)."|".round($reduccion,2)."|".round($credito,2)."|".round($credito,2)."|".round($contracredito,2)."|".round($contracredito,2)."|".round($presupuestoDefinitivo,2)."|0|0|".round($cdp,2)."|".round($cdp,2)."|".round($rp,2)."|".round($rp,2)."|".round($cxp,2)."|".round($cxp,2)."|".round($egreso,2)."|".round($egreso,2)."|".round($saldo,2)."|".$enEjecucion."|".$fechaf."\r\n");
 				
 									$con+=1;
 									$aux=$iter;
