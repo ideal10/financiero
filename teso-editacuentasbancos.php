@@ -179,18 +179,18 @@
 				$res=mysql_query($sqlr,$linkbd);
 				$rowt=mysql_fetch_row($res);
 			//BUSCAR CUENTAS
-				$sqlr="select * from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.tercero=$rowt[12] ORDER BY cuentasnicsp.cuenta";
+				$sqlr="select terceros.cedulanit, terceros.razonsocial, cuentasnicsp.nombre, cuentasnicsp.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo  from terceros, tesobancosctas, cuentasnicsp where terceros.cedulanit=tesobancosctas.tercero and cuentasnicsp.cuenta=tesobancosctas.cuenta and tesobancosctas.tercero=$rowt[12] ORDER BY cuentasnicsp.cuenta";
 				$res=mysql_query($sqlr,$linkbd);
 				$cont=0;
 				while ($row =mysql_fetch_row($res)) 
 				
 				{
-					$_POST[tercero]=$row[12];
-					$_POST[ntercero]=$row[5];
-					$_POST[dncuentas][$cont]=$row[28];
-					$_POST[dcuentas][$cont]=$row[27];
-					$_POST[dcbs][$cont]=$row[24];
-					$_POST[dtcuentas][$cont]=$row[25];
+					$_POST[tercero]=$row[0];
+					$_POST[ntercero]=$row[1];
+					$_POST[dncuentas][$cont]=$row[2];
+					$_POST[dcuentas][$cont]=$row[3];
+					$_POST[dcbs][$cont]=$row[4];
+					$_POST[dtcuentas][$cont]=$row[5];
 					$cont=$cont + 1;
 				
 				}	
@@ -367,7 +367,23 @@
 		  }
 		 for ($x=0;$x<count($_POST[dcuentas]);$x++)
 		 {		 
-		 	echo "<tr><td class='saludo2'><input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='80' readonly></td><td class='saludo2'><input name='dcbs[]' value='".$_POST[dcbs][$x]."' type='text' size='45'></td><td class='saludo2'><input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' readonly></td><td class='saludo2'><input name='dtcuentas[]' value='".$_POST[dtcuentas][$x]."' type='text' size='15'></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
+		 	echo "<tr>
+					<td class='saludo2'>
+						<input name='dncuentas[]' value='".$_POST[dncuentas][$x]."' type='text' size='80' readonly>
+					</td>
+					<td class='saludo2'>
+						<input name='dcbs[]' value='".$_POST[dcbs][$x]."' type='text' size='45'>
+					</td>
+					<td class='saludo2'>
+						<input name='dcuentas[]' value='".$_POST[dcuentas][$x]."' type='text' readonly>
+					</td>
+					<td class='saludo2'>
+						<input name='dtcuentas[]' value='".$_POST[dtcuentas][$x]."' type='text' size='15'>
+					</td>
+					<td class='saludo2'>
+						<a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a>
+					</td>
+				</tr>";
 		 }
 		?>
 	   </table>
