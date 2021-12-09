@@ -280,18 +280,20 @@
 					$_POST['extractofis'] = 0;
 					$_POST['difextracto'] = 0;
 					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
-					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-					$agetra = $fecha[1];
+					//$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$fechafa2 = mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
+					$agetra = $fecha[1];
 					$f1 = $fechafa2;
 					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha2'],$fecha);
-					$fechaf2 = "$fecha[3]-$fecha[2]-$fecha[1]";
+					//$fechaf2 = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$f2 = mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 					//********** calcular saldo inicial ***********
 					$fechafa = $agetra."-01-01";
 					$fechafa2 = date('Y-m-d',$fechafa2-((24*60*60)));
 					//***** buscar saldo inicial ***
 					$compinicial = 0;
+					$fechaf = $_POST['fecha'];
+					$fechaf2 = $_POST['fecha2'];
 					$sqlr = "SELECT * FROM conciliacion_cab WHERE cuenta = '".$_POST['cuenta']."' AND periodo1 = '$fechaf' AND periodo2 = '$fechaf2'";
 					$res = mysqli_query($linkbd,$sqlr);
 					$saldoperant = 0;
@@ -301,7 +303,7 @@
 						$_POST['difextracto'] = round($row[3],2);
 					}
 					if($fechaf <= $fechafa and $fechaf2 > $fechafa){}
-					$sqlr = "SELECT T2.cuenta, (sum(T2.valdebito) - sum(T2.valcredito)) AS saldof FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T2.cuenta != '' AND T1.fecha BETWEEN '' AND '$fechafa2' ORDER BY T1.tipo_comp, T1.numerotipo, R2.id_det, T1.fecha";
+					$sqlr = "SELECT T2.cuenta, (sum(T2.valdebito) - sum(T2.valcredito)) AS saldof FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '".$_POST['cuenta']."' AND T1.estado = '1' AND T2.cuenta != '' AND T1.fecha BETWEEN '' AND '$fechafa2' ORDER BY T1.tipo_comp, T1.numerotipo, T2.id_det, T1.fecha";
  					$res = mysqli_query($linkbd,$sqlr);
 					$saldoperant = 0;
 					while ($row = mysqli_fetch_row($res)){$saldoperant = $row[1];}
