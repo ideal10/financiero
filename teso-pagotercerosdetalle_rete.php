@@ -612,7 +612,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 									$opcion=$arreglo[0];
 									if($opcion=='1')
 									{
-										$sqlr="select tesoordenpago_retenciones.id_retencion, tesoordenpago_retenciones.valor,tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden from tesoordenpago, tesoordenpago_retenciones where MONTH(tesoordenpago.fecha)='$_POST[mes]' AND YEAR(tesoordenpago.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.tipo_mov='201' order BY tesoordenpago.id_orden";
+										$sqlr="select tesoordenpago_retenciones.id_retencion, tesoordenpago_retenciones.valor,tesoordenpago.base,tesoordenpago.iva,tesoordenpago.id_orden from tesoordenpago, tesoordenpago_retenciones where MONTH(tesoordenpago.fecha)='$_POST[mes]' AND YEAR(tesoordenpago.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoordenpago.estado!='R' AND tesoordenpago.estado!='N' AND tesoordenpago.tipo_mov='201' order BY tesoordenpago.id_orden";
 										$res=mysql_query($sqlr,$linkbd);
 										while($row = mysql_fetch_row($res))
 										{
@@ -664,7 +664,7 @@ cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 									}
 									else
 									{
-										$sqlr="select tesoordenpago_retenciones.id_retencion, tesoordenpago_retenciones.valor, tesoegresos.banco, tesoegresos.cuentabanco,tesoegresos.id_egreso,tesoordenpago.base,tesoordenpago.iva from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' and MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoegresos.ESTADO='S' AND tesoegresos.tipo_mov='201' AND tesoordenpago.tipo_mov='201' order BY tesoegresos.id_egreso";	
+										$sqlr="select tesoordenpago_retenciones.id_retencion, tesoordenpago_retenciones.valor, tesoegresos.banco, tesoegresos.cuentabanco,tesoegresos.id_egreso,tesoordenpago.base,tesoordenpago.iva from tesoordenpago, tesoordenpago_retenciones,tesoegresos where tesoegresos.id_orden=tesoordenpago.id_orden and tesoegresos.estado='S' AND tesoordenpago.estado!='N' and MONTH(tesoegresos.fecha)='$_POST[mes]' AND YEAR(tesoegresos.fecha)='".$_POST[vigencias]."' and tesoordenpago_retenciones.id_retencion='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesoordenpago.id_orden=tesoordenpago_retenciones.id_orden AND tesoegresos.ESTADO='S' AND tesoegresos.tipo_mov='201' AND tesoordenpago.tipo_mov='201' order BY tesoegresos.id_egreso";	
 
 										$res=mysql_query($sqlr,$linkbd);		 
 										//echo "<br> H1:".$sqlr;
