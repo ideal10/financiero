@@ -49,6 +49,7 @@
 					$informes[5]="Ejecucion_presupuestal_de_ingresos";
 					$informes[6]="Ejecucion_presupuestal_de_gastos";
 					$informes[7]="Ejecucion_presupuestal_de_gastos_2018_2019_2020";
+					$informes[8]="Relacion_de_ingresos";
 					
 
 					$vigenciasDelGasto = array();
@@ -106,6 +107,7 @@
                             <option value="5" <?php if($_POST['reporte']=='5') echo "selected" ?>>Ejecuci&oacute;n presupuestal de ingresos</option>
                             <option value="6" <?php if($_POST['reporte']=='6') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos</option>
                             <option value="7" <?php if($_POST['reporte']=='7') echo "selected" ?>>Ejecuci&oacute;n presupuestal de gastos 2018, 2019 y 2020</option>
+							<option value="8" <?php if($_POST['reporte']=='8') echo "selected" ?>>Relaci&oacute;n de ingresos</option>
                             
                         </select>
                     </td> 
@@ -1660,6 +1662,159 @@
 							echo"</table>";
 							fclose($Descriptor1);
 
+						break;
+
+						case 8:
+
+							$crit3 = " ";
+							$crit4 = " ";	
+							$namearch = "archivos/FORMATO_".$informes[$_POST['reporte']].".csv";
+							$_POST['nombrearchivo'] = $namearch;
+
+							$Descriptor1 = fopen($namearch,"w+"); 
+                            fputs($Descriptor1,"Anio_reporte| Vigencia| NIT_Entidad_reportante| Nombre_Entidad_reportante| Codigo_Presupuestal| Macro_campo_nivel_agregado| Fecha_de_Recaudo| Numero_Recibo| Numero_reconocimiento| Nit_tercero| Nombre_tercero| Concepto_Recaudo|Valor|Cuenta_Bancaria_Dest|Nombre_banco|No_Cuenta_Banco_Orig|Cta_Contable\r\n");
+                            
+                            $sqlr = '';
+
+							if ($_POST['fecha'] != "" && $_POST['fecha2'] != "" )
+                            {
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+								$fechai = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+								$fechaf = $fecha[3]."-".$fecha[2]."-".$fecha[1];
+
+                            	$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+								$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recibos, TB1.id_recaudo, SUM(TB2.valor), TB1.cuentabanco, TB1.tipo  FROM tesoreciboscaja TB1, pptorecibocajappto TB2 WHERE TB1.id_recibos = TB2.idrecibo AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_recibos";
+
+								//$sqlr = "SELECT TB1.vigencia, TB2.cuentap, TB1.id_orden, TB1.fecha, TB1.id_rp, SUM(TB2.valor), TB1.tercero, TB1.conceptorden, TB2.codigo_vigenciag FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE  TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' $crit3 GROUP BY TB1.vigencia, TB2.cuentap, TB1.id_orden";
+                            }
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+                            $ntr = mysqli_num_rows($resp);
+                            $con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+							
+
+                            echo "<table class='inicio' align='center' width='80%'>
+									<tr>
+										<td colspan='17' class='titulos'>.: Relaci&oacute;n de Ingresos:</td>
+									</tr>
+									<tr>
+										<td colspan='5'>Ingresos Encontrados: $ntr</td>
+									</tr>
+									<tr>
+										<td class='titulos2'>Anio_reporte</td>
+										<td class='titulos2'>Vigencia</td>
+										<td class='titulos2'>NIT_Entidad_reportante</td>
+										<td class='titulos2'>Nombre_Entidad_reportante</td>
+										<td class='titulos2'>Codigo_Presupuestal</td>
+										<td class='titulos2'>Macro_campo_nivel_agregado</td>
+										<td class='titulos2'>Fecha_de_Recaudo</td>
+										<td class='titulos2'>Numero_Recibo</td>
+										<td class='titulos2'>Numero_reconocimiento</td>
+										<td class='titulos2'>Nit_tercero</td>
+										<td class='titulos2'>Nombre_tercero</td>
+										<td class='titulos2'>Concepto_Recaudo</td>
+										<td class='titulos2'>Valor</td>
+										<td class='titulos2'>Cuenta_Bancaria_Dest</td>
+										<td class='titulos2'>Nombre_banco</td>
+										<td class='titulos2'>No_Cuenta_Banco_Orig</td>
+										<td class='titulos2'>Cta_Contable</td>
+									</tr>";	
+		
+							while ($row = mysqli_fetch_row($resp)) 
+		 					{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+									if($row[7] == 1){
+										$sqlr_rec = "SELECT tercero, concepto FROM tesoliquidapredial WHERE idpredial = '$row[4]'";
+									}else if($row[7] == 2){
+										$sqlr_rec = "SELECT tercero FROM tesoindustria WHERE id_industria = '$row[4]'";
+									}else{
+										$sqlr_rec = "SELECT tercero, concepto FROM tesorecaudos WHERE id_recaudo = '$row[4]'";
+									}
+
+									$resp_rec = mysqli_query($linkbd_V7, $sqlr_rec);
+									$row_rec = mysqli_fetch_row($resp_rec);
+									
+									$tercero = buscatercero($row_rec[0]);
+
+									$concepto = '';
+
+									$concepto = $row_rec[1];
+									if($row[7] == 2){
+										$concepto = 'Industria y comercio';
+									}
+
+									/* 
+									if($row[0] >= 2021){
+										$sqlrRp = "SELECT fecha, detalle FROM ccpetrp WHERE vigencia = '$row[0]' AND consvigencia = $row[4]";
+										$respRp = mysqli_query($linkbd_V7, $sqlrRp);
+										$rowRp = mysqli_fetch_row($respRp);
+
+										$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
+										$nrub = str_replace(";", " ", $nrub);
+
+									}else{
+										$sqlrRp = "SELECT fecha, detalle FROM pptorp WHERE vigencia = '$row[0]' AND consvigencia = $row[4]";
+										$respRp = mysqli_query($linkbd_V7, $sqlrRp);
+										$rowRp = mysqli_fetch_row($respRp);
+									} */
+
+									$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
+									$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
+									$rowBanco = mysqli_fetch_row($respBanco);
+
+									$banco = buscatercero($rowBanco[0]);
+									
+									fputs($Descriptor1,"Anio_reporte| Vigencia| NIT_Entidad_reportante| Nombre_Entidad_reportante| Codigo_Presupuestal| Macro_campo_nivel_agregado| Fecha_de_Recaudo| Numero_Recibo| Numero_reconocimiento| Nit_tercero| Nombre_tercero| Concepto_Recaudo|Valor|Cuenta_Bancaria_Dest|Nombre_banco|No_Cuenta_Banco_Orig|Cta_Contable\r\n");
+
+
+
+									echo "<tr class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$row_rec[0]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td>$rowBanco[1]</td>
+											<td>$banco</td>
+											<td></td>
+											<td>$row[6]</td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row_rec[0]."|".$tercero."|".str_replace(","," ",$concepto)."|".$row[5]."|".$rowBanco[1]."|".$banco."||".$row[6]."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								
+ 							}
+
+							echo "<script>document.getElementById('divcarga').style.display='none';</script>";
+							echo"</table>";
+							fclose($Descriptor1);
 						break;
    					}
 				}
