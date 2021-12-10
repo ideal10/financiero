@@ -1764,7 +1764,7 @@
 
 									$banco = buscatercero($rowBanco[0]);
 									
-									echo "<tr class='$iter'>
+									echo "<tr style = 'background-color: blue' class='$iter'>
 											<td>$row[0]</td>
 											<td>$vigenciaGasto</td>
 											<td>$rowEnt[0]</td>
@@ -1847,7 +1847,7 @@
 
 
 
-									echo "<tr class='$iter'>
+									echo "<tr style = 'background-color: red' class='$iter'>
 											<td>$row[0]</td>
 											<td>$vigenciaGasto</td>
 											<td>$rowEnt[0]</td>
@@ -1923,7 +1923,7 @@
 									
 
 
-									echo "<tr class='$iter'>
+									echo "<tr style = 'background-color: yellow' class='$iter'>
 											<td>$row[0]</td>
 											<td>$vigenciaGasto</td>
 											<td>$rowEnt[0]</td>
@@ -1990,7 +1990,7 @@
 
 									
 
-									echo "<tr class='$iter'>
+									echo "<tr style = 'background-color: green' class='$iter'>
 											<td>$row[0]</td>
 											<td>$vigenciaGasto</td>
 											<td>$rowEnt[0]</td>
@@ -2071,7 +2071,7 @@
 									$banco = buscatercero($rowBanco[0]);
 									
 
-									echo "<tr class='$iter'>
+									echo "<tr style = 'background-color: pink' class='$iter'>
 											<td>$row[0]</td>
 											<td>$vigenciaGasto</td>
 											<td>$rowEnt[0]</td>
@@ -2137,7 +2137,7 @@
 
 									
 
-									echo "<tr class='$iter'>
+									echo "<tr style = 'background-color: tomato' class='$iter'>
 											<td>$row[0]</td>
 											<td>$vigenciaGasto</td>
 											<td>$rowEnt[0]</td>
@@ -2166,6 +2166,83 @@
 								}
 								
  							}
+
+							$sqlr = '';
+
+					
+
+							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recaudo, TB1.id_recaudo, SUM(TB2.valor), TB1.ncuentaban, TB1.concepto, TB1.tercero  FROM tesorecaudotransferencia TB1, pptoingtranppto TB2 WHERE TB1.id_recaudo = TB2.idrecibo AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_recaudo";
+							
+							
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+								
+		
+							while ($row = mysqli_fetch_row($resp)) 
+							{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+									
+									
+									
+									$tercero = buscatercero($row[8]);
+
+									$concepto = '';
+
+									$concepto = $row[7];
+									
+
+
+									$sqlrBanco = "SELECT tercero, ncuentaban, cuenta FROM tesobancosctas WHERE ncuentaban = '$row[6]'";
+									$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
+									$rowBanco = mysqli_fetch_row($respBanco);
+
+									$banco = buscatercero($rowBanco[0]);
+									
+
+									echo "<tr style = 'background-color: aqua' class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$row[8]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td>$rowBanco[1]</td>
+											<td>$banco</td>
+											<td></td>
+											<td>$row[6]</td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row[8]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."|".$rowBanco[1]."|".$banco."||".$rowBanco[3]."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								
+							}
 
 							echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 							echo"</table>";
