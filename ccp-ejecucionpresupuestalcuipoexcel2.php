@@ -78,10 +78,14 @@
 			->setCellValue('V2', 'Tipo Tabla');
 	$i=3;
 	$nombretablatemporal = $_SESSION['tablatemporal']."EP";
+	if($_GET['programatico'] == ''){$vprogematico = 'NO APLICA';}
+	else {$vprogematico = $_GET['programatico'];}
+	if($_GET['cpc'] == ''){$vcpc = 'NO APLICA';}
+	else {$vcpc = $_GET['cpc'];}
 	$sqlver="
 	SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, disponibilidad, apropiacionini, apropiaciondef, adiciones, reducciones, trascredito, trascontracredito
 	FROM $nombretablatemporal
-	WHERE codigocuenta = '".$_GET['cuenta']."'AND seccpresupuestal = '".$_GET['seccpresupuestal']."' AND programatico = '".$_GET['programatico']."' AND cpc = '".$_GET['cpc']."' AND fuente = '".$_GET['fuente']."' AND bpin = '".$_GET['bpin']."' AND vigenciagastos = '".$_GET['vigengasto']."'
+	WHERE codigocuenta = '".$_GET['cuenta']."'AND seccpresupuestal = '".$_GET['seccpresupuestal']."' AND programatico = '$vprogematico' AND cpc = '$vcpc' AND fuente2 = '".$_GET['fuente']."' AND bpin = '".$_GET['bpin']."' AND vigenciagastos = '".$_GET['vigengasto']."'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = mysqli_fetch_row($resver))
