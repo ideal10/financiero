@@ -2173,7 +2173,7 @@
 
 							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
-							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recaudo, TB1.id_recaudo, SUM(TB2.valor), TB1.ncuentaban, TB1.concepto, TB1.tercero  FROM tesorecaudotransferencia TB1, pptoingtranppto TB2 WHERE TB1.id_recaudo = TB2.idrecibo AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_recaudo";
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recaudo, TB1.id_recaudo, SUM(TB2.valor), TB1.ncuentaban, TB1.concepto, TB1.tercero  FROM tesorecaudotransferencia TB1, pptoingtranppto TB2 WHERE TB1.id_recaudo = TB2.idrecibo AND TB1.estado!='N' AND TB2.cuenta != '01-TI.B.2.1' $crit3 GROUP BY TB2.cuenta, TB1.id_recaudo";
 							
 							
 							
