@@ -1757,20 +1757,6 @@
 										$concepto = 'Industria y comercio';
 									}
 
-									/* 
-									if($row[0] >= 2021){
-										$sqlrRp = "SELECT fecha, detalle FROM ccpetrp WHERE vigencia = '$row[0]' AND consvigencia = $row[4]";
-										$respRp = mysqli_query($linkbd_V7, $sqlrRp);
-										$rowRp = mysqli_fetch_row($respRp);
-
-										$nrub = str_replace(","," ",buscacuentaccpetgastos($row[1]));
-										$nrub = str_replace(";", " ", $nrub);
-
-									}else{
-										$sqlrRp = "SELECT fecha, detalle FROM pptorp WHERE vigencia = '$row[0]' AND consvigencia = $row[4]";
-										$respRp = mysqli_query($linkbd_V7, $sqlrRp);
-										$rowRp = mysqli_fetch_row($respRp);
-									} */
 
 									$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
 									$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
@@ -1778,7 +1764,86 @@
 
 									$banco = buscatercero($rowBanco[0]);
 									
-									fputs($Descriptor1,"Anio_reporte| Vigencia| NIT_Entidad_reportante| Nombre_Entidad_reportante| Codigo_Presupuestal| Macro_campo_nivel_agregado| Fecha_de_Recaudo| Numero_Recibo| Numero_reconocimiento| Nit_tercero| Nombre_tercero| Concepto_Recaudo|Valor|Cuenta_Bancaria_Dest|Nombre_banco|No_Cuenta_Banco_Orig|Cta_Contable\r\n");
+									echo "<tr class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$row_rec[0]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td>$rowBanco[1]</td>
+											<td>$banco</td>
+											<td></td>
+											<td>$row[6]</td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row_rec[0]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."|".$rowBanco[1]."|".$banco."||".$row[6]."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								
+ 							}
+
+							$sqlr = '';
+
+							
+
+							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recibos, TB1.id_recaudo, SUM(TB2.valor), TB1.cuentabanco, TB1.tipo  FROM tesosinreciboscaja TB1, pptosinrecibocajappto TB2 WHERE TB1.id_recibos = TB2.idrecibo AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_recibos";
+
+                            
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+                            $ntr = mysqli_num_rows($resp);
+                            $con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+								
+		
+							while ($row = mysqli_fetch_row($resp)) 
+		 					{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+									
+									$sqlr_rec = "SELECT tercero, concepto FROM tesosinrecaudos WHERE id_recaudo = '$row[4]'";
+									
+
+									$resp_rec = mysqli_query($linkbd_V7, $sqlr_rec);
+									$row_rec = mysqli_fetch_row($resp_rec);
+									
+									$tercero = buscatercero($row_rec[0]);
+
+									$concepto = '';
+
+									$concepto = $row_rec[1];
+									
+
+
+									$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
+									$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
+									$rowBanco = mysqli_fetch_row($respBanco);
+
+									$banco = buscatercero($rowBanco[0]);
+									
 
 
 
@@ -1802,7 +1867,297 @@
 											<td>$row[6]</td>
 										</tr>";
 
-									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row_rec[0]."|".$tercero."|".str_replace(","," ",$concepto)."|".$row[5]."|".$rowBanco[1]."|".$banco."||".$row[6]."\r\n");
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row_rec[0]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."|".$rowBanco[1]."|".$banco."||".$row[6]."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								
+ 							}
+
+							$sqlr = '';
+
+							
+
+							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_egreso, TB1.id_orden, SUM(TB2.valor), TB1.banco, TB1.concepto, TB1.tercero  FROM tesoegresos TB1, pptoretencionpago TB2 WHERE TB1.id_egreso = TB2.idrecibo AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_egreso";
+
+                            
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+                            $ntr = mysqli_num_rows($resp);
+                            $con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+								
+		
+							while ($row = mysqli_fetch_row($resp)) 
+		 					{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+							
+									$tercero = buscatercero($row[8]);
+
+									$concepto = '';
+
+									$concepto = $row[7];
+									
+
+
+									$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
+									$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
+									$rowBanco = mysqli_fetch_row($respBanco);
+
+									$banco = buscatercero($rowBanco[0]);
+									
+
+
+									echo "<tr class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$row[8]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td>$rowBanco[1]</td>
+											<td>$banco</td>
+											<td></td>
+											<td>$row[6]</td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row[8]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."|".$rowBanco[1]."|".$banco."||".$row[6]."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								
+ 							}
+
+							$sqlr = '';
+
+							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.consvigencia, TB1.consvigencia, SUM(TB2.valor), TB1.objeto  FROM pptosuperavit TB1, pptosuperavit_detalle TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.consvigencia, TB1.vigencia";
+
+                            
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+                            $ntr = mysqli_num_rows($resp);
+                            $con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+								
+		
+							while ($row = mysqli_fetch_row($resp)) 
+		 					{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+							
+									$tercero = buscatercero($rowEnt[0]);
+
+									$concepto = '';
+
+									$concepto = $row[6];
+									
+
+									
+
+									echo "<tr class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$rowEnt[0]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$rowEnt[0]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."||||\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								
+ 							}
+
+							$sqlr = '';
+
+						
+
+							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recibos, TB1.id_recaudo, SUM(TB2.valor), TB1.cuentabanco, TB1.tipo  FROM tesosinreciboscajasp TB1, pptosinrecibocajaspppto TB2 WHERE TB1.id_recibos = TB2.idrecibo AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_recibos";
+
+							
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+								
+		
+							while ($row = mysqli_fetch_row($resp)) 
+							{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+									
+									$sqlr_rec = "SELECT tercero, concepto FROM tesosinrecaudossp WHERE id_recaudo = '$row[4]'";
+									
+
+									$resp_rec = mysqli_query($linkbd_V7, $sqlr_rec);
+									$row_rec = mysqli_fetch_row($resp_rec);
+									
+									$tercero = buscatercero($row_rec[0]);
+
+									$concepto = '';
+
+									$concepto = $row_rec[1];
+									
+
+
+									$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
+									$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
+									$rowBanco = mysqli_fetch_row($respBanco);
+
+									$banco = buscatercero($rowBanco[0]);
+									
+
+									echo "<tr class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$row_rec[0]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td>$rowBanco[1]</td>
+											<td>$banco</td>
+											<td></td>
+											<td>$row[6]</td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row_rec[0]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."|".$rowBanco[1]."|".$banco."||".$row[6]."\r\n");
+				
+									$con+=1;
+									$aux=$iter;
+									$iter=$iter2;
+									$iter2=$aux;
+								}
+								 
+							}
+
+							$sqlr = '';
+
+							$crit3 = " AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' ";
+
+							$sqlr = "SELECT TB1.vigencia, TB2.cuenta, TB1.fecha, TB1.id_recaudo, TB1.id_recaudo, SUM(TB2.valor), TB1.concepto, TB1.tercero  FROM tesossfingreso_cab TB1, pptoingssf TB2 WHERE TB1.id_recaudo = TB2.idrecibo  AND TB1.estado!='N' $crit3 GROUP BY TB2.cuenta, TB1.id_recaudo";
+							
+							
+							$resp = mysqli_query($linkbd_V7, $sqlr);
+                            $ntr = mysqli_num_rows($resp);
+                            $con = 1;
+
+							$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
+							$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
+							$rowEnt = mysqli_fetch_row($respEnt);
+
+								
+		
+							while ($row = mysqli_fetch_row($resp)) 
+		 					{
+								if($row[5] > 0){
+									$vigenciaGasto = '';
+									$tipoDeCuenta = '';
+									$nrub = '';
+
+									$vigenciaGasto = $vigenciasDelGasto[1];
+									
+							
+									$tercero = buscatercero($row[7]);
+
+									$concepto = '';
+
+									$concepto = $row[6];
+									
+
+									
+
+									echo "<tr class='$iter'>
+											<td>$row[0]</td>
+											<td>$vigenciaGasto</td>
+											<td>$rowEnt[0]</td>
+											<td>$rowEnt[1]</td>
+											<td>$row[1]</td>
+											<td>DA</td>
+											<td>$row[2]</td>
+											<td>$row[3]</td>
+											<td>$row[4]</td>
+											<td>$row[7]</td>
+											<td>$tercero</td>
+											<td>$concepto</td>
+											<td>$row[5]</td>
+											<td></td>
+											<td></td>
+											<td></td>
+											<td></td>
+										</tr>";
+
+									fputs($Descriptor1,$row[0]."|".$vigenciaGasto."|".$rowEnt[0]."|".$rowEnt[1]."|".$row[1]."|DA|".$row[2]."|".$row[3]."|".$row[4]."|".$row[7]."|".$tercero."|".str_replace(","," ",$concepto)."|".round($row[5],2)."||||\r\n");
 				
 									$con+=1;
 									$aux=$iter;
