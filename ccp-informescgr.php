@@ -336,7 +336,7 @@
 									$crit3 = " AND p.fecha BETWEEN '$fechai' AND '$fechaf' ";
 									$crit4 = " AND p2.fecha BETWEEN '$fechai' AND '$fechaf' ";
 
-									$sqlr = "select vigencia, rubro, fuente, numero, fecha, idcdp, sum(round(valor,2)) valor, nit_cc,   
+									/* $sqlr = "select vigencia, rubro, fuente, numero, fecha, idcdp, sum(round(valor,2)) valor, nit_cc,   
 									objeto from ( 
 									select p.vigencia vigencia, p.consvigencia Numero, 
 									pd.cuenta rubro,
@@ -373,7 +373,51 @@
 									$crit4 ) det 
 									group by det.numero, det.rubro, det.fuente, det.fecha, det.idcdp, det.objeto, det.beneficiario, det.nit_cc  
 									ORDER BY `det`.`idcdp` ASC";
-
+ */									
+									$sqlr = "select vigencia, rubro, fuente, numero, fecha, cdp, sum(round(valor,2)) valor
+									, 
+									nit_cc,
+									contrato, 
+									limpiar(objeto) objeto, 
+									beneficiario
+									 from ( 
+									select p.consvigencia Numero, 
+									pd.cuenta rubro,
+									pd.fuente fuente,
+									p.fecha fecha,
+									pd.valor valor,
+									p.idcdp cdp,
+									fx_ppto_datocontratorp(p.vigencia , p.consvigencia,'CONTRATO') Contrato,
+									replace(p.detalle,',',' ') Objeto,
+									FN_NOMBRETERCERO(p.tercero ,'A') Beneficiario,
+									P.tercero nit_cc 
+									from pptorp p , pptorp_detalle pd 
+									where p.vigencia  = pd.vigencia 
+									and p.consvigencia  = pd.consvigencia 
+									and p.tipo_mov = '201' 
+									and pd.tipo_mov = '201' 
+									$crit3
+									union all 
+									select p2.consvigencia Numero, 
+									pd2.cuenta rubro, pd2.fuente fuente,
+									p3.fecha fecha,
+									(pd2.valor)*-1 valor,
+									p2.idcdp cdp,
+									fx_ppto_datocontratorp(p3.vigencia , p3.consvigencia,'CONTRATO') Contrato,
+									replace(p3.detalle,',',' ') Objeto,
+									FN_NOMBRETERCERO(p3.tercero ,'A') Beneficiario,
+									P3.tercero nit_cc 
+									from pptorp p2 , pptorp_detalle pd2, ccpetrp p3 
+									where p2.vigencia  = pd2.vigencia 
+									and p2.consvigencia  = pd2.consvigencia 
+									and p2.vigencia  = p3.vigencia 
+									and p2.consvigencia  = p3.consvigencia 
+									and p3.tipo_mov  = '201' 
+									and substring(p2.tipo_mov,1,1) = '4' 
+									and substring(pd2.tipo_mov,1,1) = '4' 
+									$crit4 ) det 
+									group by det.numero, det.rubro, det.fuente, det.fecha, det.cdp, det.contrato, det.objeto, det.beneficiario, det.nit_cc order by det.numero";
+									echo $sqlr;
 									//$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle FROM pptorp AS RP, pptorp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' AND RP.estado <> 'R' AND RP.tipo_mov <> '401' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
 								}
 								
@@ -465,7 +509,7 @@
 								$respCdp = mysqli_query($linkbd_V7, $sqlrCdp);
 								$rowCdp = mysqli_fetch_row($respCdp);
 
-								$tercero = buscatercero($row[7]);
+								$tercero = $row[10];
 
 								$consecutivo = $row[0]."".str_pad($row[3], 5, '0', STR_PAD_LEFT);
 								
