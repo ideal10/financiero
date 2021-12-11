@@ -408,7 +408,7 @@
 									replace(p3.detalle,',',' ') Objeto,
 									FN_NOMBRETERCERO(p3.tercero ,'A') Beneficiario,
 									P3.tercero nit_cc 
-									from pptorp p2 , pptorp_detalle pd2, ccpetrp p3 
+									from pptorp p2 , pptorp_detalle pd2, pptorp p3 
 									where p2.vigencia  = pd2.vigencia 
 									and p2.consvigencia  = pd2.consvigencia 
 									and p2.vigencia  = p3.vigencia 
