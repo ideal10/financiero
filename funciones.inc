@@ -228,7 +228,7 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$result=mysqli_query($linkbd, $querysuperavit);
 	$row=mysqli_fetch_row($result);
 	$totreservas=$row[0];
-	/////////////////////// YA!
+	////////////////////////// YA!
 	$querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd, $querysuperavit);
 	$row=mysqli_fetch_row($result);
@@ -5682,7 +5682,7 @@ function nombrefuncionario($codigo)
 		
 
 
-		$sqlrBienesTransportables = "SELECT SUM(valor), fuente FROM ccpetinicialigastosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY valor, fuente";
+		$sqlrBienesTransportables = "SELECT SUM(valor), fuente FROM ccpetinicialigastosbienestransportables WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resBienesTransportables = mysqli_query($linkbd_V7, $sqlrBienesTransportables);
 		while($rowBienesTransportables = mysqli_fetch_row($resBienesTransportables)){
 			$inicialArray[$rowBienesTransportables[1]] += $rowBienesTransportables[0];
@@ -5690,7 +5690,7 @@ function nombrefuncionario($codigo)
 		}
 		
 
-		$sqlrServicios = "SELECT SUM(valor), fuente FROM ccpetinicialservicios WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY valor, fuente";
+		$sqlrServicios = "SELECT SUM(valor), fuente FROM ccpetinicialservicios WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resServicios = mysqli_query($linkbd_V7, $sqlrServicios);
 
 		while($rowServicios = mysqli_fetch_row($resServicios)){
@@ -5698,7 +5698,7 @@ function nombrefuncionario($codigo)
 		}
 
 
-		$sqlrValorGastos = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY valor, fuente";
+		$sqlrValorGastos = "SELECT SUM(valor), fuente FROM ccpetinicialvalorgastos WHERE cuenta LIKE '$rubro' AND unidad like '$unidad' $critMedioPago AND vigencia='$vigencia' GROUP BY cuenta, fuente";
 		$resValorGastos = mysqli_query($linkbd_V7, $sqlrValorGastos);
 
 		while($rowValorGastos = mysqli_fetch_row($resValorGastos)){
@@ -5706,7 +5706,7 @@ function nombrefuncionario($codigo)
 		}
 
 		
-		$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.valorcsf, PD.id_fuente";
+		$sqlrProyectos = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.rubro, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 		while($rowProyectos = mysqli_fetch_row($resProyectos)){
@@ -5714,7 +5714,7 @@ function nombrefuncionario($codigo)
 		}
 
 
-		$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.valorssf, PD.id_fuente";
+		$sqlrProyectos = "SELECT SUM(PD.valorssf), PD.id_fuente FROM ccpproyectospresupuesto AS P, ccpproyectospresupuesto_presupuesto AS PD WHERE P.id = PD.codproyecto AND PD.rubro LIKE '$rubro' AND P.idunidadej LIKE '$unidad' AND P.vigencia='$vigencia' GROUP BY PD.rubro, PD.id_fuente";
 
 		$resProyectos = mysqli_query($linkbd_V7, $sqlrProyectos);
 		while($rowProyectos = mysqli_fetch_row($resProyectos)){
@@ -5730,14 +5730,14 @@ function nombrefuncionario($codigo)
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA ADICION =========//
 
 
-		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 GROUP BY valor, fuente";
+		$sqlrAdicion = "SELECT SUM(valor), fuente FROM ccpetadiciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' GROUP BY cuenta, fuente";
 		$resAdicion = mysqli_query($linkbd_V7, $sqlrAdicion);
 		while($rowAdicion = mysqli_fetch_row($resAdicion)){
 			$adicionArray[$rowAdicion[1]] += $rowAdicion[0];
 		}
 
 
-		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' GROUP BY PD.valorcsf, PD.id_fuente ";
+		$sqlrAdicionInversion = "SELECT SUM(PD.valorcsf), PD.id_fuente FROM ccpetadicion_inversion AS P, ccpetadicion_inversion_detalles AS PD, ccpetacuerdos AS CA WHERE P.id = PD.codproyecto AND P.id_acuerdo = CA.id_acuerdo AND CA.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND PD.rubro LIKE '$rubro' AND P.vigencia='$vigencia' GROUP BY PD.rubro, PD.id_fuente ";
 		//echo $sqlrAdicionInversion."<br>";
 		$resAdicionInversion = mysqli_query($linkbd_V7, $sqlrAdicionInversion);
 		while($rowAdicionInversion = mysqli_fetch_row($resAdicionInversion)){
@@ -5749,14 +5749,14 @@ function nombrefuncionario($codigo)
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR LA REDUCCION =========//
 
-		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 GROUP BY valor, fuente";
+		$sqlrReduccion = "SELECT SUM(valor), fuente FROM ccpetreducciones WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 GROUP BY cuenta, fuente";
 		$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
 		while($rowReduccion = mysqli_fetch_row($resReduccion)){
 			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
 		}
 
 
-		$sqlrReduccion = "SELECT SUM(CR.valor), CR.fuente FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro LIKE '$rubro' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' $critMedioPago2 GROUP BY CR.valor, CR.fuente";
+		$sqlrReduccion = "SELECT SUM(CR.valor), CR.fuente FROM ccpetreduccion AS CR, ccpetacuerdos AS CAC WHERE CR.rubro LIKE '$rubro' AND CR.acuerdo = CAC.id_acuerdo AND CAC.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CR.vigencia='$vigencia' $critMedioPago2 GROUP BY CR.rubro, CR.fuente";
 		$resReduccion = mysqli_query($linkbd_V7, $sqlrReduccion);
 		while($rowReduccion = mysqli_fetch_row($resReduccion)){
 			$reduccionArray[$rowReduccion[1]] += $rowReduccion[0];
@@ -5767,7 +5767,7 @@ function nombrefuncionario($codigo)
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CREDITO =========//
 		
-		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='C' GROUP BY valor, fuente";
+		$sqlrCredito = "SELECT SUM(valor), fuente FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='C' GROUP BY cuenta, fuente";
 		$resCredito = mysqli_query($linkbd_V7, $sqlrCredito);
 		while($rowCredito = mysqli_fetch_row($resCredito)){
 			$creditoArray[$rowCredito[1]] += $rowCredito[0];
@@ -5778,7 +5778,7 @@ function nombrefuncionario($codigo)
 
 		//============= AQUI INICIA EL PROCESO PARA CALCULAR EL CONTRACREDITO =========//
 
-		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='R' GROUP BY valor, fuente";
+		$sqlrContracreditoCredito = "SELECT SUM(valor), fuente FROM ccpettraslados WHERE cuenta LIKE '$rubro' AND fecha BETWEEN '$fechaIni' AND '$fechaFin' AND vigencia='$vigencia' AND estado!='N' $critMedioPago1 AND tipo='R' GROUP BY cuenta, fuente";
 		$resContracreditoCredito = mysqli_query($linkbd_V7, $sqlrContracreditoCredito);
 		while($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito)){
 			$contracreditoArray[$rowContracreditoCredito[1]] += $rowContracreditoCredito[0];
