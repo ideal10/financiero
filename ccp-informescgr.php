@@ -377,8 +377,8 @@
 									$sqlr = "select vigencia, rubro, fuente, numero, fecha, cdp, sum(round(valor,2)) valor
 									, 
 									nit_cc,
+									limpiar(objeto) objeto,
 									contrato, 
-									limpiar(objeto) objeto, 
 									beneficiario
 									 from ( 
 									select p.consvigencia Numero, 
@@ -471,7 +471,13 @@
 								if($row[9] == ''){
 									$row[9] = 1;
 								}
-								$vigenciaGasto = $vigenciasDelGasto[$row[9]];
+								if($row[0] >= 2021){
+									$vigenciaGasto = $vigenciasDelGasto[$row[9]];
+								}else{
+									$vigenciaGasto = $vigenciasDelGasto[1];
+								}
+								
+
 								
 								
 
