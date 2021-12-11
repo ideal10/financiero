@@ -418,7 +418,7 @@
 									and substring(pd2.tipo_mov,1,1) = '4' 
 									$crit4 ) det 
 									group by det.numero, det.rubro, det.fuente, det.fecha, det.cdp, det.contrato, det.objeto, det.beneficiario, det.nit_cc order by det.numero";
-									echo $sqlr;
+									//echo $sqlr;
 									//$sqlr = "SELECT RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia, RP.fecha, RP.idcdp, SUM(RP_DET.valor), RP.tercero, RP.detalle FROM pptorp AS RP, pptorp_detalle AS RP_DET WHERE RP.vigencia = RP_DET.vigencia AND RP.consvigencia = RP_DET.consvigencia AND RP.estado <> 'N' AND RP.estado <> 'R' AND RP.tipo_mov <> '401' $crit3 GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
 								}
 								
