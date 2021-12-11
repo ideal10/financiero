@@ -383,6 +383,7 @@
 									 from ( 
 									select p.consvigencia Numero, 
 									pd.cuenta rubro,
+									p.vigencia vigencia,
 									pd.fuente fuente,
 									p.fecha fecha,
 									pd.valor valor,
@@ -399,7 +400,7 @@
 									$crit3
 									union all 
 									select p2.consvigencia Numero, 
-									pd2.cuenta rubro, pd2.fuente fuente,
+									pd2.cuenta rubro, p2.vigencia vigencia, pd2.fuente fuente,
 									p3.fecha fecha,
 									(pd2.valor)*-1 valor,
 									p2.idcdp cdp,
