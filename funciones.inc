@@ -228,7 +228,7 @@ function generaRecaudoCcpet($cuenta,$vigencia,$vigenciaf,$fechaf,$fechaf2, $fuen
 	$result=mysqli_query($linkbd, $querysuperavit);
 	$row=mysqli_fetch_row($result);
 	$totreservas=$row[0];
-	////////////////////////// YA!
+	
 	$querysuperavit="SELECT SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta LIKE '$cuenta%' AND psd.vigencia=$vigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.consvigencia=psd.consvigencia AND ps.fecha between '$fechaf' AND '$fechaf2'";
 	$result=mysqli_query($linkbd, $querysuperavit);
 	$row=mysqli_fetch_row($result);
