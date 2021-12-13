@@ -5,19 +5,16 @@
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	error_reporting(E_ALL);
-	ini_set('display_errors', '1');
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<!--<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1"/>-->
-		<meta http-equiv="Content-type" content="text/html; charset=utf8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
@@ -116,15 +113,7 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-funcionarios.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a href='hum-funcionariosbuscar.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a href='hum-funcionariosbuscar.php' class='mgbt'><img src='imagenes/iratras.png' title="Atr&aacute;s"></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"/><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"/><img src="imagenes/busca.png" title="Buscar"  onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"/><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"/><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -306,7 +295,7 @@
 								</td>
 								<td class="tamano01">.: Unidad ejecutora</td>
 								<td colspan="3">
-									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;'>
+									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;' onChange="document.form2.submit();" >
 										<option value="">....</option>
 										<?php
 											$sql="SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
@@ -324,9 +313,43 @@
 								<td class="tamano01">.: Tipo presupuesto:</td>
 								<td>
 									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
-										<option value="">Seleccione ....</option>
-										<option value="F"<?php if(@$_POST['tpresupuesto']=='F'){echo" SELECTED";$_POST['tpresupuestop']='F';}?>>FUNCIONAMIENTO</option>
-										<option value="I"<?php if(@$_POST['tpresupuesto']=='I'){echo" SELECTED";if($_POST['tpresupuestop']==''){$_POST['tpresupuestop']='I';}}?>>INVERSION</option>
+										<?php
+											switch ($_POST['tpresupuesto'])
+											{
+												case '': 
+													echo"
+													<option value='' SELECTED>Seleccione ....</option>
+													<option value='F'>FUNCIONAMIENTO</option>
+													<option value='I'>INVERSION</option>
+													<option value='G'>GASTOS COMERCIALIZACIÓN</option>
+													";
+													$_POST['tpresupuestop'] = '';break;
+												case 'F':
+													echo"
+													<option value=''>Seleccione ....</option>
+													<option value='F' SELECTED>FUNCIONAMIENTO</option>
+													<option value='I'>INVERSION</option>
+													<option value='G'>GASTOS COMERCIALIZACIÓN</option>
+													";
+													$_POST['tpresupuestop'] = 'F';break;
+												case 'I':
+													echo"
+													<option value=''>Seleccione ....</option>
+													<option value='F'>FUNCIONAMIENTO</option>
+													<option value='I' SELECTED>INVERSION</option>
+													<option value='G'>GASTOS COMERCIALIZACIÓN</option>
+													";
+													$_POST['tpresupuestop'] = 'I';break;
+												case 'G':
+													echo"
+													<option value=''>Seleccione ....</option>
+													<option value='F'>FUNCIONAMIENTO</option>
+													<option value='I'>INVERSION</option>
+													<option value='G' SELECTED>GASTOS COMERCIALIZACIÓN</option>
+													";
+													$_POST['tpresupuestop'] = 'G';break;
+											}
+										?>
 									</select>
 								</td>
 								<?php
@@ -334,11 +357,25 @@
 									{
 										echo"
 										<td class='tamano01'>.: Proyecto:</td>
-										<td colspan='2'><input type='text' name='nomproyecto' id='nomproyecto'  value='".@$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
-										<input type='hidden' name='idproyecto' id='idproyecto' value='".@$_POST['idproyecto']."'/>
+										<td colspan='2'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
+										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
 										";
 									}
 								?>
+								<td class="tamano01">.: Secci&oacute;n Presupuestal</td>
+								<td colspan="3">
+									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;'>
+										<?php
+											$sql="SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
+											$res=mysqli_query($linkbd,$sql);
+											while($row=mysqli_fetch_row($res))
+											{
+												if($row[0] == $_POST['secpresupuestal']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+											}
+										?>
+									</select>
+								</td>
 							</tr>
 						</table>
 						<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -417,16 +454,26 @@
 									<select name="tpresupuestop" id="tpresupuestop" style="width:80%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
 										<?php
-											if ($_POST['tpresupuesto']=='F')
+											switch ($_POST['tpresupuesto'])
 											{
-												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
-											}
-											else
-											{
-												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
-												else {echo"<option value='F'>FUNCIONAMIENTO</option>";}
-												if(@$_POST['tpresupuestop']=='I'){echo"<option value='I' SELECTED>INVERSION</option>";}
-												else {echo"<option value='I'>INVERSION</option>";}
+												case '': 
+													echo"";break;
+												case 'F':
+													if($_POST['tpresupuestop'] == 'F')
+													{echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
+													break;
+												case 'I':
+													if(@$_POST['tpresupuestop'] == 'F')
+													{echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
+													else {echo"<option value='F'>FUNCIONAMIENTO</option>";}
+													if(@$_POST['tpresupuestop'] == 'I')
+													{echo"<option value='I' SELECTED>INVERSION</option>";}
+													else {echo"<option value='I'>INVERSION</option>";}
+													break;
+												case 'G':
+													if(@$_POST['tpresupuestop'] == 'G')
+													{echo"<option value='G' SELECTED>GASTOS COMERCIALIZACIÓN</option>";}
+													break;
 											}
 										?>
 									</select>
@@ -520,7 +567,8 @@
 					('$idfuncionario','PORSENA','".$_POST['porsena']."','38','$fechaini','0000-00-00','S'),
 					('$idfuncionario','PORINTE','".$_POST['porinte']."','39','$fechaini','0000-00-00','S'),
 					('$idfuncionario','PORESAP','".$_POST['poresap']."','40','$fechaini','0000-00-00','S'),
-					('$idfuncionario','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','$fechaini','0000-00-00','S')"; 
+					('$idfuncionario','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','$fechaini','0000-00-00','S'),
+					('$idfuncionario','SECCIONPRESUP','".$_POST['secpresupuestal']."','42','$fechaini','0000-00-00','S')"; 
 					if (!mysqli_query($linkbd,$sqlr))
 						
 					{

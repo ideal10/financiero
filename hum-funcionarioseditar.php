@@ -172,70 +172,71 @@
 					$row = mysqli_fetch_row($resp);
 					$datos = explode('<->', $row[0]);
 					$fechas = explode('<->', $row[1]);
-					$_POST['basdatos']=$row[0];
-					$_POST['basfechas']=$row[1];
-					$_POST['basids']=$row[2];
-					$_POST['fechain']=date('d/m/Y',strtotime($fechas[25]));
-					$_POST['nomcargoad']=$datos[1];
-					$_POST['idcargoad']=$datos[0];
-					$_POST['tercero']=$datos[5];
-					$_POST['ntercero']=$datos[6];
-					$_POST['direccion']=$datos[7];
-					$_POST['telefono']=$datos[8];
-					$_POST['celular']=$datos[9];
-					$_POST['email']=$datos[10];
-					$_POST['tercerocta']=$datos[11];
-					$_POST['bancocta']=$datos[12];
-					$_POST['eps']=$datos[13];
-					$_POST['neps']=$datos[14];
-					$_POST['fechaeps']=date('d/m/Y',strtotime($fechas[13]));
-					$_POST['arp']=$datos[15];
-					$_POST['narp']=$datos[16];
-					$_POST['fechaarl']=date('d/m/Y',strtotime($fechas[15]));
-					$_POST['afp']=$datos[17];
-					$_POST['nafp']=$datos[18];
-					$_POST['fechaafp']=date('d/m/Y',strtotime($fechas[17]));
-					$_POST['fondocesa']=$datos[19];
-					$_POST['nfondocesa']=$datos[20];
-					$_POST['fechafdc']=date('d/m/Y',strtotime($fechas[19]));
-					$_POST['cargo']=$datos[2];
-					$_POST['nivsal']=$datos[3];
-					$_POST['asigbas2']="$ ".number_format($datos[4], 0, ',', '.');
-					$_POST['asigbas']=$datos[4];
-					$_POST['tperiodo']=$datos[23];
-					$_POST['numcc']=$datos[21];
-					$_POST['nomcc']=$datos[22];
-					$_POST['pagces']=$datos[24];
-					$_POST['swfun']=$datos[25];
-					$_POST['nivelarl']=$datos[26];
-					$_POST['pvinculacion']=$datos[27];
-					$_POST['uniejecutora']=$datos[28];
-					$_POST['tpresupuesto']=$datos[29];
-					$_POST['idproyecto']=$datos[30];
+					$_POST['basdatos'] = $row[0];
+					$_POST['basfechas'] = $row[1];
+					$_POST['basids'] = $row[2];
+					$_POST['fechain'] = date('d/m/Y',strtotime(fechasfuncionarios($_POST['idfun'], '26')));
+					$_POST['nomcargoad'] = itemfuncionarios($_POST['idfun'],'2');
+					$_POST['idcargoad'] = itemfuncionarios($_POST['idfun'],'1');
+					$_POST['tercero'] = itemfuncionarios($_POST['idfun'],'6');
+					$_POST['ntercero'] = itemfuncionarios($_POST['idfun'],'7');
+					$_POST['direccion'] = itemfuncionarios($_POST['idfun'],'8');
+					$_POST['telefono'] = itemfuncionarios($_POST['idfun'],'9');
+					$_POST['celular'] = itemfuncionarios($_POST['idfun'],'10');
+					$_POST['email'] = itemfuncionarios($_POST['idfun'],'11');
+					$_POST['tercerocta'] = itemfuncionarios($_POST['idfun'],'12');
+					$_POST['bancocta'] = itemfuncionarios($_POST['idfun'],'13');
+					$_POST['eps'] = itemfuncionarios($_POST['idfun'],'14');
+					$_POST['neps'] = itemfuncionarios($_POST['idfun'],'15');
+					$_POST['fechaeps']=date('d/m/Y',strtotime(fechasfuncionarios($_POST['idfun'], '14')));
+					$_POST['arp'] = itemfuncionarios($_POST['idfun'],'16');
+					$_POST['narp'] = itemfuncionarios($_POST['idfun'],'17');
+					$_POST['fechaarl']=date('d/m/Y',strtotime(fechasfuncionarios($_POST['idfun'], '16')));
+					$_POST['afp'] = itemfuncionarios($_POST['idfun'],'18');
+					$_POST['nafp'] = itemfuncionarios($_POST['idfun'],'19');
+					$_POST['fechaafp']=date('d/m/Y',strtotime(fechasfuncionarios($_POST['idfun'], '18')));
+					$_POST['fondocesa'] = itemfuncionarios($_POST['idfun'],'20');
+					$_POST['nfondocesa'] = itemfuncionarios($_POST['idfun'],'21');
+					$_POST['fechafdc']=date('d/m/Y',strtotime(fechasfuncionarios($_POST['idfun'], '20')));
+					$_POST['cargo'] = itemfuncionarios($_POST['idfun'],'3');
+					$_POST['nivsal'] = itemfuncionarios($_POST['idfun'],'4');
+					$_POST['asigbas2']="$ ".number_format(itemfuncionarios($_POST['idfun'],'5'), 0, ',', '.');
+					$_POST['asigbas'] = itemfuncionarios($_POST['idfun'],'5');
+					$_POST['tperiodo'] = itemfuncionarios($_POST['idfun'],'24');;
+					$_POST['numcc'] = itemfuncionarios($_POST['idfun'],'22');
+					$_POST['nomcc'] = itemfuncionarios($_POST['idfun'],'23');
+					$_POST['pagces'] = itemfuncionarios($_POST['idfun'],'25');
+					$_POST['swfun'] = itemfuncionarios($_POST['idfun'],'26');
+					$_POST['nivelarl'] = itemfuncionarios($_POST['idfun'],'27');
+					$_POST['pvinculacion'] = itemfuncionarios($_POST['idfun'],'28');
+					$_POST['uniejecutora'] = itemfuncionarios($_POST['idfun'],'29');
+					$_POST['tpresupuesto'] = itemfuncionarios($_POST['idfun'],'30');;
+					$_POST['idproyecto'] = itemfuncionarios($_POST['idfun'],'31');
 					$_POST['nomproyecto']=nombreproyecto($datos[30]);
-					if($datos[31]==''){$_POST['porsf']=buscaporcentajeparafiscalglobal('34');}
-					else {$_POST['porsf']=$datos[31];}
-					if($datos[32]==''){$_POST['porse']=buscaporcentajeparafiscalglobal('26');}
-					else {$_POST['porse']=$datos[32];}
-					if($datos[33]==''){$_POST['porpf']=buscaporcentajeparafiscalglobal('35');}
-					else {$_POST['porpf']=$datos[33];}
-					if($datos[34]==''){$_POST['porpe']=buscaporcentajeparafiscalglobal('25');}
-					else {$_POST['porpe']=$datos[34];}
-					if($datos[35]==''){$_POST['porccf']=buscaporcentajeparafiscalglobal('28');}
-					else {$_POST['porccf']=$datos[35];}
-					if($datos[36]==''){$_POST['poricbf']=buscaporcentajeparafiscalglobal('30');}
-					else {$_POST['poricbf']=$datos[36];}
-					if($datos[37]==''){$_POST['porsena']=buscaporcentajeparafiscalglobal('31');}
-					else {$_POST['porsena']=$datos[37];}
-					if($datos[38]==''){$_POST['porinte']=buscaporcentajeparafiscalglobal('33');}
-					else {$_POST['porinte']=$datos[38];}
-					if($datos[39]==''){$_POST['poresap']=buscaporcentajeparafiscalglobal('32');}
-					else {$_POST['poresap']=$datos[39];}
-					$_POST['tpresupuestop']=$datos[40];
+					if(itemfuncionarios($_POST['idfun'],'32') == ''){$_POST['porsf'] = buscaporcentajeparafiscalglobal('34');}
+					else {$_POST['porsf'] = itemfuncionarios($_POST['idfun'],'32');}
+					if(itemfuncionarios($_POST['idfun'],'33') == ''){$_POST['porse']=buscaporcentajeparafiscalglobal('26');}
+					else {$_POST['porse'] = itemfuncionarios($_POST['idfun'],'33');;}
+					if(itemfuncionarios($_POST['idfun'],'34') == ''){$_POST['porpf'] = buscaporcentajeparafiscalglobal('35');}
+					else {$_POST['porpf'] = itemfuncionarios($_POST['idfun'],'34');}
+					if(itemfuncionarios($_POST['idfun'],'35') == ''){$_POST['porpe']=buscaporcentajeparafiscalglobal('25');}
+					else {$_POST['porpe'] = itemfuncionarios($_POST['idfun'],'35');;}
+					if(itemfuncionarios($_POST['idfun'],'36') == ''){$_POST['porccf']=buscaporcentajeparafiscalglobal('28');}
+					else {$_POST['porccf'] = itemfuncionarios($_POST['idfun'],'37');;}
+					if(itemfuncionarios($_POST['idfun'],'37') == ''){$_POST['poricbf']=buscaporcentajeparafiscalglobal('30');}
+					else {$_POST['poricbf'] = itemfuncionarios($_POST['idfun'],'37');}
+					if(itemfuncionarios($_POST['idfun'],'38') == ''){$_POST['porsena']=buscaporcentajeparafiscalglobal('31');}
+					else {$_POST['porsena'] = itemfuncionarios($_POST['idfun'],'38');}
+					if(itemfuncionarios($_POST['idfun'],'39') == ''){$_POST['porinte']=buscaporcentajeparafiscalglobal('33');}
+					else {$_POST['porinte'] = itemfuncionarios($_POST['idfun'],'39');;}
+					if(itemfuncionarios($_POST['idfun'],'40') == ''){$_POST['poresap']=buscaporcentajeparafiscalglobal('32');}
+					else {$_POST['poresap'] = itemfuncionarios($_POST['idfun'],'40');}
+					$_POST['tpresupuestop'] = itemfuncionarios($_POST['idfun'],'41');
+					$_POST['secpresupuestal'] = itemfuncionarios($_POST['idfun'],'42');
 					$sqlr="SELECT id_tercero FROM terceros where cedulanit='$datos[5]' AND estado='S'";
-					$res=mysqli_query($linkbd,$sqlr);
-					$r=mysqli_fetch_row($res);
-					$_POST[idterc]=$r[0];
+					$res = mysqli_query($linkbd,$sqlr);
+					$r = mysqli_fetch_row($res);
+					$_POST['idterc'] = $r[0];
 				}
 				switch($_POST['tabgroup1'])
 				{
@@ -270,12 +271,12 @@
 					$sqlr01="SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel='$row00[2]'";
 					$resp01 = mysql_query($sqlr01,$linkbd);
 					$row01=mysql_fetch_row($resp01);
-					$_POST[idcargoad]=$row00[0];
-					$_POST[nomcargoad]=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row00[1]);
-					$_POST[cargo]=$row00[2];
-					$_POST[nivsal]=$row01[0];
-					$_POST[asigbas]=$row01[1];
-					$_POST[asigbas2]="$ ".number_format($row01[1], 0, ',', '.');
+					$_POST['idcargoad']=$row00[0];
+					$_POST['nomcargoad']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row00[1]);
+					$_POST['cargo']=$row00[2];
+					$_POST['nivsal']=$row01[0];
+					$_POST['asigbas']=$row01[1];
+					$_POST['asigbas2']="$ ".number_format($row01[1], 0, ',', '.');
 				}
 			?>
 			<div class="tabs" style="height:74.5%; width:99.6%" >
@@ -425,6 +426,7 @@
 										<option value="">Seleccione ....</option>
 										<option value="F"<?php if(@$_POST['tpresupuesto']=='F'){echo" SELECTED";$_POST['tpresupuestop']='F';}?>>FUNCIONAMIENTO</option>
 										<option value="I"<?php if(@$_POST['tpresupuesto']=='I'){echo" SELECTED";if($_POST['tpresupuestop']==''){$_POST['tpresupuestop']='I';}}?>>INVERSION</option>
+										<option value="G"<?php if(@$_POST['tpresupuesto']=='G'){echo" SELECTED";if($_POST['tpresupuestop']<>'G'){$_POST['tpresupuestop']='G';}}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
 									</select>
 								</td>
 								<?php
@@ -437,6 +439,20 @@
 										";
 									}
 								?>
+								<td class="tamano01">.: Secci&oacute;n Presupuestal</td>
+								<td colspan="3">
+									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;'>
+										<?php
+											$sql="SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
+											$res=mysqli_query($linkbd,$sql);
+											while($row=mysqli_fetch_row($res))
+											{
+												if($row[0] == $_POST['secpresupuestal']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
+											}
+										?>
+									</select>
+								</td>
 							</tr>
 						</table>
 						<input type="hidden" name="oculto" id="oculto" value="1"/>
@@ -522,12 +538,16 @@
 											{
 												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
 											}
-											else
+											elseif ($_POST['tpresupuesto']=='I')
 											{
 												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
 												else {echo"<option value='F'>FUNCIONAMIENTO</option>";}
 												if(@$_POST['tpresupuestop']=='I'){echo"<option value='I' SELECTED>INVERSION</option>";}
 												else {echo"<option value='I'>INVERSION</option>";}
+											}
+											else
+											{
+												if(@$_POST['tpresupuestop'] == 'G'){echo"<option value='G' SELECTED>GASTOS COMERCIALIZACIÓN</option>";}
 											}
 										?>
 									</select>
@@ -562,7 +582,7 @@
 				</div>
 			</div>
 			<?php
-				if($_POST[oculto]==2)
+				if($_POST['oculto']==2)
 				{
 					$bsave=0;
 					$bdatos = explode('<->', $_POST[basdatos]);
@@ -584,7 +604,7 @@
 					else{$fechainiafp="0000-00-00";}
 					if($_POST[swfun]=='S'){$actfun='S';}
 					else {$actfun='N';}
-					if($fechaini!=$bfechas[25] || $actfun!=$bdatos[25])
+					if($fechaini != $bfechas[25] || $actfun!=$bdatos[25])
 					{
 						
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[25]'";
@@ -910,6 +930,14 @@
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[40]'";
 						mysqli_query($linkbd,$sqlr);
 						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','TPRESUPUESTOPARA','".$_POST['tpresupuestop']."','41','".$_POST['fechamodi']."','0000-00-00','S')";
+						mysqli_query($linkbd,$sqlr);
+						$bsave=1;
+					}
+					if($_POST['secpresupuestal'] != $bdatos[41])
+					{
+						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[41]'";
+						mysqli_query($linkbd,$sqlr);
+						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('".$_POST['idfun']."','SECCIONPRESUP','".$_POST['secpresupuestal']."','42','".$_POST['fechamodi']."','0000-00-00','S')";
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
