@@ -230,8 +230,6 @@
 					$_POST['vigeactual'] = vigencia_usuarios($_SESSION['cedulausu']);
 					$_POST['secpresupuestal'] = 0;
 				}
-				$vigusu = $_POST['vigeactual'];
-				
 			?>
 			<table align="center" class="inicio">
 				<tr>
@@ -335,6 +333,7 @@
 							</tr>";
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
 					$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
+					$vigusu = $fecha[3];
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'],$fecha);
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					$nombretablatemporal = $_SESSION['tablatemporal']."EP";
