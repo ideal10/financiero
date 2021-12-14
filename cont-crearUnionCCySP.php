@@ -24,7 +24,9 @@
     <link href="css/cssSP.css" rel="stylesheet" type="text/css"/>
     <script type="text/javascript" src="css/programas.js"></script>
     <script type="text/javascript" src="css/calendario.js"></script>
-    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script type="text/javascript" src="css/sweetalert.js"></script>
+    <script type="text/javascript" src="css/sweetalert.min.js"></script>
+    <link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
     <?php titlepag();?>
 
     <script>
