@@ -613,8 +613,7 @@
 
 			    <?php
                     if(@ $_POST['oculto'] == "2")
-                    {
-						
+                    {	
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_cambio'],$f);
 						$fecha="$f[3]-$f[2]-$f[1]";
 
@@ -645,39 +644,32 @@
 						$number = $_POST['cod_usuario'];
 						$length = 10;
 						$codigoUsuario = substr(str_repeat(0, $length).$number, - $length);
-	
-						$query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$codigoUsuario'";
-						$resp = mysqli_query($linkbd,$query);
-						$row = mysqli_num_rows($resp);
-	
-						if ($row == 0) {
-							if ($_POST['id_tercero'] != $_POST['tercero_actual']) 
-							{
-								$sqlr1 = "INSERT INTO srvcambio_tercero (id_cliente, id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, estado) VALUE('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[id_tercero]', '$fecha', '$_POST[novedad_cambio]', 'S' )";
-								mysqli_query($linkbd, $sqlr1);
-							}
-							
-							$sqlr = "UPDATE srvclientes SET prefijo='".$_POST['codprefijo']."', id_barrio='".$_POST['id_barrio']."', id_poblacion='".$_POST['poblacion']."', id_vereda='".$_POST['id_vereda']."',id_zona=$id_zona,id_lado=$id_lado,id_ruta='".$_POST['id_ruta']."', id_estrato='".$_POST['id_estrato']."', id_tercero='".$_POST['id_tercero']."', estado='$valest', cod_usuario = '$_POST[cod_usuario]' WHERE id='".$_POST['codban']."' ";
 
-							$sqlr2 = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente='".$_POST['codban']."'";
-							mysqli_query($linkbd, $sqlr2);
-
-							if (!mysqli_query($linkbd,$sqlr))
-							{
-								echo"
-									<script>
-										despliegamodalm('visible','2','No se pudo ejecutar la peticion');
-									</script>";
-							}
-							else 
-							{
-								echo "
-									<script>
-										despliegamodalm('visible','3','Se ha Editado con Exito');
-									</script>";
-							}
+						if ($_POST['id_tercero'] != $_POST['tercero_actual']) 
+						{
+							$sqlr1 = "INSERT INTO srvcambio_tercero (id_cliente, id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, estado) VALUE('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[id_tercero]', '$fecha', '$_POST[novedad_cambio]', 'S' )";
+							mysqli_query($linkbd, $sqlr1);
 						}
 						
+						$sqlr = "UPDATE srvclientes SET prefijo='".$_POST['codprefijo']."', id_barrio='".$_POST['id_barrio']."', id_poblacion='".$_POST['poblacion']."', id_vereda='".$_POST['id_vereda']."',id_zona=$id_zona,id_lado=$id_lado,id_ruta='".$_POST['id_ruta']."', id_estrato='".$_POST['id_estrato']."', id_tercero='".$_POST['id_tercero']."', estado='$valest', cod_usuario = '$_POST[cod_usuario]' WHERE id='".$_POST['codban']."' ";
+
+						$sqlr2 = "UPDATE srvdireccion_cliente SET direccion = '$_POST[direccion]' WHERE id_cliente='".$_POST['codban']."'";
+						mysqli_query($linkbd, $sqlr2);
+
+						if (!mysqli_query($linkbd,$sqlr))
+						{
+							echo"
+								<script>
+									despliegamodalm('visible','2','No se pudo ejecutar la peticion');
+								</script>";
+						}
+						else 
+						{
+							echo "
+								<script>
+									despliegamodalm('visible','3','Se ha Editado con Exito');
+								</script>";
+						}
                     }
             	?>    
                 </table>
