@@ -212,28 +212,28 @@
 					$_POST['uniejecutora'] = itemfuncionarios($_POST['idfun'],'29');
 					$_POST['tpresupuesto'] = itemfuncionarios($_POST['idfun'],'30');;
 					$_POST['idproyecto'] = itemfuncionarios($_POST['idfun'],'31');
-					$_POST['nomproyecto']=nombreproyecto($datos[30]);
+					$_POST['nomproyecto'] = nombreproyecto($datos[30]);
 					if(itemfuncionarios($_POST['idfun'],'32') == ''){$_POST['porsf'] = buscaporcentajeparafiscalglobal('34');}
 					else {$_POST['porsf'] = itemfuncionarios($_POST['idfun'],'32');}
-					if(itemfuncionarios($_POST['idfun'],'33') == ''){$_POST['porse']=buscaporcentajeparafiscalglobal('26');}
+					if(itemfuncionarios($_POST['idfun'],'33') == ''){$_POST['porse'] = buscaporcentajeparafiscalglobal('26');}
 					else {$_POST['porse'] = itemfuncionarios($_POST['idfun'],'33');;}
 					if(itemfuncionarios($_POST['idfun'],'34') == ''){$_POST['porpf'] = buscaporcentajeparafiscalglobal('35');}
 					else {$_POST['porpf'] = itemfuncionarios($_POST['idfun'],'34');}
-					if(itemfuncionarios($_POST['idfun'],'35') == ''){$_POST['porpe']=buscaporcentajeparafiscalglobal('25');}
+					if(itemfuncionarios($_POST['idfun'],'35') == ''){$_POST['porpe'] = buscaporcentajeparafiscalglobal('25');}
 					else {$_POST['porpe'] = itemfuncionarios($_POST['idfun'],'35');;}
-					if(itemfuncionarios($_POST['idfun'],'36') == ''){$_POST['porccf']=buscaporcentajeparafiscalglobal('28');}
+					if(itemfuncionarios($_POST['idfun'],'36') == ''){$_POST['porccf'] = buscaporcentajeparafiscalglobal('28');}
 					else {$_POST['porccf'] = itemfuncionarios($_POST['idfun'],'37');;}
-					if(itemfuncionarios($_POST['idfun'],'37') == ''){$_POST['poricbf']=buscaporcentajeparafiscalglobal('30');}
+					if(itemfuncionarios($_POST['idfun'],'37') == ''){$_POST['poricbf'] = buscaporcentajeparafiscalglobal('30');}
 					else {$_POST['poricbf'] = itemfuncionarios($_POST['idfun'],'37');}
-					if(itemfuncionarios($_POST['idfun'],'38') == ''){$_POST['porsena']=buscaporcentajeparafiscalglobal('31');}
+					if(itemfuncionarios($_POST['idfun'],'38') == ''){$_POST['porsena'] = buscaporcentajeparafiscalglobal('31');}
 					else {$_POST['porsena'] = itemfuncionarios($_POST['idfun'],'38');}
-					if(itemfuncionarios($_POST['idfun'],'39') == ''){$_POST['porinte']=buscaporcentajeparafiscalglobal('33');}
-					else {$_POST['porinte'] = itemfuncionarios($_POST['idfun'],'39');;}
-					if(itemfuncionarios($_POST['idfun'],'40') == ''){$_POST['poresap']=buscaporcentajeparafiscalglobal('32');}
+					if(itemfuncionarios($_POST['idfun'],'39') == ''){$_POST['porinte'] = buscaporcentajeparafiscalglobal('33');}
+					else {$_POST['porinte'] = itemfuncionarios($_POST['idfun'],'39');}
+					if(itemfuncionarios($_POST['idfun'],'40') == ''){$_POST['poresap'] = buscaporcentajeparafiscalglobal('32');}
 					else {$_POST['poresap'] = itemfuncionarios($_POST['idfun'],'40');}
 					$_POST['tpresupuestop'] = itemfuncionarios($_POST['idfun'],'41');
 					$_POST['secpresupuestal'] = itemfuncionarios($_POST['idfun'],'42');
-					$sqlr="SELECT id_tercero FROM terceros where cedulanit='$datos[5]' AND estado='S'";
+					$sqlr="SELECT id_tercero FROM terceros where cedulanit = '$datos[5]' AND estado = 'S'";
 					$res = mysqli_query($linkbd,$sqlr);
 					$r = mysqli_fetch_row($res);
 					$_POST['idterc'] = $r[0];
