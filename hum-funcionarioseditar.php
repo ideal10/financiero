@@ -24,7 +24,7 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/tabs2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<style>
@@ -240,19 +240,17 @@
 				}
 				switch($_POST['tabgroup1'])
 				{
-					case 1:
-						$check1='checked';$check2='';break;
-					case 2:
-						$check2='checked';$check1='';break;
+					case 1:	$check1='checked';$check2='';break;
+					case 2:	$check2='checked';$check1='';break;
 				}
-				if ($_POST[vbuscar]=="1")
+				if ($_POST['vbuscar'] == "1")
 				{
 					$sqlr="SELECT nombre1,nombre2,apellido1,apellido2,direccion,telefono,celular,email,id_tercero FROM terceros where cedulanit='$_POST[tercero]' AND estado='S'";
 					$res=mysql_query($sqlr,$linkbd);
 					while($r=mysql_fetch_row($res))
 					{
-						if ($r[3]!="" && $r[1]!=""){$_POST[ntercero]="$r[2] $r[3] $r[0] $r[1]";}
-						elseif($r[3]!=""){$_POST[ntercero]="$r[2] $r[3] $r[0]";}
+						if ($r[3] != "" && $r[1] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";}
+						elseif($r[3]!=""){$_POST['ntercero']="$r[2] $r[3] $r[0]";}
 						elseif($r[1]!=""){$_POST[ntercero]="$r[2] $r[0] $r[1]";}
 						else {$_POST[ntercero]="$r[2] $r[0]";}
 						if($r[4]!=""){$_POST[direccion]=$r[4];}
@@ -280,9 +278,9 @@
 				}
 			?>
 			<div class="tabs" style="height:74.5%; width:99.6%" >
-				<div class="tab" >
+				<div class="tab">
 					<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-					<label for="tab-1">Informaci&oacute;n general</label>
+					<label id="clabel" for="tab-1">Informaci&oacute;n general</label>
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
@@ -466,7 +464,7 @@
 				</div>
 				<div class="tab" >
 					<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-					<label for="tab-2">Parafiscales</label>
+					<label id="clabel" for="tab-2">Parafiscales</label>
 					<div class="content" style="overflow:hidden;">
 						<table class="inicio ancho">
 							<tr>
