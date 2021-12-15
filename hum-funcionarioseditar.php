@@ -240,41 +240,41 @@
 				}
 				switch($_POST['tabgroup1'])
 				{
-					case 1:	$check1='checked';$check2='';break;
-					case 2:	$check2='checked';$check1='';break;
+					case 1:	$check1 = 'checked';$check2 = '';break;
+					case 2:	$check2 = 'checked';$check1 = '';break;
 				}
 				if ($_POST['vbuscar'] == "1")
 				{
-					$sqlr="SELECT nombre1,nombre2,apellido1,apellido2,direccion,telefono,celular,email,id_tercero FROM terceros where cedulanit='$_POST[tercero]' AND estado='S'";
-					$res=mysql_query($sqlr,$linkbd);
-					while($r=mysql_fetch_row($res))
+					$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero FROM terceros WHERE cedulanit = '".$_POST['tercero']."' AND estado='S'";
+					$res = mysql_query($sqlr,$linkbd);
+					while($r = mysql_fetch_row($res))
 					{
 						if ($r[3] != "" && $r[1] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";}
-						elseif($r[3]!=""){$_POST['ntercero']="$r[2] $r[3] $r[0]";}
-						elseif($r[1]!=""){$_POST[ntercero]="$r[2] $r[0] $r[1]";}
-						else {$_POST[ntercero]="$r[2] $r[0]";}
-						if($r[4]!=""){$_POST[direccion]=$r[4];}
-						else {$_POST[direccion]="SIN DIRECCION DIGITADA";}
-						if($r[5]!=""){$_POST[telefono]=$r[5];}
-						else{$_POST[telefono]="SIN NUMERO TELEFONICO";}
-						if($r[6]!=""){$_POST[celular]=$r[6];}
-						else{$_POST[celular]="SIN NUMERO CELULAR";}
-						if($r[7]!=""){$_POST[email]=$r[7];}
-						else{$_POST[email]="SIN CORREO ELECTRONICO";}
-						$_POST[idterc]=$r[8];
+						elseif($r[3] != ""){$_POST['ntercero'] = "$r[2] $r[3] $r[0]";}
+						elseif($r[1] != ""){$_POST['ntercero'] = "$r[2] $r[0] $r[1]";}
+						else {$_POST['ntercero'] = "$r[2] $r[0]";}
+						if($r[4] != ""){$_POST['direccion'] = $r[4];}
+						else {$_POST['direccion'] = "SIN DIRECCION DIGITADA";}
+						if($r[5] != ""){$_POST['telefono'] = $r[5];}
+						else{$_POST['telefono'] = "SIN NUMERO TELEFONICO";}
+						if($r[6] != ""){$_POST['celular'] = $r[6];}
+						else{$_POST['celular'] = "SIN NUMERO CELULAR";}
+						if($r[7] != ""){$_POST['email'] = $r[7];}
+						else{$_POST['email'] = "SIN CORREO ELECTRONICO";}
+						$_POST['idterc'] = $r[8];
 					}
-					$sqlr00="SELECT T1.codcargo,T1.nombrecargo,T1.clasificacion FROM planaccargos T1, planestructura_terceros T2  WHERE T1.estado = 'S' AND T1.codcargo=T2.codcargo AND T2.cedulanit='$_POST[tercero]' AND T1.estado='S' AND T2.estado='S'";
+					$sqlr00 = "SELECT T1.codcargo, T1.nombrecargo, T1.clasificacion FROM planaccargos T1 INNER JOIN planestructura_terceros T2 ON T1.codcargo = T2.codcargo WHERE T1.estado = 'S' AND T2.cedulanit = '".$_POST['tercero']."' AND T1.estado = 'S' AND T2.estado = 'S'";
 					$resp00 = mysql_query($sqlr00,$linkbd);
-					$row00=mysql_fetch_row($resp00);
-					$sqlr01="SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel='$row00[2]'";
+					$row00 = mysql_fetch_row($resp00);
+					$sqlr01 = "SELECT nombre,valor FROM humnivelsalarial WHERE id_nivel = '$row00[2]'";
 					$resp01 = mysql_query($sqlr01,$linkbd);
-					$row01=mysql_fetch_row($resp01);
-					$_POST['idcargoad']=$row00[0];
-					$_POST['nomcargoad']=iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"]."//TRANSLIT",$row00[1]);
-					$_POST['cargo']=$row00[2];
-					$_POST['nivsal']=$row01[0];
-					$_POST['asigbas']=$row01[1];
-					$_POST['asigbas2']="$ ".number_format($row01[1], 0, ',', '.');
+					$row01 = mysql_fetch_row($resp01);
+					$_POST['idcargoad'] = $row00[0];
+					$_POST['nomcargoad'] = $row00[1];
+					$_POST['cargo'] = $row00[2];
+					$_POST['nivsal'] = $row01[0];
+					$_POST['asigbas'] = $row01[1];
+					$_POST['asigbas2'] = "$ ".number_format($row01[1], 0, ',', '.');
 				}
 			?>
 			<div class="tabs" style="height:74.5%; width:99.6%" >
@@ -289,11 +289,11 @@
 							</tr>
 							<tr>
 								<td class="saludo1" >.: Id funcionario:</td>
-								<td><input type="text" name="idfun" id="idfun" value="<?php echo $_POST[idfun];?>" readonly/></td>
+								<td><input type="text" name="idfun" id="idfun" value="<?php echo $_POST['idfun'];?>" readonly/></td>
 								<td class="saludo1" >Funcionario activo:</td>
 								<td>
 									<div class="swfun">
-										<input type="checkbox" name="swfun" class="swfun-checkbox" id="idswfun" value="<?php echo $_POST[swfun];?>" <?php if($_POST[swfun]=='S'){echo "checked";}?> onChange="cambiocheck();"/>
+										<input type="checkbox" name="swfun" class="swfun-checkbox" id="idswfun" value="<?php echo $_POST['swfun'];?>" <?php if($_POST['swfun']=='S'){echo "checked";}?> onChange="cambiocheck();"/>
 										<label class="swfun-label" for="idswfun">
 											<span class="swfun-inner"></span>
 											<span class="swfun-switch"></span>
@@ -303,47 +303,47 @@
 							</tr>
 							<tr>
 								<td class='tamano01' style="width:3cm;">.: Fecha ingreso:</td>
-								<td><input type="text" name="fechain" id="fc_1198971547" value="<?php echo @$_POST['fechain']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971547');" class="icobut" title="Calendario"/></td>
+								<td><input type="text" name="fechain" id="fc_1198971547" value="<?php echo $_POST['fechain']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;"/>&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971547');" class="icobut" title="Calendario"/></td>
 								<td class='tamano01'>.: Cargo:</td>
-								<td colspan="2"><input type="text" name="nomcargoad" id="nomcargoad" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['nomcargoad']?>" style="width:100%" readonly></td>
+								<td colspan="2"><input type="text" name="nomcargoad" id="nomcargoad" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['nomcargoad']?>" style="width:100%" readonly></td>
 								<td><img class="icobut" src="imagenes/find02.png"  title="Lista de Cargos" onClick="despliegamodal2('visible','0');"/>&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Agregar Cargo" onClick="mypop=window.open('adm-cargosadmguardar.php','','');mypop.focus();"/></td>
 								<td rowspan="11" style="border:double;"></td>
 							</tr>
-							<input type="hidden" name="idcargoad" id="idcargoad" value="<?php echo @$_POST['idcargoad']?>"/>
+							<input type="hidden" name="idcargoad" id="idcargoad" value="<?php echo $_POST['idcargoad']?>"/>
 							<tr>
 								<td class="tamano01">.: Escala:</td>
-								<td><input type="text" name="cargo" id="cargo" value="<?php echo @$_POST['cargo']?>" style="width:80%;" readonly/></td>
-								<td colspan="2"><input type="text" name="nivsal" id="nivsal" value="<?php echo @$_POST['nivsal']?>" style="width:100%;" readonly></td>
-								<td style="width:10%;"><input type="text" name="asigbas2" id="asigbas2" value="<?php echo @$_POST['asigbas2']?>" style="width:100%;" readonly/></td>
-								<input type="hidden" name="asigbas" id="asigbas" value="<?php echo @$_POST['asigbas']?>"/>
+								<td><input type="text" name="cargo" id="cargo" value="<?php echo $_POST['cargo']?>" style="width:80%;" readonly/></td>
+								<td colspan="2"><input type="text" name="nivsal" id="nivsal" value="<?php echo $_POST['nivsal']?>" style="width:100%;" readonly></td>
+								<td style="width:10%;"><input type="text" name="asigbas2" id="asigbas2" value="<?php echo $_POST['asigbas2']?>" style="width:100%;" readonly/></td>
+								<input type="hidden" name="asigbas" id="asigbas" value="<?php echo $_POST['asigbas']?>"/>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Tercero:</td>
-								<td style="width:15%;"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscar('1')" value="<?php echo @$_POST['tercero']?>" style="width:80%">&nbsp;<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"/></td>
-								<td style="width:50%;" colspan="3"><input type="text" name="ntercero" id="ntercero" value="<?php echo @$_POST['ntercero']?>" style="width:100%" readonly></td>
+								<td style="width:15%;"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onBlur="buscar('1')" value="<?php echo $_POST['tercero']?>" style="width:80%">&nbsp;<img class="icobut" src="imagenes/find02.png"  title="Listado Terceros" onClick="despliegamodal2('visible','1');"/></td>
+								<td style="width:50%;" colspan="3"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width:100%" readonly></td>
 								<?php
-									if(@$_POST['ntercero']==""){$editer=" class='icobut1' src='imagenes/usereditd.png'";}
-									else{$editer=" class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('hum-terceroseditar01.php?idter=".$_POST['idterc']."','','');mypop.focus();\"";}
+									if($_POST['ntercero'] == ""){$editer = " class='icobut1' src='imagenes/usereditd.png'";}
+									else{$editer = " class='icobut' src='imagenes/useredit.png' onClick=\"mypop=window.open('hum-terceroseditar01.php?idter=".$_POST['idterc']."','','');mypop.focus();\"";}
 								?>
 								<td style="width:1.5cm;">&nbsp;<img class="icobut" src="imagenes/usuarion.png" title="Crear Tercero" onClick="mypop=window.open('hum-terceros01.php','','');mypop.focus();"/>&nbsp;<img <?php echo $editer; ?> title="Editar Tercero" /></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Direcci&oacute;n:</td>
-								<td colspan="5"><input type="text" name="direccion" id="direccion" value="<?php echo @$_POST['direccion']?>" style="width:100%;" readonly/></td>
+								<td colspan="5"><input type="text" name="direccion" id="direccion" value="<?php echo $_POST['direccion']?>" style="width:100%;" readonly/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Telefono:</td>
-								<td><input type="text" name="telefono" id="telefono" value="<?php echo @$_POST['telefono']?>" style="width:100%;" readonly/></td>
+								<td><input type="text" name="telefono" id="telefono" value="<?php echo $_POST['telefono']?>" style="width:100%;" readonly/></td>
 								<td class="tamano01" style="width:10%;">.: Celular:</td>
-								<td colspan="3"><input type="text" name="celular" id="celular" value="<?php echo @$_POST['celular']?>" style="width:100%;" readonly/></td>
+								<td colspan="3"><input type="text" name="celular" id="celular" value="<?php echo $_POST['celular']?>" style="width:100%;" readonly/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: E-mail:</td>
-								<td colspan="5"><input type="text" name="email" id="email" value="<?php echo @$_POST['email']?>" style="width:100%;" readonly/></td>
+								<td colspan="5"><input type="text" name="email" id="email" value="<?php echo $_POST['email']?>" style="width:100%;" readonly/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Cuenta:</td>
-								<td><input type="text" name="tercerocta" id="tercerocta" value="<?php echo @$_POST['tercerocta']?>" style="width:100%"/></td>
+								<td><input type="text" name="tercerocta" id="tercerocta" value="<?php echo $_POST['tercerocta']?>" style="width:100%"/></td>
 								<td class="tamano01">.: Banco:</td>
 								<td colspan="3">
 									<select name="bancocta" id="bancocta" style='text-transform:uppercase; width:70%; height:22px;'>
@@ -351,9 +351,9 @@
 										<?php
 											$sqlr="SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
+											while ($row = mysqli_fetch_row($resp)) 
 											{
-												if($row[0]==@$_POST['bancocta']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												if($row[0] == $_POST['bancocta']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 											}
 										?>
@@ -366,8 +366,8 @@
 								<td>
 									<select name="tperiodo" id="tperiodo" style="width:100%;">
 										<option value="-1">Seleccione ....</option>
-										<option value="30"<?php if(@$_POST['tperiodo']==30){echo"SELECTED";}?>>MENSUAL</option>
-										<option value="15"<?php if(@$_POST['tperiodo']==15){echo"SELECTED";}?>>QUINCENAL</option>
+										<option value="30"<?php if($_POST['tperiodo'] == 30){echo"SELECTED";}?>>MENSUAL</option>
+										<option value="15"<?php if($_POST['tperiodo'] == 15){echo"SELECTED";}?>>QUINCENAL</option>
 									</select>
 								</td>
 								<td class="tamano01">.: Centro de costo:</td>
@@ -377,19 +377,19 @@
 										<?php
 											$sqlr="SELECT id_cc, nombre FROM centrocosto WHERE estado='S' ORDER BY CONVERT(id_cc, SIGNED INTEGER)";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
+											while ($row =mysqli_fetch_row($resp))
 											{
-												if($row[0]==@$_POST['numcc'])
+												if($row[0] == $_POST['numcc'])
 												{
 													echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
-													$_POST['nomcc']=$row[1];
+													$_POST['nomcc'] = $row[1];
 												}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 											}
 										?>
 									</select>
 									&nbsp;<img class="icobut" src="imagenes/ladd.png" title="Crear Centro de Costo" onClick="mypop=window.open('cont-buscacentrocosto.php','','');mypop.focus();"/>&nbsp;<img class="icorot" src="imagenes/reload.png" title="Actualizar Lista Centro de Costo" onClick="document.form2.submit();"/>
-									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo @$_POST['nomcc'];?>"/>
+									<input type="hidden" name="nomcc" id="nomcc" value="<?php echo $_POST['nomcc'];?>"/>
 								</td>
 							</tr>
 							<tr>
@@ -397,8 +397,8 @@
 								<td>
 									<select name="pvinculacion" id="pvinculacion" style="width:100%;">
 										<option value="">Seleccione ....</option>
-										<option value="T"<?php if(@$_POST['pvinculacion']=='T'){echo" SELECTED";}?>>TEMPORAL</option>
-										<option value="P"<?php if(@$_POST['pvinculacion']=='P'){echo" SELECTED";}?>>PERMANENTE</option>
+										<option value="T"<?php if($_POST['pvinculacion'] == 'T'){echo" SELECTED";}?>>TEMPORAL</option>
+										<option value="P"<?php if($_POST['pvinculacion'] == 'P'){echo" SELECTED";}?>>PERMANENTE</option>
 									</select>
 								</td>
 								<td class="tamano01">.: Unidad ejecutora</td>
@@ -406,11 +406,11 @@
 									<select name="uniejecutora" id="uniejecutora" style='text-transform:uppercase; width:70%; height:22px;'>
 										<option value="">....</option>
 										<?php
-											$sql="SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
-											$res=mysqli_query($linkbd,$sql);
-											while($row=mysqli_fetch_row($res))
+											$sql = "SELECT id_cc, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
+											$res = mysqli_query($linkbd,$sql);
+											while($row = mysqli_fetch_row($res))
 											{
-												if($row[0]==@$_POST['uniejecutora']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
+												if($row[0] == $_POST['uniejecutora']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
 											}
 										?>
@@ -422,18 +422,18 @@
 								<td>
 									<select name="tpresupuesto" id="tpresupuesto" style="width:100%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
-										<option value="F"<?php if(@$_POST['tpresupuesto']=='F'){echo" SELECTED";$_POST['tpresupuestop']='F';}?>>FUNCIONAMIENTO</option>
-										<option value="I"<?php if(@$_POST['tpresupuesto']=='I'){echo" SELECTED";if($_POST['tpresupuestop']==''){$_POST['tpresupuestop']='I';}}?>>INVERSION</option>
-										<option value="G"<?php if(@$_POST['tpresupuesto']=='G'){echo" SELECTED";if($_POST['tpresupuestop']<>'G'){$_POST['tpresupuestop']='G';}}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
+										<option value="F"<?php if($_POST['tpresupuesto'] == 'F'){echo" SELECTED"; $_POST['tpresupuestop'] = 'F';}?>>FUNCIONAMIENTO</option>
+										<option value="I"<?php if($_POST['tpresupuesto'] == 'I'){echo" SELECTED"; if($_POST['tpresupuestop'] == ''){$_POST['tpresupuestop'] = 'I';}}?>>INVERSION</option>
+										<option value="G"<?php if(@$_POST['tpresupuesto'] == 'G'){echo" SELECTED";if($_POST['tpresupuestop'] <> 'G'){$_POST['tpresupuestop'] = 'G';}}?>>GASTOS COMERCIALIZACI&Oacute;N</option>
 									</select>
 								</td>
 								<?php
-									if(@$_POST['tpresupuesto']=='I')
+									if($_POST['tpresupuesto'] == 'I')
 									{
 										echo"
 										<td class='tamano01'>.: Proyecto:</td>
-										<td colspan='2'><input type='text' name='nomproyecto' id='nomproyecto'  value='".@$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
-										<input type='hidden' name='idproyecto' id='idproyecto' value='".@$_POST['idproyecto']."'/>
+										<td colspan='2'><input type='text' name='nomproyecto' id='nomproyecto'  value='".$_POST['nomproyecto']."' style='width:100%;' class='colordobleclik' onDblClick=\"despliegamodal2('visible','7');\" readonly /></td>
+										<input type='hidden' name='idproyecto' id='idproyecto' value='".$_POST['idproyecto']."'/>
 										";
 									}
 								?>
@@ -441,9 +441,9 @@
 								<td colspan="3">
 									<select name="secpresupuestal" id="secpresupuestal" style='text-transform:uppercase; width:70%; height:22px;'>
 										<?php
-											$sql="SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
-											$res=mysqli_query($linkbd,$sql);
-											while($row=mysqli_fetch_row($res))
+											$sql = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE id_unidad_ejecutora = '".$_POST['uniejecutora']."' ORDER BY id_seccion_presupuestal ASC";
+											$res = mysqli_query($linkbd,$sql);
+											while($row = mysqli_fetch_row($res))
 											{
 												if($row[0] == $_POST['secpresupuestal']){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 												else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
@@ -455,11 +455,11 @@
 						</table>
 						<input type="hidden" name="oculto" id="oculto" value="1"/>
 						<input type="hidden" name="vbuscar" id="vbuscar" value="0"/>
-						<input type="hidden" name="fechamodi" id="fechamodi" value="<?php echo $_POST[fechamodi];?>"/>
-						<input type="hidden" name="idterc" id="idterc" value="<?php echo $_POST[idterc];?>"/>
-						<input type="hidden" name="basdatos" id="basdatos" value="<?php echo $_POST[basdatos];?>"/>
-						<input type="hidden" name="basfechas" id="basfechas" value="<?php echo $_POST[basfechas];?>"/>
-						<input type="hidden" name="basids" id="basids" value="<?php echo $_POST[basids];?>"/>
+						<input type="hidden" name="fechamodi" id="fechamodi" value="<?php echo $_POST['fechamodi'];?>"/>
+						<input type="hidden" name="idterc" id="idterc" value="<?php echo $_POST['idterc'];?>"/>
+						<input type="hidden" name="basdatos" id="basdatos" value="<?php echo $_POST['basdatos'];?>"/>
+						<input type="hidden" name="basfechas" id="basfechas" value="<?php echo $_POST['basfechas'];?>"/>
+						<input type="text" name="basids" id="basids" value="<?php echo $_POST['basids'];?>"/>
 					</div>
 				</div>
 				<div class="tab" >
@@ -473,50 +473,50 @@
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:3cm;">.: EPS:</td>
-								<td style="width:20%;"><input type="text" name="eps" id="eps" value="<?php echo @$_POST['eps']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('2')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','2');" title="Lista"/></td>
-								<td colspan="2"><input type="text" id="neps" name="neps" value="<?php echo @$_POST['neps']?>" onKeyUp="return tabular(event,this)"  style="width:100%;" readonly/></td>
-								<td style="width:10%;"><input type="text" name="fechaeps" id="fc_1198971548" value="<?php echo @$_POST['fechaeps']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
+								<td style="width:20%;"><input type="text" name="eps" id="eps" value="<?php echo $_POST['eps']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('2')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','2');" title="Lista"/></td>
+								<td colspan="2"><input type="text" id="neps" name="neps" value="<?php echo $_POST['neps']?>" onKeyUp="return tabular(event,this)"  style="width:100%;" readonly/></td>
+								<td style="width:10%;"><input type="text" name="fechaeps" id="fc_1198971548" value="<?php echo $_POST['fechaeps']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
 								<td ><img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971548');" class="icobut" title="Fecha Ingreso EPS"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: ARL: </td>
-								<td><input type="text" name="arp" id="arp" value="<?php echo @$_POST['arp']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('3')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','3');" title="Lista"/></td>
-								<td colspan="2"><input type="text" id="narp" name="narp" value="<?php echo @$_POST['narp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
-								<td><input type="text" name="fechaarl" id="fc_1198971549" value="<?php echo @$_POST['fechaarl']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
+								<td><input type="text" name="arp" id="arp" value="<?php echo $_POST['arp']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('3')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','3');" title="Lista"/></td>
+								<td colspan="2"><input type="text" id="narp" name="narp" value="<?php echo $_POST['narp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+								<td><input type="text" name="fechaarl" id="fc_1198971549" value="<?php echo $_POST['fechaarl']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
 								<td><img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971549');" class="icobut" title="Fecha Ingreso ARL"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: AFP:</td>
-								<td><input type="text" id="afp" name="afp" value="<?php echo @$_POST['afp']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('4')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','4');" /></td>
-								<td colspan="2"><input type="text" name="nafp" id="nafp"  value="<?php echo @$_POST['nafp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
-								<td><input type="text" name="fechaafp" id="fc_1198971550" value="<?php echo @$_POST['fechaafp']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
+								<td><input type="text" id="afp" name="afp" value="<?php echo $_POST['afp']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('4')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" onClick="despliegamodal2('visible','4');" /></td>
+								<td colspan="2"><input type="text" name="nafp" id="nafp"  value="<?php echo $_POST['nafp']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+								<td><input type="text" name="fechaafp" id="fc_1198971550" value="<?php echo $_POST['fechaafp']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
 								<td><img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971550');" class="icobut" title="Fecha Ingreso AFP"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Fondo cesant&iacute;as:</td>
-								<td ><input type="text" id="fondocesa" name="fondocesa" value="<?php echo @$_POST['fondocesa']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('5')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" title="Lista" onClick="despliegamodal2('visible','5');"></td>
-								<td colspan="2"><input id="nfondocesa" name="nfondocesa" type="text" value="<?php echo @$_POST['nfondocesa']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
-								<td><input type="text" name="fechafdc" id="fc_1198971551" value="<?php echo @$_POST['fechafdc']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
+								<td ><input type="text" id="fondocesa" name="fondocesa" value="<?php echo $_POST['fondocesa']?>" onKeyUp="return tabular(event,this)" style="width:80%;" onBlur="buscar('5')"/>&nbsp;<img class="icobut" src="imagenes/find02.png" title="Lista" onClick="despliegamodal2('visible','5');"></td>
+								<td colspan="2"><input id="nfondocesa" name="nfondocesa" type="text" value="<?php echo $_POST['nfondocesa']?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>
+								<td><input type="text" name="fechafdc" id="fc_1198971551" value="<?php echo $_POST['fechafdc']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;"/></td>
 								<td><img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971551');" class="icobut" title="Fecha Ingreso Fondo Cesantias"/></td>
 							</tr>
 							<tr>
 								<td class="tamano01">.: Pago Cesant&iacute;as:</td>
 								<td>
 									<select name="pagces" id="pagces" style="width:80%;">
-										<option value="" <?php if(@$_POST['pagces']==""){echo "SELECTED";} ?>> ...</option>
-										<option value="A" <?php if(@$_POST['pagces']=="A"){echo "SELECTED";} ?>> Anual</option>
-										<option value="M" <?php if(@$_POST['pagces']=="M"){echo "SELECTED";} ?>> Mensual</option>
+										<option value="" <?php if($_POST['pagces']==""){echo "SELECTED";} ?>> ...</option>
+										<option value="A" <?php if($_POST['pagces']=="A"){echo "SELECTED";} ?>> Anual</option>
+										<option value="M" <?php if($_POST['pagces']=="M"){echo "SELECTED";} ?>> Mensual</option>
 									</select>
 								</td>
 								<td class="tamano01" style="width:3cm;">.: Nivel ARL:</td>
 								<td>
 									<select name="nivelarl" id="nivelarl" style="width:100%;">
 										<?php
-											$sqlr="SELECT id,codigo,tarifa,detalle FROM hum_nivelesarl WHERE estado='S' ORDER BY id";
+											$sqlr = "SELECT id,codigo,tarifa,detalle FROM hum_nivelesarl WHERE estado='S' ORDER BY id";
 											$resp = mysqli_query($linkbd,$sqlr);
-											while ($row =mysqli_fetch_row($resp)) 
+											while ($row = mysqli_fetch_row($resp)) 
 											{
-												if($row[0]==@$_POST['nivelarl'])
+												if($row[0] == $_POST['nivelarl'])
 												{
 													echo "<option value='$row[0]' SELECTED>Nivel $row[1] ($row[2]) - $row[3]</option>";
 												}
@@ -532,20 +532,20 @@
 									<select name="tpresupuestop" id="tpresupuestop" style="width:80%;" onChange="document.form2.submit();" >
 										<option value="">Seleccione ....</option>
 										<?php
-											if ($_POST['tpresupuesto']=='F')
+											if ($_POST['tpresupuesto'] == 'F')
 											{
-												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
+												if($_POST['tpresupuestop']== 'F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
 											}
-											elseif ($_POST['tpresupuesto']=='I')
+											elseif ($_POST['tpresupuesto'] == 'I')
 											{
-												if(@$_POST['tpresupuestop']=='F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
+												if($_POST['tpresupuestop'] == 'F'){echo"<option value='F' SELECTED>FUNCIONAMIENTO</option>";}
 												else {echo"<option value='F'>FUNCIONAMIENTO</option>";}
-												if(@$_POST['tpresupuestop']=='I'){echo"<option value='I' SELECTED>INVERSION</option>";}
+												if($_POST['tpresupuestop'] == 'I'){echo"<option value='I' SELECTED>INVERSION</option>";}
 												else {echo"<option value='I'>INVERSION</option>";}
 											}
 											else
 											{
-												if(@$_POST['tpresupuestop'] == 'G'){echo"<option value='G' SELECTED>GASTOS COMERCIALIZACIÓN</option>";}
+												if($_POST['tpresupuestop'] == 'G'){echo"<option value='G' SELECTED>GASTOS COMERCIALIZACIÓN</option>";}
 											}
 										?>
 									</select>
@@ -556,118 +556,129 @@
 							<tr><td class="titulos" colspan="19">.: Porcentajes</td></tr>
 							<tr>
 								<td class="tamano01" style="width:1.5cm;" title="Salud Funcionario">.: SF:</td>
-								<td><input type="number" id="porsf" name="porsf" value="<?php echo @$_POST['porsf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porsf" name="porsf" value="<?php echo $_POST['porsf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="Salud Empresa">.: SE:</td>
-								<td><input type="number" id="porse" name="porse" value="<?php echo @$_POST['porse']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porse" name="porse" value="<?php echo $_POST['porse']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="Pension Funcionario">.: PF:</td>
-								<td><input type="number" id="porpf" name="porpf" value="<?php echo @$_POST['porpf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porpf" name="porpf" value="<?php echo $_POST['porpf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="Pension Empresa">.: PE:</td>
-								<td><input type="number" id="porpe" name="porpe" value="<?php echo @$_POST['porpe']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porpe" name="porpe" value="<?php echo $_POST['porpe']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="Caja de compensaci&oacute;n familiar">.: CCF:</td>
-								<td><input type="number" id="porccf" name="porccf" value="<?php echo @$_POST['porccf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porccf" name="porccf" value="<?php echo $_POST['porccf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="ICBF">.: ICBF:</td>
-								<td><input type="number" id="poricbf" name="poricbf" value="<?php echo @$_POST['poricbf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="poricbf" name="poricbf" value="<?php echo $_POST['poricbf']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="SENA">.: SENA:</td>
-								<td><input type="number" id="porsena" name="porsena" value="<?php echo @$_POST['porsena']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porsena" name="porsena" value="<?php echo $_POST['porsena']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="Institutos Tecnicos">.: INTE:</td>
-								<td><input type="number" id="porinte" name="porinte" value="<?php echo @$_POST['porinte']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="porinte" name="porinte" value="<?php echo $_POST['porinte']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td class="tamano01" style="width:1.5cm;" title="Institutos Tecnicos">.: ESAP:</td>
-								<td><input type="number" id="poresap" name="poresap" value="<?php echo @$_POST['poresap']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
+								<td><input type="number" id="poresap" name="poresap" value="<?php echo $_POST['poresap']?>" onKeyUp="return tabular(event,this)" style="width:100%;text-align:center;"/></td>
 								<td></td>
 							</tr>
 						</table>
 					</div>
 				</div>
 			</div>
-			<?php
-				if($_POST['oculto']==2)
+			<?php 
+				$bdatos = explode('<->', $_POST['basdatos']);
+				$bfechas = explode('<->', $_POST['basfechas']);
+				$bids = explode('<->', $_POST['basids']);
+				echo $bdatos[25]."<->".idsfuncionarios($_POST['idfun'],'26');
+				if($_POST['oculto'] == 2)
 				{
+					unset($bdatos,$bfechas,$bids);
+					for($xx = 1; $xx <= 42; $xx++)
+					{
+						$bdatos[$xx] = itemfuncionarios($_POST['idfun'],"$xx");
+						$bfechas[$xx] = fechasfuncionarios($_POST['idfun'],"$xx");
+						$bids[$xx] = idsfuncionarios($_POST['idfun'],"$xx");
+					}
+					
 					$bsave=0;
-					$bdatos = explode('<->', $_POST[basdatos]);
-					$bfechas= explode('<->', $_POST[basfechas]);
-					$bids= explode('<->', $_POST[basids]);
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechain],$fecha);
-					$fechaini="$fecha[3]-$fecha[2]-$fecha[1]";	
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaeps],$fecha);
-					$fechainieps="$fecha[3]-$fecha[2]-$fecha[1]";	
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaarl],$fecha);
-					$fechainiarl="$fecha[3]-$fecha[2]-$fecha[1]";	
-					ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafdc],$fecha);
-					$fechainifdc="$fecha[3]-$fecha[2]-$fecha[1]";
-					if($_POST[fechaafp]!="")
+					//$bdatos = explode('<->', $_POST['basdatos']);
+					//$bfechas = explode('<->', $_POST['basfechas']);
+					//$bids = explode('<->', $_POST['basids']);
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechain'],$fecha);
+					$fechaini = "$fecha[3]-$fecha[2]-$fecha[1]";
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaeps'],$fecha);
+					$fechainieps = "$fecha[3]-$fecha[2]-$fecha[1]";
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaarl'],$fecha);
+					$fechainiarl = "$fecha[3]-$fecha[2]-$fecha[1]";
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechafdc'],$fecha);
+					$fechainifdc = "$fecha[3]-$fecha[2]-$fecha[1]";
+					if($_POST['fechaafp'] != "")
 					{
-						ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaafp],$fecha);
-						$fechainiafp="$fecha[3]-$fecha[2]-$fecha[1]";
+						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaafp'],$fecha);
+						$fechainiafp = "$fecha[3]-$fecha[2]-$fecha[1]";
 					}
-					else{$fechainiafp="0000-00-00";}
-					if($_POST[swfun]=='S'){$actfun='S';}
-					else {$actfun='N';}
-					if($fechaini != $bfechas[25] || $actfun!=$bdatos[25])
+					else{$fechainiafp = "0000-00-00";}
+					if($_POST['swfun'] == 'S'){$actfun = 'S';}
+					else {$actfun = 'N';}
+					if($fechaini != $bfechas[26] || $actfun != $bdatos[26])
 					{
-						
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[25]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[26]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]', 'ESTGEN','$actfun','26','$fechaini','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'ESTGEN', '$actfun', '26', '$fechaini', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[idcargoad]!=$bdatos[0])
+					if( $_POST['idcargoad'] != $bdatos[1])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[0]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[1]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]', 'IDCARGO','$_POST[idcargoad]','1','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor,fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'IDCARGO', '".$_POST['idcargoad']."', '1', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[nomcargoad]!=$bdatos[1])
+					if( $_POST['nomcargoad'] != $bdatos[2])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[1]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[2]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMCARGO','$_POST[nomcargoad]','2','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'NOMCARGO', '".$_POST['nomcargoad']."', '2', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[cargo]!=$bdatos[2])
+					if($_POST['cargo'] != $bdatos[3])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[2]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[3]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','IDESCALA','$_POST[cargo]','3','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'IDESCALA', '".$_POST['cargo']."', '3', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[nivsal]!=$bdatos[3])
+					if( $_POST['nivsal'] != $bdatos[4])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[3]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[4]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','INOMESCALA','$_POST[nivsal]','4','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'INOMESCALA', '".$_POST['nivsal']."', '4', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[asigbas]!=$bdatos[4])
+					if( $_POST['asigbas'] != $bdatos[5])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[4]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[5]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','VALESCALA','$_POST[asigbas]','5','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal,estado) VALUES ('".$_POST['idfun']."', 'VALESCALA', '".$_POST['asigbas']."', '5', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[tercero]!=$bdatos[5])
+					if( $_POST['tercero'] != $bdatos[6])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[5]'";
+						$sqlr = "UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[6]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','DOCTERCERO','$_POST[tercero]','6','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'DOCTERCERO', '".$_POST['tercero']."', '6', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave = 1;
 					}
-					if( $_POST[ntercero]!=$bdatos[6])
+					if( $_POST['ntercero'] != $bdatos[7])
 					{
-						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[6]'";
+						$sqlr ="UPDATE hum_funcionarios SET fechasal = '".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[7]'";
 						mysqli_query($linkbd,$sqlr);
-						$sqlr="INSERT INTO hum_funcionarios (codfun,item,descripcion,valor,fechain,fechasal,estado) VALUES ('$_POST[idfun]','NOMTERCERO','$_POST[ntercero]','7','$_POST[fechamodi]','0000-00-00','S')";
+						$sqlr = "INSERT INTO hum_funcionarios (codfun, item, descripcion, valor, fechain, fechasal, estado) VALUES ('".$_POST['idfun']."', 'NOMTERCERO', '".$_POST['ntercero']."', '7', '".$_POST['fechamodi']."', '0000-00-00', 'S')";
 						mysqli_query($linkbd,$sqlr);
-						$bsave=1;
+						$bsave=  1;
 					}
-					if( $_POST[direccion]!=$bdatos[7])
+					if( $_POST['direccion'] != $bdatos[8])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[7]'";
 						mysqli_query($linkbd,$sqlr);
@@ -675,7 +686,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[telefono]!=$bdatos[8])
+					if( $_POST['telefono'] != $bdatos[9])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[8]'";
 						mysqli_query($linkbd,$sqlr);
@@ -683,7 +694,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[celular]!=$bdatos[9])
+					if( $_POST['celular'] != $bdatos[10])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[9]'";
 						mysqli_query($linkbd,$sqlr);
@@ -691,7 +702,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[email]!=$bdatos[10])
+					if( $_POST['email'] != $bdatos[11])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[10]'";
 						mysqli_query($linkbd,$sqlr);
@@ -699,7 +710,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[tercerocta]!=$bdatos[11])
+					if( $_POST['tercerocta'] != $bdatos[12])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[11]'";
 						mysqli_query($linkbd,$sqlr);
@@ -707,7 +718,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[bancocta]!=$bdatos[12])
+					if( $_POST['bancocta'] != $bdatos[13])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[12]'";
 						mysqli_query($linkbd,$sqlr);
@@ -715,7 +726,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[eps]!=$bdatos[13])
+					if( $_POST['eps'] != $bdatos[14])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[13]'";
 						mysqli_query($linkbd,$sqlr);
@@ -723,7 +734,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[neps]!=$bdatos[14])
+					if( $_POST['neps'] != $bdatos[15])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[14]'";
 						mysqli_query($linkbd,$sqlr);
@@ -731,7 +742,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[arp]!=$bdatos[15])
+					if( $_POST['arp'] != $bdatos[16])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[15]'";
 						mysqli_query($linkbd,$sqlr);
@@ -739,7 +750,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[narp]!=$bdatos[16])
+					if( $_POST['narp'] != $bdatos[17])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[16]'";
 						mysqli_query($linkbd,$sqlr);
@@ -747,7 +758,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[afp]!=$bdatos[17])
+					if( $_POST['afp'] != $bdatos[18])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[17]'";
 						mysqli_query($linkbd,$sqlr);
@@ -755,7 +766,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[nafp]!=$bdatos[18])
+					if( $_POST['nafp'] != $bdatos[19])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[18]'";
 						mysqli_query($linkbd,$sqlr);
@@ -763,7 +774,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[fondocesa]!=$bdatos[19])
+					if( $_POST['fondocesa'] != $bdatos[20])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[19]'";
 						mysqli_query($linkbd,$sqlr);
@@ -771,7 +782,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[nfondocesa]!=$bdatos[20])
+					if( $_POST['nfondocesa'] != $bdatos[21])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[20]'";
 						mysqli_query($linkbd,$sqlr);
@@ -779,7 +790,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[numcc]!=$bdatos[21])
+					if( $_POST['numcc'] != $bdatos[22])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[21]'";
 						mysqli_query($linkbd,$sqlr);
@@ -787,7 +798,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[nomcc]!=$bdatos[22])
+					if( $_POST['nomcc'] != $bdatos[23])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[22]'";
 						mysqli_query($linkbd,$sqlr);
@@ -795,7 +806,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[tperiodo]!=$bdatos[23])
+					if( $_POST['tperiodo'] != $bdatos[24])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[23]'";
 						mysqli_query($linkbd,$sqlr);
@@ -803,7 +814,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if( $_POST[pagces]!=$bdatos[24])
+					if( $_POST['pagces'] != $bdatos[25])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[24]'";
 						mysqli_query($linkbd,$sqlr);
@@ -811,7 +822,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST[nivelarl]!=$bdatos[26])
+					if($_POST['nivelarl'] != $bdatos[27])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='$_POST[fechamodi]', estado='N' WHERE codrad='$bids[26]'";
 						mysqli_query($linkbd,$sqlr);
@@ -819,7 +830,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['pvinculacion']!=$bdatos[27])
+					if($_POST['pvinculacion'] != $bdatos[28])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[27]'";
 						mysqli_query($linkbd,$sqlr);
@@ -827,7 +838,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['uniejecutora']!=$bdatos[28])
+					if($_POST['uniejecutora'] != $bdatos[29])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[28]'";
 						mysqli_query($linkbd,$sqlr);
@@ -835,7 +846,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['tpresupuesto']!=$bdatos[29])
+					if($_POST['tpresupuesto'] != $bdatos[30])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[29]'";
 						mysqli_query($linkbd,$sqlr);
@@ -843,7 +854,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['idproyecto']!=$bdatos[30])
+					if($_POST['idproyecto'] != $bdatos[31])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[30]'";
 						mysqli_query($linkbd,$sqlr);
@@ -851,7 +862,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porsf']!=$bdatos[31])
+					if($_POST['porsf'] != $bdatos[32])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[31]'";
 						mysqli_query($linkbd,$sqlr);
@@ -859,7 +870,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porse']!=$bdatos[32])
+					if($_POST['porse'] != $bdatos[33])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[32]'";
 						mysqli_query($linkbd,$sqlr);
@@ -867,7 +878,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porpf']!=$bdatos[33])
+					if($_POST['porpf'] != $bdatos[34])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[33]'";
 						mysqli_query($linkbd,$sqlr);
@@ -875,7 +886,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porpe']!=$bdatos[34])
+					if($_POST['porpe'] != $bdatos[35])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[34]'";
 						mysqli_query($linkbd,$sqlr);
@@ -883,7 +894,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porccf']!=$bdatos[35])
+					if($_POST['porccf'] != $bdatos[36])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[35]'";
 						mysqli_query($linkbd,$sqlr);
@@ -891,7 +902,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['poricbf']!=$bdatos[36])
+					if($_POST['poricbf'] != $bdatos[37])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[36]'";
 						mysqli_query($linkbd,$sqlr);
@@ -899,7 +910,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porsena']!=$bdatos[37])
+					if($_POST['porsena'] != $bdatos[38])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[37]'";
 						mysqli_query($linkbd,$sqlr);
@@ -907,7 +918,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['porinte']!=$bdatos[38])
+					if($_POST['porinte'] != $bdatos[39])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[38]'";
 						mysqli_query($linkbd,$sqlr);
@@ -915,7 +926,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['poresap']!=$bdatos[39])
+					if($_POST['poresap'] != $bdatos[40])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[39]'";
 						mysqli_query($linkbd,$sqlr);
@@ -923,7 +934,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['tpresupuestop']!=$bdatos[40])
+					if($_POST['tpresupuestop'] != $bdatos[41])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado='N' WHERE codrad='$bids[40]'";
 						mysqli_query($linkbd,$sqlr);
@@ -931,7 +942,7 @@
 						mysqli_query($linkbd,$sqlr);
 						$bsave=1;
 					}
-					if($_POST['secpresupuestal'] != $bdatos[41])
+					if($_POST['secpresupuestal'] != $bdatos[42])
 					{
 						$sqlr ="UPDATE hum_funcionarios SET fechasal='".$_POST['fechamodi']."', estado = 'N' WHERE codrad = '$bids[41]'";
 						mysqli_query($linkbd,$sqlr);

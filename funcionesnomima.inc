@@ -632,4 +632,17 @@
 		$row = mysqli_fetch_row($resp);
 		return $row[0];
 	}
+	function idsfuncionarios($codfun, $tipo)
+	{
+		$linkbd = conectar_v7();
+		$sqlrfun="
+		SELECT  GROUP_CONCAT(codrad ORDER BY valor SEPARATOR '<->')
+		FROM hum_funcionarios 
+		WHERE (valor = '$tipo') AND estado = 'S' AND codfun = '$codfun'
+		GROUP BY codfun
+		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
+		$resp = mysqli_query($linkbd,$sqlrfun);
+		$row = mysqli_fetch_row($resp);
+		return $row[0];
+	}
 ?>
