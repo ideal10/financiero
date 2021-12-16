@@ -15,11 +15,12 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<style>
 			input[type='text']{height:30px;}
 			input[type='search']{height:30px;}
@@ -72,8 +73,30 @@
 				}
 				document.form2.submit();
 			}
+			function verUltimaPos(idcta, filas, filtro)
+			{
+				var scrtop=$('#divdet').scrollTop();
+				var altura=$('#divdet').height();
+				var numpag=$('#nummul').val();
+				var limreg=$('#numres').val();
+				if((numpag <= 0)||(numpag == "")){numpag = 0;}
+				if((limreg == 0)||(limreg == "")){limreg = 10;}
+				numpag++;
+				location.href = "hum-funcionarioseditar.php?idfun=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg +" &filtro=" + filtro;
+			}
 		</script>
-		<?php titlepag(); ?>
+		<?php
+			titlepag();
+			$scrtop = $_GET['scrtop'];
+			if($scrtop == "") $scrtop = 0;
+			echo"<script>
+				window.onload=function(){
+					$('#divdet').scrollTop(".$scrtop.")
+				}
+			</script>";
+			$gidcta = $_GET['idfun'];
+			if(isset($_GET['filtro'])){$_POST['numero'] = $_GET['filtro'];}
+		?>
 	</head>
 	<body>
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
@@ -82,7 +105,7 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/buscad.png" class="mgbt1"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-funcionarios.php'" class="mgbt"><img src="imagenes/guardad.png" class="mgbt1"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-funcionariosbuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-menunomina.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -91,12 +114,24 @@
 			</div>
 		</div>
 		<form name="form2" method="post" action="">
-			<?php 
-				if($_POST['oculto'] == "")
+			<?php
+				if($_GET['numpag'] != "")
 				{
-					$_POST['numpos'] = 0;
-					$_POST['numres'] = 10;
-					$_POST['nummul'] = 0;
+					if($_POST['oculto'] != 2)
+					{
+						$_POST['numres'] = $_GET['limreg'];
+						$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+						$_POST['nummul'] = $_GET['numpag'] - 1;
+					}
+				}
+				else
+				{
+					if($_POST['nummul'] == "")
+					{
+						$_POST['numres'] = 10;
+						$_POST['numpos'] = 0;
+						$_POST['nummul'] = 0;
+					}
 				}
 			?>
 			<table class="inicio">
@@ -116,7 +151,7 @@
 			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
 			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
 			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 				<?php
 					if ($_POST['numero'] != "")
 					{$crit1 = " AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion  LIKE  '%".$_POST['numero']."%' AND T2.estado='S' AND T2.codfun=T1.codfun AND (T2.item='NOMTERCERO' OR T2.item='DOCTERCERO'))  ";}
@@ -193,13 +228,23 @@
 						</tr>";	
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
+					$filas = 1;
 					while ($row = mysqli_fetch_row($resp)) 
 					{
+						$idcta = $row[0];
+						$numfil = $filas;
+						$filtro = $_POST['numero'];
 						$datos = explode('<->',$row[1]);
 						if($datos[5] == 'S'){$imgsem="src='imagenes/sema_verdeON.jpg' title='Activo'";}
 						else{$imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";}
+						if($gidcta != "")
+						{
+							if($gidcta == $row[0]){$estilo = 'background-color:yellow';}
+							else {$estilo = "";}
+						}
+						else {$estilo = "";}
 						echo "
-						<tr class='$iter' style='text-transform:uppercase' onDblClick=\"location.href='hum-funcionarioseditar.php?idfun=$row[0]'\">
+						<tr class='$iter' style='text-transform:uppercase;$estilo' onDblClick=\"verUltimaPos('$idcta', '$numfil', '$filtro')\" >
 							<td class='icoop'>$row[0]</td>
 							<td class='icoop'>$datos[2]</td>
 							<td class='icoop'>$datos[3]</td>
@@ -211,6 +256,7 @@
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
+						$filas++;
 					}
 					echo"
 					</table>

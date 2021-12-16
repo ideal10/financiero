@@ -1,151 +1,71 @@
 <?php
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_bd();	
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	header("Content-Type: text/html;charset=iso-8859-1");
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE >
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+<html lang="es">
 	<head>
-		<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/programas.js"></script>
-		<style>
-			/*boton1*/
-			.swparafiscal
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swparafiscal-checkbox {display: none;}
-			.swparafiscal-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swparafiscal-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swparafiscal-inner:before, .swparafiscal-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swparafiscal-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swparafiscal-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swparafiscal-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swparafiscal-checkbox:checked + .swparafiscal-label .swparafiscal-inner {margin-left: 0;}
-			.swparafiscal-checkbox:checked + .swparafiscal-label .swparafiscal-switch {right: 0px;}
-			/*boton2*/
-			.swprovision
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swprovision-checkbox {display: none;}
-			.swprovision-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swprovision-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swprovision-inner:before, .swprovision-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swprovision-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swprovision-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swprovision-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swprovision-checkbox:checked + .swprovision-label .swprovision-inner {margin-left: 0;}
-			.swprovision-checkbox:checked + .swprovision-label .swprovision-switch {right: 0px;}
-			/*boton3*/
-			.swsalud
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swsalud-checkbox {display: none;}
-			.swsalud-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swsalud-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swsalud-inner:before, .swsalud-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swsalud-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swsalud-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swsalud-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swsalud-checkbox:checked + .swsalud-label .swsalud-inner {margin-left: 0;}
-			.swsalud-checkbox:checked + .swsalud-label .swsalud-switch {right: 0px;}
-			/*boton4*/
-			.swpension
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swpension-checkbox {display: none;}
-			.swpension-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swpension-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swpension-inner:before, .swpension-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swpension-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swpension-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swpension-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swpension-checkbox:checked + .swpension-label .swpension-inner {margin-left: 0;}
-			.swpension-checkbox:checked + .swpension-label .swpension-switch {right: 0px;}
-			/*boton5*/
-			.swarl
-			{position: relative; width: 71px;-webkit-user-select:none;-moz-user-select:none;-ms-user-select: none;}
-			.swarl-checkbox {display: none;}
-			.swarl-label 
-			{display: block;overflow: hidden;cursor: pointer;border: 2px solid #DDE6E2;border-radius: 20px;}
-			.swarl-inner 
-			{display: block;width: 200%;margin-left: -100%;transition: margin 0.3s ease-in 0s;}
-			.swarl-inner:before, .swarl-inner:after 
-			{display: block;float: left;width: 50%;height: 23px;padding: 0;line-height: 23px;font-size: 14px;color: white;font-family: Trebuchet, Arial, sans-serif;font-weight: bold;box-sizing: border-box;}
-			.swarl-inner:before 
-			{content: "SI";padding-left: 10px;background-color: #51C3E0;color: #FFFFFF;}
-			.swarl-inner:after 
-			{content: "NO";padding-right: 10px;background-color: #EEEEEE; color: #999999;text-align: right;}
-			.swarl-switch 
-			{display: block;width: 17px;margin: 3px;background: #FFFFFF;position: absolute;top: 0;bottom: 0;right: 44px;border: 2px solid #DDE6E2;border-radius: 20px;transition: all 0.3s ease-in 0s;}
-			.swarl-checkbox:checked + .swarl-label .swarl-inner {margin-left: 0;}
-			.swarl-checkbox:checked + .swarl-label .swarl-switch {right: 0px;}
-		</style>
 		<script>
-			function buscactap(e){if (document.form2.cuentap.value!=""){document.form2.bcp.value='1';document.form2.submit();}}
+			function buscactap(e)
+			{
+				if (document.form2.cuentap.value != "")
+				{
+					document.form2.bcp.value = '1';
+					document.form2.submit();
+				}
+			}
 			function validar(){document.form2.submit();}
 			function agregardetalle()
 			{
-				if(document.getElementById('funcionamiento').value!="-1" )
-				{document.form2.agregadet.value=1;document.form2.submit();}
- 				else {despliegamodalm('visible','2','Falta información para poder agregar detalle');}
+				if(document.getElementById('funcionamiento').value != "-1" )
+				{
+					document.form2.agregadet.value = 1;
+					document.form2.submit();
+				}
+ 				else {despliegamodalm('visible','2','Falta informaciÃ³n para poder agregar detalle');}
 			}
 			function eliminar(variable)
 			{
-				document.form2.elimina.value=variable;
+				document.form2.elimina.value = variable;
 				despliegamodalm('visible','4','Esta seguro de eliminar detalle','1');
 			}
 			function guardar()
 			{
 				var validacion01=document.getElementById('nombre').value;
-				if (document.form2.codigo.value!='' && validacion01.trim()!='')
+				if (document.form2.codigo.value != '' && validacion01.trim() != '')
  				{despliegamodalm('visible','4','Esta seguro de guardar','2')}
  				else{despliegamodalm('visible','2','Faltan datos para completar el registro');}
 			}
 			function despliegamodal2(_valor)
 			{
-				document.getElementById("bgventanamodal2").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventana2').src="";}
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
 				else 
-				{document.getElementById('ventana2').src="scuentasppto-ventana01.php?ti=2";}
+				{document.getElementById('ventana2').src = "scuentasppto-ventana01.php?ti=2";}
 			}
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+				if(_valor == "hidden")
 				{
-					document.getElementById('ventanam').src="";
-					if (document.getElementById('valfocus').value!="0")
+					document.getElementById('ventanam').src = "";
+					if (document.getElementById('valfocus').value != "0")
 					{
-						document.getElementById('valfocus').value='0';
+						document.getElementById('valfocus').value = '0';
 						document.getElementById('cuentap').focus();
 						document.getElementById('cuentap').select();
 					}
@@ -154,10 +74,10 @@
 				{
 					switch(_tip)
 					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
+						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;break;
+						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;break;
+						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;break;
+						case "4":	document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;break;
 					}
 				}
 			}
@@ -166,7 +86,7 @@
 			{
 				switch(pregunta)
 				{
-					case "1":	document.getElementById('oculto').value="6";
+					case "1":	document.getElementById('oculto').value = "6";
 								document.form2.submit();break;
 					case "2":	document.form2.oculto.value=2;
 								document.form2.submit();break;
@@ -176,21 +96,31 @@
 			{
 				switch(id)
 				{
-					case "1":	if(document.getElementById('idswparafiscal').value=='S'){document.getElementById('idswparafiscal').value='N';}
-								else{document.getElementById('idswparafiscal').value='S';}
-								break;
-					case "2":	if(document.getElementById('idswprovision').value=='S'){document.getElementById('idswprovision').value='N';}
-								else{document.getElementById('idswprovision').value='S';}
-								break;
-					case "3":	if(document.getElementById('idswsalud').value=='S'){document.getElementById('idswsalud').value='N';}
-								else{document.getElementById('idswsalud').value='S';}
-								break;
-					case "4":	if(document.getElementById('idswpension').value=='S'){document.getElementById('idswpension').value='N';}
-								else{document.getElementById('idswpension').value='S';}
-								break;
-					case "5":	if(document.getElementById('idswarl').value=='S'){document.getElementById('idswarl').value='N';}
-								else{document.getElementById('idswarl').value='S';}
-								break;
+					case "1":
+						if(document.getElementById('idswparafiscal').value == 'S')
+						{document.getElementById('idswparafiscal').value = 'N';}
+						else {document.getElementById('idswparafiscal').value = 'S';}
+						break;
+					case "2":
+						if(document.getElementById('idswprovision').value == 'S')
+						{document.getElementById('idswprovision').value = 'N';}
+						else{document.getElementById('idswprovision').value = 'S';}
+						break;
+					case "3":
+						if(document.getElementById('idswsalud').value == 'S')
+						{document.getElementById('idswsalud').value = 'N';}
+						else{document.getElementById('idswsalud').value = 'S';}
+						break;
+					case "4":	
+						if(document.getElementById('idswpension').value == 'S')
+						{document.getElementById('idswpension').value = 'N';}
+						else{document.getElementById('idswpension').value = 'S';}
+						break;
+					case "5":	
+						if(document.getElementById('idswarl').value == 'S')
+						{document.getElementById('idswarl').value = 'N';}
+						else{document.getElementById('idswarl').value = 'S';}
+						break;
 				}
 				document.form2.submit();
 			}
@@ -204,15 +134,7 @@
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-variablesNominaCCPET.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a href='hum-buscaVariablesNominaCCPET.php' class="mgbt"><img src="imagenes/busca.png"  title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a href="hum-buscaVariablesNominaCCPET.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-variablesNominaCCPET.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"><img src="imagenes/busca.png"  title="Buscar" onClick="location.href='hum-buscaVariablesNominaCCPET.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='hum-buscaVariablesNominaCCPET.php'" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -222,23 +144,23 @@
 			</div>
 		</div>
 		<?php
-			if($_POST[oculto]==""){$_POST[condeta]="0";}
-			$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
-			$vigencia=$vigusu;
-			if(!$_POST[oculto])
+			if($_POST['oculto'] == ""){$_POST['condeta']="0";}
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+			$vigencia = $vigusu;
+			if(!$_POST['oculto'])
 			{
-				$fec=date("d/m/Y");
-				$_POST[fecha]=$fec;
-				$_POST[tipo]='S';
-				$_POST[valoradicion]=0;
-				$_POST[valorreduccion]=0;
-				$_POST[valortraslados]=0;
-				$_POST[valor]=0;
-				$sqlr="SELECT MAX(RIGHT(codigo,2)) FROM ccpethumvariables ORDER BY codigo Desc";
-				$res=mysql_query($sqlr,$linkbd);
-				$row=mysql_fetch_row($res);
-				$_POST[codigo]=$row[0]+1;
-				if(strlen($_POST[codigo])==1){$_POST[codigo]='0'.$_POST[codigo];}
+				$fec = date("d/m/Y");
+				$_POST['fecha'] = $fec;
+				$_POST['tipo'] = 'S';
+				$_POST['valoradicion'] = 0;
+				$_POST['valorreduccion'] = 0;
+				$_POST['valortraslados'] = 0;
+				$_POST['valor'] = 0;
+				$sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM ccpethumvariables ORDER BY codigo Desc";
+				$res = mysqli_query($linkbd,$sqlr);
+				$row = mysqli_fetch_row($res);
+				$_POST['codigo'] = $row[0]+1;
+				if(strlen($_POST['codigo']) == 1){$_POST['codigo'] = '0'.$_POST['codigo'];}
 			}
 		?>
 		<form name="form2" method="post" action="">
@@ -250,58 +172,58 @@
 				</tr>
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
-					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo]?>" maxlength="2" style="width:98%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" ></td>
+					<td style="width:5%;"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo']?>" maxlength="2" style="width:98%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" class="tamano02" ></td>
 					<td class="tamano01" style="width:4cm;">Nombre ingreso:</td>
-					<td colspan="7"><input type="text"  name="nombre" id="nombre" value="<?php echo $_POST[nombre]?>" style="width:100%;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
+					<td colspan="7"><input type="text"  name="nombre" id="nombre" value="<?php echo $_POST['nombre']?>" style="width:100%;" onKeyUp="return tabular(event,this)" class="tamano02"/></td>
 				</tr>
 				<tr>
 					<td class="tamano01">Paga salud:</td>
 					<td >
-						<div class="swsalud">
-							<input type="checkbox" name="swsalud" class="swsalud-checkbox" id="idswsalud" value="<?php echo $_POST[swsalud];?>" <?php if($_POST[swsalud]=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
-							<label class="swsalud-label" for="idswsalud">
-								<span class="swsalud-inner"></span>
-								<span class="swsalud-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swsalud" class="swsino-checkbox" id="idswsalud" value="<?php echo $_POST[swsalud];?>" <?php if($_POST[swsalud]=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
+							<label class="swsino-label" for="idswsalud">
+								<span class="swsino-inner"></span>
+								<span class="swsino-switch"></span>
 							</label>
 						</div>
 					</td>
 					<td class="tamano01">Paga Pensi&oacute;n:</td>
 					<td style="width:10%;">
-						<div class="swpension">
-							<input type="checkbox" name="swpension" class="swpension-checkbox" id="idswpension" value="<?php echo $_POST[swpension];?>" <?php if($_POST[swpension]=='S'){echo "checked";}?> onChange="cambiocheck('4');"/>
-							<label class="swpension-label" for="idswpension">
-								<span class="swpension-inner"></span>
-								<span class="swpension-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swpension" class="swsino-checkbox" id="idswpension" value="<?php echo $_POST['swpension'];?>" <?php if($_POST['swpension'] == 'S'){echo "checked";}?> onChange="cambiocheck('4');"/>
+							<label class="swsino-label" for="idswpension">
+								<span class="swsino-inner"></span>
+								<span class="swsino-switch"></span>
 							</label>
 						</div>
 					</td>
 					<td class="tamano01" style="width:3cm;">Paga ARL:</td>
 					<td style="width:10%;">
-						<div class="swarl">
-							<input type="checkbox" name="swarl" class="swarl-checkbox" id="idswarl" value="<?php echo $_POST[swarl];?>" <?php if($_POST[swarl]=='S'){echo "checked";}?> onChange="cambiocheck('5');"/>
-							<label class="swarl-label" for="idswarl">
-								<span class="swarl-inner"></span>
-								<span class="swarl-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swarl" class="swsino-checkbox" id="idswarl" value="<?php echo $_POST['swarl'];?>" <?php if($_POST['swarl'] == 'S'){echo "checked";}?> onChange="cambiocheck('5');"/>
+							<label class="swsino-label" for="idswarl">
+								<span class="swsino-inner"></span>
+								<span class="swsino-switch"></span>
 							</label>
 						</div>
 					</td>
 					<td class="tamano01" style="width:3cm;">Paga parafiscales:</td>
 					<td style="width:10%;">
-						<div class="swparafiscal">
-							<input type="checkbox" name="swparafiscal" class="swparafiscal-checkbox" id="idswparafiscal" value="<?php echo $_POST[swparafiscal];?>" <?php if($_POST[swparafiscal]=='S'){echo "checked";}?> onChange="cambiocheck('1');"/>
-							<label class="swparafiscal-label" for="idswparafiscal">
-								<span class="swparafiscal-inner"></span>
-								<span class="swparafiscal-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swparafiscal" class="swsino-checkbox" id="idswparafiscal" value="<?php echo $_POST['swparafiscal'];?>" <?php if($_POST['swparafiscal'] == 'S'){echo "checked";}?> onChange="cambiocheck('1');"/>
+							<label class="swsino-label" for="idswparafiscal">
+								<span class="swsino-inner"></span>
+								<span class="swsino-switch"></span>
 							</label>
 						</div>
 					</td>
 					<td class="tamano01" style="width:3cm;">Provisiona:</td>
 					<td style="width:10%;">
-						<div class="swprovision">
-							<input type="checkbox" name="swprovision" class="swprovision-checkbox" id="idswprovision" value="<?php echo $_POST[swprovision];?>" <?php if($_POST[swprovision]=='S'){echo "checked";}?> onChange="cambiocheck('2');"/>
-							<label class="swprovision-label" for="idswprovision">
-								<span class="swprovision-inner"></span>
-								<span class="swprovision-switch"></span>
+						<div class="swsino">
+							<input type="checkbox" name="swprovision" class="swsino-checkbox" id="idswprovision" value="<?php echo $_POST['swprovision'];?>" <?php if($_POST['swprovision'] == 'S'){echo "checked";}?> onChange="cambiocheck('2');"/>
+							<label class="swsino-label" for="idswprovision">
+								<span class="swsino-inner"></span>
+								<span class="swsino-switch"></span>
 							</label>
 						</div>
 					</td>
@@ -314,13 +236,13 @@
 							<option value="-1">Seleccione...</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='2' AND tipo='F' ORDER BY codigo";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp))
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if($row[0]==$_POST[funcionamiento])
+									if($row[0] == $_POST['funcionamiento'])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-										$_POST[funcionamientonom]="$row[0] - $row[3] - $row[1]";
+										$_POST['funcionamientonom']="$row[0] - $row[3] - $row[1]";
 									}
 									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 								}
@@ -334,19 +256,19 @@
 							<option value="-1">Seleccione...</option>
 							<?php
 								$sqlr="SELECT * FROM conceptoscontables WHERE modulo='2' AND tipo='FT' ORDER BY codigo";
-								$resp = mysql_query($sqlr,$linkbd);
-								while ($row =mysql_fetch_row($resp))
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if($row[0]==$_POST[funtemporal])
+									if($row[0]==$_POST['funtemporal'])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-										$_POST[funtemporalnom]="$row[0] - $row[3] - $row[1]";
+										$_POST['funtemporalnom'] = "$row[0] - $row[3] - $row[1]";
 									}
 									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 								}
 							?>
 						</select>
-						<input type="hidden" name="funtemporalnom" id="funtemporalnom" value="<?php echo $_POST[funtemporalnom]?>">	
+						<input type="hidden" name="funtemporalnom" id="funtemporalnom" value="<?php echo $_POST['funtemporalnom']?>">
 					</td>
 					</tr>
 						<td class="tamano01">Inversi&oacute;n: </td>
@@ -355,13 +277,13 @@
 								<option value="-1">Seleccione...</option>
 								<?php
 									$sqlr="SELECT * FROM conceptoscontables WHERE modulo='2' AND tipo='IN' ORDER BY codigo";
-									$resp = mysql_query($sqlr,$linkbd);
-									while ($row =mysql_fetch_row($resp))
+									$resp = mysqli_query($linkbd,$sqlr);
+									while ($row = mysqli_fetch_row($resp))
 									{
-										if($row[0]==$_POST[inversion])
+										if($row[0] == $_POST['inversion'])
 										{
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-											$_POST[inversionnom]="$row[0] - $row[3] - $row[1]";
+											$_POST['inversionnom'] = "$row[0] - $row[3] - $row[1]";
 										}
 										else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 									}
@@ -376,34 +298,30 @@
 								<option value="-1">Seleccione...</option>
 								<?php
 									$sqlr="SELECT * FROM conceptoscontables WHERE modulo='2' AND tipo='IT' ORDER BY codigo";
-									$resp = mysql_query($sqlr,$linkbd);
-									while ($row =mysql_fetch_row($resp))
+									$resp = mysqli_query($linkbd,$sqlr);
+									while ($row = mysqli_fetch_row($resp))
 									{
-										if($row[0]==$_POST[invtemporal])
+										if($row[0] == $_POST['invtemporal'])
 										{
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
-											$_POST[invtemporalnom]="$row[0] - $row[3] - $row[1]";
+											$_POST['invtemporalnom'] = "$row[0] - $row[3] - $row[1]";
 										}
 										else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
 									}
 								?>
 							</select>
-							<input type="hidden" name="invtemporalnom" id="invtemporalnom" value="<?php echo $_POST[funtemporalnom]?>">
-						</td>	
+							<input type="hidden" name="invtemporalnom" id="invtemporalnom" value="<?php echo $_POST['funtemporalnom']?>">
+						</td>
 					<tr>
-
-
 					</tr>
 			</table>
-
 			<input type="hidden" name="oculto" id="oculto"  value="1">
-			
 			<?php
 				//**** busca cuenta
-				if($_POST[bcp]!='')
+				if($_POST['bcp']!='')
 				{
-					$nresul=buscacuentapres($_POST[cuentap],2);
-					if($nresul!='')
+					$nresul = buscacuentapres($_POST['cuentap'],2);
+					if($nresul != '')
 					{
 						echo"
 							<script>
