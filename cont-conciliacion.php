@@ -123,6 +123,7 @@
 				}
 				saldofinal = parseFloat(document.form2.saldofin.value);
 				document.form2.ccreditos.valu = (sumacc);
+				document.getElementById('ccreditos').value = (sumacc);
 				document.form2.ncdebitos.value = (sumancd);
 				document.form2.nccreditos.value = (sumancc);
 				document.form2.cdebitos.value = (sumacd);
