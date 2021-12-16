@@ -1,10 +1,11 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
-	require"comun.inc";
-	require"funciones.inc";
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8"); 
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 	$scroll = $_GET['scrtop'];
@@ -22,76 +23,14 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/calendario.js"></script>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css"/>
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+    	<script type="text/javascript" src="css/sweetalert.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+
 		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px;
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0;
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
 
 		<script>
@@ -161,39 +100,63 @@
 				location.href="serv-ladosbuscar.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+ "&filtro="+filtro;
 			}
 
-			function adelante(scrtop, numpag, limreg, filtro)
+			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
 				var maximo = document.getElementById('maximo').value;
 				var actual = document.getElementById('codban').value;
-				actual = parseFloat(actual) + 1;
 
-				if(actual <= parseFloat(maximo))
+				if(parseFloat(maximo)>parseFloat(actual))
 				{
 					if(actual < 10)
 					{
 						actual = "0" + actual;
 					}
-					location.href="serv-ladoseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+
+					document.getElementById('oculto').value = '1';
+					document.getElementById('codban').value = next;
+					var actual = document.getElementById('codban').value;
+					location.href="serv-ladoseditar.php?idban="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
-				var minimo = document.getElementById('minimo').value;
-				var actual = document.getElementById('codban').value;
-				actual = parseFloat(actual) - 1;
+				var minimo=document.getElementById('minimo').value;
+				var actual=document.getElementById('codban').value;
 
-				if(actual >= parseFloat(minimo))
+				if(parseFloat(minimo)<parseFloat(actual))
 				{
 					if(actual < 10)
 					{
 						actual = "0" + actual;
 					}
 
-					location.href="serv-ladoseditar.php?idban=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					document.getElementById('oculto').value = '1';
+					document.getElementById('codban').value = prev;
+					var actual = document.getElementById('codban').value;
+					location.href="serv-ladoseditar.php?idban="+actual+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 				}
 			}
 
+			function validateCode() 
+			{
+				var validacion01 = document.getElementById('codban').value;
+
+				if (validacion01.trim() != '') 
+				{
+					document.form2.oculto.value = '3';
+					document.form2.submit();
+				}
+				else 
+				{
+					swal("Error", "Código vacio, digite un código para continuar.", "error");
+				}
+			}
+
+			function errorCodeRepeated(resultadoBusqueda)
+			{	
+				swal("Error", "Código en uso, digite otro códigos que no este en uso.", "error");
+			}
 		</script>
 
 		<?php titlepag();?>
@@ -247,13 +210,23 @@
 				{
 					
 					$sqlr = " SELECT MIN(id), MAX(id) FROM srvlados ";
-
 					$res = mysqli_query($linkbd,$sqlr);
-
 					$r = mysqli_fetch_row($res);
 
 					$_POST['minimo'] = $r[0];
 					$_POST['maximo'] = $r[1];
+
+					//Siguiente 	
+					$sqln = "SELECT id FROM srvlados WHERE id > '$_GET[idban]' ORDER BY id ASC LIMIT 1";
+					$resn = mysqli_query($linkbd,$sqln);
+					$row = mysqli_fetch_row($resn);
+					$next = $row[0];
+
+					//Anterior
+					$sqlp = "SELECT id FROM srvlados WHERE id < '$_GET[idban]' ORDER BY id DESC LIMIT 1";
+					$resp = mysqli_query($linkbd,$sqlp);
+					$row = mysqli_fetch_row($resp);
+					$prev = $row[0];
 
 					$sqlr = " SELECT * FROM srvlados WHERE id='".$_GET['idban']."' ";
 
@@ -266,11 +239,24 @@
 					$_POST['onoffswitch'] = $row[2];
 
 				}
+
+				if (@$_POST['oculto'] == '3') 
+				{
+					$codigo = $_POST['codban'];
+					$resultado = validaExistenciaId('srvlados', $codigo);
+
+					if ($resultado == 0)
+					{
+						echo "<script>errorCodeRepeated();</script>";
+						$_POST['codban'] = '';
+					}
+					
+				}
 			?>
 
 			<table class="inicio">
 				<tr>
-					<td class="titulos" colspan="4">.: Editar Lado</td>
+					<td class="titulos" colspan="6">.: Editar Lado</td>
 
 					<td class="cerrar" style="width:7%" onClick="location.href='serv-principal.php'">Cerrar</td>
 				</tr>
@@ -278,12 +264,10 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 					
-					<td style="width:15%;">
-						<a onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"><img src="imagenes/back.png"/></a>
-					
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:60%;height:30px;text-align:center;" readonly/>
-						
-						<a onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"><img src="imagenes/next.png"/></a>
+					<td style="width:10%;">
+						<a href="#" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev"; ?>)"><img src="imagenes/back.png" alt="anterior" align="absmiddle"></a> 
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:70%;height:30px;text-align:center;" onblur="validateCode();"/>
+						<a href="#" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro, $next" ?>);"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a> 	
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
@@ -291,10 +275,8 @@
 					<td>
 						<input type="text" name="nomban" id="nomban" value="<?php echo $_POST['nomban'];?>" style="width:100%; height:30px;"/>
 					</td>
-				</tr>
 
-				<tr>
-					<td class="tamano01">Estado:</td>
+					<td class="tamano01" style="width:3cm;">Estado:</td>
 
 					<td>
 						<div class="onoffswitch">
@@ -325,7 +307,7 @@
 						$valest = 'S';
 					}
 
-					$sqlr = "UPDATE srvlados SET nombre='".$_POST['nomban']."',estado='$valest' WHERE id='".$_POST['codban']."' ";
+					$sqlr = "UPDATE srvlados SET id='".$_POST['codban']."', nombre='".$_POST['nomban']."',estado='$valest' WHERE id='".$_GET['idban']."' ";
 
 					if (!mysqli_query($linkbd,$sqlr))
 					{

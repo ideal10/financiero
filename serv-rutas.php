@@ -1,10 +1,12 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=iso-8859-1");
+	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	session_start();
 	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
 ?>
@@ -17,75 +19,12 @@
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css"/>
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+    	<script type="text/javascript" src="css/sweetalert.min.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
 		<style>
-			.onoffswitch
-			{
-				position: relative; width: 71px;
-				-webkit-user-select:none;
-				-moz-user-select:none;
-				-ms-user-select: none;
-			}
-			.onoffswitch-checkbox {display: none;}
-			.onoffswitch-label 
-			{
-				display: block;
-				overflow: hidden;
-				cursor: pointer;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-			}
-			.onoffswitch-inner 
-			{
-				display: block;
-				width: 200%;
-				margin-left: -100%;
-				transition: margin 0.3s ease-in 0s;
-			}
-			.onoffswitch-inner:before, .onoffswitch-inner:after
-			{
-				display: block;
-				float: left;
-				width: 50%;
-				height: 23px;
-				padding: 0;
-				line-height: 23px;
-				font-size: 14px;
-				color: white;
-				font-family: Trebuchet, Arial, sans-serif;
-				font-weight: bold;
-				box-sizing: border-box;
-			}
-			.onoffswitch-inner:before
-			{
-				content: "SI";
-				padding-left: 10px;
-				background-color: #51C3E0;
-				color: #FFFFFF;
-			}
-			.onoffswitch-inner:after 
-			{
-				content: "NO";
-				padding-right: 10px;
-				background-color: #EEEEEE; color: #999999;
-				text-align: right;
-			}
-			.onoffswitch-switch 
-			{
-				display: block;
-				width: 17px; 
-				margin: 3px;
-				background: #FFFFFF;
-				position: absolute;
-				top: 0; 
-				bottom: 0;
-				right: 44px;
-				border: 2px solid #DDE6E2;
-				border-radius: 20px;
-				transition: all 0.3s ease-in 0s;
-			}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {margin-left: 0;}
-			.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {right: 0px;}
 		</style>
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -146,7 +85,6 @@
 			{
 				if(document.getElementById('myonoffswitch').value=='S'){document.getElementById('myonoffswitch').value='N';}
 				else{document.getElementById('myonoffswitch').value='S';}
-				document.form2.submit();
 			}
 			function fagregar()
 			{
@@ -166,6 +104,26 @@
 				document.getElementById('elimina').value = variable;
 
 				despliegamodalm('visible','4','Esta Seguro de Eliminar','2');
+			}
+
+			function validateCode() 
+			{
+				var validacion01 = document.getElementById('codban').value;
+
+				if (validacion01.trim() != '') 
+				{
+					document.form2.oculto.value = '3';
+					document.form2.submit();
+				}
+				else 
+				{
+					swal("Error", "Código vacio, digite un código para continuar.", "error");
+				}
+			}
+
+			function errorCodeRepeated(resultadoBusqueda)
+			{	
+				swal("Error", "Código en uso, digite otro código que no este en uso.", "error");
 			}
 		</script>
 
@@ -208,7 +166,18 @@
 				if(@$_POST['oculto'] == "")
 				{
 					$_POST['onoffswitch'] = "S";
-					$_POST['codban'] = selconsecutivo('srvrutas','id');
+				}
+
+				if (@$_POST['oculto'] == '3') 
+				{
+					$codigo = $_POST['codban'];
+					$resultado = validaExistenciaId('srvrutas', $codigo);
+
+					if ($resultado == 0)
+					{
+						echo "<script>errorCodeRepeated();</script>";
+						$_POST['codban'] = '';
+					}			
 				}
 			?>
 			<table class="inicio ancho">
@@ -222,7 +191,7 @@
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;" readonly/>
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;text-align:center;" onblur="validateCode();"/>
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
@@ -353,9 +322,7 @@
 					else 
 					{
 						$valest='S';
-					}
-
-					$_POST['codban'] = selconsecutivo('srvrutas','id');
+					}	
 
 					$sqlr = "INSERT INTO srvrutas (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."', '$valest')";
 

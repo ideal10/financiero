@@ -314,18 +314,20 @@
 						<tr>
 							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
 							<td class='submenu'>
-							<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
-								<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
-								<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
-								<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
-								<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
-								<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
-								<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
-							</select>
-						</td>
+								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
+									<option value='10'"; if (@$_POST['renumres']=='10'){echo 'selected';} echo ">10</option>
+									<option value='20'"; if (@$_POST['renumres']=='20'){echo 'selected';} echo ">20</option>
+									<option value='30'"; if (@$_POST['renumres']=='30'){echo 'selected';} echo ">30</option>
+									<option value='50'"; if (@$_POST['renumres']=='50'){echo 'selected';} echo ">50</option>
+									<option value='100'"; if (@$_POST['renumres']=='100'){echo 'selected';} echo ">100</option>
+									<option value='-1'"; if (@$_POST['renumres']=='-1'){echo 'selected';} echo ">Todos</option>
+								</select>
+							</td>
 						</tr>
-						<tr><td colspan='4'>Rutas Encontradas: ".$_POST['numtop']."</td></tr>
 						<tr>
+							<td colspan='4'>Rutas Encontradas: ".$_POST['numtop']."</td>
+						</tr>
+						<tr style='text-align:center;'>
 							<td class='titulos2' style='width:5%;'>Codigo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
@@ -374,7 +376,7 @@
 
 							echo"
 							<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-								<td class='icoop'>$row[0]</td>
+								<td class='icoop' style='text-align:center;'>$row[0]</td>
 								<td class='icoop'>$row[1]</td>
 								<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 								<td style='text-align:center;'><input type='range' name='lswitch1[]' value='".$_POST['lswitch1'][$row[0]]."' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$row[0]\",\"".$_POST['lswitch1'][$row[0]]."\")'/></td>
