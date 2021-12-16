@@ -4,7 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	sesion();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
@@ -25,16 +25,16 @@
 		<script>
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
 			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+				if(_valor == "hidden"){document.getElementById('ventanam').src = "";}
 				else
 				{
 					switch(_tip)
 					{
-						case "1":	document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":	document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":	document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":	document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
+						case "1":	document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos="+mensa;break;
+						case "2":	document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos="+mensa;break;
+						case "3":	document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos="+mensa;break;
+						case "4":	document.getElementById('ventanam').src = "ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;
 					}
 				}
 			}
@@ -66,19 +66,19 @@
 			{
 				document.getElementById("getprogress").innerHTML = vValor;
 				document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: '+vValor+'%;"></div>';
-				document.getElementById("progreso").style.display='block';
-				document.getElementById("getProgressBarFill").style.display='block';
+				document.getElementById("progreso").style.display = 'block';
+				document.getElementById("getProgressBarFill").style.display = 'block';
 			}
 			function callprogress2(vValor)
 			{
 				document.getElementById("getprogress2").innerHTML = vValor;
 				document.getElementById("getProgressBarFill2").innerHTML = '<div class="ProgressBarFill2" style="width: '+vValor+'%;"></div>';
-				document.getElementById("progreso2").style.display='block';
-				document.getElementById("getProgressBarFill2").style.display='block';
+				document.getElementById("progreso2").style.display = 'block';
+				document.getElementById("getProgressBarFill2").style.display = 'block';
 			}
 			function detalled(id, cuenta, seccpresupuestal, programatico, cpc, fuente, bpin,vigengasto)
 			{
-				if($('#detalle'+id).css('display')=='none')
+				if($('#detalle'+id).css('display') == 'none')
 				{
 					$('#detalle'+id).css('display','block');
 					$('#img'+id).attr('src','imagenes/minus.gif');
@@ -88,7 +88,7 @@
 					$('#detalle'+id).css('display','none');
 					$('#img'+id).attr('src','imagenes/plus.gif');
 				}
-				var toLoad= 'cpp-reportesejecuciongastos.php';
+				var toLoad = 'cpp-reportesejecuciongastos.php';
 				$.post(toLoad,{cuenta:cuenta,seccpresupuestal:seccpresupuestal,programatico:programatico,cpc:cpc,fuente:fuente,bpin:bpin, vigengasto:vigengasto},function (data){
 					$('#detalle'+id).html(data.detalle);
 					return false;
@@ -111,8 +111,6 @@
 						else {despliegamodalm('visible','2','fecha inicial y fecha final deben ser del mismo año');}
 					}
 					else {despliegamodalm('visible','2','La fecha inicial debe ser menor o igual a la fecha final');}
-					
-					
 				}
 				else {despliegamodalm('visible','2','Faltan datos fecha inicial y final para general el reporte');}
 			}
@@ -120,7 +118,7 @@
 			{
 				if (numcheck == '1')
 				{
-					if(document.getElementById('valcheck1').value == "checked"){document.getElementById('valcheck1').value="";}
+					if(document.getElementById('valcheck1').value == "checked"){document.getElementById('valcheck1').value = "";}
 					else
 					{
 						document.getElementById('valcheck1').value = "checked";
@@ -130,7 +128,7 @@
 				}
 				else
 				{
-					if(document.getElementById('valcheck2').value == "checked"){document.getElementById('valcheck2').value="";}
+					if(document.getElementById('valcheck2').value == "checked"){document.getElementById('valcheck2').value = "";}
 					else
 					{
 						document.getElementById('valcheck2').value = "checked";
@@ -144,20 +142,20 @@
 		<?php
 			function buscarfuentecuipo($codigo)
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 				$resmax = mysqli_query($linkbd, $sqlmax);
 				$rowmax = mysqli_fetch_row($resmax);
 				$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
 				$res = mysqli_query($linkbd,$sql);
-				$totalcli=mysqli_num_rows($res);
+				$totalcli = mysqli_num_rows($res);
 				$row = mysqli_fetch_row($res);
 				return($row[0]);
 			}
 			function buscarcpccuipo($codigo)//0-4
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				if(substr($codigo,0,1) <= 4)
 				{
@@ -179,9 +177,9 @@
 			}
 			function buscarprogramatico($codigo,$tipo)
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
-				$codm1=substr($codigo,0,4);
+				$codm1 = substr($codigo,0,4);
 				if($tipo == '1'){$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
 				else {$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
 				$resproducto = mysqli_query($linkbd,$sqlproducto);
@@ -190,14 +188,14 @@
 			}
 			function fcolorlinea($valor1,$valor2,$valor3)
 			{
-				if($valor1 == $valor2 && $valor2 == $valor3){$color='';}
-				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color="style='background-color:rgba(25,151,255,1.00) !important;'";}
-				else {$color="style='background-color:rgba(246,17,21,0.93) !important;'";}
+				if($valor1 == $valor2 && $valor2 == $valor3){$color = '';}
+				else if($valor1 >= $valor2 && $valor2 >= $valor3){$color = "style='background-color:rgba(25,151,255,1.00) !important;'";}
+				else {$color = "style='background-color:rgba(246,17,21,0.93) !important;'";}
 				return $color;
 			}
 			function calcula_cdp($vigencia,$rp)
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
 				$sql = "SELECT idcdp FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = '$rp'";
 				$res = mysqli_query($linkbd,$sql);
@@ -245,24 +243,23 @@
 					<td style="width:18%">
 						<select name="secpresupuestal" id="secpresupuestal"  style="width:98%;height:30px;" onChange="document.form2.submit();" >
 							<?php
-								if(($_POST["valcheck1"] == '') && ($_POST["valcheck2"]==''))
+								if(($_POST["valcheck1"] == '') && ($_POST["valcheck2"] == ''))
 								{
-									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
+									$sqlr = "SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
 								}
 								elseif($_POST["valcheck1"] == 'checked')
 								{
 									$_POST['secpresupuestal'] = 0;
 									echo " <option value='0' SELECTED>0 - TODAS</option>";
-									//$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'IN' ORDER BY id ASC";
 								}
 								else
 								{
-									$sqlr="SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'EX' ORDER BY id ASC";
+									$sqlr = "SELECT id, codigo, nombre FROM redglobal T1 WHERE tipo = 'EX' ORDER BY id ASC";
 								}
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if($row[1]==$_POST['secpresupuestal'])
+									if($row[1] == $_POST['secpresupuestal'])
 									{
 										echo "<option value='$row[1]' SELECTED>$row[1] -  $row[2]</option>";
 									}
@@ -344,12 +341,12 @@
 						$sqlr = "CREATE TABLE $nombretablatemporal (id int(11), codigocuenta varchar(100), nombrecuenta varchar(200), seccpresupuestal varchar(10), vigenciagastos varchar(10), programatico varchar(50), bpin varchar(20), cpc varchar(100), fuente varchar(10), situacionfondo varchar(1), politicapublica varchar(10), tercerochip varchar(10), disponibilidad double, compromisos double, obligaciones double, pagos double, tipotabla varchar(100), fuente2 varchar(10), cpc2 varchar(100), programatico2 varchar(50), apropiacionini double, apropiaciondef double, adiciones double, reducciones double, trascredito double, trascontracredito double, tten double, tteg double, tton double, ttob double, ttrp double, ttcdp double, tvigencia varchar(5)) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;";
 						mysqli_query($linkbd,$sqlr);
 					}
-					if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
+					if($_POST['secpresupuestal'] == '0'){$sqlredglobal = "SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 					else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 					$resredglobal = mysqli_query($linkbd,$sqlredglobal);
 					while ($rowredglobal = mysqli_fetch_row($resredglobal))
 					{
-						$c=$numid=0;
+						$c = $numid = 0;
 						echo"
 						<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL: $rowredglobal[2]';</script>";
 						$linkmulti = conectar_Multi($rowredglobal[1]);
@@ -358,9 +355,9 @@
 						$resmax = mysqli_query($linkmulti, $sqlmax);
 						$rowmax = mysqli_fetch_row($resmax);
 						$maxVersion = $rowmax[0];
-						$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
+						$sqlcta ="SELECT codigo,nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio = 1 AND tipo = 'C' ORDER BY id ASC";
 						$rescta = mysqli_query($linkmulti,$sqlcta);
-						$totalcli=mysqli_num_rows($rescta);
+						$totalcl = mysqli_num_rows($rescta);
 						while ($rowcta = mysqli_fetch_row($rescta))
 						{
 							$numid++;
@@ -1072,7 +1069,7 @@
 							//TRASLADOS CREDITO
 							{
 								$cx = 0;
-								$sqlCredito = "SELECT valor, id, indicador_producto, productoservicio, fuente, mediopago FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
+								$sqlCredito = "SELECT valor, id, indicador_producto, productoservicio, fuente, mediopago, bpin FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 								$resCredito = mysqli_query($linkmulti, $sqlCredito);
 								$totalcx = mysqli_num_rows($resCredito);
 								while ($rowCredito = mysqli_fetch_row($resCredito))
@@ -1094,7 +1091,8 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = 0;
+									if($rowCredito[6] != '' && $rowCredito[6] != null){$varbpin[] = $rowCredito[6];}
+									else{$varbpin[] = 0;}
 									if($rowCredito[3] != '' && $rowCredito[3] != null)
 									{
 										$varcpc2[] = $rowCredito[3];
@@ -1161,7 +1159,7 @@
 							//TRASLADOS CONTRACREDITO
 							{
 								$cx = 0;
-								$sqlContracreditoCredito = "SELECT valor, id, indicador_producto, productoservicio, fuente, mediopago FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
+								$sqlContracreditoCredito = "SELECT valor, id, indicador_producto, productoservicio, fuente, mediopago, bpin FROM ccpettraslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 								$resContracreditoCredito = mysqli_query($linkmulti, $sqlContracreditoCredito);
 								$totalcx = mysqli_num_rows($resContracreditoCredit);
 								while ($rowContracreditoCredito = mysqli_fetch_row($resContracreditoCredito))
@@ -1183,7 +1181,9 @@
 										$programatico[] = 'NO APLICA';
 										$programatico2[] = '';
 									}
-									$varbpin[] = 0;
+									if($rowContracreditoCredito[6] != '' && $rowContracreditoCredito[6] != null)
+									{$varbpin[] = $rowContracreditoCredito[6];}
+									else{$varbpin[] = 0;}
 									if($rowContracreditoCredito[3] != '' && $rowContracreditoCredito[3] != null)
 									{
 										$varcpc2[] = $rowContracreditoCredito[3];
