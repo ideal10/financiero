@@ -18,8 +18,31 @@
     $number = 98765;
     $length = 10;
     $string = substr(str_repeat(0, $length).$number, - $length);
+</script>
 
+<script>
+    //funcion asincrona
+    async function traerPais()
+    {
+        const respuesta = await fetch("https://api.natioanalize.io/?name=sebastian");
 
+        //validar errores
+        if (!respuesta.OK) 
+        {
+            let oops = "404 No encontre nada";
+            alert(oops);
+            throw new Error(oops);
+        }
+    }
+</script>
+    
+
+    //sweetalert
+    <script type="text/javascript" src="css/sweetalert.js"></script>
+    <script type="text/javascript" src="css/sweetalert.min.js"></script>
+    <link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
+
+<script>
     //Mensaje de alerta dato erroneo o no seleccionado
     swal("Error", "No has seleccionado centro de costos!", "error");
 
@@ -36,6 +59,7 @@
         }
     });
 </script>
+    
 
 
 <!-- PHP -->
