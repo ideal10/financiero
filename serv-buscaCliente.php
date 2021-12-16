@@ -233,7 +233,7 @@
 				</tr>
 
 				<tr>
-				<td class="tamano01" style='width:4cm;'>:: C&oacute;digo de Usuario:</td>
+				<td class="tamano01" style='width:4cm;'>:: ID o C&oacute;digo de Usuario:</td>
                     
 					<td>
                         <input type="search" name="busqueda_cliente" id="busqueda_cliente" value="<?php echo @$_POST['busqueda_cliente'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
@@ -245,7 +245,7 @@
                         <input type="search" name="busqueda_direccion" id="busqueda_direccion" value="<?php echo @$_POST['busqueda_direccion'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
                     </td>
 
-                    <td class="tamano01" style='width:4cm;'>:: Nombre:</td>
+                    <td class="tamano01" style='width:4cm;'>:: Nombre o Cedula:</td>
 
 					<td>
                         <input type="search" name="busqueda_tercero" id="busqueda_tercero" value="<?php echo @$_POST['busqueda_tercero'];?>" style='width:100%;height:30px;' onkeydown = "if (event.keyCode == 13){document.getElementById('filtro').click()}";/>
