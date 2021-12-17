@@ -4,15 +4,15 @@
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();
-	$linkbd=conectar_v7();
+	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$idcta=$_GET['idcta'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['filtro']."'";
+	$scroll = $_GET['scrtop'];
+	$totreg = $_GET['totreg'];
+	$idcta = $_GET['idcta'];
+	$altura = $_GET['altura'];
+	$filtro = "'".$_GET['filtro']."'";
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -58,10 +58,10 @@
 				document.getElementById("bgventanamodalm").style.visibility=_valor;
 				if(_valor=="hidden")
 				{
-					document.getElementById('ventanam').src="";
-					if (document.getElementById('valfocus').value!="0")
+					document.getElementById('ventanam').src = "";
+					if (document.getElementById('valfocus').value != "0")
 					{
-						document.getElementById('valfocus').value='0';
+						document.getElementById('valfocus').value = '0';
 						document.getElementById('cuentap').focus();
 						document.getElementById('cuentap').select();
 					}
@@ -91,29 +91,30 @@
 			}
 			function adelante(scrtop, numpag, limreg, filtro)
 			{
-				var maximo=document.getElementById('maximo').value;
-				var actual=document.getElementById('codigo').value;
-				actual=parseFloat(actual)+1;
-				if(actual<=parseFloat(maximo))
+				var maximo = document.getElementById('maximo').value;
+				var actual = document.getElementById('codigo').value;
+				actual = parseFloat(actual)+1;
+				if(actual <= parseFloat(maximo))
 				{
-					if(actual<10){actual="0"+actual;}
-					location.href="hum-editaparafiscalesccpet.php?idr=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					if(actual < 10){actual = "0"+actual;}
+					location.href = "hum-editaparafiscalesccpet.php?idr=" + actual + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
-				var minimo=document.getElementById('minimo').value;
-				var actual=document.getElementById('codigo').value;
-				actual=parseFloat(actual)-1;
-				if(actual>=parseFloat(minimo))
+				var minimo = document.getElementById('minimo').value;
+				var actual = document.getElementById('codigo').value;
+				actual = parseFloat(actual)-1;
+				if(actual >= parseFloat(minimo))
 				{
-					if(actual<10){actual="0"+actual;}
-					location.href="hum-editaparafiscalesccpet.php?idr=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					if(actual < 10){actual = "0" + actual;}
+					location.href = "hum-editaparafiscalesccpet.php?idr=" + actual + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 				}
 			}
-			function iratras(scrtop, numpag, limreg){
-				var idcta=document.getElementById('codigo').value;
-				location.href="hum-buscaparafiscalesccpet.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg;
+			function iratras(scrtop, numpag, limreg)
+			{
+				var idcta = document.getElementById('codigo').value;
+				location.href = "hum-buscaparafiscalesccpet.php?idcta=" + idcta + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg;
 			}
 		</script>
 		<?php titlepag();?>
@@ -122,33 +123,25 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-			$numpag=$_GET['numpag'];
-			$limreg=$_GET['limreg'];
-			$scrtop=26*$totreg;
+			$numpag = $_GET['numpag'];
+			$limreg = $_GET['limreg'];
+			$scrtop = 26 * $totreg;
 			function nomconceto($codi,$tipo)
 			{
-				$linkbd=conectar_v7();
+				$linkbd = conectar_v7();
 				$linkbd -> set_charset("utf8");
-				$sqlr="SELECT nombre FROM conceptoscontables WHERE codigo='$codi' AND modulo='2' AND tipo='$tipo'";
+				$sqlr = "SELECT nombre FROM conceptoscontables WHERE codigo = '$codi' AND modulo = '2' AND tipo = '$tipo'";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$row =mysqli_fetch_row($resp);
-				$nombre="$codi - $row[0] - $tipo";
+				$row = mysqli_fetch_row($resp);
+				$nombre = "$codi - $row[0] - $tipo";
 				return($nombre);
 			}
 		?>
 		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>	 
+			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
 			<tr><?php menu_desplegable("hum");?></tr>
 			<tr>
-				<td colspan="3" class="cinta">
-                    <a href='hum-tablasparafiscalesccpet.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a href='hum-buscaparafiscalesccpet.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"/></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-                    <a onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>)" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"/></a>
-                </td>
+				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-tablasparafiscalesccpet.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-buscaparafiscalesccpet.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="iratras(<?php echo $scrtop; ?>, <?php echo $numpag; ?>, <?php echo $limreg; ?>)" class="mgbt"></td>
 			</tr>
 		</table>
 		<div id="bgventanamodalm" class="bgventanamodalm">
@@ -160,48 +153,56 @@
 		<form name="form2" method="post" action="">
 			<input type="hidden" name="valfocus" id="valfocus" value="1"/>
 			<?php
-				$sqlr="SELECT MIN(codigo), MAX(codigo) FROM humparafiscalesccpet ORDER BY codigo";
-				$res=mysqli_query($linkbd,$sqlr);
-				$r=mysqli_fetch_row($res);
-				$_POST['minimo']=$r[0];
-				$_POST['maximo']=$r[1];
+				$sqlr = "SELECT MIN(codigo), MAX(codigo) FROM humparafiscalesccpet ORDER BY codigo";
+				$res = mysqli_query($linkbd,$sqlr);
+				$r = mysqli_fetch_row($res);
+				$_POST['minimo'] = $r[0];
+				$_POST['maximo'] = $r[1];
 				if(!$_POST['oculto'])
 				{
-					$sqlr="select * from humparafiscalesccpet where codigo='".$_GET['idr']."' ";
-					$cont=0;
+					$sqlr = "SELECT * FROM humparafiscalesccpet WHERE codigo = '".$_GET['idr']."' ";
+					$cont = 0;
  					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp))
-					{	 
-						$_POST['codigo']=$row[1];
-						$_POST['nombre']=$row[2];
-						$_POST['tipo']=$row[3];
-						$_POST['porcentaje']=$row[4];
-						$cont=$cont+1; 
-					}
-					$_POST['idfuncionamiento']=array();
-					$_POST['nomfuncionamiento']=array();
-					$_POST['idfuncionamientotemp']=array();
-					$_POST['nomfuncionamientotemp']=array();
-					$_POST['idinversion']=array();
-					$_POST['nominversion']=array();
-					$_POST['idinversiontemp']=array();
-					$_POST['nominversiontemp']=array();
-					$_POST['idsector']=array();
-					$sqlr="select * from humparafiscalesccpet_det where codigo='".$_GET['idr']."'";
-					$res=mysqli_query($linkbd,$sqlr); 
-					$cont=0;
-					while ($row=mysqli_fetch_row($res))
+					while ($row = mysqli_fetch_row($resp))
 					{
-						$_POST['idfuncionamiento'][]=$row[2];
-						$_POST['nomfuncionamiento'][]=nomconceto($row[2],'F');
-						$_POST['idfuncionamientotemp'][]=$row[3];
-						$_POST['nomfuncionamientotemp'][]=nomconceto($row[3],'FT');
-						$_POST['idinversion'][]=$row[4];
-						$_POST['nominversion'][]=nomconceto($row[4],'IN');
-						$_POST['idinversiontemp'][]=$row[5];
-						$_POST['nominversiontemp'][]=nomconceto($row[5],'IT');
-						$_POST['idsector'][]=$row[6];
-						$cont=$cont+1;
+						$_POST['codigo'] = $row[1];
+						$_POST['nombre'] = $row[2];
+						$_POST['tipo'] = $row[3];
+						$_POST['porcentaje'] = $row[4];
+						$cont = $cont + 1; 
+					}
+					$_POST['idfuncionamiento'] = array();
+					$_POST['nomfuncionamiento'] = array();
+					$_POST['idfuncionamientotemp'] = array();
+					$_POST['nomfuncionamientotemp'] = array();
+					$_POST['idinversion'] = array();
+					$_POST['nominversion'] = array();
+					$_POST['idinversiontemp'] = array();
+					$_POST['nominversiontemp'] = array();
+					$_POST['idgastoscomerc'] = array();
+					$_POST['nomgastoscomerc'] = array();
+					$_POST['idgastoscomerctemp'] = array();
+					$_POST['nomgastoscomerctemp'] = array();
+					$_POST['idsector'] = array();
+					$sqlr="SELECT * FROM humparafiscalesccpet_det WHERE codigo = '".$_GET['idr']."'";
+					$res = mysqli_query($linkbd,$sqlr);
+					$cont = 0;
+					while ($row = mysqli_fetch_row($res))
+					{
+						$_POST['idfuncionamiento'][] = $row[2];
+						$_POST['nomfuncionamiento'][] = nomconceto($row[2],'F');
+						$_POST['idfuncionamientotemp'][] = $row[3];
+						$_POST['nomfuncionamientotemp'][] = nomconceto($row[3],'FT');
+						$_POST['idinversion'][] = $row[4];
+						$_POST['nominversion'][] = nomconceto($row[4],'IN');
+						$_POST['idinversiontemp'][] = $row[5];
+						$_POST['nominversiontemp'][] = nomconceto($row[5],'IT');
+						$_POST['idgastoscomer'] = $row[6];
+						$_POST['nomgastoscomer'] = nomconceto($row[6],'CP');
+						$_POST['idgastoscomertem'] = $row[7];
+						$_POST['nomgastoscomertem'] = nomconceto($row[7],'CT');
+						$_POST['idsector'][] = $row[7];
+						$cont = $cont + 1;
 					}
 				}
 			?>
@@ -212,7 +213,7 @@
 				</tr>
 				<tr>
 					<td class="saludo1" style="width:7%;">C&oacute;digo:</td>
-					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo']?>" maxlength="2"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:35%;">&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/></td>
+					<td style="width:10%;"><img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior">&nbsp;<input type="text" name="codigo" id="codigo" value="<?php echo @ $_POST['codigo']?>" maxlength="2"  onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" style="width:35%;">&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"></td>
 					<td class="saludo1" style="width:7%;">Nombre:</td>
 					<td style="width:35%;"><input type="text" name="nombre" id="nombre" value="<?php echo @ $_POST['nombre']?>" onKeyUp="return tabular(event,this)" style="width:99%;"></td>
 					<td class="saludo1" style="width:2%;">%</td>
@@ -238,7 +239,7 @@
 						<select name="funcionamiento" id="funcionamiento" onChange="validar();" style="width:100%;" class="tamano02">
 							<option value="-1">Seleccione...</option>
 							<?php
-								$sqlr="SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='2' AND tipo='F' ORDER BY codigo";
+								$sqlr="SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'F' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
@@ -258,11 +259,11 @@
 						<select name="funtemporal" id="funtemporal" onChange="validar();" style="width:100%;" class="tamano02">
 							<option value="-1">Seleccione...</option>
 							<?php
-								$sqlr="SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='2' AND tipo='FT' ORDER BY codigo";
+								$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'FT' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
-									if($row[0]==$_POST['funtemporal'])
+									if($row[0] == $_POST['funtemporal'])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 										$_POST['funtemporalnom']="$row[0] - $row[2] - $row[1]";
@@ -288,14 +289,14 @@
 						<select name="inversion" id="inversion" onChange="validar();" style="width:100%;" class="tamano02">
 							<option value="-1">Seleccione...</option>
 							<?php
-								$sqlr="SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='2' AND tipo='IN' ORDER BY codigo";
+								$sqlr="SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo='2' AND tipo='IN' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
+								while ($row = mysqli_fetch_row($resp))
 								{
-									if($row[0]==$_POST['inversion'])
+									if($row[0] == $_POST['inversion'])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
-										$_POST['inversionnom']="$row[0] - $row[2] - $row[1]";
+										$_POST['inversionnom'] = "$row[0] - $row[2] - $row[1]";
 									}
 									else{echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
 								}
@@ -308,14 +309,14 @@
 						<select name="invtemporal" id="invtemporal" onChange="validar();" style="width:100%;" class="tamano02">
 							<option value="-1">Seleccione...</option>
 							<?php
-								$sqlr="SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='2' AND tipo='IT' ORDER BY codigo";
+								$sqlr="SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo='2' AND tipo='IT' ORDER BY codigo";
 								$resp = mysqli_query($linkbd,$sqlr);
 								while ($row =mysqli_fetch_row($resp))
 								{
 									if($row[0]==$_POST['invtemporal'])
 									{
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
-										$_POST['invtemporalnom']="$row[0] - $row[2] - $row[1]";
+										$_POST['invtemporalnom'] = "$row[0] - $row[2] - $row[1]";
 									}
 									else{echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
 								}
@@ -323,17 +324,61 @@
 						</select>
 						<input type="hidden" name="invtemporalnom" id="invtemporalnom" value="<?php echo @ $_POST['invtemporalnom']?>">
 					</td>
+				</tr>
+				<tr>
+					<td class="tamano01" >Gastos Comercialización </td>
+					<td>
+						<select name="gastoscomer" id="gastoscomer" onChange="validar();" style="width:100%;" class="tamano02">
+							<option value="-1">Seleccione...</option>
+							<?php
+								$sqlr = "SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'CP' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									if($row[0] == $_POST['gastoscomer'])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
+										$_POST['gastoscomernom'] = "$row[0] - $row[2] - $row[1]";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
+								}
+							?>
+						</select>
+						<input type="hidden" name="gastoscomernom" id="gastoscomernom" value="<?php echo @ $_POST['gastoscomernom']?>">
+					</td>
+					<td class="tamano01">Gastos Comercialización Temporal: </td>
+					<td>
+						<select name="gastoscomertem" id="gastoscomertem" onChange="validar();" style="width:100%;" class="tamano02">
+							<option value="-1">Seleccione...</option>
+							<?php
+								$sqlr="SELECT codigo, nombre, tipo FROM conceptoscontables WHERE modulo = '2' AND tipo = 'CT' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									if($row[0]==$_POST['gastoscomertem'])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
+										$_POST['gastoscomertemnom'] = "$row[0] - $row[2] - $row[1]";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[2] - $row[1]</option>";}
+								}
+							?>
+						</select>
+						<input type="hidden" name="gastoscomertemnom" id="gastoscomertemnom" value="<?php echo @ $_POST['gastoscomertemnom']?>">
+					</td>
 					<td style="padding-bottom:0px" colspan="2"><em class="botonflecha" onClick="agregardetalle();">Agregar</em></td>
 				</tr>
 			</table>
-			<div class="subpantalla" style="height:48.5%; width:99.6%; overflow-x:hidden;">
+			<div class="subpantalla" style="height:43.5%; width:99.6%; overflow-x:hidden;">
 				<table  class="inicio ancho">
 					<tr><td class="titulos" colspan="10">Detalle Variable - Parametrizacion</td></tr>
 					<tr class="titulos2">
-						<td style='width:20%;'>Funcionamiento</td>
-						<td style='width:20%;'>Funcionamiento Temporal</td>
-						<td style='width:20%;'>Inversi&oacute;n</td>
-						<td style='width:20%;'>Inversi&oacute;n Temporal</td>
+						<td style='width:15%;'>Funcionamiento</td>
+						<td style='width:15%;'>Funcionamiento Temporal</td>
+						<td style='width:15%;'>Inversi&oacute;n</td>
+						<td style='width:15%;'>Inversi&oacute;n Temporal</td>
+						<td style='width:15%;'>Gastos Comercialización</td>
+						<td style='width:15%;'>Gastos Comercialización Temporal</td>
 						<td>Sector</td>
 						<td style='width:5%;'>Eliminar<input type='hidden' name='elimina' id='elimina'></td>
 					</tr>
@@ -349,6 +394,10 @@
 							unset($_POST['nominversion'][$posi]);
 							unset($_POST['idinversiontemp'][$posi]);
 							unset($_POST['nominversiontemp'][$posi]);
+							unset($_POST['idgastoscomer'][$posi]);
+							unset($_POST['nomgastoscomer'][$posi]);
+							unset($_POST['idgastoscomertem'][$posi]);
+							unset($_POST['nomgastoscomertem'][$posi]);
 							unset($_POST['idsector'][$posi]);
 							$_POST['idfuncionamiento'] = array_values($_POST['idfuncionamiento']);
 							$_POST['nomfuncionamiento'] = array_values($_POST['nomfuncionamiento']);
@@ -358,6 +407,10 @@
 							$_POST['nominversion'] = array_values($_POST['nominversion']);
 							$_POST['idinversiontemp'] = array_values($_POST['idinversiontemp']); 
 							$_POST['nominversiontemp'] = array_values($_POST['nominversiontemp']);
+							$_POST['idgastoscomer'] = array_values($_POST['idgastoscomer']);
+							$_POST['nomgastoscomer'] = array_values($_POST['nomgastoscomer']);
+							$_POST['idgastoscomertem'] = array_values($_POST['idgastoscomertem']); 
+							$_POST['nomgastoscomertem'] = array_values($_POST['nomgastoscomertem']);
 						}
 						if ($_POST['agregadet']=='1')
 						{
@@ -369,6 +422,10 @@
 							$_POST['nominversion'][]=$_POST['inversionnom'];
 							$_POST['idinversiontemp'][]=$_POST['invtemporal'];
 							$_POST['nominversiontemp'][]=$_POST['invtemporalnom'];
+							$_POST['idgastoscomer'][]=$_POST['gastoscomer'];
+							$_POST['nomgastoscomer'][]=$_POST['gastoscomernom'];
+							$_POST['idgastoscomertem'][]=$_POST['gastoscomertem'];
+							$_POST['nomgastoscomertem'][]=$_POST['gastoscomertemnom'];
 							$_POST['idsector'][]=$_POST['sector'];
 							echo"
 							<script>
@@ -380,12 +437,16 @@
 								document.form2.inversionnom.value='';
 								document.form2.invtemporal.value='-1';
 								document.form2.invtemporalnom.value='';
+								document.form2.gastoscomer.value='-1';
+								document.form2.gastoscomernom.value='';
+								document.form2.gastoscomertem.value='-1';
+								document.form2.gastoscomertemnom.value='';
 								document.form2.sector.value='N/A';
 							</script>";
 						}
-						$iter='saludo1a';
-						$iter2='saludo2';
-						$_POST['condeta']=$cdtll=count($_POST['idfuncionamiento']);
+						$iter = 'saludo1a';
+						$iter2 = 'saludo2';
+						$_POST['condeta'] = $cdtll = count($_POST['idfuncionamiento']);
 						for ($x=0;$x< $cdtll;$x++)
 						{
 							echo"
@@ -397,12 +458,18 @@
 							<input type='hidden' name='nominversion[]' value='".$_POST['nominversion'][$x]."'/>
 							<input type='hidden' name='idinversiontemp[]' value='".$_POST['idinversiontemp'][$x]."'/>
 							<input type='hidden' name='nominversiontemp[]' value='".$_POST['nominversiontemp'][$x]."'/>
+							<input type='hidden' name='idgastoscomer[]' value='".$_POST['idgastoscomer'][$x]."'/>
+							<input type='hidden' name='nomgastoscomer[]' value='".$_POST['nomgastoscomer'][$x]."'/>
+							<input type='hidden' name='idgastoscomertem[]' value='".$_POST['idgastoscomertem'][$x]."'/>
+							<input type='hidden' name='nomgastoscomertem[]' value='".$_POST['nomgastoscomertem'][$x]."'/>
 							<input type='hidden' name='idsector[]' value='".$_POST['idsector'][$x]."'/>
 							<tr class='$iter'>
 								<td>".$_POST['nomfuncionamiento'][$x]."</td>
 								<td>".$_POST['nomfuncionamientotemp'][$x]."</td>
 								<td>".$_POST['nominversion'][$x]."</td>
 								<td>".$_POST['nominversiontemp'][$x]."</td>
+								<td>".$_POST['nomgastoscomer'][$x]."</td>
+								<td>".$_POST['nomgastoscomertem'][$x]."</td>
 								<td>".$_POST['idsector'][$x]."</td>
 								<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 							</tr>";
@@ -416,14 +483,13 @@
 			<input type="hidden" name="agregadet" value="0">
 			<input type="hidden" name="condeta" id="condeta" value="<?php echo $_POST['condeta'];?>"/>
 			<?php
-			$oculto=$_POST['oculto'];
-			if($_POST[oculto]=='2')
+			if($_POST['oculto'] == '2')
 			{
-				if ($_POST[nombre]!="")
+				if ($_POST['nombre'] != "")
 				{
 					$nr="1";
 					
-					$sqlr="UPDATE humparafiscalesccpet SET nombre='".$_POST['nombre']."', tipo='".$_POST['tipo']."', porcentaje='".$_POST['porcentaje']."' WHERE codigo='".$_POST['codigo']."'";
+					$sqlr="UPDATE humparafiscalesccpet SET nombre = '".$_POST['nombre']."', tipo = '".$_POST['tipo']."', porcentaje = '".$_POST['porcentaje']."' WHERE codigo = '".$_POST['codigo']."'";
 					if (!mysqli_query($linkbd,$sqlr))
 					{
 						despliegamodalm('visible','2','Manejador de errores BD, No se pudo ejecutar la petición humparafiscales');
@@ -432,13 +498,13 @@
 					{
 						$sqlr="DELETE FROM humparafiscalesccpet_det WHERE codigo='".$_POST['codigo']."'";
 						mysqli_query($linkbd,$sqlr);
-						for($x=0;$x<count($_POST['idfuncionamiento']);$x++)
+						for($x = 0; $x < count($_POST['idfuncionamiento']); $x++)
 						{
-							$numid_det=selconsecutivo('humparafiscalesccpet_det','id_det');
-							$sqlr="INSERT INTO humparafiscalesccpet_det (id_det,codigo,funcionamiento,funcionamientotemp,inversion,inversiontemp,sector,estado)VALUES ('$numid_det','".$_POST['codigo']."','".$_POST['idfuncionamiento'][$x]."', '".$_POST['idfuncionamientotemp'][$x]."', '".$_POST['idinversion'][$x]."', '".$_POST['idinversiontemp'][$x]."','".$_POST['idsector'][$x]."','S')";
+							$numid_det = selconsecutivo('humparafiscalesccpet_det','id_det');
+							$sqlr="INSERT INTO humparafiscalesccpet_det (id_det, codigo, funcionamiento, funcionamientotemp, inversion, inversiontemp, gastoscomerc, gastoscomerctemp, sector, estado)VALUES ('$numid_det', '".$_POST['codigo']."', '".$_POST['idfuncionamiento'][$x]."', '".$_POST['idfuncionamientotemp'][$x]."', '".$_POST['idinversion'][$x]."', '".$_POST['idinversiontemp'][$x]."','".$_POST['idgastoscomer'][$x]."', '".$_POST['idgastoscomertem'][$x]."',".$_POST['idsector'][$x]."','S')";
 							if (!mysqli_query($linkbd,$sqlr))
 							{despliegamodalm('visible','2','Manejador de errores BD, No se pudo ejecutar la petición humparafiscales_det');}
-							$c=$c+1;
+							$c = $c + 1;
 						}
 						?>
 						<script>
