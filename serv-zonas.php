@@ -20,7 +20,11 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css"/>
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+    	<script type="text/javascript" src="css/sweetalert.min.js"></script>
 		<script type="text/javascript" src="css/programas.js"></script>
+
 		<style>
 		</style>
 
@@ -84,16 +88,24 @@
 				document.form2.submit();
 			}
 
-			function validateCode() {
+			function validateCode() 
+			{
 				var validacion01 = document.getElementById('codban').value;
 
-				if (validacion01.trim() != '') {
-					document.form2.oculto.value='3';
+				if (validacion01.trim() != '') 
+				{
+					document.form2.oculto.value = '3';
 					document.form2.submit();
 				}
-				else {
-					alert('Digite un codigo');
+				else 
+				{
+					swal("Error", "Código vacio, digite un código para continuar.", "error");
 				}
+			}
+
+			function errorCodeRepeated(resultadoBusqueda)
+			{	
+				swal("Error", "Código en uso, digite otro código que no este en uso.", "error");
 			}
 		</script>
 
@@ -138,6 +150,19 @@
 				{
 					$_POST['onoffswitch'] = "S";
 				}
+
+				if (@$_POST['oculto'] == '3') 
+				{
+					$codigo = $_POST['codban'];
+					$resultado = validaExistenciaId('srvzonas', $codigo);
+
+					if ($resultado == 0)
+					{
+						echo "<script>errorCodeRepeated();</script>";
+						$_POST['codban'] = '';
+					}
+					
+				}
 			?>
 			
 			<table class="inicio">
@@ -151,7 +176,7 @@
 					<td class="tamano01" style="width:3cm;">C&oacute;digo:</td>
 
 					<td style="width:15%;">
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%; height:30px; text-align:center;"/>
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%; height:30px; text-align:center;" onblur="validateCode();"/>
 					</td>
 
 					<td class="tamano01" style="width:3cm;">Nombre:</td>
@@ -188,8 +213,6 @@
 					{
 						$valest='S';
 					}
-
-					$_POST['codban'] = selconsecutivo('srvzonas','id');
 
 					$sqlr = "INSERT INTO srvzonas (id,nombre,estado) VALUES ('".$_POST['codban']."','".$_POST['nomban']."','$valest')";
 					if (!mysqli_query($linkbd,$sqlr))

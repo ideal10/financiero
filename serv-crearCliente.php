@@ -18,7 +18,12 @@
 		<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/sweetalert.css" rel="stylesheet" type="text/css"/>
+		<script type="text/javascript" src="css/sweetalert.js"></script>
+    	<script type="text/javascript" src="css/sweetalert.min.js"></script>
+		<script type="text/javascript" src="css/programas.js"></script>
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 
 		<script>
@@ -196,15 +201,10 @@
 			<tr>
 				<td colspan="3" class="cinta">
 					<a href="serv-crearCliente.php" class="mgbt"><img src="imagenes/add.png"/></a>
-
 					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-
 					<a href="serv-buscaCliente.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-
 					<a onclick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-
 					<a onclick="mypop=window.open('serv-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
 					<a onclick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				</td>
             </tr>
@@ -245,11 +245,11 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">ID:</td>
 
-					<td style="width:15%;">
-						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:100%;height:30px;text-align:center" readonly/>
+					<td style="width:15%; text-align:center;">
+						<input type="text" name="codban" id="codban" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['codban'];?>" style="width:50%;height:30px;text-align:center" readonly/>
 					</td>
 
-					<td class="tamano01" style="width: 10%;">C&eacute;digo Usuario:</td> 
+					<td class="tamano01" style="width: 10%;">C&oacute;digo Usuario:</td> 
 
 					<td>
 						<input type="number" name='cod_usuario' id='cod_usuario' value="<?php echo @$_POST['cod_usuario'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align:center;"/>
@@ -404,7 +404,6 @@
 
 					if ($row == 0) {
 						$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S' ) ";	
-						echo $sqlr;
 
 						$_POST['codban'] = selconsecutivo('srvclientes','id');
 

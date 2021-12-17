@@ -267,4 +267,26 @@ function siguienteConsecutivoContabilidad($tipoCombrobante)
 
     return $consecutivo;
 }
+
+function validaExistenciaId($tabla, $id)
+{
+    $linkbd = conectar_v7();
+    $resultado = '';
+
+    $query = "SELECT id FROM $tabla WHERE id = $id";
+    $resp = mysqli_query($linkbd, $query);
+    $row = mysqli_fetch_row($resp);
+
+    if ($row[0] == '')
+    {
+        $resultado = 1;
+    }
+    else
+    {
+        $resultado = 0;
+    }
+
+    return $resultado;
+    
+}
 ?>

@@ -276,6 +276,7 @@
 			<?php
 				if(@ $_POST['oculto'] == '')
 				{
+					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
                     $_POST['codban'] = selconsecutivo('srvclientes','id');
 
                     $sqlr = "SELECT MIN(id), MAX(id) FROM srvclientes";
@@ -294,6 +295,7 @@
                     $row = mysqli_fetch_row($resp);
 
                     $_POST ['direccion']  = $row[2];
+					$_POST['direccion_actual'] = $row[2];
 
 
                     $sqlr = "SELECT * FROM srvclientes WHERE id='".$_GET['idban']."'";
@@ -302,20 +304,26 @@
 
                     $row = mysqli_fetch_assoc($resp);
 
-                    $_POST ['catastral']    = $row['cod_catastral'];
-                    $_POST ['id_barrio']    = $row['id_barrio'];
-                    $_POST ['id_vereda']    = $row['id_vereda'];
-                    $_POST ['id_zona']      = $row['id_zona'];
-                    $_POST ['id_lado']      = $row['id_lado'];
-                    $_POST ['id_ruta']      = $row['id_ruta'];
-                    $_POST ['poblacion']    = $row['id_poblacion'];
-                    $_POST ['fecha']        = date('d/m/Y',strtotime($row['fecha_creacion']));
-                    $_POST['codban']        = $row['id'];
-                    $_POST['cod_usuario']   = $row['cod_usuario'];
-                    $_POST['onoffswitch']   = $row['estado'];
-					$_POST ['id_tercero']   = $row['id_tercero'];
-					$_POST['id_estrato']     = $row['id_estrato'];
+                    $_POST['catastral']   = $row['cod_catastral'];
+                    $_POST['id_barrio']   = $row['id_barrio'];
+                    $_POST['id_vereda']   = $row['id_vereda'];
+                    $_POST['id_zona']     = $row['id_zona'];
+                    $_POST['id_lado']     = $row['id_lado'];
+                    $_POST['id_ruta']     = $row['id_ruta'];
+                    $_POST['poblacion']   = $row['id_poblacion'];
+                    $_POST['fecha']       = date('d/m/Y',strtotime($row['fecha_creacion']));
+                    $_POST['codban']      = $row['id'];
+                    $_POST['cod_usuario'] = $row['cod_usuario'];
+                    $_POST['onoffswitch'] = $row['estado'];
+					$_POST['id_tercero']  = $row['id_tercero'];
+					$_POST['id_estrato']  = $row['id_estrato'];
+
 					$_POST['tercero_actual'] = $row['id_tercero'];
+					$_POST['estrato_actual'] = $row['id_estrato'];
+					$_POST['zona_actual'] 	 = $row['id_zona'];
+					$_POST['lado_actual']    = $row['id_lado'];
+					$_POST['ruta_actual']    = $row['id_ruta'];
+					$_POST['cod_usuario_actual'] = $row['cod_usuario'];
 
 					$sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = '$row[id_estrato]' ";
 					$resEstrato = mysqli_query($linkbd,$sqlEstrato);
@@ -340,45 +348,35 @@
 					$_POST['terceros'] = $row['cedulanit'];
 
                     $sqlr = "SELECT nombre FROM srvbarrios WHERE id = '".$_POST['id_barrio']."' ";
-
                     $resp = mysqli_query($linkbd, $sqlr);
-
                     $row = mysqli_fetch_assoc($resp);
 
                     $_POST ['barrio'] = $row['nombre'];
 
                     
                     $sqlr = "SELECT nombre FROM srvveredas WHERE id = '".$_POST['id_vereda']."' ";
-
                     $resp = mysqli_query($linkbd, $sqlr);
-
                     $row = mysqli_fetch_assoc($resp);
 
                     $_POST ['vereda'] = $row['nombre'];
 
 
                     $sqlr = "SELECT nombre FROM srvzonas WHERE id='".$_POST['id_zona']."' ";
-
                     $resp = mysqli_query($linkbd, $sqlr);
-
                     $row = mysqli_fetch_assoc($resp);
 
                     $_POST ['zona'] = $row['nombre'];
 
                 
                     $sqlr = "SELECT nombre FROM srvlados WHERE id='".$_POST['id_lado']."' ";
-
                     $resp = mysqli_query($linkbd, $sqlr);
-
                     $row = mysqli_fetch_assoc($resp);
 
                     $_POST ['lado'] = $row['nombre'];
 
 
                     $sqlr = "SELECT nombre FROM srvrutas WHERE id='".$_POST['id_ruta']."' ";
-
                     $resp = mysqli_query($linkbd, $sqlr);
-
                     $row = mysqli_fetch_assoc($resp);
 
                     $_POST ['ruta'] = $row['nombre'];
@@ -417,6 +415,7 @@
 
 						<td>
 							<input type="text" name='cod_usuario' id='cod_usuario' value="<?php echo @$_POST['cod_usuario'];?>" style="width:100%;height:30px;text-transform:uppercase;text-align:center;"/>
+							<input type="hidden" name="cod_usuario_actual" id="cod_usuario_actual" value="<?php echo $_POST['cod_usuario_actual'] ?>">
 						</td>
 
 						<td class="tamano01" style="width: 10%;">Codigo Catastral:</td>
@@ -460,12 +459,8 @@
 						{
 					?>
 							<tr>
-								<td class="tamano01" style="width:10%;">Fecha Cambio:</td>
-								<td style="width:15%;">
-									<input type="text" name="fecha_cambio" value="<?php echo @ $_POST['fecha_cambio']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:80%;height:30px;">&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut"/>
-								</td>
 								<td class="tamano01">Novedad:</td>
-								<td>
+								<td colspan="4">
 									<input type="text" name="novedad_cambio" id="novedad_cambio" value="<?php echo @$_POST['novedad_cambio']?>" style="width:100%;height:30px;" />	
 								</td>
 							</tr>
@@ -477,6 +472,7 @@
 						
 						<td colspan="4">
 							<input type="text" name="direccion" id="direccion" value="<?php echo @$_POST['direccion']?>" style="width:100%;height:30px;"/>	
+							<input type="hidden" name="direccion_actual" id="direccion_actual" value="<?php echo $_POST['direccion_actual'] ?>">
 						</td>
 					</tr>
 					<tr>
@@ -497,6 +493,7 @@
 							<input type="text" name='nombreEstrato' id='nombreEstrato' value="<?php echo $_POST['nombreEstrato']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'estratos');" class="colordobleclik" readonly>
 
 							<input type="hidden" name='id_estrato' id='id_estrato' value="<?php echo $_POST['id_estrato']?>">
+							<input type="hidden" name="estrato_actual" id="estrato_actual" value="<?php echo $_POST['estrato_actual'] ?>">
 						</td>
 						
 						
@@ -528,7 +525,7 @@
 							<input type="text" name="zona" id="zona" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['zona']?>" style="width:100%; height: 30px;" onclick = "despliegamodal2('visible', 'srvzonas');"  class="colordobleclik" readonly>
 
 							<input type="hidden" name="id_zona" id="id_zona" value="<?php echo $_POST['id_zona']?>">
-							
+							<input type="hidden" name="zona_actual" id="zona_actual" value="<?php echo $_POST['zona_actual'] ?>">
 						</td>
 					</tr>
 
@@ -541,7 +538,7 @@
 							<input type="text" name="lado" id="lado" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['lado']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvlados');"  class="colordobleclik" readonly>
 
 							<input type="hidden" name="id_lado" id="id_lado" value="<?php echo $_POST['id_lado']?>">
-						
+							<input type="hidden" name="lado_actual" id="lado_actual" value="<?php echo $_POST['lado_actual'] ?>">
 						</td>
 
 						<td class="tamano01" style="width:3cm;">Ruta:</td>
@@ -550,7 +547,7 @@
 							<input type="text" name="ruta" id="ruta" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['ruta']?>" style="width:100%;height: 30px;" onclick = "despliegamodal2('visible', 'srvrutas');"  class="colordobleclik" readonly>
 
 							<input type="hidden" name="id_ruta" id="id_ruta" value="<?php echo $_POST['id_ruta']?>">
-
+							<input type="hidden" name="ruta_actual" id="ruta_actual" value="<?php echo $_POST['ruta_actual'] ?>">
 						</td>
 						
 					</tr>
@@ -570,41 +567,137 @@
 				</table>
 			</div>
 
-			<!-- <div class="subpantalla" style="height:55%; width:99.6%;">
-				<table class="inicio">
+			<div class="subpantalla" style="height: 50%; overflow-x: hidden;">
+				<table>
 					<tr>
-						<td class="titulos" colspan="12">.: Historial de Clientes</td>
+						<td>
+							<div class="subpantalla" style="height:100%; width:98%;">
+								<table class="inicio">
+									<tr>
+										<td class="titulos" style="text-align:center;" colspan="10">.: Historial Cambios Generales</td>
+									</tr>
+
+									<tr style="text-align: center;" class="titulos2">
+										<td>Fecha Cambio</td>
+										<td>Cod Usuario</td>
+										<td>Usuario</td>
+										<td>Cedula</td>
+										<td>Estrato</td>
+										<td>Zona</td>
+										<td>Lado</td>
+										<td>Ruta</td>
+										<td>Direccion</td>
+										<td>Perfil</td>
+									</tr>
+
+									<?php
+										$iter = 'saludo1a';
+										$iter2 = 'saludo2';
+
+										$sqlHistorial = "SELECT HC.id_tercero, HC.cod_usuario, HC.direccion, E.descripcion, Z.nombre, L.nombre, R.nombre, HC.fecha_cambio, HC.usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srv_historial_clientes AS HC INNER JOIN terceros AS T ON HC.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON HC.id_estrato = E.id INNER JOIN srvzonas AS Z ON HC.id_zona = Z.id INNER JOIN srvlados AS L ON HC.id_lado = L.id INNER JOIN srvrutas AS R ON HC.id_ruta = R.id WHERE id_cliente = '$_POST[codban]'"; 
+										$resp = mysqli_query($linkbd, $sqlHistorial);
+										while ($row = mysqli_fetch_row($resp))
+										{
+											if ($row[13] != '')
+											{
+												$nombreUsuario = $row[13];
+											}
+											else
+											{
+												$nombreUsuario = $row[9]. ' '. $row[10]. ' '. $row[11]. ' '. $row[12];
+											}
+									?>
+									 		<tr class='<?php echo $iter?>' style='text-transform:uppercase; text-align:center;'>
+												<td><?php echo $row[7] ?></td>
+												<td><?php echo $row[1] ?></td>
+												<td><?php echo $nombreUsuario ?></td>
+												<td><?php echo $row[14] ?></td>
+												<td><?php echo $row[3] ?></td>
+												<td><?php echo $row[4] ?></td>
+												<td><?php echo $row[5] ?></td>
+												<td><?php echo $row[6] ?></td>
+												<td><?php echo $row[2] ?></td>
+												<td><?php echo $row[8] ?></td>
+											</tr>
+									<?php		
+											$aux = $iter;
+											$iter = $iter2;
+											$iter2 = $aux; 	
+										}
+									?>
+								</table>
+							</div>
+						</td>
+
+						<td>
+							<div class="subpantalla" style="height:100%; width:98%;">
+								<table class="inicio">
+									<tr>
+										<td class="titulos" style="text-align:center;" colspan="6">.: Historial de Usuarios</td>
+									</tr>
+
+									<tr style="text-align: center;" class="titulos2">
+										<td>Fecha Cambio</td>
+										<td>Usuario Anterior</td>
+										<td>Usuario Nuevo</td>
+										<td>Novedad</td>
+										<td>Perfil</td>
+									</tr>
+
+									<?php
+										//buscar en base de terceros antiguos
+										$iter = 'saludo1a';
+										$iter2 = 'saludo2';
+
+										$sqlCambioTercero = "SELECT id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, usuario FROM srvcambio_tercero WHERE id_cliente = '$_POST[codban]'";
+										$res = mysqli_query($linkbd, $sqlCambioTercero);
+										while ($row = mysqli_fetch_row($res))
+										{
+											$sql1 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[0]";
+											$res1 = mysqli_query($linkbd,$sql1);
+											$row1 = mysqli_fetch_row($res1);
+
+											if ($row1[4] != '')
+											{
+												$nombreUsuarioAnterior = $row1[4];
+											}
+											else
+											{
+												$nombreUsuarioAnterior = $row1[0]. ' ' .$row1[1]. ' ' .$row1[2]. ' ' .$row1[3];
+											}
+
+											$sql2 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[1]";
+											$res2 = mysqli_query($linkbd,$sql2);
+											$row2 = mysqli_fetch_row($res2);
+
+											if ($row2[4] != '')
+											{
+												$nombreUsuarioNuevo = $row2[4];
+											}
+											else
+											{
+												$nombreUsuarioNuevo = $row2[0]. ' ' .$row2[1]. ' ' .$row2[2]. ' ' .$row2[3];
+											}
+									?>
+											<tr class='<?php echo $iter?>' style='text-transform:uppercase; text-align:center;'>
+												<td><?php echo $row[2] ?></td>
+												<td><?php echo $nombreUsuarioAnterior ?></td>
+												<td><?php echo $nombreUsuarioNuevo ?></td>
+												<td><?php echo $row[3] ?></td>
+												<td><?php echo $row[4] ?></td>
+											</tr>
+									<?php
+											$aux = $iter;
+											$iter = $iter2;
+											$iter2 = $aux; 	
+										}
+									?>
+								</table>
+							</div>
+						</td>
 					</tr>
-
-					<tr class="titulos2">
-						<td style="text-align:center;" class="titulos2">C&oacute;digo</td>
-						<td style="text-align:center;" class="titulos2">Nombre de Tercero</td>
-						<td style="text-align:center;" class="titulos2">Documento</td>
-						<td style="text-align:center;" class="titulos2">Fecha de Retiro</td>
-					</tr>
-
-					<?php
-						//buscar en base de terceros antiguos
-						$iter = 'saludo1a';
-						$iter2 = 'saludo2';
-
-						
-							echo"
-							<td>
-								<p style='text-align:center;'>
-									<img src='imagenes/enconstuccion.gif' alt='' style='middle:center;'>
-								</p>
-							</td>
-							";
-
-							$aux = $iter;
-							$iter = $iter2;
-							$iter2 = $aux; 
-						
-						
-					?>
 				</table>
-			</div> -->
+			</div>
 
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
@@ -614,10 +707,9 @@
 			    <?php
                     if(@ $_POST['oculto'] == "2")
                     {	
-                        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha_cambio'],$f);
-						$fecha="$f[3]-$f[2]-$f[1]";
-
-                        $not = $_POST['codban'];
+						$fecha = date('Y-m-d');
+						$usuario = $_SESSION['usuario'];
+                 
                         if (@ $_POST['onoffswitch'] != 'S')
                         {
                             $valest = 'N';
@@ -645,9 +737,15 @@
 						$length = 10;
 						$codigoUsuario = substr(str_repeat(0, $length).$number, - $length);
 
-						if ($_POST['id_tercero'] != $_POST['tercero_actual']) 
+						if (($_POST['direccion'] != $_POST['direccion_actual']) || ($_POST['id_estrato'] != $_POST['estrato_actual']) || ($_POST['id_zona'] != $_POST['zona_actual']) || ($_POST['id_lado'] != $_POST['lado_actual']) || ($_POST['id_ruta']) != $_POST['ruta_actual']) 
 						{
-							$sqlr1 = "INSERT INTO srvcambio_tercero (id_cliente, id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, estado) VALUE('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[id_tercero]', '$fecha', '$_POST[novedad_cambio]', 'S' )";
+							$query = "INSERT srv_historial_clientes (id_cliente, id_tercero, cod_usuario, direccion, id_estrato, id_zona, id_lado, id_ruta, fecha_cambio, usuario) VALUES ('$_POST[codban]', '$_POST[id_tercero]', '$_POST[cod_usuario_actual]', '$_POST[direccion]', '$_POST[id_estrato]', '$_POST[id_zona]', '$_POST[id_lado]', '$_POST[id_ruta]', '$fecha', '$usuario')";
+							mysqli_query($linkbd, $query);
+						}
+
+						if (($_POST['id_tercero'] != $_POST['tercero_actual']))
+						{
+							$sqlr1 = "INSERT INTO srvcambio_tercero (id_cliente, id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, usuario, estado) VALUES ('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[id_tercero]', '$fecha', '$_POST[novedad_cambio]', '$usuario', 'N')";
 							mysqli_query($linkbd, $sqlr1);
 						}
 						

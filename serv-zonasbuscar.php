@@ -38,7 +38,7 @@
 
 				numpag++;
 
-				location.href="serv-zonaseditar.php?idban="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
+				location.href="serv-zonaseditar.php?idban="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro;
 			}
 
 			function despliegamodalm(_valor,_tip,mensa,pregunta)
@@ -312,7 +312,7 @@
 				echo "
 					<table class='inicio'>
 						<tr>
-							<td colspan='4' class='titulos'>.: Resultados Busqueda:</td>
+							<td colspan='3' class='titulos'>.: Resultados Busqueda:</td>
 
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
@@ -327,11 +327,10 @@
 						</tr>
 
 						<tr>
-							<td colspan='5'>Zonas Encontradas: ".$_POST['numtop']."</td>
+							<td colspan='4'>Zonas Encontradas: ".$_POST['numtop']."</td>
 						</tr>
 
 						<tr>
-							<td class='titulos2' style='width:5%;'>Item</td>
 							<td class='titulos2' style='width:5%;'>C&oacute;digo</td>
 							<td class='titulos2' >Nombre</td>
 							<td class='titulos2' colspan='2' style='width:7%;' >Estado</td>
@@ -379,9 +378,8 @@
 							$filtro = "'".@$_POST['nombre']."'";
 
 							echo"
-								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
-									<td class='icoop'>$con2</td>
-									<td class='icoop'>$row[0]</td>
+								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo;'>
+									<td class='icoop' style='text-align:center;'>$row[0]</td>
 									<td class='icoop'>$row[1]</td>
 									<td class='icoop' style='text-align:center;'><img $imgsem style='width:20px'/></td>
 									<td style='text-align:center;'>
