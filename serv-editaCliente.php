@@ -10,16 +10,13 @@
     date_default_timezone_set("America/Bogota");
     
     $scroll = $_GET['scrtop'];
-    
     $totreg = $_GET['totreg'];
-    
     $idcta = $_GET['idcta'];
-    
     $altura = $_GET['altura'];
-    
 	$filtro = " '".$_GET['filtro']."' ";
-	//error_reporting(E_ALL);
-	//ini_set('display_errors', '1');
+	$numpag=@ $_GET['numpag'];
+	$limreg=@ $_GET['limreg'];
+	$scrtop=26*$totreg;
 	titlepag();
 			
 ?>
@@ -35,6 +32,7 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
 		<script type="text/javascript" src="css/calendario.js"></script>
         <script type="text/javascript" src="css/programas.js"></script>
         
@@ -148,7 +146,8 @@
 			
             function funcionmensaje()
 			{
-				document.form2.submit();
+				var x = window.location.search;
+				location.href = "serv-editaCliente.php"+x;
             }
             
 			function respuestaconsulta(pregunta)
@@ -237,9 +236,7 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-			$numpag=@ $_GET['numpag'];
-			$limreg=@ $_GET['limreg'];
-			$scrtop=26*$totreg;
+			
 		?>
 		<table>
 			<tr>
@@ -251,7 +248,7 @@
 				<td colspan="3" class="cinta">
 					<a href="serv-crearCliente.php" class="mgbt"><img src="imagenes/add.png"/></a>
 
-					<a onclick="guardar()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+					<a onclick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
 
 					<a href="serv-buscaCliente.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
 
@@ -278,6 +275,7 @@
 				{
 					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
                     $_POST['codban'] = selconsecutivo('srvclientes','id');
+					$_POST['tabgroup1'] = 1;
 
                     $sqlr = "SELECT MIN(id), MAX(id) FROM srvclientes";
                     
@@ -393,6 +391,17 @@
 						$_POST['id_tercero'] = $datosTercero[1];
 					}
 					
+				}
+
+				switch($_POST['tabgroup1'])
+				{
+					case 1:	
+						$check1='checked';
+					break;
+
+					case 2:	
+						$check2='checked';
+					break;
 				}
 			?>
 			<div>
@@ -565,139 +574,142 @@
 						</td>
 					</tr>
 				</table>
-			</div>
+				
+				<div class="tabscontra" style="height:54%; width:99.6%">
+					<div class="tab">
+						<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?>/>
 
-			<div class="subpantalla" style="height: 50%; overflow-x: hidden;">
-				<table>
-					<tr>
-						<td>
-							<div class="subpantalla" style="height:100%; width:98%;">
-								<table class="inicio">
-									<tr>
-										<td class="titulos" style="text-align:center;" colspan="10">.: Historial Cambios Generales</td>
-									</tr>
+						<label for="tab-1">Historial General</label>
 
-									<tr style="text-align: center;" class="titulos2">
-										<td>Fecha Cambio</td>
-										<td>Cod Usuario</td>
-										<td>Usuario</td>
-										<td>Cedula</td>
-										<td>Estrato</td>
-										<td>Zona</td>
-										<td>Lado</td>
-										<td>Ruta</td>
-										<td>Direccion</td>
-										<td>Perfil</td>
-									</tr>
+						<div class="content" style="overflow:hidden">
+							<table class="inicio">
+								<tr>
+									<td class="titulos" style="text-align:center;" colspan="10">.: Historial Cambios Generales</td>
+								</tr>
 
-									<?php
-										$iter = 'saludo1a';
-										$iter2 = 'saludo2';
+								<tr style="text-align: center;" class="titulos2">
+									<td>Fecha Cambio</td>
+									<td>Cod Usuario</td>
+									<td>Usuario</td>
+									<td>Cedula</td>
+									<td>Estrato</td>
+									<td>Zona</td>
+									<td>Lado</td>
+									<td>Ruta</td>
+									<td>Direccion</td>
+									<td>Perfil</td>
+								</tr>
 
-										$sqlHistorial = "SELECT HC.id_tercero, HC.cod_usuario, HC.direccion, E.descripcion, Z.nombre, L.nombre, R.nombre, HC.fecha_cambio, HC.usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srv_historial_clientes AS HC INNER JOIN terceros AS T ON HC.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON HC.id_estrato = E.id INNER JOIN srvzonas AS Z ON HC.id_zona = Z.id INNER JOIN srvlados AS L ON HC.id_lado = L.id INNER JOIN srvrutas AS R ON HC.id_ruta = R.id WHERE id_cliente = '$_POST[codban]'"; 
-										$resp = mysqli_query($linkbd, $sqlHistorial);
-										while ($row = mysqli_fetch_row($resp))
+								<?php
+									$iter = 'saludo1a';
+									$iter2 = 'saludo2';
+
+									$sqlHistorial = "SELECT HC.id_tercero, HC.cod_usuario, HC.direccion, E.descripcion, Z.nombre, L.nombre, R.nombre, HC.fecha_cambio, HC.usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srv_historial_clientes AS HC INNER JOIN terceros AS T ON HC.id_tercero = T.id_tercero INNER JOIN srvestratos AS E ON HC.id_estrato = E.id INNER JOIN srvzonas AS Z ON HC.id_zona = Z.id INNER JOIN srvlados AS L ON HC.id_lado = L.id INNER JOIN srvrutas AS R ON HC.id_ruta = R.id WHERE id_cliente = '$_POST[codban]'"; 
+									$resp = mysqli_query($linkbd, $sqlHistorial);
+									while ($row = mysqli_fetch_row($resp))
+									{
+										if ($row[13] != '')
 										{
-											if ($row[13] != '')
-											{
-												$nombreUsuario = $row[13];
-											}
-											else
-											{
-												$nombreUsuario = $row[9]. ' '. $row[10]. ' '. $row[11]. ' '. $row[12];
-											}
-									?>
-									 		<tr class='<?php echo $iter?>' style='text-transform:uppercase; text-align:center;'>
-												<td><?php echo $row[7] ?></td>
-												<td><?php echo $row[1] ?></td>
-												<td><?php echo $nombreUsuario ?></td>
-												<td><?php echo $row[14] ?></td>
-												<td><?php echo $row[3] ?></td>
-												<td><?php echo $row[4] ?></td>
-												<td><?php echo $row[5] ?></td>
-												<td><?php echo $row[6] ?></td>
-												<td><?php echo $row[2] ?></td>
-												<td><?php echo $row[8] ?></td>
-											</tr>
-									<?php		
-											$aux = $iter;
-											$iter = $iter2;
-											$iter2 = $aux; 	
+											$nombreUsuario = $row[13];
 										}
-									?>
-								</table>
-							</div>
-						</td>
-
-						<td>
-							<div class="subpantalla" style="height:100%; width:98%;">
-								<table class="inicio">
-									<tr>
-										<td class="titulos" style="text-align:center;" colspan="6">.: Historial de Usuarios</td>
-									</tr>
-
-									<tr style="text-align: center;" class="titulos2">
-										<td>Fecha Cambio</td>
-										<td>Usuario Anterior</td>
-										<td>Usuario Nuevo</td>
-										<td>Novedad</td>
-										<td>Perfil</td>
-									</tr>
-
-									<?php
-										//buscar en base de terceros antiguos
-										$iter = 'saludo1a';
-										$iter2 = 'saludo2';
-
-										$sqlCambioTercero = "SELECT id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, usuario FROM srvcambio_tercero WHERE id_cliente = '$_POST[codban]'";
-										$res = mysqli_query($linkbd, $sqlCambioTercero);
-										while ($row = mysqli_fetch_row($res))
+										else
 										{
-											$sql1 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[0]";
-											$res1 = mysqli_query($linkbd,$sql1);
-											$row1 = mysqli_fetch_row($res1);
-
-											if ($row1[4] != '')
-											{
-												$nombreUsuarioAnterior = $row1[4];
-											}
-											else
-											{
-												$nombreUsuarioAnterior = $row1[0]. ' ' .$row1[1]. ' ' .$row1[2]. ' ' .$row1[3];
-											}
-
-											$sql2 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[1]";
-											$res2 = mysqli_query($linkbd,$sql2);
-											$row2 = mysqli_fetch_row($res2);
-
-											if ($row2[4] != '')
-											{
-												$nombreUsuarioNuevo = $row2[4];
-											}
-											else
-											{
-												$nombreUsuarioNuevo = $row2[0]. ' ' .$row2[1]. ' ' .$row2[2]. ' ' .$row2[3];
-											}
-									?>
-											<tr class='<?php echo $iter?>' style='text-transform:uppercase; text-align:center;'>
-												<td><?php echo $row[2] ?></td>
-												<td><?php echo $nombreUsuarioAnterior ?></td>
-												<td><?php echo $nombreUsuarioNuevo ?></td>
-												<td><?php echo $row[3] ?></td>
-												<td><?php echo $row[4] ?></td>
-											</tr>
-									<?php
-											$aux = $iter;
-											$iter = $iter2;
-											$iter2 = $aux; 	
+											$nombreUsuario = $row[9]. ' '. $row[10]. ' '. $row[11]. ' '. $row[12];
 										}
-									?>
-								</table>
-							</div>
-						</td>
-					</tr>
-				</table>
-			</div>
+								?>
+										<tr class='<?php echo $iter?>' style='text-transform:uppercase; text-align:center;'>
+											<td><?php echo $row[7] ?></td>
+											<td><?php echo $row[1] ?></td>
+											<td><?php echo $nombreUsuario ?></td>
+											<td><?php echo $row[14] ?></td>
+											<td><?php echo $row[3] ?></td>
+											<td><?php echo $row[4] ?></td>
+											<td><?php echo $row[5] ?></td>
+											<td><?php echo $row[6] ?></td>
+											<td><?php echo $row[2] ?></td>
+											<td><?php echo $row[8] ?></td>
+										</tr>
+								<?php		
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux; 	
+									}
+								?>
+							</table>
+						</div>
+					</div>
+
+					<div class="tab">
+						<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?>/>
+
+						<label for="tab-2">Historial Usuarios</label>
+
+						<div class="content" style="overflow:hidden">
+							<table class="inicio">
+								<tr>
+									<td class="titulos" style="text-align:center;" colspan="6">.: Historial de Usuarios</td>
+								</tr>
+
+								<tr style="text-align: center;" class="titulos2">
+									<td>Fecha Cambio</td>
+									<td>Usuario Anterior</td>
+									<td>Usuario Nuevo</td>
+									<td>Novedad</td>
+									<td>Perfil</td>
+								</tr>
+
+								<?php
+									//buscar en base de terceros antiguos
+									$iter = 'saludo1a';
+									$iter2 = 'saludo2';
+
+									$sqlCambioTercero = "SELECT id_tercero_anterior, id_tercero_nuevo, fecha_cambio, novedad, usuario FROM srvcambio_tercero WHERE id_cliente = '$_POST[codban]'";
+									$res = mysqli_query($linkbd, $sqlCambioTercero);
+									while ($row = mysqli_fetch_row($res))
+									{
+										$sql1 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[0]";
+										$res1 = mysqli_query($linkbd,$sql1);
+										$row1 = mysqli_fetch_row($res1);
+
+										if ($row1[4] != '')
+										{
+											$nombreUsuarioAnterior = $row1[4];
+										}
+										else
+										{
+											$nombreUsuarioAnterior = $row1[0]. ' ' .$row1[1]. ' ' .$row1[2]. ' ' .$row1[3];
+										}
+
+										$sql2 = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $row[1]";
+										$res2 = mysqli_query($linkbd,$sql2);
+										$row2 = mysqli_fetch_row($res2);
+
+										if ($row2[4] != '')
+										{
+											$nombreUsuarioNuevo = $row2[4];
+										}
+										else
+										{
+											$nombreUsuarioNuevo = $row2[0]. ' ' .$row2[1]. ' ' .$row2[2]. ' ' .$row2[3];
+										}
+								?>
+										<tr class='<?php echo $iter?>' style='text-transform:uppercase; text-align:center;'>
+											<td><?php echo $row[2] ?></td>
+											<td><?php echo $nombreUsuarioAnterior ?></td>
+											<td><?php echo $nombreUsuarioNuevo ?></td>
+											<td><?php echo $row[3] ?></td>
+											<td><?php echo $row[4] ?></td>
+										</tr>
+								<?php
+										$aux = $iter;
+										$iter = $iter2;
+										$iter2 = $aux; 	
+									}
+								?>
+							</table>
+						</div>
+					</div>
+				</div>
 
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo @ $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo @ $_POST['minimo']?>"/>
@@ -739,7 +751,7 @@
 
 						if (($_POST['direccion'] != $_POST['direccion_actual']) || ($_POST['id_estrato'] != $_POST['estrato_actual']) || ($_POST['id_zona'] != $_POST['zona_actual']) || ($_POST['id_lado'] != $_POST['lado_actual']) || ($_POST['id_ruta']) != $_POST['ruta_actual']) 
 						{
-							$query = "INSERT srv_historial_clientes (id_cliente, id_tercero, cod_usuario, direccion, id_estrato, id_zona, id_lado, id_ruta, fecha_cambio, usuario) VALUES ('$_POST[codban]', '$_POST[id_tercero]', '$_POST[cod_usuario_actual]', '$_POST[direccion]', '$_POST[id_estrato]', '$_POST[id_zona]', '$_POST[id_lado]', '$_POST[id_ruta]', '$fecha', '$usuario')";
+							$query = "INSERT srv_historial_clientes (id_cliente, id_tercero, cod_usuario, direccion, id_estrato, id_zona, id_lado, id_ruta, fecha_cambio, usuario) VALUES ('$_POST[codban]', '$_POST[tercero_actual]', '$_POST[cod_usuario_actual]', '$_POST[direccion_actual]', '$_POST[estrato_actual]', '$_POST[zona_actual]', '$_POST[lado_actual]', '$_POST[ruta_actual]', '$fecha', '$usuario')";
 							mysqli_query($linkbd, $query);
 						}
 
@@ -765,7 +777,7 @@
 						{
 							echo "
 								<script>
-									despliegamodalm('visible','3','Se ha Editado con Exito');
+									despliegamodalm('visible','1','Se ha Editado con Exito');
 								</script>";
 						}
                     }
