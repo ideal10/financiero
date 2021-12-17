@@ -210,30 +210,6 @@
 				}
 				if(($_POST['oculto'] != "2") && ($_POST['oculto'] != "6") && ($_POST['oculto'] != "7") && ($_POST['oculto'] != "1"))
 				{
-					$sqlr = "SELECT * FROM humvariables_det WHERE modulo = 2 AND codigo = '".$_POST['codigo']."' AND vigencia = $vigusu";
-					$cont = 0;
-					unset($_POST['dccs']);
-					unset($_POST['dcuentas']);
-					unset($_POST['dncuentas']);
-					unset($_POST['dcuentasp']);
-					unset($_POST['dncuentasp']);
-					unset($_POST['dconceptos']);
-					unset($_POST['dnconceptos']);
-					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row = mysqli_fetch_row($resp))
-					{
-						$_POST['dcuentasp'][$cont] = $row[7];
-						$_POST['dncuentasp'][$cont] = buscacuentapres($row[7],2);
-						$_POST['dcuentas'][$cont] = $row[6];
-						$_POST['dncuentas'][$cont] = buscacuenta($row[6]);
-						$_POST[dccs][$cont] = $row[5];
-						$sqlr1 = "Select * from conceptoscontables  where modulo='2' and tipo='H' and codigo ='$row[2]'";
-						$resp1 = mysqli_query($linkbd,$sqlr1);
-						$row1 = mysqli_fetch_row($resp1);
-						$_POST['dnconceptos'][$cont] = $row1[1];
-						$_POST['dconceptos'][$cont] = $row[2];
-						$cont = $cont + 1; 
-					}
 					$chkp = "";
 					$sqlr = "SELECT * FROM ccpethumvariables WHERE codigo = '".$_POST['codigo']."'";
 					$resp = mysqli_query($linkbd,$sqlr);
@@ -250,10 +226,12 @@
 						$_POST['funtemporal'] = $row[9];
 						$_POST['inversion'] = $row[10];
 						$_POST['invtemporal'] = $row[11];
+						$_POST['gastoscomer'] = $row[12];
+						$_POST['gastoscomertem'] = $row[13];
 					}
 				}
 			?>
-			<table class="inicio" align="center" >
+			<table class="inicio ancho" align="center" >
 				<tr>
 					<td class="titulos" colspan="10">.: Agregar Variable de Pago</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
@@ -319,7 +297,6 @@
 							</label>
 						</div>
 					</td>
-					<td></td>
 				</tr>
 				<tr>
 					<td class="tamano01" >Funcionamiento: </td>
@@ -342,7 +319,6 @@
 						</select>
 						<input type="hidden" name="funcionamientonom" id="funcionamientonom" value="<?php echo $_POST['funcionamientonom']?>">
 					</td>
-
 					<td class="tamano01" >Funcionamiento Temporal: </td>
 					<td colspan="3"  valign="middle">
 						<select name="funtemporal" id="funtemporal" onChange="validar();" style="width:100%;" class="tamano02">
@@ -385,7 +361,6 @@
 						</select>
 						<input type="hidden" name="inversionnom" id="inversionnom" value="<?php echo $_POST['inversionnom']?>">
 					</td>
-
 					<td class="tamano01" >Inversi&oacute;n Temporal: </td>
 					<td colspan="3"  valign="middle">
 						<select name="invtemporal" id="invtemporal" onChange="validar();" style="width:100%;" class="tamano02">
@@ -407,121 +382,52 @@
 						<input type="hidden" name="invtemporalnom" id="invtemporalnom" value="<?php echo $_POST['invtemporalnom']?>">
 					</td>
 				</tr>
+				<tr>
+					<td class="tamano01">Gastos Comercialización: </td>
+					<td colspan="3">
+						<select name="gastoscomer" id="gastoscomer" onChange="validar();" style="width:100%;" class="tamano02">
+							<option value="-1">Seleccione...</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo = '2' AND tipo = 'CP' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									if($row[0] == $_POST['gastoscomer'])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+										$_POST['gastoscomernom'] = "$row[0] - $row[3] - $row[1]";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
+								}
+							?>
+						</select>
+						<input type="hidden" name="gastoscomernom" id="gastoscomernom" value="<?php echo $_POST['gastoscomernom']?>">
+					</td>
+					<td class="tamano01">Temporal Gastos Comercialización: </td>
+					<td colspan="3">
+						<select name="gastoscomertem" id="gastoscomertem" onChange="validar();" style="width:100%;" class="tamano02">
+							<option value="-1">Seleccione...</option>
+							<?php
+								$sqlr="SELECT * FROM conceptoscontables WHERE modulo = '2' AND tipo = 'CT' ORDER BY codigo";
+								$resp = mysqli_query($linkbd,$sqlr);
+								while ($row = mysqli_fetch_row($resp))
+								{
+									if($row[0] == $_POST['gastoscomertem'])
+									{
+										echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
+										$_POST['gastoscomertemnom'] = "$row[0] - $row[3] - $row[1]";
+									}
+									else{echo "<option value='$row[0]'>$row[0] - $row[3] - $row[1]</option>";}
+								}
+							?>
+						</select>
+						<input type="hidden" name="gastoscomertemnom" id="gastoscomertemnom" value="<?php echo $_POST['gastoscomertemnom']?>">
+					</td>
+				</tr>
 			</table>
 			<input type="hidden" name="maximo" id="maximo" value="<?php echo $_POST['maximo']?>"/>
 			<input type="hidden" name="minimo" id="minimo" value="<?php echo $_POST['minimo']?>"/>
 			<input type="hidden" name="oculto" id="oculto"  value="1">
-			<?php
-				//**** busca cuenta
-				if($_POST['bcp'] != '')
-				{
-					$nresul=buscacuentapres($_POST['cuentap'],2);
-					if($nresul != '')
-					{
-						echo"
-							<script>
-								document.getElementById('bcp').value='';
-								document.getElementById('ncuentap').value='$nresul';
-								document.getElementById('funcionamiento').focus();
-								document.getElementById('funtemporal').focus();
-								document.getElementByUd('inversion').focus();
-								document.getElementByUd('invtemporal').focus();
-							</script>";
-					}
-					else
-					{
-						echo "<script>document.getElementById('valfocus').value='3';despliegamodalm('visible','2','Cuenta Incorrecta');</script>";
-					}
-				}
-			?>
-			<!-- <div class="subpantalla" style="height:40.5%; width:99.5%; overflow-x:hidden;">
-				<table class="inicio">
-					<tr><td class="titulos" colspan="7">Detalle Variable - Parametrizacion</td></tr>
-					<tr>
-						<td class="titulos2" style="width:5%;">CC</td>
-						<td class="titulos2" style="width:15%;">Cta Presupuestal</td>
-						<td class="titulos2">Nombre Cuenta</td>
-						<td class="titulos2" style="width:10%;">Concepto Contable</td>
-						<td class="titulos2">Nombre Concepto</td>
-						<td class="titulos2" style="width:3%;text-align:center;"><img src="imagenes/del.png"/></td>
-					</tr>
-					<input type='hidden' name='elimina' id='elimina'/>
-					<?php
-						if ($_POST['oculto'] == '6')
-						{
-							$posi = $_POST['elimina'];
-							unset($_POST['dccs'][$posi]);
-							unset($_POST['dcuentas'][$posi]);
-							unset($_POST['dncuentas'][$posi]);
-							unset($_POST['dcuentasp'][$posi]);
-							unset($_POST['dncuentasp'][$posi]);
-							unset($_POST['dconceptos'][$posi]);
-							unset($_POST['dnconceptos'][$posi]);
-							$_POST['dccs'] = array_values($_POST['dccs']);
-							$_POST['dcuentasp'] = array_values($_POST['dcuentasp']);
-							$_POST['dncuentasp'] = array_values($_POST['dncuentasp']);
-							$_POST['dcuentas'] = array_values($_POST['dcuentas']);
-							$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-							$_POST['dconceptos'] = array_values($_POST['dconceptos']);
-							$_POST['dnconceptos'] = array_values($_POST['dnconceptos']);
-						}
-						if ($_POST['agregadet'] == '1')
-						{
-							$cuentacred = 0;
-							$cuentadeb = 0;
-							$diferencia = 0;
-							$_POST['dccs'][] = $_POST['cc'];
-							$_POST['dcuentasp'][] = $_POST['cuentap'];
-							$_POST['dncuentasp'][] = $_POST['ncuentap'];
-							$_POST['dcuentas'][] = $_POST['cuenta'];
-							$_POST['dncuentas'][] = $_POST['ncuenta'];
-							$_POST['dconceptos'][] = $_POST['funcionamiento'];
-							$_POST['dnconceptos'][] = $_POST['funcionamientonom'];
-							$_POST['funtemporal'][] = $_POST['funtemporal'];
-							$_POST['funtemporalnom'][] = $_POST['funtemporalnom'];
-							$_POST['inversion'][] = $_POST['inversion'];
-							$_POST['inversionnom'][] = $_POST['inverionnom'];
-							$_POST['invetemporal'][] = $_POST['invtemporal'];
-							$_POST['invtemporalnom'][] = $_POST['invtemporalnom'];
-							$_POST['dvalores'][] = $_POST['valor'];
-							$_POST['agregadet'] = 0;
-							echo"
-								<script>
-									document.form2.cuentap.value='';
-									document.form2.ncuentap.value='';
-									document.form2.cuenta.value='';	
-									document.form2.ncuenta.value='';
-									document.form2.cuentap.value='';
-									document.form2.cuentap.select();
-							</script>";
-						}
-						$iter = 'saludo1a';
-						$iter2 = 'saludo2';
-						$cdtll = count($_POST['dcuentasp']);
-						$_POST['condeta'] = $cdtll;
-						for ($x = 0; $x < $cdtll; $x++)
-						{
-							echo "
-							<input type='hidden' name='dccs[]' value='".$_POST['dccs'][$x]."'/>
-							<input type='hidden' name='dcuentasp[]' value='".$_POST['dcuentasp'][$x]."'/>
-							<input type='hidden' name='dncuentasp[]' value='".$_POST['dncuentasp'][$x]."'/>
-							<input type='hidden' name='dconceptos[]' value='".$_POST['dconceptos'][$x]."'/>
-							<input type='hidden' name='dnconceptos[]' value='".$_POST['dnconceptos'][$x]."'/>
-							<tr class='$iter'>
-								<td>".$_POST['dccs'][$x]."</td>
-								<td>".$_POST['dcuentasp'][$x]."</td>
-								<td>".$_POST['dncuentasp'][$x]."</td>
-								<td>".$_POST['dconceptos'][$x]."</td>
-								<td>".$_POST['dnconceptos'][$x]."</td>
-								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icomen1'/></td>
-							</tr>";
-							$aux=$iter;
-							$iter=$iter2;
-							$iter2=$aux;
-						}
-					?>
-				</table>
-			</div> -->
 			<input type="hidden" name="condeta" id="condeta" value="<?php echo $_POST['condeta'];?>"/>
 			<?php
 				if($_POST['oculto'] == '2')
@@ -540,25 +446,10 @@
 						else{$valswpesion = 'S';}
 						if($_POST['swarl'] == "" || $_POST['swarl'] == "N"){$valswarl = 'N';}
 						else{$valswarl = 'S';}
-						$sqlr="UPDATE ccpethumvariables SET nombre = '".$_POST['nombre']."', pparafiscal = '$valswparafiscal', estado = 'S', provision = '$valswprovision', psalud = '$valswsalud', ppension = '$valswpesion', parl = '$valswarl', funcionamiento = '".$_POST['funcionamiento']."', funtemporal = '".$_POST['funtemporal']."', inversion = '".$_POST['inversion']."', invtemporal = '".$_POST['invtemporal']."' WHERE codigo = '".$_POST['codigo']."'";
+						$sqlr="UPDATE ccpethumvariables SET nombre = '".$_POST['nombre']."', pparafiscal = '$valswparafiscal', estado = 'S', provision = '$valswprovision', psalud = '$valswsalud', ppension = '$valswpesion', parl = '$valswarl', funcionamiento = '".$_POST['funcionamiento']."', funtemporal = '".$_POST['funtemporal']."', inversion = '".$_POST['inversion']."', invtemporal = '".$_POST['invtemporal']."', gastoscomerc = '".$_POST['gastoscomer']."', gastoscomerctemporal = '".$_POST['gastoscomertemnom']."' WHERE codigo = '".$_POST['codigo']."'";
 						if (!mysqli_query($linkbd,$sqlr))
 						{
-							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD ccpethumvariables, No se pudo ejecutar la peticiï¿½n');</script>";
-						}	
-						else
-						{
-							// //****COMPUESTO	
-							// $sqlr="DELETE FROM humvariables_det WHERE tipoconce='C' AND codigo ='$_POST[codigo]' AND vigencia='$vigusu'";
-							// mysql_query($sqlr,$linkbd);
-							// for($x=0;$x<count($_POST[dcuentasp]);$x++)
-							// {
-							// 	$sqlr="INSERT INTO humvariables_det (codigo,concepto,modulo,tipoconce,cc,cuentacon,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','".$_POST[dconceptos][$x]."','2', 'C', '".$_POST[dccs][$x]."', '".$_POST[dcuentas][$x]."' ,'".$_POST[dcuentasp][$x]."','S', $vigusu)";
-							// 	if (!mysql_query($sqlr,$linkbd))
-							// 	{
-							// 		echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables_det, No se pudo ejecutar la peticiï¿½n');</script>";
-							// 	}
-							// 	else{echo "<script>despliegamodalm('visible','3','Se ha almacenado la Variable con Exito');</script>";}
-							// }//***** fin del for	
+							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD ccpethumvariables, No se pudo ejecutar la petición');</script>";
 						}
 					}
 					else {echo "<script>despliegamodalm('visible','2','Falta informacion para Crear la Variable');</script>";}
