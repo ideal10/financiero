@@ -134,26 +134,24 @@
 				}
 				document.form2.submit();
 			}
-			function adelante(scrtop, numpag, limreg, filtro)
+			function adelante(scrtop, numpag, limreg, filtro, next)
 			{
 				var maximo = document.getElementById('maximo').value;
 				var actual = document.getElementById('codigo').value;
-				actual = parseFloat(actual)+1;
-				if(actual <= parseFloat(maximo))
+				if(parseFloat(maximo)>parseFloat(actual))
 				{
-					if(actual < 10){actual = "0" + actual;}
-					location.href = "hum-editaVariablesNominaCCPET.php?idr=" +actual+ "&scrtop=" +scrtop+ "&numpag=" +numpag+ "&limreg=" +limreg+ "&filtro=" +filtro;
+					
+					location.href = "hum-editaVariablesNominaCCPET.php?idr=" + next + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" +limreg+ "&filtro=" +filtro;
 				}
 			}
 			function atrasc(scrtop, numpag, limreg, filtro, prev)
 			{
 				var minimo = document.getElementById('minimo').value;
 				var actual = document.getElementById('codigo').value;
-				actual = parseFloat(actual) - 1;
-				if(actual >= parseFloat(minimo))
+				if(parseFloat(minimo)<parseFloat(actual))
 				{
-					if(actual < 10){actual = "0" + actual;}
-					location.href = "hum-editaVariablesNominaCCPET.php?idr=" + actual + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
+					
+					location.href = "hum-editaVariablesNominaCCPET.php?idr=" + prev + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 				}
 			}
 			function iratras(scrtop, numpag, limreg, filtro)
@@ -168,9 +166,9 @@
 		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
 		<span id="todastablas2"></span>
 		<?php
-		$numpag = $_GET['numpag'];
-		$limreg = $_GET['limreg'];
-		$scrtop = 26 * $totreg;
+			$numpag = $_GET['numpag'];
+			$limreg = $_GET['limreg'];
+			$scrtop = 26 * $totreg;
 		?>
 		<table>
 			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
@@ -191,11 +189,19 @@
 				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 				$vigencia = $vigusu;
 				if ($_GET['idr'] != ""){echo "<script>document.getElementById('codrec').value = ".$_GET['idr'].";</script>";}
-				$sqlr = "select MIN(codigo), MAX(codigo) from ccpethumvariables ORDER BY codigo";
+				$sqlr = "SELECT MIN(codigo), MAX(codigo) from ccpethumvariables ORDER BY codigo";
 				$res = mysqli_query($linkbd,$sqlr);
 				$r = mysqli_fetch_row($res);
 				$_POST['minimo'] = $r[0];
 				$_POST['maximo']= $r[1];
+				$sqln = "SELECT codigo FROM ccpethumvariables WHERE codigo > '".$_GET['idr']."' ORDER BY codigo ASC LIMIT 1";//Siguiente
+				$resn = mysqli_query($linkbd,$sqln);
+				$row = mysqli_fetch_row($resn);
+				$next = "'$row[0]'";
+				$sqlp = "SELECT codigo FROM ccpethumvariables WHERE codigo < '".$_GET['idr']."' ORDER BY codigo DESC LIMIT 1";//Anterior
+				$resp = mysqli_query($linkbd,$sqlp);
+				$row = mysqli_fetch_row($resp);
+				$prev = "'$row[0]'";
 				if($_POST['oculto'] == "")
 				{
 					if ($_POST['codrec'] != "" || $_GET['idr'] != "")
@@ -239,8 +245,8 @@
 				<tr>
 					<td class="tamano01" style="width:3cm;">Codigo:</td>
 					<td style="width:10%;">
-						<img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro"; ?>)" class="icobut" title="Anterior"/>
-						&nbsp;<input type="text" name="codigo" id="codigo" class="tamano02" value="<?php echo $_POST['codigo']?>" maxlength="2" style="width:35%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro" ?>);" class="icobut" title="Sigiente"/> 
+						<img src="imagenes/back.png" onClick="atrasc(<?php echo "$scrtop, $numpag, $limreg, $filtro, $prev"; ?>)" class="icobut" title="Anterior"/>
+						&nbsp;<input type="text" name="codigo" id="codigo" class="tamano02" value="<?php echo $_POST['codigo']?>" maxlength="2" style="width:35%" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  readonly>&nbsp;<img src="imagenes/next.png" onClick="adelante(<?php echo "$scrtop, $numpag, $limreg, $filtro, $next" ?>);" class="icobut" title="Sigiente"/> 
 						<input type="hidden" value="<?php echo $_POST['codrec']?>" name="codrec" id="codrec">
 					</td>
 					<td class="tamano01" style="width:3cm;">Nombre Ingreso:</td>
