@@ -1,0 +1,52 @@
+<?php
+    require_once '../../comun.inc';
+
+    //[rubro, fuente, vigencia, tipo_gasto, seccion_presupuestal, medio_pago, vigencia_gasto]
+    function saldoPorRubro($parametros){
+
+        $linkbd = conectar_v7();
+	    $linkbd -> set_charset("utf8");
+        //Calcular los saldos iniciales de cada rubro, fuente, tipo de gasto, seccion presupuestal, medio de pago, vigencia del gasto.
+        // Inicial, funcionamiento,  deuda: ccpetinicialgastosfun.
+        //adicion
+        //reduccion
+        //credito, contracredito
+        //definitivo = inicial + adicion - reduccion + credito - contracredito.
+
+        //INICIAL
+        $inicial = 0;
+        $adicion = 0;
+        $reduccion = 0;
+        $credito = 0;
+        $contracredito = 0;
+        $saldoCdp = 0;
+        $saldoFinal = 0;
+
+        //***SALDO INICIAL */
+        if($parametros['tipo_gasto'] == '1'){
+            $sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
+            
+            $resp = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($resp);
+
+            $inicial += $row[0];
+        }else{
+            $sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$parametros['codProyecto']."' AND TB2.id_fuente = '".$parametros['fuente']."' AND TB2.indicador_producto = '".$parametros['programatico']."' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '".$parametros['vigencia']."' AND TB2.vigencia_gasto = '".$parametros['vigencia_gasto']."'";
+            //var_dump($sqlr);
+            $resp = mysqli_query($linkbd, $sqlr);
+            $row = mysqli_fetch_row($resp);
+
+            if($parametros['medio_pago'] == 'CSF'){
+                $inicial += $row[0];
+            }else{
+                $inicial += $row[1];
+            }
+        }
+        /** FINAL DEL CALCULO DEL SALDO INICIAL */
+        
+        //Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
+        $saldoFinal = round($inicial, 2) +  round($adicion, 2) - round($reduccion, 2) + round($credito, 2) - round($contracredito, 2) - round($saldoCdp, 2);
+
+        return $saldoFinal;
+        
+    }
