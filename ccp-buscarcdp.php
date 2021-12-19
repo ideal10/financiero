@@ -132,7 +132,7 @@
             
        		<tr>
   				<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/>
+                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-cdpbasico.php '" class="mgbt"/>
                     <img src="imagenes/guardad.png" class="mgbt1"/><img src="imagenes/busca.png" title="Buscar"  onClick="document.form2.submit();" class="mgbt"/>
                     <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt">
                     <img src="imagenes/print.png" title="Imprimir" style="width:29px;"  onClick="selpdf()" class="mgbt"/>

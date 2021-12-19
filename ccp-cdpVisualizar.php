@@ -89,7 +89,7 @@
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=parseFloat(document.form2.ncomp.value)+1;
 					document.form2.idcomp.value=parseFloat(document.form2.idcomp.value)+1;
-					document.form2.action="ccp-cdpver.php";
+					document.form2.action="ccp-cdpVisualizar.php";
 					document.form2.submit();
 				}
 			}
@@ -101,7 +101,7 @@
 					document.form2.oculto.value=1;
 					document.form2.ncomp.value=document.form2.ncomp.value-1;
 					document.form2.idcomp.value=document.form2.idcomp.value-1;
-					document.form2.action="ccp-cdpver.php";
+					document.form2.action="ccp-cdpVisualizar.php";
 					document.form2.submit();
  				}
 			}
@@ -110,7 +110,7 @@
 			{
 				document.form2.oculto.value=1;
 				document.form2.ncomp.value=document.form2.idcomp.value;
-				document.form2.action="ccp-cdpver.php";
+				document.form2.action="ccp-cdpVisualizar.php";
 				document.form2.submit();
 			}
 
@@ -165,12 +165,12 @@
 
         	<tr>
           		<td colspan="3" class="cinta">
-                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='#'" class="mgbt"/>
+                    <img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-cdpbasico.php '" class="mgbt"/>
                     <img src="imagenes/guarda.png" href="#" title="Guardar" onClick="guardar()" class="mgbt1"/>
                     <img src="imagenes/busca.png" title="Buscar" onClick="location.href='#'" class="mgbt"/>
                     <img src="imagenes/nv.png" title="Nueva Ventana" onClick="<?php echo paginasnuevas("ccpet");?>" class="mgbt"/>
                     <img src="imagenes/print.png" title="Imprimir" onClick="pdf()" class="mgbt">
-                    <img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="location.href='#'" class="mgbt">
+                    <img src="imagenes/iratras.png" title="Atr&aacute;s"  onClick="location.href='ccp-buscarcdp.php'" class="mgbt">
                 </td>
         	</tr>
 		</table>
@@ -255,7 +255,8 @@
                 $_POST['dsecPresupuestal'] = array();
                 $_POST['dmedioPago'] = array();
                 $_POST['dvigGasto'] = array();
-                $_POST['ddcuenta'] = array();
+                $_POST['dcuenta'] = array();
+                $_POST['dprogramatico'] = array(); 
                 $_POST['dfuente'] = array();
                 $_POST['dvalor'] = array();
 
@@ -281,12 +282,21 @@
 
                     $_POST['dvigGasto'][$cont] = $row['codigo_vigenciag']. ' - ' .$rowVigencia[0];
 
-                    $sqlCuenta = "SELECT nombre FROM cuentasccpet WHERE codigo = '$row[cuenta]'";
-                    $resCuenta = mysqli_query($linkbd,$sqlCuenta);
-                    $rowCuenta = mysqli_fetch_row($resCuenta);
+                    if ($row['tipo_gasto'] == 'INVERSION' || $row['tipo_gasto'] == 'Inversion' || $row['tipo_gasto'] == 'inversion')
+                    {
+                        $_POST['dcuenta'][$cont] = $row['bpim'];
+                    }
+                    else
+                    {
+                        $sqlCuenta = "SELECT nombre FROM cuentasccpet WHERE codigo = '$row[cuenta]'";
+                        $resCuenta = mysqli_query($linkbd,$sqlCuenta);
+                        $rowCuenta = mysqli_fetch_row($resCuenta);
+    
+                        $_POST['dcuenta'][$cont] = $row['cuenta']. ' - ' .$rowCuenta[0]; 
+                    }
 
-                    $_POST['dcuenta'][$cont] = $row['cuenta']. ' - ' .$rowCuenta[0]; 
-
+                    $_POST['dprogramatico'][$cont] = $row['indicador_producto'];
+                    
                     $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[fuente]'";
                     $resFuente = mysqli_query($linkbd,$sqlFuente);
                     $rowFuente = mysqli_fetch_row($resFuente);
@@ -420,17 +430,18 @@
                             <input type='hidden' name='dmedioPago[]' value='".$_POST['dmedioPago'][$x]."'/>
                             <input type='hidden' name='dvigGasto[]' value='".$_POST['dvigGasto'][$x]."'/>
                             <input type='hidden' name='dcuenta[]' value='".$_POST['dcuenta'][$x]."'/>
+                            <input type='hidden' name='dprogramatico[]' value='".$_POST['dprogramatico'][$x]."'/>
                             <input type='hidden' name='dfuente[]' value='".$_POST['dfuente'][$x]."'/>
                             <input type='hidden' name='dvalor[]' value='".$_POST['dvalor'][$x]."'/>
 
-                            <tr class=$iter1>
+                            <tr style='text-align:center;' class=$iter1>
                                 <td style='width:10%;>1</td>
                                 <td style='width:10%;> ".$_POST['dtipoGasto'][$x]."</td>
                                 <td style='width:15%;'>".$_POST['dsecPresupuestal'][$x]."</td>
                                 <td style='width:5%;'>".$_POST['dmedioPago'][$x]."</td>
                                 <td style='width:5%;'>".$_POST['dvigGasto'][$x]."</td>
                                 <td style='width:20%;'>".$_POST['dcuenta'][$x]."</td>
-                                <td style='width:10%;'>hola</td>
+                                <td style='width:10%;'>".$_POST['dprogramatico'][$x]."</td>
 								<td style='width:20%;'>".$_POST['dfuente'][$x]."</td>
                                 <td style='width:10%;text-align:right;'>".number_format($_POST['dvalor'][$x],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."</td>
                             </tr>";
@@ -453,7 +464,7 @@
                         <input type='hidden' name='cuentagas2' id='cuentagas2' value='$_POST[cuentagas2]'/>
                         <input type='hidden' name='letras' id='letras' value='$_POST[letras]'/>
                         <tr class=$iter1>
-                            <td colspan='6' style='text-align:right;'>Total:</td>
+                            <td colspan='7' style='text-align:right;'>Total:</td>
                             <td style='text-align:right;'>$_POST[cuentagas]</td>
                         </tr>
                         <tr>
