@@ -697,7 +697,7 @@ var app = new Vue({
 
                 Swal.fire({
                         title: 'Esta seguro de guardar?',
-                        text: "Se guardar&aacute; el cdp en la base de datos, confirmar campos!",
+                        text: 'Se guardar&aacute; el cdp en la base de datos, confirmar campos!',
                         icon: 'question',
                         showCancelButton: true,
                         confirmButtonColor: '#3085d6',
