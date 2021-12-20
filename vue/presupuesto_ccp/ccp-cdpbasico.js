@@ -763,7 +763,7 @@ var app = new Vue({
         redireccionar: function(){
             const  cdp = this.consecutivo;
             const  vig = this.vigencia;
-            location.href ="ccp-cdpver.php?is="+cdp+"&vig="+vig;
+            location.href ="ccp-cdpVisualizar.php?is="+cdp+"&vig="+vig;
         },
 
     }
