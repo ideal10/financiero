@@ -147,8 +147,6 @@ $linkbd -> set_charset("utf8");
                             while ($row =mysqli_fetch_row($resp)) 
                             {
                                 if($row[7] > 0){
-
-                                }
                                     echo "<tr>
                                     <td class='$iter'>".$row[1]."</td>
                                     <td class='$iter'>".$row[2]."</td>
@@ -160,6 +158,8 @@ $linkbd -> set_charset("utf8");
                                     $iter=$iter2;
                                     $iter2=$aux;
                                     fputs($Descriptor1,$row[1].";".$row[2].";".$row[3].";".round($row[7],2)."\r\n");
+                                }
+                                    
                                 
                                 
                             }
