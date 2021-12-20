@@ -146,20 +146,21 @@ $linkbd -> set_charset("utf8");
                             $iter2='saludo2';
                             while ($row =mysqli_fetch_row($resp)) 
                             {
-                                $saldoRP = generaSaldoRPccpet($row[1], $row[0]);
-                    	        if($saldoRP > 0){
+                                if($row[7] > 0){
+
+                                }
                                     echo "<tr>
                                     <td class='$iter'>".$row[1]."</td>
                                     <td class='$iter'>".$row[2]."</td>
                                     <td class='$iter'>".$row[3]."</td>
-                                    <td class='$iter'>$ ".number_format($saldoRP,2)."</td>
+                                    <td class='$iter'>$ ".number_format($row[7],2)."</td>
                                     </tr>";	
                                     $con+=1;
                                     $aux=$iter;
                                     $iter=$iter2;
                                     $iter2=$aux;
-                                    fputs($Descriptor1,$row[1].";".$row[2].";".$row[3].";".$saldoRP."\r\n");
-                                }
+                                    fputs($Descriptor1,$row[1].";".$row[2].";".$row[3].";".round($row[7],2)."\r\n");
+                                
                                 
                             }
                             echo"</table>";
