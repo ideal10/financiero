@@ -50,7 +50,7 @@
 
 			function pdf()
 			{
-				document.form2.action="pdfccpetcdp.php";
+				document.form2.action="pdfccpVisualizar.php";
 				document.form2.target="_BLANK";
 				document.form2.submit(); 
 				document.form2.action="";
