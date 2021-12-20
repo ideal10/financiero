@@ -286,9 +286,9 @@
                         <tr><?php menu_desplegable("ccpet");?></tr>
                         <tr>
                             <td colspan="3" class="cinta" style="padding-left: 30px; padding-top: 5px;">
-                                <a class="mgbt"><img src="imagenes/add2.png"/></a>
+                                <a href="ccp-cdpbasico.php" class="mgbt"><img src="imagenes/add.png"/></a>
                                 <a v-on:Click="guardarCdp" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                                <a href="cont-buscaAdquisicion.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
+                                <a href="ccp-buscarcdp.php" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
                                 <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
                                 <a onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                                 <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
