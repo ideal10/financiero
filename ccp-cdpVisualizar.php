@@ -304,7 +304,7 @@
                     $_POST['dfuente'][$cont] = $row['fuente']. ' - ' .$rowFuente[0];
                     $_POST['dvalor'][$cont] = $row['valor'];
 
-
+                    $cont++;
                 }
 			}                                  
 			
