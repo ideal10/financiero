@@ -63,6 +63,7 @@
 								<li onClick="location.href='teso-reportebancos.php'" style="cursor:pointer;">Reporte de recaudo por Bancos</li>
 								<li onClick="location.href='teso-comparapresu-conta.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental presupuesto - contabilidad</li>
 								<li onClick="location.href='teso-comparaconta-presu.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental contabilidad - presupuesto</li>
+								<li onClick="location.href='teso-saldosrp.php'" style="cursor:pointer;">Saldo rp</li>
 							</ol>
 						</td> 
 						
